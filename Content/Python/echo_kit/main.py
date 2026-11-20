@@ -16,6 +16,11 @@
     trial1_level      - L_Trial1_Riverside2008 (route, Lucky Star, Cortaz building A + B, triggers, cast)
     trial1_sequence   - LS_Trial1_Flythrough (render target) + LS_Trial1_Shift (the history edit)
     trial1_render     - MRQ_Trial1_1080p_Draft / _Final presets
+  Intro (chapters P, 1-5, never part of 'all'):
+    intro             - = intro_level (greybox v0.1: the four new intro maps)
+    intro_level       - L_Intro_RiversHome, L_Intro_Funeral, L_Intro_KillersHouse, L_Intro_Lab
+                        (gala already exists; the intro director runs in PIE, see intro_runtime.py)
+    Validate first, offline:  python3 Content/Python/echo_kit/intro_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -57,6 +62,8 @@ def run(stages=None, quit_editor=None):
         want |= {"ripple_materials", "ripple_level", "ripple_sequence", "ripple_render"}
     if "trial1" in want:
         want |= {"trial1_materials", "trial1_level", "trial1_sequence", "trial1_render"}
+    if "intro" in want:
+        want |= {"intro_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -150,6 +157,12 @@ def run(stages=None, quit_editor=None):
             with U.step("Movie Render Queue presets (trial1)"):
                 render.build_presets("trial1")
                 U.log("command-line render: " + render.command_line(target="trial1"))
+
+    # ---------------------------------------------------------------- Intro (chapters P, 1-5)
+    if "intro_level" in want:
+        from . import intro_levels
+        with U.step("intro levels (greybox v0.1)"):
+            intro_levels.build_all()
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)

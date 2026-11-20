@@ -1,7 +1,10 @@
 """Runs automatically when the ECHO editor starts (Unreal executes Content/Python/init_unreal.py).
-Arms the Trial 1 Play-In-Editor director (echo_kit/trial1_runtime.py). It only acts while you
-Play-In-Editor on L_Trial1_Riverside2008, so the gala and ripple maps are untouched.
-Turn it off with settings.T1_DIRECTOR_AUTOSTART = False (or env ECHO_T1_DIRECTOR=0)."""
+Arms the Trial 1 and Intro Play-In-Editor directors (echo_kit/trial1_runtime.py,
+echo_kit/intro_runtime.py). They only act while you Play-In-Editor on their
+maps, so the gala and ripple maps are untouched by the Trial 1 director and
+the intro director only acts on the gala + the intro maps.
+Turn them off with settings.T1_DIRECTOR_AUTOSTART = False (or env ECHO_T1_DIRECTOR=0)
+and intro_runtime.INTRO_DIRECTOR_AUTOSTART = False (or env ECHO_INTRO_DIRECTOR=0)."""
 import os
 
 try:
@@ -11,8 +14,11 @@ try:
         if getattr(_S, "T1_DIRECTOR_AUTOSTART", False):
             from echo_kit import trial1_runtime as _D
             _D.start()
+    if os.environ.get("ECHO_INTRO_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import intro_runtime as _ID
+        _ID.start()
 except Exception as _exc:     # never block the editor from starting
     try:
-        unreal.log_warning("[ECHO T1] init_unreal: director not armed (%s)" % _exc)
+        unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)
     except Exception:
         pass

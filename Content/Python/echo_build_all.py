@@ -30,13 +30,21 @@ import echo_kit.trial1_materials  # noqa: E402
 import echo_kit.trial1  # noqa: E402
 import echo_kit.trial1_sequence  # noqa: E402
 import echo_kit.trial1_runtime  # noqa: E402
+import echo_kit.intro_beats  # noqa: E402
+import echo_kit.intro_runtime  # noqa: E402
+import echo_kit.intro_levels  # noqa: E402
+import echo_kit.intro_validate  # noqa: E402
+import echo_kit.timeline  # noqa: E402
+import echo_kit.quests  # noqa: E402
 import echo_kit.main  # noqa: E402
 
 # reload so edits are picked up when re-running inside a live editor session
 for _m in (echo_kit.settings, echo_kit.util, echo_kit.materials, echo_kit.gala, echo_kit.sequence,
            echo_kit.render, echo_kit.ripple_materials, echo_kit.riverside, echo_kit.ripple,
            echo_kit.trial1_beats, echo_kit.trial1_materials, echo_kit.trial1, echo_kit.trial1_sequence,
-           echo_kit.main):     # (trial1_runtime is not reloaded: a live director keeps its tick callback)
+           echo_kit.intro_beats, echo_kit.intro_levels, echo_kit.intro_validate,
+           echo_kit.timeline, echo_kit.quests,
+           echo_kit.main):     # (trial1_runtime and intro_runtime are not reloaded: a live director keeps its tick callback)
     importlib.reload(_m)
 echo_kit.util.FAILURES.clear()
 
