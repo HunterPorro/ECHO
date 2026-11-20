@@ -21,6 +21,11 @@
     intro_level       - L_Intro_RiversHome, L_Intro_Funeral, L_Intro_KillersHouse, L_Intro_Lab
                         (gala already exists; the intro director runs in PIE, see intro_runtime.py)
     Validate first, offline:  python3 Content/Python/echo_kit/intro_validate.py
+  Hub (chapters 7+, never part of 'all'):
+    hub               - = hub_level (greybox v0.1: L_Hub_Lakemont, the side-quest hub)
+    hub_level         - L_Hub_Lakemont (districts, wall + roof, ghost lab, quest triggers;
+                        the quest director runs in PIE, see quest_runtime.py)
+    Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -64,6 +69,8 @@ def run(stages=None, quit_editor=None):
         want |= {"trial1_materials", "trial1_level", "trial1_sequence", "trial1_render"}
     if "intro" in want:
         want |= {"intro_level"}
+    if "hub" in want:
+        want |= {"hub_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -163,6 +170,12 @@ def run(stages=None, quit_editor=None):
         from . import intro_levels
         with U.step("intro levels (greybox v0.1)"):
             intro_levels.build_all()
+
+    # ---------------------------------------------------------------- Hub (chapters 7+)
+    if "hub_level" in want:
+        from . import hub_levels
+        with U.step("hub level (greybox v0.1)"):
+            hub_levels.build_all()
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)

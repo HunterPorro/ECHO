@@ -80,24 +80,43 @@ BEATS = [
      "companions": {"Tyler": (1720, -1160, L1, 180), "John": (1900, -1180, L1, 90)}},
     {"id": "B09", "name": "Upstairs", "script": "p.11 'toward the sound of the killer watching TV in bed'",
      "objective": "Follow the TV.", "trigger": "TRG_B09_BedroomDoor",
-     "mechanic": "stealth: creaky floorboard; cutscene stub (Tyler's shot)",
+     "mechanic": "stealth: creaky floorboard; staged: Tyler slips in, one suppressed shot, CLEAR",
      "light_guide": "TV-blue flicker under the bedroom door", "on_start": "",
      "on_done": "Tyler slips past you into the bedroom. One suppressed shot. Tyler: \"CLEAR.\"",
      "checkpoint": (1240, -1405, L1, 0),
-     "companions": {"Tyler": (1790, -1395, L2, 90), "John": (1930, -950, L1, 90)}},
+     "companions": {"Tyler": (1790, -1395, L2, 90), "John": (1930, -950, L1, 90)},
+     # staged NPC action, played by trial1_runtime when the beat's trigger fires:
+     # (line, hold seconds) in order; actor moves to stage_to first.
+     "stages": [("Tyler slips past you into the bedroom.", 1.5),
+                ("One suppressed shot.", 1.0), ("Tyler: \"CLEAR.\"", 0.5)],
+     "stage_actor": "Tyler", "stage_to": (1560, -1060, L2, 180),
+     "stage_hide": "T1.NPC.Cortaz"},
     {"id": "B10", "name": "Gas and a Candle", "script": "p.11 'JOHN turns on gas and lights a candle'",
-     "objective": "Regroup downstairs.", "trigger": "TRG_B10_Kitchen", "mechanic": "walk (NPC action stub)",
+     "objective": "Regroup downstairs.", "trigger": "TRG_B10_Kitchen",
+     "mechanic": "staged: John opens the gas, strikes a match, lights the candle",
      "light_guide": "the candle on the kitchen table", "on_start": "",
      "on_done": "John opens the gas on the stove. Strikes a match. Lights a candle.",
      "checkpoint": (1800, -1405, L2, 180),
-     "companions": {"Tyler": (1700, -1100, L1, 0), "John": (1930, -945, L1, 90)}},
+     "companions": {"Tyler": (1700, -1100, L1, 0), "John": (1930, -945, L1, 90)},
+     "stages": [("John opens the gas on the stove.", 2.0),
+                ("John strikes a match.", 1.5),
+                ("The candle catches.", 1.0)],
+     "stage_actor": "John", "stage_to": (1930, -970, L1, 90),
+     "stage_show": "T1.Candle"},
     {"id": "B11", "name": "Snap-Back", "script": "p.11 'headaches... noses bleed... violently teleported'",
      "objective": "Get out-", "trigger": "TRG_SHIFT_SnapBack",
      "mechanic": "SHIFT: LS_Trial1_Shift swaps State A (lived-in) for State B (burning), the building explodes",
      "light_guide": "", "on_start": "",
-     "on_done": "TRIAL 1 - COMPLETE.  Lakemont, January 22, 2008.  History edited.",
+     "on_done": "The building burns. Walk to the Lucky Star.",
      "checkpoint": (1960, -1080, L1, 90),
      "companions": {"Tyler": (-5000, -5000, -4000, 0), "John": (-5000, -5000, -4000, 0)}},
+    {"id": "B12", "name": "Aftermath", "script": "p.11 end: the snap-back, then S1 — the bodega lives",
+     "objective": "Walk to the Lucky Star. See what changed.", "trigger": "TRG_B12_Aftermath",
+     "mechanic": "walk: Timeline Sight flickers on at the bodega (the owner is alive in S1)",
+     "light_guide": "the Lucky Star's neon — lit, and open", "on_start": "The smoke is still rising behind you.",
+     "on_done": "TRIAL 1 - COMPLETE. Lakemont, January 22, 2008. History edited. The bodega lives.",
+     "checkpoint": (1900, 560, CURB, -95),
+     "companions": {"Tyler": (1750, 560, CURB, 180), "John": (2050, 560, CURB, 180)}},
 ]
 
 # ---------------------------------------------------------------------------------------- triggers
@@ -127,6 +146,7 @@ TRIGGERS = {
     "TRG_B09_BedroomDoor": ("objective", (1810, -1285, L2 + 100), (110, 70, 200), "B09", "", {"tyler_to": (1560, -1060, L2, 180)}),
     "TRG_B10_Kitchen": ("objective", (1960, -1080, L1 + 100), (260, 360, 200), "B10", "", {}),
     "TRG_SHIFT_SnapBack": ("shift", (1960, -1150, L1 + 110), (420, 620, 220), "B11", "", {"delay": "T1_SHIFT_DELAY"}),
+    "TRG_B12_Aftermath": ("objective", (980, 760, 120), (360, 300, 240), "B12", "", {}),
 }
 
 # named marks (TargetPoints tagged T1.Mark.<name>)
@@ -151,6 +171,13 @@ ROUTE = [
     (1290, -1405), (1760, -1405), (1800, -1405), (1810, -1270), (1600, -1100),  # stair 2 -> L2 -> bedroom
     (1810, -1270), (1800, -1405), (1760, -1405), (1290, -1405), (1240, -1405),  # back down
     (1240, -1300), (1400, -1300), (1700, -1090), (1810, -1090), (1960, -1080),  # regroup in the kitchen
+]
+# B12 Aftermath, walked AFTER the snap-back teleports the player to
+# SnapBackView: across Cutler to the Lucky Star. Kept separate from ROUTE
+# so the offline walk test (tools/camera_clearance_trial1.py) does not try
+# to walk the teleport itself.
+ROUTE_AFTERMATH = [
+    (1900, 560), (1500, 560), (980, 760),
 ]
 # optional high route: (label, top z of each foothold in order) - every step must be <= 100 cm
 CLIMB_STACK = [("crate", 85.0), ("dumpster lid", 165.0), ("fire escape, lower", 250.0)]

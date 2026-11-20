@@ -26,8 +26,11 @@ What it does:
       pretend the player won.
     - checklist beats (A04, S01): one item completes per entry into the
       trigger; re-entering finishes the list.
-    - shift beat (S04): prints the handoff line and stops the director -
-      Trial 1 starts from its own director on L_Trial1_Riverside2008.
+    - shift beat (S04): writes the handoff into the shared campaign state
+      (game_state.py) — chapter 6, portal crossed — saves it to
+      Saved/ECHO_game_state.json, prints the handoff line and stops the
+      director. Trial 1's director reads that state on start, so the
+      intro -> Trial 1 handoff is a real handoff, not a printed line.
     - checkpoints: D.skip() jumps to the next beat; a failed hold restarts
       the current beat (teleport to its checkpoint, like Trial 1).
     - D.status() logs the current beat / objective / choices.
@@ -42,6 +45,7 @@ try:
 except ImportError:  # offline syntax check / docs tooling
     unreal = None
 
+from . import game_state as GS
 from . import intro_beats as IB
 
 INTRO_MAPS = (IB.MAP_GALA, IB.MAP_HOME, IB.MAP_FUNERAL, IB.MAP_KILLERS, IB.MAP_LAB)
@@ -159,8 +163,14 @@ def _start_beat(w):
 def _complete(w, b):
     if b["on_done"]:
         _say(w, b["on_done"], 5.0, color=(0.65, 0.95, 0.65))
+    gs = GS.get_state()
+    gs.complete_beat(b["id"], STATE["choices"].get(b["id"]))
     if b["id"] == "S04":
-        _say(w, "TRIAL 1 BEGINS. January 22, 2008. (Load L_Trial1_Riverside2008 to continue.)",
+        # The handoff: write it into the shared campaign state and save it,
+        # so Trial 1's director knows the player came through the portal.
+        next_map = gs.handoff_intro_to_trial1()
+        GS.save_shared()
+        _say(w, "TRIAL 1 BEGINS. January 22, 2008. (Load %s to continue.)" % next_map,
              8.0, color=(0.65, 0.95, 0.65))
         STATE["done"] = True
         stop()

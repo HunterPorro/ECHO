@@ -19,21 +19,29 @@ Mechanics (all tunable in settings.py, T1_*):
     hiding spots       alert decays 3x faster, 'Hidden'
     companions         Tyler + John warp to their marks for each beat (trial1_beats.BEATS[...]['companions'])
     the lock           DOOR_Cortaz hides + stops colliding, the open leaf appears
-    B10                John's candle (and its light) comes on
+    B09                Tyler's shot plays as a staged NPC action (he slips in, one suppressed
+                       shot, CLEAR; Cortaz is hidden) instead of an on-screen line
+    B10                John's candle plays as a staged NPC action (gas, match, candle lights)
     the shift          T1_SHIFT_DELAY s after B10: plays LSA_Trial1_Shift (MPC Center set to the stove),
-                       snaps the player across Cutler to watch the building go up, 'TRIAL 1 - COMPLETE'
+                       snaps the player across Cutler to watch the building go up, advances the
+                       shared campaign state S0 -> S1 (timeline.py), then B12 Aftermath walks the
+                       player to the Lucky Star to see what changed. Completing B12 ends Trial 1
+                       and hands off to chapter 7 / L_Hub_Lakemont (game_state.py).
 """
 import math
 import time
 
 import unreal
 
+from . import game_state as GS
 from . import settings as S
+from . import timeline_runtime as TR
 from . import trial1_beats as TB
 
 STATE = {"cb": None, "world": None, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {},
          "done": set(), "shift_at": None, "shift_t0": None, "snapped": False, "complete": False,
-         "collected": set(), "portal_t0": None, "msgs": {}, "errors": 0, "last_speed": None}
+         "collected": set(), "portal_t0": None, "msgs": {}, "errors": 0, "last_speed": None,
+         "staging": None, "stage_t": 0.0, "stage_idx": 0}
 MAP_KEY = "L_Trial1"
 
 
@@ -159,7 +167,25 @@ def _start_beat(w):
 
 
 def _complete(w, b):
+    """Enter the beat's trigger: if it has staged NPC action, play the
+    stages first (Tyler's shot, John's candle); otherwise finish at once."""
+    stages = b.get("stages")
+    if stages and STATE["staging"] is None:
+        STATE["staging"] = b
+        STATE["stage_idx"] = 0
+        STATE["stage_t"] = 0.0
+        actor = b.get("stage_actor")
+        if actor and b.get("stage_to"):
+            for a in _tagged(w, "T1.NPC." + actor):
+                _place(a, *b["stage_to"])
+        _say(w, stages[0][0], stages[0][1] + 1.0, (0.85, 0.9, 1.0))
+        return
+    _finish_beat(w, b)
+
+
+def _finish_beat(w, b):
     STATE["done"].add(b["id"])
+    GS.get_state().complete_beat(b["id"])
     if b.get("on_done"):
         _say(w, b["on_done"], 6.0, (0.85, 0.9, 1.0))
     trig = TB.TRIGGERS.get(b["trigger"])
@@ -170,15 +196,48 @@ def _complete(w, b):
     if extra.get("tyler_to"):
         for a in _tagged(w, "T1.NPC.Tyler"):
             _place(a, *extra["tyler_to"])
-    if b["id"] == "B10":
-        _show(_tagged(w, "T1.Candle"), True)
-        for a in _tagged(w, "T1.CandleLight"):
-            try:
-                a.light_component.set_intensity(S.T1_INTERIOR_CD * 0.6)
-            except Exception:
-                pass
+    # staged side effects, now that the stage has played out
+    if b.get("stage_hide"):
+        _show(_tagged(w, b["stage_hide"]), False, collide=False)
+    if b.get("stage_show"):
+        _show(_tagged(w, b["stage_show"]), True)
+        if b["stage_show"] == "T1.Candle":
+            for a in _tagged(w, "T1.CandleLight"):
+                try:
+                    a.light_component.set_intensity(S.T1_INTERIOR_CD * 0.6)
+                except Exception:
+                    pass
+    if b["id"] == "B12":
+        # Trial 1 is over. The campaign moves to chapter 7 / L_Hub_Lakemont.
+        gs = GS.get_state()
+        gs.set_chapter("7")
+        gs.flags.add("trial1_complete")
+        GS.save_shared()
+        STATE["complete"] = True
+        _say(w, "Next: L_Hub_Lakemont (chapter 7, S1). Load it from the editor.", 12.0,
+             (1.0, 0.9, 0.7))
     STATE["beat"] += 1
     _start_beat(w)
+
+
+def _tick_staging(w, dt):
+    """Advance one staged NPC action. Returns True while staging runs."""
+    b = STATE["staging"]
+    if b is None:
+        return False
+    stages = b["stages"]
+    STATE["stage_t"] += dt
+    idx = STATE["stage_idx"]
+    if STATE["stage_t"] >= stages[idx][1]:
+        STATE["stage_idx"] += 1
+        STATE["stage_t"] = 0.0
+        if STATE["stage_idx"] >= len(stages):
+            STATE["staging"] = None
+            _finish_beat(w, b)
+            return False
+        line, hold = stages[STATE["stage_idx"]]
+        _say(w, line, hold + 1.0, (0.85, 0.9, 1.0))
+    return True
 
 
 def _fail(w, why):
@@ -214,9 +273,11 @@ def _play_shift(w):
         except Exception as exc:
             _say(w, "could not play the shift: %s" % exc, 6.0, (1, 0.4, 0.3))
     STATE["shift_t0"] = time.time()
+    # Tyler and John are off-map during the blast (B11's companions are the
+    # parked positions; B12's are the SnapBackView watch positions).
     for name in ("Tyler", "John"):
         for a in _tagged(w, "T1.NPC." + name):
-            _place(a, *TB.BEATS[-1]["companions"][name])
+            _place(a, *TB.beat("B11")["companions"][name])
 
 
 def _tick_shift(w, pawn):
@@ -227,15 +288,34 @@ def _tick_shift(w, pawn):
         STATE["snapped"] = True
         _teleport(w, pawn, TB.MARKS["SnapBackView"])
     if t > S.T1_SHIFT_FRAMES / float(S.FPS) and not STATE["complete"]:
-        STATE["complete"] = True
-        _say(w, TB.BEATS[-1]["on_done"], 12.0, (1.0, 0.9, 0.7))
+        # The shift is done: the world is now S1. Advance the shared
+        # campaign state (this is where the bodega owner comes back alive)
+        # and hand the player B12 Aftermath instead of ending the slice.
+        STATE["complete"] = False
+        gs = GS.get_state()
+        gs.complete_beat("B11")
+        plan = gs.advance_timeline("S1")
+        for line in TR.ripple_log_lines(plan):
+            unreal.log("[ECHO T1] " + line)
+        _say(w, TB.beat("B11")["on_done"], 6.0, (1.0, 0.9, 0.7))
+        STATE["shift_t0"] = None
+        STATE["beat"] = TB.beat_index("B12")
+        _start_beat(w)
 
 
 # ----------------------------------------------------------------------------------- tick
 def _reset(w):
+    GS.load_shared()   # pick up the intro's save if this is a fresh session
     STATE.update({"world": w, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {}, "done": set(),
                   "shift_at": None, "shift_t0": None, "snapped": False, "complete": False, "collected": set(),
-                  "portal_t0": time.time(), "msgs": {}})
+                  "portal_t0": time.time(), "msgs": {}, "staging": None, "stage_t": 0.0, "stage_idx": 0})
+    gs = GS.get_state()
+    if "intro_complete" in gs.flags:
+        # The intro handoff landed: the player walked through the S04
+        # portal and this is where they came out. Say so, once.
+        _say(w, "The portal brought you here. January 22, 2008.", 6.0, (0.85, 0.9, 1.0))
+    elif gs.did_beat("B12"):
+        _say(w, "Trial 1 replay — the bodega already lives.", 4.0, (0.85, 0.9, 1.0))
     _start_beat(w)
 
 
@@ -267,6 +347,9 @@ def _tick(dt):
         return
     dt = max(0.0, min(float(dt), 0.1))
     _portal(w)
+    if STATE["staging"] is not None:
+        _tick_staging(w, dt)
+        return
     if STATE["shift_t0"] is not None:
         _tick_shift(w, pawn)
         return
@@ -408,6 +491,6 @@ def force_shift():
     if w is None:
         unreal.log_warning("[ECHO T1] start Play-In-Editor on %s first" % S.T1_MAP_NAME)
         return False
-    STATE["beat"] = len(TB.BEATS) - 1
+    STATE["beat"] = TB.beat_index("B11")
     _play_shift(w)
     return True

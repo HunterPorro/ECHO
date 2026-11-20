@@ -176,3 +176,59 @@ New mockups in `Docs/mockups/` (generated this pass, no HUD, no real brands):
   level builders + validator aligned to it, duplicate lore handling removed,
   checklist entry-gating fix kept). If anything looks inconsistent, run
   `python3 intro_validate.py` — it is the arbiter.
+
+---
+
+## 8. Actual game build — Trial 1 finished, hub + quests playable (Nov 20, 2026, commit TBD)
+
+Hunter: "start building the actual game." This pass moves past the intro
+plan into playable systems. Full detail in `Docs/game-systems.md`.
+
+- **Trial 1 is now a complete 12-beat sequence** (`trial1_beats.py`:
+  B12 Aftermath added, `ROUTE_AFTERMATH` for the post-snap-back walk).
+  B09 Tyler's shot and B10 John's candle are staged NPC actions with
+  timed lines and real side effects (Cortaz hidden, candle + light on),
+  played by `trial1_runtime.py` (`_complete` starts a stage,
+  `_tick_staging` advances it, `_finish_beat` applies it). The B11
+  snap-back no longer ends the slice: it advances the shared state S0→S1
+  and starts B12; completing B12 ends Trial 1 (chapter 7, hub next).
+  `force_shift()` now targets B11; `_play_shift` parks companions at
+  B11's positions.
+- **Shared campaign state** (`game_state.py`, new, pure): chapter,
+  timeline state, beats, choices, quests, Erased log, flags, headache.
+  Intro S04 writes it and saves `Saved/ECHO_game_state.json`;
+  Trial 1 reads it on start (and loads the JSON in a fresh session);
+  B12 and every quest completion save it. `handoff_intro_to_trial1()`
+  → ch. 6 / Trial 1 map; `handoff_trial1_to_s1()` → ch. 7 / hub map.
+- **Playable timeline ripple** (`timeline_runtime.py`, new): pure
+  `ripple_plan()` + Unreal `begin_ripple()` / `apply_state()`, with the
+  `ECHO.StateActor` + `ECHO.State.<sid>` / `ECHO.State.Base` tagging
+  convention (read per actor, so multi-state actors stay visible) and
+  `layers_for()` Data Layers. +25 headache per ripple.
+- **Side quests are playable beats** (`quest_beats.py`, new: 26 beats for
+  all 9 quests) with a PIE director (`quest_runtime.py`, new: objective /
+  hold / checklist / dialogue / sight / collectible / shift, one active
+  chain, auto-advance, expiry + Erased log, FAR trust, `D.quests()` /
+  `D.start_quest()` / `D.status()` / `D.skip()`).
+- **Hub level** (`hub_levels.py`, new, greybox v0.1, `ECHO_STAGES=hub`):
+  `L_Hub_Lakemont` — 4 districts + ghost lab + wall roof (10-step stair,
+  42 cm rises), 45 quest triggers, 26 beat notes, 12 marks, 8 NPC
+  mannequins, prototype collectible. Wall/checkpoint/barriers exist only
+  in S3/S3a; the ghost lab is outside the timeline (untagged).
+- **New validator** (`echo_validate.py`): intro + trial1 + handoffs +
+  ripple + quests + hub, all data, no editor. **PASSED** (exit 0).
+  `intro_validate.py` still passes. `Kit/tools/mock_run.py hub` builds
+  the hub under a fake Unreal: 178 actors, 0 failures. (Fixed the mock
+  tool's KIT path: it pointed at `Kit/ECHO/Content/Python`, which does
+  not exist in this layout; now `Content/Python`.)
+- **Wiring:** `main.py` gains the `hub`/`hub_level` stage;
+  `echo_build_all.py` imports + reloads the new modules;
+  `init_unreal.py` arms the quest director (env `ECHO_QUEST_DIRECTOR`).
+- Nothing pushed (same auth blocker as §6). Commit locally only; Hunter
+  pushes from his laptop.
+- Still not done / not verified here: no Unreal Editor run (API names,
+  sequence playback, stair climbability, play feel), dialogue is still
+  first-option-only in all three directors, courier follow / medic
+  escort are waypoint checklists not NPC patrols, no vehicle system,
+  no deduction-puzzle UI, hub/intro lights are data only, Trial 1 look
+  (night vs 11 AM) still open.
