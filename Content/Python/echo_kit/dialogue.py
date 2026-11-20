@@ -1,0 +1,226 @@
+"""Dialogue choice system — pure data + session logic, no `unreal` import.
+
+Replaces the v0.1 placeholder in all three directors (intro_runtime,
+trial1_runtime has no dialogue beats, quest_runtime): the FIRST option
+used to be recorded automatically. Now a dialogue beat OPENS a choice
+session and WAITS for a real pick.
+
+The two dialogue formats in the repo are different shapes, so this module
+normalises both into one Choice shape:
+    intro DIALOGUE:  (text, response, tone)        e.g. intro_beats.DIALOGUE
+    quest DIALOGUE:  (tag, text, response)         e.g. quest_beats.DIALOGUE
+Normalised choice: {"id": ..., "text": ..., "response": ..., "tag": ...}
+The id is the tag when the tags are unique (quest convoy: ambush /
+sabotage) and "<beat>.<n>" when they are not — intro choices share a
+tone tag (both P05 options are "tender"), so tone alone cannot tell
+them apart. The tag is kept as the tone / branch name; the id is what
+the save file records.
+
+How a player actually picks in Play-In-Editor (UE 5.8, Python directors):
+there is no UMG widget asset in this repo — a clickable widget is a
+Blueprint asset and cannot be authored as text, so it is a laptop step
+(see Docs/game-systems.md § "Dialogue widget (laptop)"). The usable
+PIE path this module wires up is:
+  1. the director prints the numbered options on screen (print_string)
+     and in the Output Log, then PAUSES the beat (the player can still
+     move; the beat does not complete);
+  2. the player picks in the Output Log Python console:
+         D.choose(1)            # by number, 1-based, as printed
+         D.choose("ambush")     # by tag, for the quest convoy choice
+  3. the director records the pick in the shared GameState (choices +
+     dialogue_log), prints the response line, applies any effect
+     (CHOICE_EFFECTS), and completes the beat.
+Timed beats (P02 speech, T03 Witmore) get a deadline: if the player
+does not pick in time, the session auto-picks the default (option 1)
+and records timed_out=True in the dialogue log, so a replay / the
+validator can tell a rushed pick from a chosen one.
+
+ChoiceSession is pure and clock-injectable, so the offline validator
+can open a session, tick it past the deadline, and check the auto-pick.
+"""
+import time
+
+# Timed dialogue beats: beat id -> seconds to pick before the default fires.
+# P02 is a speech beat (the crowd is waiting); T03 is Witmore pressing him.
+TIMED_SECONDS = {"P02": 10.0, "T03": 15.0}
+DEFAULT_TIMED_SECONDS = 20.0
+
+# Effects a choice has beyond its response line. Tone-only intro choices
+# have no entry here on purpose: they change what Rivers says, never a
+# fixed outcome (intro_beats docstring). The convoy choice is the one
+# branch in the game so far: it sets a flag the later chapters read.
+CHOICE_EFFECTS = {
+    ("Q_FAR_CONVOY.B2", "ambush"): {
+        "flag": "convoy_ambush",
+        "followup": "FAR: the supplies are ours. The Squad will come looking — be ready.",
+    },
+    ("Q_FAR_CONVOY.B2", "sabotage"): {
+        "flag": "convoy_sabotage",
+        "followup": "FAR: the convoy never arrived. Nobody knows why. That is the point.",
+    },
+}
+
+
+def normalize_choices(beat_id, raw, order):
+    """Raw DIALOGUE tuples -> list of normalised choice dicts.
+
+    order="text_response_tag" for intro_beats.DIALOGUE,
+    order="tag_text_response" for quest_beats.DIALOGUE.
+    Raises ValueError on a malformed entry (the validator checks this).
+    """
+    if not raw:
+        raise ValueError("%s has no dialogue choices" % beat_id)
+    out = []
+    for i, entry in enumerate(raw):
+        if not isinstance(entry, (tuple, list)) or len(entry) != 3:
+            raise ValueError("%s choice %d is not a 3-tuple: %r" % (beat_id, i, entry))
+        if order == "text_response_tag":
+            text, response, tag = entry
+        elif order == "tag_text_response":
+            tag, text, response = entry
+        else:
+            raise ValueError("unknown dialogue order %r" % order)
+        if not text or not response or not tag:
+            raise ValueError("%s choice %d has an empty field: %r" % (beat_id, i, entry))
+        out.append({"id": str(tag), "tag": str(tag), "text": str(text),
+                    "response": str(response), "index": i + 1})
+    tags = [c["tag"] for c in out]
+    if len(set(tags)) != len(tags):
+        # Tone tags repeat (both P05 options are "tender"): fall back to
+        # a per-option id so the save can tell the picks apart.
+        for c in out:
+            c["id"] = "%s.%d" % (beat_id, c["index"])
+    return out
+
+
+def effect_for(beat_id, tag):
+    """Choice effect dict, or {} for a tone-only choice."""
+    return dict(CHOICE_EFFECTS.get((beat_id, str(tag)), {}))
+
+
+class ChoiceSession:
+    """One open dialogue prompt. Pure; `now_fn` is injectable for tests."""
+
+    def __init__(self, beat_id, choices, timed_seconds=None, default_index=0, now_fn=None):
+        self.beat_id = beat_id
+        self.choices = list(choices)
+        self.timed_seconds = timed_seconds
+        self.default_index = default_index
+        self._now = now_fn or time.monotonic
+        self.opened_at = self._now()
+        self.picked = None
+        self.timed_out = False
+        self.closed = False
+
+    @property
+    def deadline(self):
+        if self.timed_seconds is None:
+            return None
+        return self.opened_at + self.timed_seconds
+
+    def seconds_left(self):
+        if self.timed_seconds is None:
+            return None
+        return max(0.0, self.deadline - self._now())
+
+    def present_lines(self):
+        """On-screen / log lines, in the order the director prints them."""
+        lines = ["CHOICE (%s):" % self.beat_id]
+        for c in self.choices:
+            lines.append("  %d. %s" % (c["index"], c["text"]))
+        if self.timed_seconds is not None:
+            lines.append("  Pick in %ds (D.choose(1) / D.choose(2) ...), or it defaults to 1." % int(self.timed_seconds))
+        else:
+            lines.append("  Pick with D.choose(1) / D.choose(2) ...")
+        return lines
+
+    def pick(self, which):
+        """Pick by 1-based number, 0-based index, or tag. Returns the choice dict."""
+        if self.closed:
+            raise ValueError("choice session for %s is already closed" % self.beat_id)
+        choice = None
+        if isinstance(which, str):
+            for c in self.choices:
+                if which in (c["id"], c["tag"], c["text"]):
+                    choice = c
+                    break
+            if choice is None:
+                raise ValueError("no choice %r in %s (ids: %s)" % (
+                    which, self.beat_id, [c["id"] for c in self.choices]))
+        else:
+            idx = int(which)
+            if idx >= 1 and idx <= len(self.choices):
+                choice = self.choices[idx - 1]
+            elif 0 <= idx < len(self.choices):
+                choice = self.choices[idx]
+            else:
+                raise ValueError("choice %r out of range for %s (1..%d)" % (
+                    which, self.beat_id, len(self.choices)))
+        self.picked = choice
+        self.closed = True
+        return choice
+
+    def tick(self, dt=None):
+        """Advance the timer. Returns the auto-picked choice on timeout, else None.
+
+        `dt` is accepted for the directors' tick signature but the deadline
+        is wall-clock (monotonic), so a paused editor does not eat the timer.
+        """
+        if self.closed or self.timed_seconds is None:
+            return None
+        if self._now() >= self.deadline:
+            self.timed_out = True
+            self.picked = self.choices[self.default_index]
+            self.closed = True
+            return self.picked
+        return None
+
+
+def open_session(beat_id, raw, order, now_fn=None):
+    """Build a ChoiceSession from a DIALOGUE entry. Timed beats get a deadline."""
+    choices = normalize_choices(beat_id, raw, order)
+    timed = TIMED_SECONDS.get(beat_id)
+    return ChoiceSession(beat_id, choices, timed_seconds=timed, now_fn=now_fn)
+
+
+def record_choice(gs, beat_id, choice, timed_out=False):
+    """Record a pick in the shared GameState. The save records the choice
+    ID (unique per option); the effect is looked up by tag. Returns the
+    effect dict."""
+    gs.complete_beat(beat_id, choice["id"])
+    try:
+        gs.record_choice(beat_id, choice["id"], timed_out=timed_out)
+    except AttributeError:
+        pass  # older save objects without a dialogue log: choices dict still holds it
+    effect = effect_for(beat_id, choice["tag"])
+    if effect.get("flag"):
+        gs.flags.add(effect["flag"])
+    return effect
+
+
+def validate_dialogue(intro_dialogue, quest_dialogue):
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    for bid, raw in intro_dialogue.items():
+        try:
+            normalize_choices(bid, raw, "text_response_tag")
+        except ValueError as exc:
+            errors.append(str(exc))
+    for bid, raw in quest_dialogue.items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
+    for (bid, tag) in CHOICE_EFFECTS:
+        raw = quest_dialogue.get(bid) or intro_dialogue.get(bid)
+        if raw is None:
+            errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
+            continue
+        order = "tag_text_response" if bid in quest_dialogue else "text_response_tag"
+        try:
+            tags = [c["tag"] for c in normalize_choices(bid, raw, order)]
+            if tag not in tags:
+                errors.append("CHOICE_EFFECTS %s/%s has no such choice" % (bid, tag))
+        except ValueError as exc:
+            errors.append(str(exc))
+    return errors

@@ -232,3 +232,66 @@ plan into playable systems. Full detail in `Docs/game-systems.md`.
   escort are waypoint checklists not NPC patrols, no vehicle system,
   no deduction-puzzle UI, hub/intro lights are data only, Trial 1 look
   (night vs 11 AM) still open.
+
+---
+
+## 9. Dialogue, puzzles, patrols, lighting, drive scaffold (Nov 20, 2026, commit TBD)
+
+Hunter: "Keep building." This pass closes the five known gaps from §8,
+in this order. Full detail in `Docs/game-systems.md` (updated).
+
+- **Dialogue is real now** (`dialogue.py`, new, pure): a ChoiceSession
+  opens on every dialogue beat in all three directors and WAITS. Options
+  are printed on screen; the player picks with `D.choose(1)` /
+  `D.choose("ambush")` in the Output Log Python console. Timed beats
+  (P02 speech 10 s, T03 Witmore 15 s) auto-pick option 1 on deadline and
+  record `timed_out=True`. Picks are recorded in the shared GameState
+  (`choices` + new `dialogue_log`, JSON round-trip safe). The convoy
+  choice is the game's first real branch: ambush / sabotage sets a flag
+  (`convoy_ambush` / `convoy_sabotage`) later chapters read. Intro
+  choices stay tone-only. **Validator caught a real bug here**: intro
+  options share a tone tag (both P05 options are "tender"), so tone
+  cannot be the choice id — ids are now the tag when unique, else
+  `<beat>.<n>` (P05.2). A clickable UMG widget is still a laptop
+  Blueprint step (spec in game-systems.md); the console path is the
+  usable PIE path today.
+- **Deduction puzzles are playable** (`puzzles.py`, new, pure): R03
+  board (link 3 CCTV stills to suspects, any order), T02 formula
+  (place 3 equations in order), S03 target (pick Cortaz from 3 files).
+  The beat opens a PuzzleSession and waits for `D.link()` / `D.place()`
+  / `D.pick()`; wrong answers are rejected with feedback, never a fail;
+  `D.hint()` after 2 wrong tries, answer shape after 5.
+- **NPCs actually move** (`patrols.py`, new, pure + one actor helper):
+  Patrol (loop/pingpong/once), Follow, Escort, CourierWalk. Trial 1
+  companions Tyler/John walk to beat marks (220 cm/s) instead of
+  warping; intro robbers patrol during I03/A02; the courier walks his
+  route and WAITS if the player falls behind; the medic follows the
+  player and waits if the player gets too far ahead; 6 hub NPCs patrol
+  their posts. Routes reuse the checklist trigger centres, so patrols
+  and beats cannot drift (validator checks this).
+- **Lighting is applied** (`lighting.py`, new): `light_plan()` (pure:
+  kind inferred — Overcast/StreetMoon directional, PortalCore/WallFlood
+  spot, rest point), `apply_lights()` spawns the actors tagged
+  `ECHO.Light.<map>.<label>` at the end of `intro_levels.build_map()`
+  and `hub_levels.build_map()`, and `apply_beat()` retunes them per
+  beat from the directors (board lamp brightest in R03, portal up in
+  S01...). Mock builds now spawn the lights: hub 184 actors (was 178),
+  intro 239 (11 lights).
+- **A01 drive is scaffolded** (`vehicles.py`, new, pure + hooks):
+  DriveSession (idle -> driving -> parked, rain-speed warning, brake),
+  route PlayerStart -> park point (200, 0). Status is honestly
+  SCAFFOLDING: no WheeledVehicle Blueprint / car mesh exists yet, so
+  the intro director falls back to the walk objective and says so when
+  no actor tagged `ECHO.Vehicle.A01` exists; when the Blueprint lands
+  (laptop step, spec in vehicles.py), A01 drives it (`D.drive()` /
+  `D.brake()`).
+- **Validation:** `echo_validate.py` gained 5 sections (dialogue,
+  puzzles, patrols, lighting, vehicles) and now PASSES end to end;
+  `intro_validate.py` still passes; `mock_run.py hub` 0 failures
+  (184 actors), `mock_run.py intro` 0 failures (239 actors); the three
+  directors import and `status()` cleanly under the fake Unreal.
+- Nothing pushed (same auth blocker). Commit locally only; Hunter
+  pushes from his laptop.
+- Still not done: no Unreal Editor run (API names, sequence playback,
+  play feel), no UMG dialogue widget (console picks only), no vehicle
+  asset, Trial 1 look (night vs 11 AM) still open — T1_LOOK untouched.

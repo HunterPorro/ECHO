@@ -110,16 +110,21 @@ Side quests expire when their state window closes and are logged "Erased".
 1. `ECHO_STAGES=intro` build — creates the 4 new maps (greybox v0.1).
 2. Play-In-Editor on the gala: P01–P05 with the intro director (already armed).
 3. Play-In-Editor on each new map: beats, holds, stealth, checklists.
-4. Lighting pass: apply `intro_levels.LIGHTS` with `trial1.light()`.
+4. Lighting pass: DONE in code — `lighting.apply_lights()` runs at the
+   end of `build_map()` (see `Docs/game-systems.md`); the editor pass is
+   judging it in play, not applying it.
 5. MRQ renders of the intro (gala preset exists; intro presets are TODO).
 6. Asset swaps per `Kit/ASSETS.md`: MetaHuman cast (Rivers, Isabella,
    assistant, Witmore), Echo car mesh (City Sample Vehicles / Epic Automotive
    Materials), Megascans surfaces. All free, check licence on the listing.
-7. Dialogue choice UI (widget) — v0.1 records the first option only.
-8. Deduction puzzles (R03 board, T02 formula, S03 target file) — data is in
-   the beats; the interaction UI is TODO.
-9. A01 night drive — chapter-specific driving; no vehicle system exists yet
-   (ChaosVehiclesPlugin is enabled in the .uproject).
+7. Dialogue choice UI: DONE as a console path (`dialogue.py`,
+   `D.choose(1)` / `D.choose("ambush")`, timed auto-pick). A clickable
+   UMG widget is still a laptop Blueprint step (spec in game-systems.md).
+8. Deduction puzzles (R03 board, T02 formula, S03 target file): DONE as
+   playable sessions (`puzzles.py`, `D.link()` / `D.place()` / `D.pick()`).
+9. A01 night drive: SCAFFOLDED (`vehicles.py`, DriveSession). Needs the
+   `BP_RiversCar` WheeledVehicle Blueprint on the laptop; until then the
+   beat walks the route and says so.
 
 ## Blockers / open questions (for Hunter)
 

@@ -22,7 +22,9 @@ the bodega counter is alive in S1-S5; the ghost lab is tagged for no
 state at all — it is outside the timeline, so the ripple never touches it.
 Everything else is Base.
 
-LIGHTS are DATA only in v0.1, same as intro_levels.py.
+LIGHTS are applied by lighting.py (lighting.apply_lights) at the end of
+build_map() — point/spot/directional actors, tagged ECHO.Light.<map>,
+retuned per beat by the quest director (lighting.apply_beat).
 
 Run from the editor (Hunter's laptop):  ECHO_STAGES=hub python echo_build_all.py
 or in the Output Log Python console:  from echo_kit import hub_levels; hub_levels.build_all()
@@ -247,9 +249,12 @@ def build_map(map_name=MAP_HUB):
         _props()
     with U.step("hub gameplay %s" % map_name):
         _gameplay()
+    with U.step("hub lights %s" % map_name):
+        from . import lighting as LT
+        LT.apply_lights(U.editor_world(), map_name, LIGHTS)
     with U.step("save hub level %s" % map_name):
         unreal.EditorAssetLibrary.save_asset(S.MAP_DIR + "/" + map_name)
-    log("hub level built: %s (lights are data only - see LIGHTS in hub_levels.py)" % map_name)
+    log("hub level built: %s (lights applied — see LIGHTS in hub_levels.py)" % map_name)
     return map_name
 
 

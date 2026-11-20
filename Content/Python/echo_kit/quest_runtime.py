@@ -21,32 +21,44 @@ Mechanics (all data in quest_beats.py):
     objective    walk into the trigger
     hold         stand in the trigger for the listed seconds
     checklist    enter each listed trigger once (posters, scouts, echoes)
-    dialogue     prints the choices, records the FIRST option as the v0.1
-                 pick (same placeholder as intro_runtime.py) — a real
-                 choice widget is a laptop task
+    dialogue     a ChoiceSession (dialogue.py) opens and WAITS — the
+                 player picks with D.choose(1) / D.choose("ambush") in
+                 the Output Log Python console. The convoy choice sets a
+                 flag (convoy_ambush / convoy_sabotage) the later
+                 chapters read. No more first-option auto-pick.
     sight        Timeline Sight: hold, +headache (1 per second held)
     collectible  pick up the object (the prototype)
     shift        the seam opens; the player is teleported to the ghost lab
 
-FAR trust is derived from completed quests (quests.far_trust); S3a needs
->= 3. Completing a quest writes the shared campaign state
-(game_state.py) and saves it to Saved/ECHO_game_state.json.
+NPCs actually move (patrols.py): the courier walks his route and waits
+if the player falls behind; the medic follows the player and waits if
+the player gets too far ahead; the hub NPCs patrol their posts.
 """
 import os
 import time
 
 import unreal
 
+from . import dialogue as DLG
 from . import game_state as GS
+from . import lighting as LT
+from . import patrols as PT
 from . import quest_beats as QB
 from . import quests as Q
 from . import settings as S
 
 QUEST_DIRECTOR_AUTOSTART = os.environ.get("ECHO_QUEST_DIRECTOR", "1") != "0"
 
+# Hub NPC name -> patrol spec in patrols.PATROLS (ambient loops).
+AMBIENT_PATROLS = {"FARContact": "hub_far_contact", "Printer": "hub_printer",
+                   "Commander": "hub_commander", "Protester1": "hub_protester1",
+                   "Protester2": "hub_protester2", "Protester3": "hub_protester3"}
+
 STATE = {"cb": None, "world": None, "active": None, "beat": None,
          "hold": {}, "checklist_done": set(), "inside": set(),
-         "msgs": {}, "errors": 0}
+         "msgs": {}, "errors": 0, "choice": None,
+         "courier": None, "medic": None, "ambient": {},
+         "courier_warned": False, "medic_warned": False}
 MAP_KEY = "L_Hub"
 
 
@@ -110,6 +122,86 @@ def _inside(p, trig):
     return all(abs(p[i] - c[i]) <= size[i] / 2.0 for i in range(3))
 
 
+def _npc_actor(w, name):
+    actors = _tagged(w, "Q.NPC." + name)
+    return actors[0] if actors else None
+
+
+def _set_pos(actor, pos):
+    try:
+        actor.set_actor_location(unreal.Vector(*pos), False, True)
+    except Exception:
+        pass
+
+
+def _tick_patrols(w, pawn, dt):
+    """Move the NPCs: ambient hub patrols every tick; the courier on his
+    route during Q_LAB_COURIER.B1; the medic following the player during
+    Q_LAB_MEDIC.B2."""
+    # Ambient: hub NPCs patrol their posts, quest or no quest.
+    for name, spec_name in AMBIENT_PATROLS.items():
+        patrol = STATE["ambient"].get(name)
+        if patrol is None:
+            spec = PT.PATROLS[spec_name]
+            patrol = STATE["ambient"][name] = PT.Patrol(spec["waypoints"], spec["mode"],
+                                                        spec["speed"], spec["pause"])
+            actor = _npc_actor(w, name)
+            if actor is not None:
+                try:
+                    v = actor.get_actor_location()
+                    patrol.pos = (v.x, v.y, v.z)
+                except Exception:
+                    pass
+        actor = _npc_actor(w, name)
+        if actor is None:
+            continue
+        try:
+            v = actor.get_actor_location()
+            patrol.pos = (v.x, v.y, v.z)
+        except Exception:
+            pass
+        pos, _status = patrol.step(dt)
+        _set_pos(actor, pos)
+    try:
+        v = pawn.get_actor_location()
+        player_pos = (v.x, v.y, v.z)
+    except Exception:
+        return
+    # The courier walks his route and waits if the player falls behind.
+    if STATE["beat"] == "Q_LAB_COURIER.B1" and STATE["courier"] is not None:
+        actor = _npc_actor(w, "Courier")
+        if actor is not None:
+            try:
+                v = actor.get_actor_location()
+                npc_pos = (v.x, v.y, v.z)
+            except Exception:
+                npc_pos = PT.COURIER_ROUTE[0]
+            pos, status = STATE["courier"].update(dt, npc_pos, player_pos)
+            _set_pos(actor, pos)
+            if status == "waiting_for_player" and not STATE["courier_warned"]:
+                STATE["courier_warned"] = True
+                _say(w, "The courier stopped — you fell behind. Catch up.", 4.0, color=(1.0, 0.7, 0.4))
+            elif status != "waiting_for_player":
+                STATE["courier_warned"] = False
+    # The medic follows the player; too far ahead and she waits.
+    if STATE["beat"] == "Q_LAB_MEDIC.B2" and STATE["medic"] is not None:
+        actor = _npc_actor(w, "Medic")
+        if actor is not None:
+            try:
+                v = actor.get_actor_location()
+                npc_pos = (v.x, v.y, v.z)
+            except Exception:
+                npc_pos = PT.MEDIC_ROUTE[0]
+            pos, status = STATE["medic"].update(dt, npc_pos, player_pos)
+            _set_pos(actor, pos)
+            if status == "waiting" and not STATE["medic_warned"]:
+                STATE["medic_warned"] = True
+                _say(w, "She stopped — she will not follow you that far. Go back for her.",
+                     4.0, color=(1.0, 0.7, 0.4))
+            elif status != "waiting":
+                STATE["medic_warned"] = False
+
+
 # ----------------------------------------------------------------------------------- quests
 def available_quests():
     """Unfinished quests available in the current timeline state."""
@@ -155,6 +247,21 @@ def _start_beat(w):
     b = QB.beat(STATE["beat"])
     if b is None:
         return
+    STATE["choice"] = None
+    STATE["courier"] = None
+    STATE["medic"] = None
+    STATE["courier_warned"] = False
+    STATE["medic_warned"] = False
+    if b["id"] == "Q_LAB_COURIER.B1":
+        STATE["courier"] = PT.CourierWalk()
+    elif b["id"] == "Q_LAB_MEDIC.B2":
+        STATE["medic"] = PT.Escort()
+    # Beat lighting: retune the hub's spawned lights for this beat.
+    try:
+        from . import hub_levels as HL
+        LT.apply_beat(w, QB.MAP_HUB, b["id"], HL.LIGHTS)
+    except Exception:
+        pass
     if b.get("on_start"):
         _say(w, b["on_start"], 5.0, (0.85, 0.9, 1.0))
     _say(w, "OBJECTIVE: " + b["objective"], 6.0, key="obj")
@@ -163,6 +270,9 @@ def _start_beat(w):
 def _complete(w, b):
     gs = GS.get_state()
     gs.complete_beat(b["id"])
+    STATE["choice"] = None
+    STATE["courier"] = None
+    STATE["medic"] = None
     if b.get("on_done"):
         _say(w, b["on_done"], 6.0, (0.65, 0.95, 0.65))
     q = next((x for x in Q.QUESTS if x["id"] == b["quest"]), None)
@@ -184,7 +294,9 @@ def _complete(w, b):
 def _reset(w):
     GS.load_shared()
     STATE.update({"world": w, "active": None, "beat": None, "hold": {},
-                  "checklist_done": set(), "inside": set(), "msgs": {}})
+                  "checklist_done": set(), "inside": set(), "msgs": {},
+                  "choice": None, "courier": None, "medic": None, "ambient": {},
+                  "courier_warned": False, "medic_warned": False})
     gs = GS.get_state()
     for qid in gs.erased_quests():
         q = next((x for x in Q.QUESTS if x["id"] == qid), None)
@@ -207,6 +319,7 @@ def _tick(dt):
     if pawn is None:
         return
     dt = max(0.0, min(float(dt), 0.1))
+    _tick_patrols(w, pawn, dt)
     b = QB.beat(STATE["beat"])
     if b is None:
         return
@@ -235,14 +348,13 @@ def _tick(dt):
         return
     kind = trig[0]
     if kind == "dialogue":
-        if b["trigger"] in entered:
-            choices = QB.DIALOGUE.get(b["id"], [])
-            if choices:
-                pick = choices[0]
-                _say(w, "CHOICE: %s" % pick[1], 5.0, (0.85, 0.9, 1.0))
-                _say(w, pick[2], 5.0, (0.85, 0.9, 1.0))
-                GS.get_state().complete_beat(b["id"], pick[0])
-            _complete(w, b)
+        # Real choice: open the session and WAIT for D.choose(). The
+        # convoy choice is the game's first branch (ambush / sabotage).
+        if b["trigger"] in entered and STATE["choice"] is None:
+            raw = QB.DIALOGUE.get(b["id"], [])
+            STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response")
+            for line in STATE["choice"].present_lines():
+                _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
         return
     if kind == "shift":
         if b["trigger"] in now_in:
@@ -312,12 +424,35 @@ def stop():
 def status():
     gs = GS.get_state()
     b = QB.beat(STATE["beat"])
-    s = "quest %s | beat %s (%s) | FAR trust %d | state %s | available %s" % (
+    s = "quest %s | beat %s (%s) | FAR trust %d | state %s | choice %s | available %s" % (
         STATE["active"] or "-", b["id"] if b else "-",
         b["name"] if b else "none", gs.far_trust, gs.timeline_sid,
+        STATE["choice"].beat_id if STATE["choice"] else "-",
         ", ".join(q["id"] for q in available_quests()) or "-")
     unreal.log("[ECHO QUEST] " + s)
     return s
+
+
+def choose(which):
+    """Pick the open quest dialogue choice: D.choose(1) or D.choose("ambush")."""
+    w = _world()
+    b = QB.beat(STATE["beat"])
+    session = STATE["choice"]
+    if session is None or b is None:
+        _say(w, "No dialogue choice is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    try:
+        choice = session.pick(which)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, color=(1.0, 0.7, 0.4))
+        return None
+    effect = DLG.record_choice(GS.get_state(), b["id"], choice)
+    _say(w, "CHOICE: %s" % choice["text"], 5.0, (0.85, 0.9, 1.0))
+    _say(w, choice["response"], 5.0, (0.85, 0.9, 1.0))
+    if effect.get("followup"):
+        _say(w, effect["followup"], 5.0, color=(0.65, 0.95, 0.65))
+    _complete(w, b)
+    return choice
 
 
 def quests():

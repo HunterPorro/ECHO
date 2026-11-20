@@ -1,0 +1,274 @@
+"""NPC patrols / follow / escort — pure movement logic, no `unreal` import
+except for the one actor-moving helper at the bottom.
+
+Before this pass the courier "follow" and the medic "escort" were
+waypoint checklists and the NPCs were static mannequins (game-systems.md
+"Known gaps"). Now the NPCs actually move:
+
+    Patrol      a looping / ping-pong / one-way route of waypoints, with a
+                pause at each stop (hub ambient NPCs, the robbers in the
+                killers' house, the wall patrol)
+    Follow      an NPC walks toward a moving leader (the player, or the
+                courier the player is tailing) at a capped speed and stops
+                inside `stop_dist` — used for Trial 1 companions Tyler/John
+                (they walk to their beat marks instead of warping) and for
+                the courier, who walks his route and WAITS at the next
+                waypoint if the player falls too far behind
+    Escort      like Follow, but the NPC is the one being led: the medic
+                follows the player, and if the player gets further than
+                `max_dist` she stops and waits (the director warns the
+                player) instead of teleporting after them
+
+All distances are cm, all speeds cm/s, matching the beat data (template
+walk 165 cm/s, run 500 cm/s — settings.py T1_WALK_SPEED / T1_RUN_SPEED).
+A Patrol/Follow/Escort is pure: `step(dt, ...)` returns the new position
+and a status string, so the offline validator can run a whole patrol
+without Unreal. The directors call `move_actor()` to apply the position
+to a real actor each tick.
+"""
+import math
+
+# --- route data ------------------------------------------------------------
+# Waypoints are (x, y, z) in the map's own grid. They reuse the trigger
+# centres in quest_beats / intro_beats so patrols and beats can never
+# drift apart: the validator checks every waypoint against the same
+# CHECKLIST trigger centres.
+PATROLS = {
+    # Hub ambient NPCs (L_Hub_Lakemont): small loops around their post.
+    "hub_far_contact": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                        "waypoints": [(-2000, -500, 120), (-1900, -600, 120), (-2100, -600, 120)]},
+    "hub_printer": {"mode": "loop", "speed": 60.0, "pause": 3.0,
+                    "waypoints": [(-2100, -600, 120), (-2000, -600, 120)]},
+    "hub_commander": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                      "waypoints": [(1500, -2000, 120), (1600, -1900, 120), (1400, -1900, 120)]},
+    "hub_protester1": {"mode": "pingpong", "speed": 70.0, "pause": 1.0,
+                       "waypoints": [(2150, 450, 120), (2250, 550, 120)]},
+    "hub_protester2": {"mode": "pingpong", "speed": 70.0, "pause": 1.0,
+                       "waypoints": [(2250, 550, 120), (2200, 650, 120)]},
+    "hub_protester3": {"mode": "pingpong", "speed": 70.0, "pause": 1.0,
+                       "waypoints": [(2200, 650, 120), (2150, 450, 120)]},
+    "hub_wall_patrol": {"mode": "loop", "speed": 120.0, "pause": 1.0,
+                        "waypoints": [(2500, -300, 120), (2500, 300, 120), (1500, 500, 120), (1500, -300, 120)]},
+    # Intro robbers (L_Intro_KillersHouse, A02): they patrol the living
+    # room while Rivers sneaks in — the stealth beat is about their route.
+    "killers_robber1": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
+                        "waypoints": [(1700, 300, 0), (1600, 0, 0), (1700, -300, 0)]},
+    "killers_robber2": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
+                        "waypoints": [(1700, -300, 0), (1600, 0, 0), (1700, 300, 0)]},
+    # Home robbers (L_Intro_RiversHome, I03): torch beams sweep the hall.
+    "home_robber1": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                     "waypoints": [(1200, 300, 0), (900, 0, 0)]},
+    "home_robber2": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                     "waypoints": [(1200, -300, 0), (900, 0, 0)]},
+    # Lab assistant (L_Intro_Lab, S01): works the control desks.
+    "lab_assistant": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                      "waypoints": [(800, 900, 0), (500, 900, 0), (800, 700, 0)]},
+}
+
+# Follow / escort routes, as waypoint lists the NPC walks in order.
+# The courier route IS the Q_LAB_COURIER.B1 checklist (bodega -> yard ->
+# service door); the medic route IS the Q_LAB_MEDIC.B2 checklist.
+COURIER_ROUTE = [(-1800, 1200, 120), (-2000, 1400, 120), (-2200, 1500, 120)]
+MEDIC_ROUTE = [(-2200, 1500, 120), (-2000, 1400, 120), (-2000, -500, 120)]
+COURIER_SPEED = 120.0     # cm/s — the player walks at 165, so they can keep up
+MEDIC_SPEED = 180.0       # she follows the player; faster than walk, slower than run
+FOLLOW_SPEED = 220.0      # Trial 1 companions walking to a beat mark
+FOLLOW_STOP_DIST = 300.0  # stop this far from the leader
+ESCORT_MAX_DIST = 1200.0  # further than this, the escort waits
+COURIER_WAIT_DIST = 1500.0  # further than this behind, the courier waits at the next waypoint
+
+
+def _dist(a, b):
+    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
+
+
+def _toward(pos, target, step):
+    """Move `pos` toward `target` by at most `step` cm. Returns (new pos, arrived)."""
+    d = _dist(pos, target)
+    if d <= step or d == 0:
+        return tuple(target), True
+    k = step / d
+    return (pos[0] + (target[0] - pos[0]) * k,
+            pos[1] + (target[1] - pos[1]) * k,
+            pos[2] + (target[2] - pos[2]) * k), False
+
+
+class Patrol:
+    """A waypoint route. mode: loop | pingpong | once."""
+
+    def __init__(self, waypoints, mode="loop", speed=100.0, pause=0.0):
+        if len(waypoints) < 2:
+            raise ValueError("a patrol needs at least 2 waypoints")
+        if mode not in ("loop", "pingpong", "once"):
+            raise ValueError("unknown patrol mode %r" % mode)
+        self.waypoints = [tuple(w) for w in waypoints]
+        self.mode = mode
+        self.speed = float(speed)
+        self.pause = float(pause)
+        self.pos = self.waypoints[0]
+        self.idx = 1
+        self.direction = 1
+        self.pause_t = 0.0
+        self.done = False
+
+    def step(self, dt):
+        """Advance by dt seconds. Returns (pos, status) where status is
+        'moving' | 'paused' | 'arrived' (a waypoint) | 'done' (once route)."""
+        if self.done:
+            return self.pos, "done"
+        if self.pause_t > 0:
+            self.pause_t = max(0.0, self.pause_t - dt)
+            return self.pos, "paused"
+        target = self.waypoints[self.idx]
+        self.pos, arrived = _toward(self.pos, target, self.speed * dt)
+        if not arrived:
+            return self.pos, "moving"
+        self.pause_t = self.pause
+        status = "arrived"
+        if self.mode == "loop":
+            self.idx = (self.idx + 1) % len(self.waypoints)
+        elif self.mode == "pingpong":
+            if self.idx + self.direction >= len(self.waypoints) or self.idx + self.direction < 0:
+                self.direction *= -1
+            self.idx += self.direction
+        else:  # once
+            if self.idx >= len(self.waypoints) - 1:
+                self.done = True
+                status = "done"
+            else:
+                self.idx += 1
+        return self.pos, status
+
+
+class Follow:
+    """Walk toward a moving leader, stop inside stop_dist. `update(dt,
+    npc_pos, leader_pos)` returns (new pos, status)."""
+
+    def __init__(self, speed=FOLLOW_SPEED, stop_dist=FOLLOW_STOP_DIST):
+        self.speed = float(speed)
+        self.stop_dist = float(stop_dist)
+
+    def update(self, dt, npc_pos, leader_pos):
+        if _dist(npc_pos, leader_pos) <= self.stop_dist:
+            return tuple(npc_pos), "waiting"
+        pos, _arrived = _toward(npc_pos, leader_pos, self.speed * dt)
+        return pos, "following"
+
+
+class Escort:
+    """An NPC following the player. If the player gets further than
+    max_dist away, the NPC stops and waits (status 'waiting') instead of
+    teleporting after them. Returns (new pos, status)."""
+
+    def __init__(self, speed=MEDIC_SPEED, stop_dist=250.0, max_dist=ESCORT_MAX_DIST):
+        self.speed = float(speed)
+        self.stop_dist = float(stop_dist)
+        self.max_dist = float(max_dist)
+
+    def update(self, dt, npc_pos, leader_pos):
+        d = _dist(npc_pos, leader_pos)
+        if d > self.max_dist:
+            return tuple(npc_pos), "waiting"
+        if d <= self.stop_dist:
+            return tuple(npc_pos), "with_you"
+        pos, _arrived = _toward(npc_pos, leader_pos, self.speed * dt)
+        return pos, "following"
+
+
+class CourierWalk:
+    """The courier walks his route (COURIER_ROUTE) at COURIER_SPEED and
+    WAITS at the next waypoint if the player is further than
+    COURIER_WAIT_DIST behind him — he will not outrun the player and
+    vanish. `update(dt, npc_pos, player_pos)` returns (pos, status)."""
+
+    def __init__(self, waypoints=None, speed=COURIER_SPEED):
+        self.patrol = Patrol(waypoints or COURIER_ROUTE, mode="once",
+                             speed=speed, pause=0.0)
+        self.waiting = False
+
+    def update(self, dt, npc_pos, player_pos):
+        self.patrol.pos = tuple(npc_pos)
+        if _dist(npc_pos, player_pos) > COURIER_WAIT_DIST:
+            self.waiting = True
+            return tuple(npc_pos), "waiting_for_player"
+        self.waiting = False
+        pos, status = self.patrol.step(dt)
+        return pos, status
+
+
+# --- Unreal application ----------------------------------------------------
+try:
+    import unreal
+except ImportError:  # offline / validator
+    unreal = None
+
+
+def move_actor(actor, target, dt, speed):
+    """Move a real actor toward (x, y, z) at `speed` cm/s for `dt` seconds.
+    Returns True when it arrived. No-op (False) offline."""
+    if unreal is None or actor is None:
+        return False
+    try:
+        v = actor.get_actor_location()
+        pos = (v.x, v.y, v.z)
+        new_pos, arrived = _toward(pos, tuple(target), float(speed) * float(dt))
+        actor.set_actor_location(unreal.Vector(*new_pos), False, True)
+        return arrived
+    except Exception:
+        return False
+
+
+def validate_patrols():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    for name, spec in PATROLS.items():
+        try:
+            p = Patrol(spec["waypoints"], spec["mode"], spec["speed"], spec["pause"])
+            # a full loop must return to the start (loop) or the far end (pingpong)
+            for _ in range(2000):
+                _pos, status = p.step(0.1)
+                if p.mode == "loop" and p.idx == 0 and status in ("arrived", "paused"):
+                    break
+                if p.mode == "pingpong" and p.idx == 0:
+                    break
+            else:
+                errors.append("patrol %s never completed a loop in 200 s" % name)
+        except ValueError as exc:
+            errors.append("patrol %s: %s" % (name, exc))
+    # courier: walks the whole route in ~40 s at 120 cm/s, waits if the player lags
+    c = CourierWalk()
+    pos = COURIER_ROUTE[0]
+    far_player = (0, 0, 120)
+    _pos, status = c.update(0.1, pos, far_player)
+    if status != "waiting_for_player":
+        errors.append("courier did not wait for a far-behind player")
+    pos = COURIER_ROUTE[0]
+    for _ in range(600):
+        pos, status = c.update(0.1, pos, pos)
+        if status == "done":
+            break
+    else:
+        errors.append("courier did not finish his route in 60 s")
+    # escort: waits past max_dist, follows inside it, stops close by
+    e = Escort()
+    _pos, status = e.update(0.1, (0, 0, 0), (5000, 0, 0))
+    if status != "waiting":
+        errors.append("escort did not wait for a far-away player")
+    _pos, status = e.update(0.1, (0, 0, 0), (500, 0, 0))
+    if status != "following":
+        errors.append("escort did not follow a nearby player")
+    _pos, status = e.update(0.1, (0, 0, 0), (100, 0, 0))
+    if status != "with_you":
+        errors.append("escort did not stop close to the player")
+    # follow: walks to the leader, stops inside stop_dist
+    f = Follow(speed=220.0, stop_dist=300.0)
+    pos = (0, 0, 0)
+    for _ in range(200):
+        pos, status = f.update(0.1, pos, (1000, 0, 0))
+        if status == "waiting":
+            break
+    else:
+        errors.append("follow never reached its leader")
+    if _dist(pos, (1000, 0, 0)) > 300.0 + 25.0:
+        errors.append("follow stopped %.0f cm from its leader" % _dist(pos, (1000, 0, 0)))
+    return errors

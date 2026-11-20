@@ -1,0 +1,274 @@
+"""Lighting — the apply pass for the intro + hub LIGHTS data.
+
+LIGHTS were data-only in v0.1 (intro_levels.LIGHTS, hub_levels.LIGHTS):
+"the laptop pass applies them with trial1.light()". This module IS that
+pass, as real code instead of a note:
+
+    light_plan(map_name, lights)   pure: every entry -> a spawn spec
+                                   (label, loc, kelvin, cd, radius, kind,
+                                   target) with kind inferred from the label
+    apply_lights(w, map_name, lights)
+                                   editor: spawns the Point/Spot/Directional
+                                   actors, tags them ECHO.Light.<map>.<label>
+                                   so a later pass can find and retune them
+    beat_light_plan(map_name, beat_id, lights)
+                                   pure: per-beat intensity multipliers
+                                   (e.g. the board is the brightest thing
+                                   in the garage during R03)
+    apply_beat(w, map_name, beat_id, lights)
+                                   editor: retunes the spawned lights for a
+                                   beat (base cd x multiplier), called by
+                                   the directors on _start_beat
+
+Kind inference (the LIGHTS tuples carry no kind): "Overcast" and the hub
+"StreetMoon" are the sky — DirectionalLight, high up, aimed down.
+"PortalCore" and "WallFlood" are aimed — SpotLight, target straight down
+(portal) or across the wall (flood). Everything else is a practical —
+PointLight. The builders call apply_lights() at the end of build_map(),
+so a rebuilt level gets its lights; apply_beat() is the runtime half.
+
+Nothing here touches the gala or Trial 1 lights (gala.py / trial1.py own
+theirs). T1_LOOK is untouched — this pass does not change Trial 1's look.
+"""
+try:
+    import unreal
+except ImportError:  # offline / validator
+    unreal = None
+
+# util is imported lazily inside the editor-only functions below: it
+# imports `unreal` at module level, so a top-level import here would
+# make this module unimportable offline (the validator imports it).
+
+# Directional (sky) lights, by label. Everything aimed is a spot, the
+# rest are point practicals.
+DIRECTIONAL_LABELS = {"Overcast", "StreetMoon"}
+SPOT_LABELS = {"PortalCore", "WallFlood"}
+
+# Beat -> {light label: intensity multiplier}. Only beats that change
+# the light are listed; anything unlisted keeps its base intensity.
+# Intro beats are in intro_beats.py, quest beats in quest_beats.py.
+BEAT_LIGHTS = {
+    # Intro: the garage board is the brightest thing in the room (R03),
+    # the whiteboard glows in the dark garage (T01/T02), the portal
+    # fills the lab (S01) and dims when the assistant is caged (S02),
+    # the robbers' torches are the only light in the house (I03),
+    # the TV is the light on shaking hands (A03).
+    "R03": {"GarageWorkLamp": 1.6, "HallLamp": 0.4},
+    "T01": {"GarageWorkLamp": 1.8, "HallLamp": 0.3},
+    "T02": {"GarageWorkLamp": 1.8, "HallLamp": 0.3},
+    "T03": {"HarvardLamp": 1.4},
+    "S01": {"PortalCore": 1.5, "LabHaze": 1.2, "ControlRoom": 0.8},
+    "S02": {"PortalCore": 0.8, "ControlRoom": 0.6},
+    "S04": {"PortalCore": 2.0, "LabHaze": 1.5},
+    "I03": {"LivingWindow": 0.5, "HallLamp": 0.3},
+    "A03": {"TVGlow": 1.5, "StreetLamp": 0.5},
+    "R02": {"Overcast": 1.0, "ChapelGlow": 1.3},
+    # Hub: the jammer dies, so the wall flood drops (Q_FAR_RADIO.B2);
+    # the ghost lab glows when the seam opens (Q_LAB_GHOST.B1).
+    "Q_FAR_RADIO.B2": {"WallFlood": 0.5},
+    "Q_FAR_RADIO.B3": {"WallFlood": 0.3},
+    "Q_LAB_GHOST.B1": {"GhostLabGlow": 1.6},
+    "Q_LAB_GHOST.B3": {"GhostLabGlow": 2.0},
+}
+
+
+def kind_for(label):
+    if label in DIRECTIONAL_LABELS:
+        return "directional"
+    if label in SPOT_LABELS:
+        return "spot"
+    return "point"
+
+
+def light_plan(map_name, lights):
+    """Pure: LIGHTS entries -> spawn specs. `lights` is a list of
+    (label, loc, kelvin, cd, radius) — the shape in intro_levels.LIGHTS
+    and hub_levels.LIGHTS. Raises ValueError on a bad entry."""
+    plan = []
+    seen = set()
+    for entry in lights:
+        if len(entry) != 5:
+            raise ValueError("%s light entry %r is not (label, loc, kelvin, cd, radius)" % (map_name, entry))
+        label, loc, kelvin, cd, radius = entry
+        if label in seen:
+            raise ValueError("%s has two lights called %s" % (map_name, label))
+        seen.add(label)
+        if not (1500 <= kelvin <= 12000):
+            raise ValueError("%s light %s kelvin %s out of range" % (map_name, label, kelvin))
+        if cd <= 0 or radius <= 0:
+            raise ValueError("%s light %s has cd %s / radius %s" % (map_name, label, cd, radius))
+        kind = kind_for(label)
+        target = None
+        if kind == "spot":
+            target = (loc[0], loc[1], 0) if label == "PortalCore" else (loc[0] - 500, loc[1], 0)
+        plan.append({"map": map_name, "label": label, "loc": tuple(loc),
+                     "kelvin": kelvin, "cd": float(cd), "radius": float(radius),
+                     "kind": kind, "target": target})
+    return plan
+
+
+def beat_light_plan(map_name, beat_id, lights):
+    """Pure: [(label, base cd, multiplier, new cd)] for a beat's lights.
+    Beats with no entry return every light at 1.0 (no change)."""
+    plan = light_plan(map_name, lights)
+    mults = BEAT_LIGHTS.get(beat_id, {})
+    out = []
+    for spec in plan:
+        mult = float(mults.get(spec["label"], 1.0))
+        out.append((spec["label"], spec["cd"], mult, spec["cd"] * mult))
+    return out
+
+
+def _set_light_props(comp, spec):
+    """Intensity / temperature / radius on a light component, across the
+    UE-version property names (same pattern as util.set_prop)."""
+    from . import util as U
+    try:
+        comp.set_mobility(unreal.ComponentMobility.MOVABLE)
+    except Exception:
+        pass
+    U.set_prop(comp, "intensity_units", unreal.LightUnits.CANDELAS, quiet=True)
+    U.set_prop(comp, "intensity", float(spec["cd"]))
+    U.set_prop(comp, "use_temperature", True, quiet=True)
+    U.set_prop(comp, "temperature", float(spec["kelvin"]), quiet=True)
+    U.set_prop(comp, "attenuation_radius", float(spec["radius"]), quiet=True)
+    U.set_prop(comp, "cast_shadows", spec["kind"] != "point", quiet=True)
+    U.set_prop(comp, "volumetric_scattering_intensity", 0.5, quiet=True)
+
+
+def _spawn_light(spec):
+    """Spawn one light actor for a plan spec. Returns the actor or None."""
+    from . import util as U
+    label = spec["label"]
+    loc = spec["loc"]
+    kind = spec["kind"]
+    if kind == "directional":
+        a = U.spawn(unreal.DirectionalLight, (loc[0], loc[1], 3000), (-60, 0, 0),
+                    label, "Lights")
+        comp = U.component(a, unreal.DirectionalLightComponent)
+    elif kind == "spot":
+        target = spec["target"] or (loc[0], loc[1], 0)
+        pitch = -90.0 if target[2] == 0 and target[0] == loc[0] else -45.0
+        a = U.spawn(unreal.SpotLight, loc, (pitch, 0, 0), label, "Lights")
+        comp = U.component(a, unreal.SpotLightComponent)
+        U.set_prop(comp, "inner_cone_angle", 30.0, quiet=True)
+        U.set_prop(comp, "outer_cone_angle", 60.0, quiet=True)
+    else:
+        a = U.spawn(unreal.PointLight, loc, (0, 0, 0), label, "Lights")
+        comp = U.component(a, unreal.PointLightComponent)
+    if comp is not None:
+        _set_light_props(comp, spec)
+    try:
+        tags = list(a.get_editor_property("tags") or [])
+        tags += [unreal.Name("ECHO.Light"), unreal.Name("ECHO.Light." + spec["map"]),
+                 unreal.Name("ECHO.Light." + spec["label"])]
+        a.set_editor_property("tags", tags)
+    except Exception as exc:
+        U.warn("light tagging %s: %s" % (label, exc))
+    return a
+
+
+def apply_lights(w, map_name, lights):
+    """Editor: spawn every light in the plan. Returns the spawned actors.
+    Safe to call twice — existing ECHO.Light actors for this map are
+    hidden first, so a rebuild does not double the lights."""
+    if unreal is None:
+        return []
+    from . import util as U
+    plan = light_plan(map_name, lights)
+    try:
+        existing = unreal.GameplayStatics.get_all_actors_with_tag(
+            w, unreal.Name("ECHO.Light." + map_name)) or []
+        for a in existing:
+            try:
+                a.set_actor_hidden_in_game(True)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    spawned = []
+    for spec in plan:
+        try:
+            spawned.append(_spawn_light(spec))
+        except Exception as exc:
+            U.warn("light %s (%s): %s" % (spec["label"], map_name, exc))
+    U.log("lights applied: %s (%d lights)" % (map_name, len(spawned)))
+    return spawned
+
+
+def apply_beat(w, map_name, beat_id, lights):
+    """Editor: retune the map's spawned lights for a beat. Returns the
+    [(label, multiplier, new cd)] actually applied (empty offline)."""
+    if unreal is None or w is None:
+        return []
+    from . import util as U
+    plan = beat_light_plan(map_name, beat_id, lights)
+    applied = []
+    for label, _base, mult, new_cd in plan:
+        if mult == 1.0:
+            continue
+        try:
+            actors = unreal.GameplayStatics.get_all_actors_with_tag(
+                w, unreal.Name("ECHO.Light." + label)) or []
+        except Exception:
+            actors = []
+        for a in actors:
+            comp = (U.component(a, unreal.PointLightComponent)
+                    or U.component(a, unreal.SpotLightComponent)
+                    or U.component(a, unreal.DirectionalLightComponent))
+            if comp is not None:
+                U.set_prop(comp, "intensity", float(new_cd), quiet=True)
+                applied.append((label, mult, new_cd))
+    if applied:
+        U.log("beat lights %s: %s" % (beat_id, applied))
+    return applied
+
+
+def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats):
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    for map_name, lights in intro_lights.items():
+        try:
+            plan = light_plan(map_name, lights)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        bounds = None
+        try:
+            from . import intro_beats as IB
+            bounds = IB.MAP_BOUNDS.get(map_name)
+        except Exception:
+            bounds = None
+        if bounds:
+            for spec in plan:
+                x, y, _z = spec["loc"]
+                if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                    errors.append("intro light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
+    try:
+        plan = light_plan("L_Hub_Lakemont", hub_lights)
+    except ValueError as exc:
+        errors.append(str(exc))
+        plan = []
+    try:
+        from . import quest_beats as QB
+        bounds = QB.MAP_BOUNDS[QB.MAP_HUB]
+        for spec in plan:
+            x, y, _z = spec["loc"]
+            if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                errors.append("hub light %s is outside the hub bounds" % spec["label"])
+    except Exception as exc:
+        errors.append("hub light bounds check failed: %s" % exc)
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats}
+    all_labels = set()
+    for lights in list(intro_lights.values()) + [hub_lights]:
+        for entry in lights:
+            all_labels.add(entry[0])
+    for bid, mults in BEAT_LIGHTS.items():
+        if bid not in known_beats:
+            errors.append("BEAT_LIGHTS names unknown beat %s" % bid)
+        for label, mult in mults.items():
+            if label not in all_labels:
+                errors.append("BEAT_LIGHTS %s names unknown light %s" % (bid, label))
+            if not (0.0 < mult <= 2.5):
+                errors.append("BEAT_LIGHTS %s/%s multiplier %s out of range" % (bid, label, mult))
+    return errors

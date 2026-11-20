@@ -16,10 +16,26 @@ still works if a level was built by hand and the TriggerBox is missing.
 What it does:
     - shows the current objective on screen (print_string, same as Trial 1)
     - completes objective / hold beats when the player is inside the trigger
-    - dialogue beats: prints the choices, records the FIRST option as the
-      v0.1 pick, and prints its response line. There is no choice UI yet -
-      a real dialogue widget is a laptop task (see Docs/intro-plan.md).
-      The pick is recorded in STATE["choices"] so a later widget can replay it.
+    - dialogue beats: a ChoiceSession (dialogue.py) opens and WAITS.
+      The options are printed on screen; the player picks with
+      D.choose(1) / D.choose("ambush") in the Output Log Python console.
+      Timed beats (P02, T03) auto-pick option 1 on deadline and record
+      timed_out=True. The pick is recorded in the shared GameState
+      (choices + dialogue_log) and any effect (convoy branch flag) is
+      applied. No more first-option auto-pick.
+    - deduction beats (R03 board, T02 formula, S03 target): a
+      PuzzleSession (puzzles.py) opens and WAITS. D.link() / D.place() /
+      D.pick() answer it; wrong answers are rejected with feedback, never
+      a fail. D.hint() after 2 wrong tries.
+    - companions walk to their beat marks (patrols.py Follow, 220 cm/s)
+      instead of warping; the robbers patrol their rooms during the
+      stealth beats (I03, A02) instead of standing still.
+    - beat lighting (lighting.py): _start_beat retunes the map's spawned
+      lights for the beat (board brightest in R03, portal up in S01...).
+    - A01 night drive (vehicles.py): if an actor tagged ECHO.Vehicle.A01
+      exists, the beat drives it (DriveSession, D.drive() / D.brake());
+      if not — no vehicle asset exists yet — the beat falls back to the
+      walk objective and says so plainly.
     - stealth beats (I03, A02): entering the trigger starts the beat; the
       beat completes on hold, and for I03 the "completion" IS the scripted
       loss (Isabella is shot) - the director says so plainly, it does not
@@ -45,8 +61,13 @@ try:
 except ImportError:  # offline syntax check / docs tooling
     unreal = None
 
+from . import dialogue as DLG
 from . import game_state as GS
 from . import intro_beats as IB
+from . import lighting as LT
+from . import patrols as PT
+from . import puzzles as PZ
+from . import vehicles as VH
 
 INTRO_MAPS = (IB.MAP_GALA, IB.MAP_HOME, IB.MAP_FUNERAL, IB.MAP_KILLERS, IB.MAP_LAB)
 INTRO_DIRECTOR_AUTOSTART = os.environ.get("ECHO_INTRO_DIRECTOR", "1") != "0"
@@ -56,10 +77,16 @@ DEFAULT_HOLD = 1.5
 STEALTH_HOLD = 3.0        # A02: stay in the room 3 s to be "inside"
 I03_SURVIVE = 8.0         # I03: survive 8 s of hiding; then the scripted loss plays
 
+# Stealth beats where the robbers patrol instead of standing still.
+PATROL_BEATS = {"I03": ("home_robber1", "home_robber2"),
+                "A02": ("killers_robber1", "killers_robber2")}
+
 STATE = {"cb": None, "idx": 0, "map": None, "hold_t": 0.0, "checklist": [],
          "choices": {}, "started": False, "done": False,
          "last_beat": None, "stealth_t": 0.0, "announced_missing": set(),
-         "seen_free": set(), "collected": set(), "was_inside": False}
+         "seen_free": set(), "collected": set(), "was_inside": False,
+         "choice": None, "puzzle": None, "npc_targets": {}, "patrols": {},
+         "drive": None, "drive_throttle": 0.7, "drive_noted": False}
 
 
 def _world():
@@ -144,13 +171,48 @@ def _beat():
     return None
 
 
+def _npc_actor(w, name):
+    actors = _tagged(w, "INTRO.NPC." + name)
+    return actors[0] if actors else None
+
+
+def _set_pos(actor, pos):
+    try:
+        actor.set_actor_location(unreal.Vector(*pos), False, True)
+    except Exception:
+        pass
+
+
 def _start_beat(w):
     b = _beat()
     if b is None:
         return
-    for name, pos in b.get("companions", {}).items():
-        for a in _tagged(w, "INTRO.NPC." + name):
-            _place(a, *pos)
+    # Companions WALK to their marks (patrols.Follow) instead of warping:
+    # the tick moves them each frame; _tick_npcs() does the moving.
+    STATE["npc_targets"] = {name: pos for name, pos in b.get("companions", {}).items()}
+    STATE["patrols"] = {}
+    for i, spec_name in enumerate(PATROL_BEATS.get(b["id"], ())):
+        spec = PT.PATROLS[spec_name]
+        patrol = PT.Patrol(spec["waypoints"], spec["mode"], spec["speed"], spec["pause"])
+        name = "Robber%d" % (i + 1)
+        actor = _npc_actor(w, name)
+        if actor is not None:
+            try:
+                v = actor.get_actor_location()
+                patrol.pos = (v.x, v.y, v.z)
+            except Exception:
+                pass
+        STATE["patrols"][name] = patrol
+    STATE["choice"] = None
+    STATE["puzzle"] = None
+    STATE["drive"] = None
+    STATE["drive_noted"] = False
+    # Beat lighting: retune the map's spawned lights for this beat.
+    try:
+        from . import intro_levels as IL
+        LT.apply_beat(w, STATE["map"], b["id"], IL.LIGHTS.get(STATE["map"], []))
+    except Exception:
+        pass
     STATE["hold_t"] = 0.0
     STATE["stealth_t"] = 0.0
     STATE["checklist"] = []
@@ -160,11 +222,34 @@ def _start_beat(w):
     _say(w, "Objective: %s" % b["objective"], 6.0)
 
 
+def _tick_npcs(w, dt):
+    """Walk companions to their beat marks; run the robber patrols."""
+    for name, target in STATE["npc_targets"].items():
+        actor = _npc_actor(w, name)
+        if actor is not None:
+            PT.move_actor(actor, target, dt, PT.FOLLOW_SPEED)
+    for name, patrol in STATE["patrols"].items():
+        actor = _npc_actor(w, name)
+        if actor is None:
+            continue
+        try:
+            v = actor.get_actor_location()
+            patrol.pos = (v.x, v.y, v.z)
+        except Exception:
+            pass
+        pos, _status = patrol.step(dt)
+        _set_pos(actor, pos)
+
+
 def _complete(w, b):
     if b["on_done"]:
         _say(w, b["on_done"], 5.0, color=(0.65, 0.95, 0.65))
     gs = GS.get_state()
     gs.complete_beat(b["id"], STATE["choices"].get(b["id"]))
+    STATE["choice"] = None
+    STATE["puzzle"] = None
+    STATE["drive"] = None
+    STATE["patrols"] = {}
     if b["id"] == "S04":
         # The handoff: write it into the shared campaign state and save it,
         # so Trial 1's director knows the player came through the portal.
@@ -200,6 +285,50 @@ def _fail(w, why):
     STATE["stealth_t"] = 0.0
     STATE["checklist"] = []
     STATE["was_inside"] = False
+    STATE["choice"] = None
+    STATE["puzzle"] = None
+    STATE["drive"] = None
+
+
+def _apply_choice(w, b, choice, timed_out=False):
+    """Record a real pick, print its response + effect, complete the beat."""
+    effect = DLG.record_choice(GS.get_state(), b["id"], choice, timed_out=timed_out)
+    STATE["choices"][b["id"]] = choice["tag"]
+    if timed_out:
+        _say(w, "No pick in time — defaulted to: %s" % choice["text"], 4.0, color=(1.0, 0.7, 0.4))
+    _say(w, "Choice: %s" % choice["text"], 4.0)
+    _say(w, choice["response"], 5.0)
+    if effect.get("followup"):
+        _say(w, effect["followup"], 5.0, color=(0.65, 0.95, 0.65))
+    _complete(w, b)
+
+
+def _apply_puzzle_answer(w, b, ok, message):
+    _say(w, message, 5.0, color=(0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    if ok and STATE["puzzle"] is not None and STATE["puzzle"].done:
+        _complete(w, b)
+
+
+def _tick_drive(w, dt):
+    """A01: drive the vehicle if one exists, else fall back to walking.
+    Returns True when the drive owns the beat (vehicle present)."""
+    if not VH.drive_available(w):
+        if not STATE["drive_noted"]:
+            STATE["drive_noted"] = True
+            _say(w, VH.possess_note(), 6.0, color=(0.85, 0.9, 1.0))
+        return False
+    if STATE["drive"] is None:
+        STATE["drive"] = VH.DriveSession()
+        _say(w, "Driving. D.drive(0.5) to slow down, D.brake() to stop. Park down the street.",
+             6.0, color=(0.85, 0.9, 1.0))
+    pos, speed, status = STATE["drive"].update(dt, throttle=STATE["drive_throttle"])
+    for a in _tagged(w, VH.VEHICLE_TAG):
+        _set_pos(a, pos)
+    if status == "too_fast":
+        _say(w, "Too fast in the rain — ease off.", 3.0, color=(1.0, 0.7, 0.4))
+    elif status == "parked":
+        _complete(w, _beat())
+    return True
 
 
 def _tick_free(w, pawn):
@@ -259,6 +388,9 @@ def _tick(dt):
     if pawn is None:
         return
     _tick_free(w, pawn)
+    _tick_npcs(w, dt)
+    if b["id"] == "A01" and _tick_drive(w, dt):
+        return
     trig = IB.TRIGGERS.get(b["trigger"])
     if trig is None:
         return
@@ -273,6 +405,14 @@ def _tick(dt):
     STATE["was_inside"] = True
     kind, _c, _s, _bid, text, extra = trig
     extra = extra or {}
+    if extra.get("puzzle"):
+        # Deduction beat: open the puzzle and WAIT for D.link/D.place/D.pick.
+        session = STATE["puzzle"]
+        if session is None:
+            session = STATE["puzzle"] = PZ.open_session(b["id"])
+            for line in session.present_lines():
+                _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
+        return
     if "checklist" in extra:
         # BUG FIX (v0.2): one item per ENTRY, not one per tick. Before this
         # fix the whole list completed in ~4 frames, before the player could
@@ -296,13 +436,19 @@ def _tick(dt):
         elif int(STATE["hold_t"] * 2) != int((STATE["hold_t"] - dt) * 2):
             _say(w, text or b["name"], 1.0)
     elif kind == "dialogue":
-        choices = IB.DIALOGUE.get(b["id"], [])
-        if choices:
-            pick = choices[0]
-            STATE["choices"][b["id"]] = pick[2]
-            _say(w, "Choice: %s" % pick[0], 4.0)
-            _say(w, pick[1], 5.0)
-        _complete(w, b)
+        # Real choice: open the session and WAIT for D.choose(). Timed
+        # beats auto-pick the default on deadline (recorded as timed_out).
+        session = STATE["choice"]
+        if session is None:
+            raw = IB.DIALOGUE.get(b["id"], [])
+            session = STATE["choice"] = DLG.open_session(b["id"], raw, "text_response_tag")
+            for line in session.present_lines():
+                _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
+            return
+        auto = session.tick()
+        if auto is not None:
+            _apply_choice(w, b, auto, timed_out=True)
+        return
     elif kind == "stealth":
         STATE["stealth_t"] += dt
         if b["id"] == "I03":
@@ -340,6 +486,11 @@ def start():
         STATE["done"] = False
         STATE["choices"] = {}
         STATE["was_inside"] = False
+        STATE["choice"] = None
+        STATE["puzzle"] = None
+        STATE["npc_targets"] = {}
+        STATE["patrols"] = {}
+        STATE["drive"] = None
         STATE["announced_missing"] = set()
         STATE["seen_free"] = set()
         STATE["collected"] = set()
@@ -362,14 +513,128 @@ def stop():
 
 def status():
     b = _beat()
-    s = "INTRO director: %s, beat %s (%s), choices %s" % (
+    s = "INTRO director: %s, beat %s (%s), choices %s, puzzle %s, drive %s" % (
         "done" if STATE["done"] else ("armed" if STATE["cb"] is not None else "off"),
-        b["id"] if b else "-", b["name"] if b else "-", STATE["choices"])
+        b["id"] if b else "-", b["name"] if b else "-",
+        STATE["choices"],
+        STATE["puzzle"].beat_id if STATE["puzzle"] else "-",
+        "driving" if STATE["drive"] is not None else "-")
     try:
         unreal.log("[ECHO INTRO] " + s)
     except Exception:
         pass
     return s
+
+
+# ----------------------------------------------------------------------------------- player input
+# Console API for the choice / puzzle / drive prompts (Output Log Python
+# console, Play-In-Editor). These are the player's buttons until a UMG
+# widget exists — see dialogue.py / Docs/game-systems.md.
+def choose(which):
+    """Pick the open dialogue choice: D.choose(1) or D.choose("ambush")."""
+    w = _world()
+    b = _beat()
+    session = STATE["choice"]
+    if session is None or b is None:
+        _say(w, "No dialogue choice is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    try:
+        choice = session.pick(which)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, color=(1.0, 0.7, 0.4))
+        return None
+    _apply_choice(w, b, choice)
+    return choice
+
+
+def puzzle():
+    """Re-print the open deduction puzzle (R03 / T02 / S03)."""
+    w = _world()
+    session = STATE["puzzle"]
+    if session is None:
+        _say(w, "No puzzle is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return []
+    lines = session.present_lines()
+    for line in lines:
+        _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
+    return lines
+
+
+def link(still_id, suspect_id):
+    """R03: D.link("cctv_alley", "grey_coat")."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.link(still_id, suspect_id)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, color=(1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def place(number):
+    """T02: D.place(1) / D.place(2) / D.place(3), in order."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.place(number)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, color=(1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def pick(file_id):
+    """S03: D.pick("cortaz")."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.pick(file_id)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, color=(1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def hint():
+    """A hint for the open puzzle (free after 2 wrong tries)."""
+    w = _world()
+    session = STATE["puzzle"]
+    if session is None:
+        _say(w, "No puzzle is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return ""
+    msg = session.hint()
+    _say(w, msg, 6.0, color=(0.85, 0.9, 1.0))
+    return msg
+
+
+def drive(throttle=0.7):
+    """A01: set the drive throttle (0..1). Only matters if the vehicle exists."""
+    STATE["drive_throttle"] = max(0.0, min(1.0, float(throttle)))
+    return STATE["drive_throttle"]
+
+
+def brake():
+    """A01: stop the car (throttle 0)."""
+    STATE["drive_throttle"] = 0.0
+    if STATE["drive"] is not None:
+        STATE["drive"].speed = 0.0
+    return 0.0
 
 
 def skip():

@@ -17,9 +17,9 @@ Grids and marks come from intro_beats.py (MAP_BOUNDS, MARKS, ROUTES) so the
 levels and the beat data can never drift apart: this module reads them, it
 does not restate them. Rooms below are the shell geometry for those marks.
 
-LIGHTS are DATA only in v0.1: the laptop pass applies them with
-trial1.light() - the values are written down here so that pass is a
-mechanical copy, not a redesign.
+LIGHTS are applied by lighting.py (lighting.apply_lights) at the end of
+build_map() — point/spot/directional actors, tagged ECHO.Light.<map>,
+retuned per beat by the intro director (lighting.apply_beat).
 
 Run from the editor (Hunter's laptop):  ECHO_STAGES=intro python echo_build_all.py
 or in the Output Log Python console:  from echo_kit import intro_levels; intro_levels.build_all()
@@ -301,9 +301,12 @@ def build_map(map_name):
         _props(map_name)
     with U.step("intro gameplay %s" % map_name):
         _gameplay(map_name)
+    with U.step("intro lights %s" % map_name):
+        from . import lighting as LT
+        LT.apply_lights(U.editor_world(), map_name, LIGHTS[map_name])
     with U.step("save intro level %s" % map_name):
         unreal.EditorAssetLibrary.save_asset(S.MAP_DIR + "/" + map_name)
-    log("intro level built: %s (lights are data only - see LIGHTS in intro_levels.py)" % map_name)
+    log("intro level built: %s (lights applied — see LIGHTS in intro_levels.py)" % map_name)
     return map_name
 
 

@@ -17,7 +17,8 @@ Mechanics (all tunable in settings.py, T1_*):
                        than T1_SUSPICION_SPEED inside the officer's view raises suspicion -> checkpoint
     noise hazards      broken glass / a loose floorboard add alert (half if you walk); 100 -> checkpoint
     hiding spots       alert decays 3x faster, 'Hidden'
-    companions         Tyler + John warp to their marks for each beat (trial1_beats.BEATS[...]['companions'])
+    companions         Tyler + John walk to their marks for each beat (patrols.Follow,
+                       220 cm/s) instead of warping; staged beats place their actor
     the lock           DOOR_Cortaz hides + stops colliding, the open leaf appears
     B09                Tyler's shot plays as a staged NPC action (he slips in, one suppressed
                        shot, CLEAR; Cortaz is hidden) instead of an on-screen line
@@ -34,6 +35,7 @@ import time
 import unreal
 
 from . import game_state as GS
+from . import patrols as PT
 from . import settings as S
 from . import timeline_runtime as TR
 from . import trial1_beats as TB
@@ -41,7 +43,7 @@ from . import trial1_beats as TB
 STATE = {"cb": None, "world": None, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {},
          "done": set(), "shift_at": None, "shift_t0": None, "snapped": False, "complete": False,
          "collected": set(), "portal_t0": None, "msgs": {}, "errors": 0, "last_speed": None,
-         "staging": None, "stage_t": 0.0, "stage_idx": 0}
+         "staging": None, "stage_t": 0.0, "stage_idx": 0, "npc_targets": {}}
 MAP_KEY = "L_Trial1"
 
 
@@ -158,12 +160,21 @@ def _start_beat(w):
     b = _beat()
     if b is None:
         return
-    for name, pos in b.get("companions", {}).items():
-        for a in _tagged(w, "T1.NPC." + name):
-            _place(a, *pos)
+    # Companions WALK to their marks (patrols.Follow, 220 cm/s) instead
+    # of warping — the tick moves them each frame (_tick_npcs). Staged
+    # beats (B09/B10) still place their actor at stage time (_complete).
+    STATE["npc_targets"] = {name: pos for name, pos in b.get("companions", {}).items()}
     if b.get("on_start"):
         _say(w, b["on_start"], 6.0, (0.85, 0.9, 1.0))
     _say(w, "OBJECTIVE: " + b["objective"], 6.0, key="obj")
+
+
+def _tick_npcs(w, dt):
+    """Walk Tyler/John toward their beat marks. Never runs while a stage
+    or the shift is playing — those place the actors themselves."""
+    for name, target in STATE["npc_targets"].items():
+        for a in _tagged(w, "T1.NPC." + name):
+            PT.move_actor(a, target, dt, PT.FOLLOW_SPEED)
 
 
 def _complete(w, b):
@@ -308,7 +319,8 @@ def _reset(w):
     GS.load_shared()   # pick up the intro's save if this is a fresh session
     STATE.update({"world": w, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {}, "done": set(),
                   "shift_at": None, "shift_t0": None, "snapped": False, "complete": False, "collected": set(),
-                  "portal_t0": time.time(), "msgs": {}, "staging": None, "stage_t": 0.0, "stage_idx": 0})
+                  "portal_t0": time.time(), "msgs": {}, "staging": None, "stage_t": 0.0, "stage_idx": 0,
+                  "npc_targets": {}})
     gs = GS.get_state()
     if "intro_complete" in gs.flags:
         # The intro handoff landed: the player walked through the S04
@@ -353,6 +365,7 @@ def _tick(dt):
     if STATE["shift_t0"] is not None:
         _tick_shift(w, pawn)
         return
+    _tick_npcs(w, dt)
     v = pawn.get_actor_location()
     p = (v.x, v.y, v.z)
     try:

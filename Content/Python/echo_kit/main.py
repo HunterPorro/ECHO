@@ -17,12 +17,15 @@
     trial1_sequence   - LS_Trial1_Flythrough (render target) + LS_Trial1_Shift (the history edit)
     trial1_render     - MRQ_Trial1_1080p_Draft / _Final presets
   Intro (chapters P, 1-5, never part of 'all'):
-    intro             - = intro_level (greybox v0.1: the four new intro maps)
+    intro             - = intro_level (greybox v0.1: the four new intro maps,
+                        lights applied by lighting.py; the intro director
+                        runs in PIE, see intro_runtime.py)
     intro_level       - L_Intro_RiversHome, L_Intro_Funeral, L_Intro_KillersHouse, L_Intro_Lab
                         (gala already exists; the intro director runs in PIE, see intro_runtime.py)
     Validate first, offline:  python3 Content/Python/echo_kit/intro_validate.py
   Hub (chapters 7+, never part of 'all'):
-    hub               - = hub_level (greybox v0.1: L_Hub_Lakemont, the side-quest hub)
+    hub               - = hub_level (greybox v0.1: L_Hub_Lakemont, the side-quest hub,
+                        lights applied by lighting.py)
     hub_level         - L_Hub_Lakemont (districts, wall + roof, ghost lab, quest triggers;
                         the quest director runs in PIE, see quest_runtime.py)
     Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py

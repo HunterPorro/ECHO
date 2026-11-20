@@ -32,13 +32,19 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.dirname(_HERE) not in sys.path:
     sys.path.insert(0, os.path.dirname(_HERE))
 
+from echo_kit import dialogue as DLG
 from echo_kit import game_state as GS
+from echo_kit import intro_beats as IB
 from echo_kit import intro_validate as IV
+from echo_kit import lighting as LT
+from echo_kit import patrols as PT
+from echo_kit import puzzles as PZ
 from echo_kit import quest_beats as QB
 from echo_kit import quests as Q
 from echo_kit import timeline as TL
 from echo_kit import timeline_runtime as TR
 from echo_kit import trial1_beats as TB
+from echo_kit import vehicles as VH
 
 FAILURES = []
 
@@ -187,6 +193,143 @@ def _quests():
     check("Q_LAB_COURIER" in s1 and "Q_FAR_POSTERS" in s1, "S1 hub missing courier/posters")
 
 
+def _lights_from_source(path, name):
+    """LIGHTS parsed from a level builder with ast (those modules import
+    unreal, so they are NOT imported here). Returns the literal value.
+    Map keys are module constants (MAP_HOME etc.), so names are resolved
+    against the intro_beats map names."""
+    names = {"MAP_HOME": IB.MAP_HOME, "MAP_FUNERAL": IB.MAP_FUNERAL,
+             "MAP_KILLERS": IB.MAP_KILLERS, "MAP_LAB": IB.MAP_LAB,
+             "MAP_HUB": QB.MAP_HUB}
+
+    def ev(node):
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            return names[node.id]
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            return {ev(k): ev(v) for k, v in zip(node.keys, node.values)}
+        raise ValueError("cannot evaluate %r in %s" % (ast.dump(node), path))
+
+    src = open(os.path.join(_HERE, path), encoding="utf-8").read()
+    tree = ast.parse(src)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == name:
+            return ev(node.value)
+    raise ValueError("%s has no %s" % (path, name))
+
+
+def _dialogue():
+    print("-- dialogue: real choices, timed auto-pick, effects --")
+    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE)
+    FAILURES.extend(errors)
+    # every dialogue beat in the beat data has a DIALOGUE entry
+    for b in IB.BEATS:
+        trig = IB.TRIGGERS.get(b["trigger"])
+        if trig and trig[0] == "dialogue":
+            check(b["id"] in IB.DIALOGUE, "intro dialogue beat %s has no DIALOGUE entry" % b["id"])
+    # a real pick: P05, option 2, recorded with its tone tag
+    s = DLG.open_session("P05", IB.DIALOGUE["P05"], "text_response_tag")
+    check(s.timed_seconds is None, "P05 should not be timed")
+    check([l for l in s.present_lines() if l.startswith("  2.")], "P05 present_lines missing option 2")
+    choice = s.pick(2)
+    check(choice["id"] == "P05.2" and choice["tag"] == "tender",
+          "P05 option 2 is %s/%s, expected P05.2/tender" % (choice["id"], choice["tag"]))
+    gs = GS.GameState()
+    effect = DLG.record_choice(gs, "P05", choice)
+    check(gs.choices.get("P05") == "P05.2", "P05 pick not recorded in game state")
+    check(effect == {}, "tone-only P05 pick should have no effect")
+    check(len(gs.dialogue_log) == 1 and gs.dialogue_log[0]["timed_out"] is False,
+          "dialogue log missing the P05 pick")
+    # timed beat: P02 auto-picks option 1 on deadline
+    now = [0.0]
+    s = DLG.open_session("P02", IB.DIALOGUE["P02"], "text_response_tag", now_fn=lambda: now[0])
+    check(s.timed_seconds == 10.0, "P02 timed seconds are %s, expected 10" % s.timed_seconds)
+    check(s.tick() is None, "P02 timed out immediately")
+    now[0] = 11.0
+    auto = s.tick()
+    check(auto is not None and auto["index"] == 1 and s.timed_out, "P02 did not auto-pick on deadline")
+    # bad picks raise, they do not silently record option 1
+    s = DLG.open_session("Q_FAR_CONVOY.B2", QB.DIALOGUE["Q_FAR_CONVOY.B2"], "tag_text_response")
+    try:
+        s.pick(9)
+        check(False, "dialogue pick(9) did not raise")
+    except ValueError:
+        pass
+    choice = s.pick("sabotage")
+    effect = DLG.record_choice(gs, "Q_FAR_CONVOY.B2", choice)
+    check(effect.get("flag") == "convoy_sabotage", "convoy sabotage pick set no flag")
+    check("convoy_sabotage" in gs.flags, "convoy sabotage flag not in game state")
+    # dialogue log survives a JSON round trip
+    gs2 = GS.GameState.from_dict(gs.to_dict())
+    check(len(gs2.dialogue_log) == 2 and gs2.dialogue_log[1]["tag"] == "sabotage",
+          "dialogue log lost in JSON round trip")
+
+
+def _puzzles():
+    print("-- deduction puzzles: board / formula / target --")
+    FAILURES.extend(PZ.validate_puzzles())
+    for bid in ("R03", "T02", "S03"):
+        b = IB.beat(bid)
+        check(b is not None, "puzzle beat %s missing from intro beats" % bid)
+        trig = IB.TRIGGERS.get(b["trigger"]) if b else None
+        check(trig is not None and (trig[5] or {}).get("puzzle"),
+              "%s trigger does not name its puzzle" % bid)
+
+
+def _patrols():
+    print("-- NPC patrols: routes, courier wait, medic escort --")
+    FAILURES.extend(PT.validate_patrols())
+    # patrol waypoints sit on the beats they serve: the courier route
+    # IS the Q_LAB_COURIER.B1 checklist, the medic route IS B2's.
+    check([QB.TRIGGERS[t][1] for t, _l in QB.CHECKLIST["Q_LAB_COURIER.B1"]] == PT.COURIER_ROUTE,
+          "courier route drifted from the Q_LAB_COURIER.B1 checklist")
+    check([QB.TRIGGERS[t][1] for t, _l in QB.CHECKLIST["Q_LAB_MEDIC.B2"]] == PT.MEDIC_ROUTE,
+          "medic route drifted from the Q_LAB_MEDIC.B2 checklist")
+    # robber patrols stay inside their maps
+    for name in ("killers_robber1", "killers_robber2"):
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), IB.MAP_BOUNDS[IB.MAP_KILLERS][:4], "patrol %s waypoint" % name)
+    for name in ("home_robber1", "home_robber2"):
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), IB.MAP_BOUNDS[IB.MAP_HOME][:4], "patrol %s waypoint" % name)
+
+
+def _lighting():
+    print("-- lighting: plan, bounds, beat multipliers --")
+    intro_lights = _lights_from_source("intro_levels.py", "LIGHTS")
+    hub_lights = _lights_from_source("hub_levels.py", "LIGHTS")
+    FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS))
+    # every intro map has lights, and the plan counts match the data
+    for map_name, lights in intro_lights.items():
+        plan = LT.light_plan(map_name, lights)
+        check(len(plan) == len(lights), "%s light plan lost entries" % map_name)
+        kinds = {p["kind"] for p in plan}
+        check("point" in kinds, "%s has no point light" % map_name)
+    check(any(p["kind"] == "directional" for p in LT.light_plan("L_Intro_Funeral", intro_lights[IB.MAP_FUNERAL])),
+          "funeral Overcast is not directional")
+    check(any(p["kind"] == "spot" for p in LT.light_plan("L_Intro_Lab", intro_lights[IB.MAP_LAB])),
+          "lab PortalCore is not a spot")
+    # beat plan: R03 makes the board lamp the brightest thing in the garage
+    plan = dict((label, new) for label, _base, _m, new in
+                LT.beat_light_plan(IB.MAP_HOME, "R03", intro_lights[IB.MAP_HOME]))
+    check(plan["GarageWorkLamp"] > plan["HallLamp"], "R03 did not boost the board lamp over the hall lamp")
+
+
+def _vehicles():
+    print("-- vehicles: A01 drive scaffolding --")
+    FAILURES.extend(VH.validate_vehicles())
+    check(IB.beat("A01") is not None and "drive" in IB.beat("A01")["mechanic"],
+          "A01 beat does not mention driving")
+    check(VH.VEHICLE["tag"] == "ECHO.Vehicle.A01", "vehicle tag wrong")
+    check(VH.drive_available(None) is False, "drive_available claimed a vehicle offline")
+
+
 def _hub_levels():
     print("-- hub geometry (parsed from hub_levels.py) --")
     src = open(os.path.join(_HERE, "hub_levels.py"), encoding="utf-8").read()
@@ -261,13 +404,18 @@ def main():
     _handoffs()
     _ripple()
     _quests()
+    _dialogue()
+    _puzzles()
+    _patrols()
+    _lighting()
+    _vehicles()
     _hub_levels()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles")
     return 0
 
 

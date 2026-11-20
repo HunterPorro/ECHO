@@ -108,19 +108,106 @@ so plainly and it lands in the Erased log.
 | The Wall | reach the protest → hold the line (hold 10 s) → get the injured out | hold + walk |
 | The Echoes | 10 echoes across the hub (checklist, Sight on entry) | exploration |
 
+## Dialogue — a real choice, not the first option
+
+`dialogue.py` is the shared choice system (pure, no Unreal). Every
+dialogue beat in the intro and quest directors opens a ChoiceSession
+and WAITS. The options print on screen; the player picks in the Output
+Log Python console: `D.choose(1)` or `D.choose("ambush")`. Timed beats
+(P02 speech, 10 s; T03 Witmore, 15 s) auto-pick option 1 on deadline
+and record `timed_out=True` in the shared save's `dialogue_log`, so a
+replay can tell a rushed pick from a chosen one. Picks land in
+`game_state.choices` (choice id — unique per option) and in
+`dialogue_log` (beat, id, timed_out), and survive the JSON round trip.
+
+The convoy choice (Q_FAR_CONVOY.B2) is the game's first branch:
+ambush sets flag `convoy_ambush`, sabotage sets `convoy_sabotage`;
+later chapters read the flag. Intro choices stay tone-only — they
+change what Rivers says, never a fixed outcome.
+
+**Dialogue widget (laptop step, not built here):** a clickable UMG
+widget is a Blueprint asset and cannot be authored as text. To build
+it: create `WBP_DialogueChoice` (Canvas + vertical list of buttons,
+one per choice, plus a timer bar for timed beats), bind each button to
+call the active director's `D.choose(<n>)` via the Python console
+bridge the directors already expose, and have the director hide the
+widget on pick / timeout. Until then the console path above is the
+usable PIE path.
+
+## Deduction puzzles — playable
+
+`puzzles.py` (pure). The beat opens a PuzzleSession and waits:
+- **R03 The Board** — `D.link("cctv_alley", "grey_coat")`, 3 links, any
+  order. Wrong links are rejected with feedback.
+- **T02 The Formula** — `D.place(1)` / `D.place(2)` / `D.place(3)`, in
+  order. Out-of-order equations are rejected.
+- **S03 Choose the Target** — `D.pick("cortaz")` from three files.
+  Wrong files are rejected. Only Cortaz is correct.
+`D.puzzle()` re-prints the puzzle; `D.hint()` gives a hint (free after
+2 wrong tries; the answer's shape after 5, never a hard stuck). A wrong
+answer never fails the beat.
+
+## NPC patrols — they walk now
+
+`patrols.py` (pure movement + one actor helper). Patrol (loop /
+pingpong / once, with a pause at each stop), Follow (walk toward a
+moving leader, stop inside a distance), Escort (follow the player,
+wait if the player gets too far ahead), CourierWalk (walk the route,
+wait at the next waypoint if the player falls behind).
+- Trial 1: Tyler/John walk to their beat marks (220 cm/s) instead of
+  warping. Staged beats (B09/B10) and the shift still place them.
+- Intro: robbers patrol during the stealth beats (I03 home, A02
+  killers' house); the lab assistant works the control desks.
+- Hub: the courier walks his route (bodega → yard → service door) and
+  waits if the player lags; the medic follows the player out and waits
+  if the player runs ahead; FAR contact, printer, commander and three
+  protesters patrol their posts.
+Routes reuse the checklist trigger centres, so a patrol and its beat
+cannot drift — the validator checks this.
+
+## Lighting — applied, not data-only
+
+`lighting.py`. `light_plan()` turns each LIGHTS entry into a spawn
+spec (kind inferred: Overcast / StreetMoon directional, PortalCore /
+WallFlood spot, the rest point practicals). `apply_lights()` spawns
+them at the end of `intro_levels.build_map()` and
+`hub_levels.build_map()`, tagged `ECHO.Light.<map>.<label>`, and
+`apply_beat()` retunes them per beat from the directors (the board
+lamp is brightest in R03, the whiteboard glows in T01/T02, the portal
+ramps in S01/S04 and dims in S02, the wall flood drops when the jammer
+dies). The gala and Trial 1 lights are untouched (gala.py / trial1.py
+own theirs).
+
+## A01 night drive — scaffolded, not playable yet
+
+`vehicles.py`. DriveSession is pure (idle → driving → parked, rain
+speed warning above 350 cm/s, brake stops the car) along the route
+PlayerStart (−400, 0) → park point (200, 0). Status is honestly
+**scaffolding**: no WheeledVehicle Blueprint or car mesh exists yet.
+The intro director checks for an actor tagged `ECHO.Vehicle.A01`: if
+present, A01 drives it (`D.drive(0.5)` throttle, `D.brake()` to stop);
+if absent, the beat falls back to the walk objective and says so.
+Laptop step: build `BP_RiversCar` from the Chaos vehicle template,
+tag it `ECHO.Vehicle.A01` (blueprint path in vehicles.py), and A01
+becomes a drive with no director change.
+
 ## How to test (Hunter's laptop)
 
 ```bash
 # offline first — must pass before any push
-python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub
+python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (178 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (184 actors, 0 failures)
+python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (239 actors, 0 failures)
 
 # in the editor
-ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont
+ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
 # then Play-In-Editor on L_Hub_Lakemont; the quest director is armed on editor start.
 # In the Output Log Python console:
 import echo_kit.quest_runtime as D; D.quests(); D.start_quest("Q_FAR_POSTERS"); D.status()
+# dialogue: when a choice prints, D.choose(1) or D.choose("ambush")
+# puzzles (intro maps): D.link("cctv_alley", "grey_coat") / D.place(1) / D.pick("cortaz") / D.hint()
+# drive (A01, once BP_RiversCar exists): D.drive(0.7) / D.brake()
 ```
 
 ## What is verified offline vs what still needs the laptop
@@ -140,14 +227,12 @@ in Play-In-Editor on their own maps, so testing one cannot break another.
 
 ## Known gaps (not hidden)
 
-- Dialogue is still the v0.1 placeholder in all three directors: the
-  FIRST option is recorded automatically. A real choice widget is a
-  laptop task (see `Docs/intro-plan.md`).
-- The courier "follow" and the medic "escort" are waypoint checklists,
-  not NPCs walking a path — the NPCs are static mannequins. Real NPC
-  patrols need Blueprint/Sequencer work on the laptop.
-- No vehicle system yet (A01 night drive), no deduction-puzzle UI (R03
-  board, T02 formula, S03 target file — the data is in the beats).
-- Hub/intro lights are data only; the laptop pass applies them.
+- Dialogue picks are made in the Output Log Python console
+  (`D.choose(1)`); a clickable UMG widget is a laptop Blueprint step
+  (spec above). Timed beats auto-pick on deadline.
+- No vehicle asset yet (A01 night drive is scaffolded; the beat walks
+  the route until `BP_RiversCar` exists).
+- Hub/intro lights are spawned by the builders and retuned per beat,
+  but no lighting artist pass has judged them in the editor.
 - Trial 1 look is still open: night (current `T1_LOOK`) vs the script's
   "11 AM" morning. No HUD, no save/load UI (JSON only), no pause menu.

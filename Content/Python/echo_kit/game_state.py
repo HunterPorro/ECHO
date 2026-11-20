@@ -73,6 +73,7 @@ class GameState:
         self.erased_log = []
         self.flags = set()
         self.headache = 0.0
+        self.dialogue_log = []   # [{beat, tag, timed_out}] — the picks, in order
         self._world = TL.WorldState(timeline_sid)
 
     # -- beats / choices -------------------------------------------------
@@ -80,6 +81,11 @@ class GameState:
         self.completed_beats.add(beat_id)
         if choice is not None:
             self.choices[beat_id] = choice
+
+    def record_choice(self, beat_id, tag, timed_out=False):
+        """A dialogue pick, with whether it was a timed-out default."""
+        self.choices[beat_id] = tag
+        self.dialogue_log.append({"beat": beat_id, "tag": tag, "timed_out": bool(timed_out)})
 
     def did_beat(self, beat_id):
         return beat_id in self.completed_beats
@@ -148,7 +154,8 @@ class GameState:
                 "choices": dict(self.choices),
                 "quests_done": sorted(self.quests_done),
                 "erased_log": [list(e) for e in self.erased_log],
-                "flags": sorted(self.flags), "headache": self.headache}
+                "flags": sorted(self.flags), "headache": self.headache,
+                "dialogue_log": [dict(e) for e in self.dialogue_log]}
 
     @classmethod
     def from_dict(cls, d):
@@ -159,6 +166,7 @@ class GameState:
         gs.erased_log = [tuple(e) for e in d.get("erased_log", [])]
         gs.flags = set(d.get("flags", []))
         gs.headache = float(d.get("headache", 0.0))
+        gs.dialogue_log = [dict(e) for e in d.get("dialogue_log", [])]
         return gs
 
     def save(self, path):
