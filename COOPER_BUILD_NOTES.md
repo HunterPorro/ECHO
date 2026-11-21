@@ -2926,3 +2926,67 @@ unchanged (The Witness, per §42 — no lenses re-ordered or gated).
 and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §43 still stands.
+
+## §46 — Sprint 2 of the second 10: lab / FAR deepening 2 (Nov 21, 2026)
+
+The last four 3-beat FAR chains deepened 3 → 6 beats each, plus
+one new 6-beat side-lab raid chain (+18 beats): Q_HUB_RECRUIT
+(two more marchers, the commander's test, the march moves),
+Q_HUB_RESCUE (two more injured out, the medic's call, the plaza
+remembers), Q_S3_CARAVAN (second run: road watch, the
+quartermaster, counted), Q_S3_CHECKPOINT (Timeline Sight, the
+guard, the papers kept), and Q_LAB_SEWER (storm drain, patrol
+below, the chemist, three valves, the sample, sealed).
+
+Correction to the brief while building: the six lab chains and
+the four main FAR chains were already 6 beats each — the
+genuinely short FAR chains were the four 3-beat ones above, and
+the lab contribution is the new sewer chain, flagged invented
+like Harbor and Campus. The remaining 3-beat chains are World
+chains, short by design (one afternoon each).
+
+**Built:** 18 beats, 22 triggers, 5 dialogue beats / 10 choice
+options, 3 new checklists, 5 hub consequences (21 total), 5 VO
+script entries (10 lines), 4 new subtitle speakers (FAR Medic,
+FAR Quartermaster, Checkpoint Guard, Chemist) with colours.
+Unlike the earlier deepenings, the five new dialogues are NOT
+tone-only: every option sets a flag the present remembers. Two
+options are trust-gated (`dialogue.TRUST_GATED_CHOICES`, offered
+through `dialogue.available_choices(beat, raw, order,
+gs.far_trust)`): RECRUIT B5 "speak" at FAR trust >= 2, RESCUE B5
+"lead" at FAR trust >= 3. The gated option is always the second
+one, never the only one, so a low-trust player still gets a real
+choice; the validator checks both sides of each gate, and both
+thresholds are reachable (max FAR trust is 19). The in-editor
+director must call `available_choices` with `gs.far_trust` when
+the beat is gated — that wiring is a laptop step (QA LF2-03).
+
+**Validators:** `echo_validate.py` PASSED (incl. new
+`_lab_far_deep2` section); `intro_validate.py` OK; `mock_run.py`
+0 failures on all targets (all 492, hub 672); `audit6.py` exit 0,
+0 FIX (18 NOTE findings, same as before); `py_compile` clean on
+every touched module.
+
+**Counts after this tranche:** 652 campaign beats (688 in the data
+with the 36 Rivers interludes), 794 triggers, 53 quests (33 hub +
+20 historic), 158 quest beats, 215 quest triggers, 156 subtitled,
+144 VO beats / 289 lines, 47 puzzles, 16 traversal routes, 36
+combat encounters, 7 weapons, 3 difficulty modes, 78 texture keys
+/ 18 models / 10 HDRIs. Hub mock is 672 actors (budget raised
+650 -> 750 on the established precedent — 672/650 left no
+headroom for the next sprint). **242 distinct QA cases, all NOT
+RUN** — no PASS / FAIL result has ever been recorded. Top 10
+in-engine risks are in `Docs/qa-audit-10.md` §7.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 41 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); import the
+78 assets, create the 78 Material Instances, build slice 1 first
+and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §45 still stands.

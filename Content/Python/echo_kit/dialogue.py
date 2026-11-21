@@ -570,7 +570,78 @@ CHOICE_EFFECTS = {
         "flag": "rivers_delayed_crackdown",
         "followup": "The crackdown waits one more night. The orders stay on the desk, unsigned.",
     },
+    # Lab / FAR deepening 2 (sprint 2 of the second 10): one real choice
+    # per new dialogue beat — the flag is what the present remembers,
+    # not a branch. Each beat still ends the same way. The RECRUIT and
+    # RESCUE second options are trust-gated (TRUST_GATED_CHOICES below):
+    # the gated option is hidden until the player's FAR trust reaches
+    # the threshold, so the effect can only ever fire when earned.
+    ("Q_HUB_RECRUIT.B5", "carry"): {
+        "flag": "recruit_carried_banner",
+        "followup": "The banner is yours. The march follows it.",
+    },
+    ("Q_HUB_RECRUIT.B5", "speak"): {
+        "flag": "recruit_spoke_for_march",
+        "followup": "The megaphone is yours. The march has a voice now.",
+    },
+    ("Q_HUB_RESCUE.B5", "stay"): {
+        "flag": "rescue_stayed_with_medic",
+        "followup": "You carry together. That is the whole job.",
+    },
+    ("Q_HUB_RESCUE.B5", "lead"): {
+        "flag": "rescue_led_the_line",
+        "followup": "You lead the line. The Squad sees you — and the line holds anyway.",
+    },
+    ("Q_S3_CARAVAN.B5", "second_run"): {
+        "flag": "caravan_second_run",
+        "followup": "The second run is ours. The caravan will be missed twice.",
+    },
+    ("Q_S3_CARAVAN.B5", "report_route"): {
+        "flag": "caravan_route_reported",
+        "followup": "The route is written down. The road is worth more than the run.",
+    },
+    ("Q_S3_CHECKPOINT.B5", "bribe"): {
+        "flag": "checkpoint_bribed",
+        "followup": "He takes it, and looks away. The checkpoint is open, for tonight.",
+    },
+    ("Q_S3_CHECKPOINT.B5", "talk"): {
+        "flag": "checkpoint_talked_through",
+        "followup": "He talks, and waves you through like an old friend.",
+    },
+    ("Q_LAB_SEWER.B3", "ask"): {
+        "flag": "sewer_chemist_told",
+        "followup": "He tells you what the lab makes. It is worse than the smell.",
+    },
+    ("Q_LAB_SEWER.B3", "warn"): {
+        "flag": "sewer_chemist_warned",
+        "followup": "He nods. He will not be here — and neither will the sample.",
+    },
 }
+
+
+# Trust-gated choices: (beat, tag) -> minimum FAR trust to be offered.
+# The gated option is always the SECOND option, never the only one, so
+# a low-trust player still gets a real choice. The director is expected
+# to offer available_choices(beat, raw, order, gs.far_trust) instead of
+# normalize_choices when the beat is gated; the offline validator
+# checks both sides of the gate.
+TRUST_GATED_CHOICES = {
+    ("Q_HUB_RECRUIT.B5", "speak"): 2,
+    ("Q_HUB_RESCUE.B5", "lead"): 3,
+}
+
+
+def available_choices(beat_id, raw, order, far_trust=0):
+    """normalize_choices, minus the trust-gated options the player has
+    not earned yet. Never returns an empty list: the gated option is
+    never the first one."""
+    choices = normalize_choices(beat_id, raw, order)
+    out = [c for c in choices
+           if (beat_id, c["tag"]) not in TRUST_GATED_CHOICES
+           or far_trust >= TRUST_GATED_CHOICES[(beat_id, c["tag"])]]
+    if not out:
+        raise ValueError("%s has no available choices at FAR trust %s" % (beat_id, far_trust))
+    return out
 
 
 def normalize_choices(beat_id, raw, order):
@@ -774,10 +845,34 @@ def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials
                  or bid in (trial1_dialogue or {}) or bid in (historic_dialogue or {})
                  or bid in (rescue_dialogue or {}) or bid in (rivers_dialogue or {})
                  else "text_response_tag")
+    # Trust-gated choices: the gated tag must be a real option on the
+    # beat, never the first one (a low-trust player must still get a
+    # choice), and the threshold must be a reachable FAR trust.
+    for (bid, tag), need in TRUST_GATED_CHOICES.items():
+        raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
+               or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid)
+               or (anchors_dialogue or {}).get(bid) or (trial1_dialogue or {}).get(bid)
+               or (historic_dialogue or {}).get(bid) or (rescue_dialogue or {}).get(bid)
+               or (rivers_dialogue or {}).get(bid))
+        if raw is None:
+            errors.append("TRUST_GATED_CHOICES names unknown beat %s" % bid)
+            continue
+        order = ("tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {})
+                 or bid in (trials_dialogue or {}) or bid in (anchors_dialogue or {})
+                 or bid in (trial1_dialogue or {}) or bid in (historic_dialogue or {})
+                 or bid in (rescue_dialogue or {}) or bid in (rivers_dialogue or {})
+                 else "text_response_tag")
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]
-            if tag not in tags:
-                errors.append("CHOICE_EFFECTS %s/%s has no such choice" % (bid, tag))
         except ValueError as exc:
             errors.append(str(exc))
+            continue
+        if tag not in tags:
+            errors.append("TRUST_GATED_CHOICES %s/%s has no such choice" % (bid, tag))
+        elif tags.index(tag) == 0:
+            errors.append("TRUST_GATED_CHOICES %s/%s is the first option — a low-trust player would get no choice" % (bid, tag))
+        if not isinstance(need, int) or need < 1:
+            errors.append("TRUST_GATED_CHOICES %s/%s threshold %r is not a reachable trust" % (bid, tag, need))
+        if (bid, tag) not in CHOICE_EFFECTS:
+            errors.append("TRUST_GATED_CHOICES %s/%s has no choice effect" % (bid, tag))
     return errors

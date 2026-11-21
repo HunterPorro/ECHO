@@ -381,8 +381,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 670 beats in the data (634 campaign + 36
-rivers interludes), 151 subtitled, 139 VO beats / 279 lines. Test
+never death). Counts: 688 beats in the data (652 campaign + 36
+rivers interludes), 156 subtitled, 144 VO beats / 289 lines. Test
 cases RV-01–RV-05 and RV2-01–RV2-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (151 subtitled / 139 VO total).
+  other dialogue beat (156 subtitled / 144 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -682,10 +682,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
   crowd_cheer), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 134 dialogue beats + 5 encounter barks (139
+  placeholders for all 139 dialogue beats + 5 encounter barks (144
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 139 beats (279 lines; scripted, no recording).
+  lines for all 144 beats (289 lines; scripted, no recording).
   **10 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -919,10 +919,41 @@ Echoes, 4 field notes, 4 walk-and-talks. Journal now shows 46
 Echoes / 10 Ledger / 35 journals / 48 conversations. VO script
 covers 134 beats / 269 lines.
 
-Campaign total is now **634 beats** (intro 33, Trial 1 20, Trials
-2–7 105, Josh 107, hub quests 140, anchors 40, historic 172, rescue
-11, epilogue 6; 670 in the data with the 36 Rivers interludes),
-**772 triggers**, **52 quests** (32 hub + 20 historic), **151
-subtitled, 139 VO beats / 279 lines**. Hub mock is 613 actors,
-budget 650. QA cases HD2-01–HD2-06 in `Docs/qa-playtest.md`, all
-NOT RUN. Full plan: `Docs/hub-deep-2-plan.md`.
+Campaign total is now **652 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 107, hub quests 158, anchors 40, historic 172, rescue
+11, epilogue 6; 688 in the data with the 36 Rivers interludes),
+**794 triggers**, **53 quests** (33 hub + 20 historic), **156
+subtitled, 144 VO beats / 289 lines**. Hub mock is 672 actors,
+budget 750. QA cases LF2-01–LF2-06 in `Docs/qa-playtest.md`, all
+NOT RUN. Full plan: `Docs/side-deep-3-plan.md`.
+
+## Lab / FAR deepening 2 (Nov 21, sprint 2 of the second 10)
+
+The last four 3-beat FAR chains deepened from 3 beats to 6 each
+(+12 beats), plus one new 6-beat side-lab raid chain (+6 beats) —
+Q_HUB_RECRUIT (march, continued: two more marchers, the
+commander's test, the march moves), Q_HUB_RESCUE (boxed-in,
+continued: two more injured out, the medic's call, the plaza
+remembers), Q_S3_CARAVAN (second run: road watch, the
+quartermaster, counted), Q_S3_CHECKPOINT (the checkpoint again:
+Timeline Sight, the guard, the papers kept), and Q_LAB_SEWER (the
+sewer lab, invented like Harbor and Campus: storm drain, patrol
+below, the chemist, three valves, the sample, sealed).
+
+The five new dialogues are NOT tone-only: every option sets a
+flag the present remembers (`dialogue.CHOICE_EFFECTS`). Two
+options are trust-gated (`dialogue.TRUST_GATED_CHOICES`, offered
+through `dialogue.available_choices(beat, raw, order,
+gs.far_trust)`): RECRUIT B5 "speak" needs FAR trust >= 2, RESCUE
+B5 "lead" needs FAR trust >= 3. The gated option is always the
+second one, never the only one. Max FAR trust is 19. Every lab
+chain and every FAR chain is now 6 beats; the remaining 3-beat
+chains are World chains, short by design.
+
+Campaign total is now **652 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 107, hub quests 158, anchors 40, historic 172, rescue
+11, epilogue 6; 688 in the data with the 36 Rivers interludes),
+**794 triggers**, **53 quests** (33 hub + 20 historic), **156
+subtitled, 144 VO beats / 289 lines**. Hub mock is 672 actors,
+budget 750. QA cases LF2-01–LF2-06 in `Docs/qa-playtest.md`, all
+NOT RUN. Full plan: `Docs/side-deep-3-plan.md`.

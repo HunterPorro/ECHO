@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 634 beats total —
-intro 33, Trial 1 20, Trials 2–7 105, Josh arc 107, hub quests 140,
-anchors 40, historic 172, rescue 11, epilogue 6. 52 quests (32 hub + 20 historic).
+Counts (Nov 21, 2026, all validated offline): 652 beats total —
+intro 33, Trial 1 20, Trials 2–7 105, Josh arc 107, hub quests 158,
+anchors 40, historic 172, rescue 11, epilogue 6. 53 quests (33 hub + 20 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -123,7 +123,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL2-05 | Full-campaign walk ending is now The Witness (main path only) | The new Josh choices earn witness/named/echo on the main path, so the default ending changed from The Erased — witness outranks erased in LENS_ORDER; the erased lens is still earned | NOT RUN |
 | EL2-06 | Six josh2 walk-and-talks react to timeline state | Ava's two (sewers, roof) are offered before ch. 15 only; Dylan's smoke talk reads `sided_dylan_ch9` / `backed_charlie_ch9`; Charlie's elevator song and the FAR leader hatch read the flags the new beats set | NOT RUN |
 
-### Hub + side quests — 52 quests (32 hub + 20 historic), 140 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 53 quests (33 hub + 20 historic), 158 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -143,6 +143,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD2-03 | Hub deepening 2 dialogues are tone-only | Pick either option on each new B5 dialogue; check no flag is set and no choice effect fires | NOT RUN |
 | HD2-04 | Hub deepening 2 encounters: 8 new (baker, fisher, sweeper, doctor, pressman, elder, gardener, driver) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
 | HD2-05 | Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hb2_gala_ticket` in S0 (Timeline Sight), read `hb2_journal_library` at ch. E, open `hb2_conv_ava_window` in S4; check the Journal shows 46 Echoes / 35 journals / 48 conversations | NOT RUN |
+| LF2-01 | Lab / FAR deepening 2 chains: 4 FAR chains 3 → 6 beats (Q_HUB_RECRUIT, Q_HUB_RESCUE, Q_S3_CARAVAN, Q_S3_CHECKPOINT) + new sewer lab Q_LAB_SEWER, 6 beats | Play each chain in its state window: walk → checklist / stealth hold / sight → dialogue → close; check the B6 on_done names the hub consequence | NOT RUN |
+| LF2-02 | Lab / FAR deepening 2 dialogues have real choice effects | Pick each option on the 5 new B5/B3 dialogues; check the flag is set (`recruit_spoke_for_march`, `rescue_led_the_line`, `caravan_second_run`, `checkpoint_bribed`, `sewer_chemist_warned`) and the follow-up line prints | NOT RUN |
+| LF2-03 | Trust-gated dialogue: RECRUIT B5 "speak" needs FAR trust ≥ 2, RESCUE B5 "lead" needs FAR trust ≥ 3 | At trust 0, open each beat: the gated option is hidden and the other option is offered; at trust 2 / 3, the gated option appears; pick it and check the flag sets | NOT RUN |
+| LF2-04 | Sewer lab is flagged as an invention | Check `Q_LAB_SEWER` carries `invented: True` in the quest data, like Q_LAB_HARBOR and Q_LAB_CAMPUS; check the chemist is fictional and no fixed point is touched | NOT RUN |
+| LF2-05 | Lab / FAR deepening 2 closes change the present | Complete Q_HUB_RECRUIT in S3, move to S3a, check the wall crowd is bigger; complete Q_LAB_SEWER in S2a, move to S3a, check the storm drain stays shut | NOT RUN |
+| LF2-06 | Sewer lab valves + sample | Open the 3 valves in any order (checklist), take the sample (collectible `Q_SewerSample`); check the sample is in the bag and the B6 close seals the drain | NOT RUN |
 | HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 40 beats, 5 maps
@@ -267,7 +273,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (151 subtitled, 139 VO) — the 26 historic dialogue beats
+   ARE covered (156 subtitled, 144 VO) — the 26 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

@@ -58,6 +58,14 @@ SPEAKERS = {
     "Q_S0_INVESTOR.B2": "Investor",
     "Q_S1A_FAMILIES.B2": "Survivor",
     "Q_S3_CARAVAN.B2": "FAR Commander",
+    # Lab / FAR deepening 2 (sprint 2 of the second 10): the new
+    # dialogue beats are spoken by the person Josh is talking to —
+    # the commander, the medic, the quartermaster, the guard, the chemist.
+    "Q_HUB_RECRUIT.B5": "FAR Commander",
+    "Q_HUB_RESCUE.B5": "FAR Medic",
+    "Q_S3_CARAVAN.B5": "FAR Quartermaster",
+    "Q_S3_CHECKPOINT.B5": "Checkpoint Guard",
+    "Q_LAB_SEWER.B3": "Chemist",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -129,6 +137,8 @@ SUBTITLE_STYLE = {
                         "FAR": "#E8B060", "Marlow": "#C9A227", "Eddie": "#9AC8E8", "Okafor": "#B0C8D8",
                         "Celia": "#E8A0A0", "Priya": "#A0D8A0", "Officer": "#B0C8D8",
                         "FAR Recruiter": "#E8B060", "Assistant": "#B0B0B0",
+                        "FAR Medic": "#E8B060", "FAR Quartermaster": "#E8B060",
+                        "Checkpoint Guard": "#B0C8D8", "Chemist": "#A0D8A0",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",

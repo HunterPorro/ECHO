@@ -259,6 +259,21 @@ QUESTS = [
      "reward": "FAR trust +1, the names are out - then gone",
      "expires_note": "Erased when the world hits S5 - the campus becomes Joshua Industries.",
      "invented": True},
+    # ---- Lab / FAR deepening 2 (Nov 21, sprint 2 of the second 10):
+    # one new side lab, invented like Harbor and Campus — a Rivers
+    # sewer lab under Riverside, never a Hunter-approved target, no
+    # fixed point, no timeline move. Its chemist is fictional.
+    {"id": "Q_LAB_SEWER", "chain": "Side Labs", "name": "The Sewer Lab",
+     "giver": "FAR contact, Riverside basement", "available_in": ["S2a", "S3"],
+     "summary": "A Rivers lab under Riverside, down the storm drain: the "
+                "sewer water hides what it makes. Find the chemist, take a "
+                "sample, and seal the drain behind you.",
+     "objectives": ["Reach the storm drain",
+                    "Find the chemist",
+                    "Take a sample"],
+     "reward": "FAR trust +1, the sewer lab's sample (story)",
+     "expires_note": "Erased when the world hits S3a - the drain is sealed.",
+     "invented": True},
     {"id": "Q_WORLD_ECHO2", "chain": "World", "name": "Erased, Again",
      "giver": "None - found in the world", "available_in": ["S3a", "S4", "S5"],
      "summary": "More echoes - moments from the timelines that were, frozen in place. "

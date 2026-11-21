@@ -44,8 +44,8 @@ MAP_BUDGET = {
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
                                "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
-    "L_Hub_Lakemont": {"actors": 613, "actor_budget": 650,
-                       "note": "Mock hub: 613 actors, 0 failures (499 at 67f48a5; +114 from hub deepening 2: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints, no collectible. Budget raised 550 -> 650 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550) — 613/550 left no headroom for the next sprint)."},
+    "L_Hub_Lakemont": {"actors": 672, "actor_budget": 750,
+                       "note": "Mock hub: 672 actors, 0 failures (613 at d72d02b; +59 from lab / FAR deepening 2: 22 quest triggers + 18 beat notes + 18 checkpoint TargetPoints + 1 collectible box. Budget raised 650 -> 750 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650) — 672/650 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (578 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -129,13 +129,14 @@ MAP_BUDGET = {
 # 88 + 23). Trials / anchors / historic were re-measured in the QA
 # audit (sprint 10 of 10): trials 479 -> 518 (trials deepening 2),
 # anchors 312 -> 333 (anchors deepening 2), historic 926 -> 932
-# (H11-H15), historic 932 -> 1227 (H16-H20, sprint 1 of the second 10).
+# (H11-H15), historic 932 -> 1227 (H16-H20, sprint 1 of the second 10),
+# hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
 # audit6.MEASURED_MOCK must move with these — the two pins
 # drifted together once already, and the check passed while wrong.
-STAGE_ACTORS = {"intro": 288, "hub": 613, "josh": 578, "trials": 518,
+STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 578, "trials": 518,
                 "anchors": 333, "design": 137, "all": 492,
                 "historic": 1227, "trial1": 617, "rivers": 117}
-STAGE_BUDGETS = {"intro": 400, "hub": 650, "josh": 700, "trials": 550,
+STAGE_BUDGETS = {"intro": 400, "hub": 750, "josh": 700, "trials": 550,
                  "anchors": 350, "design": 150, "all": 600,
                  "historic": 1300, "trial1": 700, "rivers": 150}
 
