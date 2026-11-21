@@ -29,7 +29,8 @@ What it does:
       a fail. D.hint() after 2 wrong tries.
     - companions walk to their beat marks (patrols.py Follow, 220 cm/s)
       instead of warping; the robbers patrol their rooms during the
-      stealth beats (I03, A02) instead of standing still.
+      stealth beats (I03, A02) instead of standing still, the press
+      works the pit (P01a) and the lab crew works the desks (S01a).
     - beat lighting (lighting.py): _start_beat retunes the map's spawned
       lights for the beat (board brightest in R03, portal up in S01...).
     - A01 night drive (vehicles.py): if an actor tagged ECHO.Vehicle.A01
@@ -62,6 +63,7 @@ except ImportError:  # offline syntax check / docs tooling
     unreal = None
 
 from . import dialogue as DLG
+from . import deepen as DP
 from . import game_state as GS
 from . import intro_beats as IB
 from . import lighting as LT
@@ -69,17 +71,29 @@ from . import patrols as PT
 from . import puzzles as PZ
 from . import vehicles as VH
 
+# The deepen registrations (choice effects, new puzzles, beat lights)
+# live in deepen.py — dialogue.py / puzzles.py / lighting.py are owned
+# by the parallel historic-quests tranche right now. Merged here, at
+# import time, so the sessions below see them.
+DP.register()
+
 INTRO_MAPS = (IB.MAP_GALA, IB.MAP_HOME, IB.MAP_FUNERAL, IB.MAP_KILLERS, IB.MAP_LAB)
 INTRO_DIRECTOR_AUTOSTART = os.environ.get("ECHO_INTRO_DIRECTOR", "1") != "0"
 
-HOLD_SECONDS = {"speech": 2.0, "reveal": 2.0, "put_down": 1.0, "shoot": 2.0, "tear": 2.0}
+HOLD_SECONDS = {"speech": 2.0, "reveal": 2.0, "put_down": 1.0, "shoot": 2.0, "tear": 2.0,
+                "heels": 2.0}
 DEFAULT_HOLD = 1.5
 STEALTH_HOLD = 3.0        # A02: stay in the room 3 s to be "inside"
 I03_SURVIVE = 8.0         # I03: survive 8 s of hiding; then the scripted loss plays
 
-# Stealth beats where the robbers patrol instead of standing still.
-PATROL_BEATS = {"I03": ("home_robber1", "home_robber2"),
-                "A02": ("killers_robber1", "killers_robber2")}
+# Stealth / ambient beats where NPCs patrol instead of standing still.
+# (spec name, actor name): the actor is looked up by INTRO.NPC.<name>.
+# P01a's Press1 has no actor yet — the gala mannequins need the
+# INTRO.NPC.Press1 tag on the laptop; until then the patrol is a no-op.
+PATROL_BEATS = {"I03": (("home_robber1", "Robber1"), ("home_robber2", "Robber2")),
+                "A02": (("killers_robber1", "Robber1"), ("killers_robber2", "Robber2")),
+                "P01a": (("gala_press", "Press1"),),
+                "S01a": (("lab_crew_priya", "Priya"), ("lab_crew_owen", "Owen"))}
 
 STATE = {"cb": None, "idx": 0, "map": None, "hold_t": 0.0, "checklist": [],
          "choices": {}, "started": False, "done": False,
@@ -191,10 +205,9 @@ def _start_beat(w):
     # the tick moves them each frame; _tick_npcs() does the moving.
     STATE["npc_targets"] = {name: pos for name, pos in b.get("companions", {}).items()}
     STATE["patrols"] = {}
-    for i, spec_name in enumerate(PATROL_BEATS.get(b["id"], ())):
+    for spec_name, name in PATROL_BEATS.get(b["id"], ()):
         spec = PT.PATROLS[spec_name]
         patrol = PT.Patrol(spec["waypoints"], spec["mode"], spec["speed"], spec["pause"])
-        name = "Robber%d" % (i + 1)
         actor = _npc_actor(w, name)
         if actor is not None:
             try:

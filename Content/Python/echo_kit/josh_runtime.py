@@ -64,6 +64,7 @@ import time
 import unreal
 
 from . import combat as CB
+from . import deepen3 as D3
 from . import dialogue as DLG
 from . import game_state as GS
 from . import josh_beats as JB
@@ -76,6 +77,13 @@ from . import timeline as TL
 from . import timeline_runtime as TR
 from . import traversal as TRV
 from . import vehicles as VH
+
+# The Sprint 3 deepening registrations (choice effects, new puzzles,
+# patrols, beat lights) live in deepen3.py — dialogue.py / puzzles.py /
+# patrols.py / lighting.py are owned by the parallel tranches, so this
+# director merges them at import time, same as intro_runtime does for
+# deepen.py. Idempotent; safe to re-import.
+D3.register()
 
 JOSH_DIRECTOR_AUTOSTART = os.environ.get("ECHO_JOSH_DIRECTOR", "1") != "0"
 

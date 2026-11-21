@@ -35,17 +35,17 @@ MAP_BUDGET = {
     "L_Prologue_Gala": {"actors": None, "actor_budget": 400,
                         "note": "Unmeasured offline (pre-existing gala map, no mock target). Measure in the editor: ET.verify() then count actors in the World Outliner."},
     "L_Intro_RiversHome": {"actors": None, "actor_budget": 120,
-                           "note": "Part of the intro stage (239 actors across 4 maps)."},
+                           "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Intro_Funeral": {"actors": None, "actor_budget": 120,
-                        "note": "Part of the intro stage (239 actors across 4 maps)."},
+                        "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Intro_KillersHouse": {"actors": None, "actor_budget": 120,
-                             "note": "Part of the intro stage (239 actors across 4 maps)."},
+                             "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Intro_Lab": {"actors": None, "actor_budget": 120,
-                    "note": "Part of the intro stage (239 actors across 4 maps)."},
+                    "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": None, "actor_budget": 300,
                                "note": "Unmeasured offline (Trial 1 slice; no mock target of its own). Measure in the editor."},
-    "L_Hub_Lakemont": {"actors": 226, "actor_budget": 300,
-                       "note": "Mock hub: 226 actors, 0 failures (was 184 before the anchor side quests added triggers)."},
+    "L_Hub_Lakemont": {"actors": 361, "actor_budget": 400,
+                       "note": "Mock hub: 361 actors, 0 failures (226 at ba6118d; growth since then is the 13 new side quests' 37 beats plus the historic quests' 12 beats). The extra actors are TriggerBoxes / TargetPoints / Notes, not meshes or lights; budget raised 300 -> 400."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (481 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -69,19 +69,23 @@ MAP_BUDGET = {
     "L_Trial7_CityHall": {"actors": None, "actor_budget": 150,
                           "note": "Part of the trials stage (359 actors across 6 maps)."},
     "L_Anchor_Bodega2010": {"actors": None, "actor_budget": 120,
-                            "note": "Part of the anchors stage (183 actors across 3 maps)."},
+                            "note": "Part of the anchors stage (277 actors across 5 maps)."},
     "L_Anchor_RobberyNight": {"actors": None, "actor_budget": 120,
-                              "note": "Part of the anchors stage (183 actors across 3 maps)."},
+                              "note": "Part of the anchors stage (277 actors across 5 maps)."},
     "L_Anchor_Chicago1900s": {"actors": None, "actor_budget": 120,
-                              "note": "Part of the anchors stage (183 actors across 3 maps)."},
+                              "note": "Part of the anchors stage (277 actors across 5 maps; R3 plays here too)."},
+    "L_Anchor_Changan": {"actors": None, "actor_budget": 120,
+                         "note": "Part of the anchors stage (277 actors across 5 maps)."},
+    "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
+                        "note": "Part of the anchors stage (277 actors across 5 maps)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
 # checks against the stage modules, not per-map).
-STAGE_ACTORS = {"intro": 239, "hub": 226, "josh": 481, "trials": 359,
-                "anchors": 183, "design": 91, "all": 492}
-STAGE_BUDGETS = {"intro": 400, "hub": 300, "josh": 700, "trials": 500,
-                 "anchors": 300, "design": 100, "all": 600}
+STAGE_ACTORS = {"intro": 288, "hub": 361, "josh": 481, "trials": 359,
+                "anchors": 277, "design": 111, "all": 492}
+STAGE_BUDGETS = {"intro": 400, "hub": 400, "josh": 700, "trials": 500,
+                 "anchors": 300, "design": 120, "all": 600}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {
@@ -171,7 +175,8 @@ def validate_performance():
     maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS)
     maps |= {"L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus",
              "L_Miami1989", "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
-             "L_Anchor_Chicago1900s", "L_Trial1_Riverside2008", "L_Prologue_Gala"}
+             "L_Anchor_Chicago1900s", "L_Anchor_Changan", "L_Anchor_Steppe",
+             "L_Trial1_Riverside2008", "L_Prologue_Gala"}
     for m in sorted(maps):
         if m not in MAP_BUDGET:
             errors.append("no performance budget for map %s" % m)

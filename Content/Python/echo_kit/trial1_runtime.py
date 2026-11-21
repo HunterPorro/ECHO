@@ -23,10 +23,14 @@ Mechanics (all tunable in settings.py, T1_*):
     B09                Tyler's shot plays as a staged NPC action (he slips in, one suppressed
                        shot, CLEAR; Cortaz is hidden) instead of an on-screen line
     B10                John's candle plays as a staged NPC action (gas, match, candle lights)
+    B03a               the beat cop: a real dialogue choice (D.choose(1) / D.choose(2)) —
+                       nod, or look away; the pick sets a flag B04 reads
+    B08a               the photograph: a deduction puzzle (D.link(...)) — link what
+                       Cortaz kept to what it proves
     the shift          T1_SHIFT_DELAY s after B10: plays LSA_Trial1_Shift (MPC Center set to the stove),
                        snaps the player across Cutler to watch the building go up, advances the
                        shared campaign state S0 -> S1 (timeline.py), then B12 Aftermath walks the
-                       player to the Lucky Star to see what changed. Completing B12 ends Trial 1
+                       player to the Lucky Star to see what changed. Completing B12a ends Trial 1
                        and hands off to chapter 7 / L_Hub_Lakemont (game_state.py).
 """
 import math
@@ -34,16 +38,26 @@ import time
 
 import unreal
 
+from . import dialogue as DLG
+from . import deepen as DP
 from . import game_state as GS
 from . import patrols as PT
+from . import puzzles as PZ
 from . import settings as S
 from . import timeline_runtime as TR
 from . import trial1_beats as TB
 
+# The deepen registrations (B03a's choice effect, the B08a puzzle)
+# live in deepen.py — dialogue.py / puzzles.py are owned by the
+# parallel historic-quests tranche right now. Merged here, at import
+# time, so the sessions below see them.
+DP.register()
+
 STATE = {"cb": None, "world": None, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {},
          "done": set(), "shift_at": None, "shift_t0": None, "snapped": False, "complete": False,
          "collected": set(), "portal_t0": None, "msgs": {}, "errors": 0, "last_speed": None,
-         "staging": None, "stage_t": 0.0, "stage_idx": 0, "npc_targets": {}}
+         "staging": None, "stage_t": 0.0, "stage_idx": 0, "npc_targets": {},
+         "choice": None, "puzzle": None}
 MAP_KEY = "L_Trial1"
 
 
@@ -164,6 +178,8 @@ def _start_beat(w):
     # of warping — the tick moves them each frame (_tick_npcs). Staged
     # beats (B09/B10) still place their actor at stage time (_complete).
     STATE["npc_targets"] = {name: pos for name, pos in b.get("companions", {}).items()}
+    STATE["choice"] = None
+    STATE["puzzle"] = None
     if b.get("on_start"):
         _say(w, b["on_start"], 6.0, (0.85, 0.9, 1.0))
     _say(w, "OBJECTIVE: " + b["objective"], 6.0, key="obj")
@@ -218,7 +234,7 @@ def _finish_beat(w, b):
                     a.light_component.set_intensity(S.T1_INTERIOR_CD * 0.6)
                 except Exception:
                     pass
-    if b["id"] == "B12":
+    if b["id"] == "B12a":
         # Trial 1 is over. The campaign moves to chapter 7 / L_Hub_Lakemont.
         gs = GS.get_state()
         gs.set_chapter("7")
@@ -229,6 +245,24 @@ def _finish_beat(w, b):
              (1.0, 0.9, 0.7))
     STATE["beat"] += 1
     _start_beat(w)
+
+
+def _apply_choice(w, b, choice, timed_out=False):
+    """Record a real pick, print its response + effect, finish the beat."""
+    effect = DLG.record_choice(GS.get_state(), b["id"], choice, timed_out=timed_out)
+    if timed_out:
+        _say(w, "No pick in time — defaulted to: %s" % choice["text"], 4.0, (1.0, 0.7, 0.4))
+    _say(w, "Choice: %s" % choice["text"], 4.0)
+    _say(w, choice["response"], 5.0)
+    if effect.get("followup"):
+        _say(w, effect["followup"], 5.0, (0.65, 0.95, 0.65))
+    _finish_beat(w, b)
+
+
+def _apply_puzzle_answer(w, b, ok, message):
+    _say(w, message, 5.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    if ok and STATE["puzzle"] is not None and STATE["puzzle"].done:
+        _finish_beat(w, b)
 
 
 def _tick_staging(w, dt):
@@ -320,7 +354,7 @@ def _reset(w):
     STATE.update({"world": w, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {}, "done": set(),
                   "shift_at": None, "shift_t0": None, "snapped": False, "complete": False, "collected": set(),
                   "portal_t0": time.time(), "msgs": {}, "staging": None, "stage_t": 0.0, "stage_idx": 0,
-                  "npc_targets": {}})
+                  "npc_targets": {}, "choice": None, "puzzle": None})
     gs = GS.get_state()
     if "intro_complete" in gs.flags:
         # The intro handoff landed: the player walked through the S04
@@ -433,6 +467,30 @@ def _tick(dt):
         elif time.time() >= STATE["shift_at"]:
             _play_shift(w)
         return
+    extra = trig[5] or {}
+    if kind == "dialogue" or extra.get("puzzle"):
+        # B03a (dialogue) / B08a (puzzle): open the session and WAIT
+        # for D.choose() / D.link(), like the intro director.
+        if trig_id not in now_in:
+            return
+        if extra.get("puzzle"):
+            session = STATE["puzzle"]
+            if session is None:
+                session = STATE["puzzle"] = PZ.open_session(b["id"])
+                for line in session.present_lines():
+                    _say(w, line, 6.0, (0.85, 0.9, 1.0))
+            return
+        session = STATE["choice"]
+        if session is None:
+            raw = TB.DIALOGUE.get(b["id"], [])
+            session = STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response")
+            for line in session.present_lines():
+                _say(w, line, 6.0, (0.85, 0.9, 1.0))
+            return
+        auto = session.tick()
+        if auto is not None:
+            _apply_choice(w, b, auto, timed_out=True)
+        return
     if trig_id not in now_in:
         STATE["hold"].pop(trig_id, None)
         return
@@ -484,9 +542,11 @@ def stop():
 
 def status():
     b = _beat()
-    s = "beat %s (%s) | alert %.0f%% | suspicion %.0f%% | done %s | shift %s" % (
+    s = "beat %s (%s) | alert %.0f%% | suspicion %.0f%% | done %s | shift %s | choice %s | puzzle %s" % (
         b["id"] if b else "-", b["name"] if b else "complete", STATE["alert"], STATE["susp"],
-        ",".join(sorted(STATE["done"])) or "-", "playing" if STATE["shift_t0"] else "armed" if STATE["shift_at"] else "no")
+        ",".join(sorted(STATE["done"])) or "-", "playing" if STATE["shift_t0"] else "armed" if STATE["shift_at"] else "no",
+        STATE["choice"].beat_id if STATE["choice"] else "-",
+        STATE["puzzle"].beat_id if STATE["puzzle"] else "-")
     unreal.log("[ECHO T1] " + s)
     return s
 
@@ -507,3 +567,100 @@ def force_shift():
     STATE["beat"] = TB.beat_index("B11")
     _play_shift(w)
     return True
+
+
+# ----------------------------------------------------------------------------------- player input
+# Console API for the choice / puzzle prompts (Output Log Python console,
+# Play-In-Editor). These are the player's buttons until a UMG widget
+# exists — see dialogue.py / puzzles.py.
+def choose(which):
+    """Pick the open dialogue choice: D.choose(1) or D.choose("nod")."""
+    w = _world()
+    b = _beat()
+    session = STATE["choice"]
+    if session is None or b is None:
+        _say(w, "No dialogue choice is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return None
+    try:
+        choice = session.pick(which)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, (1.0, 0.7, 0.4))
+        return None
+    _apply_choice(w, b, choice)
+    return choice
+
+
+def puzzle():
+    """Re-print the open deduction puzzle (B08a)."""
+    w = _world()
+    session = STATE["puzzle"]
+    if session is None:
+        _say(w, "No puzzle is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return []
+    lines = session.present_lines()
+    for line in lines:
+        _say(w, line, 6.0, (0.85, 0.9, 1.0))
+    return lines
+
+
+def link(item_id, option_id):
+    """B08a: D.link("photo_cortaz", "knew_victim")."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.link(item_id, option_id)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, (1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def place(number):
+    """Order puzzle answer (no Trial 1 beat uses one yet; kept for parity)."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.place(number)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, (1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def pick(file_id):
+    """Pick puzzle answer (no Trial 1 beat uses one yet; kept for parity)."""
+    w = _world()
+    b = _beat()
+    session = STATE["puzzle"]
+    if session is None or b is None:
+        _say(w, "No puzzle is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return False
+    try:
+        ok, msg = session.pick(file_id)
+    except ValueError as exc:
+        _say(w, str(exc), 4.0, (1.0, 0.7, 0.4))
+        return False
+    _apply_puzzle_answer(w, b, ok, msg)
+    return ok
+
+
+def hint():
+    """A hint for the open puzzle (free after 2 wrong tries)."""
+    w = _world()
+    session = STATE["puzzle"]
+    if session is None:
+        _say(w, "No puzzle is open right now.", 3.0, (1.0, 0.7, 0.4))
+        return ""
+    msg = session.hint()
+    _say(w, msg, 6.0, (0.85, 0.9, 1.0))
+    return msg

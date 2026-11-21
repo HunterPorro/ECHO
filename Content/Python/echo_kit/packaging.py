@@ -62,7 +62,7 @@ RUNTIME_MODULES = [
     "trials_runtime", "anchors_runtime", "timeline_runtime", "game_state",
     "dialogue", "puzzles", "patrols", "lighting", "vehicles", "combat",
     "time_travel", "traversal", "setpieces", "hud", "cinematics",
-    "collectibles", "state_diffs",
+    "collectibles", "state_diffs", "npc_ai", "ambient", "rescue_anchors",
 ]
 DATA_MODULES = [
     "intro_beats", "trial1_beats", "quest_beats", "josh_beats",
@@ -171,6 +171,18 @@ PORT_TABLE = {
                     "packaged": "Director apply_diff (same ladder)",
                     "notes": "FULL_LADDER S0->S5 is data; the port must not add steps.",
                     "owner": "hunter", "status": "planned"},
+    "npc_ai": {"pie": "Pure GuardBrain / CompanionBrain / CivilianBrain / SquadTactics",
+               "packaged": "BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion (AI Controller + Behavior Tree + senses)",
+               "notes": "Guard states, suspicion, squad flank/suppress/retreat are pure data + step(); the packaged AI reads the same archetype tables. BLOCKED on the 4 NPC Blueprints + perception setup.",
+               "owner": "hunter", "status": "blocked"},
+    "ambient": {"pie": "EncounterSession + ambient patrols on the hub",
+               "packaged": "Director ambient encounters (same once-per-state rule)",
+               "notes": "Encounters never give FAR trust and never touch a fixed point; the port must keep both rules.",
+               "owner": "hunter", "status": "planned"},
+    "rescue_anchors": {"pie": "Pure RescueDirector + beat tables (R1/R2/R3)",
+                       "packaged": "BP_ECHO_Director (rescue quests R1-R3)",
+                       "notes": "Beat tables port as DataTables with the director; the warn-gated micro-ripple and the Khan-exception rule must survive the port. R1/R2 maps are greybox in anchors_levels.",
+                       "owner": "hunter", "status": "planned"},
 }
 
 # Blueprints to create on the laptop, in dependency order.
@@ -214,6 +226,21 @@ REQUIRED_BLUEPRINTS = [
     {"name": "BP_GetawayCar", "purpose": "Trial 3 getaway drive scaffold. BLOCKED "
      "until a vehicle mesh exists.",
      "depends_on": [], "owner": "hunter"},
+    {"name": "BP_NPC_Guard", "purpose": "Guard NPC: patrol / suspicious / alerted / "
+     "hunting / searching / returning states from npc_ai.GuardBrain (sight cone + "
+     "hearing + suspicion). BLOCKED until built + perception senses set up.",
+     "depends_on": ["BP_ECHO_Director"], "owner": "hunter"},
+    {"name": "BP_NPC_Squad", "purpose": "Death Squad fireteam NPC: point / flank / "
+     "suppress / cover roles from npc_ai.SquadTactics. BLOCKED until built.",
+     "depends_on": ["BP_ECHO_Director"], "owner": "hunter"},
+    {"name": "BP_NPC_Civilian", "purpose": "Civilian / crowd NPC: flee / hide / "
+     "protest / queue / shelter reactions from npc_ai.CivilianBrain + Crowd. "
+     "BLOCKED until built.",
+     "depends_on": ["BP_ECHO_Director"], "owner": "hunter"},
+    {"name": "BP_NPC_Companion", "purpose": "Companion NPC (Dylan / Charlie / Ava / "
+     "FAR): follow / wait / hide / distract / door from npc_ai.CompanionBrain. "
+     "BLOCKED until built.",
+     "depends_on": ["BP_ECHO_Director"], "owner": "hunter"},
 ]
 
 # Ordered port steps. status is "planned" or "blocked" — nothing here

@@ -52,11 +52,17 @@ GROUND = 120.0
 MAP_A2 = "L_Anchor_Bodega2010"
 MAP_A3 = "L_Anchor_RobberyNight"
 MAP_A4 = "L_Anchor_Chicago1900s"
+# Rescue-anchor maps (rescue_anchors.py): R1 Chang'an and R2 Steppe are
+# new greybox maps; R3 reuses MAP_A4 (early-1900s Chicago).
+MAP_R1 = "L_Anchor_Changan"
+MAP_R2 = "L_Anchor_Steppe"
 
 MAP_BOUNDS = {
     MAP_A2: (-2000.0, 2000.0, -1500.0, 1500.0, 0.0, 900.0),
     MAP_A3: (-2000.0, 2000.0, -1500.0, 1500.0, 0.0, 900.0),
     MAP_A4: (-2500.0, 2500.0, -2000.0, 2000.0, 0.0, 900.0),
+    MAP_R1: (-2500.0, 2500.0, -2000.0, 2000.0, 0.0, 900.0),
+    MAP_R2: (-2500.0, 2500.0, -2000.0, 2000.0, 0.0, 900.0),
 }
 
 # chapter -> (map, timeline state on entry, play as, unlock)
@@ -99,6 +105,20 @@ MARKS = {
         "Window": (1200, -300, GROUND, 0),
         "Hallway": (0, 0, GROUND, 0),
         "Alley": (-1800, -800, GROUND, 0),
+    },
+    MAP_R1: {
+        "PlayerStart": (-2000, 0, GROUND, 0),
+        "Observatory": (-1000, 500, GROUND, 0),
+        "Scroll": (-500, 1000, GROUND, 0),
+        "Lantern": (500, -500, GROUND, 0),
+        "Gate": (2000, 0, GROUND, 0),
+    },
+    MAP_R2: {
+        "PlayerStart": (-2000, 0, GROUND, 0),
+        "Camp": (-1500, 0, GROUND, 0),
+        "Tents": (-1000, 500, GROUND, 0),
+        "Trail": (1000, 1000, GROUND, 0),
+        "Ridge": (1500, -1000, GROUND, 0),
     },
 }
 

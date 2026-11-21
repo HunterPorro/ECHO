@@ -81,10 +81,54 @@ ANCHORS = {
             "map": "L_Trial7_CityHall", "chapter": "T7+",
             "summary": "Rivers' Trial 7 (the burned peace deal). Revisit after 13b.",
             "unlocked_by": "13b"},
+    # Rescue anchors (rescue_anchors.py, Hunter's Nov 21 instruction):
+    # the same field rig, but these are side quests where Josh saves a
+    # historic figure the Death Squad is hunting. They return to 13b.
+    "R1": {"name": "Tang dynasty Chang'an", "date": "8th century",
+           "map": "L_Anchor_Changan", "chapter": "R1",
+           "summary": "Rescue quest: warn the court astronomer, hide him, misdirect the squad, walk him to the gate.",
+           "unlocked_by": "13b"},
+    "R2": {"name": "Mongolia, the steppe", "date": "1100s",
+           "map": "L_Anchor_Steppe", "chapter": "R2",
+           "summary": "Rescue quest: warn the camp, hide young Temujin, lead the squad away. No child is harmed; no killing is playable.",
+           "unlocked_by": "13b"},
+    "R3": {"name": "Early-1900s Chicago (the neighbour boy)", "date": "early 1900s",
+           "map": "L_Anchor_Chicago1900s", "chapter": "R3",
+           "summary": "Rescue quest: find the neighbour boy after the raid, hide him, get him to the streetcar.",
+           "unlocked_by": "13b"},
+    # Historic side quests (historic_beats.py, Hunter Nov 21, 2026):
+    # playable past eras where Josh saves a historic figure the Death
+    # Squad is trying to kill. Hunter explicitly approved these on a
+    # voice call, overriding the design doc's old "visions only" rule
+    # for the 1100s / 1939 — see Docs/historic-quests-plan.md.
+    "H1": {"name": "105 CE, Luoyang — Cai Lun and paper", "date": "105 CE",
+           "map": "L_Historic_China105", "chapter": "13b+",
+           "summary": "Save Cai Lun before he presents paper to Emperor He.",
+           "unlocked_by": "13b"},
+    "H2": {"name": "1478, Florence — Lorenzo de' Medici", "date": "1478",
+           "map": "L_Historic_Florence1478", "chapter": "13b+",
+           "summary": "Save Lorenzo in the Duomo during the Pazzi conspiracy.",
+           "unlocked_by": "13b"},
+    "H3": {"name": "1867, Kyoto — Sakamoto Ryoma", "date": "1867",
+           "map": "L_Historic_Kyoto1867", "chapter": "13b+",
+           "summary": "Save Ryoma at the Omiya inn on the night of his assassination.",
+           "unlocked_by": "13b"},
+    "H4": {"name": "c. 2650 BCE, Saqqara — Imhotep", "date": "c. 2650 BCE",
+           "map": "L_Historic_Egypt2650", "chapter": "13b+",
+           "summary": "Save Imhotep before Djoser's step pyramid rises.",
+           "unlocked_by": "13b"},
+    "H5": {"name": "212 BCE, Syracuse — Archimedes", "date": "212 BCE",
+           "map": "L_Historic_Syracuse212", "chapter": "13b+",
+           "summary": "Save Archimedes from the Roman soldier in the courtyard.",
+           "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
 # the player back. The list is the script's key events, nothing more.
+# ONE exception, Hunter-approved Nov 21, 2026: the Khan erasure is bent
+# by the R2 rescue quest (rescue_anchors.py) — Josh warns the camp and
+# hides the boy, never fighting the Squad at the target. The other
+# fixed points stay fixed; touch_fixed_point still enforces all of them.
 FIXED_POINTS = [
     "isabella_death",      # Isabella is shot in the robbery (ch. 1, S0)
     "cortaz_death",        # Cortaz is shot in Trial 1 (ch. 6)
@@ -109,6 +153,30 @@ MICRO_RIPPLES = {
                          "Your dad half-remembers a stranger from 2008."),
     ("A6", "save_child"): ("saved_child_1978",
                            "A child from the 1978 fire is alive in the present."),
+    # Rescue quests (rescue_anchors.py, Hunter's Nov 21 instruction).
+    # The rescue always works; the ripple only sticks if Josh warned
+    # the figure first (R1/R2) — R3 has no warn gate. The Khan erasure
+    # is the one fixed point these quests deliberately bend, with
+    # Hunter's approval; the other fixed points stay fixed.
+    ("R1", "save_scholar"): ("saved_scholar_changan",
+                             "The court astronomer of Chang'an is alive in the present — and history remembers him."),
+    ("R2", "save_temujin"): ("saved_temujin",
+                             "Young Temujin survived the steppe. History remembers a boy who was not supposed to live."),
+    ("R3", "save_boy"): ("saved_chicago_boy",
+                         "The neighbour boy from the Chicago raid grew up. His family is still in the city."),
+    # Historic quests (historic_beats.py): saving a figure is a
+    # micro-ripple — a fact in the present, never a macro state move.
+    # None of these figures is a fixed point (see FIXED_POINTS above).
+    ("H1", "save_cai_lun"): ("saved_cai_lun",
+                             "In the present, the Lakemont library's oldest paper is dated 105 CE — and it should not exist."),
+    ("H2", "save_lorenzo"): ("saved_lorenzo",
+                             "In the present, Lakemont's art museum has a Medici wing. It was never built in the old timeline."),
+    ("H3", "save_ryoma"): ("saved_ryoma",
+                           "In the present, a letter from Ryoma is in the Lakemont archive. It arrived a hundred years late."),
+    ("H4", "save_imhotep"): ("saved_imhotep",
+                             "In the present, the step-pyramid plan is in the Lakemont museum. The stone remembers."),
+    ("H5", "save_archimedes"): ("saved_archimedes",
+                                "In the present, Archimedes' circle diagram is in the Lakemont library. Someone drew it twice."),
 }
 
 
@@ -213,8 +281,12 @@ def validate_time_travel():
                             "L_Intro_RiversHome", "L_Miami1989",
                             "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
                             "L_Anchor_Chicago1900s",
+                            "L_Anchor_Changan", "L_Anchor_Steppe",
                             "L_Trial2_Riverside1978", "L_Trial3_Midtown1990s",
                             "L_Trial4_Elevated1960s", "L_Trial5_Courthouse1980s",
-                            "L_Trial6_Family1990s", "L_Trial7_CityHall"):
+                            "L_Trial6_Family1990s", "L_Trial7_CityHall",
+                            "L_Historic_China105", "L_Historic_Florence1478",
+                            "L_Historic_Kyoto1867", "L_Historic_Egypt2650",
+                            "L_Historic_Syracuse212"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

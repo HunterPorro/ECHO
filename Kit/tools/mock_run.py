@@ -250,6 +250,8 @@ def main():
                 total_fail += _trials_checks()
             if target == "anchors":
                 total_fail += _anchors_checks()
+            if target == "historic":
+                total_fail += _historic_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -347,19 +349,27 @@ def _trials_checks():
 
 def _anchors_checks():
     """Anchor slice guards: every beat has its trigger volume and a
-    Note, one PlayerStart per map, lights applied per map."""
+    Note, one PlayerStart per map, lights applied per map. Rescue beats
+    (rescue_anchors.py) ride on the same maps — R3 on the A4 map — so
+    the counts are anchor beats + rescue beats, and 5 PlayerStarts
+    (3 anchor maps + 2 rescue maps)."""
     import echo_kit.anchors_beats as AB
     import echo_kit.anchors_levels as ALv
     import echo_kit.lighting as LT
+    import echo_kit.rescue_anchors as RB
     bad = []
+    beats = len(AB.BEATS) + len(RB.BEATS)
+    triggers = len(AB.TRIGGERS) + len(RB.TRIGGERS)
     if len(AB.BEATS) != 24:
         bad.append("%d anchor beats (want 24)" % len(AB.BEATS))
-    if SPAWNED["unreal.TriggerBox"] != len(AB.TRIGGERS):
-        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(AB.TRIGGERS)))
-    if SPAWNED["unreal.Note"] != len(AB.BEATS):
-        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(AB.BEATS)))
-    if SPAWNED["unreal.PlayerStart"] != 3:
-        bad.append("%d PlayerStarts (want 3, one per anchor map)" % SPAWNED["unreal.PlayerStart"])
+    if len(RB.BEATS) != 11:
+        bad.append("%d rescue beats (want 11)" % len(RB.BEATS))
+    if SPAWNED["unreal.TriggerBox"] != triggers:
+        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], triggers))
+    if SPAWNED["unreal.Note"] != beats:
+        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], beats))
+    if SPAWNED["unreal.PlayerStart"] != 5:
+        bad.append("%d PlayerStarts (want 5, one per anchor/rescue map)" % SPAWNED["unreal.PlayerStart"])
     point_lights = sum(1 for v in ALv.LIGHTS.values() for e in v if LT.kind_for(e[0]) == "point")
     if SPAWNED["unreal.PointLight"] != point_lights:
         bad.append("%d point lights spawned (want %d; StreetMoon is directional)" % (
@@ -367,8 +377,35 @@ def _anchors_checks():
     for b in bad:
         print("   FAIL anchors:", b)
     print("    anchors: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
-        len(AB.BEATS), len(AB.TRIGGERS), len(AB.BEATS),
+        beats, triggers, beats,
         sum(len(v) for v in ALv.LIGHTS.values()), len(ALv.DISTRICTS)))
+    return len(bad)
+
+
+def _historic_checks():
+    """Historic slice guards: every beat has its trigger volume and a
+    Note, one PlayerStart per map, lights applied per map."""
+    import echo_kit.historic_beats as HB
+    import echo_kit.historic_levels as HLv
+    import echo_kit.lighting as LT
+    bad = []
+    if len(HB.BEATS) != 40:
+        bad.append("%d historic beats (want 40)" % len(HB.BEATS))
+    if SPAWNED["unreal.TriggerBox"] != len(HB.TRIGGERS):
+        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(HB.TRIGGERS)))
+    if SPAWNED["unreal.Note"] != len(HB.BEATS):
+        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(HB.BEATS)))
+    if SPAWNED["unreal.PlayerStart"] != 5:
+        bad.append("%d PlayerStarts (want 5, one per historic map)" % SPAWNED["unreal.PlayerStart"])
+    point_lights = sum(1 for v in HLv.LIGHTS.values() for e in v if LT.kind_for(e[0]) == "point")
+    if SPAWNED["unreal.PointLight"] != point_lights:
+        bad.append("%d point lights spawned (want %d; the *Sun/*Moon lights are directional)" % (
+            SPAWNED["unreal.PointLight"], point_lights))
+    for b in bad:
+        print("   FAIL historic:", b)
+    print("    historic: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
+        len(HB.BEATS), len(HB.TRIGGERS), len(HB.BEATS),
+        sum(len(v) for v in HLv.LIGHTS.values()), len(HLv.DISTRICTS)))
     return len(bad)
 
 

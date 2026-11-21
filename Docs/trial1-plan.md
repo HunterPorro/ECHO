@@ -52,6 +52,27 @@ There is also an optional lore item (the Ledger front page, dated Tuesday, Janua
 
   It is shot 2.39:1 with locked EV, and the MRQ presets `MRQ_Trial1_1080p_Draft` and `_Final` are built.
 
+## Deepening pass — Sprint 1 (Nov 21, 2026)
+
+Trial 1 is now 20 beats (was 12), 29 triggers (was 21). New beats, in order:
+B01a The Portal Dies · B02a Under the El (train overhead) · B03a The Beat Cop
+(Trial 1's first real dialogue choice: nod or look away — flag `cop_nodded` /
+`cop_wary`, read by B04; the Trial 1 director now opens ChoiceSessions, same
+as the intro director: `D.choose(1)` / `D.choose("nod")`) · B04a The Boy Waves
+· B05a The Shoe Shop (CORTAZ SHOE REPAIR — CLOSED) · B07a The Stairwell (hold
+2 s, slow climb; new `T1_HOLD_SECONDS["stairs"]`) · B08a The Photograph (NEW
+deduction puzzle, link 3 kept objects to what they prove — `D.link(...)`,
+`D.hint()`) · B12a The Ledger, Changed (the front page says something
+different now; B12a — not B12 — closes the slice and hands off to chapter 7 /
+L_Hub_Lakemont). New patrols: t1_officer (works the crossing), t1_owner,
+t1_son (the produce stand). New dressing: shoe-shop sign, photo frame,
+changed Ledger. Trial 1 has no beat-light hook (lights are actor-based and
+sequence-driven), so the new beats carry their cue in `light_guide`.
+Validator: `python3 deepen_validate.py` — it checks the 20-beat order,
+B12a as the closer, the B03a flag and the B08a puzzle. Note:
+`echo_validate.py` still expects 12 Trial 1 beats; its `_trial1` needs a
+3-line update once the sibling tranche lands (see `deepen_validate.py` output).
+
 ## Stubbed or next
 
 - **Tyler's shot and John's gas and candle:** on-screen text plus warps. Needs anim montages, an audio cue and a cutscene sequence.

@@ -142,6 +142,130 @@ QUESTS = [
                     "Hold the line at the plaza"],
      "reward": "FAR trust +1, the rescue is remembered in S5",
      "expires_note": "Erased when the world hits S5 - the rescue is over, and the city remembers it."},
+    # ---- The design doc's remaining seeded side content (ch. 6.3) ----
+    # These were lists in the design doc; this pass makes them playable
+    # beats in the quest system, like the hub quests above. The two new
+    # side labs (Harbor, Campus) are inventions from the doc's "side
+    # labs" line, flagged as NOT Hunter-approved — fictional Lakemont
+    # labs only, never real places or people. None of them rewrites
+    # the timeline or touches a fixed point.
+    {"id": "Q_S0_TIPLINE", "chain": "World", "name": "Tip Line",
+     "giver": "News 11 tip line", "available_in": ["S0"],
+     "summary": "News 11 is asking for tips on the Isabella case. Someone called in - "
+                "a voice that saw the car. Follow it up.",
+     "objectives": ["Call the tip line from the payphone",
+                    "Meet the caller at the pier, check the alley",
+                    "Give the tip to the detective"],
+     "reward": "Story. The tip line, and the car nobody reported.",
+     "expires_note": "Erased when the world hits S1 - the case goes cold in the new timeline."},
+    {"id": "Q_S0_WITMORE", "chain": "World", "name": "Witmore's Errands",
+     "giver": "Professor Witmore, Harvard", "available_in": ["S0"],
+     "summary": "Witmore needs his papers before Rivers comes to Harvard - three "
+                "sets, scattered across Lakemont, and a phone call to close it out.",
+     "objectives": ["Collect Witmore's 3 sets of papers",
+                    "Deliver them to the Harvard courier",
+                    "Call Witmore"],
+     "reward": "Story. Witmore's trust, before the theory is even spoken.",
+     "expires_note": "Erased when the world hits S1 - Harvard forgets the errand."},
+    {"id": "Q_S0_INVESTOR", "chain": "World", "name": "Investor Favors",
+     "giver": "Rivers Industries board", "available_in": ["S0"],
+     "summary": "Three million orders in an hour, and the investors want in. Two "
+                "of them want a word with Rivers before the board meeting.",
+     "objectives": ["Meet 2 investors (Downtown, the plaza)",
+                    "Call the investor who will not wait",
+                    "Attend the board meeting"],
+     "reward": "Story. The Echo launch, from the money's side.",
+     "expires_note": "Erased when the world hits S1 - the board meeting never happens."},
+    {"id": "Q_S1A_FAMILIES", "chain": "World", "name": "The Saved Block",
+     "giver": "The saved block, Riverside", "available_in": ["S1a"],
+     "summary": "The 1978 block lives again, and its families are new to Lakemont. "
+                "Meet three of them - and hear what the fire took, and what it gave back.",
+     "objectives": ["Meet 3 families on the saved block",
+                    "Listen to the family's story",
+                    "Take a photo at the block"],
+     "reward": "Story. The families Trial 2 saved, and the community center that never existed.",
+     "expires_note": "Erased when the world hits S1b - the block becomes a Rivers storefront."},
+    {"id": "Q_S1B_CAMERAS", "chain": "World", "name": "The Cameras",
+     "giver": "FAR contact, Downtown", "available_in": ["S1b"],
+     "summary": "Surveillance cameras are on every corner of the new Midtown. "
+                "Somebody is watching. Find out who - photograph the cameras, trace the feed.",
+     "objectives": ["Photograph 3 cameras",
+                    "Trace the feed (Timeline Sight)",
+                    "Report back to the FAR contact"],
+     "reward": "Story. Who watches Rivers' City.",
+     "expires_note": "Erased when the world hits S2 - the cameras are the least of it then."},
+    {"id": "Q_S2A_LASTTRAIN", "chain": "World", "name": "The Last Train",
+     "giver": "FAR contact, the Elevated", "available_in": ["S2a"],
+     "summary": "The Elevated is being erased. The last civilians are still on the "
+                "platform. Get them off before the line goes.",
+     "objectives": ["Reach the platform",
+                    "Get 2 civilians off the platform",
+                    "Hold the train until they are clear"],
+     "reward": "Story. The last train out of the Severed Line.",
+     "expires_note": "Erased when the world hits S3 - the line is gone, and so are they."},
+    {"id": "Q_S3A_PIECES", "chain": "World", "name": "Pieces of Home",
+     "giver": "None - found in the world", "available_in": ["S3a"],
+     "summary": "Josh's old life is fading - his house, his street, his room belong "
+                "to someone else now. Recover three pieces of it before they fade.",
+     "objectives": ["Find 3 pieces of your old life (Timeline Sight)",
+                    "Keep the one that matters",
+                    "Bring it home"],
+     "reward": "Story. Three pieces of a life that no longer exists.",
+     "expires_note": "Erased when the world hits S4 - the pieces fade with the state."},
+    {"id": "Q_S2_SCAVENGE", "chain": "World", "name": "Scavenge Run",
+     "giver": "Charlie's friend, the sewer guide", "available_in": ["S2", "S2a"],
+     "summary": "The ruins have supplies, if you know where to look. The sewer guide "
+                "knows. Scavenge three caches with him, and bring them back.",
+     "objectives": ["Meet the guide in the ruins",
+                    "Scavenge 3 supply caches",
+                    "Deliver the supplies to the basement"],
+     "reward": "Story. The guide, and what the ruins still hold.",
+     "expires_note": "Erased when the world hits S3 - martial law empties the ruins."},
+    {"id": "Q_S3_CARAVAN", "chain": "FAR", "name": "The Caravan",
+     "giver": "FAR quartermaster, safe house", "available_in": ["S3", "S3a"],
+     "summary": "A FAR supply caravan runs the south road every night. Intercept it - "
+                "take the supplies, or let it pass and live to fight another day.",
+     "objectives": ["Scout the caravan route (3 checkpoints)",
+                    "Choose: take the supplies, or let it pass",
+                    "Get the supplies (or the word) to the safe house"],
+     "reward": "FAR trust +1, caravan supplies (gear) or the caravan's silence (story)",
+     "expires_note": "Never erased while S3/S3a lasts."},
+    {"id": "Q_S3_CHECKPOINT", "chain": "FAR", "name": "Past the Checkpoint",
+     "giver": "FAR contact, Riverside basement", "available_in": ["S3", "S3a"],
+     "summary": "The checkpoints watch everyone. Get past one - papers, patience, "
+                "and a quiet walk - and reach the safe house.",
+     "objectives": ["Find the papers",
+                    "Pass the checkpoint",
+                    "Reach the safe house"],
+     "reward": "FAR trust +1, the safe house is reachable",
+     "expires_note": "Never erased while S3/S3a lasts."},
+    {"id": "Q_LAB_HARBOR", "chain": "Side Labs", "name": "The Harbor Lab",
+     "giver": "FAR contact, Harbor", "available_in": ["S3", "S3a"],
+     "summary": "A Rivers lab on the pier, quiet since the war. Cut the lock, take "
+                "the samples, and leave before the patrol comes back.",
+     "objectives": ["Reach the pier lab",
+                    "Cut the lock",
+                    "Take the samples"],
+     "reward": "FAR trust +1, the harbor lab's samples (story)",
+     "expires_note": "Erased when the world hits S4 - the pier is sealed.",
+     "invented": True},
+    {"id": "Q_LAB_CAMPUS", "chain": "Side Labs", "name": "The Campus Lab",
+     "giver": "FAR contact, South District", "available_in": ["S4"],
+     "summary": "The campus lab is sealed, the spiders patrol it, and the records "
+                "inside name everyone the lab ever tested on. Get them out - then burn them.",
+     "objectives": ["Reach the campus gate",
+                    "Take 2 record samples",
+                    "Burn the records"],
+     "reward": "FAR trust +1, the names are out - then gone",
+     "expires_note": "Erased when the world hits S5 - the campus becomes Joshua Industries.",
+     "invented": True},
+    {"id": "Q_WORLD_ECHO2", "chain": "World", "name": "Erased, Again",
+     "giver": "None - found in the world", "available_in": ["S3a", "S4", "S5"],
+     "summary": "More echoes - moments from the timelines that were, frozen in place. "
+                "Six of them, in the city that forgot them.",
+     "objectives": ["Find 6 echoes across Lakemont (Timeline Sight)"],
+     "reward": "Story. Six more pieces of the timeline that was.",
+     "expires_note": "Never erased."},
 ]
 
 
@@ -163,3 +287,13 @@ def far_trust(quests_done):
         if q["id"] in quests_done and q["chain"] in ("FAR", "Side Labs"):
             trust += 2 if q["id"] in ("Q_FAR_RADIO", "Q_FAR_CONVOY", "Q_FAR_WALL") else 1
     return trust
+
+
+# Historic quests (H1-H5) — beats live in historic_beats.py, not
+# quest_beats.py; the _quests validator looks them up there. The
+# registry is appended here so the journal / quest list shows them.
+try:
+    from .historic_beats import HISTORIC_QUESTS as _HISTORIC_QUESTS
+except ImportError:  # top-level import (intro_validate imports quests bare)
+    from historic_beats import HISTORIC_QUESTS as _HISTORIC_QUESTS
+QUESTS.extend(_HISTORIC_QUESTS)

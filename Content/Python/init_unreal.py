@@ -33,6 +33,9 @@ try:
     if os.environ.get("ECHO_ANCHORS_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
         from echo_kit import anchors_runtime as _AD
         _AD.start()
+    if os.environ.get("ECHO_HISTORIC_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import historic_runtime as _HD
+        _HD.start()
 except Exception as _exc:     # never block the editor from starting
     try:
         unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)

@@ -1,0 +1,245 @@
+# ECHO — QA / playtest checklist (Nov 21, 2026)
+
+Pure data: test cases, regression checks, known gaps, and a
+bug-tracker template. **Nothing in this file is a playtest result.**
+No chapter below has been played in Unreal — there is no Unreal
+Editor on this VM, no Play-In-Editor run, no packaged build, and no
+in-engine screenshot anywhere in the repo. Every case is marked
+**NOT RUN** until Hunter (or a later pass with editor access) runs it
+and records the outcome in the bug tracker at the bottom.
+
+How to run a case: build the stage (`ECHO_STAGES=<stage> python
+echo_build_all.py`), open the map in the editor, Play-In-Editor, and
+drive the director from the Output Log Python console (`D.status()`,
+`D.choose()`, `D.skip()`, `D.link()` / `D.place()` / `D.pick()`).
+Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
+— it must pass before any playtest counts.
+
+Counts (Nov 21, 2026, all validated offline): 330 beats total —
+intro 33, Trial 1 20, Trials 2–7 52, Josh arc 75, hub quests 75,
+anchors 24, historic 40, rescue 11. 26 hub quests. 31 chapters
+(P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
+
+## Per-chapter test cases
+
+Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
+
+### Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*
+| # | Case | How | Status |
+|---|---|---|---|
+| I-01 | Gala: walk the red carpet (P01), press pit (P01a) | PIE on L_Prologue_Gala; walk past the press pit, check the shouted questions print | NOT RUN |
+| I-02 | Gala speech choice (P02, 10 s timed) | Let the timer expire: default pick fires, `timed_out=True` in the dialogue log | NOT RUN |
+| I-03 | Board table choice (P02a) sets a flag the later walk-and-talk reads | Pick "announce" then reach the P04 walk-and-talk; check the follow-through line, not the decision line | NOT RUN |
+| I-04 | Echo reveal (P03) + applause SFX | Check the applause file plays (sourced `applause.ogg`) | NOT RUN |
+| I-05 | Limo ride + driver's warning (I01a) | Pick "warn" vs "dismiss"; check the flag the investigation board reads | NOT RUN |
+| I-06 | Home robbery (I03) — Isabella's death is a fixed point, not a choice | No choice is offered; the beat completes | NOT RUN |
+| I-07 | The call (R01a) — tell Okafor everything vs just the basics | Check the flag; check the patrol car passes the killers' house that night | NOT RUN |
+| I-08 | Rainy funeral (11 AM per the mockups) — 360-frame cinematic LS_Intro_Funeral | Render MRQ Draft; check the 4 shots | NOT RUN |
+| I-09 | Investigation board (R03) — link 3 clues, any order | `D.link("cctv_alley", "grey_coat")`; wrong links rejected with feedback, never fail | NOT RUN |
+| I-10 | Formula (T02) — place 3 in order; hint after 2 wrong, answer after 5 | `D.place(1)` / `D.place(2)` / `D.place(3)` | NOT RUN |
+| I-11 | Lab build + portal (S01–S04) — portal into Trial 1 | Check the S04 → Trial 1 handoff writes the shared save | NOT RUN |
+| I-12 | Intro save: quit mid-chapter, reload, resume at the right beat | Save/load round-trip (SAVE_VERSION 2) | NOT RUN |
+
+### Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008
+| # | Case | How | Status |
+|---|---|---|---|
+| T1-01 | Portal dies (B01a) — the portal shrinks behind you | Check the portal actor is gone after the beat | NOT RUN |
+| T1-02 | Under the El (B02a) — a train passes overhead | Check the train sound + rumble | NOT RUN |
+| T1-03 | Beat cop (B03a) — nod or look away; the Lucky Star reads the flag | Pick "nod", reach B04; the owner waves his boy inside at once. Pick "look away", the owner watches a beat longer | NOT RUN |
+| T1-04 | The boy waves (B04a) | Check the boy's wave + the father's gentle pull-inside | NOT RUN |
+| T1-05 | Shoe shop (B05a) — read the sign | Check the hand-painted sign is legible | NOT RUN |
+| T1-06 | Lockpick (B06) — hold 3 s, Tyler + John screen you | Hold interrupted by moving: the hold resets, the beat does not fail | NOT RUN |
+| T1-07 | Stairwell (B07a) — slow climb, no running, 2 s hold | Running up the stairs: the beat does not advance | NOT RUN |
+| T1-08 | Photograph (B08a) — link 3 kept objects to what they prove | Wrong links rejected; the deduction lands: "This was planned." | NOT RUN |
+| T1-09 | B09 staged: Tyler slips in, one suppressed shot, "CLEAR.", Cortaz hidden | Check the staging order + Cortaz hidden after | NOT RUN |
+| T1-10 | B10 staged: John opens the gas, match, candle + light | Check the candle appears | NOT RUN |
+| T1-11 | B11 snap-back: S0 → S1, ripple log prints, headache +25 | Check the timeline state moves and the save records it | NOT RUN |
+| T1-12 | B12 Aftermath + B12a Ledger: walk to the Lucky Star, read the changed front page | Check the Ledger front page is the S1 version; check the handoff to ch. 7 | NOT RUN |
+| T1-13 | Night vs 11 AM: T1_LOOK is "night" — the script says 11 AM | **Open decision for Hunter (Q, design doc). Do not "fix" in a playtest.** | BLOCKED — Hunter's call |
+
+### Trials 2–7 (ch. 6b, 6c, T4–T7) — 52 beats
+| # | Case | How | Status |
+|---|---|---|---|
+| TR-01 | Trial 2 (ch. 6b, 1978 fire): save the child or the building (T2B.6) | Real branch: check `saved_child_1978` / `saved_building_1978` flag + the present-day effect | NOT RUN |
+| TR-02 | Trial 2 arson-clue link puzzle (T2B.5) | 3 links, any order | NOT RUN |
+| TR-03 | Trial 2 live snap-back (T2B.11) | Check the snap-back mid-trial, not just at the end | NOT RUN |
+| TR-04 | Trial 3 (ch. 6c, councilman): timed 10 s doubt dialogue (T3B.7) | Let it expire: default fires, `timed_out=True` | NOT RUN |
+| TR-05 | Trial 3 donation-ledger pick puzzle (T3B.4) | Pick the right ledger line | NOT RUN |
+| TR-06 | Trial 3 getaway drive (T3B.6) — scaffolded, no vehicle asset | Walk fallback objective prints; the beat completes without `BP_GetawayCar` | NOT RUN |
+| TR-07 | Trials 4–7 (as Unit 14): each hands back to the Josh chapter that experiences the ripple | T4 → 11b, T5 → 12, T6 → 13c, T7 → 15; check the ripple lands in the right chapter | NOT RUN |
+| TR-08 | Trial targets are inventions, not Hunter-approved | **Confirm with Hunter before treating any Trial 2–7 target as final** | BLOCKED — Hunter's call |
+
+### Josh arc (ch. 7–19 + E) — 75 beats, 5 maps
+| # | Case | How | Status |
+|---|---|---|---|
+| J-01 | Ch. 7: Josh remembers the original timeline | Check the opening beats land the premise (his dad alive) | NOT RUN |
+| J-02 | Ch. 8 Death Squad interludes (9 beats) | Khan flash is Timeline Sight only — no input, no combat, no choice | NOT RUN |
+| J-03 | Ch. 10 Code Red Convoy (8 beats): ram / PIT / defib / helicopter | `D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`; check the convoy state machine reaches the gates | NOT RUN |
+| J-04 | Ch. 11b Severed Line (7 beats) | Check the set-piece camera rails + slow motion | NOT RUN |
+| J-05 | Ch. 13b field rig unlock: no time travel before it | `D.travel("A2")` before 13b: refused, "No field rig yet" | NOT RUN |
+| J-06 | Ch. 15 Ava's death: fixed point, not a choice | No save-Ava option exists; the beat plays | NOT RUN |
+| J-07 | Ch. 16 spider: hold-breath 5 s, 8 s sweep | `D.breath()`; moving during the sweep: detected, reset to checkpoint (never death) | NOT RUN |
+| J-08 | Ch. 16 glass elevator shootout: duck waves, pick a floor | `D.duck()`; only Lab 5 advances | NOT RUN |
+| J-09 | Ch. 17 Rivers' suicide: fixed point | No intervention offered | NOT RUN |
+| J-10 | Ch. 18–19 + Epilogue: 1989 Miami, the finale | Check the Miami palette (golden-hour pastels) + the finale ends on black (Q1 open — the final library shot is Hunter's call) | NOT RUN |
+| J-11 | Traversal: 6 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops) | `D.climb()`; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
+| J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
+
+### Hub + side quests — 26 quests, 75 beats, map L_Hub_Lakemont
+| # | Case | How | Status |
+|---|---|---|---|
+| H-01 | Quest list: `D.quests()` shows all 26 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
+| H-02 | FAR trust gate: S3a needs trust ≥ 3 | Complete 3 FAR quests, check the gate opens; complete 2, check it stays shut | NOT RUN |
+| H-03 | Quest expiry: move the timeline past a quest's window | Check the quest lands in the Erased log with the plain-language note | NOT RUN |
+| H-04 | Convoy choice (Q_FAR_CONVOY.B2): ambush vs sabotage | Check the flag + the later-chapter read | NOT RUN |
+| H-05 | Caravan choice (Q_S3_CARAVAN.B2): take vs let pass | Check `caravan_took_supplies` / `caravan_let_pass` + the FAR read | NOT RUN |
+| H-06 | The Cameras (Q_S1B_CAMERAS): Timeline Sight trace | Check the sight hold adds headache | NOT RUN |
+| H-07 | The Last Train (Q_S2A_LASTTRAIN): timed rescue off the Elevated | Check the hold-5-s train beat | NOT RUN |
+| H-08 | The Boxed-In (Q_HUB_RESCUE): hold the line 5 s | Check the hold completes and the rescue is recorded | NOT RUN |
+| H-09 | Echo hunt (Q_WORLD_ECHO2): 6 echoes via Timeline Sight | Check all 6 register | NOT RUN |
+| H-10 | Ambient encounters: 10 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
+| H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
+| H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
+
+### Anchors (A2/A3/A4) — 24 beats, 3 maps
+| # | Case | How | Status |
+|---|---|---|---|
+| A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
+| A-02 | A2: leave a note / take the keycard | Check both micro-ripples land | NOT RUN |
+| A-03 | A3: warn Isabella — touches the fixed point, snaps back +25 headache | Check the snap-back fires and the beat does not complete | NOT RUN |
+| A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
+| A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
+
+### Historic quests (H1–H5) — 40 beats, 5 maps
+| # | Case | How | Status |
+|---|---|---|---|
+| HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
+| HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
+| HS-03 | Each quest's `.8` final beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram) | NOT RUN |
+| HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
+| HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
+
+### Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)
+| # | Case | How | Status |
+|---|---|---|---|
+| R-01 | R1: warn the scholar → ripple sticks; stay silent → rescue works, no ripple | Run twice, once per choice; check `saved_scholar_changan` only on the warn run | NOT RUN |
+| R-02 | R2: warn the camp → ripple sticks; stay silent → rescue works, no ripple | Same, for `saved_temujin` | NOT RUN |
+| R-03 | R2: the squad never reaches the boy; no child is harmed, no killing is playable | Play the whole quest; confirm no combat prompt and no child-harm line appears | NOT RUN |
+| R-04 | R3: find / hide / streetcar on the A4 map | Check the boy's walk to the streetcar + `saved_chicago_boy` | NOT RUN |
+| R-05 | All three return to ch. 13b; `gs.chapter` never moves | Check after each quest | NOT RUN |
+| R-06 | Rescue director wrapper | **BLOCKED — `RescueDirector` is pure Python; there is no Unreal director wrapper yet** (thin PIE wrapper like `anchors_runtime.py`, or drive it from the anchors director) | BLOCKED — no wrapper |
+
+## Per-system regression checks
+
+Run `python3 Content/Python/echo_kit/echo_validate.py` (must PASS) and
+`python3 Kit/tools/mock_run.py <target>` (0 failures) after any change
+to the system. The offline validator is the arbiter — a green run here
+does not mean the system works in-editor, only that the data is
+consistent.
+
+| System | Offline check | In-editor check (NOT RUN) |
+|---|---|---|
+| Dialogue | `_dialogue`, `_josh_dialogue` (44 beats, timed auto-pick, effects) | `D.choose(1)` / `D.choose("ambush")` in the console; then the UMG widget `WBP_DialogueChoice` once built |
+| Puzzles | `_puzzles` (board / formula / target + 3 historic + 3 deepen) | `D.link()` / `D.place()` / `D.pick()` / `D.hint()` |
+| Patrols | `_patrols` (routes run, courier waits, medic follows) | Watch an NPC walk its loop in PIE; check it pauses at waypoints |
+| NPC AI | `_npc_ai` (archetypes, guard states, brains, squad tactics) | **BLOCKED — needs `BP_NPC_Guard` / `BP_NPC_Squad` / `BP_NPC_Civilian` / `BP_NPC_Companion` built on the laptop** (AI Controller + State/Behaviour Tree + AISense_Sight/Hearing). Until then, only the pure-Python brains are testable offline. |
+| Lighting | `_lighting` (plan, bounds, beat multipliers) | Check the board lamp is brightest in R03, the portal ramps in S01/S04, the wall flood drops when the jammer dies |
+| Vehicles | `_vehicles` (A01 scaffold, walk fallback) | **BLOCKED — needs `BP_RiversCar` built**; the walk fallback is the only testable path |
+| Combat | `_combat` (detection, cover, firefight, spider, elevator) | **BLOCKED — needs the weapon Blueprint + firing animation** |
+| Time travel | `_time_travel` (rig, anchors, fixed points) | `D.travel("A2")` / `D.travel("A5")`; A5 locked until J17.4 |
+| Traversal | `_traversal` (6 routes, grip, checkpoints) | `D.climb()` on each route |
+| Set pieces | `_setpieces` (rails, slow-mo, convoy) | `D.ram()` / `D.pit()` / `D.defib()` / `D.heli()` |
+| HUD | `_hud` (original HUD only, no GTA/RDR chrome, no real brands) | Check the torn-paper objectives + headache vignette (never a bar) in PIE |
+| Save/load | `_trials_save` (atomic save, .bak fallback, tolerant load) | Corrupt the save file, reload, check the .bak fallback; load a SAVE_VERSION 1 file, check it loads tolerantly |
+| Audio | `_audio` (beds, cues, SFX, VO 44 beats, 3 sourced files) | Import the 3 OGG files, build the 6 audio Blueprints, play the rain bed + applause |
+| Menus | `_menus` (8 screens, slots, journal, 7 widget specs) | Build the 7 UMG widgets; test the dialogue widget on P02 first |
+| Accessibility | `_accessibility` (53 subtitled beats, colour-blind modes, flashes, difficulty) | Turn on each colour-blind mode; check the suspicion number + word twin; check the 7 flash reduced versions |
+| Performance | `_performance` (23 map rows, stage totals, FPS targets) | Measure the gala + Trial 1 actor counts in the editor (unmeasured offline); check the 880M 30 fps target at 1080p Medium |
+| Visual design | `_visual_design` (palettes incl. A0800/A1100, 88 dressing items, 17 maps) | Check the Chang'an lantern dusk + steppe firelight palettes in-editor |
+| Packaging | `_packaging` (24 runtime modules, 16 blueprints, 12 steps, blocked: vehicles/combat/traversal/npc_ai) | The port plan is a checklist, not a build — nothing here is "done" |
+
+## Known gaps (not bugs — things that were never built)
+
+1. **No Unreal run anywhere.** No editor build, no PIE, no packaged
+   build, no in-engine screenshot. Everything "playable" in this repo
+   means playable in data + directors + offline validators.
+2. **No push.** All commits are local only; git push fails here (no
+   git auth on this VM). Hunter pushes from his laptop.
+3. **No real assets beyond the Poly Haven pass.** 100 CC0 files
+   (15 textures, 8 FBX models, 2 derived) are on disk and wired as
+   far as text/Python can go. No MetaHuman cast, no Echo car mesh,
+   no City Sample Vehicles/Crowds, no weapon/spider/elevator/convoy
+   meshes, no Fab downloads, no `.uasset` files at all.
+4. **No VO recordings.** 44 dialogue beats have placeholder VO lines
+   ("placeholder — no recording yet"). Nothing is recorded.
+5. **No UMG widgets.** 7 widget specs + a pure-Python dialogue
+   mirror exist; no `.uasset` widget was built.
+6. **No NPC AI Blueprints.** `npc_ai.py` is pure logic; the 4
+   Blueprints (`BP_NPC_Guard`, `BP_NPC_Squad`, `BP_NPC_Civilian`,
+   `BP_NPC_Companion`) are laptop steps. Guards/companions/crowds do
+   not move in-editor until they exist.
+7. **No rescue director wrapper.** `RescueDirector` is pure Python;
+   there is no PIE runtime for R1/R2/R3 yet.
+8. **No historic-quest registration.** `HISTORIC_QUESTS` was not
+   appended to `quests.py` (deferred to avoid colliding with the
+   NPC-AI tranche's edits to that file). The append is one step —
+   `from .historic_beats import HISTORIC_QUESTS;
+   QUESTS.extend(HISTORIC_QUESTS)` — but it needs a validator
+   adjustment first: `_quests` iterates every quest in `Q.QUESTS`
+   and expects playable beats in `QB.BEATS`, and historic beats live
+   in `HB.BEATS`, not `QB`. Update `_quests` to skip `Q_HIST_*`
+   quests (they are validated by `_historic`) before appending.
+9. **Historic dialogue has no subtitles or VO.** `HB.DIALOGUE` is
+   validated by `validate_dialogue` but is not in
+   `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
+   Adding it is mechanical (same pattern as the rescue beats) but
+   was not done in this tranche.
+10. **Historic maps have no performance budget rows.** The 5
+    `L_Historic_*` maps are not in `performance.py` `MAP_BUDGET`
+    (23 rows cover the other maps). Add 5 rows + update the count
+    check when they are measured.
+11. **No `deepen.py` consolidation.** The Sprint 1 deepening
+    registrations live in `deepen.py` (merged into the shared
+    globals at import) instead of in `dialogue.py` / `puzzles.py` /
+    `lighting.py` proper. Moving them is mechanical
+    (`deepen_validate.py` checks every entry has a matching beat)
+    but was left alone while the sibling tranches were in flight.
+12. **4 hub mannequins missing.** Tip Caller, Guide, Vendor, Busker
+    have patrols and runtime wiring but no mannequin in
+    `hub_levels.NPCS` (laptop step). The runtime skips them safely.
+13. **Trial 2–7 targets are inventions.** Flagged in
+    `Docs/trials-plan.md`, not Hunter-approved. Do not present them
+    as final.
+14. **Open decisions (Hunter only):** Trial 1 night vs script 11 AM
+    (`T1_LOOK` stays "night"); design-doc Q1–Q10; Miami High name;
+    save-Ava/Isabella branching; 1939 Germany rescue (not built);
+    which chapter after Trial 1 / hub next (already built: Trials
+    2–3 → Josh arc → Trials 4–7 → finale).
+15. **Gala + Trial 1 actor counts unmeasured offline.** No mock
+    target of their own; measure in the editor.
+16. **Hub-life merge pending.** `hub_life.py` (Sprint 2 deepening:
+    26 ambient NPCs, 22 district changes, 12 companion
+    conversations, 8 collectibles) is additive-only and validated
+    standalone (`hub_life_validate.py` PASSED), but its `register()`
+    merge payload has not been applied to the shared systems and
+    there is no `_hub_life` section in `echo_validate.py` yet. Apply
+    `HL.register()` and add the section before treating hub life as
+    wired in.
+
+## Bug tracker
+
+Template — one row per bug, in date order. No bugs have been filed
+from a playtest yet, because no playtest has run. Bugs found by the
+offline validators are listed in `COOPER_BUILD_NOTES.md` (§1–§17),
+not here.
+
+| ID | Date | Chapter / system | Severity (blocker / major / minor) | What happened (steps) | Expected | Actual | Status (open / fixed / wontfix) | Fixed in |
+|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — |
+
+Severity guide: **blocker** — the chapter cannot be finished;
+**major** — a system is wrong but the chapter is finishable;
+**minor** — text, timing, or visual polish. A bug that only the
+offline validator can see is a data bug: fix the data, re-run the
+validator, record the fix in `COOPER_BUILD_NOTES.md` with the section
+that caught it.

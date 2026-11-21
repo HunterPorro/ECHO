@@ -126,6 +126,40 @@ Side quests expire when their state window closes and are logged "Erased".
    `BP_RiversCar` WheeledVehicle Blueprint on the laptop; until then the
    beat walks the route and says so.
 
+## Deepening pass — Sprint 1 (Nov 21, 2026)
+
+Intro is now 33 beats (was 22), 39 triggers (was 26). New beats, in order:
+P01a The Press Pit (gala, press/board life) · P02a The Board Table (dialogue:
+announce the release now or hold for review — flag `board_announce_now` /
+`board_hold_release`, read by P04) · I01a The Driver's Warning (dialogue:
+Eddie's grey sedan — flag `driver_warned` / `driver_dismissed`, read by
+R03) · I02a The Heels (hold: heels off, one in hand) · R01a The Call
+(dialogue: tell Okafor everything or just the basics — flag `police_told` /
+`police_held_back`, read by A02) · R02a The Mourners (dialogue: promise
+justice or promise to remember — flag `promise_justice` / `promise_remember`,
+read by S02) · R03a The Tip Line (NEW deduction puzzle, link 3 callers to
+what they saw) · A02a The Back Window (the stash; collectible cash roll C03)
+· T02a The Drawer (NEW deduction puzzle, pick the item that proves the tear
+worked) · T03a The Walk to Harvard (Witmore names the cost) · S01a The Crew
+(dialogue: tell the crew the truth or a cover story — flag `crew_told_truth` /
+`crew_told_cover`, read by S02). Plus free lore L03 (Isabella's voicemail, in
+the bedroom). New NPCs: Driver (Eddie), Aunt Celia, Priya, Owen; new props:
+heels, hallway phone, drawer, voicemail machine, cash roll, back window,
+crew desks, mourner bench. New patrols: gala_press, gala_guest1/2,
+home_driver, funeral_mourner, lab_crew_priya/owen. New beat lights for
+I01a/I02a/R01a/R02a/R03a/A02a/T02a/T03a/S01a.
+
+Registration note (coordination): the choice effects, the 3 puzzle
+datasets and the beat-light entries live in `Content/Python/echo_kit/
+deepen.py` and are merged into dialogue.py / puzzles.py / lighting.py
+by `deepen.register()`, called at import by the directors — because
+those three shared files are owned by the parallel historic-quests
+tranche right now. Once that tranche lands, move the entries into the
+shared files proper and delete `deepen.py`; `deepen_validate.py` checks
+every entry has a matching beat/dialogue/light, so the move is verifiable.
+Validator: `python3 deepen_validate.py` (also runs echo_validate as a
+whole-tree check; see its output for the 3 known-stale _trial1 lines).
+
 ## Blockers / open questions (for Hunter)
 
 - Q (design doc Q1–Q10): final library shot, branching/saving Ava/Isabella,

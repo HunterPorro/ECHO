@@ -140,11 +140,19 @@ MARKS = {
 }
 
 
-def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint):
-    return {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
-            "name": name, "objective": objective, "trigger": trigger,
-            "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
-            "checkpoint": checkpoint}
+def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint,
+       reads_flags=()):
+    d = {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
+         "name": name, "objective": objective, "trigger": trigger,
+         "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
+         "checkpoint": checkpoint}
+    # A beat that reads a flag set by an earlier beat's dialogue choice
+    # (Sprint 3 deepening, same shape as intro_beats / trial1_beats):
+    # the flag must be produced by an earlier beat in the same chapter
+    # or an earlier chapter — deepen3_validate.py checks the order.
+    if reads_flags:
+        d["reads_flags"] = list(reads_flags)
+    return d
 
 
 BEATS = [
@@ -166,6 +174,15 @@ BEATS = [
        "There — on the roofs. He has the can.",
        "You are gaining. He is not getting away.",
        (-500, 0, GROUND, 0)),
+    # Sprint 3: a tenant on the roof saw the arsonist's face. The pick
+    # is a real choice — ask about the man, or warn her to leave — and
+    # the flag is read by the aftermath beat T2B.12a.
+    _b("T2B.3a", "6b", "The Tenant on the Roof",
+       "A tenant on the roof saw him. Ask about the man, or warn her to leave.",
+       "TRG_T2_Tenant", "dialogue: the tenant saw the arsonist — ask, or warn",
+       "A tenant, on the roof, watching the man with the can. She saw his face.",
+       "Choice recorded. The tenant believes you — or she believes the fear in your voice.",
+       (-500, 500, GROUND, 0)),
     _b("T2B.4", "6b", "The Arsonist",
        "Do not be seen. Watch where he goes.",
        "TRG_T2_Watch", "stealth: the arsonist checks the alley — stay out of sight",
@@ -178,12 +195,28 @@ BEATS = [
        "Gas can. A note. A matchbook. Three clues, one man.",
        "It is him. The landlord's man. He was paid to burn it.",
        (-1500, 500, GROUND, 0)),
+    # Sprint 3: a second deduction beat — the matchbook in his coat.
+    # One of the three is from the landlord's bar, and that is the proof.
+    _b("T2B.5a", "6b", "The Matchbook",
+       "Three matchbooks in his coat. Pick the one that proves who paid him.",
+       "TRG_T2_Matchbook", "puzzle: pick the matchbook from the landlord's bar (D.pick)",
+       "Three matchbooks in his coat. One of them is from the landlord's bar.",
+       "The Golden Lantern. The landlord drinks there. He was paid there.",
+       (-1500, 500, GROUND, 0)),
     _b("T2B.6", "6b", "Stop the Ignition",
        "Stop him lighting it. Choose: save the child first, or the building?",
        "TRG_T2_Choose", "dialogue: the child in the back room, or the can in the hall",
        "A child, asleep in the back room. The can, in the hall.",
        "Choice recorded. What you save is what the ripple remembers.",
        (-1500, 500, GROUND, 0)),
+    # Sprint 3: the hall, in smoke — the arsonist is still inside with
+    # a second can. Stealth depth between the choice and the fire.
+    _b("T2B.6a", "6b", "The Hall, in Smoke",
+       "Move through the hall in the smoke. He is still inside, with a second can.",
+       "TRG_T2_Hall", "stealth: the hall, in smoke — the arsonist is still inside",
+       "Smoke in the hall. He is still in there, with a second can.",
+       "Past him. He never saw you. The second can is in your hand now.",
+       (-1500, 0, GROUND, 0)),
     _b("T2B.7", "6b", "Partial Fire",
        "The fire starts anyway. Get everyone out.",
        "TRG_T2_Fire", "hold (3 s): pull the alarm — the tenement empties",
@@ -208,6 +241,14 @@ BEATS = [
        "He has a knife. He is not running.",
        "He is down. Tyler ties him up. The police will find him in the morning — in 1978.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: the tied-up arsonist begs. What Rivers tells the 1978
+    # police is a tone-only pick — the outcome is the same either way.
+    _b("T2B.10a", "6b", "The Arsonist's Plea",
+       "He is tied up, and begging. What do you tell the 1978 police?",
+       "TRG_T2_Plea", "dialogue: the tied-up arsonist begs — tell the police, or say nothing",
+       "He is tied up, and begging. 'It was the landlord. He paid me.'",
+       "Tyler ties the knot tighter. The police will find him in the morning — in 1978.",
+       (0, 0, GROUND, 0)),
     _b("T2B.11", "6b", "Snap-Back",
        "The portal pulls you home. S1 -> S1a, live.",
        "TRG_T2_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -220,6 +261,19 @@ BEATS = [
        "The block is alive. A boy who would have died is a teenager on the corner.",
        "TRIAL 2 - COMPLETE. The cost: a community centre built for the fire victims never existed.",
        (1500, 0, GROUND, 0)),
+    # Sprint 3: the aftermath's emotional close — the teenager on the
+    # corner, seen in both versions of the block. Reads the T2B.6 choice
+    # (saved_child_1978 / saved_building_1978) and the T2B.3a choice
+    # (tenant_warned / tenant_named_landlord): the block remembers what
+    # Rivers chose, and who he warned.
+    _b("T2B.12a", "6b", "The Boy on the Corner",
+       "The teenager on the corner. In one version of this block, he died in the fire.",
+       "TRG_T2_Boy", "sight: hold (3 s) — Timeline Sight: the boy, in both versions of the block",
+       "The teenager on the corner. In one version of this block, he died in the fire.",
+       "He is alive in this one. The block remembers what you chose — the child, the building, the tenant who warned the others.",
+       (1500, 0, GROUND, 0),
+       reads_flags=("saved_child_1978", "saved_building_1978",
+                    "tenant_warned", "tenant_named_landlord")),
     # ---- ch. 6c Trial 3: The Councilman (S1a -> S1b) ----
     _b("T3B.1", "6c", "Arrival, 1990s",
        "1990s Midtown. Hide the suits.",
@@ -233,6 +287,15 @@ BEATS = [
        "Champagne. Speeches. The same room as the gala, ten years earlier, smaller.",
        "You are in. Nobody has looked at you twice.",
        (1500, 0, GROUND, 0)),
+    # Sprint 3: a waiter mistakes Rivers for a donor from the old days.
+    # The pick is a real choice — pump him for the councilman's night,
+    # or deflect — and the flag is read by the corridor beat T3B.5a.
+    _b("T3B.2a", "6c", "The Waiter",
+       "A waiter mistakes you for a donor from the old days. Pump him, or deflect.",
+       "TRG_T3_Waiter", "dialogue: the waiter knows the councilman's night — ask, or deflect",
+       "A waiter, with champagne. He thinks he knows you. He knows the councilman better.",
+       "Choice recorded. The councilman's night is either on a schedule, or on your patience.",
+       (1500, 500, GROUND, 0)),
     _b("T3B.3", "6c", "The Donors",
        "Listen. Find out who the councilman is here with.",
        "TRG_T3_Listen", "dialogue: a donor, talking too much after two drinks",
@@ -245,6 +308,24 @@ BEATS = [
        "Three files on the table. One of them is the man who blocked you.",
        "Councilman Hale. Corrupt, and proud of it.",
        (1500, -500, GROUND, 0)),
+    # Sprint 3: a second deduction beat — the ledger's second page.
+    # Link the donor, the amount and the date to what each one proves.
+    _b("T3B.4a", "6c", "The Ledger's Second Page",
+       "The ledger's second page. Link the donor, the amount and the date to what they prove.",
+       "TRG_T3_Ledger", "puzzle: link 3 ledger entries to what they prove (D.link)",
+       "Three entries, one kickback. The donor, the amount, the date.",
+       "The kickback, the blocked funding, the vote. Three entries, one man.",
+       (1500, -500, GROUND, 0)),
+    # Sprint 3: the service corridor, before the kill — wait for eleven,
+    # do not be seen. Reads the waiter's tip (T3B.2a): with the schedule
+    # Rivers knows when to expect him; without it, he waits blind.
+    _b("T3B.5a", "6c", "The Service Corridor",
+       "Wait in the service corridor. Eleven sharp, if the waiter was right.",
+       "TRG_T3_Corridor", "stealth: the service corridor — wait for eleven, do not be seen",
+       "The corridor. Eleven sharp, if the waiter was right. If he was not, you wait anyway.",
+       "Eleven. Footsteps. He is coming down the corridor, alone.",
+       (1000, 0, GROUND, 0),
+       reads_flags=("waiter_schedule", "waiter_deflected")),
     _b("T3B.5", "6c", "The Kill",
        "Follow him to the service corridor. End it, quietly.",
        "TRG_T3_Kill", "hold (3 s): the corridor — staged, quiet, fixed outcome",
@@ -263,6 +344,14 @@ BEATS = [
        "The assistant: 'Is this still about Isabella? Or is it about you now?'",
        "You answer. She does not look convinced. (Design doc: ch. 5's cage scene could move after 6c — Hunter's call.)",
        (-1500, -1000, GROUND, 0)),
+    # Sprint 3: the doubt does not end when the car starts. In the car
+    # the assistant goes quiet — apologise, or double down. Tone-only.
+    _b("T3B.7a", "6c", "The Assistant's Silence",
+       "In the car, the assistant goes quiet. Apologise, or double down.",
+       "TRG_T3_Silence", "dialogue: the assistant's silence — apologise, or double down",
+       "In the car, the assistant goes quiet. The fundraiser is behind you. The question is not.",
+       "She does not look convinced. The car drives on.",
+       (-1500, -1000, GROUND, 0)),
     _b("T3B.8", "6c", "Car Chase",
        "Lose the tail through period Midtown.",
        "TRG_T3_Chase1", "checklist: 3 turns — lose the tail, do not crash",
@@ -274,6 +363,14 @@ BEATS = [
        "TRG_T3_Park", "stealth: the garage — do not be seen leaving the car",
        "The garage. Park it. Walk out like you own the place.",
        "Out. The car is someone else's problem now.",
+       (-500, -1000, GROUND, 0)),
+    # Sprint 3: the garage attendant saw the car. Talk him past it —
+    # a donor, or a lost man asking the way. Tone-only.
+    _b("T3B.9a", "6c", "The Garage Attendant",
+       "The garage attendant saw the car. Talk him past it.",
+       "TRG_T3_Attendant", "dialogue: the attendant saw the car — a donor, or a lost man",
+       "The attendant: 'Nice car, sir.' He saw the plates. He saw you, too.",
+       "Out. The car is someone else's problem now — and so is the attendant's memory of it.",
        (-500, -1000, GROUND, 0)),
     _b("T3B.10", "6c", "Snap-Back",
        "The portal pulls you home. S1a -> S1b, live.",
@@ -306,12 +403,29 @@ BEATS = [
        "The site office. The survey, on the desk. Take it.",
        "Survey in hand. The extension's route, in your pocket.",
        (1500, 0, GROUND, 0)),
+    # Sprint 3: the night watchman does his round. Cigarettes, or the
+    # truth about the extension — either way, he is a person, not a lock.
+    _b("T4B.2a", "T4", "The Night Watchman",
+       "The night watchman does his round. Cigarettes, or the truth about the extension.",
+       "TRG_T4_Watchman", "dialogue: the watchman — cigarettes, or the truth",
+       "The watchman, on his round. He has not seen a surveyor tonight. He has seen you.",
+       "He walks on. The office is yours.",
+       (1500, 500, GROUND, 0)),
     _b("T4B.3", "T4", "Swap the Plans",
        "Swap the plans. The extension gets built wrong — and condemned.",
        "TRG_T4_Plans1", "checklist: 2 plan tubes — swap both, or the build goes ahead",
        "Two plan tubes. Swap both. One is not enough.",
        "Swapped. The extension will be built on a fault that is not there — and condemned for it.",
        (1000, 0, GROUND, 0)),
+    # Sprint 3: Timeline Sight shows what the extension becomes — the
+    # rebels' supply route, in a war that has not started yet. The moral
+    # weight of the sabotage, shown rather than told.
+    _b("T4B.3a", "T4", "The Fault Line",
+       "Look at the extension the way the future will. Timeline Sight.",
+       "TRG_T4_Fault", "sight: hold (3 s) — Timeline Sight: the extension as the rebels' supply route",
+       "The extension, finished — trains full of supplies, running to the rebels.",
+       "That is what you are erasing. Not a bridge. A lifeline, in a war that has not started yet.",
+       (0, 0, GROUND, 0)),
     _b("T4B.4", "T4", "The Foreman",
        "The foreman saw you. Talk him down.",
        "TRG_T4_Foreman", "dialogue: the foreman — a bribe, a threat, or the truth",
@@ -328,6 +442,14 @@ BEATS = [
        "TRG_T4_Shift", "shift: the live ripple, 12 s, +25 headache",
        "The wave comes. The Elevated extension is erased.",
        "S2a The Severed Line. The rebels' supply route is gone.",
+       (0, -1000, GROUND, 0)),
+    # Sprint 3: the report Unit 14 files — and the handoff texture into
+    # ch. 11b, where Josh rides a train onto a line that is not there.
+    _b("T4B.6a", "T4", "The Report",
+       "File the report. The line is gone — and a train will one day run into the gap.",
+       "TRG_T4_Report", "objective: file the report — the line is gone",
+       "The report: the extension, condemned. File it. The Squad will want it clean.",
+       "Filed. Somewhere in the future, Josh will ride a train onto a line that is not there. That is the handoff — ch. 11b, the Severed Line.",
        (0, -1000, GROUND, 0)),
     _b("T4B.7", "T4", "Aftermath",
        "The track is gone. The rebels will find out on the train.",
@@ -348,12 +470,29 @@ BEATS = [
        "The archive. Dust, and the red box.",
        "The ruling, in your hands. It would have stopped the decree.",
        (1000, 0, GROUND, 0)),
+    # Sprint 3: the judge herself is in the archive, looking for the
+    # same box. She is a person, not a file — and helping her is a lie
+    # either way. Moral weight before the swap.
+    _b("T5B.2a", "T5", "The Judge Herself",
+       "The judge is in the archive, looking for the same box. Help her, or misdirect her.",
+       "TRG_T5_Judge", "dialogue: the judge — help her, or point her at the wrong shelf",
+       "The judge, in the archive. She is looking for the red box. So are you.",
+       "She is gone, down the aisle. The red box is still in your hands.",
+       (1000, 500, GROUND, 0)),
     _b("T5B.3", "T5", "Swap the Ruling",
        "Swap the ruling for a blank. The decree goes through.",
        "TRG_T5_Swap1", "checklist: 2 files — the ruling, and the judge's notes",
        "Two files. The ruling, and her notes. Swap both.",
        "Swapped. The decree will go through, and no one will know why it did not stop.",
        (1000, -500, GROUND, 0)),
+    # Sprint 3: the judge keeps a second copy in her chambers. One swap
+    # is not enough — stealth depth, and the edit has to be total to work.
+    _b("T5B.3a", "T5", "The Second Copy",
+       "A second copy, in her chambers. Swap it too, or the decree still fails.",
+       "TRG_T5_SecondCopy", "stealth: the chambers — the second copy, in her desk",
+       "A second copy. In her chambers. One swap is not enough.",
+       "Both copies swapped. The decree will go through, and no one will know why it did not stop.",
+       (1000, -1000, GROUND, 0)),
     _b("T5B.4", "T5", "The Clerk",
        "The clerk asks what you are doing. Answer her.",
        "TRG_T5_Clerk", "dialogue: the clerk — she is doing her job, and you are not",
@@ -370,6 +509,14 @@ BEATS = [
        "TRG_T5_Shift", "shift: the live ripple, 12 s, +25 headache",
        "The wave comes. Martial law is declared.",
        "S3 Martial Law. Checkpoints, curfews, the wall.",
+       (-1000, 0, GROUND, 0)),
+    # Sprint 3: the decree, read aloud on the courthouse steps — and the
+    # handoff texture into ch. 12, where Josh is recruited because of it.
+    _b("T5B.6a", "T5", "The Decree, Read Aloud",
+       "The decree is read on the courthouse steps. Hear the crowd.",
+       "TRG_T5_Decree", "objective: the decree, read aloud — hear the crowd",
+       "On the steps, a clerk reads the decree. The crowd is quiet.",
+       "Martial law, read aloud. The F.A.R. will rise because of this — and Josh will be recruited because of it. That is the handoff — ch. 12.",
        (-1000, 0, GROUND, 0)),
     _b("T5B.7", "T5", "Aftermath",
        "The decree is on every screen. You wrote it, in a way.",
@@ -390,6 +537,15 @@ BEATS = [
        "The post office. The job letter, in the morning sort.",
        "Letter in hand. The job that would have brought them here.",
        (0, -1000, GROUND, 0)),
+    # Sprint 3: the postman is proud of his round — thirty years, every
+    # house. Keep him talking while the letter is palmed. The cruelty is
+    # the point, and he never knows it happened.
+    _b("T6B.2a", "T6", "The Postman's Round",
+       "The postman is proud of his round. Keep him talking while the letter is palmed.",
+       "TRG_T6_Postman", "dialogue: the postman — his round, or the weather",
+       "The postman, sorting the morning mail. Thirty years on this round.",
+       "He walks on, proud of his round. The job letter is in your pocket.",
+       (0, -500, GROUND, 0)),
     _b("T6B.3", "T6", "Swap the Letter",
        "Swap it for a rejection. They never move.",
        "TRG_T6_Swap", "hold (3 s): swap the letter — a rejection, in the same envelope",
@@ -402,6 +558,14 @@ BEATS = [
        "The driver: 'Riverside? I have never heard of it.'",
        "He turns the van around. The furniture goes back. So does their life.",
        (-1000, 0, GROUND, 0)),
+    # Sprint 3: look in the van before it turns around — a crib, a lamp,
+    # a box in a child's handwriting. The edit's cost, in furniture.
+    _b("T6B.4a", "T6", "The Van's Cargo",
+       "Look in the van. A crib, a lamp, a box marked with a boy's name.",
+       "TRG_T6_Cargo", "objective: look in the van — a family's life, packed",
+       "The van, open. A crib. A lamp. A box, in a child's handwriting: Josh's room.",
+       "You close the doors. You did not hurt anyone. You erased a childhood. That is worse, somehow.",
+       (-1000, 500, GROUND, 0)),
     _b("T6B.5", "T6", "The House",
        "Look at the house they will never live in.",
        "TRG_T6_House", "objective: the empty house, on Josh's street",
@@ -413,6 +577,15 @@ BEATS = [
        "TRG_T6_Shift", "shift: the live ripple, 12 s, +25 headache",
        "The wave comes. Josh's street rewrites itself.",
        "S3a No Home. His mom is a stranger. His room belongs to someone else.",
+       (1000, 0, GROUND, 0)),
+    # Sprint 3: the house, with strangers in it — a porch light comes
+    # on. The handoff texture into ch. 13c, where Josh comes home to
+    # that same light and his mom is a stranger.
+    _b("T6B.6a", "T6", "The Stranger's Porch Light",
+       "The house, with strangers in it. A porch light comes on.",
+       "TRG_T6_Porch", "objective: the house, with strangers in it — a porch light comes on",
+       "The house. A porch light comes on. Someone else lives here now.",
+       "The light stays on. Josh will come home to that light one day, and his mom will be a stranger. That is the handoff — ch. 13c.",
        (1000, 0, GROUND, 0)),
     _b("T6B.7", "T6", "Aftermath",
        "No one was hurt. A life was still taken.",
@@ -433,6 +606,14 @@ BEATS = [
        "The plaza. People, signs, a crowd that does not know what is coming.",
        "You are in. Nobody has looked at you twice.",
        (-1500, 0, GROUND, 0)),
+    # Sprint 3: a protester asks what the mayor will offer. Unit 14
+    # lies to her face — either way, she walks into what he made.
+    _b("T7B.2a", "T7", "The Protester",
+       "A protester asks what the mayor will offer. Lie to her face.",
+       "TRG_T7_Protester", "dialogue: the protester — the deal, or the truth",
+       "A protester, with a sign. 'What will he offer us? Do you know?'",
+       "She believes you — or she believes the march. Either way, she is walking into what you made.",
+       (-1500, 500, GROUND, 0)),
     _b("T7B.3", "T7", "The Deal",
        "Find the deal. It is on the mayor's desk.",
        "TRG_T7_Deal", "dialogue: the mayor's aide — she trusts you, and she should not",
@@ -445,6 +626,14 @@ BEATS = [
        "The paper. The flame. The only copy.",
        "Burned. The mayor will have nothing to offer. The Guard will do the rest.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: the aide has a second copy of the deal in her bag. One
+    # burn is not enough — the edit has to be total to work.
+    _b("T7B.4a", "T7", "The Aide's Copy",
+       "The aide has a second copy of the deal in her bag. Take it too.",
+       "TRG_T7_Bag", "stealth: the aide's bag — the second copy, folded small",
+       "Her bag. A second copy, folded small. One burn is not enough.",
+       "Both copies gone. The mayor will have nothing to offer. The Guard will do the rest.",
+       (0, 500, GROUND, 0)),
     _b("T7B.5", "T7", "The Garage",
        "Leave through the garage. Do not run.",
        "TRG_T7_Garage", "objective: walk out through the garage",
@@ -455,6 +644,15 @@ BEATS = [
        "TRG_T7_Shift", "shift: the live ripple, 12 s, +25 headache",
        "The wave comes. The crackdown happens.",
        "S4 Lockdown. The campus is sealed. The spiders patrol.",
+       (0, 0, GROUND, 0)),
+    # Sprint 3: the Guard boxes the crowd in, watched from the steps —
+    # and the handoff texture into ch. 15, where Ava dies on comms in
+    # the middle of the crackdown this edit caused.
+    _b("T7B.6a", "T7", "The Crowd, Boxed In",
+       "The Guard boxes the crowd in. Watch from the steps.",
+       "TRG_T7_Boxed", "objective: the Guard boxes the crowd in — watch from the steps",
+       "From the steps: the Guard, moving in. The crowd has nowhere to go.",
+       "Boxed in. The crackdown you made. Ava will die on comms in the middle of it — ch. 15. That is the handoff.",
        (0, 0, GROUND, 0)),
     _b("T7B.7", "T7", "Aftermath",
        "The Guard boxes the crowd in. You made that happen.",
@@ -467,11 +665,29 @@ BEATS = [
 # Dialogue choices for the dialogue beats. Format (tag, line, response)
 # — the quest_beats.DIALOGUE shape ("tag_text_response").
 DIALOGUE = {
+    "T2B.3a": [
+        ("ask_about_him", "Ask about the man. Who was he, and who sent him?",
+         "The tenant: 'The landlord's man. He comes when the rent is late.' (Flag: tenant_named_landlord)"),
+        ("warn_her", "Warn her: get off the roof, get out of the building. Tonight it burns.",
+         "The tenant: 'Tonight? You know?' She runs for the stairs. (Flag: tenant_warned)"),
+    ],
     "T2B.6": [
         ("save_child", "Save the child first. The building can burn.",
          "Tyler: 'The child, then. Go.' (Flag: saved_child_1978 — the micro-ripple.)"),
         ("save_building", "Stop the fire first. Thirty people live here.",
          "John: 'The can, then. Fast.' (The child is carried out after — the fire is partial either way.)"),
+    ],
+    "T2B.10a": [
+        ("tell_them", "Tell the police everything: the landlord, the money, the Golden Lantern.",
+         "Tyler: 'They will not believe all of it. They will believe enough.'"),
+        ("say_nothing", "Say nothing. Let them find him tied up, and wonder.",
+         "John: 'Let them wonder. The landlord will wonder more.'"),
+    ],
+    "T3B.2a": [
+        ("pump_him", "Pump him: where does the councilman go when the speeches end?",
+         "The waiter: 'The service corridor, eleven sharp. Every year.' (Flag: waiter_schedule)"),
+        ("deflect", "Deflect: smile, take the champagne, say nothing useful.",
+         "The waiter moves on. You will have to watch the corridor yourself. (Flag: waiter_deflected)"),
     ],
     "T3B.3": [
         ("the_kickback", "Ask about the kickback. Let him brag.",
@@ -484,6 +700,18 @@ DIALOGUE = {
          "The assistant: 'Then why does it feel like it is about you now?'"),
         ("the_city", "It is about the city now. Someone has to fix it.",
          "The assistant: 'Fix it? Or own it?'"),
+    ],
+    "T3B.7a": [
+        ("apologise", "Apologise. 'I know what it looked like. It was still the right call.'",
+         "The assistant: 'Was it? Or was it the easy one?' She does not look at you."),
+        ("double_down", "Double down. 'He blocked the research. The research saves lives.'",
+         "The assistant: 'So does a city that trusts you. You are spending that, too.'"),
+    ],
+    "T3B.9a": [
+        ("the_donor", "You are a donor. The car is a loaner. Tip him, and walk out.",
+         "The attendant pockets the tip. 'Nice car, sir.' He forgets the plates."),
+        ("the_lost", "You are lost. Ask him the way to the plaza, and walk out the other way.",
+         "The attendant points. 'Plaza is that way, sir.' You walk out the other way."),
     ],
     "T3B.12": [
         ("for_isabella", "It was for Isabella. It was always for Isabella.",
@@ -499,6 +727,18 @@ DIALOGUE = {
         ("truth", "Tell him the truth: the extension will kill people one day.",
          "The foreman: 'Then why are you here?' You have no good answer."),
     ],
+    "T4B.2a": [
+        ("cigarettes", "Offer him cigarettes. Men on night rounds always take them.",
+         "The watchman takes two. 'You are a surveyor, then. Survey away.'"),
+        ("the_truth", "Tell him the truth: the extension will be condemned, and his round will end with it.",
+         "The watchman: 'Then I will find another round. But not tonight.' He walks on."),
+    ],
+    "T5B.2a": [
+        ("help_her", "Help her find it. You are a clerk, and clerks help.",
+         "The judge: 'Thank you. The ruling matters more than you know.' It does. That is the problem."),
+        ("the_shelf", "Point her at the wrong shelf. She will look there for an hour.",
+         "The judge thanks you and walks to the wrong shelf. An hour, bought with a lie."),
+    ],
     "T5B.4": [
         ("fellow_clerk", "You are a clerk too. She believes you.",
          "The clerk: 'Oh. Sorry. The red box, then.'"),
@@ -510,6 +750,18 @@ DIALOGUE = {
          "The driver: 'Riverside? I have never heard of it.' He turns around."),
         ("better_job", "Offer him a better job, elsewhere. He takes it.",
          "The driver: 'A better job? Where do I sign?' He turns around."),
+    ],
+    "T6B.2a": [
+        ("the_round", "Ask about his round. Thirty years, and he knows every house.",
+         "The postman: 'Thirty years. I know every house on it.' He does not know you just took one."),
+        ("the_weather", "Talk about the weather. It is the safest lie in the world.",
+         "The postman: 'Rain by noon, I reckon.' You agree. The letter is in your pocket."),
+    ],
+    "T7B.2a": [
+        ("the_deal", "Tell her the mayor will offer a deal. It is what she wants to hear.",
+         "The protester: 'Then we wait. We can wait.' She will wait for a deal that no longer exists."),
+        ("the_truth", "Tell her the truth: the mayor is afraid, and afraid men do not offer.",
+         "The protester: 'Then we march anyway.' She will march into a crackdown you made."),
     ],
     "T7B.3": [
         ("the_deal", "Ask about the deal. What would it have given them?",
@@ -543,64 +795,86 @@ TRIGGERS = {
     "TRG_T2_Roof1": ("objective", (-500, 0, GROUND), (240, 240, 240), "T2B.3", "", {}),
     "TRG_T2_Roof2": ("objective", (0, 0, GROUND), (240, 240, 240), "T2B.3", "", {}),
     "TRG_T2_Roof3": ("objective", (500, 0, GROUND), (240, 240, 240), "T2B.3", "", {}),
+    "TRG_T2_Tenant": ("dialogue", (-500, 500, GROUND), (300, 300, 240), "T2B.3a", "", {}),
     "TRG_T2_Watch": ("stealth", (-1000, 0, GROUND), (400, 400, 240), "T2B.4", "The arsonist checks the alley", {}),
     "TRG_T2_Clues": ("puzzle", (-1500, 500, GROUND), (300, 300, 240), "T2B.5", "", {"puzzle": "T2B.5"}),
+    "TRG_T2_Matchbook": ("puzzle", (-1500, 500, GROUND), (300, 300, 240), "T2B.5a", "", {"puzzle": "T2B.5a"}),
     "TRG_T2_Choose": ("dialogue", (-1500, 500, GROUND), (300, 300, 240), "T2B.6", "", {}),
+    "TRG_T2_Hall": ("stealth", (-1500, 0, GROUND), (400, 400, 240), "T2B.6a", "The hall, in smoke", {}),
     "TRG_T2_Fire": ("hold", (-1500, 0, GROUND), (300, 300, 240), "T2B.7", "Pulling the alarm", {"hold": 3.0}),
     "TRG_T2_Carry1": ("objective", (-1000, 500, GROUND), (240, 240, 240), "T2B.8", "", {}),
     "TRG_T2_Carry2": ("objective", (-500, 500, GROUND), (240, 240, 240), "T2B.8", "", {}),
     "TRG_T2_Collapse": ("objective", (0, 0, GROUND), (300, 300, 240), "T2B.9", "", {}),
     "TRG_T2_End": ("combat", (0, 0, GROUND), (400, 400, 240), "T2B.10", "", {"waves": [1], "shooter": "squad"}),
+    "TRG_T2_Plea": ("dialogue", (0, 0, GROUND), (300, 300, 240), "T2B.10a", "", {}),
     "TRG_T2_Shift": ("shift", (1500, 0, GROUND), (300, 300, 240), "T2B.11", "", {"to": (1500, 0, GROUND), "ripple": ("S1", "S1a")}),
     "TRG_T2_Aftermath": ("objective", (1500, 0, GROUND), (300, 300, 240), "T2B.12", "", {}),
+    "TRG_T2_Boy": ("sight", (1500, 0, GROUND), (300, 300, 240), "T2B.12a", "Timeline Sight: the boy, in both versions", {"hold": 3.0}),
     # Trial 3
     "TRG_T3_Arrival": ("hold", (-2000, 0, GROUND), (300, 300, 240), "T3B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T3_Hall": ("stealth", (1500, 0, GROUND), (400, 400, 240), "T3B.2", "Blend in at the fundraiser", {}),
+    "TRG_T3_Waiter": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T3B.2a", "", {}),
     "TRG_T3_Listen": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T3B.3", "", {}),
     "TRG_T3_File": ("puzzle", (1500, -500, GROUND), (300, 300, 240), "T3B.4", "", {"puzzle": "T3B.4"}),
+    "TRG_T3_Ledger": ("puzzle", (1500, -500, GROUND), (300, 300, 240), "T3B.4a", "", {"puzzle": "T3B.4a"}),
+    "TRG_T3_Corridor": ("stealth", (1000, 0, GROUND), (400, 400, 240), "T3B.5a", "Wait for eleven, do not be seen", {}),
     "TRG_T3_Kill": ("hold", (1000, 0, GROUND), (300, 300, 240), "T3B.5", "The corridor", {"hold": 3.0}),
     "TRG_T3_Car": ("vehicle", (-2000, -1000, GROUND), (400, 400, 240), "T3B.6", "", {"route": "getaway"}),
     "TRG_T3_Doubt": ("dialogue", (-1500, -1000, GROUND), (300, 300, 240), "T3B.7", "", {"timed": 10.0}),
+    "TRG_T3_Silence": ("dialogue", (-1500, -1000, GROUND), (300, 300, 240), "T3B.7a", "", {}),
     "TRG_T3_Chase1": ("objective", (-1000, -1000, GROUND), (240, 240, 240), "T3B.8", "", {}),
     "TRG_T3_Chase2": ("objective", (0, -1000, GROUND), (240, 240, 240), "T3B.8", "", {}),
     "TRG_T3_Chase3": ("objective", (500, -1000, GROUND), (240, 240, 240), "T3B.8", "", {}),
     "TRG_T3_Park": ("stealth", (-500, -1000, GROUND), (400, 400, 240), "T3B.9", "Do not be seen leaving the car", {}),
+    "TRG_T3_Attendant": ("dialogue", (-500, -1000, GROUND), (300, 300, 240), "T3B.9a", "", {}),
     "TRG_T3_Shift": ("shift", (1500, 1000, GROUND), (300, 300, 240), "T3B.10", "", {"to": (1500, 1000, GROUND), "ripple": ("S1a", "S1b")}),
     "TRG_T3_Aftermath": ("objective", (1500, 1000, GROUND), (300, 300, 240), "T3B.11", "", {}),
     "TRG_T3_Cost": ("dialogue", (1500, 1000, GROUND), (300, 300, 240), "T3B.12", "", {}),
     # Trial 4
     "TRG_T4_Arrival": ("hold", (-1500, 0, GROUND), (300, 300, 240), "T4B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T4_Survey": ("stealth", (1500, 0, GROUND), (400, 400, 240), "T4B.2", "The site office", {}),
+    "TRG_T4_Watchman": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T4B.2a", "", {}),
     "TRG_T4_Plans1": ("objective", (1000, 0, GROUND), (240, 240, 240), "T4B.3", "", {}),
     "TRG_T4_Plans2": ("objective", (1250, 0, GROUND), (240, 240, 240), "T4B.3", "", {}),
+    "TRG_T4_Fault": ("sight", (0, 0, GROUND), (300, 300, 240), "T4B.3a", "Timeline Sight: the extension, one day", {"hold": 3.0}),
     "TRG_T4_Foreman": ("dialogue", (500, 0, GROUND), (300, 300, 240), "T4B.4", "", {}),
     "TRG_T4_Out": ("objective", (0, -1000, GROUND), (300, 300, 240), "T4B.5", "", {}),
     "TRG_T4_Shift": ("shift", (0, -1000, GROUND), (300, 300, 240), "T4B.6", "", {"to": (0, -1000, GROUND), "ripple": ("S2", "S2a")}),
+    "TRG_T4_Report": ("objective", (0, -1000, GROUND), (300, 300, 240), "T4B.6a", "", {}),
     "TRG_T4_Aftermath": ("objective", (0, -1000, GROUND), (300, 300, 240), "T4B.7", "", {}),
     # Trial 5
     "TRG_T5_Arrival": ("hold", (-1500, 0, GROUND), (300, 300, 240), "T5B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T5_Archive": ("stealth", (1000, 0, GROUND), (400, 400, 240), "T5B.2", "The archive", {}),
+    "TRG_T5_Judge": ("dialogue", (1000, 500, GROUND), (300, 300, 240), "T5B.2a", "", {}),
     "TRG_T5_Swap1": ("objective", (1000, -500, GROUND), (240, 240, 240), "T5B.3", "", {}),
     "TRG_T5_Swap2": ("objective", (1250, -500, GROUND), (240, 240, 240), "T5B.3", "", {}),
+    "TRG_T5_SecondCopy": ("stealth", (1000, -1000, GROUND), (400, 400, 240), "T5B.3a", "The second copy, in her chambers", {}),
     "TRG_T5_Clerk": ("dialogue", (500, 0, GROUND), (300, 300, 240), "T5B.4", "", {}),
     "TRG_T5_Chambers": ("objective", (1000, -1000, GROUND), (300, 300, 240), "T5B.5", "", {}),
     "TRG_T5_Shift": ("shift", (-1000, 0, GROUND), (300, 300, 240), "T5B.6", "", {"to": (-1000, 0, GROUND), "ripple": ("S2a", "S3")}),
+    "TRG_T5_Decree": ("objective", (-1000, 0, GROUND), (300, 300, 240), "T5B.6a", "", {}),
     "TRG_T5_Aftermath": ("objective", (-1000, 0, GROUND), (300, 300, 240), "T5B.7", "", {}),
     # Trial 6
     "TRG_T6_Arrival": ("hold", (-1500, 0, GROUND), (300, 300, 240), "T6B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T6_Letter": ("stealth", (0, -1000, GROUND), (400, 400, 240), "T6B.2", "The post office", {}),
+    "TRG_T6_Postman": ("dialogue", (0, -500, GROUND), (300, 300, 240), "T6B.2a", "", {}),
     "TRG_T6_Swap": ("hold", (0, -1000, GROUND), (300, 300, 240), "T6B.3", "Swapping the letter", {"hold": 3.0}),
     "TRG_T6_Van": ("dialogue", (-1000, 0, GROUND), (300, 300, 240), "T6B.4", "", {}),
+    "TRG_T6_Cargo": ("objective", (-1000, 500, GROUND), (300, 300, 240), "T6B.4a", "", {}),
     "TRG_T6_House": ("objective", (1000, 0, GROUND), (300, 300, 240), "T6B.5", "", {}),
     "TRG_T6_Shift": ("shift", (1000, 0, GROUND), (300, 300, 240), "T6B.6", "", {"to": (1000, 0, GROUND), "ripple": ("S3", "S3a")}),
+    "TRG_T6_Porch": ("objective", (1000, 0, GROUND), (300, 300, 240), "T6B.6a", "", {}),
     "TRG_T6_Aftermath": ("objective", (1000, 0, GROUND), (300, 300, 240), "T6B.7", "", {}),
     # Trial 7
     "TRG_T7_Arrival": ("hold", (-2000, 0, GROUND), (300, 300, 240), "T7B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T7_Plaza": ("stealth", (-1500, 0, GROUND), (400, 400, 240), "T7B.2", "Blend in on the plaza", {}),
+    "TRG_T7_Protester": ("dialogue", (-1500, 500, GROUND), (300, 300, 240), "T7B.2a", "", {}),
     "TRG_T7_Deal": ("dialogue", (0, 500, GROUND), (300, 300, 240), "T7B.3", "", {}),
     "TRG_T7_Burn": ("hold", (0, 0, GROUND), (300, 300, 240), "T7B.4", "Burning the deal", {"hold": 3.0}),
+    "TRG_T7_Bag": ("stealth", (0, 500, GROUND), (400, 400, 240), "T7B.4a", "The second copy, in her bag", {}),
     "TRG_T7_Garage": ("objective", (1500, -1000, GROUND), (300, 300, 240), "T7B.5", "", {}),
     "TRG_T7_Shift": ("shift", (0, 0, GROUND), (300, 300, 240), "T7B.6", "", {"to": (0, 0, GROUND), "ripple": ("S3a", "S4")}),
+    "TRG_T7_Boxed": ("objective", (0, 0, GROUND), (300, 300, 240), "T7B.6a", "", {}),
     "TRG_T7_Aftermath": ("objective", (0, 0, GROUND), (300, 300, 240), "T7B.7", "", {}),
 }
 

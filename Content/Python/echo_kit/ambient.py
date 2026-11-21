@@ -1,0 +1,246 @@
+"""Hub ambient life — random encounters + ambient NPCs. Pure data, no
+`unreal` import.
+
+The design doc says the hub is wide-linear, not a GTA sandbox: no
+map full of icons, no repeatable activities, no filler. So the hub's
+ambient life is small and story-first: ten encounters, each a short
+conversation or moment that tells a piece of what a ripple changed,
+each tied to the timeline states it exists in, each firing at most
+once per state (a repeat visit in the same state has nothing new to
+say — the encounter says so and walks away).
+
+    ENCOUNTERS   id, name, district, states, NPC, where, the lines,
+                 and the outcome (a flag in the shared GameState, or
+                 nothing — most encounters are just a conversation).
+    AMBIENT_NPCS roster: who stands where, which patrol they walk,
+                 which states they exist in, and their one line.
+    EncounterSession  pure: which encounters are available in this
+                 state, trigger one, record it (once per state).
+
+Encounters never give FAR trust (trust is quest-only, quests.py),
+never rewrite the timeline, and never touch a fixed point. An
+encounter's NPC is a hub mannequin: the four new ones (Tip Caller,
+Guide, Vendor, Busker) have patrol specs in patrols.py; their
+mannequins are a laptop step in hub_levels.NPCS (see Docs/qa-playtest.md).
+"""
+from . import patrols as PT
+from . import timeline as TL
+
+# Hub districts, from hub_levels.DISTRICTS (labels only — the geometry
+# lives there, so the two can never drift except by name).
+DISTRICTS = ("Riverside", "Downtown", "Harbor", "South", "GhostLab")
+
+# id, name, district, states, npc, centre (x, y, z), lines, outcome flag or None.
+ENCOUNTERS = [
+    {"id": "ENC_VENDOR", "name": "The Corner Vendor", "district": "Riverside",
+     "states": ["S0", "S1", "S1a", "S1b", "S5"],
+     "npc": "Vendor", "centre": (-1500, 1300, 120),
+     "lines": ["Vendor: \"Paper? Cigarettes? I have yesterday's Ledger.\"",
+               "Vendor: \"The lab down the street? Trucks at night. Nobody asks.\""],
+     "outcome": "vendor_tip", "once_per_state": True,
+     "note": "He sells the Ledger and a rumour about the Riverside lab."},
+    {"id": "ENC_BUSKER", "name": "The Busker", "district": "Downtown",
+     "states": ["S0", "S1", "S5"],
+     "npc": "Busker", "centre": (1000, 2500, 120),
+     "lines": ["The busker plays the same three chords. The plaza listens, or it does not.",
+               "Busker: \"Play it again? In this city, everything plays again.\""],
+     "outcome": "busker_heard", "once_per_state": True,
+     "note": "Music, not a quest. He is gone in the torn states — the plaza is empty then."},
+    {"id": "ENC_NEWSBOY", "name": "The Paper Boy", "district": "Riverside",
+     "states": ["S0", "S1"],
+     "npc": "Newsboy", "centre": (-1000, 2500, 120),
+     "lines": ["Paper Boy: \"Ledger! Rivers unveils the Echo! Three million orders!\"",
+               "Paper Boy: \"You want the one about the robbery? That one costs extra.\""],
+     "outcome": None, "once_per_state": True,
+     "note": "The Ledger front page for the state, sold out loud."},
+    {"id": "ENC_RATION", "name": "The Ration Line", "district": "Downtown",
+     "states": ["S3", "S3a"],
+     "npc": "Ration Clerk", "centre": (1500, 500, 120),
+     "lines": ["The ration line moves one person at a time. Nobody talks. Everybody watches the checkpoint.",
+               "Ration Clerk: \"One bag per family. Next.\""],
+     "outcome": "ration_line_seen", "once_per_state": True,
+     "note": "Martial law, queued. The line is the state, standing still."},
+    {"id": "ENC_PROTESTER", "name": "The Old Protester", "district": "Downtown",
+     "states": ["S3"],
+     "npc": "Protester1", "centre": (2150, 450, 120),
+     "lines": ["Old Protester: \"I marched before the wall went up. I will march after it comes down.\"",
+               "Old Protester: \"You look like someone who remembers the city before.\""],
+     "outcome": "old_protester_met", "once_per_state": True,
+     "note": "He is at the wall in S3. In S4 the plaza is empty — he is in the Erased log's story, not a quest."},
+    {"id": "ENC_SURVIVOR", "name": "The Woman at the Window", "district": "Riverside",
+     "states": ["S2", "S2a"],
+     "npc": "Survivor", "centre": (-2000, 2000, 120),
+     "lines": ["A woman watches from a ruined window. She does not come down. She does not have to.",
+               "Woman: \"My husband is in the basement. He has been in the basement for three days.\""],
+     "outcome": "window_woman_seen", "once_per_state": True,
+     "note": "A Fracture survivor who will not be rescued — she is waiting for her husband, not for you."},
+    {"id": "ENC_GUARD_CHAT", "name": "The Tired Guard", "district": "Downtown",
+     "states": ["S4"],
+     "npc": "Guard", "centre": (2000, 2500, 120),
+     "lines": ["The guard leans on the barrier like it is the only thing holding him up.",
+               "Guard: \"The spiders do the watching now. I just stand here.\""],
+     "outcome": "tired_guard_met", "once_per_state": True,
+     "note": "Lockdown, from the other side of the barrier. He is tired, not cruel."},
+    {"id": "ENC_RECRUITER", "name": "The Recruiter", "district": "Harbor",
+     "states": ["S3", "S3a"],
+     "npc": "FARContact", "centre": (-2000, -500, 120),
+     "lines": ["Recruiter: \"You look like someone who has lost something to them.\"",
+               "Recruiter: \"The basement is always open. The march is always coming.\""],
+     "outcome": "recruiter_met", "once_per_state": True,
+     "note": "A doorway into the F.A.R., not a quest. The quests are the commitment; this is the invitation."},
+    {"id": "ENC_DOG", "name": "The Stray Dog", "district": "Riverside",
+     "states": ["S0", "S1", "S1a", "S1b", "S2", "S2a", "S3", "S3a", "S4", "S5"],
+     "npc": "Stray Dog", "centre": (500, 1000, 120),
+     "lines": ["A stray dog follows you for a block, then loses interest. It has survived every timeline so far.",
+               "The dog sits. It has seen you before — in another timeline, or this one."],
+     "outcome": "stray_dog", "once_per_state": True,
+     "note": "The one NPC in every state. The dog does not change. That is the point."},
+    {"id": "ENC_CHAPLAIN", "name": "The Chaplain", "district": "Harbor",
+     "states": ["S2"],
+     "npc": "Chaplain", "centre": (-1000, -2000, 120),
+     "lines": ["The chaplain hands out blankets in the shelter. He does not ask who you are.",
+               "Chaplain: \"I bury the dead in every timeline. The names change. The work does not.\""],
+     "outcome": "chaplain_met", "once_per_state": True,
+     "note": "Fracture, from the shelter. He is the only person in Lakemont who is not surprised."},
+]
+
+# Ambient NPC roster: who stands where, which patrol they walk, which
+# states they exist in, and their one line when you walk up.
+AMBIENT_NPCS = [
+    {"name": "Vendor", "patrol": "hub_vendor", "district": "Riverside",
+     "states": ["S0", "S1", "S1a", "S1b", "S5"], "line": "Paper? Cigarettes?"},
+    {"name": "Busker", "patrol": "hub_busker", "district": "Downtown",
+     "states": ["S0", "S1", "S5"], "line": "Same three chords. Every day."},
+    {"name": "Tip Caller", "patrol": "hub_tip_caller", "district": "Riverside",
+     "states": ["S0"], "line": "I saw them. I saw the car."},
+    {"name": "Guide", "patrol": "hub_guide", "district": "Riverside",
+     "states": ["S2", "S2a"], "line": "The sewers are the only road left."},
+    {"name": "FARContact", "patrol": "hub_far_contact", "district": "Harbor",
+     "states": ["S1", "S1a", "S1b", "S2", "S2a", "S3", "S3a"],
+     "line": "Keep your voice down."},
+    {"name": "Printer", "patrol": "hub_printer", "district": "Harbor",
+     "states": ["S0", "S1", "S1a"], "line": "Five posters. Wet glue."},
+    {"name": "Commander", "patrol": "hub_commander", "district": "South",
+     "states": ["S3", "S3a"], "line": "The march is coming. Be ready."},
+]
+
+
+def encounter(eid):
+    for e in ENCOUNTERS:
+        if e["id"] == eid:
+            return e
+    return None
+
+
+def encounters_available_in(sid, done_flags=frozenset()):
+    """Encounters that exist in this state and have not fired yet this state.
+
+    `done_flags` is the set of outcome flags already recorded this
+    state (the director keeps it per state; a new state clears it).
+    Encounters with no outcome are available once per state by id —
+    the director tracks them by id, not by flag.
+    """
+    out = []
+    for e in ENCOUNTERS:
+        if sid not in e["states"]:
+            continue
+        if e["outcome"] and e["outcome"] in done_flags:
+            continue
+        out.append(e)
+    return out
+
+
+class EncounterSession:
+    """One encounter, played. Pure.
+
+    `trigger(eid, flags)` returns (lines, new_flags): the lines to
+    print, and the flags set with the encounter done (the outcome
+    flag, plus "<id>_done" so a no-outcome encounter still fires
+    once per state). Triggering the same encounter twice in one
+    state returns the already-heard line instead of the full scene.
+    """
+
+    def __init__(self):
+        self.done_ids = set()
+
+    def trigger(self, eid, flags):
+        e = encounter(eid)
+        if e is None:
+            raise ValueError("unknown encounter %r" % eid)
+        flags = set(flags)
+        if eid in self.done_ids:
+            return ["(You have already heard this. Nothing new.)"], flags
+        self.done_ids.add(eid)
+        if e["outcome"]:
+            flags.add(e["outcome"])
+        flags.add(eid + "_done")
+        return list(e["lines"]), flags
+
+    def reset_for_state(self):
+        """A ripple clears the once-per-state record."""
+        self.done_ids = set()
+
+
+def validate_ambient():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    ids = [e["id"] for e in ENCOUNTERS]
+    if len(ids) != len(set(ids)):
+        errors.append("duplicate encounter ids")
+    for e in ENCOUNTERS:
+        if e["district"] not in DISTRICTS:
+            errors.append("%s names unknown district %s" % (e["id"], e["district"]))
+        for s in e["states"]:
+            if s not in TL.STATES:
+                errors.append("%s names unknown state %s" % (e["id"], s))
+        if not e["states"]:
+            errors.append("%s has no states" % e["id"])
+        if not e["lines"] or any(not l for l in e["lines"]):
+            errors.append("%s has an empty line" % e["id"])
+        if len(e["lines"]) < 2:
+            errors.append("%s has fewer than 2 lines" % e["id"])
+        x, y, _z = e["centre"]
+        if not (-3000 <= x <= 3000 and -3000 <= y <= 3000):
+            errors.append("%s centre %s outside the hub" % (e["id"], e["centre"]))
+    for npc in AMBIENT_NPCS:
+        if npc["patrol"] not in PT.PATROLS:
+            errors.append("ambient NPC %s names unknown patrol %s"
+                          % (npc["name"], npc["patrol"]))
+        if npc["district"] not in DISTRICTS:
+            errors.append("ambient NPC %s names unknown district %s"
+                          % (npc["name"], npc["district"]))
+        for s in npc["states"]:
+            if s not in TL.STATES:
+                errors.append("ambient NPC %s names unknown state %s" % (npc["name"], s))
+        if not npc["line"]:
+            errors.append("ambient NPC %s has no line" % npc["name"])
+    # every state has at least one encounter (the hub is never empty).
+    for s in TL.STATES:
+        if not encounters_available_in(s):
+            errors.append("no encounters available in %s" % s)
+    # the stray dog is in every state; the busker is gone in the torn states.
+    dog = encounter("ENC_DOG")
+    if set(dog["states"]) != set(TL.STATES):
+        errors.append("the stray dog is not in every state")
+    busker = encounter("ENC_BUSKER")
+    if any(s in busker["states"] for s in ("S2", "S3", "S4")):
+        errors.append("the busker plays in a torn state")
+    # session: trigger once, get the lines + flag; trigger twice, get
+    # the already-heard line; a state reset lets it fire again.
+    sess = EncounterSession()
+    lines, flags = sess.trigger("ENC_VENDOR", set())
+    if len(lines) != 2 or "vendor_tip" not in flags:
+        errors.append("vendor encounter did not return its lines + flag")
+    lines2, _f = sess.trigger("ENC_VENDOR", flags)
+    if "already heard" not in lines2[0]:
+        errors.append("a repeated encounter replayed the full scene")
+    sess.reset_for_state()
+    lines3, _f = sess.trigger("ENC_VENDOR", set())
+    if len(lines3) != 2:
+        errors.append("an encounter did not fire again after a state reset")
+    try:
+        sess.trigger("ENC_NOPE", set())
+        errors.append("EncounterSession accepted an unknown encounter")
+    except ValueError:
+        pass
+    return errors

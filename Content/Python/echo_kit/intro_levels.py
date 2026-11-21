@@ -83,6 +83,12 @@ PROPS = {
         ("WitmoreTable", (1600, 650, 90), (300, 150, 180), "HarvardRoom"),
         ("Bed", (900, -650, 70), (220, 180, 140), "Bedroom"),
         ("Limo", (-200, 0, 110), (500, 200, 220), "Entry"),
+        # Sprint 1 deepening: the heels by the door (I02a), the hallway
+        # phone (R01a), the drawer (T02a), the voicemail machine (L03).
+        ("Heels", (600, 200, 20), (40, 30, 15), "Hallway"),
+        ("Phone", (400, 300, 110), (30, 20, 15), "Hallway"),
+        ("Drawer", (1500, -500, 90), (120, 60, 180), "GarageBoard"),
+        ("VoicemailMachine", (900, -650, 110), (40, 30, 20), "Bedroom"),
     ],
     MAP_FUNERAL: [
         ("Casket", (0, 0, 80), (220, 80, 160), "Cemetery"),
@@ -92,6 +98,7 @@ PROPS = {
         ("Headstone_02", (-800, 600, 80), (80, 30, 160), "Cemetery"),
         ("Headstone_03", (800, -800, 80), (80, 30, 160), "Cemetery"),
         ("Tent", (600, 600, 260), (400, 400, 40), "Cemetery"),
+        ("MournerBench", (600, 400, 60), (200, 80, 120), "Cemetery"),
     ],
     MAP_KILLERS: [
         ("TV", (1850, -150, 200), (20, 160, 100), "LivingRoom"),
@@ -100,6 +107,10 @@ PROPS = {
         ("FrontDoor", (1200, 0, 160), (200, WALL, 320), "House"),
         ("Stove", (1900, 700, 110), (120, 80, 220), "Kitchen"),
         ("Candle", (1900, 500, 110), (20, 20, 30), "Kitchen"),
+        # Sprint 1 deepening: the cash roll (C03 collectible) and the
+        # back window Rivers looks through (A02a).
+        ("CashRoll", (1900, 700, 60), (30, 20, 15), "Kitchen"),
+        ("BackWindow", (1300, -700, 200), (20, 200, 160), "House"),
     ],
     MAP_LAB: [
         ("PortalRing", (1200, 0, 320), (80, 800, 640), "LabHall"),
@@ -108,6 +119,8 @@ PROPS = {
         ("BigScreen", (2100, 0, 300), (20, 600, 400), "LabHall"),
         ("ServerRacks", (0, -900, 150), (400, 100, 300), "LabHall"),
         ("Crane", (1200, 500, 550), (600, 40, 40), "LabHall"),
+        # Sprint 1 deepening: the crew desks where Priya and Owen work (S01a).
+        ("CrewDesks", (800, 900, 110), (300, 400, 220), "LabHall"),
     ],
 }
 
@@ -141,11 +154,14 @@ LIGHTS = {
 # is never spawned somewhere the director will not use.
 NPCS = {
     MAP_HOME: [("Robber1", (1200, 300, 0), 180), ("Robber2", (1200, -300, 0), 180),
-               ("Witmore", (1500, 650, 0), 0)],
-    MAP_FUNERAL: [("Friend", (300, 400, 0), 180)],
+               ("Witmore", (1500, 650, 0), 0),
+               ("Driver", (-200, 200, 0), 90)],
+    MAP_FUNERAL: [("Friend", (300, 400, 0), 180),
+                  ("AuntCelia", (600, 600, 0), 180)],
     MAP_KILLERS: [("Robber1", (1700, 300, 0), 180), ("Robber2", (1700, -300, 0), 180)],
     MAP_LAB: [("Assistant", (800, 900, 0), 180), ("Employee", (2000, 300, 0), 180),
-              ("Tyler", (1000, 300, 0), 90), ("John", (1000, -300, 0), 90)],
+              ("Tyler", (1000, 300, 0), 90), ("John", (1000, -300, 0), 90),
+              ("Priya", (800, 700, 0), 180), ("Owen", (800, 1100, 0), 180)],
 }
 
 

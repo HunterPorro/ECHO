@@ -164,11 +164,19 @@ MARKS = {
 }
 
 
-def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint):
-    return {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
-            "name": name, "objective": objective, "trigger": trigger,
-            "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
-            "checkpoint": checkpoint}
+def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint,
+       reads_flags=()):
+    d = {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
+         "name": name, "objective": objective, "trigger": trigger,
+         "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
+         "checkpoint": checkpoint}
+    # A beat that reads a flag set by an earlier beat's dialogue choice
+    # (Sprint 3 deepening, same shape as intro_beats / trial1_beats):
+    # the flag must be produced by an earlier beat in the same arc —
+    # deepen3_validate.py checks the order.
+    if reads_flags:
+        d["reads_flags"] = list(reads_flags)
+    return d
 
 
 BEATS = [
@@ -184,6 +192,13 @@ BEATS = [
        "TRG_J07_Photos", "sight: hold (3 s), +3 headache",
        "", "You remember a dad who died. You remember a dad who lived.",
        (-1500, 1000, GROUND, 0)),
+    # Sprint 3: grief, in the room — Dad's chair, in both versions.
+    _b("J07.2a", "7", "Dad's Chair",
+       "Dad's chair. Empty, in one version. Occupied, in the other.",
+       "TRG_J07A_Chair", "sight: hold (3 s) — Timeline Sight: Dad's chair, in both versions",
+       "Dad's chair. Empty, in one version. Occupied, in the other.",
+       "You remember him alive. You remember him dead. Both are true, and neither helps.",
+       (-1250, 1000, GROUND, 0)),
     _b("J07.3", "7", "The Billboard",
        "Run to the corner. The billboard is Rivers.",
        "TRG_J07_Billboard", "walk: the street flickers between peace and war",
@@ -266,6 +281,15 @@ BEATS = [
        "Dylan, Charlie and Ava. None of them know you. In this timeline Ava is not your girlfriend.",
        "They believe you. Or they believe you enough to listen.",
        (1500, 1500, GROUND, 180)),
+    # Sprint 3: the first crack in the trio — Charlie jokes, Dylan
+    # snaps, and Josh picks a side. A real choice: the flag is read by
+    # the rehearsal beat J11.2a, where Dylan and Charlie remember it.
+    _b("J09.1a", "9", "Charlie's Joke Falls Flat",
+       "Charlie jokes. Dylan snaps. Whose side are you on?",
+       "TRG_J09A_Joke", "dialogue: Charlie jokes, Dylan snaps — whose side are you on",
+       "Charlie tries a joke. It falls flat. Dylan snaps at him.",
+       "The three of them look at you differently now. You picked a side, and they noticed.",
+       (1250, 1500, GROUND, 180)),
     _b("J09.2", "9", "The Chalkboard",
        "Work it out on the chalkboard. Link the bodega, the fire, and Rivers.",
        "TRG_J09_Chalk", "puzzle: link 3 pieces of evidence (D.link)",
@@ -277,6 +301,14 @@ BEATS = [
        "TRG_J09_Ava", "dialogue: tone only — she remembers, and it hurts",
        "", "She saw it too. Whatever it was, she saw it.",
        (1500, 1500, GROUND, 180)),
+    # Sprint 3: Ava's half-memory gives her a headache, and Josh holds
+    # her hand through it. Her hand remembers his, even if she does not.
+    _b("J09.3a", "9", "Ava's Headache",
+       "Ava's half-memory gives her a headache. Hold her hand through it.",
+       "TRG_J09A_Headache", "sight: hold (3 s) — Ava's half-memory, and the headache it brings",
+       "Ava's head splits. She half-remembers you, and it hurts her.",
+       "You hold her hand until it passes. She does not remember you yet. But her hand remembers yours.",
+       (1500, 1250, GROUND, 180)),
     _b("J09.4", "9", "The Textbook",
        "The textbook changes in your hands. Timeline Sight, again.",
        "TRG_J09_Textbook", "sight: hold (3 s), +3 headache",
@@ -289,6 +321,15 @@ BEATS = [
        "The district is wide open. Patrols can be avoided or fought.",
        "Three survivors. The guide is close.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: stealth variety in the hub — a Death Squad foot patrol
+    # works the market, and the sight cone is the puzzle (combat.py
+    # Detection, same pattern as the campus and bridge stealth beats).
+    _b("J9B.1a", "9b", "The Market Stall",
+       "A Death Squad foot patrol works the market. Cross it without being seen.",
+       "TRG_J9B_Market", "stealth: cross the market — stay out of the foot patrol's sight cone",
+       "A foot patrol, working the market. Stay out of the sight cone.",
+       "Past them. The guide is close.",
+       (-1000, 1000, GROUND, 0)),
     _b("J9B.2", "9b", "The Guide",
        "Find Charlie's friend, the sewer guide.",
        "TRG_J9B_Guide", "objective: the guide knows the way under the campus",
@@ -316,6 +357,15 @@ BEATS = [
        "TRG_J10_Gates", "objective: reach the gates under helicopter cover",
        "Helicopters overhead. The gates are open. Rivers is still breathing.",
        "He is alive. The defibrillator says so. For now.",
+       (1500, -1000, GROUND, 0)),
+    # Sprint 3: in the ambulance, Rivers grabs Josh's wrist — the car,
+    # or the man. What Josh promises is tone-only; the grip loosens
+    # either way, and the defib keeps beating.
+    _b("J10.3a", "10", "Rivers' Hand",
+       "In the ambulance, Rivers grabs your wrist. What do you promise him?",
+       "TRG_J10A_Hand", "dialogue: Rivers grabs your wrist — promise him the car, or promise him",
+       "Rivers grabs your wrist. His grip is stronger than a dying man's should be.",
+       "His hand falls away. The defib keeps beating.",
        (1500, -1000, GROUND, 0)),
     _b("J10.4", "10", "PIT Flip",
        "The escort car tries the same move. PIT it — slow motion.",
@@ -353,12 +403,30 @@ BEATS = [
        "75+ guards, tanks, anti-air. One way in: the sewers.",
        "The plan is on the map. It looks possible. It is not.",
        (-1500, 0, GROUND, 0)),
+    # Sprint 3: the arc's new deduction puzzle — the plan needs a way
+    # out, not just a way in. Link each sewer landmark to its exit.
+    _b("J11.1a", "11", "The Second Map",
+       "The plan needs a way out, not just a way in. Link each sewer landmark to its exit.",
+       "TRG_J11A_Exits", "puzzle: link 3 sewer landmarks to their exits (D.link)",
+       "Three landmarks. Three exits. The plan has no way out yet.",
+       "Three landmarks, three exits. The plan has a way out now, not just a way in.",
+       (-1250, 0, GROUND, 0)),
     _b("J11.2", "11", "The Rehearsal",
        "Run the sewer plan as a what-if. It ends when Dylan says it.",
        "TRG_J11_Rehearse1", "checklist: the simulated sewer run, 3 waypoints",
        "A playable rehearsal — the plan, as you imagine it.",
        "\"We forgot the guns.\" The rehearsal ends. The plan needs a distraction.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: the rehearsal, again — with the distraction in, and with
+    # Dylan and Charlie remembering whose side Josh took in ch. 9
+    # (reads sided_dylan_ch9 / backed_charlie_ch9).
+    _b("J11.2a", "11", "The Rehearsal, Again",
+       "Run it again, with the distraction in. Dylan and Charlie remember what you said on the roof.",
+       "TRG_J11A_Rehearse1", "checklist: the rehearsal, again — the distraction, the route, the trust",
+       "Again. This time with the distraction. Dylan and Charlie remember what you said on the roof.",
+       "It works, this time. Mostly. The plan has a distraction, a route, and three people who trust each other — mostly.",
+       (0, 0, GROUND, 0),
+       reads_flags=("sided_dylan_ch9", "backed_charlie_ch9")),
     _b("J11.3", "11", "The Distraction",
        "Choose the distraction. A protest needs the F.A.R.",
        "TRG_J11_Choose", "dialogue: protest now, or go to the F.A.R. first",
@@ -414,6 +482,16 @@ BEATS += [
        "Snow. A bridge. Comms crackle. Dylan whispers to Ava.",
        "The van stops. The doors open.",
        (-1500, -1000, GROUND, 0)),
+    # Sprint 3: under the bridge, Dylan whispers about his parents
+    # before the van comes. A real choice — ask him to tell you now, or
+    # tell him to save it for after — and the flag is read in Miami,
+    # ch. 18 (J18.2a), where "after" finally arrives.
+    _b("J12.1a", "12", "Dylan's Whisper",
+       "Under the bridge, Dylan whispers about his parents. Ask him to tell you, or tell him to save it.",
+       "TRG_J12A_Whisper", "dialogue: Dylan whispers about his parents — ask now, or save it for after",
+       "Under the bridge. Dylan whispers. About his parents. About the war.",
+       "The van stops. The doors open. Whatever he was going to say, it waits.",
+       (-1250, -1000, GROUND, 0)),
     _b("J12.2", "12", "Bagged",
        "Bagged and zip-tied. Josh loses his comms.",
        "TRG_J12_Bagged", "hold (3 s): the abduction — scripted, you cannot fight it",
@@ -432,6 +510,15 @@ BEATS += [
        "The doors blow in. Smoke. Gunfire. The warehouse is a shooting gallery.",
        "You are through the smoke. The hatch is ahead.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: combat variety — a F.A.R. soldier's last stand covers
+    # the retreat. Josh gives covering fire (combat.py Firefight, one
+    # wave, Josh shooting) while the soldier holds the door.
+    _b("J13.1a", "13", "The Last Stand",
+       "A F.A.R. soldier holds the door so you can run. Cover him.",
+       "TRG_J13A_Stand", "combat: the soldier's last stand — covering fire, one wave (combat.py Firefight)",
+       "A soldier, behind a crate, holding the door. 'Go. I will hold them.'",
+       "He holds them. You go. The hatch is ahead — and you do not look back.",
+       (250, 0, GROUND, 0)),
     _b("J13.2", "13", "Smoke Escape",
        "Follow the leader through the smoke to the hatch.",
        "TRG_J13_Smoke1", "checklist: 3 waypoints through the smoke, patrols moving",
@@ -444,12 +531,30 @@ BEATS += [
        "A knife at your throat. One wrong answer and the plan dies here.",
        "He agrees. The plan is on.",
        (500, 500, GROUND, 0)),
+    # Sprint 3: after the standoff, the leader asks why he should trust
+    # a kid who remembers a world that never was. Tone-only — the knife
+    # is away either way, but the question hangs over the plan.
+    _b("J13.3a", "13", "The Knife Lowers",
+       "The leader asks why he should trust a kid who remembers a world that never was.",
+       "TRG_J13A_Trust", "dialogue: the leader — proof, or the crew's trust",
+       "The knife is away. The leader watches you. 'Why should I trust a kid who remembers a world that never was?'",
+       "The knife is away. The plan is on — and the leader is watching you like a question he has not answered yet.",
+       (500, 500, GROUND, 0)),
     # ---- ch. 13b The Tether (player time travel unlocks) ----
     _b("J13B.1", "13b", "Steal the Rig",
        "Steal the field portal rig back from the scavenger yard.",
        "TRG_J13B_Yard1", "checklist: 3 waypoints, stealth — the yard is watched",
        "The overturned Death Squad car from the ch. 10 convoy. Inside it: a field portal rig.",
        "The rig is in your hands. It hums.",
+       (1500, -1000, GROUND, 180)),
+    # Sprint 3: Ava and Charlie get the rig working — and Ava's hands
+    # shake on the wires. Josh steadies them. Small, and the whole arc
+    # is in it: she is the one who makes the impossible thing work.
+    _b("J13B.1a", "13b", "Ava's Hands",
+       "Ava's hands shake on the rig. Steady them.",
+       "TRG_J13B_Hands", "hold (3 s): Ava's hands shake on the rig — steady them",
+       "Ava's hands shake on the rig. The wires are small, and her hands will not stop shaking.",
+       "You steady her hands. The rig hums. She does not say thank you. She does not have to.",
        (1500, -1000, GROUND, 180)),
     _b("J13B.2", "13b", "Get It Working",
        "Ava and Charlie get the rig working. Player time travel unlocks.",
@@ -485,6 +590,14 @@ BEATS += [
        "TRG_J14_Manhole", "objective: the manhole, the sewer, the guide",
        "", "Down. The crowd is above you. The water is rising.",
        (1500, 0, GROUND, 0)),
+    # Sprint 3: sewer / F.A.R. life — the guide tells Josh why he stays
+    # under the city. The water remembers what the streets forget.
+    _b("J14.2a", "14", "The Guide's Story",
+       "The sewer guide tells you why he stays under the city.",
+       "TRG_J14A_Guide", "dialogue: the guide — the wall, or the sewers",
+       "The guide stops, in the dark. 'You want to know why I stay down here?'",
+       "He goes quiet, and leads on. The water is rising, and the guide knows the way.",
+       (1500, 0, GROUND, 0)),
     _b("J14.3", "14", "Sewer Infiltration",
        "The sewer infiltration for real. Flooding, patrols, the guide.",
        "TRG_J14_Sewer1", "checklist: 3 sewer waypoints, stealth, rising water",
@@ -513,6 +626,15 @@ BEATS += [
        "On the monitors: the National Guard shooting. Charlie trips.",
        "You are through. Ava is still on comms. She is still guiding you.",
        (-1000, -1000, GROUND, 0)),
+    # Sprint 3: Ava's last call — the goodbye before the fixed point.
+    # NOT a save branch: both picks end the same way, and J15.4 still
+    # takes her. What Josh says back is the whole beat.
+    _b("J15.3a", "15", "Ava's Last Call",
+       "Ava, on comms: 'Josh. Listen. If this goes quiet —'",
+       "TRG_J15A_LastCall", "dialogue: Ava's last call — what do you say back (no save branch: the fixed point stands, J15.4)",
+       "Ava, on comms: 'Josh. Listen. If this goes quiet —'",
+       "She is still on the line. For now. The hall is ahead.",
+       (-1000, -1000, GROUND, 0)),
     _b("J15.4", "15", "Ava's Death",
        "Ava is found on comms. FIXED POINT — scripted. She cannot be saved.",
        "TRG_J15_Ava", "objective: walk the hall as her voice goes quiet — 'I love you'",
@@ -526,6 +648,15 @@ BEATS += [
        "A giant mechanical spider, searching the rooms with laser scanners.",
        "The spider moves on. You are still breathing.",
        (0, 0, GROUND, 0)),
+    # Sprint 3: the arc's new traversal beat — climb the scaffold above
+    # the spider's sweep, out of the beam. Uses traversal.py route
+    # spider_scaffold (same pattern as J11B.5's train_outside climb).
+    _b("J16.1a", "16", "Above the Spider",
+       "The spider sweeps the floor. Above it, the scaffold. Climb, and stay out of the beam.",
+       "TRG_J16A_Climb1", "traversal: climb the scaffold above the spider's sweep — route spider_scaffold",
+       "The spider sweeps the floor. Above it, the scaffold. Climb.",
+       "Above the sweep. The spider passes under you, blind to the ceiling.",
+       (500, -200, GROUND, 0)),
     _b("J16.2", "16", "The Glass Elevator",
        "Ride the glass elevator under fire. Elevator music. Hit the deck.",
        "TRG_J16_Elevator", "elevator: duck the waves (D.duck), then pick a floor",
@@ -543,6 +674,14 @@ BEATS += [
        "TRG_J17_Confront", "dialogue: the confrontation — he remembers, finally",
        "Rivers, in his lab. Timeline Sight shows him what he did.",
        "He remembers. 'I caused all of this.'",
+       (2500, 0, GROUND, 0)),
+    # Sprint 3: Rivers' grief, before the gun — he remembers Isabella,
+    # not the war. The cough, and the speech she wrote. Tone-only.
+    _b("J17.1a", "17", "Rivers Remembers Isabella",
+       "He remembers. Not the war, not the machine. Her.",
+       "TRG_J17A_Isabella", "dialogue: Rivers remembers Isabella — the cough, or the speech she wrote",
+       "He remembers. Not the war, not the machine. Her.",
+       "He is crying. The man who broke the world is crying, in his own lab, about a cough.",
        (2500, 0, GROUND, 0)),
     _b("J17.2", "17", "Rivers' Choice",
        "Rivers shoots himself. A cutscene beat — the player does not kill him.",
@@ -572,6 +711,16 @@ BEATS += [
        "Charlie distracts the cashier. You and Dylan grab the clothes and the tip-jar cash.",
        "Dressed like 1989. Charlie's mirror flashback: he has done this before, somewhere else.",
        (-500, 500, GROUND, 0)),
+    # Sprint 3: "after" finally arrives. In 1989 Miami, away from the
+    # war, Dylan tells Josh about his parents — reading the bridge
+    # choice J12.1a (dylan_opened_up / dylan_saved_it).
+    _b("J18.2a", "18", "Dylan Tells It",
+       "Miami, 1989. No war, no patrols. Dylan finally tells you about his parents.",
+       "TRG_J18A_Dylan", "dialogue: Dylan tells it — just listen, or stay with him (reads the bridge choice)",
+       "Miami, 1989. No war, no patrols. Dylan looks at the ocean, and starts talking.",
+       "He told you. Whatever he said under the bridge — 'after' — this is after.",
+       (0, 500, GROUND, 0),
+       reads_flags=("dylan_opened_up", "dylan_saved_it")),
     _b("J18.3", "18", "The Commander Arrives",
        "The Death Squad Commander follows you through a portal. Hide.",
        "TRG_J18_Commander", "stealth: the Commander questions the cashier — do not be seen",
@@ -596,6 +745,14 @@ BEATS += [
        "TRG_J19_Escape1", "checklist: 2 hallway waypoints, firing behind you — run, do not fight",
        "", "The school is a war zone. The library doors are ahead.",
        (2500, -500, GROUND, 180)),
+    # Sprint 3: hope, not fear — in the hallway, as the squad storms in,
+    # Charlie cracks a joke. The last laugh before the library.
+    _b("J19.3a", "19", "Charlie's Last Joke",
+       "The squad is in the hall. Charlie grins. 'If this is the end —'",
+       "TRG_J19A_Joke", "dialogue: Charlie's last joke — laugh, or 'not yet'",
+       "The squad is in the hall. Charlie grins. 'If this is the end —'",
+       "The library doors are ahead. Charlie is still grinning. Hope, not fear.",
+       (2500, -500, GROUND, 180)),
     _b("J19.4", "19", "The Final Ripple",
        "Slow motion: bullets fly toward Josh. One gunshot. Black.",
        "TRG_J19_Library", "shift: the final ripple — UNRESOLVED who fires (design doc Q1)",
@@ -608,6 +765,14 @@ BEATS += [
        "TRG_JE_Home", "objective: home, mom, the same line — 'I am going to pick you up'",
        "", "Mom. Home. Normal. You hug her like you mean it.",
        (-2000, 0, GROUND, 0)),
+    # Sprint 3: the epilogue's quiet beat — mom cooks, and the smell is
+    # the same as before the war. Hope, served on a plate.
+    _b("JE.1a", "E", "Mom's Cooking",
+       "Mom cooks. The smell is the same as before the war.",
+       "TRG_JEA_Cooking", "objective: mom cooks — the smell is the same as before the war",
+       "Mom, cooking. The smell is the same as before the war. The same as always.",
+       "You eat like a kid who has been gone for years. Because you have.",
+       (-1750, 0, GROUND, 0)),
     _b("JE.2", "E", "Ten Years Later",
        "Ten years later: the Joshua Industries gala. The same speech.",
        "TRG_JE_Speech", "dialogue: TIMED 10 s — Rivers' exact gala speech, as Dr. Joshua",
@@ -638,6 +803,12 @@ DIALOGUE = {
         ("charlie_joke", "Charlie — you are the only one of us who would joke right now.",
          "Charlie: 'Okay. That is actually funny. Who are you?'"),
     ],
+    "J09.1a": [
+        ("side_dylan", "Side with Dylan. 'Not now, Charlie. We are not okay yet.'",
+         "Dylan exhales. 'Thank you.' Charlie goes quiet — and remembers you said it. (Flag: sided_dylan_ch9)"),
+        ("back_charlie", "Back Charlie's joke. 'Let him joke. It is the only normal thing left.'",
+         "Charlie grins, relieved. Dylan rolls his eyes — and remembers you said it. (Flag: backed_charlie_ch9)"),
+    ],
     "J09.3": [
         ("she_remembers", "Ava — you half-remember me. Say what you remember.",
          "Ava: 'A boy. A bodega. I do not know why I know that.'"),
@@ -649,6 +820,12 @@ DIALOGUE = {
          "Rivers: 'Then we are still in this. Good. Drive.'"),
         ("not_yet", "Tell him to rest. The gates are ahead, the helicopter is over us.",
          "Rivers closes his eyes. 'Wake me at the gates.'"),
+    ],
+    "J10.3a": [
+        ("the_car", "Promise him the car: 'The Echo is safe. Nobody takes it.'",
+         "Rivers: 'Good. The car matters. The car is the whole plan.' His grip loosens."),
+        ("him", "Promise him: 'You are safe. We are getting you out.'",
+         "Rivers: 'Then drive. Drive like the war depends on it.' His grip loosens."),
     ],
     "J11.3": [
         ("protest_now", "March now, with whoever we have.",
@@ -662,6 +839,12 @@ DIALOGUE = {
         ("the_plan", "Ask about the plan, not the past.",
          "F.A.R. leader: 'The plan is the protest. The protest is the plan.'"),
     ],
+    "J12.1a": [
+        ("ask_more", "Ask him to tell you. 'I want to know. Before the van comes.'",
+         "Dylan: 'After. If there is an after.' He does not tell you — but he almost did. (Flag: dylan_opened_up)"),
+        ("save_it", "Tell him to save it. 'After. Tell me after, when we are out.'",
+         "Dylan nods. 'After.' He holds onto that word like a rope. (Flag: dylan_saved_it)"),
+    ],
     "J13.3": [
         ("the_truth", "Tell him the truth: Rivers caused the war, and you can prove it.",
          "The knife lowers, a fraction. 'Prove it. One fact. Now.'"),
@@ -670,11 +853,47 @@ DIALOGUE = {
         ("dylan", "Say Dylan's name. He vouches for you.",
          "Dylan: 'He is with me.' The knife lowers."),
     ],
+    "J13.3a": [
+        ("the_proof", "Give him proof: the bodega, the fire, the date the war started.",
+         "The leader: 'Nobody knows that date. Nobody alive.' The knife is away."),
+        ("the_crew", "Point at the crew: 'They trust me. That is the proof.'",
+         "The leader looks at Dylan, at Charlie, at Ava. 'They do. That is strange.' The knife is away."),
+    ],
+    "J14.2a": [
+        ("the_wall", "Ask about the wall. Who did he lose to it?",
+         "The guide: 'My brother. He climbed it, in S2. The wall was not there then. It is now.'"),
+        ("the_sewers", "Ask about the sewers. Why stay down here?",
+         "The guide: 'Down here, the city cannot rewrite me. The water remembers what the streets forget.'"),
+    ],
     "J17.1": [
         ("the_bodega", "Show him the bodega. Your dad, alive, because of what he did — and the war, because of what he did.",
          "Rivers: 'I... I remember the bodega. I remember all of it.'"),
         ("isabella", "Show him Isabella. The wife he saved, and the world he broke to do it.",
          "Rivers: 'Isabella... I did this for her. Look what I did for her.'"),
+    ],
+    "J17.1a": [
+        ("the_cough", "Show him the cough. She was sick, and he loved her anyway.",
+         "Rivers: 'She coughed. I told her it was nothing. It was never nothing.'"),
+        ("the_speech", "Show him the speech. 'I could tell' — she wrote it herself.",
+         "Rivers: 'She wrote it. I just said it. I never told her it was hers.'"),
+    ],
+    "J15.3a": [
+        ("love_you_too", "'I love you too.'",
+         "Ava: 'Violet and mint. Remember that. Remember me like that.'"),
+        ("stay_on_the_line", "'Stay on the line. Just stay on the line.'",
+         "Ava: 'I am here. I am right here.'"),
+    ],
+    "J18.2a": [
+        ("listen", "Just listen. Do not interrupt him.",
+         "Dylan: 'They died in the first year. I never said it out loud until now.'"),
+        ("stay", "Stay with him. 'I am here. Take your time.'",
+         "Dylan: 'You said after. This is after.' He tells you everything."),
+    ],
+    "J19.3a": [
+        ("laugh", "Laugh. It is the bravest thing you have done all game.",
+         "Charlie: 'See? Still funny. Even now. Especially now.'"),
+        ("not_yet", "'Not yet, Charlie. We are not done yet.'",
+         "Charlie: 'I know. But if we are — it was a good run, huh?'"),
     ],
     "J19.2": [
         ("kill_him", "Kill him. He becomes the man who breaks the world.",
@@ -712,6 +931,9 @@ CHECKLIST = {
     "J11.2": [("TRG_J11_Rehearse1", "the manhole, in the plan"),
               ("TRG_J11_Rehearse2", "the junction, in the plan"),
               ("TRG_J11_Rehearse3", "the campus door, in the plan")],
+    "J11.2a": [("TRG_J11A_Rehearse1", "the manhole, with the distraction in"),
+               ("TRG_J11A_Rehearse2", "the junction, with the distraction in"),
+               ("TRG_J11A_Rehearse3", "the campus door, with the distraction in")],
     "J11B.3": [("TRG_J11B_Jump1", "car 1: the outside rail"),
                ("TRG_J11B_Jump2", "car 2: the roof edge"),
                ("TRG_J11B_Jump3", "car 3: the coupling")],
@@ -737,6 +959,9 @@ CHECKLIST = {
               ("TRG_J15_Tail2", "the guard reaches the door")],
     "J16.3": [("TRG_J16_Stairs1", "the stairwell, floor 2"),
               ("TRG_J16_Stairs2", "the stairwell, floor 4")],
+    "J16.1a": [("TRG_J16A_Climb1", "climb 1: the scaffold base"),
+               ("TRG_J16A_Climb2", "climb 2: the first plank"),
+               ("TRG_J16A_Climb3", "climb 3: the gap to the rail")],
     "J18.2": [("TRG_J18_Shop1", "grab the clothes"),
               ("TRG_J18_Shop2", "grab the tip-jar cash")],
     "J19.1": [("TRG_J19_Ask1", "ask a student in the hall"),
@@ -752,6 +977,7 @@ CHECKLIST = {
 TRIGGERS = {
     "TRG_J07_Wake": ("sight", (-1500, 1000, GROUND), (300, 300, 240), "J07.1", "Timeline Sight: wake up", {"hold": 3.0}),
     "TRG_J07_Photos": ("sight", (-1500, 1000, GROUND), (300, 300, 240), "J07.2", "Timeline Sight: the photos", {"hold": 3.0}),
+    "TRG_J07A_Chair": ("sight", (-1250, 1000, GROUND), (300, 300, 240), "J07.2a", "Timeline Sight: Dad's chair", {"hold": 3.0}),
     "TRG_J07_Billboard": ("objective", (-500, 2000, GROUND), (300, 300, 240), "J07.3", "", {}),
     "TRG_J07_Run1": ("objective", (-1000, 1500, GROUND), (240, 240, 240), "J07.4", "", {}),
     "TRG_J07_Run2": ("objective", (0, 1500, GROUND), (240, 240, 240), "J07.4", "", {}),
@@ -767,12 +993,15 @@ TRIGGERS = {
     "TRG_J08_IsabellaLives": ("objective", (-2500, -1500, GROUND), (300, 300, 240), "J08.8", "", {}),
     "TRG_J08_Collapse": ("hold", (-2500, -1500, GROUND), (300, 300, 240), "J08.9", "Crossing back", {"hold": 3.0}),
     "TRG_J09_Persuade": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.1", "", {}),
+    "TRG_J09A_Joke": ("dialogue", (1250, 1500, GROUND), (300, 300, 240), "J09.1a", "", {}),
     "TRG_J09_Chalk": ("puzzle", (1500, 1500, GROUND), (300, 300, 240), "J09.2", "", {"puzzle": "J09.2"}),
     "TRG_J09_Ava": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.3", "", {}),
+    "TRG_J09A_Headache": ("sight", (1500, 1250, GROUND), (300, 300, 240), "J09.3a", "Timeline Sight: Ava's headache", {"hold": 3.0}),
     "TRG_J09_Textbook": ("sight", (1500, 1500, GROUND), (300, 300, 240), "J09.4", "Timeline Sight: the textbook", {"hold": 3.0}),
     "TRG_J9B_Survivor1": ("objective", (-1000, 1000, GROUND), (240, 240, 240), "J9B.1", "", {}),
     "TRG_J9B_Survivor2": ("objective", (0, 0, GROUND), (240, 240, 240), "J9B.1", "", {}),
     "TRG_J9B_Survivor3": ("objective", (1000, 1000, GROUND), (240, 240, 240), "J9B.1", "", {}),
+    "TRG_J9B_Market": ("stealth", (-1000, 1000, GROUND), (400, 400, 240), "J9B.1a", "Stay out of the foot patrol's sight", {}),
     "TRG_J9B_Guide": ("objective", (-1000, -1000, GROUND), (300, 300, 240), "J9B.2", "", {}),
     "TRG_J9B_Echo1": ("sight", (-2000, 2000, GROUND), (160, 160, 200), "J9B.3", "Echo 1", {"hold": 2.0}),
     "TRG_J9B_Echo2": ("sight", (1000, -1000, GROUND), (160, 160, 200), "J9B.3", "Echo 2", {"hold": 2.0}),
@@ -780,15 +1009,20 @@ TRIGGERS = {
     "TRG_J10_Wheel": ("vehicle", (0, -1000, GROUND), (400, 400, 240), "J10.1", "", {"route": "convoy"}),
     "TRG_J10_Ram": ("combat", (500, -1000, GROUND), (400, 400, 240), "J10.2", "", {"waves": [2], "shooter": "squad"}),
     "TRG_J10_Gates": ("objective", (1500, -1000, GROUND), (300, 300, 240), "J10.3", "", {}),
+    "TRG_J10A_Hand": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J10.3a", "", {}),
     "TRG_J10_PIT": ("combat", (750, -1000, GROUND), (400, 400, 240), "J10.4", "", {"waves": [1], "shooter": "squad"}),
     "TRG_J10_Defib": ("hold", (1000, -1000, GROUND), (400, 400, 240), "J10.5", "Defib — Rivers' blurry first-person view", {"hold": 5.0}),
     "TRG_J10_Ram2": ("combat", (1250, -1000, GROUND), (400, 400, 240), "J10.6", "", {"waves": [2], "shooter": "squad"}),
     "TRG_J10_Heli": ("objective", (1750, -1000, GROUND), (300, 300, 240), "J10.7", "", {}),
     "TRG_J10_Revived": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J10.8", "", {}),
     "TRG_J11_Map": ("puzzle", (-1500, 0, GROUND), (300, 300, 240), "J11.1", "", {"puzzle": "J11.1"}),
+    "TRG_J11A_Exits": ("puzzle", (-1250, 0, GROUND), (300, 300, 240), "J11.1a", "", {"puzzle": "J11.1a"}),
     "TRG_J11_Rehearse1": ("objective", (-1500, 0, GROUND), (240, 240, 240), "J11.2", "", {}),
     "TRG_J11_Rehearse2": ("objective", (0, 0, GROUND), (240, 240, 240), "J11.2", "", {}),
     "TRG_J11_Rehearse3": ("objective", (1500, 0, GROUND), (240, 240, 240), "J11.2", "", {}),
+    "TRG_J11A_Rehearse1": ("objective", (-1500, 0, GROUND), (240, 240, 240), "J11.2a", "", {}),
+    "TRG_J11A_Rehearse2": ("objective", (0, 0, GROUND), (240, 240, 240), "J11.2a", "", {}),
+    "TRG_J11A_Rehearse3": ("objective", (1500, 0, GROUND), (240, 240, 240), "J11.2a", "", {}),
     "TRG_J11_Choose": ("dialogue", (-1500, 0, GROUND), (300, 300, 240), "J11.3", "", {}),
     "TRG_J11B_Train": ("objective", (0, -2000, GROUND), (300, 300, 240), "J11B.1", "", {}),
     "TRG_J11B_Ripple": ("shift", (0, -2000, GROUND), (300, 300, 240), "J11B.2", "", {"to": (0, -2000, GROUND), "ripple": ("S2", "S2a")}),
@@ -804,16 +1038,20 @@ TRIGGERS = {
     "TRG_J11B_Girder3": ("objective", (1750, -2000, GROUND), (200, 200, 240), "J11B.6", "", {}),
     "TRG_J11B_Collapse": ("hold", (2000, -2000, GROUND), (400, 400, 240), "J11B.7", "The station erases behind you", {"hold": 4.0}),
     "TRG_J12_Bridge": ("stealth", (-1500, -1000, GROUND), (400, 400, 240), "J12.1", "Stay out of the patrol's sight", {}),
+    "TRG_J12A_Whisper": ("dialogue", (-1250, -1000, GROUND), (300, 300, 240), "J12.1a", "", {}),
     "TRG_J12_Bagged": ("hold", (0, 0, GROUND), (300, 300, 240), "J12.2", "Bagged", {"hold": 3.0}),
     "TRG_J12_DNA": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3", "", {}),
     "TRG_J13_Breach": ("combat", (0, 0, GROUND), (500, 500, 240), "J13.1", "", {"waves": [3], "shooter": "josh"}),
+    "TRG_J13A_Stand": ("combat", (250, 0, GROUND), (400, 400, 240), "J13.1a", "", {"waves": [1], "shooter": "josh"}),
     "TRG_J13_Smoke1": ("objective", (0, 0, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Smoke2": ("objective", (250, 250, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Smoke3": ("objective", (500, 500, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Knife": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3", "", {"timed": 10.0}),
+    "TRG_J13A_Trust": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3a", "", {}),
     "TRG_J13B_Yard1": ("objective", (1000, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
     "TRG_J13B_Yard2": ("objective", (1250, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
     "TRG_J13B_Yard3": ("objective", (1500, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
+    "TRG_J13B_Hands": ("hold", (1500, -1000, GROUND), (300, 300, 240), "J13B.1a", "Steadying her hands", {"hold": 3.0}),
     "TRG_J13B_Rig": ("hold", (1500, -1000, GROUND), (300, 300, 240), "J13B.2", "Calibrating the rig", {"hold": 5.0}),
     "TRG_J13C_Home": ("objective", (-2500, -1500, GROUND), (300, 300, 240), "J13C.1", "", {}),
     "TRG_J13C_Ripple": ("shift", (-2500, -1500, GROUND), (300, 300, 240), "J13C.2", "", {"to": (-2500, -1500, GROUND), "ripple": ("S3", "S3a")}),
@@ -822,6 +1060,7 @@ TRIGGERS = {
     "TRG_J13C_Roof3": ("objective", (-2000, -1000, GROUND), (200, 200, 240), "J13C.3", "", {}),
     "TRG_J14_March": ("hold", (-1500, 0, GROUND), (400, 400, 240), "J14.1", "Holding the line with the crowd", {"hold": 10.0}),
     "TRG_J14_Manhole": ("objective", (1500, 0, GROUND), (300, 300, 240), "J14.2", "", {}),
+    "TRG_J14A_Guide": ("dialogue", (1500, 0, GROUND), (300, 300, 240), "J14.2a", "", {}),
     "TRG_J14_Sewer1": ("objective", (0, 0, GROUND), (240, 240, 240), "J14.3", "", {}),
     "TRG_J14_Sewer2": ("objective", (750, 0, GROUND), (240, 240, 240), "J14.3", "", {}),
     "TRG_J14_Sewer3": ("objective", (1500, 0, GROUND), (240, 240, 240), "J14.3", "", {}),
@@ -830,26 +1069,34 @@ TRIGGERS = {
     "TRG_J15_Tail2": ("objective", (-1000, 500, GROUND), (240, 240, 240), "J15.1", "", {}),
     "TRG_J15_Keycard": ("collectible", (-1000, 500, GROUND), (160, 160, 200), "J15.2", "The keycard.", {"mesh": "J_Keycard"}),
     "TRG_J15_Camera": ("stealth", (-1000, -1000, GROUND), (400, 400, 240), "J15.3", "Move only when Ava says the hall is clear", {}),
+    "TRG_J15A_LastCall": ("dialogue", (-1000, -1000, GROUND), (300, 300, 240), "J15.3a", "", {}),
     "TRG_J15_Ava": ("objective", (-1000, -1000, GROUND), (300, 300, 240), "J15.4", "", {}),
     "TRG_J16_Spider": ("spider", (0, 0, GROUND), (600, 600, 240), "J16.1", "", {"hold": 5.0}),
+    "TRG_J16A_Climb1": ("objective", (500, -200, GROUND), (200, 200, 240), "J16.1a", "", {}),
+    "TRG_J16A_Climb2": ("objective", (750, -200, GROUND), (200, 200, 240), "J16.1a", "", {}),
+    "TRG_J16A_Climb3": ("objective", (1000, 0, GROUND), (200, 200, 240), "J16.1a", "", {}),
     "TRG_J16_Elevator": ("elevator", (1000, 0, GROUND), (400, 400, 240), "J16.2", "", {}),
     "TRG_J16_Stairs1": ("objective", (1500, 0, GROUND), (240, 240, 240), "J16.3", "", {}),
     "TRG_J16_Stairs2": ("objective", (2000, 0, GROUND), (240, 240, 240), "J16.3", "", {}),
     "TRG_J17_Confront": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.1", "", {}),
+    "TRG_J17A_Isabella": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.1a", "", {}),
     "TRG_J17_Suicide": ("objective", (2500, 0, GROUND), (300, 300, 240), "J17.2", "", {}),
     "TRG_J17_Portal": ("puzzle", (2500, 0, GROUND), (300, 300, 240), "J17.3", "", {"puzzle": "J17.3"}),
     "TRG_J17_Jump": ("shift", (2500, 0, GROUND), (300, 300, 240), "J17.4", "", {"to": (-2000, 0, GROUND), "ripple": ("S4", "S5")}),
     "TRG_J18_Street": ("objective", (-2000, 0, GROUND), (300, 300, 240), "J18.1", "", {}),
     "TRG_J18_Shop1": ("objective", (-500, 500, GROUND), (200, 200, 240), "J18.2", "", {}),
     "TRG_J18_Shop2": ("objective", (-250, 500, GROUND), (200, 200, 240), "J18.2", "", {}),
+    "TRG_J18A_Dylan": ("dialogue", (0, 500, GROUND), (300, 300, 240), "J18.2a", "", {}),
     "TRG_J18_Commander": ("stealth", (-500, 500, GROUND), (400, 400, 240), "J18.3", "The Commander questions the cashier", {}),
     "TRG_J19_Ask1": ("objective", (1500, 0, GROUND), (240, 240, 240), "J19.1", "", {}),
     "TRG_J19_Ask2": ("objective", (2000, 0, GROUND), (240, 240, 240), "J19.1", "", {}),
     "TRG_J19_Argue": ("dialogue", (2000, 0, GROUND), (300, 300, 240), "J19.2", "", {}),
     "TRG_J19_Escape1": ("objective", (2250, -250, GROUND), (240, 240, 240), "J19.3", "", {}),
     "TRG_J19_Escape2": ("objective", (2500, -500, GROUND), (240, 240, 240), "J19.3", "", {}),
+    "TRG_J19A_Joke": ("dialogue", (2500, -500, GROUND), (300, 300, 240), "J19.3a", "", {}),
     "TRG_J19_Library": ("shift", (2500, -500, GROUND), (300, 300, 240), "J19.4", "", {"to": (2500, -500, GROUND)}),
     "TRG_JE_Home": ("objective", (-2000, 0, GROUND), (300, 300, 240), "JE.1", "", {}),
+    "TRG_JEA_Cooking": ("objective", (-1750, 0, GROUND), (300, 300, 240), "JE.1a", "", {}),
     "TRG_JE_Speech": ("dialogue", (5000, 0, GROUND), (300, 300, 240), "JE.2", "", {"timed": 10.0}),
     "TRG_JE_Ava": ("dialogue", (5000, 0, GROUND), (300, 300, 240), "JE.3", "", {}),
 }

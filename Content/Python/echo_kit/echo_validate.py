@@ -5,10 +5,11 @@
 
 Checks (all data, no editor):
     1. the intro still passes (intro_validate.main)
-    2. Trial 1: 12 beats, every trigger exists, B09/B10 stages are staged
-       with positive holds and in-bounds stage positions, B12 closes the
-       slice, ROUTE waypoints are in bounds (ROUTE_AFTERMATH is the
-       post-snap-back walk from SnapBackView to the Lucky Star)
+    2. Trial 1: 20 beats (Sprint 1 deepening: 8 'a' beats), every trigger
+       exists, B09/B10 stages are staged with positive holds and
+       in-bounds stage positions, B12a closes the slice, ROUTE waypoints
+       are in bounds (ROUTE_AFTERMATH is the post-snap-back walk from
+       SnapBackView to the Lucky Star)
     3. the campaign handoffs: intro S04 -> Trial 1 (chapter 6), Trial 1
        B11 snap-back -> S1, B12 -> chapter 7 / L_Hub_Lakemont
     4. the ripple: ripple_plan S0->S1, layers_for, erased quests on
@@ -17,7 +18,7 @@ Checks (all data, no editor):
        trigger exists, every trigger / checkpoint / mark sits inside the
        hub bounds, checklist entries and dialogue keys exist, shift
        triggers have an in-bounds destination
-    7. Trials 2-7: 52 beats across ch. 6b, 6c, T4-T7, triggers in bounds,
+    7. Trials 2-7: 74 beats across ch. 6b, 6c, T4-T7, triggers in bounds,
        shift ripples are FULL_LADDER steps, puzzles T2B.5/T3B.4 exist
     8. the full campaign handoffs: Trial 1 -> 6b -> 6c -> 7 -> T4 -> 11b
        -> T5 -> 12 -> T6 -> 13c -> T7 -> 15, end to end in the shared save
@@ -33,13 +34,23 @@ Checks (all data, no editor):
         NPCs are in bounds
     13. Death Squad interludes (ch. 8, 9 beats), Code Red Convoy
         (ch. 10, 8 beats) and the Severed Line (ch. 11b, 7 beats):
-        75 josh beats total, the Khan scene is a non-playable flash,
+        93 josh beats total, the Khan scene is a non-playable flash,
         the convoy state machine runs ram/PIT/defib to the gates
-    14. traversal routes: 6 routes, nodes in bounds, grip/checkpoint
+    14. traversal routes: 7 routes, nodes in bounds, grip/checkpoint
         rules, slip resets to a checkpoint
     15. set pieces + packaging: camera rails in bounds, event lists
         ordered, slow-mo in range; every runtime module has a port
         entry, no step claims done
+    16. NPC AI: archetypes, guard states, companion / civilian / squad
+        brains, difficulty suspicion multipliers, the 4 NPC Blueprints
+        (laptop steps, none built yet)
+    17. ambient life: 10 hub encounters (once per state, the dog in
+        every state), 7 ambient NPCs, the 4 new patrols wired into the
+        quest runtime
+    18. side content: 13 new hub quests (26 total), 37 new beats, the
+        caravan branch, the two new side labs flagged as inventions
+    19. rescue anchors R1/R2/R3: warn / hide / misdirect, warn-gated
+        micro-ripples, back to ch. 13b, no 1939 Germany rescue
 """
 import ast
 import os
@@ -75,11 +86,18 @@ from echo_kit import trials_beats as TRB
 from echo_kit import vehicles as VH
 from echo_kit import visual_design as VD
 from echo_kit import anchors_beats as AB
+from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
 from echo_kit import audio as AU
 from echo_kit import menus as MN
 from echo_kit import accessibility as AC
 from echo_kit import performance as PF
+from echo_kit import npc_ai as AI
+from echo_kit import ambient as AMB
+from echo_kit import rescue_anchors as RB
+from echo_kit import deepen as DP
+from echo_kit import deepen3 as D3
+from echo_kit import hub_life_validate as HLV
 
 FAILURES = []
 
@@ -104,11 +122,14 @@ PARKED = (-5000.0, -5000.0, -4000.0, 0.0)
 
 
 def _trial1():
-    print("-- trial1: 12 beats, staged B09/B10, B12 aftermath --")
-    check(len(TB.BEATS) == 12, "trial1 has %d beats, expected 12" % len(TB.BEATS))
-    check([b["id"] for b in TB.BEATS] == ["B%02d" % i for i in range(1, 13)],
-          "trial1 beat ids are not B01..B12 in order")
-    check(TB.BEATS[-1]["id"] == "B12", "last trial1 beat is not B12")
+    print("-- trial1: 20 beats (Sprint 1 deepening: 8 'a' beats), staged B09/B10, B12a closes --")
+    check(len(TB.BEATS) == 20, "trial1 has %d beats, expected 20" % len(TB.BEATS))
+    check([b["id"] for b in TB.BEATS] == ["B01", "B01a", "B02", "B02a", "B03", "B03a",
+                                          "B04", "B04a", "B05", "B05a", "B06", "B07",
+                                          "B07a", "B08", "B08a", "B09", "B10", "B11",
+                                          "B12", "B12a"],
+          "trial1 beat ids are not B01..B12a in order")
+    check(TB.BEATS[-1]["id"] == "B12a", "last trial1 beat is not B12a")
     for b in TB.BEATS:
         trig = TB.TRIGGERS.get(b["trigger"])
         check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
@@ -194,6 +215,17 @@ def _quests():
     ids = [b["id"] for b in QB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate quest beat ids")
     for q in Q.QUESTS:
+        if q["id"].startswith("Q_HIST_"):
+            # Historic quests: beats live in HB.BEATS (historic director),
+            # not QB.BEATS — 8 beats each, order by the historic director.
+            _hist_ch = {"Q_HIST_CHINA": "H1", "Q_HIST_FLORENCE": "H2",
+                        "Q_HIST_KYOTO": "H3", "Q_HIST_EGYPT": "H4",
+                        "Q_HIST_SYRACUSE": "H5"}[q["id"]]
+            beats = HB.beats_for(_hist_ch)
+            check(len(beats) == 8, "%s has %d historic beats, expected 8" % (q["id"], len(beats)))
+            check(all(s in TL.STATES for s in q["available_in"]),
+                  "%s available_in names an unknown state" % q["id"])
+            continue
         beats = QB.quest_beats(q["id"])
         check(len(beats) >= 1, "%s has no playable beats" % q["id"])
         check(QB.next_beat(q["id"], set()) == beats[0], "%s first beat mismatch" % q["id"])
@@ -273,7 +305,9 @@ def _lights_from_source(path, name):
 
 def _dialogue():
     print("-- dialogue: real choices, timed auto-pick, effects --")
-    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE)
+    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE,
+                                   trial1_dialogue=TB.DIALOGUE,
+                                   historic_dialogue=HB.DIALOGUE, rescue_dialogue=RB.DIALOGUE)
     FAILURES.extend(errors)
     # every dialogue beat in the beat data has a DIALOGUE entry
     for b in IB.BEATS:
@@ -479,8 +513,8 @@ def _hub_levels():
 
 
 def _josh():
-    print("-- josh arc: 75 beats, chapters 7-19 + E, triggers in bounds --")
-    check(len(JB.BEATS) == 75, "josh beats are %d, expected 75" % len(JB.BEATS))
+    print("-- josh arc: 93 beats, chapters 7-19 + E, triggers in bounds --")
+    check(len(JB.BEATS) == 93, "josh beats are %d, expected 93" % len(JB.BEATS))
     ids = [b["id"] for b in JB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate josh beat ids")
     for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
@@ -547,7 +581,7 @@ def _josh():
     # Death Squad interludes (ch. 8, 9 beats), Code Red Convoy (ch. 10,
     # 8 beats), Severed Line (ch. 11b, 7 beats) — the expanded chapters
     check(len(JB.chapter_beats("8")) == 9, "ch. 8 has %d beats, expected 9" % len(JB.chapter_beats("8")))
-    check(len(JB.chapter_beats("10")) == 8, "ch. 10 has %d beats, expected 8" % len(JB.chapter_beats("10")))
+    check(len(JB.chapter_beats("10")) == 9, "ch. 10 has %d beats, expected 9" % len(JB.chapter_beats("10")))
     check(len(JB.chapter_beats("11b")) == 7, "ch. 11b has %d beats, expected 7" % len(JB.chapter_beats("11b")))
     # the Khan scene is a non-playable flash: sight hold, no combat
     # trigger, no choice, and the mechanic says so in plain words
@@ -747,9 +781,9 @@ def _visual_design():
               "dressing plan for %s lost entries" % map_name)
         check(VD.MAP_PALETTE.get(map_name) in VD.PALETTES,
               "%s has no palette" % map_name)
-    # palettes cover every timeline state + the four anchors
+    # palettes cover every timeline state + the six anchor eras
     for sid in ("S0", "S1", "S1a", "S1b", "S2", "S2a", "S3", "S3a", "S4", "S5",
-                "A2008", "A1989", "A1900", "A2010"):
+                "A2008", "A1989", "A1900", "A2010", "A0800", "A1100"):
         check(sid in VD.PALETTES, "palette %s missing" % sid)
     # the ripple look matches the settings values it cites
     check(VD.RIPPLE_LOOK["edge_width_cm"] == 110.0, "ripple edge width is not 110 cm")
@@ -799,7 +833,7 @@ def _editor_tools():
 
 def _trials():
     print("-- trials 2-7: 52 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
-    check(len(TRB.BEATS) == 52, "trials beats are %d, expected 52" % len(TRB.BEATS))
+    check(len(TRB.BEATS) == 74, "trials beats are %d, expected 74" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
     for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
@@ -1257,7 +1291,222 @@ def _anchors_levels():
             check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
                   "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
     # every anchor map has districts, props, lights and NPCs
-    for map_name in (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4):
+    for map_name in (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4, AB.MAP_R1, AB.MAP_R2):
+        check(map_name in districts and districts[map_name], "%s has no districts" % map_name)
+        check(map_name in props and props[map_name], "%s has no props" % map_name)
+        check(map_name in lights and lights[map_name], "%s has no lights" % map_name)
+        check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
+
+
+def _historic():
+    print("-- historic quests H1-H5: 40 beats, save the figure, micro-ripple only --")
+    check(len(HB.BEATS) == 40, "historic beats are %d, expected 40" % len(HB.BEATS))
+    ids = [b["id"] for b in HB.BEATS]
+    check(len(ids) == len(set(ids)), "duplicate historic beat ids")
+    for chapter, (map_name, sid, _who) in HB.CHAPTERS.items():
+        check(map_name in HB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
+        check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
+        check(len(HB.beats_for(chapter)) == 8, "chapter %s has %d beats, expected 8" % (chapter, len(HB.beats_for(chapter))))
+        check(HB.next_beat(chapter, set()) == HB.beats_for(chapter)[0],
+              "%s first beat mismatch" % chapter)
+        # historic quests are NOT in CHAPTER_MAP on purpose: they never
+        # set gs.chapter (Josh stays on 13b) and never move the timeline.
+        check(chapter not in GS.CHAPTER_MAP, "historic chapter %s leaked into CHAPTER_MAP" % chapter)
+        figure, _year, _place, _what = HB.FIGURES[chapter]
+        check(figure and _year and _place, "chapter %s has an incomplete figure record" % chapter)
+    for b in HB.BEATS:
+        check(b["map"] == HB.CHAPTERS[b["chapter"]][0],
+              "%s map %s does not match chapter %s map" % (b["id"], b["map"], b["chapter"]))
+        trig = HB.TRIGGERS.get(b["trigger"])
+        check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
+        if trig:
+            check(trig[3] == b["id"], "%s trigger %s names beat %s" % (b["id"], b["trigger"], trig[3]))
+            inside2(trig[1], HB.MAP_BOUNDS[b["map"]][:4], "%s trigger %s" % (b["id"], b["trigger"]))
+        inside2(b["checkpoint"], HB.MAP_BOUNDS[b["map"]][:4], "%s checkpoint" % b["id"])
+        if b["id"] in HB.CHECKLIST:
+            for tid, _label in HB.CHECKLIST[b["id"]]:
+                check(tid in HB.TRIGGERS, "%s checklist entry %s missing" % (b["id"], tid))
+                check(HB.TRIGGERS[tid][3] == b["id"], "%s checklist entry %s names the wrong beat" % (b["id"], tid))
+        if b["mechanic"].startswith("dialogue"):
+            check(b["id"] in HB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % b["id"])
+        if b["mechanic"].startswith("puzzle"):
+            check(b["id"] in PZ.PUZZLES, "%s puzzle beat has no PUZZLES entry" % b["id"])
+    for tid, (kind, c, size, beat, _text, extra) in HB.TRIGGERS.items():
+        b = HB.beat(beat)
+        check(b is not None, "trigger %s names unknown beat %s" % (tid, beat))
+        if b is not None:
+            inside2(c, HB.MAP_BOUNDS[b["map"]][:4], "trigger %s" % tid)
+        if kind == "shift":
+            check("to" in extra, "shift trigger %s has no destination" % tid)
+            check(extra.get("return") is True, "historic shift %s is not a return (no ripple allowed)" % tid)
+            check("ripple" not in extra, "historic shift %s has a ripple — historic saves never ripple" % tid)
+            if b is not None:
+                inside2(extra["to"], HB.MAP_BOUNDS[b["map"]][:4], "shift %s destination" % tid)
+        if kind == "collectible":
+            check(extra.get("mesh"), "collectible %s has no mesh" % tid)
+        if kind in ("hold", "sight"):
+            check(float(extra.get("hold", 0)) > 0, "%s %s has no hold time" % (kind, tid))
+        if kind == "puzzle":
+            check(extra.get("puzzle") in PZ.PUZZLES, "puzzle trigger %s names an unknown puzzle" % tid)
+    for map_name, marks in HB.MARKS.items():
+        for name, (x, y, _z, _yaw) in marks.items():
+            inside2((x, y), HB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
+    for chapter, target in HB.RETURN_TO.items():
+        check(target in GS.CHAPTERS, "RETURN_TO %s -> unknown chapter %s" % (chapter, target))
+    # the three historic puzzles are playable: datasets exist and solve
+    s = PZ.PuzzleSession("H1B.4")
+    for item, (_label, correct) in PZ.PAPER_STEPS.items():
+        s.link(item, correct)
+    check(s.done, "H1B.4 paper puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("H3B.4")
+    for n in (1, 2, 3):
+        s.place(n)
+    check(s.done, "H3B.4 escape puzzle does not solve in order 1,2,3")
+    s = PZ.PuzzleSession("H4B.7")
+    s.pick("steps")
+    check(s.done, "H4B.7 pyramid puzzle does not solve with the steps plan")
+    # the save choice is real: intervene vs distract set different flags
+    gs = GS.GameState()
+    s = DLG.open_session("H1B.5", HB.DIALOGUE["H1B.5"], "tag_text_response")
+    effect = DLG.record_choice(gs, "H1B.5", s.pick("intervene"))
+    check(effect.get("flag") == "squad_knows_josh", "H1B.5 intervene set no flag")
+    check("squad_knows_josh" in gs.flags, "squad_knows_josh flag not in game state")
+    gs = GS.GameState()
+    s = DLG.open_session("H1B.5", HB.DIALOGUE["H1B.5"], "tag_text_response")
+    effect = DLG.record_choice(gs, "H1B.5", s.pick("distract"))
+    check(effect.get("flag") == "squad_blind", "H1B.5 distract set no flag")
+    check("squad_blind" in gs.flags, "squad_blind flag not in game state")
+    # no historic figure is a fixed point, and no historic beat touches one
+    for bid, fx in HB.BEAT_EFFECTS.items():
+        check("fixed_point" not in fx, "%s touches a fixed point — historic saves never do" % bid)
+    for aid in ("H1", "H2", "H3", "H4", "H5"):
+        check(aid in TT.ANCHORS, "historic anchor %s missing from time_travel.ANCHORS" % aid)
+        check(TT.ANCHORS[aid]["map"] in HB.MAP_BOUNDS, "anchor %s map is not a historic map" % aid)
+    # historic micro-ripples are real MICRO_RIPPLES
+    for bid, (aid, action) in (("H1B.8", ("H1", "save_cai_lun")),
+                               ("H2B.8", ("H2", "save_lorenzo")),
+                               ("H3B.8", ("H3", "save_ryoma")),
+                               ("H4B.8", ("H4", "save_imhotep")),
+                               ("H5B.8", ("H5", "save_archimedes"))):
+        check(HB.BEAT_EFFECTS.get(bid, {}).get("micro_ripple") == (aid, action),
+              "%s micro-ripple mismatch" % bid)
+        check((aid, action) in TT.MICRO_RIPPLES, "%s micro-ripple not in time_travel.py" % bid)
+    # historic handoffs: chapter stays 13b, timeline does not move
+    gs = GS.GameState()
+    try:
+        gs.handoff_to_anchor("H1")
+        check(False, "handoff_to_anchor did not raise before ch. 13b")
+    except ValueError:
+        pass
+    gs.set_chapter("13b")
+    sid_before = gs.timeline_sid
+    check(gs.handoff_to_anchor("H1") == "L_Historic_China105", "handoff to H1 wrong map")
+    check(gs.chapter == "13b" and "historic_h1_open" in gs.flags, "handoff to H1 changed chapter/flags")
+    check(gs.timeline_sid == sid_before, "handoff to H1 moved the timeline")
+    check(gs.handoff_anchor_to_present("H1") == "L_Josh_FAR", "historic return wrong map")
+    check(gs.chapter == "13b" and "historic_h1_complete" in gs.flags, "historic return state wrong")
+    check(gs.timeline_sid == sid_before, "historic return moved the timeline")
+    # a full historic quest, end to end in the shared state: the save
+    # sets the micro-ripple flag and nothing moves the timeline
+    gs = GS.GameState(chapter="13b", timeline_sid="S3")
+    gs.flags.add("field_rig")
+    ok, _m = TT.jump(gs, "H1")
+    check(ok, "jump to H1 failed with the field rig")
+    check(gs.headache == TT.JUMP_HEADACHE, "jump to H1 cost the wrong headache")
+    ok, _m = TT.micro_ripple(gs, "H1", "save_cai_lun")
+    check(ok and "saved_cai_lun" in gs.flags, "H1 micro-ripple did not set saved_cai_lun")
+    check(gs.timeline_sid == "S3", "historic save moved the timeline")
+    # quest registry: same shape as quests.py QUESTS, ready to append
+    seen_q = set()
+    for q in HB.HISTORIC_QUESTS:
+        check(q["id"] not in seen_q, "historic quest %s listed twice" % q["id"])
+        seen_q.add(q["id"])
+        check(q["id"].startswith("Q_HIST_"), "historic quest id %s does not start Q_HIST_" % q["id"])
+        check(q["chain"] == "Historic", "historic quest %s has chain %s" % (q["id"], q["chain"]))
+        check(q["objectives"] and q["summary"] and q["reward"], "historic quest %s is missing text" % q["id"])
+        for sid in q["available_in"]:
+            check(sid in TL.STATES, "historic quest %s names unknown state %s" % (q["id"], sid))
+    check(len(HB.HISTORIC_QUESTS) == 5, "historic quests are %d, expected 5" % len(HB.HISTORIC_QUESTS))
+    # historic patrols: every spec builds a Patrol and steps without error
+    for spec_name, spec in HB.HISTORIC_PATROLS.items():
+        try:
+            p = PT.Patrol(spec["waypoints"], spec["mode"], spec["speed"], spec["pause"])
+            pos, _st = p.step(1.0)
+            check(pos is not None, "historic patrol %s did not step" % spec_name)
+        except Exception as exc:
+            check(False, "historic patrol %s is invalid: %s" % (spec_name, exc))
+        for wpt in spec["waypoints"]:
+            inside2(wpt, (-2500.0, 2500.0, -2000.0, 2000.0), "historic patrol %s waypoint" % spec_name)
+    # historic collectibles: 5 Echoes + 5 field notes, all valid
+    FAILURES.extend(CX.validate_historic_collectibles())
+    check(len(CX.HISTORIC_ECHOES) == 5, "historic echoes are %d, expected 5" % len(CX.HISTORIC_ECHOES))
+    check(len(CX.HISTORIC_NOTES) == 5, "historic notes are %d, expected 5" % len(CX.HISTORIC_NOTES))
+    gs = GS.GameState(chapter="13b", timeline_sid="S3")
+    gs.flags.add("historic_h1_complete")
+    ok, _m = CX.read_historic_note(gs, "historic_note_1")
+    check(ok, "historic note 1 did not unlock after H1")
+    ok, _m = CX.read_historic_note(gs, "historic_note_2")
+    check(not ok, "historic note 2 unlocked before H2")
+
+
+def _historic_levels():
+    print("-- historic geometry (parsed from historic_levels.py) --")
+    src = open(os.path.join(_HERE, "historic_levels.py"), encoding="utf-8").read()
+    tree = ast.parse(src)
+    assign = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assign[node.targets[0].id] = node.value
+    def ev(node, ctx=None):
+        ctx = ctx or {}
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in ctx:
+                return ctx[node.id]
+            return {"GROUND": HB.GROUND, "CEIL": 340.0, "WALL": 20.0}.get(node.id, node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "HB":
+            return getattr(HB, node.attr)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return ev(node.left, ctx) + ev(node.right, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return ev(node.left, ctx) * ev(node.right, ctx)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e, ctx) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            out = {}
+            for k, v in zip(node.keys, node.values):
+                out[ev(k)] = ev(v)
+            return out
+        return None
+    districts = ev(assign["DISTRICTS"])
+    props = ev(assign["PROPS"])
+    lights = ev(assign["LIGHTS"])
+    npcs = ev(assign["NPCS"])
+    for map_name, dlist in districts.items():
+        bounds = HB.MAP_BOUNDS[map_name]
+        for label, mn, mx in dlist:
+            inside2(mn, bounds[:4], "district %s.%s min" % (map_name, label))
+            inside2(mx, bounds[:4], "district %s.%s max" % (map_name, label))
+        dmap = {label: (mn, mx) for label, mn, mx in dlist}
+        for label, centre, _size, district, states in props.get(map_name, []):
+            check(district in dmap, "prop %s names unknown district %s" % (label, district))
+            if district in dmap:
+                mn, mx = dmap[district]
+                check(mn[0] <= centre[0] <= mx[0] and mn[1] <= centre[1] <= mx[1],
+                      "prop %s is outside district %s" % (label, district))
+            if states:
+                check(all(s in TL.STATES for s in states), "prop %s names an unknown state" % label)
+        for name, loc, _yaw in npcs.get(map_name, []):
+            inside2(loc, bounds[:4], "npc %s.%s" % (map_name, name))
+        for label, loc, kelvin, cd, radius in lights.get(map_name, []):
+            inside2(loc, bounds[:4], "light %s.%s" % (map_name, label))
+            check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
+                  "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
+    # every historic map has districts, props, lights and NPCs
+    for map_name in (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5):
         check(map_name in districts and districts[map_name], "%s has no districts" % map_name)
         check(map_name in props and props[map_name], "%s has no props" % map_name)
         check(map_name in lights and lights[map_name], "%s has no lights" % map_name)
@@ -1323,7 +1572,7 @@ def _collectibles():
 def _traversal():
     print("-- traversal: 6 routes, grip/checkpoint rules, slip resets --")
     FAILURES.extend(TRV.validate_traversal())
-    check(len(TRV.ROUTES) == 6, "traversal routes are %d, expected 6" % len(TRV.ROUTES))
+    check(len(TRV.ROUTES) == 7, "traversal routes are %d, expected 7" % len(TRV.ROUTES))
     # every route is walkable end to end, and the girder drains grip
     for rid in TRV.ROUTES:
         run = TRV.TraversalRun(rid)
@@ -1409,7 +1658,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 40, "subtitled beats are %d, expected 40" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 71, "subtitled beats are %d, expected 71" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -1419,22 +1668,130 @@ def _accessibility():
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
-    check(len(PF.MAP_BUDGET) == 21, "budget rows are %d, expected 21" % len(PF.MAP_BUDGET))
-    check(PF.stage_within_budget("hub") == (226, 300, True), "hub stage is not 226/300 within budget")
+    check(len(PF.MAP_BUDGET) == 23, "budget rows are %d, expected 23" % len(PF.MAP_BUDGET))
+    check(PF.stage_within_budget("hub") == (361, 400, True), "hub stage is not 361/400 within budget")
     check(PF.stage_within_budget("josh") == (481, 700, True), "josh stage is not 481/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
+
+
+def _npc_ai():
+    print("-- NPC AI: perception, suspicion, patrol/investigate/search, companions, crowd, squad --")
+    FAILURES.extend(AI.validate_npc_ai())
+    check(len(AI.ARCHETYPES) == 5, "NPC archetypes are %d, expected 5" % len(AI.ARCHETYPES))
+    check(set(AI.ARCHETYPES) == {"officer", "guard", "squad", "civilian", "companion"},
+          "NPC archetype names are %s" % sorted(AI.ARCHETYPES))
+    check(len(AI.GUARD_STATES) == 6, "guard states are %d, expected 6" % len(AI.GUARD_STATES))
+    check(len(AI.NPC_AI_BLUEPRINTS) == 4, "NPC AI blueprints are %d, expected 4" % len(AI.NPC_AI_BLUEPRINTS))
+    check(all(b.get("laptop") for b in AI.NPC_AI_BLUEPRINTS),
+          "an NPC AI blueprint has no laptop step — none of them exists yet")
+    # the tuning table the directors actually read: suspicion rates by
+    # difficulty, matching accessibility.py (story 0.6 / standard 1.0 / hard 1.4)
+    check(AI.DIFFICULTY_SUSPICION == {"story": 0.6, "standard": 1.0, "hard": 1.4},
+          "difficulty suspicion multipliers drifted from accessibility.py")
+    # the officer sees as far as combat.Detection (2000 cm); the guard is
+    # deliberately shorter-sighted (1800). Both suspect at the combat rate.
+    check(AI.ARCHETYPES["officer"]["sight_range"] == CB.DETECTION_RANGE,
+          "officer sight range drifted from combat.Detection")
+    check(AI.ARCHETYPES["officer"]["suspicion_rate"] == CB.SUSPICION_RATE
+          and AI.ARCHETYPES["guard"]["suspicion_rate"] == CB.SUSPICION_RATE,
+          "officer/guard suspicion rate drifted from combat.Detection")
+
+
+def _ambient():
+    print("-- ambient life: hub encounters + ambient NPCs, once per state --")
+    FAILURES.extend(AMB.validate_ambient())
+    check(len(AMB.ENCOUNTERS) == 10, "ambient encounters are %d, expected 10" % len(AMB.ENCOUNTERS))
+    check(len(AMB.AMBIENT_NPCS) == 7, "ambient NPCs are %d, expected 7" % len(AMB.AMBIENT_NPCS))
+    dog = [e for e in AMB.ENCOUNTERS if e["id"] == "ENC_DOG"][0]
+    check(set(dog["states"]) == set(TL.STATES), "the dog is not in every timeline state")
+    # the four new mannequins have patrols and the quest runtime ticks
+    # them; the runtime skips actors that do not exist yet, so the
+    # mannequins are a laptop step in hub_levels.NPCS (see Docs/qa-playtest.md).
+    # quest_runtime.py imports unreal, so it cannot be imported offline —
+    # parse its AMBIENT_PATROLS dict literal instead (same pattern as
+    # _anchors_levels).
+    for pid in ("hub_tip_caller", "hub_guide", "hub_vendor", "hub_busker"):
+        check(pid in PT.PATROLS, "ambient patrol %s is missing" % pid)
+    qr_src = open(os.path.join(_HERE, "quest_runtime.py"), encoding="utf-8").read()
+    qr_tree = ast.parse(qr_src)
+    ambient_map = {}
+    for node in qr_tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "AMBIENT_PATROLS":
+            ambient_map = {k.value: v.value for k, v in zip(node.value.keys, node.value.values)}
+    for name, spec_name in (("Tip Caller", "hub_tip_caller"), ("Guide", "hub_guide"),
+                            ("Vendor", "hub_vendor"), ("Busker", "hub_busker")):
+        check(ambient_map.get(name) == spec_name,
+              "ambient patrol %s is not wired into the quest runtime" % spec_name)
+
+
+def _side_content():
+    print("-- side content: 13 new hub quests (31 total incl. 5 historic), 37 new beats, caravan branch --")
+    check(len(Q.QUESTS) == 31, "quests are %d, expected 31" % len(Q.QUESTS))
+    check(len(QB.BEATS) == 75, "quest beats are %d, expected 75" % len(QB.BEATS))
+    new_quests = ["Q_S0_TIPLINE", "Q_S0_WITMORE", "Q_S0_INVESTOR", "Q_S1A_FAMILIES",
+                  "Q_S1B_CAMERAS", "Q_S2A_LASTTRAIN", "Q_S3A_PIECES", "Q_S2_SCAVENGE",
+                  "Q_S3_CARAVAN", "Q_S3_CHECKPOINT", "Q_LAB_HARBOR", "Q_LAB_CAMPUS",
+                  "Q_WORLD_ECHO2"]
+    by_id = {q["id"]: q for q in Q.QUESTS}
+    for qid in new_quests:
+        check(qid in by_id, "new side quest %s is missing" % qid)
+        # Q_WORLD_ECHO2 is a single checklist beat by design (find 6
+        # echoes); the rest are 2-3 beat chains.
+        check(len(QB.quest_beats(qid)) >= 1, "side quest %s has no beats" % qid)
+    # the two new side labs are inventions, not Hunter-approved targets
+    for qid in ("Q_LAB_HARBOR", "Q_LAB_CAMPUS"):
+        check(by_id.get(qid, {}).get("invented") is True, "side lab %s is not flagged invented" % qid)
+    # the caravan choice is the game's second real branch
+    check(("Q_S3_CARAVAN.B2", "take") in DLG.CHOICE_EFFECTS,
+          "caravan take choice has no effect")
+    check(("Q_S3_CARAVAN.B2", "let_pass") in DLG.CHOICE_EFFECTS,
+          "caravan let-pass choice has no effect")
+    check(DLG.CHOICE_EFFECTS[("Q_S3_CARAVAN.B2", "take")]["flag"] == "caravan_took_supplies",
+          "caravan take flag wrong")
+    # every new quest beat's trigger is a real trigger in hub bounds
+    for b in QB.BEATS:
+        if b["quest"] in new_quests:
+            trig = QB.TRIGGERS.get(b["trigger"])
+            check(trig is not None, "side-content beat %s has no trigger" % b["id"])
+            if trig:
+                inside2(trig[1], QB.MAP_BOUNDS[QB.MAP_HUB], "side-content trigger %s" % b["trigger"])
+
+
+def _rescue():
+    print("-- rescue anchors R1/R2/R3: warn/hide/misdirect, warn-gated ripple, back to 13b --")
+    FAILURES.extend(RB.validate_rescue_anchors())
+    check(len(RB.BEATS) == 11, "rescue beats are %d, expected 11" % len(RB.BEATS))
+    check(len(RB.QUESTS) == 3, "rescue quests are %d, expected 3" % len(RB.QUESTS))
+    check(len(RB.TRIGGERS) == 13, "rescue triggers are %d, expected 13" % len(RB.TRIGGERS))
+    check(set(RB.QUESTS) == {"RQ_CHINA", "RQ_KHAN", "RQ_CHICAGO"}, "rescue quest ids wrong")
+    # the rescue anchors are real time-travel anchors, unlocked by the rig
+    for aid in ("R1", "R2", "R3"):
+        check(aid in TT.ANCHORS, "rescue anchor %s is not in time_travel.ANCHORS" % aid)
+        check(TT.ANCHORS[aid]["unlocked_by"] == "13b", "rescue anchor %s is not unlocked by 13b" % aid)
+    # the warn choices set the flags the final beats read
+    check(DLG.CHOICE_EFFECTS[("R1B.2", "warn")]["flag"] == "warned_scholar",
+          "R1 warn choice does not set warned_scholar")
+    check(DLG.CHOICE_EFFECTS[("R2B.2", "warn")]["flag"] == "warned_camp",
+          "R2 warn choice does not set warned_camp")
+    # no 1939 Germany rescue was built (needs Hunter's explicit call)
+    check(not any("1939" in q["era"] or "germany" in q["era"].lower() for q in RB.QUESTS.values()),
+          "a 1939 Germany rescue exists without Hunter asking for it")
+    # rescue beats are NOT in CHAPTER_MAP and never set the chapter
+    for qid in RB.QUESTS:
+        check(qid not in GS.CHAPTER_MAP, "rescue quest %s leaked into CHAPTER_MAP" % qid)
 
 
 def _packaging():
     print("-- packaging: PIE directors -> packaged GameMode port plan --")
     FAILURES.extend(PK.validate_packaging())
-    check(len(PK.RUNTIME_MODULES) == 21, "runtime modules are %d, expected 21" % len(PK.RUNTIME_MODULES))
+    check(len(PK.RUNTIME_MODULES) == 24, "runtime modules are %d, expected 24" % len(PK.RUNTIME_MODULES))
     check(len(PK.PORT_STEPS) == 12, "port steps are %d, expected 12" % len(PK.PORT_STEPS))
-    check(len(PK.REQUIRED_BLUEPRINTS) == 12, "required blueprints are %d, expected 12" % len(PK.REQUIRED_BLUEPRINTS))
+    check(len(PK.REQUIRED_BLUEPRINTS) == 16, "required blueprints are %d, expected 16" % len(PK.REQUIRED_BLUEPRINTS))
     # the port plan names the blockers plainly
     blocked = [m for m, s in PK.PORT_TABLE.items() if s["status"] == "blocked"]
-    check(set(blocked) == {"vehicles", "combat", "traversal"},
-          "blocked modules are %s, expected vehicles/combat/traversal" % blocked)
+    check(set(blocked) == {"vehicles", "combat", "traversal", "npc_ai"},
+          "blocked modules are %s, expected vehicles/combat/traversal/npc_ai" % blocked)
     check("BP_ECHO_Director" in [b["name"] for b in PK.REQUIRED_BLUEPRINTS],
           "port plan has no Director blueprint")
     check(all(s["status"] != "done" for s in PK.PORT_STEPS),
@@ -1444,6 +1801,8 @@ def _packaging():
 
 def main():
     print("== echo_validate: full playable game ==")
+    DP.register()
+    D3.register()
     IV.main()
     FAILURES.extend(IV.FAILURES)
     _trial1()
@@ -1474,6 +1833,12 @@ def main():
     _trials_levels()
     _anchors()
     _anchors_levels()
+    _historic()
+    _historic_levels()
+    _npc_ai()
+    _ambient()
+    _side_content()
+    _rescue()
     _collectibles()
     _traversal()
     _setpieces()
@@ -1487,7 +1852,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles + traversal + setpieces + packaging + audio + menus + accessibility + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + npc ai + ambient + side content + rescue + collectibles + traversal + setpieces + packaging + audio + menus + accessibility + performance")
     return 0
 
 

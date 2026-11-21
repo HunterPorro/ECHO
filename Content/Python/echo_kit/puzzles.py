@@ -135,6 +135,39 @@ CAPONE_FILES = {
     "letters": ("Personal letters — a family, not a conspiracy. Wrong file.", False),
 }
 
+# H1B.4: the paper recipe — link 3 materials to their step.
+# (Historic quest H1: Cai Lun's paper, Luoyang 105 CE. The materials
+# are the real steps of early papermaking, simplified for the puzzle.)
+PAPER_STEPS = {
+    "bark": ("Material 1 — tree bark, soaked and stripped", "soak"),
+    "hemp": ("Material 2 — hemp fibres, beaten to a pulp", "beat"),
+    "rag": ("Material 3 — old rags, pressed into sheets", "press"),
+}
+PAPER_PROOFS = {
+    "soak": "Step — soak the bark, strip the fibres",
+    "beat": "Step — beat the hemp into pulp",
+    "press": "Step — press the pulp into sheets",
+    "burn": "Step — burn the fibres (a decoy: nothing here is burned)",
+}
+
+# H3B.4: Ryoma's escape — place the 3 steps in order (back door, alley,
+# river). The route is invented for the quest — the inn's layout is not
+# historical — and the steps are the ones the Squad does not know.
+ESCAPE_STEPS = [
+    ("step_door", "1. Out the back door, while the assassins climb the stairs"),
+    ("step_alley", "2. Down the alley, where the lanterns do not reach"),
+    ("step_river", "3. To the river, and away in the snow"),
+]
+
+# H4B.7: the step-pyramid plan — pick the right plan from Imhotep's
+# table. Only the steps plan is what the Squad was after; the others
+# are real-looking period decoys.
+PYRAMID_PLANS = {
+    "steps": ("Steps plan — a pyramid in steps, drawn in reed ink. Correct.", True),
+    "tomb": ("Tomb plan — the burial chamber, deep underground. Wrong plan.", False),
+    "temple": ("Temple plan — the courtyard temple. Wrong plan.", False),
+}
+
 PUZZLES = {
     "R03": {"type": "link", "beat": "R03",
             "prompt": "Link each CCTV still to the suspect in it (3 links, any order)."},
@@ -156,6 +189,12 @@ PUZZLES = {
               "prompt": "Link each flicker to what it proves (3 links, any order)."},
     "A4B.5": {"type": "pick", "beat": "A4B.5",
               "prompt": "Pick the file the squad was after. One file is the right one."},
+    "H1B.4": {"type": "link", "beat": "H1B.4",
+              "prompt": "Link each material to its step in making paper (3 links, any order)."},
+    "H3B.4": {"type": "order", "beat": "H3B.4",
+              "prompt": "Place the 3 escape steps in order."},
+    "H4B.7": {"type": "pick", "beat": "H4B.7",
+              "prompt": "Pick the plan the squad was after. One plan is the right one."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -163,12 +202,13 @@ PUZZLES = {
 LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "T2B.5": (ARSON_CLUES, ARSON_PROOFS),
                  "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES),
-                 "A2B.4": (ROBBERY_MOMENTS, ROBBERY_PROOFS)}
+                 "A2B.4": (ROBBERY_MOMENTS, ROBBERY_PROOFS),
+                 "H1B.4": (PAPER_STEPS, PAPER_PROOFS)}
 # order: beat -> [(id, label), ...] in the right order
-ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS}
+ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
-                 "A4B.5": CAPONE_FILES}
+                 "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -308,8 +348,9 @@ def validate_puzzles():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3",
-                       "A2B.4", "A4B.5"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5" % sorted(PUZZLES))
+                       "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
+                       "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

@@ -117,6 +117,23 @@ ROUTES = {
         ],
         "checkpoints": [0, 2],
     },
+    "spider_scaffold": {
+        "map": "L_Josh_Campus",
+        "under_fire": False,
+        "note": "Ch. 16 (J16.1a, Sprint 3): the scaffold above the mech "
+                "spider's laser sweep in the spider hall. Climb out of "
+                "the beam and stay above it — the spider searches the "
+                "floor, never the ceiling. Not under fire: the spider "
+                "cannot aim up.",
+        "nodes": [
+            ("scaffold base", (500, -200, 120), "climb", 5, 0),
+            ("first plank", (500, -200, 300), "grab", 5, 180),
+            ("gap to the rail", (750, -200, 300), "jump", 10, 0),
+            ("balance the beam", (1000, 0, 300), "balance", 15, 0),
+            ("drop above the spider", (1000, 200, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
     "rooftop_downtown": {
         "map": "L_Josh_Riverside",
         "under_fire": False,

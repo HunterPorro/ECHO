@@ -52,7 +52,12 @@ QUEST_DIRECTOR_AUTOSTART = os.environ.get("ECHO_QUEST_DIRECTOR", "1") != "0"
 # Hub NPC name -> patrol spec in patrols.PATROLS (ambient loops).
 AMBIENT_PATROLS = {"FARContact": "hub_far_contact", "Printer": "hub_printer",
                    "Commander": "hub_commander", "Protester1": "hub_protester1",
-                   "Protester2": "hub_protester2", "Protester3": "hub_protester3"}
+                   "Protester2": "hub_protester2", "Protester3": "hub_protester3",
+                   # ambient.py NPCs (the four new mannequins are a laptop
+                   # step in hub_levels.NPCS; _tick_patrols skips actors
+                   # that do not exist yet, so this is safe until then).
+                   "Tip Caller": "hub_tip_caller", "Guide": "hub_guide",
+                   "Vendor": "hub_vendor", "Busker": "hub_busker"}
 
 STATE = {"cb": None, "world": None, "active": None, "beat": None,
          "hold": {}, "checklist_done": set(), "inside": set(),

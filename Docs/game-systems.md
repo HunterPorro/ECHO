@@ -30,7 +30,10 @@ intro flag is set.
 
 ## Trial 1 — finished as a playable sequence
 
-12 beats, B01–B12 (`trial1_beats.py`). What changed this pass:
+20 beats, B01–B12a (`trial1_beats.py`) — deepened from 12 in the Sprint 1
+polish pass (8 "a" beats: B01a, B02a, B03a, B04a, B05a, B07a, B08a,
+B12a; B12's objective still sends the player to the Lucky Star).
+What changed this pass:
 
 - **B09 (Tyler's shot) and B10 (John's candle) are staged NPC actions,
   not on-screen lines.** When the beat's trigger fires, the director moves
@@ -193,7 +196,7 @@ becomes a drive with no director change.
 
 ## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
 
-Full plan: `Docs/josh-arc-plan.md`. 75 beats (J07.1–JE.3) in
+Full plan: `Docs/josh-arc-plan.md`. 93 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats) in
 `josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
 gated by map; `D.start() / D.status() / D.start_chapter() /
 D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
@@ -275,8 +278,11 @@ the field rig in ch. 13b and return to ch. 13b on `L_Josh_FAR`. They
 never ripple, never move the S-ladder, never set `gs.chapter` —
 Josh stays on 13b. A3B.7 is the exception that proves it: trying to
 warn Isabella touches the `isabella_death` fixed point and snaps him
-back with +25 headache, by design. Mongolia 1100s and Germany 1939
-are visions only — not built.
+back with +25 headache, by design. Germany 1939 stays a vision. The
+design doc's old "visions only" rule for playable past quests was
+overridden by Hunter on a voice call Nov 21, 2026 — he explicitly
+asked for playable historic side quests where Josh saves figures the
+Death Squad is trying to kill. See the historic quests section below.
 
 `collectibles.py` is the exploration layer: 12 Echoes (Timeline
 Sight only), 10 Lakemont Ledger front pages (one per state), 8 Rivers
@@ -291,17 +297,139 @@ the existing quest system: Q_HUB_TWODADS "Two Dads" (S1/S1a),
 Q_HUB_SURVIVORS "Survivors" (S2/S2a), Q_HUB_RECRUIT "Recruit the
 March" (S3/S3a, FAR +1), Q_HUB_RESCUE "The Boxed-In" (S4, FAR +1).
 
+## Historic side quests H1–H5 — save the figure, micro-ripple only
+
+Full plan: `Docs/historic-quests-plan.md`. Built Nov 21, 2026 at
+Hunter's explicit direction ("Yeah, no, I definitely want to do it.
+Go right ahead with that. Build, build, build."). Five optional
+branches, unlocked by the field rig in ch. 13b, played as Josh, 8
+beats each (40 total), 5 greybox maps, one director
+(`historic_runtime.py`, armed on editor start):
+
+- **H1 Paper, 105 CE** — save **Cai Lun** in Luoyang (paper-recipe
+  link puzzle) → micro-ripple `saved_cai_lun` (the library's oldest
+  paper is dated 105 CE).
+- **H2 The Duomo, 1478** — save **Lorenzo de' Medici** in Florence
+  (warn Lorenzo or Giuliano; Giuliano dies anyway — history, not the
+  Squad, reported never staged) → `saved_lorenzo` (Medici wing in
+  the art museum).
+- **H3 The Inn, 1867** — save **Sakamoto Ryoma** in Kyoto (escape
+  route order puzzle) → `saved_ryoma` (a Ryoma letter in the
+  Lakemont archive).
+- **H4 The First Pyramid, c. 2650 BCE** — save **Imhotep** at
+  Saqqara (steps-plan pick puzzle) → `saved_imhotep` (the plan in
+  the Lakemont museum).
+- **H5 The Circles, 212 BCE** — save **Archimedes** in Syracuse
+  → `saved_archimedes` (his circle diagram in the Lakemont library).
+
+Every quest's `.5` beat is a real choice: **intervene** (step in
+front of the figure — flag `squad_knows_josh`, the Squad sees his
+face) or **distract** (flag `squad_blind`). Both save the figure;
+the choice is how, and what the Squad learns. The final `.8` beat
+applies the micro-ripple either way. A save is a fact in the present,
+never a macro state move: no historic quest sets `gs.chapter`, none
+advances the S-ladder, none touches a fixed point — the figures are
+not in `time_travel.FIXED_POINTS` and the validator checks that no
+historic beat touches one. No child killing, no school gunfight,
+no Germany 1939 — those stay non-playable flashes / visions.
+
+New collectibles: 5 Historic Echoes (one per map) and 5 field notes
+Josh writes after each quest (locked until its quest completes) —
+separate lists in `collectibles.py`, so the base counts (12 Echoes /
+8 journals) do not move. New anchors `H1`–`H5` in `time_travel.py`
+and five `(Hn, save_*)` entries in `MICRO_RIPPLES`. Patrol specs
+live in `historic_beats.HISTORIC_PATROLS` (not `patrols.py` — that
+file was owned by the concurrent NPC-AI tranche when this was built).
+
+**Registration pending (one step):** `HISTORIC_QUESTS` in
+`historic_beats.py` is the registry in the exact shape of
+`quests.py` `QUESTS`. It was not appended to `quests.py` because the
+NPC-AI tranche was editing that file in the same tree. Once that
+tranche lands: `from .historic_beats import HISTORIC_QUESTS;
+QUESTS.extend(HISTORIC_QUESTS)`. The quests are playable through
+the historic director today without the append; the append only
+puts them in the hub quest list.
+
+## NPC AI + ambient life + side content + rescue quests — playable logic, Blueprints still needed
+
+Built Nov 21, 2026, on Hunter's "build, build, build" (see
+`Docs/rescue-plan.md` and `Docs/qa-playtest.md`). Everything in this
+section is pure Python director logic. **No NPC moves in-editor yet**
+— the 4 NPC Blueprints (`BP_NPC_Guard`, `BP_NPC_Squad`,
+`BP_NPC_Civilian`, `BP_NPC_Companion`) are laptop steps, and the
+packaging table marks `npc_ai` blocked on them.
+
+- **NPC AI (`npc_ai.py`):** 5 archetypes (officer sight 2000 /
+  suspicion 45, guard 1800/45, squad 2500/60, civilian 1200/0,
+  companion 1500/0), 6 guard states (patrol / suspicious / alerted /
+  hunting / searching / returning), `GuardBrain` (difficulty
+  suspicion multipliers Story 0.6 / Standard 1.0 / Hard 1.4, matching
+  the accessibility difficulty table; a hunt that catches the player
+  resets the beat to checkpoint — never death, per `combat.py`),
+  `CompanionBrain` (follow / wait / hide / distract / door — Dylan's
+  foot in the door 10 s, Charlie's distraction 15 s, Ava overwatch,
+  FAR cover), `CivilianBrain` + `Crowd` (gunfire → flee/hide by
+  state, alarm → hide/flee, ripple → shelter, protest → march,
+  curfew → queue, celebration → cheer), `SquadTactics` (3–4
+  fireteam, point / flank / suppress / cover, flank after 5 s in
+  cover, fixed `BREACH_STEPS`). Each Blueprint spec carries a
+  State Tree / Behaviour Tree, its senses, and the laptop step.
+- **Ambient life (`ambient.py`):** 10 encounters (vendor, busker,
+  newsboy, ration line, protester, survivor, guard chat, recruiter,
+  the dog, chaplain), each once per timeline state, reset on ripple;
+  7 ambient NPCs. Encounters never give FAR trust and never touch a
+  fixed point. The dog is in every state — "the dog does not change".
+  4 new hub patrols (Tip Caller, Guide, Vendor, Busker) walk their
+  posts; their 4 mannequins are a laptop step in `hub_levels.NPCS`
+  (the runtime skips actors that do not exist yet).
+- **Side content — 13 new hub quests (31 total incl. 5 historic, 75 quest beats):**
+  a news tip line, a papers chain, an investor pitch, families of
+  the saved 1978 block, a surveillance-camera chain, the last
+  civilians off the Elevated, pieces of Josh's old life, a ruins
+  scavenger with a sewer guide, a FAR supply caravan (the game's
+  second real branch: take the supplies vs let it pass), a checkpoint
+  papers chain, two side-lab raids (Harbor Lab, Campus Lab — flagged
+  `"invented": True`, inventions, NOT Hunter-approved targets, in
+  fictional Lakemont labs only), and a second echo hunt (6 more
+  echoes). 5 new dialogue beats (Tip Caller, Witmore, Investor,
+  Survivor, FAR Commander) are subtitled and VO-covered (53
+  subtitled beats, 44 VO lines).
+- **Rescue quests R1/R2/R3 (`rescue_anchors.py`, 11 beats, 13
+  triggers):** warn / hide / misdirect rescues in Tang-dynasty
+  Chang'an (new map `L_Anchor_Changan`), Mongolia 1100s (new map
+  `L_Anchor_Steppe`), and early-1900s Chicago (existing A4 map).
+  Unlocked after ch. 13b, return to ch. 13b, never set `gs.chapter`.
+  The rescue always succeeds; the micro-ripple only sticks if Josh
+  warned the figure first (R1/R2 — the silent path rescues but nobody
+  remembers). The Khan rescue is the ONE approved exception to the
+  fixed-point rule, and it is warn/hide/misdirect only — the squad
+  never reaches the boy, no child is harmed, no killing is playable,
+  enforced by the validator's banned-phrase check. No 1939 Germany
+  rescue exists (needs Hunter's explicit call).
+
+**Corrected this pass (measured, not claimed):** the hub mock now
+spawns 361 actors (was 226 at `ba6118d` — the growth is the 13 new
+side quests' 37 beats plus the historic quests' 12 beats), so the
+hub budget went 300 → 400. Intro mock 288 (was 239). Design mock
+111 (88 dressing + 23 cameras), budget 100 → 120. 330 beats total
+(intro 33, Trial 1 20, Trials 2–7 52, Josh 75, hub quests 75,
+anchors 24, historic 40, rescue 11). Full test plan:
+`Docs/qa-playtest.md` — per-chapter cases, per-system regression,
+known gaps, bug-tracker template. Nothing in it is a playtest
+result: no chapter has run in Unreal yet.
+
 ## How to test (Hunter's laptop)
 
 ```bash
 # offline first — must pass before any push
 python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (184 actors, 0 failures)
-python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (239 actors, 0 failures)
-python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (410 actors, 0 failures)
-python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (56 dressing actors + 14 cameras, 0 failures)
-python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (183 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (361 actors, 0 failures)
+python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
+python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (481 actors, 0 failures)
+python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
+python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (277 actors, 0 failures)
+python3 Kit/tools/mock_run.py historic            # historic levels build under a fake Unreal (297 actors, 0 failures)
 
 # in the editor
 ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
@@ -330,6 +458,15 @@ import echo_kit.anchors_runtime as D; D.start(); D.status(); D.start_chapter("A2
 # dialogue: D.choose("warn") / D.choose("stay_silent")
 # puzzles (anchor maps): D.link("flicker_door", "cased") / D.pick("names") / D.hint()
 # collectibles: from echo_kit import collectibles as CX; CX.find_echo(gs, "echo_bodega_menu")
+
+# historic quests
+ECHO_STAGES=historic python echo_build_all.py      # builds the 5 historic maps (greybox v0.1)
+# then Play-In-Editor on L_Historic_China105; the historic director is armed on editor start.
+# In the Output Log Python console:
+import echo_kit.historic_runtime as D; D.start(); D.status(); D.start_chapter("H1")
+# save choice: D.choose("intervene") / D.choose("distract")
+# puzzles (historic maps): D.link("bark", "soak") / D.place(1) / D.pick("steps") / D.hint()
+# collectibles: from echo_kit import collectibles as CX; CX.find_historic_echo(gs, "historic_echo_1")
 ```
 
 ## What is verified offline vs what still needs the laptop
@@ -341,7 +478,7 @@ hub districts/props/stairs/wall geometry, and that the hub level builds
 (178 actors) under a fake Unreal. The Josh arc adds: 75 beats, 102
 triggers, 5 maps (481 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
-whole arc (all 75 beats, ripples erase the right quests, FAR trust
+whole arc (all 93 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
 ch. 10 Code Red Convoy (8 beats, ConvoyChase state machine), ch. 11b
@@ -350,13 +487,13 @@ routes, 4 set pieces, 4 camera rails, 2 new sequences (LS_Josh_Convoy,
 LS_Severed_Line), and the packaging port plan (12 steps, 12 Blueprints,
 blocked on vehicles/combat/traversal assets — see `Docs/setpieces-plan.md`).
 The Trials 2–7 pass adds:
-52 beats, 59 triggers, 6 maps (359 actors, 0 failures), the full
+74 beats, 6 maps (425 actors, 0 failures), the full
 campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 →
 12 → T6 → 13c → T7 → 15 in the shared save, atomic save + .bak
 fallback + tolerant load, and the original HUD (torn-paper objectives,
 headache as a vignette, sparse map redraw, fictional brands only —
-see `Docs/trials-plan.md`). The Anchors pass adds: 24 beats, 26
-triggers, 3 maps (183 actors, 0 failures), the observation-only rule
+see `Docs/trials-plan.md`). The Anchors pass adds: 35 beats, 39
+triggers, 5 maps (277 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 12 Echoes
 / 10 Ledger pages / 8 journals / 12 conversations, and 4 more hub
@@ -394,7 +531,7 @@ greybox:
   **Scaffolding:** no `BP_Convoy` yet — in PIE the chase is a walk
   objective and the director says so. New sequence `LS_Josh_Convoy`
   (480 frames).
-- **Traversal (`traversal.py`):** 6 routes (fire escape, scaffold,
+- **Traversal (`traversal.py`):** 7 routes (fire escape, scaffold, spider scaffold,
   train outside, girder under fire, sewer pipe, rooftops). Grip meter,
   slip resets to the last checkpoint, never a death. The director
   creates a `TraversalRun` on `traversal:` beats; checklist triggers
@@ -426,7 +563,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 31 dialogue beats (no
+  −12 dB / −6 dB), VO placeholders for all 44 dialogue beats (no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -441,14 +578,14 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   (torn-paper panel, one button per choice bound to `D.choose(n)`,
   timer bar for timed beats) and its pure-Python mirror
   `DialogueWidgetState`, which does not change what a pick does.
-- **Accessibility (`accessibility.py`):** subtitles for 40 beats (31
-  dialogue + 10 narration), 4 colour-blind HUD modes with a text twin
+- **Accessibility (`accessibility.py`):** subtitles for 53 beats (44
+  dialogue + 10 narration; JE.3 is both, so 53 not 54), 4 colour-blind HUD modes with a text twin
   for every colour, 7 flash events each with a reduced version, and
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).
-- **Performance (`performance.py`):** budget rows for all 21 maps
-  (hub measured 226 actors, design 91 — corrected this pass from the
-  stale 184 / 70), FPS targets (1080p Medium 30 fps on the Radeon
+- **Performance (`performance.py`):** budget rows for all 23 maps
+  (hub measured 361 actors, design 111 — corrected this pass from the
+  stale 226 / 91), FPS targets (1080p Medium 30 fps on the Radeon
   880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
   guidance for all 8 sourced models. The gala and Trial 1 maps are
   honestly unmeasured offline. Still laptop steps: import the 3 OGG

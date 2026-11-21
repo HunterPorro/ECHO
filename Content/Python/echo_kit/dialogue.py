@@ -74,6 +74,26 @@ CHOICE_EFFECTS = {
         "flag": "knife_standoff_survived",
         "followup": "The knife lowers. He believes you — for now.",
     },
+    # Hub side content (quest_beats.py): the caravan choice is the
+    # game's second real branch — it sets a flag the FAR reads later.
+    ("Q_S3_CARAVAN.B2", "take"): {
+        "flag": "caravan_took_supplies",
+        "followup": "FAR: the supplies are ours. The caravan will be missed.",
+    },
+    ("Q_S3_CARAVAN.B2", "let_pass"): {
+        "flag": "caravan_let_pass",
+        "followup": "FAR: the caravan goes through. Nobody knows you were there.",
+    },
+    # Rescue quests (rescue_anchors.py): the warn pick sets the flag
+    # the final beat reads — the micro-ripple only sticks if you warned.
+    ("R1B.2", "warn"): {
+        "flag": "warned_scholar",
+        "followup": "The scholar believes you. The present will remember him.",
+    },
+    ("R2B.2", "warn"): {
+        "flag": "warned_camp",
+        "followup": "The camp believes you. The present will remember the boy.",
+    },
     ("J13.3", "the_plan"): {
         "flag": "knife_standoff_survived",
         "followup": "The knife lowers. The plan is on.",
@@ -108,6 +128,66 @@ CHOICE_EFFECTS = {
     ("A2B.5", "stay_silent"): {
         "followup": "Some things you only get to watch.",
     },
+    # Historic quests: the save choice is HOW, not whether — both tags
+    # save the figure (the micro-ripple is applied by the final beat).
+    # intervene: the Squad sees your face (flag squad_knows_josh).
+    # distract: the Squad never sees you (flag squad_blind).
+    ("H1B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "The Squad's man sees your face. The Squad will remember it.",
+    },
+    ("H1B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Ink everywhere. The Squad's man never sees you.",
+    },
+    ("H2B.4", "warn_lorenzo"): {
+        "flag": "warned_lorenzo",
+        "followup": "Lorenzo listens — and he lives. That was the job.",
+    },
+    ("H2B.4", "warn_giuliano"): {
+        "followup": "Giuliano dies anyway — history, not the Squad, takes him.",
+    },
+    ("H2B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "A dagger grazes you — and the assassins see your face.",
+    },
+    ("H2B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "The bell rings. The assassins never see you.",
+    },
+    ("H3B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "You block the stairs. They see your face — and they will remember it.",
+    },
+    ("H3B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Smoke fills the inn. The assassins never see you.",
+    },
+    ("H4B.4", "speak_imhotep"): {
+        "flag": "met_imhotep",
+        "followup": "'Then the plan must outlive me,' he says. It will.",
+    },
+    ("H4B.4", "warn_overseer"): {
+        "followup": "The overseer doubles the guard. Imhotep does not look up.",
+    },
+    ("H4B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H4B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Stone crashes. Dust fills the site. The Squad's man never sees you.",
+    },
+    ("H5B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "The soldier sees your face — and he hesitates.",
+    },
+    ("H5B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "The sun flashes off the bronze. The soldier never sees you.",
+    },
+    # H5B.4 has NO entry on purpose: talk to Archimedes or leave him
+    # is a tone-only pick, recorded but with no flag — like J19.2.
 }
 
 
@@ -249,7 +329,8 @@ def record_choice(gs, beat_id, choice, timed_out=False):
 
 
 def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials_dialogue=None,
-                      anchors_dialogue=None):
+                      anchors_dialogue=None, trial1_dialogue=None, historic_dialogue=None,
+                      rescue_dialogue=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for bid, raw in intro_dialogue.items():
@@ -277,15 +358,33 @@ def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials
             normalize_choices(bid, raw, "tag_text_response")
         except ValueError as exc:
             errors.append(str(exc))
+    for bid, raw in (trial1_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
+    for bid, raw in (historic_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
+    for bid, raw in (rescue_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
     for (bid, tag) in CHOICE_EFFECTS:
         raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
                or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid)
-               or (anchors_dialogue or {}).get(bid))
+               or (anchors_dialogue or {}).get(bid) or (trial1_dialogue or {}).get(bid)
+               or (historic_dialogue or {}).get(bid) or (rescue_dialogue or {}).get(bid))
         if raw is None:
             errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
             continue
         order = ("tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {})
                  or bid in (trials_dialogue or {}) or bid in (anchors_dialogue or {})
+                 or bid in (trial1_dialogue or {}) or bid in (historic_dialogue or {})
+                 or bid in (rescue_dialogue or {})
                  else "text_response_tag")
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]

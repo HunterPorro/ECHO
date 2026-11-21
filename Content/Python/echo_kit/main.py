@@ -60,6 +60,15 @@
                         (beats in anchors_beats.py; the anchors director
                         runs in PIE, see anchors_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Historic quests (H1-H5, never part of 'all'):
+    historic          - = historic_level (greybox v0.1: the five historic maps,
+                        lights applied by lighting.py)
+    historic_level    - L_Historic_China105, L_Historic_Florence1478,
+                        L_Historic_Kyoto1867, L_Historic_Egypt2650,
+                        L_Historic_Syracuse212
+                        (beats in historic_beats.py; the historic director
+                        runs in PIE, see historic_runtime.py)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -113,6 +122,8 @@ def run(stages=None, quit_editor=None):
         want |= {"trials_level"}
     if "anchors" in want:
         want |= {"anchors_level"}
+    if "historic" in want:
+        want |= {"historic_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -235,6 +246,11 @@ def run(stages=None, quit_editor=None):
         from . import anchors_levels
         with U.step("anchors levels (greybox v0.1)"):
             anchors_levels.build_all()
+
+    if "historic_level" in want:
+        from . import historic_levels
+        with U.step("historic levels (greybox v0.1)"):
+            historic_levels.build_all()
 
     # ---------------------------------------------------------------- Visual design (never part of 'all')
     # Dressing + cinematics only. This stage never rebuilds a level, so

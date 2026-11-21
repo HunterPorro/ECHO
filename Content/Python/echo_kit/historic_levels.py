@@ -1,0 +1,322 @@
+"""Historic level builders — greybox v0.1 for the five new maps.
+
+Same pattern as anchors_levels.py: generated geometry + TriggerBoxes +
+PlayerStarts + Notes, all tagged ECHO_GEN so a re-run deletes them
+first. No binary .uasset is edited. Triggers, marks and checkpoints
+come from historic_beats.py (one source of truth — the validator fails
+the build if a trigger leaves its map's bounds).
+
+Maps:
+    L_Historic_China105       H1 — Luoyang paper workshop, 105 CE
+    L_Historic_Florence1478   H2 — the Duomo, Florence 1478
+    L_Historic_Kyoto1867      H3 — the Omiya inn, Kyoto 1867
+    L_Historic_Egypt2650      H4 — the building site, Saqqara
+    L_Historic_Syracuse212    H5 — the courtyard, Syracuse 212 BCE
+
+LIGHTS are applied by lighting.py at the end of build_map(), tagged
+ECHO.Light.<map>.<label>, retuned per beat by historic_runtime.py.
+
+Run from the editor (Hunter's laptop):  ECHO_STAGES=historic python echo_build_all.py
+or in the Output Log Python console:  from echo_kit import historic_levels; historic_levels.build_all()
+Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+"""
+import unreal
+
+from . import settings as S
+from . import util as U
+from .util import (box, box_from_min_max, clear_generated_actors, component, log, set_prop,
+                   spawn, tag, warn)
+from . import historic_beats as HB
+from . import lighting as LT
+
+GROUND = HB.GROUND
+CEIL = 340.0
+WALL = 20.0
+
+DISTRICTS = {
+    HB.MAP_H1: [
+        ("Workshop", (200, -700, 0), (1400, 700, CEIL)),
+        ("Courtyard", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H2: [
+        ("Duomo", (200, -700, 0), (1400, 700, CEIL)),
+        ("Piazza", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H3: [
+        ("Inn", (200, -700, 0), (1400, 700, CEIL)),
+        ("Alley", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H4: [
+        ("Site", (200, -700, 0), (1400, 700, CEIL)),
+        ("Camp", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H5: [
+        ("Courtyard", (200, -700, 0), (1400, 700, CEIL)),
+        ("Garden", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+}
+
+PROPS = {
+    HB.MAP_H1: [
+        ("PaperVats", (1000, 300, 100), (300, 200, 160), "Workshop", None),
+        ("DryingFrames", (600, -300, 100), (300, 60, 200), "Workshop", None),
+        ("GateArch", (-1800, 0, 150), (60, 200, 300), "Street", None),
+        ("CourtyardWell", (-200, 0, 80), (120, 120, 160), "Courtyard", None),
+    ],
+    HB.MAP_H2: [
+        ("AltarBox", (1000, 300, 100), (300, 150, 160), "Duomo", None),
+        ("PewRow", (600, -300, 100), (300, 60, 120), "Duomo", None),
+        ("SacristyDoor", (1200, 400, 150), (60, 200, 300), "Duomo", None),
+        ("PiazzaFountain", (-200, 0, 80), (150, 150, 160), "Piazza", None),
+    ],
+    HB.MAP_H3: [
+        ("InnTable", (800, 0, 100), (250, 120, 120), "Inn", None),
+        ("StairBox", (1000, 300, 100), (200, 100, 240), "Inn", None),
+        ("BackDoorFrame", (1200, -400, 150), (60, 200, 300), "Inn", None),
+        ("StreetLantern", (-1800, 600, 150), (40, 40, 200), "Street", None),
+    ],
+    HB.MAP_H4: [
+        ("LimestoneBlock", (1000, 300, 100), (300, 200, 200), "Site", None),
+        ("RampBox", (1200, 300, 100), (400, 100, 120), "Site", None),
+        ("ReedPlanTable", (600, -300, 100), (200, 120, 120), "Site", None),
+        ("CampTent", (-200, 0, 100), (250, 200, 200), "Camp", None),
+    ],
+    HB.MAP_H5: [
+        ("SandCircle", (1000, 300, 110), (200, 200, 20), "Courtyard", None),
+        ("ColumnBox", (600, -300, 150), (80, 80, 300), "Courtyard", None),
+        ("WallGate", (-1800, 0, 150), (60, 200, 300), "Street", None),
+        ("GardenBench", (-200, 0, 100), (200, 60, 100), "Garden", None),
+    ],
+}
+
+NPCS = {
+    HB.MAP_H1: [
+        ("CaiLun", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("CourtOfficial", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H2: [
+        ("Lorenzo", (800, 100, GROUND), 0),
+        ("PazziAssassin", (1200, 400, GROUND), 180),
+        ("Giuliano", (600, -200, GROUND), 0),
+    ],
+    HB.MAP_H3: [
+        ("Ryoma", (800, 100, GROUND), 0),
+        ("Assassin", (-200, 100, GROUND), 180),
+        ("Innkeeper", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H4: [
+        ("Imhotep", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Overseer", (600, -200, GROUND), 0),
+    ],
+    HB.MAP_H5: [
+        ("Archimedes", (1000, 300, GROUND), 0),
+        ("RomanSoldier", (-200, 100, GROUND), 180),
+        ("SquadAgent", (800, -300, GROUND), 180),
+    ],
+}
+
+LIGHTS = {
+    HB.MAP_H1: [
+        ("WorkshopLamp", (800, 0, 300), 2700, 500, 1500),
+        ("CourtyardSun", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp105", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H2: [
+        ("DuomoCandle", (800, 0, 300), 2200, 500, 1500),
+        ("PiazzaSun", (-200, 0, 3000), 5600, 700, 4000),
+        ("AlleyLamp", (-1800, -800, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H3: [
+        ("InnLantern", (800, 0, 300), 2400, 500, 1500),
+        ("AlleyMoon", (-200, 0, 3000), 6500, 700, 4000),
+        ("StreetLantern", (-1800, 600, 300), 2400, 300, 1000),
+    ],
+    HB.MAP_H4: [
+        ("SiteSun", (800, 0, 3000), 5800, 800, 5000),
+        ("CampTorch", (-200, 0, 300), 2200, 400, 1200),
+        ("RampLamp", (1200, 300, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H5: [
+        ("CourtyardSun", (800, 0, 3000), 5800, 800, 5000),
+        ("GardenLamp", (-200, 0, 300), 2700, 300, 1000),
+        ("StreetLamp212", (-1800, 0, 300), 2700, 400, 1200),
+    ],
+}
+
+
+def _open_or_create(map_name):
+    path = S.MAP_DIR + "/" + map_name
+    ls = U.level_sub()
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        log("loading existing level " + path)
+        if not ls.load_level(path):
+            raise RuntimeError("load_level failed: " + path)
+        clear_generated_actors()
+    else:
+        log("creating level " + path)
+        unreal.EditorAssetLibrary.make_directory(S.MAP_DIR)
+        try:
+            ok = ls.new_level(path, False)
+        except TypeError:
+            ok = ls.new_level(path)
+        if not ok:
+            raise RuntimeError("new_level failed: " + path)
+    return path
+
+
+def _add_tags(actor, tags):
+    try:
+        cur = list(actor.get_editor_property("tags") or [])
+        cur += [unreal.Name(t) for t in tags]
+        actor.set_editor_property("tags", cur)
+    except Exception as exc:
+        warn("historic tagging: %s" % exc)
+
+
+def _state_tags(states):
+    if states is None:
+        return ["ECHO.StateActor", "ECHO.State.Base"]
+    return ["ECHO.StateActor"] + ["ECHO.State." + s for s in states]
+
+
+def _trigger(tid, kind, c, size, beat, text, extra):
+    a = spawn(unreal.TriggerBox, c, (0, 0, 0), tid, "Historic/Gameplay/Triggers")
+    comp = component(a, unreal.BoxComponent)
+    try:
+        comp.set_box_extent(U.V(size[0] / 2.0, size[1] / 2.0, size[2] / 2.0), True)
+    except Exception:
+        set_prop(comp, "box_extent", U.V(size[0] / 2.0, size[1] / 2.0, size[2] / 2.0), quiet=True)
+    tags = ["H", "H.Trigger", "H.Id.%s" % tid, "H.Kind.%s" % kind]
+    if beat:
+        tags.append("H.Beat.%s" % beat)
+    _add_tags(a, tags)
+    return a
+
+
+def _shell(map_name):
+    for label, mn, mx in DISTRICTS[map_name]:
+        box_from_min_max((mn[0], mn[1], -20), (mx[0], mx[1], 0), None,
+                         label="Historic_%s_Floor" % label, folder="Historic/Environment")
+        box_from_min_max((mn[0], mn[1], mx[2]), (mx[0], mx[1], mx[2] + WALL), None,
+                         label="Historic_%s_Ceiling" % label, folder="Historic/Environment")
+        for (a0, a1, b0, b1, axis) in ((mn[0], mn[0] + WALL, mn[1], mx[1], "x"),
+                                       (mx[0] - WALL, mx[0], mn[1], mx[1], "x"),
+                                       (mn[1], mn[1] + WALL, mn[0], mx[0], "y"),
+                                       (mx[1] - WALL, mx[1], mn[0], mx[0], "y")):
+            if axis == "x":
+                box_from_min_max((a0, b0, 0), (a1, b1, mx[2]), None,
+                                 label="Historic_%s_Wall" % label, folder="Historic/Environment")
+            else:
+                box_from_min_max((b0, a0, 0), (b1, a1, mx[2]), None,
+                                 label="Historic_%s_Wall" % label, folder="Historic/Environment")
+
+
+def _props(map_name):
+    for label, centre, size, _district, states in PROPS[map_name]:
+        a = box(centre, size, None, label="Historic_%s" % label, folder="Historic/Props")
+        _add_tags(a, _state_tags(states))
+
+
+def _gameplay(map_name):
+    marks = HB.MARKS[map_name]
+    ps = marks["PlayerStart"]
+    spawn(unreal.PlayerStart, (ps[0], ps[1], ps[2] + 90.0), (0, ps[3], 0),
+          "PlayerStart_Historic_%s" % map_name, "Historic/Gameplay")
+    beats = [b for b in HB.BEATS if b["map"] == map_name]
+    for tid, (kind, c, size, beat, text, extra) in HB.TRIGGERS.items():
+        b = HB.beat(beat)
+        if b is None or b["map"] != map_name:
+            continue
+        _trigger(tid, kind, c, size, beat, text, extra)
+    for tid, (kind, c, size, beat, text, extra) in HB.TRIGGERS.items():
+        if kind != "collectible" or not (extra or {}).get("mesh"):
+            continue
+        b = HB.beat(beat)
+        if b is None or b["map"] != map_name:
+            continue
+        a = box((c[0], c[1], c[2]), (30, 30, 10), None,
+                label="Historic_%s" % extra["mesh"], folder="Historic/Collectibles", movable=True)
+        _add_tags(a, ["H", "H.Collectible", "H.Id.%s" % tid])
+    for name, (x, y, z, yaw) in marks.items():
+        if name == "PlayerStart":
+            continue
+        tp = spawn(unreal.TargetPoint, (x, y, z + 90.0), (0, yaw, 0),
+                   "MARK_%s" % name, "Historic/Gameplay/Marks")
+        _add_tags(tp, ["H", "H.Mark", "H.Mark.%s" % name])
+    for b in beats:
+        x, y, z, yaw = b["checkpoint"]
+        tp = spawn(unreal.TargetPoint, (x, y, z + 90.0), (0, yaw, 0),
+                   "CHECKPOINT_%s" % b["id"], "Historic/Gameplay/Checkpoints")
+        _add_tags(tp, ["H", "H.Checkpoint", "H.Checkpoint.%s" % b["id"]])
+    for name, loc, yaw in NPCS.get(map_name, []):
+        a = spawn(unreal.StaticMeshActor, loc, (0, yaw, 0), "H_NPC_%s" % name, "Historic/Cast")
+        _add_tags(a, ["H", "H.NPC", "H.NPC.%s" % name])
+    for b in beats:
+        k = HB.TRIGGERS.get(b["trigger"])
+        if not k:
+            continue
+        try:
+            n = spawn(unreal.Note, (k[1][0], k[1][1], k[1][2] + 160), (0, 0, 0),
+                      "NOTE_%s" % b["id"], "Historic/Gameplay/Notes")
+            set_prop(n, "text", "%s %s\nObjective: %s\nMechanic: %s" % (
+                b["id"], b["name"], b["objective"], b["mechanic"]), quiet=True)
+        except Exception:
+            pass
+    gm_path = U.find_asset_by_name("BP_ThirdPersonGameMode")
+    if not gm_path:
+        warn("BP_ThirdPersonGameMode not found - historic maps use the default GameMode")
+        return
+    try:
+        gm = unreal.EditorAssetLibrary.load_blueprint_class(gm_path.split(".")[0])
+        ws = U.editor_world().get_world_settings()
+        set_prop(ws, "default_game_mode", gm)
+        set_prop(ws, "kill_z", -1500.0, quiet=True)
+        log("historic GameMode override: " + gm_path)
+    except Exception as exc:
+        warn("historic game mode override: %s" % exc)
+
+
+def build_map(map_name):
+    with U.step("historic level %s" % map_name, critical=True):
+        _open_or_create(map_name)
+    with U.step("historic shell %s" % map_name):
+        _shell(map_name)
+    with U.step("historic props %s" % map_name):
+        _props(map_name)
+    with U.step("historic gameplay %s" % map_name):
+        _gameplay(map_name)
+    with U.step("historic lights %s" % map_name):
+        LT.apply_lights(U.editor_world(), map_name, LIGHTS[map_name])
+    with U.step("save historic level %s" % map_name):
+        unreal.EditorAssetLibrary.save_asset(S.MAP_DIR + "/" + map_name)
+    log("historic level built: %s (lights applied — see LIGHTS in historic_levels.py)" % map_name)
+    return map_name
+
+
+def build_all():
+    for map_name in (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5):
+        build_map(map_name)
+    log("historic levels done: %s" % ", ".join((HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5)))
+
+
+def export_layout():
+    data = {"districts": DISTRICTS, "props": PROPS, "lights": LIGHTS,
+            "marks": HB.MARKS, "bounds": HB.MAP_BOUNDS, "npcs": NPCS,
+            "triggers": {k: [v[0], list(v[1]), list(v[2]), v[3], v[4]] for k, v in HB.TRIGGERS.items()}}
+    try:
+        import json
+        import os
+        saved = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir())
+        p = os.path.join(saved, "ECHO_historic_layout.json")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        log("historic layout -> %s" % p)
+    except Exception as exc:
+        warn("historic layout export: %s" % exc)

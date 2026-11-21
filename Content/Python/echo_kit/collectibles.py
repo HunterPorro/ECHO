@@ -129,6 +129,115 @@ JOURNALS = [
      "Rivers, 1989: 'I am seventeen again and I do not know her yet. That is the gift and the punishment. Start over. Do it right this time.'"),
 ]
 
+# ------------------------------------------------------------------ Historic layer
+# (historic_beats.py, Hunter Nov 21, 2026.) Five Echoes and five field
+# notes, one per historic quest — kept in SEPARATE lists so the base
+# counts (12 Echoes / 8 journals) that the validator pins do not move.
+# An Echo here is an object from the era Josh saved; a field note is
+# what Josh writes down after the quest, in the present.
+HISTORIC_ECHOES = [
+    ("echo_paper_sheet", "A sheet of paper, 105 CE", "L_Historic_China105", (1000, 300, GROUND),
+     ["S3"], "A sheet of paper, still damp. The first sheet, or close enough to it."),
+    ("echo_pazzi_dagger", "A dagger, dropped in the Duomo", "L_Historic_Florence1478", (1200, 400, GROUND),
+     ["S3"], "A dagger, dropped on the Duomo floor. It never reached Lorenzo."),
+    ("echo_ryoma_letter", "A letter, half-written, Kyoto", "L_Historic_Kyoto1867", (800, 0, GROUND),
+     ["S3"], "A letter about a Japan that does not exist yet. It got written, this time."),
+    ("echo_reed_plan", "A reed plan, Saqqara", "L_Historic_Egypt2650", (1200, 300, GROUND),
+     ["S3"], "A plan drawn in reed ink: a pyramid, in steps. The first one ever drawn."),
+    ("echo_sand_circle", "A circle, drawn in sand", "L_Historic_Syracuse212", (1000, 300, GROUND),
+     ["S3"], "A circle in the sand, unbroken. The soldier's boot never landed in it."),
+]
+
+# id, historic chapter that unlocks it, map, centre, text.
+HISTORIC_NOTES = [
+    ("historic_note_1", "H1", "L_Historic_China105", (800, 0, GROUND),
+     "Josh, Luoyang: 'Paper. He held it up and an emperor nodded. The Squad wanted the world to stay illiterate. It didn't.'"),
+    ("historic_note_2", "H2", "L_Historic_Florence1478", (800, 0, GROUND),
+     "Josh, Florence: 'Giuliano died anyway. History took him, not the Squad. I keep thinking about which deaths are mine to stop.'"),
+    ("historic_note_3", "H3", "L_Historic_Kyoto1867", (800, 0, GROUND),
+     "Josh, Kyoto: 'Ryoma slipped out the back in the snow. The letters went with him. Some futures are worth a door held shut.'"),
+    ("historic_note_4", "H4", "L_Historic_Egypt2650", (800, 0, GROUND),
+     "Josh, Saqqara: 'He said the plan must outlive him. It did. It outlived all of us, by four thousand years.'"),
+    ("historic_note_5", "H5", "L_Historic_Syracuse212", (800, 0, GROUND),
+     "Josh, Syracuse: 'Do not disturb my circles. He was right. Some things are worth standing in front of a sword for.'"),
+]
+
+
+def find_historic_echo(gs, echo_id):
+    """Record a historic Echo as found. Returns (ok, text or reason)."""
+    for eid, _name, _map, _c, states, text in HISTORIC_ECHOES:
+        if eid != echo_id:
+            continue
+        if "echo_%s" % echo_id in gs.flags:
+            return False, "Already found: %s" % echo_id
+        if gs.timeline_sid not in states:
+            return False, "That Echo is not visible in %s." % gs.timeline_sid
+        gs.flags.add("echo_%s" % echo_id)
+        return True, text
+    return False, "No historic Echo called %s." % echo_id
+
+
+def read_historic_note(gs, nid):
+    """Record a historic field note as read. Locked until its quest is
+    complete (flag historic_<chapter>_complete)."""
+    for entry in HISTORIC_NOTES:
+        if entry[0] != nid:
+            continue
+        _nid, chapter, _map, _c, text = entry
+        if "historic_%s_complete" % chapter.lower() not in gs.flags:
+            return False, "That note is locked — finish %s first." % chapter
+        if "note_%s" % nid in gs.flags:
+            return False, "Already read: %s." % nid
+        gs.flags.add("note_%s" % nid)
+        return True, text
+    return False, "No historic note called %s." % nid
+
+
+def validate_historic_collectibles():
+    """Offline checks for the historic Echoes / field notes."""
+    from . import historic_beats as HB
+    errors = []
+
+    def _hb_in_bounds(map_name, centre):
+        b = HB.MAP_BOUNDS.get(map_name)
+        if b is None:
+            return False
+        return b[0] <= centre[0] <= b[1] and b[2] <= centre[1] <= b[3]
+
+    seen = set()
+    for eid, name, map_name, centre, states, text in HISTORIC_ECHOES:
+        if eid in seen:
+            errors.append("historic echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in HB.MAP_BOUNDS:
+            errors.append("historic echo %s names unknown map %s" % (eid, map_name))
+        elif not _hb_in_bounds(map_name, centre):
+            errors.append("historic echo %s centre %s outside %s" % (eid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("historic echo %s names unknown state %s" % (eid, s))
+        if not name or not text:
+            errors.append("historic echo %s has empty name/text" % eid)
+    if len(HISTORIC_ECHOES) != 5:
+        errors.append("historic echoes are %d, expected 5" % len(HISTORIC_ECHOES))
+    seen = set()
+    for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
+        if nid in seen:
+            errors.append("historic note %s listed twice" % nid)
+        seen.add(nid)
+        if chapter not in HB.CHAPTERS:
+            errors.append("historic note %s names unknown chapter %s" % (nid, chapter))
+        if map_name not in HB.MAP_BOUNDS:
+            errors.append("historic note %s names unknown map %s" % (nid, map_name))
+        elif not _hb_in_bounds(map_name, centre):
+            errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
+        if not text:
+            errors.append("historic note %s has empty text" % nid)
+    if len(HISTORIC_NOTES) != 5:
+        errors.append("historic notes are %d, expected 5" % len(HISTORIC_NOTES))
+    return errors
+
+
 # ------------------------------------------------------------------ Conversations
 # id, companion, map, centre, states available in, expires after state,
 # prompt, lines [(speaker, text)].

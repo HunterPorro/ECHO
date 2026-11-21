@@ -417,13 +417,17 @@ def vo_lines():
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
+    from . import rescue_anchors as RB
+    from . import trial1_beats as T1B
     from . import trials_beats as TRB
     out = {}
     for source, order in ((IB.DIALOGUE, "text_response_tag"),
                           (QB.DIALOGUE, "tag_text_response"),
                           (JB.DIALOGUE, "tag_text_response"),
                           (TRB.DIALOGUE, "tag_text_response"),
-                          (AB.DIALOGUE, "tag_text_response")):
+                          (AB.DIALOGUE, "tag_text_response"),
+                          (RB.DIALOGUE, "tag_text_response"),
+                          (T1B.DIALOGUE, "tag_text_response")):
         for bid, raw in source.items():
             try:
                 choices = DLG.normalize_choices(bid, raw, order)
@@ -503,8 +507,10 @@ def validate_audio():
     lines = vo_lines()
     from . import anchors_beats as AB
     from . import josh_beats as JB
+    from . import rescue_anchors as RB
+    from . import trial1_beats as T1B
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
-                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE))
+                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE))
     if len(lines) != total_dialogue:
         errors.append("VO covers %d dialogue beats, expected %d" % (len(lines), total_dialogue))
     for bid, entries in lines.items():

@@ -41,7 +41,8 @@ except ImportError:  # offline / validator
 
 # Directional (sky) lights, by label. Everything aimed is a spot, the
 # rest are point practicals.
-DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun"}
+DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun",
+                      "CourtyardSun", "SiteSun", "PiazzaSun", "AlleyMoon", "SteppeMoon"}
 SPOT_LABELS = {"PortalCore", "WallFlood"}
 
 # Beat -> {light label: intensity multiplier}. Only beats that change

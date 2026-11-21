@@ -41,6 +41,21 @@ PATROLS = {
                     "waypoints": [(-2100, -600, 120), (-2000, -600, 120)]},
     "hub_commander": {"mode": "loop", "speed": 90.0, "pause": 2.0,
                       "waypoints": [(1500, -2000, 120), (1600, -1900, 120), (1400, -1900, 120)]},
+    # Hub ambient patrols (ambient.py): the hub's everyday life, one
+    # small loop each around the NPC's post. The ambient module owns
+    # their encounters; patrols.py owns only the route.
+    "hub_tip_caller": {"mode": "loop", "speed": 110.0, "pause": 3.0,
+                       "waypoints": [(-1000, 2500, 120), (-900, 2400, 120),
+                                     (-1100, 2600, 120), (-1000, 2500, 120)]},
+    "hub_guide": {"mode": "loop", "speed": 110.0, "pause": 3.0,
+                  "waypoints": [(2000, 2500, 120), (2100, 2400, 120),
+                                (1900, 2600, 120), (2000, 2500, 120)]},
+    "hub_vendor": {"mode": "loop", "speed": 100.0, "pause": 6.0,
+                   "waypoints": [(-1500, 900, 120), (-1400, 800, 120),
+                                 (-1600, 1000, 120), (-1500, 900, 120)]},
+    "hub_busker": {"mode": "loop", "speed": 90.0, "pause": 10.0,
+                   "waypoints": [(1500, -2000, 120), (1600, -1900, 120),
+                                 (1400, -2100, 120), (1500, -2000, 120)]},
     "hub_protester1": {"mode": "pingpong", "speed": 70.0, "pause": 1.0,
                        "waypoints": [(2150, 450, 120), (2250, 550, 120)]},
     "hub_protester2": {"mode": "pingpong", "speed": 70.0, "pause": 1.0,
@@ -63,6 +78,37 @@ PATROLS = {
     # Lab assistant (L_Intro_Lab, S01): works the control desks.
     "lab_assistant": {"mode": "loop", "speed": 90.0, "pause": 2.0,
                       "waypoints": [(800, 900, 0), (500, 900, 0), (800, 700, 0)]},
+    # Intro deepening (Sprint 1, Nov 21): ambient life for the new beats.
+    # Waypoints reuse the new beats' trigger centres, so patrols and
+    # beats cannot drift (the validator checks this).
+    # Gala press pit (L_Prologue_Gala, P01a): the photographers work the pit.
+    "gala_press": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                   "waypoints": [(1200, 1200, 0), (1400, 1200, 0), (1200, 1400, 0)]},
+    # Gala guests (L_Prologue_Gala, P01/P04): two board guests drift
+    # along the hall while Rivers walks the carpet and backstage.
+    "gala_guest1": {"mode": "pingpong", "speed": 70.0, "pause": 3.0,
+                    "waypoints": [(3000, 1500, 0), (3500, 1500, 0)]},
+    "gala_guest2": {"mode": "pingpong", "speed": 70.0, "pause": 3.0,
+                    "waypoints": [(3500, -1500, 0), (3000, -1500, 0)]},
+    # Limo driver (L_Intro_RiversHome, I01a): Eddie waits by the limo.
+    "home_driver": {"mode": "loop", "speed": 60.0, "pause": 4.0,
+                    "waypoints": [(-200, 200, 0), (-200, 0, 0), (-300, 100, 0)]},
+    # Funeral mourner (L_Intro_Funeral, R02a): Aunt Celia waits on the path.
+    "funeral_mourner": {"mode": "pingpong", "speed": 60.0, "pause": 3.0,
+                        "waypoints": [(600, 600, 0), (600, 400, 0)]},
+    # Lab crew (L_Intro_Lab, S01a): Priya and Owen work the desks.
+    "lab_crew_priya": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                       "waypoints": [(800, 900, 0), (500, 900, 0), (800, 700, 0)]},
+    "lab_crew_owen": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                      "waypoints": [(800, 900, 0), (500, 900, 0), (800, 1100, 0)]},
+    # Trial 1 deepening (L_Trial1_Riverside2008): the beat cop works the
+    # crossing (B03a), the owner and his son work the produce stand (B04a).
+    "t1_officer": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                   "waypoints": [(-900, -620, 15), (-1150, 640, 15), (-900, 640, 15)]},
+    "t1_owner": {"mode": "loop", "speed": 70.0, "pause": 3.0,
+                 "waypoints": [(1065, 1000, 15), (980, 760, 15), (1100, 900, 15)]},
+    "t1_son": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+               "waypoints": [(1090, 905, 15), (1100, 900, 15)]},
     # Josh arc companions (L_Josh_Riverside, ch. 9/9b): Dylan, Charlie
     # and Ava walk with Josh around the ruined school.
     "josh_dylan": {"mode": "loop", "speed": 90.0, "pause": 2.0,

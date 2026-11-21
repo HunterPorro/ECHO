@@ -114,7 +114,7 @@ def main():
             check(extra["checklist"] in IB.CHECKLISTS,
                   "trigger %s: unknown checklist %s" % (tid, extra["checklist"]))
         if "hold" in extra:
-            check(extra["hold"] in ("speech", "reveal", "put_down", "shoot", "tear"),
+            check(extra["hold"] in ("speech", "reveal", "put_down", "shoot", "tear", "heels"),
                   "trigger %s: unknown hold %s" % (tid, extra["hold"]))
     # 5. intro_levels geometry inside bounds
     lv = _levels_literals()

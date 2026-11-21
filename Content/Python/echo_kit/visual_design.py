@@ -173,6 +173,22 @@ PALETTES = {
               "ev": (5.0, 7.0), "accents": ["#E8B84B", "#2E86AB", "#8C5A2B"],
               "weather": "clear afternoon, 2010", "mood": "alive, ordinary, before",
               "mockup": None},
+    "A0800": {"name": "Rescue anchor Tang Chang'an", "era": "8th century",
+              "sky": {"Horizon": (0.90, 0.55, 0.25), "Mid": (0.35, 0.22, 0.15),
+                      "Zenith": (0.05, 0.07, 0.15), "Strength": 10.0},
+              "fog": ((0.25, 0.18, 0.12), 0.010), "sun": (300.0, 3800.0, -15.0, 150.0),
+              "practical_kelvin": 2800.0, "saturation": 1.05, "grain": 0.10,
+              "ev": (5.0, 7.0), "accents": ["#C0392B", "#E8B84B", "#2E5A3B"],
+              "weather": "lantern-lit dusk, woodsmoke", "mood": "ink and lacquer, quiet streets",
+              "mockup": None},
+    "A1100": {"name": "Rescue anchor Mongolia steppe", "era": "1100s",
+              "sky": {"Horizon": (0.70, 0.60, 0.45), "Mid": (0.25, 0.22, 0.20),
+                      "Zenith": (0.02, 0.03, 0.08), "Strength": 7.0},
+              "fog": ((0.15, 0.14, 0.12), 0.006), "sun": (80.0, 6500.0, -30.0, 190.0),
+              "practical_kelvin": 2700.0, "saturation": 0.75, "grain": 0.18,
+              "ev": (4.5, 6.5), "accents": ["#8C6A3F", "#D9C7A7", "#5B1F1F"],
+              "weather": "cold clear night, felt and firelight", "mood": "wide dark, small warm fires",
+              "mockup": None},
 }
 
 
@@ -338,6 +354,7 @@ DRESSING = {
         ("WalnutWallPanels", (3000, -1980, 700), (6000, 40, 1400), "MI_Wall_Walnut", "#5C3A21", "Hall", None),
         ("LedgerStand", (1500, -820, 90), (120, 80, 180), "MI_Paper_Ledger", "#E8DCC8", "Hall", None),
         ("VelvetRopeLine", (4700, 320, 110), (400, 40, 220), "MI_RedCarpet", "#7F1D1D", "Hall", None),
+        ("PressPitRunner", (1200, 1200, 5), (400, 400, 10), "MI_RedCarpet", "#7F1D1D", "Hall", None),
     ],
     "L_Trial1_Riverside2008": [
         ("WetAsphaltDelancey", (0, 1000, 2), (1400, 5000, 4), "MI_Asphalt_Wet", "#1A1D24", "Street", None),
@@ -346,6 +363,9 @@ DRESSING = {
         ("NeonLuckyStar", (1150, 1250, 300), (20, 300, 120), "MI_CarGlass_Dark", "#FF3B30", "Bodega", None),
         ("LedgerNewsStand", (1000, 800, 90), (120, 80, 180), "MI_Paper_Ledger", "#E8DCC8", "Street", None),
         ("PuddleDecalRow", (0, 500, 3), (1200, 2000, 2), "MI_Asphalt_Wet", "#0F1420", "Street", None),
+        ("ShoeShopSign", (1800, -630, 300), (300, 20, 80), "MI_Wood_Floor", "#3B2F2F", "Cortaz", None),
+        ("PhotoFrame", (1700, -1150, 200), (60, 40, 80), "MI_Wood_Floor", "#6B4A2F", "Cortaz", None),
+        ("LedgerChanged", (1100, 850, 100), (100, 80, 20), "MI_Paper_Ledger", "#E8DCC8", "Street", None),
     ],
     "L_Intro_RiversHome": [
         ("WoodFloorLiving", (900, 0, 2), (600, 600, 4), "MI_Wood_Floor", "#6B4A2F", "LivingRoom", None),
@@ -353,6 +373,10 @@ DRESSING = {
         ("LedgerOnTable", (400, 0, 185), (60, 40, 10), "MI_Paper_Ledger", "#E8DCC8", "Hallway", None),
         ("BoardString", (1600, -650, 220), (20, 380, 240), "MI_Paper_Ledger", "#C9A227", "GarageBoard", None),
         ("CurtainsBedroom", (900, -980, 200), (200, 20, 280), "MI_RedCarpet", "#1E3A5F", "Bedroom", None),
+        ("HeelsPair", (600, 200, 20), (40, 30, 15), "MI_Metal_Corrugated", "#111111", "Hallway", None),
+        ("PhoneStand", (400, 300, 110), (40, 30, 20), "MI_Wood_Floor", "#3B2F2F", "Hallway", None),
+        ("DrawerFront", (1500, -500, 90), (120, 60, 180), "MI_Wood_Floor", "#5C4033", "GarageBoard", None),
+        ("VoicemailBox", (900, -650, 110), (40, 30, 20), "MI_Metal_Corrugated", "#374151", "Bedroom", None),
     ],
     "L_Intro_Funeral": [
         ("HeadstoneRow", (-800, 0, 80), (80, 1200, 160), "MI_Stone_Cemetery", "#8A8F98", "Cemetery", None),
@@ -360,12 +384,15 @@ DRESSING = {
         ("ChapelStone", (-1700, 0, 250), (600, 1200, 500), "MI_Stone_Cemetery", "#6E6A63", "Chapel", None),
         ("WetStonePath", (600, 0, 2), (2400, 400, 4), "MI_Concrete_Wet", "#3A3F46", "Cemetery", None),
         ("UmbrellaStand", (600, 600, 100), (100, 100, 200), "MI_Metal_Corrugated", "#111111", "Cemetery", None),
+        ("MournerBenchDress", (600, 400, 60), (200, 80, 120), "MI_Wood_Floor", "#3B2F2F", "Cemetery", None),
     ],
     "L_Intro_KillersHouse": [
         ("WoodFloorHouse", (1800, 0, 2), (600, 2000, 4), "MI_Wood_Floor", "#5C4033", "House", None),
         ("TVStand", (1850, -150, 60), (120, 160, 120), "MI_Wood_Floor", "#3B2F2F", "LivingRoom", None),
         ("GasCan", (1900, 700, 60), (40, 40, 120), "MI_Metal_Corrugated", "#B45309", "Kitchen", None),
         ("LedgerTVGuide", (1600, 0, 130), (60, 40, 10), "MI_Paper_Ledger", "#E8DCC8", "LivingRoom", None),
+        ("CashRollDress", (1900, 700, 60), (30, 20, 15), "MI_Paper_Ledger", "#C9A227", "Kitchen", None),
+        ("BackWindowFrame", (1300, -700, 200), (20, 200, 160), "MI_Wood_Floor", "#3B2F2F", "House", None),
     ],
     "L_Intro_Lab": [
         ("PortalRingTrim", (1200, 0, 320), (90, 820, 660), "MI_Chrome", "#9CA3AF", "LabHall", None),
@@ -373,6 +400,7 @@ DRESSING = {
         ("GlassCagePanels", (1900, 900, 180), (250, 250, 370), "MI_Glass_Frosted", "#BFE3E8", "LabHall", None),
         ("ControlDeskTops", (500, 900, 215), (320, 620, 10), "MI_Metal_Corrugated", "#111827", "ControlRoom", None),
         ("LedgerLabNotes", (500, 900, 230), (80, 60, 10), "MI_Paper_Ledger", "#E8DCC8", "ControlRoom", None),
+        ("CrewDeskDress", (800, 900, 110), (300, 400, 220), "MI_Metal_Corrugated", "#111827", "LabHall", None),
     ],
     "L_Hub_Lakemont": [
         ("BodegaAwning", (-1500, 900, 320), (400, 200, 20), "MI_RedCarpet", "#2E86AB", "Riverside", None),
@@ -429,6 +457,18 @@ DRESSING = {
         ("LedgerFile", (1000, 300, 185), (80, 60, 10), "MI_Paper_Ledger", "#D9C7A7", "Apartment", None),
         ("CoalSmoke", (-2200, 0, 150), (400, 400, 300), "MI_Concrete_Rough", "#4B5563", "Street", None),
     ],
+    "L_Anchor_Changan": [
+        ("ObservatoryWood", (-1000, 500, 100), (200, 120, 160), "MI_Wood_Floor", "#5C4033", "Observatory", None),
+        ("StarChart", (-1000, 500, 185), (120, 80, 10), "MI_Paper_Ledger", "#E8DCC8", "Observatory", None),
+        ("LanternRow", (500, -500, 150), (40, 40, 200), "MI_Metal_Corrugated", "#C0392B", "Street", None),
+        ("GateStone", (2000, 0, 150), (60, 200, 300), "MI_Stone_Cemetery", "#6E6A63", "Gate", None),
+    ],
+    "L_Anchor_Steppe": [
+        ("FeltTentCloth", (-1000, 500, 100), (300, 200, 200), "MI_RedCarpet", "#8C6A3F", "Camp", None),
+        ("CampFireStones", (-1500, 0, 40), (120, 120, 40), "MI_Stone_Cemetery", "#6E6A63", "Camp", None),
+        ("TrailDust", (1000, 1000, 2), (400, 400, 4), "MI_Concrete_Rough", "#8C6A3F", "Steppe", None),
+        ("RidgeGrass", (1500, -1000, 30), (300, 300, 60), "MI_Concrete_Rough", "#5B6B3A", "Steppe", None),
+    ],
 }
 
 # Map -> palette id the level is lit / graded in by default.
@@ -441,6 +481,7 @@ MAP_PALETTE = {
     "L_Josh_Campus": "S4", "L_Miami1989": "A1989",
     "L_Anchor_Bodega2010": "A2010", "L_Anchor_RobberyNight": "S0",
     "L_Anchor_Chicago1900s": "A1900",
+    "L_Anchor_Changan": "A0800", "L_Anchor_Steppe": "A1100",
 }
 
 

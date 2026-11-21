@@ -504,6 +504,6 @@ T1_SUSPICION_RATE = 45.0                        # % per second while too fast in
 T1_NOISE_ALERT = 40.0                           # alert % added per noise hazard (glass, floorboard)
 T1_ALERT_DECAY = 6.0                            # % per second (x3 while hidden)
 T1_SHIFT_DELAY = 3.0                            # seconds after the gas + candle before the snap-back
-T1_HOLD_SECONDS = {"hide_suits": 1.5, "lockpick": 3.0}
+T1_HOLD_SECONDS = {"hide_suits": 1.5, "lockpick": 3.0, "stairs": 2.0}   # B07a: slow climb, no running
 T1_SHIFT_CENTER = (1930.0, -870.0, 470.0)       # the kitchen stove (MPC Center is keyed here)
 T1_SHIFT_RADIUS = 3200.0                        # final burn radius (covers the building + the debris field)

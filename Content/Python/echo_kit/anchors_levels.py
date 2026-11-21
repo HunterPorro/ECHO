@@ -1,15 +1,19 @@
-"""Anchor level builders — greybox v0.1 for the three new maps.
+"""Anchor level builders — greybox v0.1 for the anchor maps.
 
 Same pattern as trials_levels.py: generated geometry + TriggerBoxes +
 PlayerStarts + Notes, all tagged ECHO_GEN so a re-run deletes them
 first. No binary .uasset is edited. Triggers, marks and checkpoints
 come from anchors_beats.py (one source of truth — the validator fails
-the build if a trigger leaves its map's bounds).
+the build if a trigger leaves its map's bounds); rescue-quest triggers
+come from rescue_anchors.py the same way.
 
 Maps:
     L_Anchor_Bodega2010    A2 — 2010 Delancey Street bodega, alive
     L_Anchor_RobberyNight  A3 — the night Isabella died, Rivers' house
     L_Anchor_Chicago1900s  A4 — early-1900s Chicago, raid aftermath
+    L_Anchor_Changan       R1 — Tang dynasty Chang'an (rescue quest)
+    L_Anchor_Steppe        R2 — Mongolia, 1100s (rescue quest)
+    (R3 reuses L_Anchor_Chicago1900s.)
 
 LIGHTS are applied by lighting.py at the end of build_map(), tagged
 ECHO.Light.<map>.<label>, retuned per beat by anchors_runtime.py.
@@ -26,6 +30,7 @@ from .util import (box, box_from_min_max, clear_generated_actors, component, log
                    spawn, tag, warn)
 from . import anchors_beats as AB
 from . import lighting as LT
+from . import rescue_anchors as RB
 
 GROUND = AB.GROUND
 CEIL = 340.0
@@ -48,6 +53,15 @@ DISTRICTS = {
         ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
         ("Alley", (-2500, -2000, 0), (-600, -1200, CEIL)),
     ],
+    AB.MAP_R1: [
+        ("Observatory", (-1500, 0, 0), (-500, 1000, CEIL)),
+        ("Street", (-2500, -2000, 0), (2500, -400, CEIL)),
+        ("Gate", (1500, -500, 0), (2500, 500, CEIL)),
+    ],
+    AB.MAP_R2: [
+        ("Camp", (-2000, -1000, 0), (-500, 1000, CEIL)),
+        ("Steppe", (-500, -2000, 0), (2500, 2000, CEIL)),
+    ],
 }
 
 PROPS = {
@@ -68,6 +82,18 @@ PROPS = {
         ("StreetCart", (-1500, 0, 100), (200, 120, 160), "Street", None),
         ("AlleyCrates", (-1800, -1600, 90), (200, 200, 180), "Alley", None),
     ],
+    AB.MAP_R1: [
+        ("ObservatoryTable", (-1000, 500, 100), (200, 120, 160), "Observatory", None),
+        ("ScrollStack", (-600, 900, 90), (120, 80, 60), "Observatory", None),
+        ("LanternPost", (500, -500, 120), (40, 40, 200), "Street", None),
+        ("GateArch", (2000, 0, 150), (60, 200, 300), "Gate", None),
+    ],
+    AB.MAP_R2: [
+        ("FeltTent", (-1000, 500, 100), (300, 200, 200), "Camp", None),
+        ("CampFire", (-1500, 0, 60), (120, 120, 40), "Camp", None),
+        ("TrailMarker", (1000, 1000, 90), (60, 60, 120), "Steppe", None),
+        ("RidgeRock", (1500, -1000, 100), (200, 200, 150), "Steppe", None),
+    ],
 }
 
 NPCS = {
@@ -83,6 +109,15 @@ NPCS = {
     AB.MAP_A4: [
         ("NeighbourBoy", (0, 100, GROUND), 0),
         ("SquadAgent", (800, -300, GROUND), 180),
+    ],
+    AB.MAP_R1: [
+        ("Scholar", (-1000, 600, GROUND), 0),
+        ("SquadAgent", (0, -1000, GROUND), 180),
+    ],
+    AB.MAP_R2: [
+        ("Boy", (-1000, 400, GROUND), 0),
+        ("Elder", (-1500, 100, GROUND), 0),
+        ("SquadAgent", (500, 0, GROUND), 180),
     ],
 }
 
@@ -101,6 +136,16 @@ LIGHTS = {
         ("ApartmentLamp", (800, 0, 300), 2700, 500, 1500),
         ("HallLamp", (0, 0, 300), 2700, 400, 1200),
         ("StreetLamp1900", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    AB.MAP_R1: [
+        ("ObservatoryLamp", (-1000, 500, 300), 2700, 500, 1500),
+        ("StreetLampChangan", (0, -1000, 300), 4500, 400, 1200),
+        ("GateLamp", (2000, 0, 300), 2700, 400, 1200),
+    ],
+    AB.MAP_R2: [
+        ("CampFireLight", (-1500, 0, 200), 2200, 400, 1200),
+        ("TentLamp", (-1000, 500, 300), 2700, 300, 1000),
+        ("SteppeMoon", (1000, 0, 3000), 6500, 700, 4000),
     ],
 }
 
@@ -184,9 +229,17 @@ def _gameplay(map_name):
     spawn(unreal.PlayerStart, (ps[0], ps[1], ps[2] + 90.0), (0, ps[3], 0),
           "PlayerStart_Anchors_%s" % map_name, "Anchors/Gameplay")
     beats = [b for b in AB.BEATS if b["map"] == map_name]
+    # Rescue quests (rescue_anchors.py): their beats live in RB, not AB.
+    # R3 plays on the A4 map, so its triggers land here alongside A4's.
+    rbeats = [b for b in RB.BEATS if RB.QUESTS[b["quest"]]["map"] == map_name]
     for tid, (kind, c, size, beat, text, extra) in AB.TRIGGERS.items():
         b = AB.beat(beat)
         if b is None or b["map"] != map_name:
+            continue
+        _trigger(tid, kind, c, size, beat, text, extra)
+    for tid, (kind, c, size, beat, text, extra) in RB.TRIGGERS.items():
+        b = RB.beat(beat)
+        if b is None or RB.QUESTS[b["quest"]]["map"] != map_name:
             continue
         _trigger(tid, kind, c, size, beat, text, extra)
     for tid, (kind, c, size, beat, text, extra) in AB.TRIGGERS.items():
@@ -204,7 +257,7 @@ def _gameplay(map_name):
         tp = spawn(unreal.TargetPoint, (x, y, z + 90.0), (0, yaw, 0),
                    "MARK_%s" % name, "Anchors/Gameplay/Marks")
         _add_tags(tp, ["A", "A.Mark", "A.Mark.%s" % name])
-    for b in beats:
+    for b in beats + rbeats:
         x, y, z, yaw = b["checkpoint"]
         tp = spawn(unreal.TargetPoint, (x, y, z + 90.0), (0, yaw, 0),
                    "CHECKPOINT_%s" % b["id"], "Anchors/Gameplay/Checkpoints")
@@ -212,8 +265,8 @@ def _gameplay(map_name):
     for name, loc, yaw in NPCS.get(map_name, []):
         a = spawn(unreal.StaticMeshActor, loc, (0, yaw, 0), "A_NPC_%s" % name, "Anchors/Cast")
         _add_tags(a, ["A", "A.NPC", "A.NPC.%s" % name])
-    for b in beats:
-        k = AB.TRIGGERS.get(b["trigger"])
+    for b in beats + rbeats:
+        k = AB.TRIGGERS.get(b["trigger"]) or RB.TRIGGERS.get(b["trigger"])
         if not k:
             continue
         try:
@@ -255,9 +308,9 @@ def build_map(map_name):
 
 
 def build_all():
-    for map_name in (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4):
+    for map_name in (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4, AB.MAP_R1, AB.MAP_R2):
         build_map(map_name)
-    log("anchors levels done: %s" % ", ".join((AB.MAP_A2, AB.MAP_A3, AB.MAP_A4)))
+    log("anchors levels done: %s" % ", ".join((AB.MAP_A2, AB.MAP_A3, AB.MAP_A4, AB.MAP_R1, AB.MAP_R2)))
 
 
 def export_layout():

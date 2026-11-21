@@ -41,10 +41,23 @@ SPEAKERS = {
     # Intro (Rivers, unless named).
     "P02": "Rivers", "P04": "Assistant", "P05": "Isabella",
     "R02": "Rivers", "S02": "Assistant", "T03": "Witmore",
+    # Intro deepening (Sprint 1): the board chair, the driver, the
+    # detective, Aunt Celia, the lab crew.
+    "P02a": "Marlow", "I01a": "Eddie", "R01a": "Okafor",
+    "R02a": "Celia", "S01a": "Priya",
+    # Trial 1 deepening (Sprint 1): the beat cop.
+    "B03a": "Officer",
     # Quests.
     "Q_FAR_CONVOY.B2": "FAR Commander",
     "Q_HUB_RECRUIT.B2": "FAR Recruiter",
     "Q_HUB_SURVIVORS.B2": "Dylan",
+    # Hub side content (quest_beats.py): the tip caller, Witmore, the
+    # investor, the survivor, the caravan commander.
+    "Q_S0_TIPLINE.B1": "Tip Caller",
+    "Q_S0_WITMORE.B3": "Witmore",
+    "Q_S0_INVESTOR.B2": "Investor",
+    "Q_S1A_FAMILIES.B2": "Survivor",
+    "Q_S3_CARAVAN.B2": "FAR Commander",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -87,9 +100,13 @@ SUBTITLE_STYLE = {
     "speaker_colours": {"Rivers": "#E8C86A", "Isabella": "#E8A0A0", "Josh": "#9AC8E8",
                         "Ava": "#C8A0E8", "Dylan": "#A0D8A0", "Witmore": "#D8D8D8",
                         "FAR Leader": "#E8B060", "FAR Commander": "#E8B060",
+                        "FAR": "#E8B060", "Marlow": "#C9A227", "Eddie": "#9AC8E8", "Okafor": "#B0C8D8",
+                        "Celia": "#E8A0A0", "Priya": "#A0D8A0", "Officer": "#B0C8D8",
                         "FAR Recruiter": "#E8B060", "Assistant": "#B0B0B0",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
+                        "Tip Caller": "#D8D8A0", "Investor": "#C9A227",
+                        "Survivor": "#A0D8A0",
                         "narrator": "#FFFFFF"},
     "note": "The speaker NAME is always printed. Colour is decoration, never information.",
 }
@@ -240,12 +257,16 @@ def subtitle_for(beat_id):
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
+    from . import rescue_anchors as RB
+    from . import trial1_beats as T1B
     from . import trials_beats as TRB
     for source, order, default in ((IB.DIALOGUE, "text_response_tag", _DEFAULT_SPEAKER["intro"]),
                                    (QB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["quest"]),
                                    (JB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["josh"]),
                                    (TRB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["trials"]),
-                                   (AB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"])):
+                                   (AB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
+                                   (RB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
+                                   (T1B.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["trials"])):
         if beat_id in source:
             choices = DLG.normalize_choices(beat_id, source[beat_id], order)
             speaker = SPEAKERS.get(beat_id, default)
@@ -265,8 +286,10 @@ def all_subtitled_beats():
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
+    from . import rescue_anchors as RB
+    from . import trial1_beats as T1B
     from . import trials_beats as TRB
-    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE)
+    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE) | set(T1B.DIALOGUE)
     return sorted(beats | set(NARRATION))
 
 
@@ -279,11 +302,13 @@ def validate_accessibility():
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
+    from . import rescue_anchors as RB
+    from . import trial1_beats as T1B
     from . import trials_beats as TRB
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
-                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE))
+                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE))
     covered = 0
-    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE):
+    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE, RB.DIALOGUE, T1B.DIALOGUE):
         for bid in source:
             caps = subtitle_for(bid)
             if not caps:
