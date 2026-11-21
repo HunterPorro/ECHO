@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 330 beats total —
-intro 33, Trial 1 20, Trials 2–7 52, Josh arc 75, hub quests 75,
-anchors 24, historic 40, rescue 11. 26 hub quests. 31 chapters
-(P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
+Counts (Nov 21, 2026, all validated offline): 370 beats total —
+intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 75,
+anchors 24, historic 40, rescue 11. 31 quests (26 hub + 5 historic).
+31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
 
@@ -57,7 +57,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | T1-12 | B12 Aftermath + B12a Ledger: walk to the Lucky Star, read the changed front page | Check the Ledger front page is the S1 version; check the handoff to ch. 7 | NOT RUN |
 | T1-13 | Night vs 11 AM: T1_LOOK is "night" — the script says 11 AM | **Open decision for Hunter (Q, design doc). Do not "fix" in a playtest.** | BLOCKED — Hunter's call |
 
-### Trials 2–7 (ch. 6b, 6c, T4–T7) — 52 beats
+### Trials 2–7 (ch. 6b, 6c, T4–T7) — 74 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | TR-01 | Trial 2 (ch. 6b, 1978 fire): save the child or the building (T2B.6) | Real branch: check `saved_child_1978` / `saved_building_1978` flag + the present-day effect | NOT RUN |
@@ -69,12 +69,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TR-07 | Trials 4–7 (as Unit 14): each hands back to the Josh chapter that experiences the ripple | T4 → 11b, T5 → 12, T6 → 13c, T7 → 15; check the ripple lands in the right chapter | NOT RUN |
 | TR-08 | Trial targets are inventions, not Hunter-approved | **Confirm with Hunter before treating any Trial 2–7 target as final** | BLOCKED — Hunter's call |
 
-### Josh arc (ch. 7–19 + E) — 75 beats, 5 maps
+### Josh arc (ch. 7–19 + E) — 93 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | J-01 | Ch. 7: Josh remembers the original timeline | Check the opening beats land the premise (his dad alive) | NOT RUN |
 | J-02 | Ch. 8 Death Squad interludes (9 beats) | Khan flash is Timeline Sight only — no input, no combat, no choice | NOT RUN |
-| J-03 | Ch. 10 Code Red Convoy (8 beats): ram / PIT / defib / helicopter | `D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`; check the convoy state machine reaches the gates | NOT RUN |
+| J-03 | Ch. 10 Code Red Convoy (9 beats): ram / PIT / defib / helicopter | `D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`; check the convoy state machine reaches the gates | NOT RUN |
 | J-04 | Ch. 11b Severed Line (7 beats) | Check the set-piece camera rails + slow motion | NOT RUN |
 | J-05 | Ch. 13b field rig unlock: no time travel before it | `D.travel("A2")` before 13b: refused, "No field rig yet" | NOT RUN |
 | J-06 | Ch. 15 Ava's death: fixed point, not a choice | No save-Ava option exists; the beat plays | NOT RUN |
@@ -85,10 +85,10 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-11 | Traversal: 6 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops) | `D.climb()`; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
 
-### Hub + side quests — 26 quests, 75 beats, map L_Hub_Lakemont
+### Hub + side quests — 31 quests (26 hub + 5 historic), 75 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
-| H-01 | Quest list: `D.quests()` shows all 26 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
+| H-01 | Quest list: `D.quests()` shows all 31 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
 | H-02 | FAR trust gate: S3a needs trust ≥ 3 | Complete 3 FAR quests, check the gate opens; complete 2, check it stays shut | NOT RUN |
 | H-03 | Quest expiry: move the timeline past a quest's window | Check the quest lands in the Erased log with the plain-language note | NOT RUN |
 | H-04 | Convoy choice (Q_FAR_CONVOY.B2): ambush vs sabotage | Check the flag + the later-chapter read | NOT RUN |
@@ -180,20 +180,18 @@ consistent.
    not move in-editor until they exist.
 7. **No rescue director wrapper.** `RescueDirector` is pure Python;
    there is no PIE runtime for R1/R2/R3 yet.
-8. **No historic-quest registration.** `HISTORIC_QUESTS` was not
-   appended to `quests.py` (deferred to avoid colliding with the
-   NPC-AI tranche's edits to that file). The append is one step —
-   `from .historic_beats import HISTORIC_QUESTS;
-   QUESTS.extend(HISTORIC_QUESTS)` — but it needs a validator
-   adjustment first: `_quests` iterates every quest in `Q.QUESTS`
-   and expects playable beats in `QB.BEATS`, and historic beats live
-   in `HB.BEATS`, not `QB`. Update `_quests` to skip `Q_HIST_*`
-   quests (they are validated by `_historic`) before appending.
+8. **Historic-quest registration — DONE.** `HISTORIC_QUESTS` was
+   appended to `quests.py` during the Sprint 3 landing (31 quests
+   total) with the `_quests` validator adjustment the plan doc
+   predicted. The quests are in the hub quest list and playable
+   through both the historic director and the hub quest list.
 9. **Historic dialogue has no subtitles or VO.** `HB.DIALOGUE` is
    validated by `validate_dialogue` but is not in
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
-   was not done in this tranche.
+   was not done in this tranche. Note the Sprint 3 dialogue beats
+   ARE covered (71 subtitled, 62 VO) — only the historic five are
+   missing.
 10. **Historic maps have no performance budget rows.** The 5
     `L_Historic_*` maps are not in `performance.py` `MAP_BUDGET`
     (23 rows cover the other maps). Add 5 rows + update the count
@@ -217,14 +215,15 @@ consistent.
     2–3 → Josh arc → Trials 4–7 → finale).
 15. **Gala + Trial 1 actor counts unmeasured offline.** No mock
     target of their own; measure in the editor.
-16. **Hub-life merge pending.** `hub_life.py` (Sprint 2 deepening:
-    26 ambient NPCs, 22 district changes, 12 companion
-    conversations, 8 collectibles) is additive-only and validated
-    standalone (`hub_life_validate.py` PASSED), but its `register()`
-    merge payload has not been applied to the shared systems and
-    there is no `_hub_life` section in `echo_validate.py` yet. Apply
-    `HL.register()` and add the section before treating hub life as
-    wired in.
+16. **Hub-life merge — DONE.** `hub_life.py` (Sprint 2 deepening)
+    is merged: `HL.register()` runs from the hub build path (the hub
+    mock spawns its 22 district-change props + 26 ambient-NPC
+    mannequins, 409 actors total) and `echo_validate.py` has a
+    `_hub_life` section. What is still NOT built is the greybox
+    geometry for those 22 district changes (they are prop labels +
+    centres for a later greybox pass) and the patrol specs for the
+    26 NPCs (waypoints are inside their districts; the specs are a
+    laptop/merge step per `hub_life.register()`).
 
 ## Bug tracker
 

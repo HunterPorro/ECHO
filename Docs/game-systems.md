@@ -203,7 +203,7 @@ D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
 D.breath() / D.pick_floor() / D.climb() / D.ram() / D.defib() / D.heli() /
 D.skip()`), and 5 greybox maps in
 `josh_levels.py` (`L_Josh_Riverside`, `L_Josh_Sewers`,
-`L_Josh_FAR`, `L_Josh_Campus`, `L_Miami1989` — 481 actors under the
+`L_Josh_FAR`, `L_Josh_Campus`, `L_Miami1989` — 536 actors under the
 fake Unreal). The arc: Josh remembers the original timeline, the
 F.A.R. recruits him, the sewer infiltration of Rivers Industries,
 Ava's death (scripted fixed point, no save branch), the spider +
@@ -409,9 +409,12 @@ packaging table marks `npc_ai` blocked on them.
   rescue exists (needs Hunter's explicit call).
 
 **Corrected this pass (measured, not claimed):** the hub mock now
-spawns 361 actors (was 226 at `ba6118d` — the growth is the 13 new
-side quests' 37 beats plus the historic quests' 12 beats), so the
-hub budget went 300 → 400. Intro mock 288 (was 239). Design mock
+spawns 409 actors (was 226 at `ba6118d` — the growth is the 13 new
+side quests' 37 beats plus the historic quests' 12 beats plus the
+hub-life merge's 48: 22 district-change props + 26 ambient-NPC
+mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
+288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
+their triggers/notes). Design mock
 111 (88 dressing + 23 cameras), budget 100 → 120. 370 beats total
 (intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75,
 anchors 24, historic 40, rescue 11). Full test plan:
@@ -425,9 +428,9 @@ result: no chapter has run in Unreal yet.
 # offline first — must pass before any push
 python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (361 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (409 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
-python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (481 actors, 0 failures)
+python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (536 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
 python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (277 actors, 0 failures)
 python3 Kit/tools/mock_run.py historic            # historic levels build under a fake Unreal (297 actors, 0 failures)
@@ -477,7 +480,7 @@ checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
 (178 actors) under a fake Unreal. The Josh arc adds: 93 beats, 124
-triggers, 5 maps (481 actors, 0 failures), state diffs S1b–S5, combat/
+triggers, 5 maps (536 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
 whole arc (all 93 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
@@ -585,7 +588,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).
 - **Performance (`performance.py`):** budget rows for all 23 maps
-  (hub measured 361 actors, design 111 — corrected this pass from the
+  (hub measured 409 actors, design 111 — corrected this pass from the
   stale 226 / 91), FPS targets (1080p Medium 30 fps on the Radeon
   880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
   guidance for all 8 sourced models. The gala and Trial 1 maps are
