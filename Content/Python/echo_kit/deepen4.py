@@ -9,11 +9,13 @@ themselves live where they belong — `anchors_beats.py` (9 new beats,
 registrations those tables need in the shared systems live here, and
 `register()` merges them into the shared module globals:
 
-    dialogue.CHOICE_EFFECTS   the 14 real choice effects (A2B.7c take/
+    dialogue.CHOICE_EFFECTS   the 20 real choice effects (A2B.7c take/
                               leave; H1B.7b give/keep; H3B.7b copy/leave;
                               H5B.7b rub/leave; deepening 2: A2B.7d tell/
                               lie, A3B.6d warn/stay silent, A4B.7d tell/
-                              say nothing)
+                              say nothing; deepening 3: A2B.7f tell/lie,
+                              A3B.6f warn/stay silent, A4B.7f tell/say
+                              nothing)
     puzzles.PUZZLES / LINK_DATASETS
                               the 1 new deduction puzzle (A2B.7b, the
                               closing routine)
@@ -124,6 +126,33 @@ CHOICE_EFFECTS = {
     ("A4B.7d", "say_nothing"): {
         "flag": "a4b_silent_boy",
         "followup": "Silence. In the present, the name stays on the page — and the boy keeps the father he remembers.",
+    },
+    # Anchors deepening 3 (Nov 21): one real choice per anchor, before
+    # the return — the flag is read by the anchor's Sight close (.g).
+    # Verbatim matches dialogue.py (register() collides otherwise).
+    ("A2B.7f", "tell_him"): {
+        "flag": "a2c_told_regular",
+        "followup": "He will come back tomorrow, and the shop will be a ruin. The present remembers the warning, not the shop.",
+    },
+    ("A2B.7f", "lie_to_him"): {
+        "flag": "a2c_lied_regular",
+        "followup": "He believes the shop is fine. The present remembers the lie, and the bread, and the regular who kept coming back.",
+    },
+    ("A3B.6f", "warn_her"): {
+        "flag": "a3c_warned_again",
+        "followup": "She is already inside, and the light stays on. The night does not change — the fixed point holds, and the warning is only words, twice over.",
+    },
+    ("A3B.6f", "stay_silent"): {
+        "flag": "a3c_silent_again",
+        "followup": "Silence. The night goes on exactly as it always did — it never could have gone another way, and now it never will.",
+    },
+    ("A4B.7f", "tell_her"): {
+        "flag": "a4c_told_landlady",
+        "followup": "She knows the names are what the squad wanted. In the present, the landlady sweeps a hallway that remembers.",
+    },
+    ("A4B.7f", "say_nothing"): {
+        "flag": "a4c_silent_landlady",
+        "followup": "Silence. In the present, the name stays on the page, and the boy keeps the father he remembers.",
     },
 }
 

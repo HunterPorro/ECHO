@@ -1,9 +1,9 @@
 # ECHO — Josh arc deepening 3 + epilogue lenses (Sprint 6 of the second 10, Nov 21, 2026)
 
 Josh arc 107 → **119 beats**. Three new ending lenses (12 → **15**).
-Six new walk-and-talks (conversations 48 → **54**). Campaign 652 → **664
-beats** (700 in the data with the 36 Rivers interludes), 794 → **806
-triggers**, subtitled 156 → **166**, VO 144 → **154 beats / 309 lines**,
+Six new walk-and-talks (conversations 48 → **54**). Campaign 652 → **682
+beats** (718 in the data with the 36 Rivers interludes), 794 → **824
+triggers**, subtitled 156 → **175**, VO 144 → **163 beats / 327 lines**,
 dialogue beats 139 → **149** (302 options), full-campaign walk 166 → **178
 beats**, slice 2: 52 → **55 beats**, slice 3: 27 → **30 beats**. Josh mock
 578 → **614 actors** (budget 700). QA cases 269 → **281** (JD3/EL3, all

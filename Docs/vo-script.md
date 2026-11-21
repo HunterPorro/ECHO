@@ -65,7 +65,7 @@ scripted.
    foreman, the clerk); the beat's speaker from
    `accessibility.SPEAKERS` otherwise; Josh narrating for the lines
    that are narration ("You step in..."). The cast is
-   `vo_script.VO_SPEAKERS` (44 names, including the one-line parts
+   `vo_script.VO_SPEAKERS` (55 names, including the one-line parts
    added in the completion pass: Arsonist, Tenant, Waiter, Watchman,
    Judge, Postman, Neighbour, Protester).
 3. **Lines are speakable.** 5 to 70 words, plain sentences, no em

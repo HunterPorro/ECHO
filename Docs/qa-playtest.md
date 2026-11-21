@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 664 beats total —
-intro 33, Trial 1 20, Trials 2–7 105, Josh arc 119, hub quests 158,
-anchors 40, historic 172, rescue 11, epilogue 6. 53 quests (33 hub + 20 historic).
+Counts (Nov 21, 2026, all validated offline): 682 beats total —
+intro 33, Trial 1 20, Trials 2–7 117, Josh arc 119, hub quests 158,
+anchors 46, historic 172, rescue 11, epilogue 6. 53 quests (33 hub + 20 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -73,7 +73,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | VS-11 | Slice judgement pass: the three "does it feel real" questions | Gala (segment 1), the street (segment 7), the snap-back (segment 9): note what reads as greybox vs what reads as a game, per Docs/vertical-slice.md | NOT RUN |
 | VS-12 | Slice regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice` | Both must still pass with 53 beats before the next playtest counts | NOT RUN |
 
-### Trials 2–7 (ch. 6b, 6c, T4–T7) — 105 beats
+### Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | TR-01 | Trial 2 (ch. 6b, 1978 fire): save the child or the building (T2B.6) | Real branch: check `saved_child_1978` / `saved_building_1978` flag + the present-day effect | NOT RUN |
@@ -90,6 +90,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TD2-04 | Deepening 2: T5B.7c The Docket's Second Case (pick puzzle) | Pick the wrong case first (rejected, 1 wrong), then the protest permit — the beat completes and the docket shows both cases | NOT RUN |
 | TD2-05 | Deepening 2: new patrols `trials_saved_block` (T2 map) and `trials_plaza_guard` (T7 map) | Walk the block / the plaza; the patrol loops its waypoints and stays inside the map | NOT RUN |
 | TD2-06 | Deepening 2: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
+| TD3-01 | Deepening 3: each trial's morning-after choice (T2B.12e, T3B.12e, T4B.7d, T5B.7d, T6B.7d, T7B.7d) | Play the choice; check the flag lands and the followup line plays; the trial outcome is unchanged either way | NOT RUN |
+| TD3-02 | Deepening 3: each trial's Sight close reads its choice flag (T2B.12f, T3B.12f, T4B.7e, T5B.7e, T6B.7e, T7B.7e) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| TD3-03 | Deepening 3: T2B.12f The Block's New Name (pick puzzle) | Pick the wrong name first (rejected, 1 wrong), then the tenant's name — the beat completes and the cornerstone shows both names | NOT RUN |
+| TD3-04 | Deepening 3: T5B.7e The Judge's Next Ruling (pick puzzle) | Pick the wrong ruling first (rejected, 1 wrong), then the injunction — the beat completes and the docket shows the ruling | NOT RUN |
+| TD3-05 | Deepening 3: new patrols `trials_rooftop_watch` (T2 map) and `anchors_street_cop` (A4 map) | Walk the rooftops / the street; the patrol loops its waypoints and stays inside the map | NOT RUN |
+| TD3-06 | Deepening 3: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
 
 ### Josh arc (ch. 7–19 + E) — 107 beats, 5 maps
 | # | Case | How | Status |
@@ -163,7 +169,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | LF2-06 | Sewer lab valves + sample | Open the 3 valves in any order (checklist), take the sample (collectible `Q_SewerSample`); check the sample is in the bag and the B6 close seals the drain | NOT RUN |
 | HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 40 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 46 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
@@ -177,6 +183,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD2-04 | Deepening 2: A2B.7d the lie is remembered, not the shop | Lie to the neighbour; check the present remembers the lie and the shop is still a ruin | NOT RUN |
 | AD2-05 | Deepening 2: A4B.7d the boy learns his father's name | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
 | AD2-06 | Deepening 2: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep2`); re-check after any beat edit | NOT RUN |
+| AD3-01 | Deepening 3: each anchor's pre-return choice (A2B.7f, A3B.6f, A4B.7f) | Play the choice; check the flag lands and the followup line plays; the anchor still returns to 13b | NOT RUN |
+| AD3-02 | Deepening 3: each anchor's Sight close reads its choice flag (A2B.7g, A3B.6g, A4B.7g) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| AD3-03 | Deepening 3: A3B.6f the warning cannot stick — the fixed point holds, twice over | Warn the neighbour again; check the night does not change and the return still snaps back with the +25 headache | NOT RUN |
+| AD3-04 | Deepening 3: A2B.7f the lie is remembered, not the shop | Lie to the regular; check the present remembers the lie and the shop is still a ruin | NOT RUN |
+| AD3-05 | Deepening 3: A4B.7f the landlady knows what the squad wanted | Tell the landlady; check the present-day name on the page matches what you told her | NOT RUN |
+| AD3-06 | Deepening 3: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep3`); re-check after any beat edit | NOT RUN |
 
 ### Historic quests (H1–H20) — 172 beats, 20 maps
 | # | Case | How | Status |

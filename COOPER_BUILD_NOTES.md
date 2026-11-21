@@ -3329,3 +3329,82 @@ to confirm the ending is still The Witness on the main path and
 The Quiet Return on the cold slice-3 walk; VO recording for the 10
 new beats. Everything in "Still needs the laptop" from §49
 still stands.
+
+## §51 — Sprint 7 of the second 10: Trials 2–7 + anchors deepening 3 (Nov 21, 2026)
+
+**What was built:** 12 new Trial beats (Trials 105 → 117) and 6 new
+anchor beats (anchors 40 → 46), same shape as deepening 2 — a
+real-choice dialogue beat, then a Sight close that reads the flag
+the choice set. One pair per trial / anchor, appended after each
+chapter's aftermath close (trials) or inserted just before each
+return beat (anchors). Campaign 664 → **682 beats** (718 in the
+data with the 36 Rivers interludes), 806 → **824 triggers**, 166 →
+**175 subtitled**, 154 → **163 VO beats / 327 lines** (cast 48 →
+55: Mother, Daughter, Operator, Boy, Mayor, Regular, Landlady),
+149 → **158 dialogue beats / 320 options**, 47 → **49 puzzles**,
+71 → 86 patrols in `patrols.py`, **293 QA cases, all NOT RUN**.
+
+**The beats:** T2B.12e The Boy's Mother / T2B.12f The Block's New
+Name (pick puzzle: the tenant, not the boy or the landlord);
+T3B.12e The Donor's Daughter / T3B.12f The Plaza, at Night; T4B.7d
+The Crane Operator, Again / T4B.7e The Site, After the Men Leave;
+T5B.7d The Judge, Again / T5B.7e The Judge's Next Ruling (pick
+puzzle: the injunction, not the appeal or the resignation); T6B.7d
+The New Family's Boy / T6B.7e The House, at Dusk; T7B.7d The Mayor,
+Again / T7B.7e The Podium, at Night. Anchors: A2B.7f The Regular,
+Again / A2B.7g The Counter, in the Present; A3B.6f The Neighbour's
+Light / A3B.6g The House, in the Present (the warning cannot stick
+— fixed point proved twice over); A4B.7f The Landlady, Again /
+A4B.7g The Street, in the Present. New patrols:
+`trials_rooftop_watch` (T2 map), `anchors_street_cop` (A4 map).
+Choices change what the present remembers, never the trial
+outcome; no new ripples, shifts, micro-ripples, or fixed-point
+touches; anchors stay observation-only. Trial targets remain
+inventions, NOT Hunter-approved.
+
+**Validators:** new `echo_validate._trials_anchors_deep3` section
+(counts, chapter-end beats, anchor second-to-last Sight closes,
+RETURN_TO unchanged, both puzzles solve right/wrong, all 9 new
+choices set their flags, reads_flags produced before read, patrols
+in bounds, no new shift, no anchor fixed-point/micro-ripple, all 9
+new beats VO-scripted). Pins updated in echo_validate, audit6,
+mock_run, deepen3_validate, deepen4_validate, performance,
+puzzles (expected-keys set), editor_tools. **All green:**
+echo_validate PASSED, intro_validate OK, deepen3_validate PASSED
+(117 beats), deepen4_validate PASSED (46 beats), mock_run all
+0 failures, audit6 0 FIX / 18 notes, campaign_walk 178 beats,
+ending The Witness (unchanged — the new beats are not on the
+walk's path).
+
+**Two real budget moves, measured live:** trials mock 518 → 554
+actors (budget 550 → 600), anchors 333 → 351 (budget 350 → 400).
+`_qa_audit_10`'s live re-run caught both — the pins had not
+drifted, the stages had outgrown them. Budget follows the measured
+count (hub precedent). **Two script fixes while building:** the
+`/tmp/deep3_edits.py` T3 anchor assumed T3B.12d had a
+`reads_flags` line it does not have (anchor is the beat block's
+end instead), and the VO cast was 48 names, not 44 — the sprint-7
+plan's "44 → 51" was stale; the true move is 48 → 55.
+
+**Live-doc fixes along the way:** `Docs/game-systems.md` (682/718,
+824 triggers, 175/163/327, 158 dialogue + 5 barks), `Docs/qa-playtest.md`
+(682, Trials 117, Anchors 46, TD3/AD3 cases), `Docs/UNREAL-BUILD-GUIDE.md`
+(46 commits, 682/718, 49 puzzles, Trials 117, VO 163/327),
+`Docs/GROK-HANDOFF.md` (682/718, 824 triggers, 158 dialogue /
+320 options), `Docs/vo-script.md` (cast 55), `Docs/josh-epilogue-deep3-plan.md`
+(682/718, 824 triggers, 175/163/327), `Docs/audio-menus-accessibility.md`
+(subtitles 175, 158 dialogue beats). New `Docs/trials-anchors-deep3-plan.md`.
+Dated sections keep their at-the-time totals per the sprint-10
+rule — notably the deepening-2 section in `Docs/trials-plan.md`
+still says "71 patrols"; the live total is 86.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 46 after this commit — the Nov 21 bundle covers
+only through `80ef2d3`, and its part links expire Nov 23, 07:26
+UTC); build the 18 new beats in PIE and run TD3-01–TD3-06 and
+AD3-01–AD3-06 (all NOT RUN); VO recording for the 9 new beats.
+Everything in "Still needs the laptop" from §50 still stands.

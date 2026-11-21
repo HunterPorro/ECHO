@@ -7,13 +7,13 @@ no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
 **Current state (Nov 21, 2026, after sprint 6 of the second 10):**
-45 local commits, nothing pushed via git. 664 campaign beats (700 in
-the data with the 36 Rivers interludes), 53 quests, 166 subtitled,
-154 VO beats / 309 lines (scripted only — no recording exists).
+46 local commits, nothing pushed via git. 682 campaign beats (718 in
+the data with the 36 Rivers interludes), 53 quests, 175 subtitled,
+163 VO beats / 327 lines (scripted only — no recording exists).
 84 sourced assets / 21 models / 11 HDRIs on disk under
 `Content/ECHO/Imported/` (~322 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (178 beats), 45 combat encounters,
-16 traversal routes, 47 puzzles, 11 cinematics, 7 set pieces.
+16 traversal routes, 49 puzzles, 11 cinematics, 7 set pieces.
 All offline validators pass; every QA case (269) is NOT RUN.
 
 ---
@@ -188,7 +188,7 @@ one unblocks the next:
 |---|---|---|---|
 | slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 55 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
 | slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 30 beats, 4 maps | VS3-01–VS3-12 |
-| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 105 beats, 6 maps | deepen3_validate pins + mock_run trials |
+| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 117 beats, 6 maps | deepen3_validate pins + mock_run trials |
 | hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 32 hub quests | SC-01–SC-06 (side chains) |
 | anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 40 beats | AD2-01–AD2-06 |
 | historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H20, 172 beats | HS-01–HS-08 |
@@ -231,7 +231,7 @@ what is NOT RUN).
   (`LS_Prologue_Unveiling`, `LS_Trial1_Flythrough`,
   `LS_Trial1_Shift`) already have MRQ presets from the original
   build.)
-- **VO recording** — all 154 VO beats / 309 lines are scripted,
+- **VO recording** — all 163 VO beats / 327 lines are scripted,
   none recorded.
 - **Trial 1 look**: `T1_LOOK` is `"night"` in the data; the script
   says 11 AM. That is Hunter's call, not yours (see
@@ -248,8 +248,8 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 53 quests, 10 timeline states |
-| `deepen3_validate.py` | Trials 2–7: 105 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 664, subtitled 166, VO 154), performance budgets, doc-count claims |
+| `deepen3_validate.py` | Trials 2–7: 117 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
+| `audit6.py` | Counts vs docs (campaign 682, subtitled 175, VO 163), performance budgets, doc-count claims |
 | `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 518, hub 672, josh 614, intro 288, design 137, trial1 617, all 492, anchors 333, historic 1227, rivers 117) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume

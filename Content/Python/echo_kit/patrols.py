@@ -150,6 +150,14 @@ PATROLS = {
     # trial maps' bounds.
     "trials_saved_block": {"mode": "loop", "speed": 80.0, "pause": 2.0,
                            "waypoints": [(1500, 0, 120), (1000, 0, 120), (1500, 500, 120)]},
+    # Trials / anchors deepening 3 (Nov 21): the watchman on the
+    # saved block's rooftops (T2 map) and the Chicago beat cop on the
+    # street after the raid (A4 map). Both loop their waypoints and
+    # stay inside their maps.
+    "trials_rooftop_watch": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                             "waypoints": [(-500, 0, 120), (0, 0, 120), (500, 0, 120)]},
+    "anchors_street_cop": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                           "waypoints": [(-1500, 0, 120), (-1800, -800, 120), (-2200, 0, 120)]},
     "trials_plaza_guard": {"mode": "loop", "speed": 100.0, "pause": 1.5,
                            "waypoints": [(-1500, 0, 120), (-1000, 0, 120), (-1500, 500, 120)]},
     # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /

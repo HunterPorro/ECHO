@@ -218,6 +218,23 @@ BEAT_LIGHTS = {
     "T6B.7c": {"HouseLamp": 1.2, "StreetLamp": 0.4},
     "T7B.7b": {"GarageLamp": 0.8, "CityHallLamp": 1.0},
     "T7B.7c": {"PlazaLamp": 1.2, "CityHallLamp": 0.4},
+    # Trials deepening 3 (Nov 21): +2 beats per trial. Every entry
+    # reuses a light that already exists on that trial's map — the
+    # morning-after beats keep the saved-block / plaza / site lamps
+    # up, and the Sight closes dim the room lamp so the present
+    # reads through the past in one shot.
+    "T2B.12e": {"TenementLamp": 1.0, "SavedBlockLamp": 0.8},
+    "T2B.12f": {"SavedBlockLamp": 1.2, "FireGlow": 0.2},
+    "T3B.12e": {"PlazaGlow": 1.0, "HallChandelier": 0.8},
+    "T3B.12f": {"PlazaGlow": 1.2, "HallChandelier": 0.4},
+    "T4B.7d": {"SiteFlood": 0.8, "OfficeLamp": 1.0},
+    "T4B.7e": {"TrackMoon": 1.2, "SiteFlood": 0.2},
+    "T5B.7d": {"ChambersLamp": 1.0, "ArchiveLamp": 0.8},
+    "T5B.7e": {"ArchiveLamp": 1.2, "CourthouseLamp": 0.6},
+    "T6B.7d": {"HouseLamp": 1.0, "StreetLamp": 0.8},
+    "T6B.7e": {"HouseLamp": 1.2, "StreetLamp": 0.4},
+    "T7B.7d": {"GarageLamp": 0.8, "CityHallLamp": 1.0},
+    "T7B.7e": {"PlazaLamp": 1.2, "CityHallLamp": 0.4},
     # Anchors: the bodega glows in 2010 (A2B.2), the house dims for the
     # shot (A3B.6) and the fixed point pushes back (A3B.7), the Chicago
     # apartment is gaslight-dark for the raid (A4B.3) and the desk lamp
@@ -238,6 +255,15 @@ BEAT_LIGHTS = {
     "A3B.6e": {"HouseLamp": 0.4, "StreetMoon": 1.4},
     "A4B.7d": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
     "A4B.7e": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
+    # Anchors deepening 3 (Nov 21): +2 beats per anchor. The Sight
+    # closes dim the room lamp and bring the street / moon up, so the
+    # present reads through the past in one shot.
+    "A2B.7f": {"BodegaLamp": 1.0, "ShelfLamp": 0.8},
+    "A2B.7g": {"BodegaLamp": 0.4, "StreetLamp2010": 1.2},
+    "A3B.6f": {"GardenLamp": 1.0, "HouseLamp": 0.6},
+    "A3B.6g": {"HouseLamp": 0.4, "StreetMoon": 1.4},
+    "A4B.7f": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
+    "A4B.7g": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
 }
 
 

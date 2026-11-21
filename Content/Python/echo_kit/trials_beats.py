@@ -310,6 +310,23 @@ BEATS = [
        "Both versions, at once. The tenant knows, or she does not — and the block is alive either way.",
        (1500, 500, GROUND, 0),
        reads_flags=("t2b_told_tenant", "t2b_kept_quiet")),
+    # Deepening 3 (Nov 21): the block, the morning after — the boy's
+    # mother wants a name for the stranger who saved her son, and the
+    # rebuilt block wants a name on its cornerstone. A real choice,
+    # then a pick puzzle about whose name the block should carry.
+    _b("T2B.12e", "6b", "The Boy's Mother",
+       "The teenager's mother is on the corner. Tell her who pulled her son out of the fire, or keep it to yourself.",
+       "TRG_T2_Mother", "dialogue: the boy's mother — tell her, or keep it to yourself",
+       "The teenager's mother, on the corner. She wants to know who pulled her son out of the fire.",
+       "Choice recorded. She knows a stranger's name, or she never will, and the block is alive either way.",
+       (-500, 0, GROUND, 0)),
+    _b("T2B.12f", "6b", "The Block's New Name",
+       "The rebuilt block gets a cornerstone, and the city wants a name on it. Pick the name the block should carry.",
+       "TRG_T2_BlockName", "puzzle: pick the name the rebuilt block should carry (D.pick)",
+       "A cornerstone, for the rebuilt block. Three names, one stone.",
+       "The name is right. The block remembers the tenant who warned it, not the landlord who paid to burn it.",
+       (1500, 500, GROUND, 0),
+       reads_flags=("t2c_told_mother", "t2c_kept_quiet")),
     # ---- ch. 6c Trial 3: The Councilman (S1a -> S1b) ----
     _b("T3B.1", "6c", "Arrival, 1990s",
        "1990s Midtown. Hide the suits.",
@@ -460,7 +477,22 @@ BEATS = [
        "Two names, one plaque. One of them belongs here. The other one was erased.",
        "The name is right. The plaza remembers the man who paid for it — and the man who was erased for it.",
        (1500, 500, GROUND, 0)),
-    # ---- ch. T4 Trial 4: The Elevated (S2 -> S2a) ----
+    # Deepening 3 (Nov 21): the plaza, the morning after — a young
+    # donor asks what Rivers Plaza cost, and who paid it. A real
+    # choice, then a Sight close that reads it.
+    _b("T3B.12e", "6c", "The Donor's Daughter",
+       "A young donor asks what Rivers Plaza cost, and who paid it. Tell her, or deflect.",
+       "TRG_T3_Daughter", "dialogue: the donor's daughter — tell her, or deflect",
+       "A young donor, with her father's champagne. 'What did the plaza cost? Who paid for it?'",
+       "Choice recorded. She knows what the plaza cost, or she keeps drinking to it.",
+       (1500, 500, GROUND, 0)),
+    _b("T3B.12f", "6c", "The Plaza, at Night",
+       "Look at the plaza at night, through Timeline Sight. The brass, the cameras, the name.",
+       "TRG_T3_PlazaNight", "sight: hold (3 s) — Timeline Sight: the plaza, at night",
+       "The plaza, at night. The brass, the cameras, the name.",
+       "Both versions, at once. She knows, or she does not, and the plaza keeps your name either way.",
+       (1500, 1000, GROUND, 0),
+       reads_flags=("t3c_told_daughter", "t3c_deflected")),
     _b("T4B.1", "T4", "Arrival, 1960s",
        "1960s Lakemont. The Elevated extension is being built.",
        "TRG_T4_Arrival", "hold (1.5 s) — the portal folds shut",
@@ -571,6 +603,22 @@ BEATS = [
        "Both versions, at once. The foreman is paid, or he is not — and the lifeline is gone either way.",
        (0, -1000, GROUND, 0),
        reads_flags=("t4b_paid_foreman", "t4b_left_foreman")),
+    # Deepening 3 (Nov 21): the site, the morning after — the crane
+    # operator is back, asking if the line will ever come back. A real
+    # choice, then a Sight close that reads it.
+    _b("T4B.7d", "T4", "The Crane Operator, Again",
+       "The crane operator is back on the site. Tell him the line is condemned for good, or say nothing.",
+       "TRG_T4_Operator2", "dialogue: the crane operator, again — tell him, or say nothing",
+       "The crane operator, back on the site. 'Will they ever rebuild the line?'",
+       "Choice recorded. He knows the line is gone for good, or he keeps waiting for a train that will never come.",
+       (500, 500, GROUND, 0)),
+    _b("T4B.7e", "T4", "The Site, After the Men Leave",
+       "Look at the site after the men leave, through Timeline Sight. The cranes, still. The sky, where steel was.",
+       "TRG_T4_SiteAfter", "sight: hold (3 s) — Timeline Sight: the site, after the men leave",
+       "The site, after the men leave. The cranes, still. The sky, where steel was.",
+       "Both versions, at once. He knows, or he does not, and the lifeline is gone either way.",
+       (0, -1000, GROUND, 0),
+       reads_flags=("t4c_told_operator", "t4c_silent_operator")),
     # ---- ch. T5 Trial 5: The Judge (S2a -> S3) ----
     _b("T5B.1", "T5", "Arrival, 1980s",
        "1980s Lakemont. The courthouse, before the decree.",
@@ -672,6 +720,23 @@ BEATS = [
        "Three cases on the docket. One of them is the protest permit.",
        "The permit. The decree does not stop at one ruling — the march is already illegal.",
        (500, -500, GROUND, 0)),
+    # Deepening 3 (Nov 21): the courthouse, the morning after — the
+    # judge is back in the archive, asking if the decree can be
+    # undone. A real choice, then a pick puzzle about which ruling
+    # she would write next.
+    _b("T5B.7d", "T5", "The Judge, Again",
+       "The judge is back in the archive. Tell her the ruling was swapped, or lie to her.",
+       "TRG_T5_Judge2", "dialogue: the judge, again — tell her the truth, or lie",
+       "The judge, back in the archive. 'Can the decree be undone? Tell me it can.'",
+       "Choice recorded. She knows the ruling was swapped, or she keeps believing the law still holds.",
+       (500, 500, GROUND, 0)),
+    _b("T5B.7e", "T5", "The Judge's Next Ruling",
+       "The judge has three rulings drafted. Pick the one she would write next.",
+       "TRG_T5_Ruling2", "puzzle: pick the ruling the judge would write next (D.pick)",
+       "Three rulings, drafted. One of them can stop a decree. The other two cannot.",
+       "The injunction. She would try to stop it in court, while there is still a court to stop it in.",
+       (500, -500, GROUND, 0),
+       reads_flags=("t5c_told_judge", "t5c_lied_judge")),
     # ---- ch. T6 Trial 6: The Family (S3 -> S3a) ----
     _b("T6B.1", "T6", "Arrival, 1990s",
        "1990s Lakemont. A family is about to move here.",
@@ -776,6 +841,22 @@ BEATS = [
        "Both versions, at once. She knows, or she does not — and someone else got the childhood either way.",
        (1000, -500, GROUND, 0),
        reads_flags=("t6b_reassured", "t6b_silent2")),
+    # Deepening 3 (Nov 21): the house, the morning after — the new
+    # family's boy is playing in the yard, asking who lived here
+    # before him. A real choice, then a Sight close that reads it.
+    _b("T6B.7d", "T6", "The New Family's Boy",
+       "The new family's boy is playing in the yard. Tell him about the family who almost lived here, or say nothing.",
+       "TRG_T6_Boy2", "dialogue: the new family's boy — tell him, or say nothing",
+       "The new family's boy, playing in the yard. 'Did anyone live here before us?'",
+       "Choice recorded. He knows a family almost lived here, or he keeps playing in a yard whose story he will never hear.",
+       (-500, 0, GROUND, 0)),
+    _b("T6B.7e", "T6", "The House, at Dusk",
+       "Look at the house at dusk, through Timeline Sight. The porch light comes on for someone else's family.",
+       "TRG_T6_HouseDusk", "sight: hold (3 s) — Timeline Sight: the house, at dusk",
+       "The house, at dusk. The porch light comes on for someone else's family.",
+       "Both versions, at once. He knows, or he does not, and someone else got the childhood either way.",
+       (1000, -500, GROUND, 0),
+       reads_flags=("t6c_told_boy", "t6c_silent_boy")),
     # ---- ch. T7 Trial 7: The Mayor (S3a -> S4) ----
     _b("T7B.1", "T7", "Arrival, City Hall",
        "City Hall, before the protest. A mayor who would negotiate.",
@@ -878,6 +959,22 @@ BEATS = [
        "Both versions, at once. She knows, or she does not — and the crackdown happened either way.",
        (0, 500, GROUND, 0),
        reads_flags=("t7b_comforted_again", "t7b_walked_again")),
+    # Deepening 3 (Nov 21): City Hall, the morning after — the mayor
+    # is back in his office, asking what happened to his deal. A real
+    # choice, then a Sight close that reads it.
+    _b("T7B.7d", "T7", "The Mayor, Again",
+       "The mayor is back in his office. Tell him the deal was burned, or say nothing.",
+       "TRG_T7_Mayor2", "dialogue: the mayor, again — tell him, or say nothing",
+       "The mayor, back in his office. 'Where is my deal? I had a deal on my desk.'",
+       "Choice recorded. He knows the deal was burned, or he keeps looking for a paper that no longer exists.",
+       (0, 500, GROUND, 0)),
+    _b("T7B.7e", "T7", "The Podium, at Night",
+       "Look at the podium at night, through Timeline Sight. The speech, never given, in a hall that is empty now.",
+       "TRG_T7_PodiumNight", "sight: hold (3 s) — Timeline Sight: the podium, at night",
+       "The podium, at night. The speech, never given, in a hall that is empty now.",
+       "Both versions, at once. He knows, or he does not, and the crackdown happened either way.",
+       (0, 500, GROUND, 0),
+       reads_flags=("t7c_told_mayor", "t7c_silent_mayor")),
 ]
 
 # Dialogue choices for the dialogue beats. Format (tag, line, response)
@@ -1066,6 +1163,47 @@ DIALOGUE = {
         ("walk_past_again", "Walk past again. She is an aide's problem, not yours.",
          "You walk past. She cries alone, in City Hall. (Flag: t7b_walked_again)"),
     ],
+
+    # Deepening 3 (Nov 21): one real choice per trial, the morning
+    # after the snap-back — the flag is read by the trial's new Sight
+    # close or pick puzzle (.f / .e), never by a branch. The trial
+    # still ends the same way.
+    "T2B.12e": [
+        ("tell_her", "Tell her the truth: Rivers pulled her son out of the fire, and the landlord paid to burn the block.",
+         "The mother: 'Then I owe a stranger my son. Tell him I said thank you.' (Flag: t2c_told_mother)"),
+        ("keep_quiet", "Keep it to yourself. Some rescues are better anonymous.",
+         "She goes back to the corner, watching her son, and never learns the stranger's name. (Flag: t2c_kept_quiet)"),
+    ],
+    "T3B.12e": [
+        ("tell_her", "Tell her: the plaza cost a man's life, and Rivers paid it.",
+         "The daughter: 'Then the name in brass is a price, not a prize. I will remember that.' (Flag: t3c_told_daughter)"),
+        ("deflect", "Deflect: smile, and say the plaza cost whatever the city was willing to pay.",
+         "She nods, and drinks to the plaza, and never asks what it cost again. (Flag: t3c_deflected)"),
+    ],
+    "T4B.7d": [
+        ("tell_him", "Tell him: the line is condemned for good, and no train will ever run it.",
+         "The operator: 'Then I will find another line, and another crane. A man needs a line to work.' (Flag: t4c_told_operator)"),
+        ("say_nothing", "Say nothing. Let him wait for a train that will never come.",
+         "He watches the empty sky, and waits, and the cranes stand still. (Flag: t4c_silent_operator)"),
+    ],
+    "T5B.7d": [
+        ("tell_her", "Tell her the truth: the ruling was swapped, and the decree was made, not passed.",
+         "The judge: 'Then the law is a forgery, and I am its clerk. I will write an injunction.' (Flag: t5c_told_judge)"),
+        ("lie_to_her", "Lie to her. Say the ruling is safe in the archive, and the law still holds.",
+         "She believes you, and goes back to her desk, and the decree goes through as if it were law. (Flag: t5c_lied_judge)"),
+    ],
+    "T6B.7d": [
+        ("tell_him", "Tell him: a family almost lived here, and the house was almost theirs.",
+         "The boy: 'Almost? Then where did they go? Did they not want the house?' (Flag: t6c_told_boy)"),
+        ("say_nothing", "Say nothing. Let him play in a yard whose story he will never hear.",
+         "He keeps playing, and the house stays a stranger's house, and the porch light comes on for him. (Flag: t6c_silent_boy)"),
+    ],
+    "T7B.7d": [
+        ("tell_him", "Tell him: the deal was burned, and the crackdown happened instead.",
+         "The mayor: 'Burned? Then I had nothing to offer, and the Guard did the rest.' (Flag: t7c_told_mayor)"),
+        ("say_nothing", "Say nothing. Let him look for a paper that no longer exists.",
+         "He searches his desk, and the podium stays empty, and the city locks down without him. (Flag: t7c_silent_mayor)"),
+    ],
 }
 
 # Checklist beats: beat id -> [(trigger id, label), ...] in order.
@@ -1213,6 +1351,22 @@ TRIGGERS = {
     "TRG_T6_PorchSight": ("sight", (1000, -500, GROUND), (300, 300, 240), "T6B.7c", "Timeline Sight: the porch light, in both versions", {"hold": 3.0}),
     "TRG_T7_Aide2": ("dialogue", (1500, -500, GROUND), (300, 300, 240), "T7B.7b", "", {}),
     "TRG_T7_PodiumSight": ("sight", (0, 500, GROUND), (300, 300, 240), "T7B.7c", "Timeline Sight: the podium, in both versions", {"hold": 3.0}),
+
+    # Deepening 3 (Nov 21): +2 beats per trial — the morning-after
+    # reflection beats. All in map bounds; dialogue / sight / puzzle
+    # kinds only, no new ripples, no new shifts.
+    "TRG_T2_Mother": ("dialogue", (-500, 0, GROUND), (300, 300, 240), "T2B.12e", "", {}),
+    "TRG_T2_BlockName": ("puzzle", (1500, 500, GROUND), (300, 300, 240), "T2B.12f", "", {"puzzle": "T2B.12f"}),
+    "TRG_T3_Daughter": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T3B.12e", "", {}),
+    "TRG_T3_PlazaNight": ("sight", (1500, 1000, GROUND), (300, 300, 240), "T3B.12f", "Timeline Sight: the plaza, at night", {"hold": 3.0}),
+    "TRG_T4_Operator2": ("dialogue", (500, 500, GROUND), (300, 300, 240), "T4B.7d", "", {}),
+    "TRG_T4_SiteAfter": ("sight", (0, -1000, GROUND), (300, 300, 240), "T4B.7e", "Timeline Sight: the site, after the men leave", {"hold": 3.0}),
+    "TRG_T5_Judge2": ("dialogue", (500, 500, GROUND), (300, 300, 240), "T5B.7d", "", {}),
+    "TRG_T5_Ruling2": ("puzzle", (500, -500, GROUND), (300, 300, 240), "T5B.7e", "", {"puzzle": "T5B.7e"}),
+    "TRG_T6_Boy2": ("dialogue", (-500, 0, GROUND), (300, 300, 240), "T6B.7d", "", {}),
+    "TRG_T6_HouseDusk": ("sight", (1000, -500, GROUND), (300, 300, 240), "T6B.7e", "Timeline Sight: the house, at dusk", {"hold": 3.0}),
+    "TRG_T7_Mayor2": ("dialogue", (0, 500, GROUND), (300, 300, 240), "T7B.7d", "", {}),
+    "TRG_T7_PodiumNight": ("sight", (0, 500, GROUND), (300, 300, 240), "T7B.7e", "Timeline Sight: the podium, at night", {"hold": 3.0}),
 }
 
 

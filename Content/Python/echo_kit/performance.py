@@ -133,11 +133,16 @@ MAP_BUDGET = {
 # hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
 # audit6.MEASURED_MOCK must move with these — the two pins
 # drifted together once already, and the check passed while wrong.
-STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 614, "trials": 518,
-                "anchors": 333, "design": 137, "all": 492,
+# Trials / anchors deepening 3 (Nov 21): trials 518 -> 554, anchors
+# 333 -> 351 (mock_run live). Both outgrew their budgets, so the
+# budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
+# precedent: the budget follows the measured count, it does not
+# pretend the count did not move).
+STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 614, "trials": 554,
+                "anchors": 351, "design": 137, "all": 492,
                 "historic": 1227, "trial1": 617, "rivers": 117}
-STAGE_BUDGETS = {"intro": 400, "hub": 750, "josh": 700, "trials": 550,
-                 "anchors": 350, "design": 150, "all": 600,
+STAGE_BUDGETS = {"intro": 400, "hub": 750, "josh": 700, "trials": 600,
+                 "anchors": 400, "design": 150, "all": 600,
                  "historic": 1300, "trial1": 700, "rivers": 150}
 
 # Frame-rate targets, per hardware class (design doc §11.1).

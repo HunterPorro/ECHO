@@ -414,6 +414,82 @@ CHOICE_EFFECTS = {
         "flag": "a4b_silent_boy",
         "followup": "Silence. In the present, the name stays on the page — and the boy keeps the father he remembers.",
     },
+    # Trials / anchors deepening 3 (Nov 21): one real choice per trial
+    # and per anchor, the morning after the snap-back / before the
+    # return — the flag is read by the chapter's new Sight close or
+    # pick puzzle (.f / .e / .g), never by a branch.
+    ("T2B.12e", "tell_her"): {
+        "flag": "t2c_told_mother",
+        "followup": "She knows. In S1a, a mother on the saved block knows a stranger's name.",
+    },
+    ("T2B.12e", "keep_quiet"): {
+        "flag": "t2c_kept_quiet",
+        "followup": "Silence. In S1a, the rescue stays anonymous, and the block never learns who pulled the boy out.",
+    },
+    ("T3B.12e", "tell_her"): {
+        "flag": "t3c_told_daughter",
+        "followup": "She knows. In S1b, a donor's daughter knows the plaza was bought with a life.",
+    },
+    ("T3B.12e", "deflect"): {
+        "flag": "t3c_deflected",
+        "followup": "Deflected. In S1b, the toast goes on, and nobody asks what the brass cost.",
+    },
+    ("T4B.7d", "tell_him"): {
+        "flag": "t4c_told_operator",
+        "followup": "He knows. In S2a, a crane operator stops waiting for a train that will never come.",
+    },
+    ("T4B.7d", "say_nothing"): {
+        "flag": "t4c_silent_operator",
+        "followup": "Silence. In S2a, a man waits on an empty site for a line that is gone.",
+    },
+    ("T5B.7d", "tell_her"): {
+        "flag": "t5c_told_judge",
+        "followup": "She knows. In S3, a judge writes an injunction against a decree that was made, not passed.",
+    },
+    ("T5B.7d", "lie_to_her"): {
+        "flag": "t5c_lied_judge",
+        "followup": "She believes the lie. In S3, the decree stands as law, and the judge goes back to her desk.",
+    },
+    ("T6B.7d", "tell_him"): {
+        "flag": "t6c_told_boy",
+        "followup": "He knows. In S3a, a boy in Josh's yard knows a family almost lived in his house.",
+    },
+    ("T6B.7d", "say_nothing"): {
+        "flag": "t6c_silent_boy",
+        "followup": "Silence. In S3a, the house stays a stranger's house, and the boy never hears its story.",
+    },
+    ("T7B.7d", "tell_him"): {
+        "flag": "t7c_told_mayor",
+        "followup": "He knows. In S4, a mayor knows his deal was burned, and the crackdown was the plan all along.",
+    },
+    ("T7B.7d", "say_nothing"): {
+        "flag": "t7c_silent_mayor",
+        "followup": "Silence. In S4, the mayor keeps looking for a paper that no longer exists.",
+    },
+    ("A2B.7f", "tell_him"): {
+        "flag": "a2c_told_regular",
+        "followup": "He will come back tomorrow, and the shop will be a ruin. The present remembers the warning, not the shop.",
+    },
+    ("A2B.7f", "lie_to_him"): {
+        "flag": "a2c_lied_regular",
+        "followup": "He believes the shop is fine. The present remembers the lie, and the bread, and the regular who kept coming back.",
+    },
+    ("A3B.6f", "warn_her"): {
+        "flag": "a3c_warned_again",
+        "followup": "She is already inside, and the light stays on. The night does not change — the fixed point holds, and the warning is only words, twice over.",
+    },
+    ("A3B.6f", "stay_silent"): {
+        "flag": "a3c_silent_again",
+        "followup": "Silence. The night goes on exactly as it always did — it never could have gone another way, and now it never will.",
+    },
+    ("A4B.7f", "tell_her"): {
+        "flag": "a4c_told_landlady",
+        "followup": "She knows the names are what the squad wanted. In the present, the landlady sweeps a hallway that remembers.",
+    },
+    ("A4B.7f", "say_nothing"): {
+        "flag": "a4c_silent_landlady",
+        "followup": "Silence. In the present, the name stays on the page, and the boy keeps the father he remembers.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

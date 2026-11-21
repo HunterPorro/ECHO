@@ -45,6 +45,9 @@ VO_SPEAKERS = {
     "Donor", "narrator", "Arsonist", "Tenant", "Waiter", "Watchman",
     "Judge", "Postman", "Neighbour", "Protester", "Sewer Guide",
     "Marcher", "Cashier",
+    # Trials / anchors deepening 3 (Nov 21): the seven new
+    # morning-after speakers.
+    "Mother", "Daughter", "Operator", "Boy", "Mayor", "Regular", "Landlady",
 }
 
 SCRIPTED = "scripted — no recording yet"
@@ -1454,12 +1457,111 @@ VO_SCRIPT.update({
     ],
 })
 
+# Trials / anchors deepening 3 (Nov 21): one scripted entry per new
+# choice beat. Line 1 is the speaker the choice addresses; line 2
+# is Josh / narration, the Sight close that reads the flag.
+VO_SCRIPT.update({
+    "T2B.12e": [
+        {"line_id": "T2B.12e.1", "speaker": "Mother",
+         "text": "Then I owe a stranger my son, and I will owe him for the rest of my life. Tell him I said thank you, and tell him the block knows his name.",
+         "direction": "Mother, on the corner. Gratitude, and a debt she cannot repay.",
+         "status": SCRIPTED},
+        {"line_id": "T2B.12e.2", "speaker": "Josh",
+         "text": "She goes back to the corner, watching her son, and never learns the stranger's name, and the block stays alive without knowing who saved it.",
+         "direction": "Narration. Silence, and a rescue that stays anonymous.",
+         "status": SCRIPTED},
+    ],
+    "T3B.12e": [
+        {"line_id": "T3B.12e.1", "speaker": "Daughter",
+         "text": "Then the name in brass is a price, not a prize, and I will remember that every time I walk across this plaza.",
+         "direction": "Daughter, with her father's champagne. The toast turns serious.",
+         "status": SCRIPTED},
+        {"line_id": "T3B.12e.2", "speaker": "Josh",
+         "text": "She nods, and drinks to the plaza, and never asks what it cost again, and the brass keeps the name whether she asks or not.",
+         "direction": "Narration. Deflection, and a toast that goes on anyway.",
+         "status": SCRIPTED},
+    ],
+    "T4B.7d": [
+        {"line_id": "T4B.7d.1", "speaker": "Operator",
+         "text": "Then I will find another line, and another crane, because a man needs a line to work, and this one is condemned for good.",
+         "direction": "Operator, back on the site. Resigned, and already looking for the next line.",
+         "status": SCRIPTED},
+        {"line_id": "T4B.7d.2", "speaker": "Josh",
+         "text": "He watches the empty sky, and waits for a train that will never come, and the cranes stand still, and nobody tells him why.",
+         "direction": "Narration. Silence, and a man waiting on an empty site.",
+         "status": SCRIPTED},
+    ],
+    "T5B.7d": [
+        {"line_id": "T5B.7d.1", "speaker": "Judge",
+         "text": "Then the law is a forgery, and I am its clerk, and I will write an injunction, because someone has to stop a decree that was made, not passed.",
+         "direction": "Judge, back in the archive. The truth lands, and she reaches for her pen.",
+         "status": SCRIPTED},
+        {"line_id": "T5B.7d.2", "speaker": "Josh",
+         "text": "She believes you, and goes back to her desk, and the decree goes through as if it were law, because she did her job and never knew.",
+         "direction": "Narration. The lie is filed, and it looks like the truth.",
+         "status": SCRIPTED},
+    ],
+    "T6B.7d": [
+        {"line_id": "T6B.7d.1", "speaker": "Boy",
+         "text": "Almost? Then where did they go, and did they not want the house, and can I have their room if they never come back?",
+         "direction": "Boy, playing in the yard. A child's questions, one after another.",
+         "status": SCRIPTED},
+        {"line_id": "T6B.7d.2", "speaker": "Josh",
+         "text": "He keeps playing, and the house stays a stranger's house, and the porch light comes on for him, and he never hears its story.",
+         "direction": "Narration. Silence, and a yard whose story stays untold.",
+         "status": SCRIPTED},
+    ],
+    "T7B.7d": [
+        {"line_id": "T7B.7d.1", "speaker": "Mayor",
+         "text": "Burned? Then I had nothing to offer, and the Guard did the rest, and the city locked down because a paper was missing.",
+         "direction": "Mayor, back in his office. A man realising his deal was never his.",
+         "status": SCRIPTED},
+        {"line_id": "T7B.7d.2", "speaker": "Josh",
+         "text": "He searches his desk, and the podium stays empty, and the city locks down without him, and nobody tells him why.",
+         "direction": "Narration. Silence, and a mayor looking for a paper that is gone.",
+         "status": SCRIPTED},
+    ],
+    "A2B.7f": [
+        {"line_id": "A2B.7f.1", "speaker": "Regular",
+         "text": "Then I will keep the bread, and come back tomorrow anyway, because he is always here, and he has always been here.",
+         "direction": "Regular, back at the counter. Certain, because the shop is a fact of his life.",
+         "status": SCRIPTED},
+        {"line_id": "A2B.7f.2", "speaker": "Josh",
+         "text": "He believes you, buys his bread, and leaves, and the shop is still standing, for now, because he believes it is.",
+         "direction": "Narration. The lie is kinder than the truth, and it still does not help.",
+         "status": SCRIPTED},
+    ],
+    "A3B.6f": [
+        {"line_id": "A3B.6f.1", "speaker": "Neighbour",
+         "text": "Inside? It is a quiet street, and nothing ever happens here, and nothing ever happens on this street, ever.",
+         "direction": "Neighbour, at the fence. Certain, because the street has always been quiet.",
+         "status": SCRIPTED},
+        {"line_id": "A3B.6f.2", "speaker": "Josh",
+         "text": "She goes back inside, and the light stays on, and the night goes on exactly as it always did, because it never could have gone another way.",
+         "direction": "Narration. Silence, and a night that does not change.",
+         "status": SCRIPTED},
+    ],
+    "A4B.7f": [
+        {"line_id": "A4B.7f.1", "speaker": "Landlady",
+         "text": "Then the names are what they wanted, and they always want the names, and the paper is the only thing they ever take.",
+         "direction": "Landlady, broom in hand. She has seen men in black before.",
+         "status": SCRIPTED},
+        {"line_id": "A4B.7f.2", "speaker": "Josh",
+         "text": "She sweeps the hallway, and the boy goes back inside, and the name stays on the page, in your bag, where she will never read it.",
+         "direction": "Narration. Silence, and a hallway that remembers anyway.",
+         "status": SCRIPTED},
+    ],
+})
+
 def _response_speaker(beat_id, line_id, response):
     """The speaker the registry response names, or None. Responses are
     'Name: \"line\"' or narration ('You step in...'). 'The donor' /
     'The leader' style prefixes map to their cast names; 'Detective
     Okafor' maps to 'Okafor'."""
     _MAP = {"leader": "Squad Leader", "donor": "Donor", "clerk": "Clerk",
+            "mother": "Mother", "daughter": "Daughter", "operator": "Operator",
+            "boy": "Boy", "mayor": "Mayor", "regular": "Regular",
+            "landlady": "Landlady",
             "foreman": "Foreman", "driver": "Driver", "aide": "Aide",
             "assistant": "Assistant", "officer": "Officer",
             "medic": "Squad Medic", "arsonist": "Arsonist",

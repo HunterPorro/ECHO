@@ -400,6 +400,24 @@ DOCKET_CASES = {
     "docket_tax": ("A tax dispute — the mayor's office, years old. Not the decree's target.", False),
 }
 
+# T2B.12f: the block's new name — three names, one cornerstone. Only
+# the tenant belongs there; she warned the block, and the block lived
+# because of her. The boy was saved, not the saver; the landlord paid
+# to burn it.
+BLOCK_NAMES = {
+    "block_tenant": ("The tenant — she warned the block, and the block lived because of her. Correct.", True),
+    "block_boy": ("The boy who lived — he is alive, but the block does not carry a child's name. Wrong stone.", False),
+    "block_landlord": ("The landlord — he paid to burn the block. His name is nowhere now. Wrong stone.", False),
+}
+
+# T5B.7e: the judge's next ruling — three rulings drafted, and only
+# one of them can stop a decree that is already being enforced.
+JUDGE_RULINGS = {
+    "ruling_injunction": ("An injunction against the decree — she would try to stop it in court, while there is still a court. Correct.", True),
+    "ruling_appeal": ("An appeal — too slow, and the decree is already being enforced. Wrong ruling.", False),
+    "ruling_resign": ("A resignation — she gives up, and the decree wins without a fight. Wrong ruling.", False),
+}
+
 # J07.1a: the textbook — link each thing that changed overnight to
 # what it proves. The photo and the textbook are J07.1 / J09.2's own
 # evidence; the link is the puzzle, a warm-up for the chalkboard.
@@ -556,6 +574,12 @@ PUZZLES = {
                 "prompt": "Pick the name the plaque should carry. One name belongs there."},
     "T5B.7c": {"type": "pick", "beat": "T5B.7c",
                "prompt": "Pick the case the decree kills first. One case is the protest permit."},
+    # Trials deepening 3 (Nov 21): two pick puzzles — the block's new
+    # name (T2, the morning after) and the judge's next ruling (T5).
+    "T2B.12f": {"type": "pick", "beat": "T2B.12f",
+                "prompt": "Pick the name the rebuilt block should carry on its cornerstone. One name belongs there."},
+    "T5B.7e": {"type": "pick", "beat": "T5B.7e",
+               "prompt": "Pick the ruling the judge would write next. One ruling can stop a decree."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -589,7 +613,8 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H17B.4": ANNING_FOSSILS, "H20B.4": TUBMAN_LANDINGS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
-                 "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS}
+                 "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
+                 "T2B.12f": BLOCK_NAMES, "T5B.7e": JUDGE_RULINGS}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -735,8 +760,9 @@ def validate_puzzles():
                        "H16B.4", "H17B.4", "H18B.4", "H19B.4", "H20B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
-                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4" % sorted(PUZZLES))
+                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
+                       "T2B.12f", "T5B.7e"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

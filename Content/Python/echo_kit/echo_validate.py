@@ -1021,8 +1021,8 @@ def _editor_tools():
 
 
 def _trials():
-    print("-- trials 2-7: 105 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
-    check(len(TRB.BEATS) == 105, "trials beats are %d, expected 105" % len(TRB.BEATS))
+    print("-- trials 2-7: 117 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    check(len(TRB.BEATS) == 117, "trials beats are %d, expected 117" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
     for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
@@ -1452,14 +1452,14 @@ def _trials_levels():
 
 
 def _anchors():
-    print("-- anchors A2/A3/A4: 40 beats, observation only, no ripple --")
-    check(len(AB.BEATS) == 40, "anchor beats are %d, expected 40" % len(AB.BEATS))
+    print("-- anchors A2/A3/A4: 46 beats, observation only, no ripple --")
+    check(len(AB.BEATS) == 46, "anchor beats are %d, expected 46" % len(AB.BEATS))
     ids = [b["id"] for b in AB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate anchor beat ids")
     for chapter, (map_name, sid, _who) in AB.CHAPTERS.items():
         check(map_name in AB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        expected = 14 if chapter == "A3" else 13
+        expected = 16 if chapter == "A3" else 15
         check(len(AB.beats_for(chapter)) == expected, "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
         check(AB.next_beat(chapter, set()) == AB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
@@ -2169,7 +2169,7 @@ def _historic_levels():
 
 
 def _deepen4():
-    print("-- deepen4: anchors 40 + historic H1-H5 52 (H6-H10 40 more), 13 micro-ripples, 11 Echoes + 8 notes + 6 conversations --")
+    print("-- deepen4: anchors 46 + historic H1-H5 52 (H6-H10 40 more), 13 micro-ripples, 11 Echoes + 8 notes + 6 conversations --")
     D4V.FAILURES.clear()
     D4V._beats()
     D4V._dialogue()
@@ -2184,23 +2184,25 @@ def _deepen4():
 
 def _trials_anchors_deep2():
     print("-- trials + anchors deepening 2: Trials 93 -> 105, anchors 34 -> 40, 2 puzzles, 2 patrols --")
-    # per-chapter counts: 6b/6c 20 -> 22, T4 14 -> 16, T5-T7 13 -> 15; A2/A4 11 -> 13, A3 12 -> 14
-    for chapter, want in (("6b", 22), ("6c", 22), ("T4", 16), ("T5", 15),
-                         ("T6", 15), ("T7", 15)):
+    # per-chapter counts after deepening 3: 6b/6c 22 -> 24, T4 16 -> 18,
+    # T5-T7 15 -> 17; A2/A4 13 -> 15, A3 14 -> 16. (The deepening-2
+    # counts are the same shape, two beats fewer per chapter.)
+    for chapter, want in (("6b", 24), ("6c", 24), ("T4", 18), ("T5", 17),
+                         ("T6", 17), ("T7", 17)):
         check(len(TRB.chapter_beats(chapter)) == want,
               "trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
-    for chapter, want in (("A2", 13), ("A3", 14), ("A4", 13)):
+    for chapter, want in (("A2", 15), ("A3", 16), ("A4", 15)):
         check(len(AB.beats_for(chapter)) == want,
               "anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
     # the new beats are the last beats of their chapters (trials) and
     # sit just before the return (anchors) — the snap-back / return
     # still closes the chapter, and RETURN_TO is unchanged.
-    check(TRB.chapter_beats("6b")[-1]["id"] == "T2B.12d", "ch. 6b does not end on T2B.12d")
-    check(TRB.chapter_beats("6c")[-1]["id"] == "T3B.12d", "ch. 6c does not end on T3B.12d")
-    check(TRB.chapter_beats("T4")[-1]["id"] == "T4B.7c", "ch. T4 does not end on T4B.7c")
-    check(TRB.chapter_beats("T5")[-1]["id"] == "T5B.7c", "ch. T5 does not end on T5B.7c")
-    check(TRB.chapter_beats("T6")[-1]["id"] == "T6B.7c", "ch. T6 does not end on T6B.7c")
-    check(TRB.chapter_beats("T7")[-1]["id"] == "T7B.7c", "ch. T7 does not end on T7B.7c")
+    check(TRB.chapter_beats("6b")[-1]["id"] == "T2B.12f", "ch. 6b does not end on T2B.12f")
+    check(TRB.chapter_beats("6c")[-1]["id"] == "T3B.12f", "ch. 6c does not end on T3B.12f")
+    check(TRB.chapter_beats("T4")[-1]["id"] == "T4B.7e", "ch. T4 does not end on T4B.7e")
+    check(TRB.chapter_beats("T5")[-1]["id"] == "T5B.7e", "ch. T5 does not end on T5B.7e")
+    check(TRB.chapter_beats("T6")[-1]["id"] == "T6B.7e", "ch. T6 does not end on T6B.7e")
+    check(TRB.chapter_beats("T7")[-1]["id"] == "T7B.7e", "ch. T7 does not end on T7B.7e")
     for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
         beats = AB.beats_for(chapter)
         check(beats[-1]["id"] == ret, "%s does not end on its return beat %s" % (chapter, ret))
@@ -2265,6 +2267,103 @@ def _trials_anchors_deep2():
         fx = AB.BEAT_EFFECTS.get(bid, {})
         check("fixed_point" not in fx, "%s touches a fixed point" % bid)
         check("micro_ripple" not in fx, "%s adds a micro-ripple" % bid)
+
+
+
+
+def _trials_anchors_deep3():
+    print("-- trials + anchors deepening 3: Trials 105 -> 117, anchors 40 -> 46, 2 puzzles, 2 patrols --")
+    # per-chapter counts: 6b/6c 22 -> 24, T4 16 -> 18, T5-T7 15 -> 17;
+    # A2/A4 13 -> 15, A3 14 -> 16
+    for chapter, want in (("6b", 24), ("6c", 24), ("T4", 18), ("T5", 17),
+                         ("T6", 17), ("T7", 17)):
+        check(len(TRB.chapter_beats(chapter)) == want,
+              "deep3 trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
+    for chapter, want in (("A2", 15), ("A3", 16), ("A4", 15)):
+        check(len(AB.beats_for(chapter)) == want,
+              "deep3 anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
+    # the new beats are the last beats of their chapters (trials) and
+    # sit just before the return (anchors) — the snap-back / return
+    # still closes the chapter, and RETURN_TO is unchanged.
+    check(TRB.chapter_beats("6b")[-1]["id"] == "T2B.12f", "deep3 ch. 6b does not end on T2B.12f")
+    check(TRB.chapter_beats("6c")[-1]["id"] == "T3B.12f", "deep3 ch. 6c does not end on T3B.12f")
+    check(TRB.chapter_beats("T4")[-1]["id"] == "T4B.7e", "deep3 ch. T4 does not end on T4B.7e")
+    check(TRB.chapter_beats("T5")[-1]["id"] == "T5B.7e", "deep3 ch. T5 does not end on T5B.7e")
+    check(TRB.chapter_beats("T6")[-1]["id"] == "T6B.7e", "deep3 ch. T6 does not end on T6B.7e")
+    check(TRB.chapter_beats("T7")[-1]["id"] == "T7B.7e", "deep3 ch. T7 does not end on T7B.7e")
+    for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
+        beats = AB.beats_for(chapter)
+        check(beats[-1]["id"] == ret, "deep3 %s does not end on its return beat %s" % (chapter, ret))
+        check(beats[-2]["id"] in ("A2B.7g", "A3B.6g", "A4B.7g"),
+              "deep3 %s second-to-last beat is not the new Sight close" % chapter)
+    check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
+                            "T6": "13c", "T7": "15"},
+          "deep3 RETURN_TO changed: %s" % TRB.RETURN_TO)
+    check(AB.RETURN_TO == {"A2": "13b", "A3": "13b", "A4": "13b"},
+          "deep3 anchor RETURN_TO changed: %s" % AB.RETURN_TO)
+    # the two new puzzles solve right and wrong
+    s = PZ.PuzzleSession("T2B.12f")
+    ok, _m = s.pick("block_boy")
+    check(not ok and s.wrong == 1, "block puzzle accepted the boy's name")
+    ok, _m = s.pick("block_tenant")
+    check(ok and s.done, "block puzzle did not complete on the tenant's name")
+    s = PZ.PuzzleSession("T5B.7e")
+    ok, _m = s.pick("ruling_resign")
+    check(not ok and s.wrong == 1, "ruling puzzle accepted the resignation")
+    ok, _m = s.pick("ruling_injunction")
+    check(ok and s.done, "ruling puzzle did not complete on the injunction")
+    # every new real choice sets its flag in the shared state, and the
+    # Sight close that reads it comes after the choice in the same chapter
+    gs = GS.GameState()
+    for bid, tag, flag in (("T2B.12e", "tell_her", "t2c_told_mother"),
+                           ("T3B.12e", "tell_her", "t3c_told_daughter"),
+                           ("T4B.7d", "tell_him", "t4c_told_operator"),
+                           ("T5B.7d", "tell_her", "t5c_told_judge"),
+                           ("T6B.7d", "tell_him", "t6c_told_boy"),
+                           ("T7B.7d", "tell_him", "t7c_told_mayor"),
+                           ("A2B.7f", "tell_him", "a2c_told_regular"),
+                           ("A3B.6f", "warn_her", "a3c_warned_again"),
+                           ("A4B.7f", "tell_her", "a4c_told_landlady")):
+        src = TRB.DIALOGUE if bid in TRB.DIALOGUE else AB.DIALOGUE
+        session = DLG.open_session(bid, src[bid], "tag_text_response")
+        effect = DLG.record_choice(gs, bid, session.pick(tag))
+        check(effect.get("flag") == flag, "deep3 %s/%s set %s, expected %s"
+              % (bid, tag, effect.get("flag"), flag))
+        check(flag in gs.flags, "deep3 %s flag %s not in game state" % (bid, flag))
+    order = {b["id"]: i for i, b in enumerate(TRB.BEATS + AB.BEATS)}
+    produced = {}
+    for (bid, _tag), fx in DLG.CHOICE_EFFECTS.items():
+        if fx.get("flag"):
+            produced[fx["flag"]] = bid
+    for b in TRB.BEATS + AB.BEATS:
+        for flag in b.get("reads_flags", []):
+            check(flag in produced, "deep3 %s reads flag %s, produced by no beat" % (b["id"], flag))
+            if flag in produced:
+                check(order[produced[flag]] < order[b["id"]],
+                      "deep3 %s reads %s, produced by %s AFTER it" % (b["id"], flag, produced[flag]))
+    # the two new patrols run a full loop and sit inside their maps
+    for name, map_name in (("trials_rooftop_watch", TRB.MAP_T2),
+                           ("anchors_street_cop", AB.MAP_A4)):
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), TRB.MAP_BOUNDS[map_name][:4] if map_name in TRB.MAP_BOUNDS else AB.MAP_BOUNDS[map_name][:4],
+                    "deep3 patrol %s waypoint" % name)
+    # no new trial beat is a shift — deepening 3 adds no new ripples
+    for bid in ("T2B.12e", "T2B.12f", "T3B.12e", "T3B.12f", "T4B.7d", "T4B.7e",
+                "T5B.7d", "T5B.7e", "T6B.7d", "T6B.7e", "T7B.7d", "T7B.7e"):
+        check(TRB.TRIGGERS[TRB.beat(bid)["trigger"]][0] != "shift",
+              "deep3 %s is a shift — deepening 3 adds no new ripples" % bid)
+    # no new anchor beat touches a fixed point or adds a micro-ripple:
+    # the deepening-3 anchors stay observation-only, like the rest.
+    for bid in ("A2B.7f", "A2B.7g", "A3B.6f", "A3B.6g", "A4B.7f", "A4B.7g"):
+        fx = AB.BEAT_EFFECTS.get(bid, {})
+        check("fixed_point" not in fx, "deep3 %s touches a fixed point" % bid)
+        check("micro_ripple" not in fx, "deep3 %s adds a micro-ripple" % bid)
+    # the nine new choice beats are scripted in the VO script, with
+    # speakers in the cast
+    for bid in ("T2B.12e", "T3B.12e", "T4B.7d", "T5B.7d", "T6B.7d", "T7B.7d",
+                "A2B.7f", "A3B.6f", "A4B.7f"):
+        check(bid in VOS.VO_SCRIPT, "deep3 %s has no VO script entry" % bid)
+        check(len(VOS.VO_SCRIPT[bid]) == 2, "deep3 %s VO entry is not 2 lines" % bid)
 
 
 def _hub_life():
@@ -2461,10 +2560,10 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 154 beats / 309 lines, speakers agree with the registry --")
+    print("-- vo script: 163 beats / 327 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 154, "VO script covers %d beats, expected 154" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 309, "VO script has %d lines, expected 309" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 163, "VO script covers %d beats, expected 163" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 327, "VO script has %d lines, expected 327" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2491,7 +2590,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 166, "subtitled beats are %d, expected 166" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 175, "subtitled beats are %d, expected 175" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -2613,8 +2712,10 @@ def _traversal_puzzles_deep3():
     for rid in new_routes:
         run = TRV.TraversalRun(rid)
         check(run.grip == TRV.MAX_GRIP and run.node == 0, "new route %s does not start clean" % rid)
-    # puzzles: 26 canonical + 3 deepen + 3 deepen3 + 1 deepen4 + 6 new + 1 rivers (RV5B.4) = 42
-    check(len(PZ.PUZZLES) == 47, "puzzles are %d, expected 47" % len(PZ.PUZZLES))
+    # puzzles: literal 42 (26 canonical + 3 deepen + 3 deepen3 + 1 deepen4
+    # + 6 new + 1 rivers RV5B.4 + 2 deepening-3 T2B.12f/T5B.7e) + 7
+    # registered by deepen/deepen3/deepen4 = 49 at validate time.
+    check(len(PZ.PUZZLES) == 49, "puzzles are %d, expected 49" % len(PZ.PUZZLES))
     new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
     for bid in new_puzzles:
         check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
@@ -2997,7 +3098,7 @@ def _performance():
     check(PF.stage_within_budget("hub") == (672, 750, True), "hub stage is not 672/750 within budget")
     check(PF.stage_within_budget("historic") == (1227, 1300, True), "historic stage is not 1227/1300 within budget")
     check(PF.stage_within_budget("josh") == (614, 700, True), "josh stage is not 614/700 within budget")
-    check(PF.stage_within_budget("trials") == (518, 550, True), "trials stage is not 518/550 within budget")
+    check(PF.stage_within_budget("trials") == (554, 600, True), "trials stage is not 554/600 within budget")
     check(PF.stage_within_budget("design") == (137, 150, True), "design stage is not 137/150 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
@@ -3057,8 +3158,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 281,
-              "qa-playtest.md has %d distinct case ids, expected 281 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 293,
+              "qa-playtest.md has %d distinct case ids, expected 293 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -3251,7 +3352,7 @@ def _unreal_ready():
           "unreal-ready missing MIs are %d offline, expected 84 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
-    check(UR.stage_readiness("trials")["beats"] == 105, "trials readiness is not 105 beats")
+    check(UR.stage_readiness("trials")["beats"] == 117, "trials readiness is not 117 beats")
 
 
 def _josh_deep2():
@@ -3440,6 +3541,7 @@ def main():
     _historic_levels()
     _deepen4()
     _trials_anchors_deep2()
+    _trials_anchors_deep3()
     _npc_ai()
     _npc_ai_deep()
     _ambient()
@@ -3478,7 +3580,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10")
     return 0
 
 

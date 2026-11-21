@@ -97,6 +97,12 @@ SPEAKERS = {
     "T2B.12c": "Rivers", "T3B.12c": "Rivers", "T4B.7b": "Unit 14",
     "T5B.7b": "Unit 14", "T6B.7b": "Unit 14", "T7B.7b": "Unit 14",
     "A2B.7d": "Josh", "A3B.6d": "Josh", "A4B.7d": "Josh",
+    # Trials / anchors deepening 3 (Nov 21): the morning-after
+    # choices are spoken by the trial's player (Rivers / Unit 14)
+    # and the anchor choices by Josh.
+    "T2B.12e": "Rivers", "T3B.12e": "Rivers", "T4B.7d": "Unit 14",
+    "T5B.7d": "Unit 14", "T6B.7d": "Unit 14", "T7B.7d": "Unit 14",
+    "A2B.7f": "Josh", "A3B.6f": "Josh", "A4B.7f": "Josh",
     # Anchors.
     "A2B.5": "Josh", "A3B.4": "Josh", "A4B.6": "Josh",
 }
