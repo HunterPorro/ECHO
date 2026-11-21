@@ -231,6 +231,20 @@ SFX_EVENTS = {
                   "note": "Menu select: paper, not a beep."},
     "ui_back": {"bus": "sfx", "priority": 5, "source": "ui",
                 "note": "Menu back: a page turning."},
+    # Audio sprint (Nov 21): six more events, one per new sourced /
+    # verified file below. Each names the beat / map it belongs to.
+    "rain_roof": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                  "note": "Rain on a roof — the funeral (R02), the veranda (A2010). Quieter than rain_heavy, no thunder."},
+    "paper_pages": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                    "note": "Paper pages turning — the journal, the Ledger, ui_select / ui_back. The paper motif, as sound."},
+    "siren_wail": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                   "note": "Civil-defence siren — lockdown S4, martial-law loudspeakers (J15.1). The alarms_distant layer, as an event."},
+    "glass_ring": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                   "note": "A wine glass rung at the gala (P01) — the toast before the speech. A ring, not a break."},
+    "door_squeak": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                    "note": "Squeaky door — the killers' house (A02), the sewer door (ch. 11), the lab door (S01)."},
+    "crowd_cheer": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                    "note": "Crowd cheer — the gala reveal (P03) second take, the protest cheer (Q_HUB_RECRUIT.B2)."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).
@@ -283,7 +297,64 @@ SOURCED_AUDIO = [
      "size_bytes": 1413367, "duration_s": 37.41,
      "source": "Wikimedia Commons, File:Slow starting applause.ogg",
      "used_for": "Applause, slow build — the gala speech, P02."},
+    # Audio sprint (Nov 21): seven more files landed on disk. Wikimedia's
+    # upload host rate-limited the shared egress IP (HTTP 429, one file
+    # per several hours), so six of the seven came down through the
+    # Wayback Machine mirror of the same Commons files instead — the
+    # SHA-1s below match the Commons API exactly, so the bytes are
+    # the same files, whatever host served them.
+    {"file": "rain_1.ogg", "sfx": "rain_heavy",
+     "licence": "Public domain", "sha1": "893284b4d41ea06c68133e46f12af29b506ea640",
+     "size_bytes": 585522, "duration_s": 44.96,
+     "source": "Wikimedia Commons, File:Rain (1).ogg",
+     "used_for": "Rain bed, second take — S2, A2008, the funeral (R02)."},
+    {"file": "rain_veranda.ogg", "sfx": "rain_roof",
+     "licence": "Public domain", "sha1": "e68b23b59b2a7c75400701f7b548fba4b962599f",
+     "size_bytes": 395253, "duration_s": 29.99,
+     "source": "Wikimedia Commons, File:Rain on a veranda and t.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Rain_on_a_veranda_and_t.ogg",
+     "used_for": "Rain on a roof — the funeral (R02), the veranda (A2010)."},
+    {"file": "squeaky_door.ogg", "sfx": "door_squeak",
+     "licence": "Public domain", "sha1": "b41e4e0fec2bfa32e926ef16177727fa53132803",
+     "size_bytes": 96166, "duration_s": 8.49,
+     "source": "Wikimedia Commons, File:Squeaky door.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Squeaky_door.ogg",
+     "used_for": "Squeaky door — the killers' house (A02), the sewer door (ch. 11)."},
+    {"file": "book_paper_pages.ogg", "sfx": "paper_pages",
+     "licence": "Public domain", "sha1": "cdd0f8c62a767f43d9acbeba9ae214492921bf2f",
+     "size_bytes": 2474211, "duration_s": 77.95,
+     "source": "Wikimedia Commons, File:Book paper pages assorted.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Book_paper_pages_assorted.ogg",
+     "used_for": "Paper pages — the journal, the Ledger, ui_select / ui_back."},
+    {"file": "clapping_hurray.ogg", "sfx": "crowd_cheer",
+     "licence": "Public domain", "sha1": "f215f4bb86e104d19c1d04f26cb2b09cf876bb64",
+     "size_bytes": 228677, "duration_s": 11.62,
+     "source": "Wikimedia Commons, File:Clapping hurray.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Clapping_hurray.ogg",
+     "used_for": "Crowd cheer — the gala reveal (P03), the protest cheer (Q_HUB_RECRUIT.B2)."},
+    {"file": "civil_defense_siren.ogg", "sfx": "siren_wail",
+     "licence": "Public domain", "sha1": "631024f40a85bc2501e7afd12abfb76ede543fb9",
+     "size_bytes": 713950, "duration_s": 75.63,
+     "source": "Wikimedia Commons, File:Civil-defense-siren-constant.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Civil-defense-siren-constant.ogg",
+     "used_for": "Civil-defence siren — lockdown S4, martial-law loudspeakers (J15.1)."},
+    {"file": "binging_glass.ogg", "sfx": "glass_ring",
+     "licence": "Public domain", "sha1": "6dc71d3fa58bbe10001fd8d3199add30facaf101",
+     "size_bytes": 922396, "duration_s": 65.62,
+     "source": "Wikimedia Commons, File:Binging glass.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Binging_glass.ogg",
+     "used_for": "Glass rung — the gala toast (P01)."},
 ]
+
+# ---------------------------------------------------------------------------
+# Verified to-pull audio — public domain on Wikimedia Commons, licence /
+# SHA-1 / size checked against the Commons API (Nov 21), not yet on
+# disk. The laptop pull is one curl per file (see Docs/vo-script.md
+# §audio for the commands); when a file lands, move its entry to
+# SOURCED_AUDIO above and delete it here — validate_audio enforces
+# that a file on disk is never still listed here.
+# ---------------------------------------------------------------------------
+VERIFIED_TO_PULL = []  # empty: every file verified this sprint has landed on disk (see SOURCED_AUDIO).
 
 # ---------------------------------------------------------------------------
 # Sound sources to pull from — TO-PULL until a file lands on disk.
@@ -602,4 +673,21 @@ def validate_audio():
         pass
     if s.footstep_for_map("L_Prologue_Gala") != "footstep_marble":
         errors.append("gala footstep is not marble")
+    # Verified to-pull: every entry is public domain, names a real SFX
+    # event, has a Wikimedia upload URL and a SHA-1, and is genuinely
+    # not on disk yet (a downloaded file belongs in SOURCED_AUDIO).
+    _sourced_files = {e["file"] for e in SOURCED_AUDIO}
+    for entry in VERIFIED_TO_PULL:
+        if entry["licence"] != "Public domain":
+            errors.append("verified to-pull %s licence is not public domain" % entry["file"])
+        if entry["sfx"] not in SFX_EVENTS:
+            errors.append("verified to-pull %s names unknown SFX %s" % (entry["file"], entry["sfx"]))
+        if not entry.get("url", "").startswith("https://upload.wikimedia.org/"):
+            errors.append("verified to-pull %s has no Wikimedia upload URL" % entry["file"])
+        if not entry.get("sha1") or len(entry["sha1"]) != 40:
+            errors.append("verified to-pull %s has no SHA-1" % entry["file"])
+        if entry["file"] in _sourced_files:
+            errors.append("verified to-pull %s is also in SOURCED_AUDIO" % entry["file"])
+        if _os.path.exists(_os.path.join(_audio_dir, entry["file"])):
+            errors.append("verified to-pull %s is already on disk — move it to SOURCED_AUDIO" % entry["file"])
     return errors

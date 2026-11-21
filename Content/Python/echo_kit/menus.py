@@ -413,6 +413,94 @@ def journal_pages(gs):
 
 
 # ---------------------------------------------------------------------------
+# New Game+ display, journal filter, audio mix wiring, subtitle preview.
+# (Audio / menus sprint.) Each is pure and console-verifiable, so the
+# laptop widgets read the same functions the validator runs.
+# ---------------------------------------------------------------------------
+def ngplus_display(gs):
+    """What the main menu shows about New Game+. Returns {available,
+    cycles, chapters, reason}: available only once a save has finished
+    ch. E (epilogue.new_game_plus sets gs.ngplus); chapters are the
+    chapters unlocked in earlier cycles, in campaign order."""
+    cycles = getattr(gs, "ngplus_cycles", 0)
+    chapters = [c for c in GS.CHAPTERS if c in getattr(gs, "ngplus_chapters", set())]
+    available = bool(getattr(gs, "ngplus", False))
+    reason = ("New Game+ unlocked — %d earlier cycle(s), %d chapter(s) carried over."
+              % (cycles, len(chapters))) if available else \
+        "Finish ch. E (the epilogue) to unlock New Game+."
+    return {"available": available, "cycles": cycles, "chapters": chapters,
+            "reason": reason}
+
+
+def journal_filter(gs, state=None):
+    """Journal pages filtered by timeline state. The filter applies to
+    the state-bound tabs: Ledger (one page per state) and Erased (a
+    lost quest's from -> to move). Echoes, journals, field notes and
+    conversations are not bound to one state, so they are returned
+    whole. state=None returns the full journal."""
+    pages = journal_pages(gs)
+    if state is None:
+        return pages
+    from . import timeline as TL
+    if state not in TL.STATES:
+        raise ValueError("unknown timeline state %s" % state)
+    pages["ledger"] = [p for p in pages["ledger"] if p["id"] == state]
+    pages["erased"] = [e for e in pages["erased"]
+                       if state in e["text"]]
+    return pages
+
+
+def apply_settings_to_audio(settings):
+    """Wire PlayerSettings volumes into a fresh AudioSession. The
+    settings file owns the numbers; the session owns the mix. Returns
+    the session (volumes 0..100, already clamped by from_dict)."""
+    from . import audio as AU
+    vols = settings.volumes_for_audio()
+    return AU.AudioSession(master=vols["master"], music=vols["music"],
+                           sfx=vols["sfx"], vo=vols["vo"],
+                           ambience=vols["ambience"])
+
+
+def preview_mix(settings, context=None):
+    """What the mix sounds like with these settings: {bus: volume}
+    plus, when a ducking context is given, the dB map the session
+    applies (audio.MIX_DUCKING). No audio plays offline — this is the
+    record the Settings screen's preview row shows."""
+    from . import audio as AU
+    out = dict(settings.volumes_for_audio())
+    if context is not None:
+        if context not in AU.MIX_DUCKING:
+            raise ValueError("unknown ducking context %s" % context)
+        out["ducking_db"] = dict(AU.MIX_DUCKING[context])
+    return out
+
+
+def subtitle_preview(settings, beat_id):
+    """The subtitle the player would see for a beat, with the settings
+    applied: [] when subtitles are off, else [{speaker, text, size_pct,
+    background, colour}]. Colour is decoration — the speaker NAME is
+    always in the caption (accessibility.SUBTITLE_STYLE)."""
+    from . import accessibility as AC
+    if not settings.subtitles:
+        return []
+    out = []
+    for cap in AC.subtitle_for(beat_id):
+        colour = AC.SUBTITLE_STYLE["speaker_colours"].get(cap["speaker"], "#FFFFFF")
+        out.append({"speaker": cap["speaker"], "text": cap["text"],
+                    "response": cap["response"], "choice_id": cap["choice_id"],
+                    "size_pct": settings.subtitle_size,
+                    "background": settings.subtitle_background,
+                    "colour": colour})
+    narration = AC.narration_for(beat_id)
+    if narration and not out:
+        out.append({"speaker": "narrator", "text": narration, "response": "",
+                    "choice_id": "", "size_pct": settings.subtitle_size,
+                    "background": settings.subtitle_background,
+                    "colour": "#FFFFFF"})
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Dialogue widget — the concrete Blueprint build checklist.
 # ---------------------------------------------------------------------------
 WIDGETS = [
@@ -646,6 +734,61 @@ def validate_menus():
     for word in ("Timeline Sight", "headache", "Dialogue", "Deduction", "Ripples", "Pause"):
         if word not in how:
             errors.append("how-to-play does not cover %s" % word)
+    # New Game+ display: a fresh save has no NG+, a finished save does.
+    fresh = ngplus_display(GS.GameState())
+    if fresh["available"] or fresh["cycles"] != 0 or fresh["chapters"]:
+        errors.append("a fresh save shows New Game+ as available")
+    if "ch. E" not in fresh["reason"]:
+        errors.append("the NG+ lock reason does not name ch. E")
+    gs_ng = GS.GameState("E", "S5")
+    gs_ng.ngplus = True
+    gs_ng.ngplus_cycles = 1
+    gs_ng.ngplus_chapters = {"7", "8"}
+    done = ngplus_display(gs_ng)
+    if not done["available"] or done["cycles"] != 1 or done["chapters"] != ["7", "8"]:
+        errors.append("a finished save does not show its NG+ cycles / chapters")
+    # Journal filter: state S1 shows only the S1 Ledger page.
+    filt = journal_filter(GS.GameState(), "S1")
+    if [p["id"] for p in filt["ledger"]] != ["S1"]:
+        errors.append("journal filter for S1 did not show only the S1 Ledger page")
+    if len(filt["echoes"]) != len(journal_pages(GS.GameState())["echoes"]):
+        errors.append("journal filter dropped the state-free Echoes tab")
+    try:
+        journal_filter(GS.GameState(), "S9")
+        errors.append("journal filter accepted an unknown state")
+    except ValueError:
+        pass
+    # Audio mix wiring: settings volumes land in the session, and the
+    # preview shows the ducking the player will hear.
+    s2 = PlayerSettings()
+    s2.master_volume = 50
+    s2.music_volume = 40
+    session = apply_settings_to_audio(s2)
+    if session.volumes["master"] != 50 or session.volumes["music"] != 40:
+        errors.append("settings volumes did not reach the AudioSession")
+    if session.duck("dialogue_choice_open")["music_db"] != -12:
+        errors.append("the wired session does not duck music -12 dB on a choice")
+    mix = preview_mix(s2, "dialogue_choice_open")
+    if mix["master"] != 50 or mix["ducking_db"]["music_db"] != -12:
+        errors.append("mix preview does not show the settings volumes / ducking")
+    try:
+        preview_mix(s2, "no_such_context")
+        errors.append("mix preview accepted an unknown ducking context")
+    except ValueError:
+        pass
+    # Subtitle preview: off means no captions; size and background
+    # come from the settings; the speaker colour is decoration.
+    s3 = PlayerSettings()
+    s3.subtitles = False
+    if subtitle_preview(s3, "P02"):
+        errors.append("subtitle preview showed captions with subtitles off")
+    s3.subtitles = True
+    s3.subtitle_size = 150
+    prev = subtitle_preview(s3, "P02")
+    if not prev or prev[0]["speaker"] != "Rivers" or prev[0]["size_pct"] != 150:
+        errors.append("subtitle preview did not show P02 as Rivers at 150%")
+    if prev[0]["colour"] != "#E8C86A":
+        errors.append("subtitle preview Rivers colour is not the gold from the style table")
     return errors
 
 

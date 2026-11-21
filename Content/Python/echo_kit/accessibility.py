@@ -50,7 +50,7 @@ SPEAKERS = {
     # Quests.
     "Q_FAR_CONVOY.B2": "FAR Commander",
     "Q_HUB_RECRUIT.B2": "FAR Recruiter",
-    "Q_HUB_SURVIVORS.B2": "Dylan",
+    "Q_HUB_SURVIVORS.B2": "Survivor",  # the survivor answers, not Dylan (VO script fix)
     # Hub side content (quest_beats.py): the tip caller, Witmore, the
     # investor, the survivor, the caravan commander.
     "Q_S0_TIPLINE.B1": "Tip Caller",

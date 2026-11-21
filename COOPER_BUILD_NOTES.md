@@ -2033,3 +2033,91 @@ perception wired to `GuardBrain.step(seen=...)`; run NPC2-01–NPC2-10
 in PIE (every case NOT RUN); the GAP-8 fix is proven offline only
 until NPC2-01 runs in-editor. Everything in "Still needs the laptop"
 from §32 still stands.
+
+## §34 — Audio + menus + VO scripting (Nov 21; this tranche)
+
+**Audio (a):** 7 more public-domain files on disk, all Wikimedia
+Commons, SHA-1 verified against the Commons API (`audio.SOURCED_AUDIO`
+now 10, `Content/ECHO/Imported/Audio/MANIFEST.json` now 10 files):
+rain_1.ogg (44.96 s), rain_veranda.ogg (29.99 s), squeaky_door.ogg
+(8.49 s), book_paper_pages.ogg (77.95 s), clapping_hurray.ogg
+(11.62 s), civil_defense_siren.ogg (75.63 s), binging_glass.ogg
+(65.62 s). 6 new SFX events for them (`audio.SFX_EVENTS` now 48):
+rain_roof (funeral R02 / veranda A2010), paper_pages (journal /
+Ledger / UI paper), siren_wail (lockdown S4, J15.1), glass_ring
+(gala toast P01), door_squeak (killers' house A02 / sewer door ch. 11),
+crowd_cheer (gala P03 / protest Q_HUB_RECRUIT.B2). Each names its
+beat / map.
+
+**How the 6 were fetched:** `upload.wikimedia.org` rate-limited the
+shared egress IP (HTTP 429, message id daab851) — one file got
+through, then every later GET 429'd for over an hour, even though
+HEAD returned 200. The fix was the Wayback Machine mirror of the
+same Commons files (`web.archive.org/web/2025id_/...`); the SHA-1s
+match the Commons API exactly, so the bytes are the same files.
+`audio.VERIFIED_TO_PULL` is now empty by design (validator-enforced:
+it errors if a listed file is already on disk, so a downloaded file
+belongs in SOURCED_AUDIO). The 429 is a shared-egress-IP penalty,
+not a per-file problem; if it recurs on the laptop, the laptop's IP
+is different and the direct Commons URLs in `SOURCED_AUDIO` work.
+
+**VO script (b):** new `vo_script.py` — 40 dialogue beats, 84
+scripted lines (`Docs/vo-script.md`): the whole intro, the Josh
+arc's load-bearing choices, one line per trial, the anchor / historic
+save choices. Rules: line_ids exactly the registry's (validator
+fails if a dialogue choice is added without a scripted line),
+speaker from the response name or the beat speaker, 5–70 words, no
+em dashes, direction one staging line, status always
+"scripted — no recording yet". Two real bugs fixed while scripting:
+`accessibility.SPEAKERS["Q_HUB_SURVIVORS.B2"]` was "Dylan" and is
+now "Survivor" (the survivor answers; Dylan is the subject), and
+T4B.4.1/.2 are Unit 14 narrating, not the foreman speaking. The
+other 68 dialogue beats (108 VO beats total) still have only the
+registry placeholders — the next VO pass scripts them in the same
+shape.
+
+**Menus (c):** 4 new behaviours in `menus.py`, all pure and
+console-verifiable: `ngplus_display(gs)` (locked until ch. E, then
+cycle count + carried chapters in campaign order),
+`journal_filter(gs, state)` (Ledger + Erased filter by timeline
+state; Echoes / journals / conversations are state-free and return
+whole), `apply_settings_to_audio(settings)` (PlayerSettings volumes
+→ fresh AudioSession) + `preview_mix(settings, context)` (volumes +
+ducking dB map), `subtitle_preview(settings, beat_id)` ([] when
+subtitles off, else speaker / text / size / background / colour).
+All wired into `validate_menus()`.
+
+**Docs:** `Docs/vo-script.md` (new), `Docs/audio-menus-accessibility.md`
+(sourced table 3 → 10 files; VO line corrected 31 beats → 108 beats /
+217 lines, script covers 40 / 84), `Docs/game-systems.md` (48 SFX,
+10 files on disk), `Docs/qa-playtest.md` (VO-01–VO-06, AM-01–AM-04,
+all NOT RUN), `Content/ECHO/Imported/Audio/MANIFEST.json` (10 files).
+
+**Validators (all green after this tranche):**
+- `echo_validate.py` — PASSED (new `_vo_script` section; pins:
+  SOURCED_AUDIO 10, SFX 48, VERIFIED_TO_PULL 0, VO script 40 beats /
+  84 lines, P02.1 is Rivers, Witmore's paper line).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `mock_run.py all` — 0 failures.
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape;
+  the §17-notes-file note is now stale: this §34 is the latest
+  section and the totals below are current).
+- `deepen4_validate.py` — PASSED.
+- `py_compile` on the whole kit — OK.
+
+**Counts after this tranche:** 522 campaign beats (unchanged — no
+beats added), 550 in the data with the 28 Rivers interludes; 48 SFX
+events, 10 sourced audio files on disk, 40 scripted VO beats / 84
+lines (68 dialogue beats still placeholders), 10 new QA cases
+(VO-01–VO-06, AM-01–AM-04, all NOT RUN). No new maps, chapters,
+or assets beyond the 7 audio files.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 29 after this commit); import the 7 new OGG files as
+SoundWaves and wire the 6 new SFX events to their beats / maps
+(VO-05); build the 7 UMG widgets (the 4 new menu behaviours are
+console state only until the widgets call them); run VO-01–VO-06
+and AM-01–AM-04 in PIE (every case NOT RUN); record VO — the
+script is ready to record from, starting at P02 (VO-06). The 429
+does not block the laptop: the files are already on disk in the
+repo. Everything in "Still needs the laptop" from §33 still stands.

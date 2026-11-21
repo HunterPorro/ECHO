@@ -28,14 +28,17 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   expired, Echo found, UI select/back.
 - **Mixing:** dialogue ducks music −12 dB while a choice is open,
   −6 dB while a line plays; the gala speech ducks the crowd −9 dB.
-- **VO placeholders — 31 beats**, built from the dialogue tables, so
-  the VO list can never drift from the script. Status on every line:
-  "placeholder — no recording yet". No recording exists.
+- **VO placeholders — 108 beats / 217 lines**, built from the
+  dialogue tables, so the VO list can never drift from the script.
+  Status on every line: "placeholder — no recording yet". No
+  recording exists. The VO *script* (`Docs/vo-script.md`,
+  `vo_script.py`) writes full spoken lines for 40 of those beats
+  (84 lines); the other 68 beats still have only the placeholders.
 - **Audio Blueprints (laptop):** 6 — `MS_ECHO_Ambience`,
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
 
-### Actually sourced audio — 3 files, on disk
+### Actually sourced audio — 10 files, on disk
 
 `Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
 verified against the Commons API, full record in
@@ -46,11 +49,22 @@ verified against the Commons API, full record in
 | `rain_and_thunder.ogg` | Rain + thunder bed (S2, A2008, funeral) | 60.08 s |
 | `applause.ogg` | Applause — the gala reveal, P03 | 17.29 s |
 | `slow_applause.ogg` | Applause, slow build — the gala speech, P02 | 37.41 s |
+| `rain_1.ogg` | Rain bed, second take (S2, A2008, funeral R02) | 44.96 s |
+| `rain_veranda.ogg` | Rain on a roof (funeral R02, veranda A2010) | 29.99 s |
+| `squeaky_door.ogg` | Squeaky door (killers' house A02, sewer door ch. 11) | 8.49 s |
+| `book_paper_pages.ogg` | Paper pages (journal, Ledger, UI paper) | 77.95 s |
+| `clapping_hurray.ogg` | Crowd cheer (gala P03, protest Q_HUB_RECRUIT.B2) | 11.62 s |
+| `civil_defense_siren.ogg` | Civil-defence siren (lockdown S4, J15.1) | 75.63 s |
+| `binging_glass.ogg` | Glass rung (gala toast, P01) | 65.62 s |
 
 Downloaded from Wikimedia Commons without a login. One file
 (`applause.ogg`) first came down as an HTML error page — it was
 deleted and re-fetched clean; the SHA-1 in the manifest is the
-verified one. OGG Vorbis: the editor converts on import.
+verified one. Audio sprint (Nov 21): Wikimedia's upload host
+rate-limited the shared egress IP (HTTP 429, one file per several
+hours), so six of the seven new files came down through the Wayback
+Machine mirror of the same Commons files instead; the SHA-1s match
+the Commons API exactly. OGG Vorbis: the editor converts on import.
 
 ### Still to pull (not downloaded, not claimed)
 

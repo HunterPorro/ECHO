@@ -1,0 +1,149 @@
+# VO Script — ECHO
+
+Full spoken lines for the dialogue beats, scripted not recorded.
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 40 beats,
+84 lines). Validator: `vo_script.validate_vo_script()`, wired into
+`echo_validate.py` as `_vo_script`.
+
+## What the script is
+
+`audio.vo_lines()` gives the game one placeholder line per dialogue
+choice: the choice text plus the response fragment the game already
+stores (for example P02.1: Rivers, "...saving 1.35 million lives.").
+A fragment is not a line an actor can record. This script expands
+each fragment into a complete, speakable line in the character's
+voice, with a one-line direction for the actor:
+
+- **P02.1 (Rivers):** "Ladies and gentlemen, tonight the Echo is not
+  a car. It is one point three five million lives, saved."
+  Direction: warm, certain, addressing the hall.
+- **Q_S0_WITMORE.B3.2 (Witmore):** "Time is like paper, Rivers. Do
+  not tear it lightly." Direction: measured, grave.
+- **J19.2.2 (Charlie):** "We are not them. We never were. Killing a
+  kid makes us the Death Squad, and I did not come here to become
+  them." Direction: recorded, outcome not decided.
+
+Every entry has status `scripted — no recording yet`. Nothing here
+claims a recording exists, and the validator enforces that.
+
+## Coverage — 40 beats, 84 lines
+
+| Group | Beats | Lines |
+|---|---|---|
+| Intro (gala, night, board, lab) | P02, P02a, P04, P05, I01a, R01a, R02, R02a, S01a, S02, T03 | 22 |
+| Trial 1 | B03a | 2 |
+| Josh arc + epilogue | J08.5, J09.1, J09.3, J10.8, J11.3, J12.3, J13.3, J17.1, J19.2, JE.2, JE.3 | 27 |
+| Trials 2–7 | T2B.6, T3B.3, T3B.7, T3B.12, T4B.4, T5B.4, T6B.4, T7B.3 | 17 |
+| Anchors | A2B.5, A3B.4, A4B.6 | 6 |
+| Side quests | Q_FAR_CONVOY.B2, Q_HUB_SURVIVORS.B2, Q_S0_WITMORE.B3 | 6 |
+| Historic quests | H1B.5, H2B.5, H5B.5 | 6 |
+
+The remaining 68 dialogue beats (108 VO beats total) still have only
+the registry placeholders. This script covers the beats a recording
+session would start with: the whole intro, the Josh arc's load-bearing
+choices, one line per trial, and the anchor / historic save choices.
+The next VO pass scripts the rest in the same shape.
+
+## Rules the script follows
+
+1. **One scripted line per registry line.** The line_ids for a beat
+   are exactly the line_ids `audio.vo_lines()` has for that beat, so
+   the script can never drift from the dialogue tables. Add a choice
+   to a dialogue beat and the validator fails until its line is
+   scripted.
+2. **The speaker is who speaks the line.** The name before the colon
+   in the registry response when there is one (Tyler, Marlow, the
+   foreman, the clerk); the beat's speaker from
+   `accessibility.SPEAKERS` otherwise; Josh narrating for the lines
+   that are narration ("You step in..."). The cast is
+   `vo_script.VO_SPEAKERS` (32 names, including the one-line parts).
+3. **Lines are speakable.** 5 to 70 words, plain sentences, no em
+   dashes, no banned brands, ending with sentence punctuation.
+   Directions are one staging line (max 140 characters) and never
+   contradict the beat: J19.2's lines are recorded and the outcome is
+   not decided, so no direction says what happens next.
+4. **Scripted, not recorded.** Status is always
+   `scripted — no recording yet`.
+
+## Two things the script fixed
+
+- **Q_HUB_SURVIVORS.B2's subtitle speaker was Dylan.** The survivor
+  answers the question about Dylan's parents; Dylan is the subject,
+  not the speaker. `accessibility.SPEAKERS` now says "Survivor"
+  (the subtitle colour already existed). The VO line speaks as the
+  Survivor.
+- **T4B.4.1 / T4B.4.2 are Unit 14 narrating,** not the foreman
+  speaking. The registry responses are narration ("He takes it. He
+  forgets your face."), so the scripted speaker is Unit 14.
+
+## Recording (laptop)
+
+Record per beat in script order, one take per line plus a safety
+take. The file name for a take is the line_id (`P02.1.wav`). Import
+as SoundWave per the audio Blueprints (`audio.AUDIO_BLUEPRINTS`).
+The VO bus is `vo` (default 90 in `PlayerSettings`); dialogue ducks
+music −12 dB while a choice is open, −6 dB while a line plays.
+
+## Audio — this sprint
+
+Seven more public-domain files landed on disk, all from Wikimedia
+Commons, SHA-1 verified against the Commons API (full record in
+`Content/ECHO/Imported/Audio/MANIFEST.json`). Sourced audio is now
+**10 files** (was 3):
+
+| File | SFX | Duration | Used for |
+|---|---|---|---|
+| `rain_1.ogg` | rain_heavy | 44.96 s | Rain bed, second take (S2, A2008, funeral R02) |
+| `rain_veranda.ogg` | rain_roof | 29.99 s | Rain on a roof (funeral R02, veranda A2010) |
+| `squeaky_door.ogg` | door_squeak | 8.49 s | Killers' house (A02), sewer door (ch. 11) |
+| `book_paper_pages.ogg` | paper_pages | 77.95 s | Journal, Ledger, ui_select / ui_back |
+| `clapping_hurray.ogg` | crowd_cheer | 11.62 s | Gala reveal (P03), protest cheer (Q_HUB_RECRUIT.B2) |
+| `civil_defense_siren.ogg` | siren_wail | 75.63 s | Lockdown S4, martial-law loudspeakers (J15.1) |
+| `binging_glass.ogg` | glass_ring | 65.62 s | Gala toast (P01) |
+
+Six new SFX events were added for them (`audio.SFX_EVENTS`, now 48):
+rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
+crowd_cheer. Each names the beat / map it belongs to.
+
+**How they were fetched:** Wikimedia's upload host rate-limited
+the shared egress IP (HTTP 429, one file per several hours), so six
+of the seven came down through the Wayback Machine mirror of the
+same Commons files instead. The SHA-1s match the Commons API
+exactly, so the bytes are the same files, whatever host served them.
+The laptop pull, if ever needed again, is one curl per file from
+the `url` fields in `audio.SOURCED_AUDIO`.
+
+## Menus — this sprint
+
+Four new behaviours in `menus.py`, all pure and console-verifiable:
+
+1. **New Game+ display** (`ngplus_display(gs)`): available only
+   once a save has finished ch. E; shows the cycle count and the
+   chapters carried over from earlier cycles, in campaign order,
+   and the lock reason ("Finish ch. E (the epilogue) to unlock
+   New Game+") when it is not available.
+2. **Journal filter by timeline state** (`journal_filter(gs, state)`):
+   the state-bound tabs (Ledger, one page per state; Erased, a lost
+   quest's from → to move) filter to that state. Echoes, journals,
+   field notes and conversations are not bound to one state, so they
+   are returned whole. `state=None` returns the full journal.
+3. **Audio mix sliders wired to settings**
+   (`apply_settings_to_audio(settings)`): builds an
+   `AudioSession` from the `PlayerSettings` volumes, so the Settings
+   screen's sliders land in the mix. `preview_mix(settings, context)`
+   shows the volumes plus the ducking dB map for a context
+   (dialogue choice −12 dB music, and the rest of
+   `audio.MIX_DUCKING`).
+4. **Subtitle preview** (`subtitle_preview(settings, beat_id)`): the
+   caption the player would see for a beat, with the settings
+   applied — [] when subtitles are off, else speaker, text, size
+   (75–150%), background on/off, and the speaker colour from
+   `accessibility.SUBTITLE_STYLE`. Colour is decoration: the speaker
+   NAME is always in the caption.
+
+## QA cases
+
+VO-01–VO-06 and AM-01–AM-04 in `Docs/qa-playtest.md`, all NOT RUN.
+They cover: the script agreeing with the registry, the Survivor
+speaker fix, the Unit 14 narration fix, the NG+ display, the journal
+filter, the mix wiring, and the subtitle preview.

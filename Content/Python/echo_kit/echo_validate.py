@@ -99,6 +99,7 @@ from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
 from echo_kit import audio as AU
+from echo_kit import vo_script as VOS
 from echo_kit import menus as MN
 from echo_kit import accessibility as AC
 from echo_kit import performance as PF
@@ -2076,8 +2077,9 @@ def _audio():
     FAILURES.extend(AU.validate_audio())
     check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
     check(len(AU.MUSIC_CUES) == 17, "music cues are %d, expected 17" % len(AU.MUSIC_CUES))
-    check(len(AU.SFX_EVENTS) == 42, "SFX events are %d, expected 42" % len(AU.SFX_EVENTS))
-    check(len(AU.SOURCED_AUDIO) == 3, "sourced audio files are %d, expected 3" % len(AU.SOURCED_AUDIO))
+    check(len(AU.SFX_EVENTS) == 48, "SFX events are %d, expected 48" % len(AU.SFX_EVENTS))
+    check(len(AU.SOURCED_AUDIO) == 10, "sourced audio files are %d, expected 10" % len(AU.SOURCED_AUDIO))
+    check(len(AU.VERIFIED_TO_PULL) == 0, "verified to-pull list is %d, expected 0 (all landed)" % len(AU.VERIFIED_TO_PULL))
     # the session: ambience follows the state, the cue follows the chapter
     s = AU.AudioSession()
     check(s.play_ambience("S2")["bed"] == "war_ruin", "S2 ambience is not war_ruin")
@@ -2085,6 +2087,16 @@ def _audio():
     check(s.play_sfx("ripple_tear") == ("sfx", 1), "ripple tear is not sfx priority 1")
     check(s.footstep_for_map("L_Josh_Sewers") == "footstep_concrete",
           "sewer footstep is not concrete")
+
+
+def _vo_script():
+    print("-- vo script: 40 beats / 84 lines, speakers agree with the registry --")
+    FAILURES.extend(VOS.validate_vo_script())
+    check(len(VOS.VO_SCRIPT) == 40, "VO script covers %d beats, expected 40" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 84, "VO script has %d lines, expected 84" % VOS.scripted_lines())
+    check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
+    check(VOS.VO_SCRIPT["Q_S0_WITMORE.B3"][1]["text"].startswith("Time is like paper"),
+          "the paper line is not Witmore's second line")
 
 
 def _menus():
@@ -2547,6 +2559,7 @@ def main():
     _setpieces()
     _packaging()
     _audio()
+    _vo_script()
     _menus()
     _accessibility()
     _epilogue()
@@ -2565,7 +2578,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready + vo script")
     return 0
 
 

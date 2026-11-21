@@ -387,3 +387,17 @@ that caught it.
 | NPC2-08 | Squad coordination: one operative alone holds | In PIE, reduce a fireteam to one operative, then sit in cover for 6 s: the lone operative holds and calls for backup instead of flanking. With two alive, the same wait draws the flank and the callout ("flanking. Keep him pinned.") | NOT RUN |
 | NPC2-09 | Squad callouts are audible | During a hunt and a flank, the squad's callouts play ("contact — eyes on him", "flanking"); the player hears the flank coming before it arrives | NOT RUN |
 | NPC2-10 | NPC Blueprints exist: 6 specs | In the editor, all six Blueprints exist (`BP_NPC_Guard`, `BP_NPC_Squad`, `BP_NPC_Civilian`, `BP_NPC_Companion`, `BP_NPC_WallGuard`, `BP_NPC_HistoricAgent`) with the State Trees / Behaviour Trees and senses from `npc_ai.NPC_AI_BLUEPRINTS` | NOT RUN |
+
+### VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours
+| # | Case | How | Status |
+|---|---|---|---|
+| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 40 beats, 84 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded | NOT RUN |
+| VO-02 | Survivor speaker fix | In PIE on the hub, play Q_HUB_SURVIVORS.B2: the subtitle speaker is the Survivor, not Dylan; the VO line speaks as the Survivor | NOT RUN |
+| VO-03 | Unit 14 narration fix | In PIE on the Trial 4 map, play T4B.4.1 / T4B.4.2: the lines read as Unit 14 narrating ("He takes it. He forgets your face."), not the foreman speaking | NOT RUN |
+| VO-04 | J19.2 lines are recorded, outcome not decided | In PIE on `L_Miami1989`, play J19.2 and pick each option: the line plays, the choice is recorded, and nothing in the scene changes — no direction in the script says what happens next | NOT RUN |
+| VO-05 | New SFX files play where they belong | In PIE: the gala toast rings glass (P01), the killers' house door squeaks (A02), the funeral roof rains (R02), the siren wails in lockdown (J15.1), the paper turns in the journal; each file is the Commons file, imported as SoundWave | NOT RUN |
+| VO-06 | Recording session order | From `Docs/vo-script.md`, record P02 first, then the intro beats in script order: one take per line plus a safety take, file named by line_id (`P02.1.wav`), VO bus at 90, music ducked −12 dB on a choice | NOT RUN |
+| AM-01 | NG+ display | With a fresh save, the main menu shows New Game+ locked with the reason "Finish ch. E (the epilogue) to unlock New Game+". With a finished save, it shows the cycle count and the chapters carried over, in campaign order | NOT RUN |
+| AM-02 | Journal filter by timeline state | Open the journal, filter to S1: the Ledger tab shows only the S1 page; the Erased tab shows only moves touching S1; Echoes, journals, field notes and conversations are unchanged | NOT RUN |
+| AM-03 | Audio mix sliders wired to settings | In Settings, move Master to 50 and Music to 40: the AudioSession volumes read 50 / 40, and the preview row shows music ducked −12 dB on a dialogue choice | NOT RUN |
+| AM-04 | Subtitle preview | In Settings, turn subtitles off: no captions show. Turn them on at 150%: the P02 caption shows as Rivers, at 150%, with the gold speaker colour and the dark background; the speaker name is always printed | NOT RUN |

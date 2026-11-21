@@ -1,1 +1,109 @@
-{"files":[{"artist":"ezwa (via PDSounds record 683)","commons_title":"File:Rain and thunder (1).ogg","commons_url":"https://commons.wikimedia.org/wiki/File:Rain_and_thunder_(1).ogg","duration_s":60.08,"file":"rain_and_thunder.ogg","licence":"Public domain","sha1":"ad98b084834bc479e118e40ce3643103f314ee84","size_bytes":771989,"used_for":"rain_heavy / thunder ambience bed — S2, A2008, the funeral (audio.AMBIENCE rain beds)"},{"commons_title":"File:Applause i.ogg","commons_url":"https://commons.wikimedia.org/wiki/File:Applause_i.ogg","duration_s":17.29,"file":"applause.ogg","licence":"Public domain","sha1":"877df2562ba3fdd8dd26c87394e4e0f3357457c9","size_bytes":545571,"used_for":"applause — the gala reveal, P03 (audio.SFX_EVENTS['applause'])"},{"commons_title":"File:Slow starting applause.ogg","commons_url":"https://commons.wikimedia.org/wiki/File:Slow_starting_applause.ogg","duration_s":37.41,"file":"slow_applause.ogg","licence":"Public domain","sha1":"7396f29d935ad3f046dcd023a6774921780c87d8","size_bytes":1413367,"used_for":"applause, slow build — the gala speech, P02 (audio.SFX_EVENTS['applause'])"}],"licence":"Public domain (all three files)","licence_verified":"2026-11-21, via the Commons API (extmetadata LicenseShortName = 'Public domain')","note":"Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis — import into Unreal as WAV/SoundWave (the editor converts on import).","source":"Wikimedia Commons"}
+{
+  "files": [
+    {
+      "artist": "ezwa (via PDSounds record 683)",
+      "commons_title": "File:Rain and thunder (1).ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder_(1).ogg",
+      "duration_s": 60.08,
+      "file": "rain_and_thunder.ogg",
+      "licence": "Public domain",
+      "sha1": "ad98b084834bc479e118e40ce3643103f314ee84",
+      "size_bytes": 771989,
+      "used_for": "rain_heavy / thunder ambience bed \u2014 S2, A2008, the funeral (audio.AMBIENCE rain beds)"
+    },
+    {
+      "commons_title": "File:Applause i.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Applause_i.ogg",
+      "duration_s": 17.29,
+      "file": "applause.ogg",
+      "licence": "Public domain",
+      "sha1": "877df2562ba3fdd8dd26c87394e4e0f3357457c9",
+      "size_bytes": 545571,
+      "used_for": "applause \u2014 the gala reveal, P03 (audio.SFX_EVENTS['applause'])"
+    },
+    {
+      "commons_title": "File:Slow starting applause.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Slow_starting_applause.ogg",
+      "duration_s": 37.41,
+      "file": "slow_applause.ogg",
+      "licence": "Public domain",
+      "sha1": "7396f29d935ad3f046dcd023a6774921780c87d8",
+      "size_bytes": 1413367,
+      "used_for": "applause, slow build \u2014 the gala speech, P02 (audio.SFX_EVENTS['applause'])"
+    },
+    {
+      "file": "rain_1.ogg",
+      "commons_title": "File:Rain (1).ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg",
+      "duration_s": 44.96,
+      "size_bytes": 585522,
+      "sha1": "893284b4d41ea06c68133e46f12af29b506ea640",
+      "licence": "Public domain",
+      "used_for": "rain_heavy / rain bed, second take \u2014 S2, A2008, the funeral (R02)"
+    },
+    {
+      "file": "rain_veranda.ogg",
+      "commons_title": "File:Rain on a veranda and t.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg",
+      "duration_s": 29.99,
+      "size_bytes": 395253,
+      "sha1": "e68b23b59b2a7c75400701f7b548fba4b962599f",
+      "licence": "Public domain",
+      "used_for": "rain_roof \u2014 rain on a roof, the funeral (R02), the veranda (A2010)"
+    },
+    {
+      "file": "squeaky_door.ogg",
+      "commons_title": "File:Squeaky door.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
+      "duration_s": 8.49,
+      "size_bytes": 96166,
+      "sha1": "b41e4e0fec2bfa32e926ef16177727fa53132803",
+      "licence": "Public domain",
+      "used_for": "door_squeak \u2014 the killers' house (A02), the sewer door (ch. 11)"
+    },
+    {
+      "file": "book_paper_pages.ogg",
+      "commons_title": "File:Book paper pages assorted.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Book_paper_pages_assorted.ogg",
+      "duration_s": 77.95,
+      "size_bytes": 2474211,
+      "sha1": "cdd0f8c62a767f43d9acbeba9ae214492921bf2f",
+      "licence": "Public domain",
+      "used_for": "paper_pages \u2014 the journal, the Ledger, ui_select / ui_back"
+    },
+    {
+      "file": "clapping_hurray.ogg",
+      "commons_title": "File:Clapping hurray.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg",
+      "duration_s": 11.62,
+      "size_bytes": 228677,
+      "sha1": "f215f4bb86e104d19c1d04f26cb2b09cf876bb64",
+      "licence": "Public domain",
+      "used_for": "crowd_cheer \u2014 the gala reveal (P03), the protest cheer (Q_HUB_RECRUIT.B2)"
+    },
+    {
+      "file": "civil_defense_siren.ogg",
+      "commons_title": "File:Civil-defense-siren-constant.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Civil-defense-siren-constant.ogg",
+      "duration_s": 75.63,
+      "size_bytes": 713950,
+      "sha1": "631024f40a85bc2501e7afd12abfb76ede543fb9",
+      "licence": "Public domain",
+      "used_for": "siren_wail \u2014 lockdown S4, martial-law loudspeakers (J15.1)"
+    },
+    {
+      "file": "binging_glass.ogg",
+      "commons_title": "File:Binging glass.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Binging_glass.ogg",
+      "duration_s": 65.62,
+      "size_bytes": 922396,
+      "sha1": "6dc71d3fa58bbe10001fd8d3199add30facaf101",
+      "licence": "Public domain",
+      "used_for": "glass_ring \u2014 the gala toast (P01)"
+    }
+  ],
+  "licence": "Public domain (all three files)",
+  "licence_verified": "2026-11-21, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
+  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly.",
+  "source": "Wikimedia Commons"
+}

@@ -661,15 +661,22 @@ Full plan: `Docs/audio-menus-accessibility.md`.
 
 - **Audio (`audio.py`):** 14 ambience beds (one per timeline state +
   anchor era), 17 music cues (gala → epilogue; the elevator cue is
-  diegetic, the spider cue is silence + one note), 42 SFX events (7
+  diegetic, the spider cue is silence + one note), 48 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
-  headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 103 dialogue beats + 5 encounter barks (108 beats total; no
-  recording exists), 6 audio Blueprints. **3 audio files are actually
-  on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
+  headache ring, defib, helicopter, crowd; + 6 new this sprint:
+  rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
+  crowd_cheer), mix ducking (dialogue −12 dB / −6 dB), VO
+  placeholders for all 103 dialogue beats + 5 encounter barks (108
+  beats total; no recording exists), 6 audio Blueprints. The VO
+  *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
+  lines for 40 of the 108 beats (84 lines; scripted, no recording).
+  **10 audio files are actually on disk**
+  (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
-  applause (37 s). The rest of the catalogue is to-pull (freesound is
-  login-gated — no login attempted).
+  applause (37 s), rain 1 (45 s), rain on a veranda (30 s), squeaky
+  door (8 s), paper pages (78 s), crowd cheer (12 s), civil-defence
+  siren (76 s), glass ring (66 s). The rest of the catalogue is
+  to-pull (freesound is login-gated — no login attempted).
 - **Menus (`menus.py`):** 8 screens, a `MenuState` state machine that
   mirrors the UMG flow, chapter select (locked chapters show their
   number only), 3 save slots + autosave, `PlayerSettings` saved to
