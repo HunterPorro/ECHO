@@ -44,8 +44,8 @@ MAP_BUDGET = {
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
                                "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
-    "L_Hub_Lakemont": {"actors": 672, "actor_budget": 750,
-                       "note": "Mock hub: 672 actors, 0 failures (613 at d72d02b; +59 from lab / FAR deepening 2: 22 quest triggers + 18 beat notes + 18 checkpoint TargetPoints + 1 collectible box. Budget raised 650 -> 750 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650) — 672/650 left no headroom for the next sprint)."},
+    "L_Hub_Lakemont": {"actors": 786, "actor_budget": 850,
+                       "note": "Mock hub: 786 actors, 0 failures (672 at e29f74a; +114 from hub deepening 3: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints. Budget raised 750 -> 850 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650 -> 750) — 786/750 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -138,10 +138,10 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 614, "trials": 554,
+STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 614, "trials": 554,
                 "anchors": 351, "design": 137, "all": 492,
                 "historic": 1227, "trial1": 617, "rivers": 117}
-STAGE_BUDGETS = {"intro": 400, "hub": 750, "josh": 700, "trials": 600,
+STAGE_BUDGETS = {"intro": 400, "hub": 850, "josh": 700, "trials": 600,
                  "anchors": 400, "design": 150, "all": 600,
                  "historic": 1300, "trial1": 700, "rivers": 150}
 

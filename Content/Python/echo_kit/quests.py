@@ -347,6 +347,74 @@ QUESTS = [
                     "Reshelve the books, and report back"],
      "reward": "Story. The library, whole, and one card that remembers.",
      "expires_note": "Never erased - the reset keeps the books."},
+    # ---- Hub deepening 3 (Nov 21, sprint 8 of the second 10): six
+    # more hub quests, one per timeline era, each 6 beats in
+    # quest_beats.py. Same shape as deepening 2, but the B5
+    # dialogues are NOT tone-only: every option sets a flag the
+    # present remembers (like the lab / FAR deepening 2 dialogues).
+    # All givers are fictional Lakemont residents; none touches a
+    # fixed point, none saves Isabella, none rewrites the timeline.
+    {"id": "Q_S0_BANNERS", "chain": "World", "name": "The Banners",
+     "giver": "The sign painter, Downtown plaza", "available_in": ["S0"],
+     "summary": "The morning after the gala, the plaza needs its banners "
+                "painted before the press conference. Gold paint, a steady "
+                "hand, and a city that already believes.",
+     "objectives": ["Reach the sign shop on the plaza",
+                    "Collect paint and a brush",
+                    "Paint the first banner"],
+     "reward": "Story. The banners, painted gold, the morning after.",
+     "expires_note": "Erased when the world hits S1 - the plaza is a memory by then."},
+    {"id": "Q_S1_MARKET", "chain": "World", "name": "The Morning Market",
+     "giver": "The stallholder, Riverside market", "available_in": ["S1", "S1a"],
+     "summary": "The market opens at dawn, whatever the timeline did "
+                "overnight. Bread, apples, and a stallholder who has "
+                "sold in this square for thirty years.",
+     "objectives": ["Reach the Riverside market",
+                    "Buy bread and apples",
+                    "Haggle, and report back"],
+     "reward": "Story. The market, and the woman who keeps it open.",
+     "expires_note": "Erased when the world hits S1b - the market square is a Rivers storefront then."},
+    {"id": "Q_S2_BRIDGE", "chain": "World", "name": "The Bridge Keeper",
+     "giver": "The bridge keeper, Harbor bridge", "available_in": ["S2", "S2a"],
+     "summary": "After the Fracture, the bridge lamp is the only light "
+                "on the river. Oil, rope, and a keeper who has lit it "
+                "every night since before the war.",
+     "objectives": ["Reach the Harbor bridge",
+                    "Fetch lamp oil and rope",
+                    "Light the bridge lamp"],
+     "reward": "Story. The bridge lamp, and the keeper who lights it.",
+     "expires_note": "Erased when the world hits S3 - martial law closes the bridge."},
+    {"id": "Q_S3_WIRE", "chain": "FAR", "name": "The Wire",
+     "giver": "FAR wire-runner, Riverside wall", "available_in": ["S3", "S3a"],
+     "summary": "The Squad cuts the radio, so the FAR runs a wire along "
+                "the wall instead. Wire, tape, and one quiet hour while "
+                "the sweep passes below.",
+     "objectives": ["Reach the wall",
+                    "Collect wire and tape",
+                    "Run the wire while the sweep passes"],
+     "reward": "FAR trust +1, the wire, humming (story)",
+     "expires_note": "Never erased while S3/S3a lasts."},
+    {"id": "Q_S4_SHOP", "chain": "World", "name": "The Corner Shop",
+     "giver": "The shopkeeper, Riverside corner shop", "available_in": ["S4"],
+     "summary": "One shop is still open in the ruined city, and its "
+                "keeper will not leave it. Candles, tinned food, and a "
+                "door that stays unlocked for anyone who knocks twice.",
+     "objectives": ["Reach the corner shop in Riverside",
+                    "Buy candles and tinned food",
+                    "Wait out the guard, and report back"],
+     "reward": "Story. The corner shop, and the keeper who will not leave it.",
+     "expires_note": "Erased when the world hits S5 - the shop is whole again, and ordinary."},
+    {"id": "Q_S5_ARCHIVE", "chain": "World", "name": "The Archive",
+     "giver": "The archivist, Riverside archive", "available_in": ["S5"],
+     "summary": "The city woke up whole, and the archive got its files "
+                "back - including a 1900 ledger and a 1978 file that were "
+                "never supposed to survive. Reshelve them, and ask the "
+                "archivist what he remembers.",
+     "objectives": ["Reach the Riverside archive",
+                    "Find the 1900 ledger and the 1978 file",
+                    "Reshelve the archive, and report back"],
+     "reward": "Story. The archive, whole, and two files that remember.",
+     "expires_note": "Never erased - the reset keeps the files."},
 ]
 
 

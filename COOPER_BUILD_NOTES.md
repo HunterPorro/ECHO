@@ -3408,3 +3408,102 @@ only through `80ef2d3`, and its part links expire Nov 23, 07:26
 UTC); build the 18 new beats in PIE and run TD3-01–TD3-06 and
 AD3-01–AD3-06 (all NOT RUN); VO recording for the 9 new beats.
 Everything in "Still needs the laptop" from §50 still stands.
+
+## §52 — Sprint 8 of the second 10: hub deepening 3 (Nov 21, 2026)
+
+Six new hub quests, one per timeline era, each 6 beats in the
+deepened-lab shape (walk → checklist of 2 → hold/sight → stealth
+hold → dialogue → walk close with a hub consequence):
+Q_S0_BANNERS (sign painter, Downtown plaza), Q_S1_MARKET
+(stallholder, Riverside market), Q_S2_BRIDGE (bridge keeper,
+Harbor bridge), Q_S3_WIRE (FAR wire-runner, Riverside wall, FAR
+trust +1), Q_S4_SHOP (shopkeeper, Riverside corner shop, Timeline
+Sight on the shop in S2 — looking only), Q_S5_ARCHIVE (archivist,
+Riverside archive). 42 new triggers, 6 new dialogue beats, 6 new
+hub consequences. All givers fictional Lakemont residents; no
+fixed point, no new real person, no timeline move.
+
+**Deliberate difference from hub deepening 2:** the six new B5
+dialogues are NOT tone-only — every option sets a flag the present
+remembers (12 `CHOICE_EFFECTS` entries with follow-up lines), like
+the lab / FAR deepening 2 dialogues. Max FAR trust is now 20
+(Q_S3_WIRE, chain FAR, +1); the trust-gated thresholds (RECRUIT
+2, RESCUE 3) are unchanged and still reachable.
+
+Eight new ambient encounters, one per era (painter S0, market
+crier S1, ferry singer S1a, bridge lamp S2, radio listener S3,
+night watch S3a, reader S4, returner S5); 42 total, once per
+state, no quest, no timeline move, no FAR trust. No new
+AMBIENT_NPCS roster entries (roster stays 7, same as hub2).
+Twelve new collectibles (`HUB3_`): 4 Echoes, 4 field notes
+(chapter unlocks P / 7 / 12 / E), 4 walk-and-talks; conversation
+states avoid S1 (the `_collectibles` S1 list is pinned exactly).
+
+**Counts after this sprint:** campaign **718 beats** (754 in the
+data with the 36 Rivers interludes), **866 triggers**, **59
+quests** (39 hub + 20 historic), **194 quest beats**, **257 quest
+triggers**, **164 dialogue beats / 332 options**, **181
+subtitled**, **169 VO beats / 339 lines** (all scripted, none
+recorded; cast 55 → 61), **42 ambient encounters**, journal **55
+Echoes / 10 Ledger / 44 journals / 58 conversations**. Hub mock
+**786 actors** (measured live with `mock_run.py hub`, 0 failures;
+672 + 42 triggers + 36 beat notes + 36 checkpoint TargetPoints),
+budget 750 → 850. QA cases HD3-01–HD3-06, all NOT RUN; 299
+distinct QA cases total, all NOT RUN. Full-campaign walk still
+178 beats, ending The Witness (hub quests are not on the main
+path).
+
+**Real bugs caught while building (all fixed before commit):**
+(1) The build script's BEATS anchor consumed the
+Q_S5_LIBRARY.B6 checkpoint line and re-appended it after the new
+block — py_compile failed; the checkpoint line was put back where
+it belongs. (2) `collectibles.py` HUB3 lists used a bare
+`HUB_MAP` that does not exist in that module — the file uses
+`QB.MAP_HUB`. (3) HUB3 journal unlocks were quest ids, which
+`read_journal` treats as chapters and locks forever — changed to
+chapter unlocks P / 7 / 12 / E, like the HUB2 notes. (4) The
+ambient encounters were first written in a made-up schema
+(`state` / `location` / `text`); the real schema is
+`district` / `states` / `npc` / `centre` (z=120) / `lines` (≥2)
+ / `outcome` / `once_per_state` / `note` — rewritten. (5) The
+VO entries were first written as tuples; `VO_SCRIPT` entries are
+dicts with `line_id` / `speaker` / `text` / `direction` /
+`status`, and the six new speakers had to join `VO_SPEAKERS` —
+rewritten. (6) `echo_validate._collectibles` assumed no
+conversation is available in S0; the new S0-only painter talk
+breaks that — the check now pins exactly
+`["hub3_talk_painter"]` in S0. (7) The CONVERSATIONS pin lives
+in two sections (`_hub_life` and `_collectibles`); both moved
+54 → 58. (8) `menus.journal_pages()` and its `validate_menus`
+counts built the Journal from the HUB2 lists but not the HUB3
+lists — audit6 caught it (51 Echoes / 40 journals instead of
+55 / 44); both now include `HUB3_ECHOES` / `HUB3_JOURNALS`.
+
+**Live-doc fixes along the way:** `Docs/game-systems.md`
+(718/754, 866 triggers, 181/169/339, 164 dialogue + 5 barks,
+journal 55/44/58, max FAR trust 20, both "Campaign total is now"
+blocks), `Docs/qa-playtest.md` (718, 59 quests, 194 quest beats,
+H-10 encounters 42, HD3 cases), `Docs/UNREAL-BUILD-GUIDE.md`
+(47 commits, 718/754, VO 169/339, hub mock 786),
+`Docs/GROK-HANDOFF.md` (718/754, 866 triggers, 164 dialogue /
+332 options, hub quests 194, anchors 46),
+`Docs/vo-script.md` (169 beats / 339 lines, Side quests row 32
+beats / 64 lines), `Docs/audio-menus-accessibility.md`
+(subtitles 181, 164 dialogue beats). New
+`Docs/hub-deep-3-plan.md`. Dated plan docs keep their
+at-the-time totals per the sprint-10 rule — notably
+`Docs/josh-epilogue-deep3-plan.md` still says 682 (its own
+sprint), and `Docs/UNREAL-BUILD-GUIDE.md`'s mock_run line still
+says trials 518 / anchors 333 (live 554 / 351) — a known
+doc-drift item for a later audit pass.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 47 after this commit — the Nov 21 bundle covers
+only through `80ef2d3`, and its part links expire Nov 23, 07:26
+UTC); build the 36 new beats in PIE on `L_Hub_Lakemont` and run
+HD3-01–HD3-06 (all NOT RUN); VO recording for the 6 new beats.
+Everything in "Still needs the laptop" from §51 still stands.

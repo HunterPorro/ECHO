@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 682 beats total —
-intro 33, Trial 1 20, Trials 2–7 117, Josh arc 119, hub quests 158,
-anchors 46, historic 172, rescue 11, epilogue 6. 53 quests (33 hub + 20 historic).
+Counts (Nov 21, 2026, all validated offline): 718 beats total —
+intro 33, Trial 1 20, Trials 2–7 117, Josh arc 119, hub quests 194,
+anchors 46, historic 172, rescue 11, epilogue 6. 59 quests (39 hub + 20 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -141,7 +141,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL3-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL3-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
-### Hub + side quests — 53 quests (33 hub + 20 historic), 158 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 59 quests (39 hub + 20 historic), 194 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -153,7 +153,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | H-07 | The Last Train (Q_S2A_LASTTRAIN): timed rescue off the Elevated | Check the hold-5-s train beat | NOT RUN |
 | H-08 | The Boxed-In (Q_HUB_RESCUE): hold the line 5 s | Check the hold completes and the rescue is recorded | NOT RUN |
 | H-09 | Echo hunt (Q_WORLD_ECHO2): 6 echoes via Timeline Sight | Check all 6 register | NOT RUN |
-| H-10 | Ambient encounters: 26 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
+| H-10 | Ambient encounters: 42 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
 | H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
 | H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
 | HD2-01 | Hub deepening 2 quests: 6 new chains, 6 beats each (Q_S0_GALA, Q_S1_FERRY, Q_S2_SHELTER, Q_S3_PRINT, Q_S4_WINDOW, Q_S5_LIBRARY) | Play each chain in its state window: walk → checklist (2) → hold/sight → stealth hold → dialogue → close; check the B6 on_done names the hub consequence | NOT RUN |
@@ -168,6 +168,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | LF2-05 | Lab / FAR deepening 2 closes change the present | Complete Q_HUB_RECRUIT in S3, move to S3a, check the wall crowd is bigger; complete Q_LAB_SEWER in S2a, move to S3a, check the storm drain stays shut | NOT RUN |
 | LF2-06 | Sewer lab valves + sample | Open the 3 valves in any order (checklist), take the sample (collectible `Q_SewerSample`); check the sample is in the bag and the B6 close seals the drain | NOT RUN |
 | HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD3-01 | Hub deepening 3 quests: 6 new chains, 6 beats each (Q_S0_BANNERS, Q_S1_MARKET, Q_S2_BRIDGE, Q_S3_WIRE, Q_S4_SHOP, Q_S5_ARCHIVE) | Play each chain in its state window: walk → checklist (2) → hold/sight → stealth hold → dialogue → close; check the B6 on_done names the hub consequence | NOT RUN |
+| HD3-02 | Hub deepening 3 closes change the present | Complete Q_S0_BANNERS in S0, move to S1, check the plaza still carries the gold banners; complete Q_S2_BRIDGE in S2, move to S3, check the bridge lamp still burns; complete Q_S4_SHOP in S4, move to S5, check the shop door stays unlocked | NOT RUN |
+| HD3-03 | Hub deepening 3 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`banners_asked_colour`, `market_haggled`, `bridge_asked_lamp`, `wire_ran_it`, `shop_bought_candles`, `archive_asked_ledger`) and the follow-up line prints | NOT RUN |
+| HD3-04 | Hub deepening 3 encounters: 8 new (painter, market crier, ferry singer, bridge lamp, radio listener, night watch, reader, returner) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
+| HD3-05 | Hub deepening 3 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_gold_banner` in S1, read `hub3_note_archive` at ch. E, open `hub3_talk_archivist` in S5; check the Journal shows 55 Echoes / 44 journals / 58 conversations | NOT RUN |
+| HD3-06 | Hub deepening 3 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 169 beats / 339 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 46 beats, 5 maps
 | # | Case | How | Status |

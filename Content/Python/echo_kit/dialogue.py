@@ -778,6 +778,58 @@ CHOICE_EFFECTS = {
         "flag": "sewer_chemist_warned",
         "followup": "He nods. He will not be here — and neither will the sample.",
     },
+    # Hub deepening 3 (Nov 21, sprint 8 of the second 10): every new
+    # B5 dialogue has 2 real options, each setting a flag the present
+    # remembers. The WIRE B3 on_done already claims FAR trust +1,
+    # so the B5 effects here are story flags only (no double trust).
+    ("Q_S0_BANNERS.B5", "ask_colour"): {
+        "flag": "banners_asked_colour",
+        "followup": "He tells you why the banners are gold: a city that believes.",
+    },
+    ("Q_S0_BANNERS.B5", "thank"): {
+        "flag": "banners_thanked_painter",
+        "followup": "He nods. Nobody thanks the man who paints the banners.",
+    },
+    ("Q_S1_MARKET.B5", "haggle"): {
+        "flag": "market_haggled",
+        "followup": "She laughs. Yesterday's bread, today's price — that is the haggle.",
+    },
+    ("Q_S1_MARKET.B5", "pay_full"): {
+        "flag": "market_paid_full",
+        "followup": "She nods. Then the market stays open — that is the whole deal.",
+    },
+    ("Q_S2_BRIDGE.B5", "ask_lamp"): {
+        "flag": "bridge_asked_lamp",
+        "followup": "He tells you who the lamp is for: the river, and anyone crossing it after dark.",
+    },
+    ("Q_S2_BRIDGE.B5", "help"): {
+        "flag": "bridge_carried_oil",
+        "followup": "He hands you the can. Careful — the steps are older than both of us.",
+    },
+    ("Q_S3_WIRE.B5", "run_it"): {
+        "flag": "wire_ran_it",
+        "followup": "She hands you the wire. Quiet feet — the sweep hears everything.",
+    },
+    ("Q_S3_WIRE.B5", "watch"): {
+        "flag": "wire_watched_street",
+        "followup": "She nods. A wire is only as safe as its watcher.",
+    },
+    ("Q_S4_SHOP.B5", "buy"): {
+        "flag": "shop_bought_candles",
+        "followup": "She rings it up. Then the shop stays open one more night.",
+    },
+    ("Q_S4_SHOP.B5", "promise"): {
+        "flag": "shop_promised_return",
+        "followup": "She holds you to it: come back whole, and she will still be here.",
+    },
+    ("Q_S5_ARCHIVE.B5", "ask_ledger"): {
+        "flag": "archive_asked_ledger",
+        "followup": "He tells you the ledger remembers the city before the wall.",
+    },
+    ("Q_S5_ARCHIVE.B5", "ask_file"): {
+        "flag": "archive_asked_file",
+        "followup": "He tells you the file remembers a fire, and a boy saved from it.",
+    },
 }
 
 

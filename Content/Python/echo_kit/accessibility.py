@@ -66,6 +66,13 @@ SPEAKERS = {
     "Q_S3_CARAVAN.B5": "FAR Quartermaster",
     "Q_S3_CHECKPOINT.B5": "Checkpoint Guard",
     "Q_LAB_SEWER.B3": "Chemist",
+    # Hub deepening 3 (Nov 21, sprint 8 of the second 10).
+    "Q_S0_BANNERS.B5": "Sign Painter",
+    "Q_S1_MARKET.B5": "Stallholder",
+    "Q_S2_BRIDGE.B5": "Bridge Keeper",
+    "Q_S3_WIRE.B5": "Wire-Runner",
+    "Q_S4_SHOP.B5": "Shopkeeper",
+    "Q_S5_ARCHIVE.B5": "Archivist",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -153,6 +160,12 @@ SUBTITLE_STYLE = {
                         "FAR Recruiter": "#E8B060", "Assistant": "#B0B0B0",
                         "FAR Medic": "#E8B060", "FAR Quartermaster": "#E8B060",
                         "Checkpoint Guard": "#B0C8D8", "Chemist": "#A0D8A0",
+                        # Hub deepening 3 speakers (Nov 21, sprint 8
+                        # of the second 10; colours reuse values
+                        # already used for other speakers).
+                        "Sign Painter": "#E8B060", "Stallholder": "#A0D8A0",
+                        "Bridge Keeper": "#E8C8A0", "Wire-Runner": "#A0D8A0",
+                        "Shopkeeper": "#E8C8A0", "Archivist": "#C9A227",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",

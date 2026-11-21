@@ -48,6 +48,10 @@ VO_SPEAKERS = {
     # Trials / anchors deepening 3 (Nov 21): the seven new
     # morning-after speakers.
     "Mother", "Daughter", "Operator", "Boy", "Mayor", "Regular", "Landlady",
+    # Hub deepening 3 (Nov 21, sprint 8 of the second 10): the six new
+    # hub quest givers.
+    "Sign Painter", "Stallholder", "Bridge Keeper", "Wire-Runner",
+    "Shopkeeper", "Archivist",
 }
 
 SCRIPTED = "scripted — no recording yet"
@@ -951,6 +955,70 @@ VO_SCRIPT.update({
 # NOTE: the update above is the second VO_SCRIPT.update in this file
 # (the first holds the original 40 beats). It is kept separate so the
 # hub-deepening-2 lines stay attributable to their sprint.
+VO_SCRIPT.update({
+    # Hub deepening 3 (Nov 21, sprint 8 of the second 10): the six new
+    # B5 dialogues, 2 lines each, scripted — no recording yet.
+    "Q_S0_BANNERS.B5": [
+        {"line_id": "Q_S0_BANNERS.B5.1", "speaker": "Sign Painter",
+         "text": "Why gold? Because gold is the colour of a city that believes. Paint it any other colour and it is just cloth.",
+         "direction": "Proud, brush in hand. He has painted this city for thirty years.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S0_BANNERS.B5.2", "speaker": "Sign Painter",
+         "text": "Thank you. Nobody thanks the man who paints the banners.",
+         "direction": "Surprised, then warm. The thanks lands harder than the gold.",
+         "status": SCRIPTED},
+    ],
+    "Q_S1_MARKET.B5": [
+        {"line_id": "Q_S1_MARKET.B5.1", "speaker": "Stallholder",
+         "text": "Yesterday's bread, today's price. That is the haggle.",
+         "direction": "Laughing, weighing the bread. The haggle is the whole ritual.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S1_MARKET.B5.2", "speaker": "Stallholder",
+         "text": "Then the market stays open. That is the whole deal.",
+         "direction": "Firm, counting the coins. The market is worth keeping open.",
+         "status": SCRIPTED},
+    ],
+    "Q_S2_BRIDGE.B5": [
+        {"line_id": "Q_S2_BRIDGE.B5.1", "speaker": "Bridge Keeper",
+         "text": "For the river. And for anyone crossing it after dark. That is everybody, some nights.",
+         "direction": "Quiet, looking at the lamp. The river is below him, and so is the city.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S2_BRIDGE.B5.2", "speaker": "Bridge Keeper",
+         "text": "Careful. The steps are older than both of us.",
+         "direction": "Handing over the oil can. The steps creak under both of them.",
+         "status": SCRIPTED},
+    ],
+    "Q_S3_WIRE.B5": [
+        {"line_id": "Q_S3_WIRE.B5.1", "speaker": "Wire-Runner",
+         "text": "Then it is yours. Quiet feet. The sweep hears everything.",
+         "direction": "Low, urgent, handing over the wire. The sweep is coming up the street.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S3_WIRE.B5.2", "speaker": "Wire-Runner",
+         "text": "Then watch. A wire is only as safe as its watcher.",
+         "direction": "Nodding at the street. The watcher is the whole plan.",
+         "status": SCRIPTED},
+    ],
+    "Q_S4_SHOP.B5": [
+        {"line_id": "Q_S4_SHOP.B5.1", "speaker": "Shopkeeper",
+         "text": "Then it stays open. One more night is everything, some weeks.",
+         "direction": "Ringing up the candles. One more night is the whole business.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S4_SHOP.B5.2", "speaker": "Shopkeeper",
+         "text": "Then I will hold you to it. Come back whole, and I will still be here.",
+         "direction": "Steady, looking him in the eye. The promise is the real sale.",
+         "status": SCRIPTED},
+    ],
+    "Q_S5_ARCHIVE.B5": [
+        {"line_id": "Q_S5_ARCHIVE.B5.1", "speaker": "Archivist",
+         "text": "The ledger remembers the city before the wall. Nobody else does. That is why it is here.",
+         "direction": "Quiet, shelving the ledger. The archive remembers what the city forgot.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S5_ARCHIVE.B5.2", "speaker": "Archivist",
+         "text": "The file remembers a fire. And a boy who was saved from it. That is all it says. That is enough.",
+         "direction": "Closing the file. Some stories are short because they do not need to be long.",
+         "status": SCRIPTED},
+    ],
+})
 VO_SCRIPT.update({
     "Q_FAR_POSTERS.B5": [
         {"line_id": "Q_FAR_POSTERS.B5.1", "speaker": "Josh",
