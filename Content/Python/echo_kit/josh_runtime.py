@@ -474,10 +474,19 @@ def _tick(dt):
                 # carries ("S1", "S2") for the direct path.
                 _from = GS.get_state().timeline_sid
                 _to = ripple[1]
-                plan = TR.begin_ripple(w, _from, _to, trig[1])
-                SD.apply_diff(GS.get_state(), _to)
-                for line in TR.ripple_log_lines(plan):
-                    _say(w, line, 6.0, color=(0.9, 0.95, 1.0))
+                # GAP-7 (campaign walk, Nov 21): a player arriving via
+                # a detour may already BE the ripple's target state
+                # (T6 moves S3 -> S3a, then J13C.2's ripple is S3 ->
+                # S3a again). Playing the ripple anyway would charge
+                # +25 headache (begin_ripple) for a transition that
+                # already happened. Skip the ripple when _from == _to;
+                # the beat still completes and the player still
+                # teleports, below.
+                if _from != _to:
+                    plan = TR.begin_ripple(w, _from, _to, trig[1])
+                    SD.apply_diff(GS.get_state(), _to)
+                    for line in TR.ripple_log_lines(plan):
+                        _say(w, line, 6.0, color=(0.9, 0.95, 1.0))
             _teleport(w, pawn, trig[5]["to"])
             _complete(w, b)
         return

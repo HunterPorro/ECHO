@@ -179,7 +179,7 @@ def _dialogue_for(beat_id):
     return JB.DIALOGUE.get(beat_id)
 
 
-def walk_slice3(choices=None, gs=None, seed=None):
+def walk_slice3(choices=None, gs=None, seed=None, allow_chained=False):
     """Walk the whole slice in data, in order, from chapter 17 / S4.
 
     `choices`: optional {beat_id: tag or 1-based index} — the picks to
@@ -188,6 +188,12 @@ def walk_slice3(choices=None, gs=None, seed=None):
     J19.2, which defaults to "talk_to_him" (see DEFAULT_CHOICES).
     `seed`: optional flags to pre-seed on the save (the seeded walk
     in validate_slice3 passes SEED_FLAGS).
+    `allow_chained`: when True, the walk is the last leg of the
+    full-campaign walk (campaign_walk.py) — the save arrives at
+    ch. 17 / S4 with headache 100 (capped), so only the chapter /
+    timeline asserts apply, not the cold-start headache 0. The
+    cold walk (allow_chained=False) is still the contract
+    validate_slice3() tests.
 
     Mirrors what the Josh director + the epilogue director do, beat
     for beat:
@@ -217,8 +223,9 @@ def walk_slice3(choices=None, gs=None, seed=None):
             gs.flags.update(seed)
     assert gs.chapter == "17" and gs.timeline_sid == "S4", \
         "walk_slice3 needs chapter 17 / S4, got %s / %s" % (gs.chapter, gs.timeline_sid)
-    assert gs.headache == START_HEADACHE, \
-        "walk_slice3 needs headache %.0f (cold chapter-select start), got %.0f" % (START_HEADACHE, gs.headache)
+    if not allow_chained:
+        assert gs.headache == START_HEADACHE, \
+            "walk_slice3 needs headache %.0f (cold chapter-select start), got %.0f" % (START_HEADACHE, gs.headache)
     summary = {"beats": [], "maps": [], "chapters": ["17"],
                "dialogue_picks": {}, "puzzles_solved": [],
                "flags": set(), "headache": 0.0, "ripples": [],

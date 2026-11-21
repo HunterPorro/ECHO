@@ -15,8 +15,8 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 455 beats total —
-intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 95,
+Counts (Nov 21, 2026, all validated offline): 464 beats total —
+intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 104,
 anchors 33, historic 90, rescue 11, epilogue 6. 36 quests (26 hub + 10 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -216,7 +216,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (99 subtitled, 94 VO) — the 16 historic dialogue beats
+   ARE covered (102 subtitled, 97 VO) — the 16 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -319,3 +319,26 @@ that caught it.
 | SC-01 | Q_LAB_HARBOR 6 beats: pier, lock, samples, pier watch, dockworker, out | Play the chain in S3/S3a: B4 holds 5 s while the patrol passes; B5 dialogue (pay / warn, tone-only); B6 walks out; hub consequence: the pier warehouse stays shut in S4 | NOT RUN |
 | SC-02 | Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out | Play the chain in S4: B4 holds 5 s while the spider sweeps; B5 dialogue (ask / plead, tone-only); B6 walks out; hub consequence: the archive shelf is empty in S5 | NOT RUN |
 | SC-03 | Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report | Play the chain in S3/S3a after EITHER B2 branch (ambush or sabotage): B4 holds 10 s watching the road, B5 is the manifest collectible, B6 reports to the safe house; hub consequence: the north road stays empty in S3a | NOT RUN |
+
+### Full-campaign walk (campaign_walk.py) — P → E, one save, 152 beats
+| # | Case | How | Status |
+|---|---|---|---|
+| CW-01 | One build: `ECHO_STAGES=all` builds everything | Run the build, then `python3 Kit/tools/mock_run.py all`: 0 failures | NOT RUN |
+| CW-02 | Play the whole campaign in order, P → E, one save, no console chapter jumps | PIE in map order; the directors activate each next chapter themselves (GAP-3 fix) — it must never stall with beat None after a chapter's last beat | NOT RUN |
+| CW-03 | Chapter boundaries match the campaign-walk table | At each boundary (ch. 7, 12, 13, 13b, 13c, 14, 15, 16, 17, E) the save shows the chapter / timeline / headache in `Docs/campaign-walk.md` | NOT RUN |
+| CW-04 | Silent entry moves (GAP-6): ch. 12 loads in S3, ch. 16 loads in S4 | No ripple wave plays, no headache is added — confirm the world just is the new state; note whether it feels like a missing beat (Hunter's call, not a bug) | NOT RUN |
+| CW-05 | J13C.2 live ripple end to end: S3 → S3a, 12 s, headache +25 | Check the headache vignette pulses, the save records S3a, the ripple log prints, and the mom-becomes-a-stranger beat lands | NOT RUN |
+| CW-06 | J13B.2 field rig unlock | After the calibration hold, the rig unlocks; anchors A1–A4 open (`D.jump` in time_travel) | NOT RUN |
+| CW-07 | J13.3 timed knife dialogue: 10 s | A wrong answer retries, never a death; on timeout the first option is picked; both paths reach J13.3a | NOT RUN |
+| CW-08 | J14.4 sight hold, J15.3a Ava's last call, J15.4 fixed point | J14.4 adds +3 headache; J15.3a's pick is recorded; J15.4 has no save branch — Ava's death stands | NOT RUN |
+| CW-09 | GAP-7: detour via T6 to S3a, then J13C.2 | No second ripple wave, no second +25 headache; the beat completes and the player teleports | NOT RUN |
+| CW-10 | Ending: main-path-only run ends on The Erased | Earned erased + quiet_return, library empty; compare with a cold slice-3 run, which earns only The Quiet Return | NOT RUN |
+| CW-11 | Headache cap: headache hits 100 by ch. 11b and stays there to E | Confirm nothing breaks (no blackout, no forced rest — the cap has no consequence today) | NOT RUN |
+| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 152 beats before the next playtest counts | NOT RUN |
+
+### Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each
+| # | Case | How | Status |
+|---|---|---|---|
+| SC-04 | Q_LAB_COURIER 6 beats: follow, photograph, deliver, second courier, doorman, route burned | Play the chain in S1/S1a/S1b/S2: B4 holds 5 s while the replacement passes; B5 dialogue (pay / warn, tone-only); B6 walks out; hub consequence: the service door stays shut in S2a | NOT RUN |
+| SC-05 | Q_LAB_MEDIC 6 beats: service door, escort, records, ward, nurse, records read | Play the chain in S1b/S2/S2a: B4 holds 5 s while the night nurse passes; B5 dialogue (thank / warn, tone-only); B6 walks out; hub consequence: the lab's own words are on the FAR wall in S3 | NOT RUN |
+| SC-06 | Q_FAR_POSTERS 6 beats: stack, 5 posters, basement, sixth wall, printer's boy, standing | Play the chain in S0/S1/S1a: B4 holds 5 s at the plaza poster while the patrol passes; B5 dialogue (truth / keep printing, tone-only); B6 checks the bodega wall poster; hub consequence: the bodega wall still carries one in S1b | NOT RUN |

@@ -373,8 +373,8 @@ the module. RV3B.6 reports the shot, never stages it. One new map,
 mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 483 beats in the data (455 campaign + 28
-rivers interludes), 99 subtitled, 94 VO beats / 189 lines. Test
+never death). Counts: 492 beats in the data (464 campaign + 28
+rivers interludes), 102 subtitled, 97 VO beats / 195 lines. Test
 cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
@@ -393,7 +393,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (99 subtitled / 94 VO total).
+  other dialogue beat (102 subtitled / 97 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -492,10 +492,10 @@ hub-life merge's 48: 22 district-change props + 26 ambient-NPC
 mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
 their triggers/notes). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 455 beats total
-(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 95,
+111 (88 dressing + 23 cameras), budget 100 → 120. 464 beats total
+(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 104,
 anchors 33, historic 90, rescue 11, epilogue 6) — the campaign total
-the audit pins; the 28 Rivers interludes sit outside it (474 beats
+the audit pins; the 28 Rivers interludes sit outside it (492 beats
 in the data). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
@@ -507,7 +507,7 @@ result: no chapter has run in Unreal yet.
 # offline first — must pass before any push
 python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (472 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (499 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (536 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
@@ -646,7 +646,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 89 dialogue beats + 5 encounter barks (94 beats total; no
+  −12 dB / −6 dB), VO placeholders for all 92 dialogue beats + 5 encounter barks (97 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -781,9 +781,64 @@ manifest collectible, report — branch-safe after either B2 branch).
 Each close (B6) carries a hub consequence in
 `HUB_CONSEQUENCES` (7 total). The two new lab dialogues are
 tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
-Hub mock is now 472 actors (was 444), still within the 500 budget.
-Campaign total is now **455 beats** (intro 33, Trial 1 20, Trials
-2–7 74, Josh 93, hub quests 95, anchors 33, historic 90, rescue 11,
-epilogue 6; 483 in the data with the 28 Rivers interludes), **99
-subtitled, 94 VO beats / 189 lines**. `T1_LOOK` stays `"night"`.
+Hub mock is now 499 actors (was 472), within the 550 budget (raised
+from 500 — 499/500 left no headroom).
+Campaign total is now **464 beats** (intro 33, Trial 1 20, Trials
+2–7 74, Josh 93, hub quests 104, anchors 33, historic 90, rescue 11,
+epilogue 6; 492 in the data with the 28 Rivers interludes), **102
+subtitled, 97 VO beats / 195 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
+
+## §27 — Side deepening 2 + full-campaign walk (Nov 21)
+
+Side deepening 2 (`Docs/side-deep-2-plan.md`, `quest_beats.py`):
+the last three 3-beat hub quests 3 → 6 beats each (+9 beats, 104
+quest beats total) — Q_LAB_COURIER (S1/S1a/S1b/S2: second-courier
+stealth hold, doorman dialogue, route burned), Q_LAB_MEDIC
+(S1b/S2/S2a: ward stealth hold, nurse dialogue, records read),
+Q_FAR_POSTERS (S0/S1/S1a: plaza-poster hold, printer's-boy
+dialogue, bodega-wall check). Each close (B6) carries a hub
+consequence in `HUB_CONSEQUENCES` (10 total). The three new
+dialogues are tone-only by design, like Q_LAB_GHOST.B5 — no choice
+effects. Every side-lab / FAR chain is now 6 beats; no 3-beat hub
+quest chain remains. Hub mock 472 → 499 actors (9 triggers + 9
+notes + 9 checkpoints, no collectible); budget raised 500 → 550
+on the established precedent, since 499/500 left no headroom.
+
+Full-campaign walk (`Docs/campaign-walk.md`,
+`campaign_walk.py`): the whole story P → E on one fresh save —
+152 beats (slice 1's 53 + slice 2's 46 + the middle leg's 29 +
+slice 3's 24), 25 chapters, 11 maps, 33 dialogue picks, 10
+puzzles, 5 live ripples (S0→S1, S1→S2, S2→S2a, S3→S3a, S4→S5),
+ending at chapter E / S5 / headache 100 (capped). The middle leg
+(ch. 12–16) is the part no slice covered: FAR recruitment, the
+knife, the field rig (J13B.2 sets the `field_rig` flag), the live
+ripple at J13C.2 (S3→S3a, +25 headache), the sewer run, the
+campus fight. QA cases CW-01–CW-12 and SC-04–SC-06 in
+`Docs/qa-playtest.md`, all NOT RUN.
+
+Two findings from the walk. (6) GAP-6 is a design note, not a
+code fix: on the direct path the S2a→S3 and S3a→S4 transitions
+are silent entry moves — chapter activation moves the world to
+the chapter's entry state with no ripple wave and no headache, so
+the player never experiences those two transitions. The Trials
+detours T5/T7 DO play them as ripples; whether the direct path
+should stage them is Hunter's call. (7) GAP-7, fixed here: the
+Josh director's shift branch called `begin_ripple()` — +25
+headache — even when the live state was already the ripple's
+target, so a T6-detour player would pay +25 again at J13C.2 for
+a transition that already happened. The branch now skips the
+ripple when `_from == _to`; the beat still completes and the
+player still teleports.
+
+One more fact the walk surfaced: a main-path-only run earns The
+Erased, not The Quiet Return — the five live ripples erase the
+side quests the player never did (`erased_log` >= 5), so the
+erased lens outranks the quiet return in `ending_for`. A cold
+chapter-select slice-3 run earns only The Quiet Return, because
+it plays no ripples and erases nothing. That is the system
+working as designed, not a walk bug — but it means the default
+ending for a player who skips every side quest is the Erased
+one, which Hunter should know before he judges the ending.
+`T1_LOOK` stays `"night"`. Q1–Q10 still open for Hunter. No
+1939 Germany content.

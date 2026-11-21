@@ -44,8 +44,8 @@ MAP_BUDGET = {
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
                                "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
-    "L_Hub_Lakemont": {"actors": 444, "actor_budget": 500,
-                       "note": "Mock hub: 472 actors, 0 failures (444 at 310113e; +28 from the side deepening: 9 quest triggers + 9 beat notes + 9 checkpoint TargetPoints + 1 collectible box. Budget stays 500 — 472/500 leaves headroom for the next sprint)."},
+    "L_Hub_Lakemont": {"actors": 499, "actor_budget": 550,
+                       "note": "Mock hub: 499 actors, 0 failures (472 at 8b48abe; +27 from side deepening 2: 9 quest triggers + 9 beat notes + 9 checkpoint TargetPoints, no collectible. Budget raised 500 -> 550 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500) — 499/500 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (536 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -106,10 +106,10 @@ MAP_BUDGET = {
 # checks against the stage modules, not per-map). "design" is spawned
 # actors: 88 dressing items + 23 cameras = 111 (the audit's 23 was
 # cameras only — the mock spawns 111).
-STAGE_ACTORS = {"intro": 288, "hub": 472, "josh": 536, "trials": 425,
+STAGE_ACTORS = {"intro": 288, "hub": 499, "josh": 536, "trials": 425,
                 "anchors": 312, "design": 111, "all": 492,
                 "historic": 631, "trial1": 617, "rivers": 92}
-STAGE_BUDGETS = {"intro": 400, "hub": 500, "josh": 700, "trials": 500,
+STAGE_BUDGETS = {"intro": 400, "hub": 550, "josh": 700, "trials": 500,
                  "anchors": 350, "design": 120, "all": 600,
                  "historic": 700, "trial1": 700, "rivers": 150}
 

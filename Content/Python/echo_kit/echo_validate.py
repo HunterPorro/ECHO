@@ -105,6 +105,7 @@ from echo_kit import rivers_beats as RVB
 from echo_kit import vertical_slice as VS
 from echo_kit import vertical_slice_2 as VS2
 from echo_kit import vertical_slice_3 as VS3
+from echo_kit import campaign_walk as CW
 from echo_kit import combat_deep as CD
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
@@ -1936,7 +1937,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 99, "subtitled beats are %d, expected 99" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 102, "subtitled beats are %d, expected 102" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -2003,6 +2004,60 @@ def _slice3():
     check(len(VS3.PLAY_MAPS) == 4, "slice 3 plays on %d maps, expected 4" % len(VS3.PLAY_MAPS))
 
 
+def _side_deep2():
+    print("-- side deepening 2: Q_LAB_COURIER / Q_LAB_MEDIC / Q_FAR_POSTERS 3 -> 6 beats each --")
+    # Same shape as _side_deep: each deepened chain walks in order, 6
+    # beats, every trigger real and in hub bounds, every dialogue beat
+    # subtitled + VO-covered, and the close (B6) carries a hub
+    # consequence. These three are original quests (not invented labs).
+    for qid in ("Q_LAB_COURIER", "Q_LAB_MEDIC", "Q_FAR_POSTERS"):
+        done = set()
+        walked = []
+        for _ in range(6):
+            nxt = QB.next_beat(qid, done)
+            check(nxt is not None, "%s chain ended early at %d beats" % (qid, len(walked)))
+            if nxt is None:
+                break
+            walked.append(nxt["id"])
+            done.add(nxt["id"])
+        check(len(walked) == 6, "%s walked %d beats, expected 6" % (qid, len(walked)))
+        check(QB.next_beat(qid, done) is None, "%s has a 7th beat" % qid)
+        check("%s.B6" % qid in QB.HUB_CONSEQUENCES,
+              "%s close has no hub consequence" % qid)
+        for bid in walked:
+            b = QB.beat(bid)
+            trig = QB.TRIGGERS.get(b["trigger"])
+            check(trig is not None, "%s trigger %s missing" % (bid, b["trigger"]))
+            if trig:
+                check(trig[3] == bid, "%s trigger %s names beat %s" % (bid, b["trigger"], trig[3]))
+                inside2(trig[1], QB.MAP_BOUNDS[QB.MAP_HUB], "%s trigger" % b["trigger"])
+            if b["mechanic"].startswith("dialogue"):
+                check(bid in QB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % bid)
+                check(bid in AC.all_subtitled_beats(),
+                      "%s dialogue beat is not subtitled" % bid)
+                check(bid in AU.vo_lines(), "%s dialogue beat has no VO lines" % bid)
+    # The three new dialogues are tone-only by design (like
+    # Q_LAB_GHOST.B5 and the first deepening's lab dialogues): no
+    # choice effects, no flags.
+    for bid in ("Q_LAB_COURIER.B5", "Q_LAB_MEDIC.B5", "Q_FAR_POSTERS.B5"):
+        check(not any(k[0] == bid for k in DLG.CHOICE_EFFECTS),
+              "%s has a choice effect — it is tone-only by design" % bid)
+    # The B6 on_done lines claim no FAR trust increment (trust is per
+    # quest, not per beat — the B3 beats already claimed it).
+    for bid in ("Q_LAB_COURIER.B6", "Q_LAB_MEDIC.B6", "Q_FAR_POSTERS.B6"):
+        check("FAR trust" not in QB.beat(bid).get("on_done", ""),
+              "%s on_done claims FAR trust — the B3 beat already did" % bid)
+
+
+def _campaign():
+    print("-- full-campaign walk: P -> E, 152 beats, one save --")
+    FAILURES.extend(CW.validate_campaign())
+    check(len(CW.CAMPAIGN_BEATS) == 152, "campaign beats are %d, expected 152" % len(CW.CAMPAIGN_BEATS))
+    check(len(CW.MIDDLE_BEATS) == 29, "campaign middle leg is %d beats, expected 29" % len(CW.MIDDLE_BEATS))
+    check(len(CW.CAMPAIGN_CHAPTERS) == 25, "campaign chapters are %d, expected 25" % len(CW.CAMPAIGN_CHAPTERS))
+    check(len(CW.PLAY_MAPS) == 11, "campaign plays on %d maps, expected 11" % len(CW.PLAY_MAPS))
+
+
 def _side_deep():
     print("-- side deepening: Q_LAB_HARBOR / Q_LAB_CAMPUS / Q_FAR_CONVOY 3 -> 6 beats each --")
     # Each deepened chain walks in order, 6 beats, every trigger real
@@ -2054,7 +2109,7 @@ def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
     check(len(PF.MAP_BUDGET) == 34, "budget rows are %d, expected 34" % len(PF.MAP_BUDGET))
-    check(PF.stage_within_budget("hub") == (472, 500, True), "hub stage is not 472/500 within budget")
+    check(PF.stage_within_budget("hub") == (499, 550, True), "hub stage is not 499/550 within budget")
     check(PF.stage_within_budget("historic") == (631, 700, True), "historic stage is not 631/700 within budget")
     check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
@@ -2114,10 +2169,11 @@ def _ambient():
 def _side_content():
     print("-- side content: 13 new hub quests (36 total incl. 10 historic), 48 new beats, caravan branch --")
     check(len(Q.QUESTS) == 36, "quests are %d, expected 36" % len(Q.QUESTS))
-    check(len(QB.BEATS) == 95, "quest beats are %d, expected 95" % len(QB.BEATS))
+    check(len(QB.BEATS) == 104, "quest beats are %d, expected 104" % len(QB.BEATS))
     # the deepened labs / FAR missions: 6 beats each, with hub consequences
     for qid in ("Q_LAB_POWER", "Q_LAB_GHOST", "Q_FAR_RADIO", "Q_FAR_WALL",
-                "Q_LAB_HARBOR", "Q_LAB_CAMPUS", "Q_FAR_CONVOY"):
+                "Q_LAB_HARBOR", "Q_LAB_CAMPUS", "Q_FAR_CONVOY",
+                "Q_LAB_COURIER", "Q_LAB_MEDIC", "Q_FAR_POSTERS"):
         check(len(QB.quest_beats(qid)) == 6, "%s has %d beats, expected 6" % (qid, len(QB.quest_beats(qid))))
     for bid in QB.HUB_CONSEQUENCES:
         check(QB.beat(bid) is not None, "hub consequence %s is not a real quest beat" % bid)
@@ -2248,6 +2304,8 @@ def main():
     _slice2()
     _slice3()
     _side_deep()
+    _side_deep2()
+    _campaign()
     _combat_deep()
     _performance()
     if FAILURES:
@@ -2255,7 +2313,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + combat deep + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance")
     return 0
 
 

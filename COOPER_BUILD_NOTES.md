@@ -1422,3 +1422,100 @@ matches the save). Q_LAB_COURIER / Q_LAB_MEDIC / Q_FAR_POSTERS are
 still 3-beat chains — the next deepening pass, if Hunter wants one,
 takes those three. Everything in "Still needs the laptop" from §25
 still stands.
+
+## §27 — Side deepening 2 + full-campaign walk, 2 more findings (Nov 21; this tranche)
+
+Deepened the last three 3-beat hub quests to 6 beats each, same
+pattern as §26: Q_LAB_COURIER (second-courier hold, doorman
+dialogue, route burned), Q_LAB_MEDIC (ward hold, nurse dialogue,
+records read), Q_FAR_POSTERS (plaza-poster hold, printer's-boy
+dialogue, bodega-wall check). Each close (B6) carries a hub
+consequence (`HUB_CONSEQUENCES` now 10 total). All three new
+dialogues are tone-only by design, like Q_LAB_GHOST.B5 — no choice
+effects. No 3-beat hub quest chain remains. Plan doc:
+`Docs/side-deep-2-plan.md`; QA cases SC-04–SC-06, all NOT RUN.
+
+New `campaign_walk.py` (`Docs/campaign-walk.md`): the whole story
+P → E on one fresh save — 152 beats (slice 1's 53 + slice 2's 46
++ the middle leg's 29 + slice 3's 24), 25 chapters, 11 maps, 33
+dialogue picks, 10 puzzles, 5 live ripples (S0→S1, S1→S2, S2→S2a,
+S3→S3a, S4→S5), ending at chapter E / S5 / headache 100 (capped).
+The middle leg (ch. 12–16) is the part no slice covered: FAR
+recruitment, the knife, the field rig (J13B.2 sets `field_rig`),
+the live ripple at J13C.2 (S3→S3a, +25 headache), the sewer run,
+the campus fight. `walk_slice3()` gained an `allow_chained`
+parameter so the campaign walk can chain in at ch. 17 / S4 /
+headache 100 without tripping the cold-start headache-0 assert;
+the cold walk contract is unchanged. QA cases CW-01–CW-12, all
+NOT RUN.
+
+Two findings from the walk. GAP-6 is a design note, not a code
+fix: on the direct path the S2a→S3 and S3a→S4 transitions are
+silent entry moves — chapter activation moves the world to the
+chapter's entry state with no ripple wave and no headache, so the
+player never experiences those two transitions. The Trials
+detours T5/T7 DO play them as ripples; whether the direct path
+should stage them is Hunter's call. GAP-7, fixed here in
+`josh_runtime.py`: the Josh director's shift branch called
+`begin_ripple()` (+25 headache) even when the live state was
+already the ripple's target, so a T6-detour player would pay +25
+again at J13C.2 for a transition that already happened. The
+branch now skips the ripple when `_from == _to`; the beat still
+completes and the player still teleports. Also fixed in this
+tranche: the campaign walk's chapter count is 25, not 24 (the
+module's own print and the plan doc said 24 — miscounted; the
+validator checks the list, so it never failed).
+
+One more fact the walk surfaced: a main-path-only run earns The
+Erased, not The Quiet Return — the five live ripples erase the
+side quests the player never did (`erased_log` >= 5), so the
+erased lens outranks the quiet return in `ending_for`. A cold
+chapter-select slice-3 run earns only The Quiet Return, because
+it plays no ripples and erases nothing. That is the system
+working as designed, not a walk bug — but it means the default
+ending for a player who skips every side quest is the Erased
+one, which Hunter should know before he judges the ending.
+
+Validator wiring: `echo_validate.py` gained `_side_deep2()` and
+`_campaign()` sections (the campaign section runs
+`campaign_walk.validate_campaign()` plus pins: 152 beats, 29
+middle-leg beats, 25 chapters, 11 maps). Pins re-pinned in place:
+quest beats 95 → 104, subtitled 99 → 102, VO 94 → 97 beats /
+189 → 195 lines, dialogue beats 89 → 92, hub mock 472 → 499,
+hub budget 500 → 550 (raised on the established precedent —
+499/500 left no headroom for the next sprint), hub mock notes
+104 (was 95). `Docs/game-systems.md` gained a §27 section;
+`Docs/historic-h6-h10-plan.md` totals block re-pinned;
+`Docs/side-deep-plan.md` gained a pointer to the new plan doc.
+
+Validation this tranche (all after the changes):
+- `python3 -m py_compile Content/Python/echo_kit/*.py` — OK.
+- `python3 -m echo_kit.campaign_walk` — PASSED (152 beats, 25
+  chapters, P/S0 → ch. E/S5, headache 100, ending The Erased).
+- `python3 -m echo_kit.vertical_slice_3` — PASSED (24 beats,
+  cold, Quiet Return). `vertical_slice_2` — PASSED (46 beats).
+  `vertical_slice` — PASSED (53 beats).
+- `echo_validate.py` — PASSED (new `_side_deep2` + `_campaign`
+  sections).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `audit6.py` — exit 0, 0 FIX, 18 notes (same shape as before).
+- `mock_run.py` — 0 failures on every target: all, slice,
+  slice2, slice3, hub 499, josh 536, intro 288, trials 425,
+  anchors 312, historic 631, design 111, trial1 617, rivers 92.
+
+**Counts after this tranche:** 464 campaign beats (492 in the data
+with the 28 Rivers interludes), 104 quest beats / 151 quest
+triggers, 36 quests, 102 subtitled, 97 VO beats / 195 lines, 152
+campaign-walk beats, 18 new QA cases (CW-01–CW-12, SC-04–SC-06).
+No new maps, assets, or chapters.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 22); `ECHO_STAGES=slice` / `slice2` / `slice3` builds in
+Unreal 5.8 + PIE playthroughs of VS-01–VS-12, VS2-01–VS2-12,
+CE-01–CE-08, VS3-01–VS3-12, SC-01–SC-06 and the new CW-01–CW-12
+(every case NOT RUN); the GAP-7 fix and the GAP-6 note are data
+only — CW-09 is the in-editor proof that the S3→S3a ripple fires
+exactly once on the direct path. GAP-6 (whether to stage the
+S2a→S3 / S3a→S4 transitions on the direct path) and the
+Erased-as-default-ending fact are Hunter's calls. Everything in
+"Still needs the laptop" from §26 still stands.

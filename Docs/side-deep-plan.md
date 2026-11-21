@@ -10,6 +10,12 @@ VO-covered through the shared tables, and each close (B6) carries a
 hub consequence in `HUB_CONSEQUENCES` (7 total now). Nothing here
 has been played in Unreal — validators only.
 
+> Follow-up: the last three 3-beat chains (Q_LAB_COURIER,
+> Q_LAB_MEDIC, Q_FAR_POSTERS) were deepened the same way in
+> `Docs/side-deep-2-plan.md` (Nov 21, 2026): 3 → 6 beats each,
+> 104 quest beats total, 10 hub consequences. No 3-beat hub quest
+> chain remains.
+
 ## Q_LAB_HARBOR — the pier lab (S3/S3a, invented)
 
 Still flagged `"invented": True` in `quests.py` — an invented
