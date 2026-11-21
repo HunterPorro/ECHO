@@ -111,3 +111,108 @@ computes all of it; the validator runs it for all 8 × 3.
 
 Combat-deep cases are CE-01–CE-08 in `Docs/qa-playtest.md`. All
 NOT RUN — every one needs the editor.
+
+## Combat deepening 2: 9 encounters for the thin chapters (Nov 21, 2026)
+
+The systems pass shipped 10 encounters and the first combat-deep
+pass added 8 on ch. 8 / 11 / 11b / 15 / 16. This module
+(`combat_deep2.py`) adds 9 more on the chapters that were still thin
+on combat — ch. 9, 12, 13, 14, 17 and 19 — **27 encounters in total**
+across the three modules. Same shape, same rules, same validator
+(`combat_deep2.validate_combat_deep2()` + the `_combat_deep2` section
+of `echo_validate.py`, which also pins the 27 total). Nothing here
+has been played in Unreal.
+
+| # | Encounter | Beat | Map | Ch. | Kind | Shooter | Waves (Story / Std / Hard) | Ammo (Std) | Checkpoint |
+|---|---|---|---|---|---|---|---|---|---|
+| 9 | CE2_ch9_textbook_sight | J09.4 | L_Josh_Riverside | 9 | stealth | — | — | — | J09.4 |
+| 10 | CE2_ch12_yard_stealth | J12.1 | L_Josh_FAR | 12 | stealth | — | — | — | J12.1 |
+| 11 | CE2_ch13_last_stand | J13.1a | L_Josh_FAR | 13 | firefight | josh | [1] / [1,1] / [2,1] | 6 | J13.1a |
+| 12 | CE2_ch13_smoke_waypoints | J13.2 | L_Josh_FAR | 13 | stealth | — | — | — | J13.2 |
+| 13 | CE2_ch14_manhole_route | J14.2 | L_Josh_Sewers | 14 | stealth | — | — | — | J14.2 |
+| 14 | CE2_ch14_sewer_water | J14.3 | L_Josh_Sewers | 14 | stealth | — | — | — | J14.3 |
+| 15 | CE2_ch17_confrontation_patrol | J17.1 | L_Josh_Campus | 17 | stealth | — | — | — | J17.1 |
+| 16 | CE2_ch19_social_stealth | J19.1 | L_Miami1989 | 19 | stealth | — | — | — | J19.1 |
+| 17 | CE2_ch19_hallway_run | J19.3 | L_Miami1989 | 19 | stealth | — | — | — | J19.3 |
+
+### Per-encounter notes
+
+- **CE2_ch9_textbook_sight (J09.4):** stealth overlay on a sight
+  hold — a Death Squad patrol crosses the schoolyard while Josh
+  holds Timeline Sight on the textbook. On Story the yard is empty
+  and the hold is free. Being seen breaks the hold and resets to
+  the sight start. Cover: the car, the wall.
+- **CE2_ch12_yard_stealth (J12.1):** the FAR yard — stay out of the
+  patrol's sight cone to reach the abduction. A second patrol joins
+  the fence line on Hard. Being seen resets to the yard gate.
+  Cover: the crate, the barrel.
+- **CE2_ch13_last_stand (J13.1a):** covering fire while the FAR line
+  falls back. Josh has 6 rounds; the Hard waves (3 enemies) fit the
+  ammo, so this one is winnable on every difficulty — unlike the
+  J16.3 stairwell breach, where Hard outruns the ammo by design.
+  Cover: the crate, the shelf.
+- **CE2_ch13_smoke_waypoints (J13.2):** three waypoints through the
+  smoke; the smoke shortens every sight line to 1800 cm, which is
+  the encounter's whole point. A patrol crosses each waypoint on
+  Standard+, two on Hard. Cover: the shelf, the crate.
+- **CE2_ch14_manhole_route (J14.2):** follow the guide down while a
+  squad sweep crosses the manhole above. On Story the street above
+  is empty. Cover: the pipe, the grate.
+- **CE2_ch14_sewer_water (J14.3):** three waypoints in rising water
+  while a guard walks the junction. The water is the clock, the
+  patrol is the test. On Hard a second guard walks the far pipe.
+  Cover: the junction, the pipe.
+- **CE2_ch17_confrontation_patrol (J17.1):** stealth overlay on a
+  dialogue beat — a guard patrol sweeps the hall behind Rivers
+  while the confrontation plays. Being seen resets the
+  confrontation. On Story the hall is empty and the dialogue is
+  free. Cover: the pillar, the crate.
+- **CE2_ch19_social_stealth (J19.1):** social stealth — ask 2
+  students without standing out. A prefect patrols the hall;
+  asking in the open on Standard+ draws his eye. Cover: the locker
+  row, the bench (new points in `combat.COVER_POINTS`, inside the
+  Miami bounds).
+- **CE2_ch19_hallway_run (J19.3):** two waypoints with firing behind
+  you — run, do not fight. The encounter never offers a shot back.
+  On Hard a squad member enters the hall and cuts the first
+  waypoint off. This beat sits one beat before J19.4 (the final
+  ripple, Q1 unresolved); the encounter never touches it. Cover:
+  the column, the locker.
+
+### Rules added in this pass (enforced by the validator)
+
+- **No duplicate beats across modules.** `TAKEN_BEATS` lists the 9
+  beats already covered by systems-deep / combat-deep; this module
+  refuses any of them. That is why ch. 13 uses J13.1a / J13.2
+  (J13.1 is `CE_far_yard_holdout`) and ch. 17 uses J17.1 (J15.3 is
+  `CE_campus_hall_clear`).
+- **No encounter on J19.2 or J19.4.** J19.2 is a dialogue choice
+  (kill / spare / talk — recorded, changes nothing yet) and J19.4
+  is the final ripple cutscene (Q1 unresolved). Neither is a fight.
+- **Overlays are labelled as overlays.** J09.4 and J17.1 are not
+  combat beats; their encounters are patrols the player must not
+  attract while the beat runs. The notes say so explicitly, so a
+  playtester does not read them as a changed beat.
+
+### Traversal routes added in this pass (10 total)
+
+- **`far_yard_wall`** (L_Josh_FAR, ch. 12, 5 nodes, 961 cm): over
+  the yard wall instead of through the gate, while the yard patrol
+  walks the fence line. Pairs with CE2_ch12_yard_stealth.
+- **`miami_roof_run`** (L_Miami1989, ch. 19, 5 nodes, 1104 cm):
+  over the gym roof and down the awning to the court — the way out
+  that does not cross the hall. Pairs with CE2_ch19_hallway_run.
+- **`campus_roof_escape`** (L_Josh_Campus, ch. 17, 5 nodes,
+  1104 cm): over the hall roof and down to the quad, while the
+  guard patrol sweeps the hall below. Pairs with
+  CE2_ch17_confrontation_patrol.
+
+All three are `under_fire` False (only the girder is under fire, by
+validator rule), all nodes sit inside their map bounds, and every
+route completes in a `TraversalRun` with grip to spare.
+
+### QA cases
+
+Combat-deep-2 cases are CD2-01–CD2-09 and traversal cases TR2-01–
+TR2-03 in `Docs/qa-playtest.md`. All NOT RUN — every one needs the
+editor.

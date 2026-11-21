@@ -36,7 +36,7 @@ Checks (all data, no editor):
         (ch. 10, 8 beats) and the Severed Line (ch. 11b, 7 beats):
         93 josh beats total, the Khan scene is a non-playable flash,
         the convoy state machine runs ram/PIT/defib to the gates
-    14. traversal routes: 7 routes, nodes in bounds, grip/checkpoint
+    14. traversal routes: 10 routes, nodes in bounds, grip/checkpoint
         rules, slip resets to a checkpoint
     15. set pieces + packaging: camera rails in bounds, event lists
         ordered, slow-mo in range; every runtime module has a port
@@ -111,6 +111,7 @@ from echo_kit import vertical_slice_2 as VS2
 from echo_kit import vertical_slice_3 as VS3
 from echo_kit import campaign_walk as CW
 from echo_kit import combat_deep as CD
+from echo_kit import combat_deep2 as CD2
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
@@ -1922,9 +1923,9 @@ def _collectibles():
 
 
 def _traversal():
-    print("-- traversal: 7 routes, grip/checkpoint rules, slip resets --")
+    print("-- traversal: 10 routes, grip/checkpoint rules, slip resets --")
     FAILURES.extend(TRV.validate_traversal())
-    check(len(TRV.ROUTES) == 7, "traversal routes are %d, expected 7" % len(TRV.ROUTES))
+    check(len(TRV.ROUTES) == 10, "traversal routes are %d, expected 10" % len(TRV.ROUTES))
     # every route is walkable end to end, and the girder drains grip
     for rid in TRV.ROUTES:
         run = TRV.TraversalRun(rid)
@@ -2063,6 +2064,27 @@ def _combat_deep():
     # combat.py base tunables (suspicion 45 %/s, detection 2000 cm).
     for eid, enc in CD.ENCOUNTERS.items():
         t = CD.tuned(eid, "standard")
+        check(t["suspicion_rate"] == 45.0,
+              "%s standard suspicion is %s, expected 45" % (eid, t["suspicion_rate"]))
+        check(t["detection_range_cm"] == 2000,
+              "%s standard detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
+
+
+def _combat_deep2():
+    print("-- combat deepening 2: 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19 --")
+    FAILURES.extend(CD2.validate_combat_deep2())
+    check(len(CD2.ENCOUNTERS) == 9, "combat deep 2 encounters are %d, expected 9" % len(CD2.ENCOUNTERS))
+    # Every combat-deep-2 encounter's beat is a real Josh beat on the
+    # encounter's map, and its tuned Standard values match the
+    # combat.py base tunables (suspicion 45 %/s, detection 2000 cm).
+    # Total encounters across the three modules: 10 systems-deep +
+    # 8 combat-deep + 9 combat-deep-2 = 27.
+    from echo_kit import systems_deep as SD5
+    check(len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) == 27,
+          "total encounters are %d, expected 27"
+          % (len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS)))
+    for eid, enc in CD2.ENCOUNTERS.items():
+        t = CD2.tuned(eid, "standard")
         check(t["suspicion_rate"] == 45.0,
               "%s standard suspicion is %s, expected 45" % (eid, t["suspicion_rate"]))
         check(t["detection_range_cm"] == 2000,
@@ -2397,6 +2419,7 @@ def main():
     _side_deep2()
     _campaign()
     _combat_deep()
+    _combat_deep2()
     _performance()
     _unreal_ready()
     if FAILURES:
@@ -2404,7 +2427,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
     return 0
 
 

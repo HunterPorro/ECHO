@@ -143,6 +143,16 @@ COVER_POINTS = {
         ("Cover_Junction", (0, -600, 120), "high"),
         ("Cover_Grate", (1200, 800, 120), "low"),
     ],
+    # Miami cover (combat deepening 2, Nov 21): the 1989 hallway —
+    # locker row, bench and column, for the social-stealth and
+    # hallway-run encounters (CE2_ch19_social_stealth,
+    # CE2_ch19_hallway_run). Inside the Miami bounds
+    # (-3000..3000, -2000..2000).
+    "L_Miami1989": [
+        ("Cover_Locker", (1200, 300, 120), "low"),
+        ("Cover_Bench", (1800, -300, 120), "low"),
+        ("Cover_Column", (1500, 600, 120), "high"),
+    ],
 }
 
 

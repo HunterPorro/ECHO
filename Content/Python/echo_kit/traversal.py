@@ -149,6 +149,54 @@ ROUTES = {
         ],
         "checkpoints": [0, 2],
     },
+    "far_yard_wall": {
+        "map": "L_Josh_FAR",
+        "under_fire": False,
+        "note": "Ch. 12 (combat deepening 2): the FAR yard wall, the "
+                "way in before the abduction — over the wall instead "
+                "of through the gate, while the yard patrol walks "
+                "the fence line.",
+        "nodes": [
+            ("yard gate", (-1500, -1000, 120), "climb", 5, 0),
+            ("first ledge", (-1500, -1000, 300), "grab", 5, 180),
+            ("wall top", (-1200, -1000, 300), "jump", 10, 0),
+            ("balance the wall", (-900, -800, 300), "balance", 15, 0),
+            ("drop to the yard", (-600, -800, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "miami_roof_run": {
+        "map": "L_Miami1989",
+        "under_fire": False,
+        "note": "Ch. 19 (combat deepening 2): the Miami High rooftops "
+                "above the hallway run — over the gym roof and down "
+                "the awning to the court, the way out that does not "
+                "cross the hall.",
+        "nodes": [
+            ("gym roof", (1500, 500, 300), "climb", 5, 0),
+            ("jump the gap", (1750, 500, 300), "jump", 10, 0),
+            ("shimmy the ledge", (1750, 750, 300), "shimmy", 10, 0),
+            ("slide the awning", (2000, 1000, 120), "slide", 5, -180),
+            ("drop to the court", (2250, 1000, 120), "drop", 0, 0),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "campus_roof_escape": {
+        "map": "L_Josh_Campus",
+        "under_fire": False,
+        "note": "Ch. 17 (combat deepening 2): the campus roof escape "
+                "after the confrontation — over the hall roof and "
+                "down to the quad, while the guard patrol sweeps the "
+                "hall below.",
+        "nodes": [
+            ("hall roof", (2000, 500, 300), "climb", 5, 0),
+            ("grab the gutter", (2000, 750, 300), "grab", 5, 0),
+            ("jump the stairwell", (2250, 750, 300), "jump", 10, 0),
+            ("balance the beam", (2500, 1000, 300), "balance", 15, 0),
+            ("drop to the quad", (2500, 1250, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
 }
 
 MAX_GRIP = 100.0

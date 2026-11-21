@@ -1813,3 +1813,74 @@ slice 1 first and run VS-01–VS-12 in PIE — the first real
 screenshot. Everything in "Still needs the laptop" from §28/§29
 still stands. Do NOT hand off to Grok until Hunter says go
 (`Docs/GROK-HANDOFF.md` is written for later, not in effect).
+
+## §31 — Gameplay deepening 2: combat + traversal for the thin chapters (Nov 21; this tranche)
+
+Hunter (Nov 21, 02:37 ET): "now next sprint" — gameplay deepening.
+The chapters with the least combat were ch. 9, 12, 13, 14, 17 and 19,
+and traversal had 7 routes.
+
+**New module `combat_deep2.py`** — 9 encounters, same shape as
+`combat_deep.py` (cover, detection, checkpoint, `tuned()`,
+`validate_combat_deep2()`): CE2_ch9_textbook_sight (J09.4, stealth
+overlay on a sight hold), CE2_ch12_yard_stealth (J12.1),
+CE2_ch13_last_stand (J13.1a, firefight, shooter josh, waves
+[1]/[1,1]/[2,1] — winnable on Hard, unlike J16.3), CE2_ch13_smoke_waypoints
+(J13.2, sight 1800 cm in smoke), CE2_ch14_manhole_route (J14.2),
+CE2_ch14_sewer_water (J14.3), CE2_ch17_confrontation_patrol (J17.1,
+stealth overlay on a dialogue beat), CE2_ch19_social_stealth (J19.1),
+CE2_ch19_hallway_run (J19.3 — run, do not fight, never offers a shot
+back). Total encounters across the three modules: **27** (10
+systems-deep + 8 combat-deep + 9 combat-deep-2).
+
+**New Miami cover points in `combat.py`** — `Cover_Locker`,
+`Cover_Bench`, `Cover_Column` on `L_Miami1989`, inside the Miami
+bounds. Miami was the only Josh map with no cover points at all.
+
+**3 new traversal routes in `traversal.py`** — `far_yard_wall`
+(ch. 12, 5 nodes, 961 cm), `miami_roof_run` (ch. 19, 5 nodes,
+1104 cm), `campus_roof_escape` (ch. 17, 5 nodes, 1104 cm).
+**10 routes total.** None is under fire (only the girder is, by
+validator rule); every route completes in a `TraversalRun` with
+grip to spare.
+
+**Rules added in this pass (validator-enforced):** no duplicate beats
+across modules — `TAKEN_BEATS` refuses the 9 beats already covered
+by systems-deep / combat-deep, which is why ch. 13 uses J13.1a /
+J13.2 (J13.1 is `CE_far_yard_holdout`) and ch. 17 uses J17.1 (J15.3
+is `CE_campus_hall_clear`); no encounter on J19.2 (the kill / spare /
+talk choice, recorded, changes nothing yet) or J19.4 (the final
+ripple, Q1 unresolved); overlays are labelled as overlays (J09.4
+sight hold, J17.1 dialogue — the encounter is pressure on top of
+the beat, not a rewrite).
+
+**Wiring:** `echo_validate.py` new `_combat_deep2()` section (pins
+9 encounters, 27 total, Standard suspicion 45 / detection 2000)
+and `_traversal()` count 7 → 10; `Docs/combat-deep.md` extended
+with the full table + new rules; new `Docs/gameplay-deep-2.md`;
+12 new QA cases CD2-01–CD2-09 + TR2-01–TR2-03 appended to
+`Docs/qa-playtest.md` (all NOT RUN); count pins updated in
+`Docs/game-systems.md`, `Docs/GROK-HANDOFF.md`,
+`Docs/josh-arc-plan.md`. No beats added (482 campaign beats,
+unchanged); no maps, no assets.
+
+**Validators after this pass:** `py_compile` OK;
+`python3 -m echo_kit.combat_deep2` PASSED (9 encounters);
+`echo_validate.py` **PASSED** (new `_combat_deep2` section);
+`intro_validate.py` PASSED (33 beats, 39 triggers);
+`Kit/tools/mock_run.py` all targets — **0 failures** (all, intro,
+hub, josh, trials, anchors, trial1, historic, design, slice,
+slice2, slice3, ripple); `audit6.py` — **18 findings, 0 FIX,
+18 notes** (same shape as before).
+
+**Counts after this tranche:** 482 campaign beats (510 in the data
+with the 28 Rivers interludes) — unchanged; 27 encounters
+(10 + 8 + 9); 10 traversal routes; 3 new Miami cover points.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 26 after this commit); build the encounters in PIE and run
+CD2-01–CD2-09 and TR2-01–TR2-03 (all NOT RUN); weapon Blueprint +
+firing animation, NPC perception AI, spider mesh / laser, and cover
+geometry for the 9 encounters (the Miami locker / bench / column
+need real meshes at the cover coordinates). Everything in "Still
+needs the laptop" from §30 still stands.

@@ -616,8 +616,9 @@ greybox:
   **Scaffolding:** no `BP_Convoy` yet — in PIE the chase is a walk
   objective and the director says so. New sequence `LS_Josh_Convoy`
   (480 frames).
-- **Traversal (`traversal.py`):** 7 routes (fire escape, scaffold, spider scaffold,
-  train outside, girder under fire, sewer pipe, rooftops). Grip meter,
+- **Traversal (`traversal.py`):** 10 routes (fire escape, scaffold, spider scaffold,
+  train outside, girder under fire, sewer pipe, rooftops, FAR yard wall,
+  Miami roof run, campus roof escape). Grip meter,
   slip resets to the last checkpoint, never a death. The director
   creates a `TraversalRun` on `traversal:` beats; checklist triggers
   advance it; `D.climb()` does the same from the console. Laptop
@@ -736,7 +737,12 @@ guard + girder fire, ch. 15 tail guard + hall overwatch, ch. 16
 stairwell breach + spider nest — each with cover labels, a detection
 zone, and an own-beat checkpoint; the validator enforces shooter
 matches the beat's trigger, waves non-decreasing, and no encounter
-on J15.4 / J08.4 (fixed points). QA cases VS2-01–VS2-12 and
+on J15.4 / J08.4 (fixed points). `combat_deep2.py` adds 9 more
+(27 total): ch. 9 textbook sight, ch. 12 yard stealth, ch. 13 last
+stand + smoke waypoints, ch. 14 manhole route + sewer water, ch. 17
+confrontation patrol, ch. 19 social stealth + hallway run — plus
+3 new traversal routes (FAR yard wall, Miami roof run, campus roof
+escape; 10 routes total) and 3 new Miami cover points. QA cases VS2-01–VS2-12 and
 CE-01–CE-08 in `Docs/qa-playtest.md`, all NOT RUN.
 
 Two gaps the slice found, both fixed here: (3) the Josh director

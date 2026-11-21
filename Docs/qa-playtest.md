@@ -356,3 +356,19 @@ that caught it.
 | D4-08 | Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18 | Before ch. 7 the deli journal is locked; at ch. 7 it reads; before ch. 18 the dance journal is locked; at ch. 18 it reads; journal shows 26 journals total | NOT RUN |
 | D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 38 conversations total | NOT RUN |
 | D4-10 | Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub) | In PIE: gala plaza has a real night sky with the hall key staying warm; Chicago reads as overcast daylight; Miami sun stays the key with a cool fill off the blue floor; hub lawn reads in daylight | NOT RUN |
+
+### Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes
+| # | Case | How | Status |
+|---|---|---|---|
+| CD2-01 | CE2_ch9_textbook_sight (J09.4, stealth overlay on a sight hold) | On Standard+, hold Timeline Sight on the textbook while the schoolyard patrol crosses; being seen breaks the hold and resets to the sight start; on Story the yard is empty and the hold is free | NOT RUN |
+| CD2-02 | CE2_ch12_yard_stealth (J12.1, FAR yard) | Stay out of the patrol's sight cone to reach the abduction; on Hard a second patrol joins the fence line; being seen resets to the yard gate | NOT RUN |
+| CD2-03 | CE2_ch13_last_stand (J13.1a, firefight, shooter josh) | Covering fire, 6 rounds: Story [1], Standard [1,1], Hard [2,1] — winnable on every difficulty, unlike the J16.3 stairwell breach; confirm the Hard waves fit the ammo | NOT RUN |
+| CD2-04 | CE2_ch13_smoke_waypoints (J13.2, stealth) | Move between the 3 waypoints through the smoke; sight is 1800 cm in smoke; a patrol crosses each waypoint on Standard+, two on Hard; being seen resets to the first waypoint | NOT RUN |
+| CD2-05 | CE2_ch14_manhole_route (J14.2, stealth) | Follow the guide down while the squad sweep crosses the manhole above; on Story the street above is empty; being seen resets to the street | NOT RUN |
+| CD2-06 | CE2_ch14_sewer_water (J14.3, stealth) | Three waypoints in rising water while a guard walks the junction; on Hard a second guard walks the far pipe; being seen resets to the first waypoint | NOT RUN |
+| CD2-07 | CE2_ch17_confrontation_patrol (J17.1, stealth overlay on a dialogue beat) | The guard patrol sweeps the hall behind Rivers while the confrontation plays; being seen resets the confrontation; on Story the hall is empty and the dialogue is free | NOT RUN |
+| CD2-08 | CE2_ch19_social_stealth (J19.1, stealth) | Ask 2 students without standing out; asking in the open on Standard+ draws the prefect's eye; cover is the locker row and the bench (new Miami cover points) | NOT RUN |
+| CD2-09 | CE2_ch19_hallway_run (J19.3, stealth) | Two waypoints with firing behind you — run, do not fight; the encounter never offers a shot back; on Hard a squad member cuts the first waypoint off; being seen resets to the hallway door | NOT RUN |
+| TR2-01 | far_yard_wall route (ch. 12, FAR) | Climb the yard wall instead of through the gate: 5 nodes, 961 cm, checkpoints at nodes 0 and 2; grip never hits 0 on a clean run; a slip resets to the last checkpoint, never a death | NOT RUN |
+| TR2-02 | miami_roof_run route (ch. 19, Miami) | Over the gym roof and down the awning to the court: 5 nodes, 1104 cm; the route must not cross the hall (the hallway run is the other way out) | NOT RUN |
+| TR2-03 | campus_roof_escape route (ch. 17, Campus) | Over the hall roof and down to the quad while the guard patrol sweeps the hall below: 5 nodes, 1104 cm; a slip resets to the last checkpoint, never a death | NOT RUN |
