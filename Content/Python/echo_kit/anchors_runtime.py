@@ -53,6 +53,13 @@ from . import patrols as PT
 from . import puzzles as PZ
 from . import time_travel as TT
 from . import anchors_beats as AB
+from . import deepen4 as D4
+
+# The Sprint 4 registrations (choice effects, the A2B.7b puzzle, new
+# patrols, beat lights, micro-ripples) live in deepen4.py — the shared
+# systems are owned by the parallel reconciling tranche right now.
+# Merged here, at import time, so the sessions below see them.
+D4.register()
 
 ANCHORS_DIRECTOR_AUTOSTART = os.environ.get("ECHO_ANCHORS_DIRECTOR", "1") != "0"
 
@@ -60,10 +67,12 @@ CHAPTER_ORDER = ["A2", "A3", "A4"]
 ANCHOR_MAPS = (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4)
 
 AMBIENT_PATROLS = {
-    AB.MAP_A2: {"Dad": "anchors_dad", "YoungerJosh": "anchors_young_josh"},
+    AB.MAP_A2: {"Dad": "anchors_dad", "YoungerJosh": "anchors_young_josh",
+                "Regular": "anchors_regular"},
     AB.MAP_A3: {"Robber1": "anchors_robber1", "Robber2": "anchors_robber2",
-                "SquadLeader": "anchors_squad"},
-    AB.MAP_A4: {"NeighbourBoy": "anchors_boy", "SquadAgent": "anchors_agent"},
+                "SquadLeader": "anchors_squad", "Medic": "anchors_medic"},
+    AB.MAP_A4: {"NeighbourBoy": "anchors_boy", "SquadAgent": "anchors_agent",
+                "Landlady": "anchors_landlady"},
 }
 
 # Guards the stealth beats watch for, in order — first one found wins.

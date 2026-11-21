@@ -70,17 +70,24 @@ PROPS = {
         ("ShelfRow", (-600, 400, 100), (400, 60, 200), "Bodega", None),
         ("WallNote", (-700, -400, 150), (40, 40, 80), "Bodega", None),
         ("DoorFrame", (-1400, 0, 150), (60, 200, 300), "Street", None),
+        # Sprint 4: the mat the spare key hides under, the shutter at closing.
+        ("MatKey", (-800, -300, 100), (40, 40, 20), "Bodega", None),
+        ("ShutterBox", (-1200, 600, 100), (200, 60, 200), "Bodega", None),
     ],
     AB.MAP_A3: [
         ("HouseWall", (800, 0, 150), (400, 60, 300), "House", None),
         ("GardenFence", (-1500, -600, 80), (300, 20, 160), "Garden", None),
         ("SquadCar", (-600, -400, 100), (300, 150, 200), "Garden", None),
+        # Sprint 4: the ambulance, arriving too late.
+        ("AmbulanceBox", (-1000, -1200, 100), (300, 150, 200), "Street", None),
     ],
     AB.MAP_A4: [
         ("DeskBox", (1000, 300, 100), (200, 120, 160), "Apartment", None),
         ("HallDoor", (0, 0, 150), (60, 200, 300), "Hallway", None),
         ("StreetCart", (-1500, 0, 100), (200, 120, 160), "Street", None),
         ("AlleyCrates", (-1800, -1600, 90), (200, 200, 180), "Alley", None),
+        # Sprint 4: the landlady's door, in the hallway.
+        ("LandladyDoor", (0, 400, 150), (60, 200, 300), "Hallway", None),
     ],
     AB.MAP_R1: [
         ("ObservatoryTable", (-1000, 500, 100), (200, 120, 160), "Observatory", None),
@@ -100,15 +107,21 @@ NPCS = {
     AB.MAP_A2: [
         ("Dad", (-800, 100, GROUND), 0),
         ("YoungerJosh", (-600, -200, GROUND), 0),
+        # Sprint 4: the regular, browsing while the shop is alive.
+        ("Regular", (-600, 300, GROUND), 0),
     ],
     AB.MAP_A3: [
         ("Robber1", (-1200, 100, GROUND), 180),
         ("Robber2", (-1200, -100, GROUND), 180),
         ("SquadLeader", (-600, -400, GROUND), 0),
+        # Sprint 4: the medic, from the ambulance to the door.
+        ("Medic", (-1000, -1000, GROUND), 0),
     ],
     AB.MAP_A4: [
         ("NeighbourBoy", (0, 100, GROUND), 0),
         ("SquadAgent", (800, -300, GROUND), 180),
+        # Sprint 4: the landlady, in the hallway with her broom.
+        ("Landlady", (0, 200, GROUND), 0),
     ],
     AB.MAP_R1: [
         ("Scholar", (-1000, 600, GROUND), 0),

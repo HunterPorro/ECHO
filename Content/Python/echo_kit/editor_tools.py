@@ -103,7 +103,7 @@ def checklist():
         ("build trials", "ECHO_STAGES=trials python echo_build_all.py",
          "Trials 2-7 maps (separate tranche)"),
         ("build anchors", "ECHO_STAGES=anchors python echo_build_all.py",
-         "5 anchor/rescue maps, 35 beats, lights applied"),
+         "5 anchor/rescue maps, 44 beats, lights applied"),
         ("dress + grade", "from echo_kit import editor_tools as ET; ET.dress_all()",
          "dressing on every existing map, palette notes written"),
         ("cinematics", "ET.build_cinematics()",

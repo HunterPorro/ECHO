@@ -67,30 +67,40 @@ PROPS = {
         ("DryingFrames", (600, -300, 100), (300, 60, 200), "Workshop", None),
         ("GateArch", (-1800, 0, 150), (60, 200, 300), "Street", None),
         ("CourtyardWell", (-200, 0, 80), (120, 120, 160), "Courtyard", None),
+        # Sprint 4: the inkstone Josh can give Cai Lun.
+        ("InkstoneBox", (800, 200, 100), (60, 60, 40), "Workshop", None),
     ],
     HB.MAP_H2: [
         ("AltarBox", (1000, 300, 100), (300, 150, 160), "Duomo", None),
         ("PewRow", (600, -300, 100), (300, 60, 120), "Duomo", None),
         ("SacristyDoor", (1200, 400, 150), (60, 200, 300), "Duomo", None),
         ("PiazzaFountain", (-200, 0, 80), (150, 150, 160), "Piazza", None),
+        # Sprint 4: the bell rope, by the sacristy door.
+        ("BellRope", (1400, 400, 150), (20, 20, 200), "Duomo", None),
     ],
     HB.MAP_H3: [
         ("InnTable", (800, 0, 100), (250, 120, 120), "Inn", None),
         ("StairBox", (1000, 300, 100), (200, 100, 240), "Inn", None),
         ("BackDoorFrame", (1200, -400, 150), (60, 200, 300), "Inn", None),
         ("StreetLantern", (-1800, 600, 150), (40, 40, 200), "Street", None),
+        # Sprint 4: the letter, half-written, on the table's edge.
+        ("LetterBox", (1000, -200, 100), (60, 40, 20), "Inn", None),
     ],
     HB.MAP_H4: [
         ("LimestoneBlock", (1000, 300, 100), (300, 200, 200), "Site", None),
         ("RampBox", (1200, 300, 100), (400, 100, 120), "Site", None),
         ("ReedPlanTable", (600, -300, 100), (200, 120, 120), "Site", None),
         ("CampTent", (-200, 0, 100), (250, 200, 200), "Camp", None),
+        # Sprint 4: the copper chisel the Squad's man dropped.
+        ("ChiselBox", (1200, 100, 100), (40, 40, 30), "Site", None),
     ],
     HB.MAP_H5: [
         ("SandCircle", (1000, 300, 110), (200, 200, 20), "Courtyard", None),
         ("ColumnBox", (600, -300, 150), (80, 80, 300), "Courtyard", None),
         ("WallGate", (-1800, 0, 150), (60, 200, 300), "Street", None),
         ("GardenBench", (-200, 0, 100), (200, 60, 100), "Garden", None),
+        # Sprint 4: the frame Josh presses paper to, for the rubbing.
+        ("RubbingFrame", (800, 500, 110), (100, 100, 20), "Courtyard", None),
     ],
 }
 
@@ -104,21 +114,29 @@ NPCS = {
         ("Lorenzo", (800, 100, GROUND), 0),
         ("PazziAssassin", (1200, 400, GROUND), 180),
         ("Giuliano", (600, -200, GROUND), 0),
+        # Sprint 4: the bell ringer, by the sacristy.
+        ("BellRinger", (1000, -300, GROUND), 0),
     ],
     HB.MAP_H3: [
         ("Ryoma", (800, 100, GROUND), 0),
         ("Assassin", (-200, 100, GROUND), 180),
         ("Innkeeper", (1200, -200, GROUND), 0),
+        # Sprint 4: the Squad's man, searching the street in the snow.
+        ("SquadSearch", (-200, -300, GROUND), 180),
     ],
     HB.MAP_H4: [
         ("Imhotep", (800, 100, GROUND), 0),
         ("SquadAgent", (-200, 100, GROUND), 180),
         ("Overseer", (600, -200, GROUND), 0),
+        # Sprint 4: a worker, back at the stone after the guard's march.
+        ("Worker", (1200, -200, GROUND), 0),
     ],
     HB.MAP_H5: [
         ("Archimedes", (1000, 300, GROUND), 0),
         ("RomanSoldier", (-200, 100, GROUND), 180),
         ("SquadAgent", (800, -300, GROUND), 180),
+        # Sprint 4: a Roman guard, walking the street after the failure.
+        ("RomanGuard", (1200, -300, GROUND), 180),
     ],
 }
 

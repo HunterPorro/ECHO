@@ -51,6 +51,12 @@ Checks (all data, no editor):
         caravan branch, the two new side labs flagged as inventions
     19. rescue anchors R1/R2/R3: warn / hide / misdirect, warn-gated
         micro-ripples, back to ch. 13b, no 1939 Germany rescue
+    20. Sprint 4 deepening: anchors A2/A3/A4 24 -> 33 beats (3 each, one
+        new puzzle, one new real choice read by a later beat), historic
+        quests H1-H5 40 -> 50 beats (2 each, one new real choice per
+        quest where missing), 8 new micro-ripples, 6 Echoes + 3 anchor
+        field notes + 6 hub conversations reacting to the new ripples,
+        6 new patrols, 19 new beat-light entries
 """
 import ast
 import os
@@ -97,6 +103,8 @@ from echo_kit import ambient as AMB
 from echo_kit import rescue_anchors as RB
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
+from echo_kit import deepen4 as D4
+from echo_kit import deepen4_validate as D4V
 from echo_kit import hub_life_validate as HLV
 
 FAILURES = []
@@ -222,7 +230,7 @@ def _quests():
                         "Q_HIST_KYOTO": "H3", "Q_HIST_EGYPT": "H4",
                         "Q_HIST_SYRACUSE": "H5"}[q["id"]]
             beats = HB.beats_for(_hist_ch)
-            check(len(beats) == 8, "%s has %d historic beats, expected 8" % (q["id"], len(beats)))
+            check(len(beats) == 10, "%s has %d historic beats, expected 10" % (q["id"], len(beats)))
             check(all(s in TL.STATES for s in q["available_in"]),
                   "%s available_in names an unknown state" % q["id"])
             continue
@@ -286,6 +294,8 @@ def _lights_from_source(path, name):
             return getattr(TRB, node.attr)
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "AB":
             return getattr(AB, node.attr)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "HB":
+            return getattr(HB, node.attr)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -ev(node.operand)
         if isinstance(node, (ast.List, ast.Tuple)):
@@ -409,9 +419,10 @@ def _lighting():
     josh_lights = _lights_from_source("josh_levels.py", "LIGHTS")
     trials_lights = _lights_from_source("trials_levels.py", "LIGHTS")
     anchors_lights = _lights_from_source("anchors_levels.py", "LIGHTS")
+    historic_lights = _lights_from_source("historic_levels.py", "LIGHTS")
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
                                          JB.BEATS, josh_lights, TRB.BEATS, trials_lights,
-                                         AB.BEATS, anchors_lights))
+                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights))
     # every anchor map has lights, and the plan counts match the data
     for map_name, lights in anchors_lights.items():
         plan = LT.light_plan(map_name, lights)
@@ -1136,14 +1147,14 @@ def _trials_levels():
 
 
 def _anchors():
-    print("-- anchors A2/A3/A4: 24 beats, observation only, no ripple --")
-    check(len(AB.BEATS) == 24, "anchor beats are %d, expected 24" % len(AB.BEATS))
+    print("-- anchors A2/A3/A4: 33 beats, observation only, no ripple --")
+    check(len(AB.BEATS) == 33, "anchor beats are %d, expected 33" % len(AB.BEATS))
     ids = [b["id"] for b in AB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate anchor beat ids")
     for chapter, (map_name, sid, _who) in AB.CHAPTERS.items():
         check(map_name in AB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(AB.beats_for(chapter)) == 8, "chapter %s has %d beats, expected 8" % (chapter, len(AB.beats_for(chapter))))
+        check(len(AB.beats_for(chapter)) == 11, "chapter %s has %d beats, expected 11" % (chapter, len(AB.beats_for(chapter))))
         check(AB.next_beat(chapter, set()) == AB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # anchors are NOT in CHAPTER_MAP on purpose: they never set
@@ -1299,14 +1310,14 @@ def _anchors_levels():
 
 
 def _historic():
-    print("-- historic quests H1-H5: 40 beats, save the figure, micro-ripple only --")
-    check(len(HB.BEATS) == 40, "historic beats are %d, expected 40" % len(HB.BEATS))
+    print("-- historic quests H1-H5: 50 beats, save the figure, micro-ripple only --")
+    check(len(HB.BEATS) == 50, "historic beats are %d, expected 50" % len(HB.BEATS))
     ids = [b["id"] for b in HB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate historic beat ids")
     for chapter, (map_name, sid, _who) in HB.CHAPTERS.items():
         check(map_name in HB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(HB.beats_for(chapter)) == 8, "chapter %s has %d beats, expected 8" % (chapter, len(HB.beats_for(chapter))))
+        check(len(HB.beats_for(chapter)) == 10, "chapter %s has %d beats, expected 10" % (chapter, len(HB.beats_for(chapter))))
         check(HB.next_beat(chapter, set()) == HB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # historic quests are NOT in CHAPTER_MAP on purpose: they never
@@ -1513,10 +1524,24 @@ def _historic_levels():
         check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
 
 
+def _deepen4():
+    print("-- deepen4: anchors 33 + historic 50, 8 micro-ripples, 6 Echoes + 3 notes + 6 conversations --")
+    D4V.FAILURES.clear()
+    D4V._beats()
+    D4V._dialogue()
+    D4V._puzzles()
+    D4V._ripples()
+    D4V._patrols()
+    D4V._lighting()
+    D4V._collectibles()
+    D4V._mock()
+    FAILURES.extend("deepen4: " + f for f in D4V.FAILURES)
+
+
 def _hub_life():
     print("-- hub life (merged): 26 ambient NPCs, 22 district changes, 12 hub conversations, 5 hub echoes, 3 hub journals --")
     FAILURES.extend(HLV.validate_hub_life())
-    check(len(CX.CONVERSATIONS) == 24, "conversations are %d, expected 24 (12 + 12 hub)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 30, "conversations are %d, expected 30 (12 + 12 hub + 6 deepen4)" % len(CX.CONVERSATIONS))
     check(len(CX.HUB_ECHOES) == 5, "hub echoes are %d, expected 5" % len(CX.HUB_ECHOES))
     check(len(CX.HUB_JOURNALS) == 3, "hub journals are %d, expected 3" % len(CX.HUB_JOURNALS))
     # every hub patrol exists, every hub prop / mannequin is in the hub level
@@ -1554,7 +1579,7 @@ def _collectibles():
     check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
     check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
     check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
-    check(len(CX.CONVERSATIONS) == 24, "conversations are %d, expected 24 (12 + 12 hub)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 30, "conversations are %d, expected 30 (12 + 12 hub + 6 deepen4)" % len(CX.CONVERSATIONS))
     gs = GS.GameState()
     # an Echo is not visible in the wrong state, and is found once
     ok, _msg = CX.find_echo(gs, "echo_bodega_menu")
@@ -1694,7 +1719,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 71, "subtitled beats are %d, expected 71" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 73, "subtitled beats are %d, expected 73" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -1839,6 +1864,7 @@ def main():
     print("== echo_validate: full playable game ==")
     DP.register()
     D3.register()
+    D4.register()
     IV.main()
     FAILURES.extend(IV.FAILURES)
     _trial1()
@@ -1871,6 +1897,7 @@ def main():
     _anchors_levels()
     _historic()
     _historic_levels()
+    _deepen4()
     _npc_ai()
     _ambient()
     _side_content()
@@ -1889,7 +1916,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + performance")
     return 0
 
 

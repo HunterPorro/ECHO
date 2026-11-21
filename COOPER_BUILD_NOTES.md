@@ -709,3 +709,65 @@ merge lives in the shared files.
   district read as alive, not crowded?), the hub conversations in
   play, the Erased page showing erased conversations, push +
   playtest (all commits local only).
+
+## §20 — Deepening Sprints 4–5 + QA audit, Sprint 6 (Nov 21)
+
+This section was missing from the dated log (audit N-18); it is
+written now, at reconcile time, from `Docs/deepen-sprint4.md`,
+`Docs/systems-deep-plan.md`, and `Docs/qa-audit-sprint6.md`.
+Campaign total after these sprints: **389 beats** (intro 33,
+Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75, anchors 33,
+historic 50, rescue 11), 490 triggers, 31 quests, 20 puzzles,
+73 subtitled beats, 64 VO beats / 132 lines (all placeholders).
+
+- **Sprint 4 — anchors + historic deepening** (`deepen4.py`,
+  `deepen4_validate.py`, `Docs/deepen-sprint4.md`): anchors
+  A2/A3/A4 24 → 33 beats (3 each), historic H1–H5 40 → 50
+  (2 each), 8 new micro-ripples (2 anchor, 6 historic), 9 new
+  collectibles (6 Echoes, 3 anchor field notes), 6 companion
+  conversations reacting to the new ripples, 6 patrols, 19
+  beat-light entries, 1 new puzzle (A2B.7b). `deepen4.register()`
+  merges idempotently; the anchors/historic runtimes call it at
+  import. The Journal already shows the 6 Sprint 4 Echoes and
+  the 3 anchor notes.
+- **Sprint 5 — systems deepening** (`systems_deep.py`,
+  `systems_deep_validate.py`, `Docs/systems-deep-plan.md`):
+  10 combat encounters (difficulty-tuned suspicion / ammo /
+  waves / spider sweep), 7 traversal routes (incl. the squeeze
+  kind + smoke drain), 5 set pieces + 2 camera rails, 5 music
+  cues + 5 SFX + 3 ambience beds, 5 VO_DEEP beats (7 bark lines),
+  10 chapter-select replay rules, 6 JOURNAL_DEEP field notes,
+  7 SUBTITLES_DEEP lines, 2 FLASH_DEEP events with reduced
+  versions. `systems_deep.register()` merges the data tables
+  idempotently — but three one-line merges into the shared files
+  were still pending at audit time: VO_DEEP into `audio.vo_lines()`,
+  JOURNAL_DEEP into `menus.journal_pages()`, CHAPTER_SELECT_DEEP
+  into chapter select. Those are the next sprint's fixes (audit
+  F-11–F-13), not done here.
+- **Sprint 6 — QA audit** (`audit6.py`, `Docs/qa-audit-sprint6.md`):
+  read-only checker over the whole campaign. Verified: 389 unique
+  beats / 490 unique triggers / 0 duplicate collectible ids;
+  every trigger and checklist entry resolves; every read flag is
+  produced; all 20 puzzles solvable; the full handoff chain walks
+  end to end (P → 6 → 7 → 6b → 6c → 7 → T4 → 11b → T5 → 12 →
+  T6 → 13c → T7 → 15 → 18 → E); FULL_LADDER contiguous; anchors
+  never move the chapter; 0 banned-brand hits in 2,131
+  player-facing strings. **40 findings: 22 FIX, 18 NOTE, 0 BLOCKER.**
+  Top fixes carried to the next sprint: historic collectibles
+  invisible in the Journal (F-01/F-02), historic dialogue with no
+  subtitles or VO (F-03/F-04), the three Sprint 5 merges (F-11–
+  F-13), performance bookkeeping (F-05–F-10: historic/trial1 stage
+  entries, design 111-vs-23 definition, historic MAP_BUDGET rows,
+  Trial 1 617 actors vs 300 budget), stale doc numbers (F-14–F-22).
+  Notes carried forward: 24 produced-but-never-read flags (the
+  convoy/caravan branch flags and `squad_knows_josh` /
+  `squad_blind` are recorded for later chapters, read by nothing
+  yet — the next sprint's Epilogue reads them); chapter-select
+  entry states vs detour arrivals (ch. 7 / 11b / 13c / 15, plus
+  the T4 chain artefact); the two shift triggers with no `'to'`
+  (by design).
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+  open. Miami High name, save-Ava/Isabella branching untouched.
+  No 1939 Germany content. No VO recorded.
+- **Still needs the laptop:** everything in `Docs/qa-playtest.md`
+  (every case NOT RUN), push + playtest (all commits local only).

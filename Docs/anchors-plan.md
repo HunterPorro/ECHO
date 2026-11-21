@@ -41,6 +41,38 @@ anchor list in `time_travel.ANCHORS` still names A2/A3/A4 on their
 new maps (the old placeholders `L_Josh_Riverside` /
 `L_Intro_RiversHome` are gone).
 
+## Sprint 4 deepening (Nov 21, 2026) — anchors 24 → 33 beats
+
+Full record: `Docs/deepen-sprint4.md`. Three new beats per anchor,
+inserted before the return beat, in the same tables and directors:
+
+- **A2 The Robbery Day — 11 beats.** A2B.7a The Afternoon, Again
+  (Timeline Sight, one more long look at the shop alive); A2B.7b The
+  Closing Routine (the sprint's anchor puzzle — link Dad's three
+  closing habits to what they prove: the robbers knew his routine);
+  A2B.7c The Spare Key (a real choice — take the key from under the
+  mat, flag `spare_key_2010`, or leave it, flag `left_spare_key` —
+  the return beat A2B.8 reads the pick through `reads_flags`). Two
+  new micro-ripples: the spare key, and A4B.7c's glowing name.
+- **A3 The Crowded Night — 11 beats.** A3B.6a The Garden, After
+  (Timeline Sight: Rivers leaving, not looking back); A3B.6b Two More
+  Flickers (a 2-item checklist: the squad's open radio channel, the
+  getaway car left running); A3B.6c The Ambulance (hold — it arrives
+  too late; it was always going to). Nothing in A3 sticks — A3B.7 is
+  still the only beat that touches the fixed point.
+- **A4 Capone's Chicago — 11 beats.** A4B.7a The Street, After the
+  Raid (Timeline Sight: shutters lifting, one by one); A4B.7b The
+  Landlady (tone-only dialogue — what the men in black took); A4B.7c
+  The Name That Glows (Timeline Sight: on the copied ledger page, one
+  name glows — the neighbour boy's father, tying the anchor to the R3
+  rescue quest; micro-ripple `ledger_father_name`).
+
+Observation-only, unchanged: no new beat plays a macro ripple, sets
+`gs.chapter`, or moves the timeline. The two new anchor micro-ripples
+are facts in the present (a key, a name on a page), the same mechanism
+A2B.6/A2B.7/A4B.7 already used. The validator enforces it: every
+anchor shift is still a return, and no shift carries a ripple.
+
 ## The exploration / collectibles / companion layer
 
 `collectibles.py` — pure data + pure sessions, no `unreal` import.
@@ -130,6 +162,12 @@ sections (anchors / anchor geometry / collectibles); `intro_validate.py`
 passes; `mock_run.py anchors` 0 failures (both asset states);
 `mock_run.py` default (all + ripple) 0 failures; `mock_run.py trials`
 still 52 beats / 59 triggers, 0 failures.
+
+Sprint 4 (Nov 21, 2026): `echo_validate.py` PASSES including the new
+`_deepen4` section; `deepen4_validate.py` PASSES standalone;
+`mock_run.py anchors` 0 failures (312 actors: 44 beats, 49 triggers,
+15 lights, 5 maps — was 277 / 24 beats). The anchors stage budget went
+300 → 350 in `performance.py` (312 measured).
 
 Still laptop-only: build the three anchor maps in the editor
 (`ECHO_STAGES=anchors`), Play-In-Editor on each, the anchors

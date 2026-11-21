@@ -442,11 +442,13 @@ def _lighting():
     josh_lights = EV._lights_from_source("josh_levels.py", "LIGHTS")
     trials_lights = EV._lights_from_source("trials_levels.py", "LIGHTS")
     anchors_lights = EV._lights_from_source("anchors_levels.py", "LIGHTS")
+    historic_lights = EV._lights_from_source("historic_levels.py", "LIGHTS")
     from echo_kit import anchors_beats as AB
+    from echo_kit import historic_beats as HB
     from echo_kit import quest_beats as QB
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
                                          JB.BEATS, josh_lights, TRB.BEATS, trials_lights,
-                                         AB.BEATS, anchors_lights))
+                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights))
     # T2B.6a: the fire is the brightest thing in the hall
     plan = dict((label, new) for label, _base, _m, new in
                 LT.beat_light_plan(TRB.MAP_T2, "T2B.6a", trials_lights[TRB.MAP_T2]))

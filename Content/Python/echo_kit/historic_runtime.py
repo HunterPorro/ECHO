@@ -58,6 +58,13 @@ from . import patrols as PT
 from . import puzzles as PZ
 from . import time_travel as TT
 from . import historic_beats as HB
+from . import deepen4 as D4
+
+# The Sprint 4 registrations (choice effects, new patrols, beat lights,
+# micro-ripples) live in deepen4.py — the shared systems are owned by
+# the parallel reconciling tranche right now. Merged here, at import
+# time, so the sessions below see them.
+D4.register()
 
 HISTORIC_DIRECTOR_AUTOSTART = os.environ.get("ECHO_HISTORIC_DIRECTOR", "1") != "0"
 
@@ -65,11 +72,14 @@ CHAPTER_ORDER = ["H1", "H2", "H3", "H4", "H5"]
 HISTORIC_MAPS = (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5)
 
 AMBIENT_PATROLS = {
-    HB.MAP_H1: {"CaiLun": "historic_h1_cailun", "SquadAgent": "historic_h1_agent"},
+    HB.MAP_H1: {"CaiLun": "historic_h1_cailun", "SquadAgent": "historic_h1_agent",
+                "CourtOfficial": "historic_h1_courtier"},
     HB.MAP_H2: {"Lorenzo": "historic_h2_lorenzo", "PazziAssassin": "historic_h2_assassin"},
-    HB.MAP_H3: {"Ryoma": "historic_h3_ryoma", "Assassin": "historic_h3_assassin"},
+    HB.MAP_H3: {"Ryoma": "historic_h3_ryoma", "Assassin": "historic_h3_assassin",
+                "SquadSearch": "historic_h3_search"},
     HB.MAP_H4: {"Imhotep": "historic_h4_imhotep", "SquadAgent": "historic_h4_agent"},
-    HB.MAP_H5: {"Archimedes": "historic_h5_archimedes", "RomanSoldier": "historic_h5_soldier"},
+    HB.MAP_H5: {"Archimedes": "historic_h5_archimedes", "RomanSoldier": "historic_h5_soldier",
+                "RomanGuard": "historic_h5_guard"},
 }
 
 # Guards the stealth beats watch for, in order — first one found wins.

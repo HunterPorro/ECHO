@@ -272,7 +272,7 @@ mockups (Budweiser, Chicago Tribune, Dolphins) — fictional brands only.
 
 Full plan: `Docs/anchors-plan.md`. A2 The Robbery Day (2010 bodega),
 A3 The Crowded Night (Isabella's robbery night), A4 Capone's Chicago
-(early-1900s raid aftermath) — 24 beats, 3 greybox maps, one director
+(early-1900s raid aftermath) — 33 beats, 3 greybox maps, one director
 (`anchors_runtime.py`, armed on editor start). They are unlocked by
 the field rig in ch. 13b and return to ch. 13b on `L_Josh_FAR`. They
 never ripple, never move the S-ladder, never set `gs.chapter` —
@@ -415,9 +415,9 @@ hub-life merge's 48: 22 district-change props + 26 ambient-NPC
 mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
 their triggers/notes). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 370 beats total
+111 (88 dressing + 23 cameras), budget 100 → 120. 389 beats total
 (intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75,
-anchors 24, historic 40, rescue 11). Full test plan:
+anchors 33, historic 50, rescue 11). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
 result: no chapter has run in Unreal yet.
@@ -432,8 +432,8 @@ python3 Kit/tools/mock_run.py hub                  # hub level builds under a fa
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (536 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
-python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (277 actors, 0 failures)
-python3 Kit/tools/mock_run.py historic            # historic levels build under a fake Unreal (297 actors, 0 failures)
+python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (312 actors, 0 failures)
+python3 Kit/tools/mock_run.py historic            # historic levels build under a fake Unreal (336 actors, 0 failures)
 
 # in the editor
 ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
@@ -497,10 +497,10 @@ campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 �
 fallback + tolerant load, and the original HUD (torn-paper objectives,
 headache as a vignette, sparse map redraw, fictional brands only —
 see `Docs/trials-plan.md`). The Anchors pass adds: 35 beats, 39
-triggers, 5 maps (277 actors, 0 failures), the observation-only rule
+triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 12 Echoes
-/ 10 Ledger pages / 8 journals / 12 conversations, and 4 more hub
+/ 10 Ledger pages / 8 journals / 30 conversations, and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -582,8 +582,8 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   (torn-paper panel, one button per choice bound to `D.choose(n)`,
   timer bar for timed beats) and its pure-Python mirror
   `DialogueWidgetState`, which does not change what a pick does.
-- **Accessibility (`accessibility.py`):** subtitles for 71 beats (62
-  dialogue + 10 narration; JE.3 is both, so 71 not 72), 4 colour-blind HUD modes with a text twin
+- **Accessibility (`accessibility.py`):** subtitles for 73 beats (64
+  dialogue + 10 narration; JE.3 is both, so 73 not 74), 4 colour-blind HUD modes with a text twin
   for every colour, 7 flash events each with a reduced version, and
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).

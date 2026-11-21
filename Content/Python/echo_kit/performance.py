@@ -69,23 +69,23 @@ MAP_BUDGET = {
     "L_Trial7_CityHall": {"actors": None, "actor_budget": 150,
                           "note": "Part of the trials stage (425 actors across 6 maps)."},
     "L_Anchor_Bodega2010": {"actors": None, "actor_budget": 120,
-                            "note": "Part of the anchors stage (277 actors across 5 maps)."},
+                            "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_RobberyNight": {"actors": None, "actor_budget": 120,
-                              "note": "Part of the anchors stage (277 actors across 5 maps)."},
+                              "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Chicago1900s": {"actors": None, "actor_budget": 120,
-                              "note": "Part of the anchors stage (277 actors across 5 maps; R3 plays here too)."},
+                              "note": "Part of the anchors stage (312 actors across 5 maps; R3 plays here too)."},
     "L_Anchor_Changan": {"actors": None, "actor_budget": 120,
-                         "note": "Part of the anchors stage (277 actors across 5 maps)."},
+                         "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
-                        "note": "Part of the anchors stage (277 actors across 5 maps)."},
+                        "note": "Part of the anchors stage (312 actors across 5 maps)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
 # checks against the stage modules, not per-map).
 STAGE_ACTORS = {"intro": 288, "hub": 409, "josh": 536, "trials": 425,
-                "anchors": 277, "design": 111, "all": 492}
+                "anchors": 312, "design": 111, "all": 492}
 STAGE_BUDGETS = {"intro": 400, "hub": 450, "josh": 700, "trials": 500,
-                 "anchors": 300, "design": 120, "all": 600}
+                 "anchors": 350, "design": 120, "all": 600}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {

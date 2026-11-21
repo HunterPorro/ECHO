@@ -238,6 +238,180 @@ def validate_historic_collectibles():
     return errors
 
 
+# ------------------------------------------------------------------ Sprint 4 layer
+# (deepen4, Nov 21, 2026.) Six more Echoes (two per anchor map, one
+# per historic map visited in the new beats), three of Josh's field
+# notes (one per anchor — the historic quests already have theirs),
+# and six companion walk-and-talks that react to the new micro-ripples
+# in the present-day hub. Kept in SEPARATE lists so the base counts
+# (12 Echoes / 8 journals / 10 Ledger pages) do not move; the
+# conversations are appended to CONVERSATIONS at import, like the hub
+# ones, so conversations_for() and the Journal see them.
+DEEPEN4_ECHOES = [
+    ("echo_bodega_receipt", "A receipt, 2010", AB.MAP_A2, (-600, 400, GROUND),
+     ["S1"], "A receipt for a delivery that never arrived — the shop closed before it came."),
+    ("echo_isabella_earring", "An earring, lost in the garden", AB.MAP_A3, (-1500, -600, GROUND),
+     ["S0"], "An earring, lost in the garden the night she died. It should have been found years ago."),
+    ("echo_chicago_ticket_stub", "A streetcar ticket, Chicago", AB.MAP_A4, (-1500, 0, GROUND),
+     ["S1"], "A streetcar ticket, punched twice. The neighbour boy's ride home, the night of the raid."),
+    ("echo_luoyang_inkstone", "An inkstone, Luoyang", "L_Historic_China105", (800, 0, GROUND),
+     ["S3"], "An inkstone, worn smooth on one side. Someone signed a presentation with it."),
+    ("echo_kyoto_lantern", "A paper lantern, Kyoto", "L_Historic_Kyoto1867", (-1800, 600, GROUND),
+     ["S3"], "A paper lantern, still burning low. It burned all night, and nobody put it out."),
+    ("echo_syracuse_lever", "A lever, Syracuse", "L_Historic_Syracuse212", (1000, 300, GROUND),
+     ["S3"], "A wooden lever, by the wall. Archimedes drew it in the sand, then built it."),
+]
+
+# id, anchor that unlocks it, map, centre, text.
+ANCHOR_NOTES = [
+    ("anchor_note_a2", "A2", AB.MAP_A2, (-1000, 0, GROUND),
+     "Josh, 2010: 'I watched my dad close the shop. The shutter, the till, the key under the mat. The robbers knew his routine. He never had a chance — and he never knew it.'"),
+    ("anchor_note_a3", "A3", AB.MAP_A3, (800, 0, GROUND),
+     "Josh, the night: 'Rivers was in the garden. He watched it happen and did nothing, because the machine was not ready. I understand him now. I hate that I understand him.'"),
+    ("anchor_note_a4", "A4", AB.MAP_A4, (1000, 300, GROUND),
+     "Josh, Chicago: 'The squad took the ledger and left the apartment standing. They were careful. Careful is worse than cruel — cruel you can fight. Careful you can only watch.'"),
+]
+
+# id, companion, map, centre, states available in, expires after state,
+# prompt, lines [(speaker, text)] — same shape as CONVERSATIONS. All
+# six react to a Sprint 4 micro-ripple in the present-day hub, so they
+# live in S3/S3a/S4, after the field rig is built.
+DEEPEN4_CONVERSATIONS = [
+    ("dylan_paper", "Dylan", QB.MAP_HUB, (-1500, 1000, GROUND), ["S3", "S3a"], "S4",
+     "Walk with Dylan past the library.",
+     [("Dylan", "The library's oldest paper is dated 105 CE. It should not exist."),
+      ("Josh", "It exists because someone held it up in the light, two thousand years ago."),
+      ("Dylan", "You did that. Say it out loud sometime — it helps.")]),
+    ("charlie_medici", "Charlie", QB.MAP_HUB, (2470, 300, GROUND), ["S3"], "S3a",
+     "Walk with Charlie past the museum.",
+     [("Charlie", "The museum has a Medici wing now. And a bell they ring on Easter."),
+      ("Josh", "Lorenzo lived. The bell is the receipt."),
+      ("Charlie", "A receipt for a life. I will take that deal every time.")]),
+    ("ava_ryoma", "Ava", QB.MAP_HUB, (0, 1500, GROUND), ["S3", "S3a"], "S4",
+     "Walk with Ava past the archive.",
+     [("Ava", "The archive has two letters from Ryoma now. Two. Same handwriting, same night."),
+      ("Josh", "One is the original. One is the copy I carried out in the snow."),
+      ("Ava", "History doubled him. You doubled him. Remember that when it gets hard.")]),
+    ("far_imhotep", "FAR leader", QB.MAP_HUB, (0, 0, GROUND), ["S3"], "S3a",
+     "Walk with the FAR leader past the museum.",
+     [("FAR leader", "The step-pyramid plan is in the museum. And a chisel, labelled wrong."),
+      ("Josh", "Imhotep lived. The plan outlived him by four thousand years."),
+      ("FAR leader", "Then build like that. Build something that outlives the people trying to stop it.")]),
+    ("dylan_archimedes", "Dylan", QB.MAP_HUB, (-1500, 1000, GROUND), ["S3", "S3a"], "S4",
+     "Walk with Dylan past the library.",
+     [("Dylan", "The library has Archimedes' circles now. Drawn twice. Same hand, two thousand years apart."),
+      ("Josh", "Once in the sand, once on paper. The sand one is gone. The paper one is ours."),
+      ("Dylan", "Drawn twice means remembered twice. That is the whole job, isn't it.")]),
+    ("charlie_bodega_key", "Charlie", QB.MAP_HUB, (-1500, 900, GROUND), ["S3"], "S3a",
+     "Walk with Charlie past the bodega.",
+     [("Charlie", "The bodega is a ruin. But the wall still has your note in it, and the key still fits."),
+      ("Josh", "2010. He closed the shop the same way every night. The robbers knew his routine."),
+      ("Charlie", "Then we change the routine. That is what you do now — you change routines.")]),
+]
+
+
+def find_deepen4_echo(gs, echo_id):
+    """Record a Sprint 4 Echo as found. Returns (ok, text or reason)."""
+    for eid, _name, _map, _c, states, text in DEEPEN4_ECHOES:
+        if eid != echo_id:
+            continue
+        if "echo_%s" % echo_id in gs.flags:
+            return False, "Already found: %s" % echo_id
+        if gs.timeline_sid not in states:
+            return False, "That Echo is not visible in %s." % gs.timeline_sid
+        gs.flags.add("echo_%s" % echo_id)
+        return True, text
+    return False, "No Sprint 4 Echo called %s." % echo_id
+
+
+def read_anchor_note(gs, nid):
+    """Record an anchor field note as read. Locked until its anchor is
+    complete (flag anchor_<a>_complete)."""
+    for entry in ANCHOR_NOTES:
+        if entry[0] != nid:
+            continue
+        _nid, anchor, _map, _c, text = entry
+        if "anchor_%s_complete" % anchor.lower() not in gs.flags:
+            return False, "That note is locked — finish %s first." % anchor
+        if "note_%s" % nid in gs.flags:
+            return False, "Already read: %s." % nid
+        gs.flags.add("note_%s" % nid)
+        return True, text
+    return False, "No anchor note called %s." % nid
+
+
+def validate_deepen4_collectibles():
+    """Offline checks for the Sprint 4 Echoes / anchor notes /
+    conversations. Returns a list of error strings (empty = ok)."""
+    from . import historic_beats as HB
+    errors = []
+
+    def _in_bounds(map_name, centre):
+        b = MAP_BOUNDS.get(map_name) or HB.MAP_BOUNDS.get(map_name)
+        if b is None:
+            return False
+        return b[0] <= centre[0] <= b[1] and b[2] <= centre[1] <= b[3]
+
+    seen = set()
+    for eid, name, map_name, centre, states, text in DEEPEN4_ECHOES:
+        if eid in seen:
+            errors.append("deepen4 echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS and map_name not in HB.MAP_BOUNDS:
+            errors.append("deepen4 echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("deepen4 echo %s centre %s outside %s" % (eid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("deepen4 echo %s names unknown state %s" % (eid, s))
+        if not name or not text:
+            errors.append("deepen4 echo %s has empty name/text" % eid)
+    if len(DEEPEN4_ECHOES) != 6:
+        errors.append("deepen4 echoes are %d, expected 6" % len(DEEPEN4_ECHOES))
+    seen = set()
+    for nid, anchor, map_name, centre, text in ANCHOR_NOTES:
+        if nid in seen:
+            errors.append("anchor note %s listed twice" % nid)
+        seen.add(nid)
+        if anchor not in AB.CHAPTERS:
+            errors.append("anchor note %s names unknown anchor %s" % (nid, anchor))
+        if map_name not in MAP_BOUNDS:
+            errors.append("anchor note %s names unknown map %s" % (nid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("anchor note %s centre %s outside %s" % (nid, centre, map_name))
+        if not text:
+            errors.append("anchor note %s has empty text" % nid)
+    if len(ANCHOR_NOTES) != 3:
+        errors.append("anchor notes are %d, expected 3" % len(ANCHOR_NOTES))
+    seen = set()
+    for conv in DEEPEN4_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("deepen4 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("deepen4 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("deepen4 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("deepen4 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("deepen4 conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("deepen4 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("deepen4 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("deepen4 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("deepen4 conversation %s line from unknown speaker %s" % (cid, speaker))
+    if len(DEEPEN4_CONVERSATIONS) != 6:
+        errors.append("deepen4 conversations are %d, expected 6" % len(DEEPEN4_CONVERSATIONS))
+    return errors
+
+
 # ------------------------------------------------------------------ Conversations
 # id, companion, map, centre, states available in, expires after state,
 # prompt, lines [(speaker, text)].
@@ -327,6 +501,10 @@ except ImportError:  # top-level import
     from hub_life import HUB_CONVERSATIONS as _HUB_CONVERSATIONS
     from hub_life import HUB_ECHOES, HUB_JOURNALS
 CONVERSATIONS.extend(_HUB_CONVERSATIONS)
+
+# Sprint 4 (deepen4): 6 more walk-and-talks reacting to the new
+# micro-ripples. Same pattern as the hub ones above.
+CONVERSATIONS.extend(DEEPEN4_CONVERSATIONS)
 
 
 def find_echo(gs, echo_id):

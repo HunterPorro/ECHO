@@ -282,7 +282,8 @@ def apply_beat(w, map_name, beat_id, lights):
 
 def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                       josh_beats=(), josh_lights=None, trials_beats=(), trials_lights=None,
-                      anchors_beats=(), anchors_lights=None):
+                      anchors_beats=(), anchors_lights=None,
+                      historic_beats=(), historic_lights=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for map_name, lights in (josh_lights or {}).items():
@@ -364,9 +365,26 @@ def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                 x, y, _z = spec["loc"]
                 if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
                     errors.append("anchors light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
-    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats} | {b["id"] for b in anchors_beats}
+    # Sprint 4: historic maps have beat-light entries too (H1B.7a etc.).
+    for map_name, lights in (historic_lights or {}).items():
+        try:
+            plan = light_plan(map_name, lights)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            from . import historic_beats as HB
+            bounds = HB.MAP_BOUNDS.get(map_name)
+        except Exception:
+            bounds = None
+        if bounds:
+            for spec in plan:
+                x, y, _z = spec["loc"]
+                if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                    errors.append("historic light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats} | {b["id"] for b in anchors_beats} | {b["id"] for b in historic_beats}
     all_labels = set()
-    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()) + list((anchors_lights or {}).values()):
+    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()) + list((anchors_lights or {}).values()) + list((historic_lights or {}).values()):
         for entry in lights:
             all_labels.add(entry[0])
     for bid, mults in BEAT_LIGHTS.items():

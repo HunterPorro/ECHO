@@ -360,8 +360,8 @@ def _anchors_checks():
     bad = []
     beats = len(AB.BEATS) + len(RB.BEATS)
     triggers = len(AB.TRIGGERS) + len(RB.TRIGGERS)
-    if len(AB.BEATS) != 24:
-        bad.append("%d anchor beats (want 24)" % len(AB.BEATS))
+    if len(AB.BEATS) != 33:
+        bad.append("%d anchor beats (want 33)" % len(AB.BEATS))
     if len(RB.BEATS) != 11:
         bad.append("%d rescue beats (want 11)" % len(RB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != triggers:
@@ -389,8 +389,8 @@ def _historic_checks():
     import echo_kit.historic_levels as HLv
     import echo_kit.lighting as LT
     bad = []
-    if len(HB.BEATS) != 40:
-        bad.append("%d historic beats (want 40)" % len(HB.BEATS))
+    if len(HB.BEATS) != 50:
+        bad.append("%d historic beats (want 50)" % len(HB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != len(HB.TRIGGERS):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(HB.TRIGGERS)))
     if SPAWNED["unreal.Note"] != len(HB.BEATS):

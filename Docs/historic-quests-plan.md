@@ -144,6 +144,46 @@ hours optional** (hub + anchors + historic), or roughly **23–33 hours**
 for a completionist first playthrough. That is an estimate from beat
 counts, not a playtest — nothing here has run in Unreal.
 
+Sprint 4 (Nov 21, 2026) adds ~15–20 minutes per quest (2 new beats
+each, 50 beats total) — roughly **+1–1.5 hours** across the five
+quests, so the historic layer is now ~3.5–5 hours with exploration.
+
+## Sprint 4 deepening (Nov 21, 2026) — historic quests 40 → 50 beats
+
+Full record: `Docs/deepen-sprint4.md`. Two new beats per quest,
+inserted before the return beat, in the same tables and directors.
+Each pair is one "local life / aftermath" sight beat and one
+save-tension beat (a hold or a choice):
+
+- **H1 Paper — 10 beats.** H1B.7a The Sample Sheet (hold: take a
+  sample from the drying frame while the Squad's man is led away;
+  micro-ripple `paper_sample_library`); H1B.7b The Inkstone (the
+  missing H1 choice — give Cai Lun your inkstone, flag
+  `inkstone_library`, or keep it, flag `kept_inkstone`).
+- **H2 The Duomo — 10 beats.** H2B.7a The Piazza, After (Sight: the
+  crowd thinning, the Squad's men melting into it); H2B.7b The Bells
+  (hold: ring the Duomo bells, the signal Lorenzo lives; micro-ripple
+  `duomo_bells`). H2 already had its smaller choice (H2B.4).
+- **H3 The Inn — 10 beats.** H3B.7a The Snow (Sight: the assassins
+  searching the street in the snow, finding nothing); H3B.7b The
+  Letter (the missing H3 choice — copy Ryoma's letter, flag
+  `ryoma_letter_copy`, or leave it, flag `left_ryoma_letter`).
+- **H4 The First Pyramid — 10 beats.** H4B.7a The Workers (Sight:
+  the doubled guard marching the Squad's man off the site); H4B.7b
+  The Chisel (hold: pick up the copper chisel he dropped; micro-ripple
+  `imhotep_chisel`). H4 already had its smaller choice (H4B.4).
+- **H5 The Circles — 10 beats.** H5B.7a The City, After (Sight: the
+  soldier reporting a failure to the Squad agent); H5B.7b The Rubbing
+  (the missing H5 choice — take a rubbing of the circles, flag
+  `circle_rubbing_library`, or leave them untouched, flag
+  `left_circles`).
+
+Six new micro-ripples, all facts in the present (an inkstone, a sample
+sheet, a bell, a second letter, a chisel, a rubbing — see
+`deepen4.MICRO_RIPPLES`). No new beat touches a fixed point, no figure
+was added to `FIXED_POINTS`, and no quest moves the S-ladder or sets
+`gs.chapter` — the validator checks all three.
+
 ## What is verified offline vs what still needs the laptop
 
 Verified: `echo_validate.py` PASSES including the two new sections
@@ -154,6 +194,11 @@ imports the NPC-AI tranche's in-flight `quests.py` / `quest_beats.py`
 edits, so if it fails on *their* sections, that is their work, not
 this pass's — the historic sections are self-contained and pass on
 their own (see `historic_beats.py` / the `_historic` section).
+
+Sprint 4 (Nov 21, 2026): `echo_validate.py` PASSES including the new
+`_deepen4` section; `deepen4_validate.py` PASSES standalone;
+`mock_run.py historic` 0 failures (336 actors: 50 beats, 60 triggers,
+50 notes, 15 lights, 5 maps — was 297 / 40 beats).
 
 Still laptop-only: build the five historic maps in the editor
 (`ECHO_STAGES=historic`), Play-In-Editor on each, the historic

@@ -123,11 +123,18 @@ MARKS = {
 }
 
 
-def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint):
-    return {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
-            "name": name, "objective": objective, "trigger": trigger,
-            "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
-            "checkpoint": checkpoint}
+def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint,
+       reads_flags=None):
+    d = {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
+         "name": name, "objective": objective, "trigger": trigger,
+         "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
+         "checkpoint": checkpoint}
+    if reads_flags:
+        # A later beat that reads a flag an earlier beat's choice set
+        # (Sprint 4: A2B.8 reads the A2B.7c spare-key pick). The
+        # validator checks the producer comes before the reader.
+        d["reads_flags"] = list(reads_flags)
+    return d
 
 
 BEATS = [
@@ -174,12 +181,41 @@ BEATS = [
        "The keycard, on the counter. Take it — it is a treasure now.",
        "Keycard in your pocket. It should not exist in the present.",
        (-800, 0, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): A2, +3 beats
+    # A2B.7a The Afternoon, Again — one more long look at the shop alive.
+    _b("A2B.7a", "A2", "The Afternoon, Again",
+       "Timeline Sight: the afternoon, again — the shutter, the light, the shop alive.",
+       "TRG_A2_Afternoon", "sight",
+       "Timeline Sight. The afternoon, again — the shutter half-down, the light going gold.",
+       "He pulls the shutter down halfway. The shop closes the way it always did — before the night.",
+       (-600, 400, GROUND, 0)),
+    # A2B.7b The Closing Routine — the Sprint 4 anchor puzzle: link what
+    # Dad does at closing to what it proves. The robbers knew his routine.
+    _b("A2B.7b", "A2", "The Closing Routine",
+       "Work out what his closing routine proves. Link the moments.",
+       "TRG_A2_Closing", "puzzle",
+       "Link each thing he does at closing to what it proves (D.link).",
+       "He did the same three things every night. The robbers knew his routine — they watched him close.",
+       (-800, 0, GROUND, 0)),
+    # A2B.7c The Spare Key — the Sprint 4 anchor choice: take the spare
+    # key from under the mat, or leave it. The pick sets a flag the
+    # return beat reads (reads_flags on A2B.8).
+    _b("A2B.7c", "A2", "The Spare Key",
+       "The spare key is under the mat. Take it, or leave it where he left it.",
+       "TRG_A2_SpareKey", "dialogue",
+       "The mat, by the door. The key is under it, where it always is.",
+       "The key is decided. In the present, the shop is a ruin — and the key is still a key.",
+       (-800, -300, GROUND, 0)),
     _b("A2B.8", "A2", "Return",
        "The portal pulls you home. No ripple — this was only watching.",
        "TRG_A2_Return", "shift",
        "The portal opens. Back to the present.",
        "Back in the present. The bodega is a ruin again — but you saw it alive.",
-       (-1800, 0, GROUND, 0)),
+       (-1800, 0, GROUND, 0),
+       # A2B.7c's pick is read here: if Josh took the spare key, it is
+       # in his bag in the present; if he left it, it stayed under the
+       # mat in 2010. Either way the chapter stays observation-only.
+       reads_flags=["spare_key_2010", "left_spare_key"]),
     # ------------------------------------------------ A3: The Crowded Night
     _b("A3B.1", "A3", "Arrival, the Night",
        "The night Isabella died. Walk to the house.",
@@ -223,6 +259,29 @@ BEATS = [
        "Timeline Sight. Reach for her — the fixed point pushes back.",
        "SNAP-BACK. The fixed point threw you out. +25 headache. Some moments cannot be edited.",
        (800, 0, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): A3, +3 beats
+    # A3B.6a The Garden, After — Rivers leaving, after the shot.
+    _b("A3B.6a", "A3", "The Garden, After",
+       "Timeline Sight: Rivers, leaving the garden after the shot.",
+       "TRG_A3_GardenAfter", "sight",
+       "Timeline Sight. Rivers, leaving the garden — he does not look back at the house.",
+       "He walks to the squad car. He does not run. He has somewhere to be, and it is not here.",
+       (-600, -400, GROUND, 0)),
+    # A3B.6b Two More Flickers — the robbery night, in two more pieces:
+    # the squad's open radio channel and the getaway car, left running.
+    _b("A3B.6b", "A3", "Two More Flickers",
+       "Timeline Sight shows two more flickers — the squad's radio, the getaway car. Find both.",
+       "TRG_A3_Flicker1", "checklist",
+       "Two more flickers, in the garden and the street. The night, in pieces.",
+       "Two more pieces. The squad talked on an open channel, and someone left a car running.",
+       (-600, -400, GROUND, 0)),
+    # A3B.6c The Ambulance — it arrives too late. It was always going to.
+    _b("A3B.6c", "A3", "The Ambulance",
+       "The ambulance is coming. Hold, and watch it arrive too late.",
+       "TRG_A3_Ambulance", "hold",
+       "Hold (3 s): the ambulance, arriving too late.",
+       "The ambulance arrives. The street is already empty. It was always going to be too late.",
+       (-1200, -1200, GROUND, 0)),
     _b("A3B.8", "A3", "Return",
        "The portal pulls you home. Nothing here sticks — it never could.",
        "TRG_A3_Return", "shift",
@@ -272,6 +331,30 @@ BEATS = [
        "Hold (3 s): the ledger page — copy it, fast.",
        "Ledger page copied. In the present, it is in your bag. A micro-ripple.",
        (1000, 300, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): A4, +3 beats
+    # A4B.7a The Street, After the Raid — Chicago coming back to life.
+    _b("A4B.7a", "A4", "The Street, After the Raid",
+       "Timeline Sight: the street, coming back to life after the raid.",
+       "TRG_A4_StreetAfter", "sight",
+       "Timeline Sight. The street, coming back to life after the raid — shutters lifting, one by one.",
+       "Chicago goes on. It always goes on. That is the part the squad never understands.",
+       (-1500, 0, GROUND, 0)),
+    # A4B.7b The Landlady — she wants to know what the men in black took.
+    _b("A4B.7b", "A4", "The Landlady",
+       "The landlady asks what happened. Answer her, or don't.",
+       "TRG_A4_Landlady", "dialogue",
+       "The landlady is in the hallway, holding a broom like a weapon. She wants an answer.",
+       "She lets you pass. That is all the permission this street ever gives.",
+       (0, 400, GROUND, 0)),
+    # A4B.7c The Name That Glows — on the copied ledger page, one name
+    # glows: the neighbour boy's father. It ties the anchor to the R3
+    # rescue quest (the boy in the hallway) and sticks as a micro-ripple.
+    _b("A4B.7c", "A4", "The Name That Glows",
+       "Timeline Sight: on the copied ledger page, one name glows.",
+       "TRG_A4_GlowingName", "sight",
+       "Timeline Sight. On the copied page, one name glows — the neighbour boy's father.",
+       "The name is on the page now, in the present. The boy from the hallway has a father with a name.",
+       (1000, 300, GROUND, 0)),
     _b("A4B.8", "A4", "Return",
        "The portal pulls you home. No ripple — this was only watching.",
        "TRG_A4_Return", "shift",
@@ -316,6 +399,11 @@ TRIGGERS = {
                     "Leaving the note", {"hold": 3.0}),
     "TRG_A2_Keycard": ("collectible", (-800, 0, GROUND), (300, 300, 240), "A2B.7", "",
                       {"mesh": "Keycard2010"}),
+    # Sprint 4: the afternoon, the closing puzzle, the spare key.
+    "TRG_A2_Afternoon": ("sight", (-600, 400, GROUND), (400, 400, 240), "A2B.7a",
+                         "Timeline Sight — the afternoon, again", {"hold": 3.0}),
+    "TRG_A2_Closing": ("puzzle", (-800, 0, GROUND), (300, 300, 240), "A2B.7b", "", {"puzzle": "A2B.7b"}),
+    "TRG_A2_SpareKey": ("dialogue", (-800, -300, GROUND), (300, 300, 240), "A2B.7c", "", {}),
     "TRG_A2_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "A2B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_A3_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A3B.1", "", {}),
@@ -330,6 +418,13 @@ TRIGGERS = {
                       "Timeline Sight — the window, the shot", {"hold": 3.0}),
     "TRG_A3_Warn": ("sight", (800, 0, GROUND), (400, 400, 240), "A3B.7",
                     "Timeline Sight — reach for her", {"hold": 2.0}),
+    # Sprint 4: the garden after, two more flickers, the ambulance.
+    "TRG_A3_GardenAfter": ("sight", (-600, -400, GROUND), (400, 400, 240), "A3B.6a",
+                           "Timeline Sight — Rivers, leaving the garden", {"hold": 3.0}),
+    "TRG_A3_Flicker1": ("objective", (800, 400, GROUND), (240, 240, 240), "A3B.6b", "", {}),
+    "TRG_A3_Flicker2": ("objective", (-1200, 0, GROUND), (240, 240, 240), "A3B.6b", "", {}),
+    "TRG_A3_Ambulance": ("hold", (-1200, -1200, GROUND), (300, 300, 240), "A3B.6c",
+                         "The ambulance, arriving too late", {"hold": 3.0}),
     "TRG_A3_Return": ("shift", (-1800, 600, GROUND), (300, 300, 240), "A3B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_A4_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A4B.1", "", {}),
@@ -343,6 +438,12 @@ TRIGGERS = {
     "TRG_A4_Boy": ("dialogue", (0, 0, GROUND), (300, 300, 240), "A4B.6", "", {}),
     "TRG_A4_Ledger": ("hold", (1000, 300, GROUND), (300, 300, 240), "A4B.7",
                       "Copying the ledger page", {"hold": 3.0}),
+    # Sprint 4: the street after, the landlady, the glowing name.
+    "TRG_A4_StreetAfter": ("sight", (-1500, 0, GROUND), (400, 400, 240), "A4B.7a",
+                           "Timeline Sight — the street, after the raid", {"hold": 3.0}),
+    "TRG_A4_Landlady": ("dialogue", (0, 400, GROUND), (300, 300, 240), "A4B.7b", "", {}),
+    "TRG_A4_GlowingName": ("sight", (1000, 300, GROUND), (400, 400, 240), "A4B.7c",
+                           "Timeline Sight — the name that glows", {"hold": 3.0}),
     "TRG_A4_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "A4B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
 }
@@ -352,6 +453,9 @@ CHECKLIST = {
     "A2B.3": [("TRG_A2_Flicker1", "The door, later tonight"),
               ("TRG_A2_Flicker2", "The shelf, emptied"),
               ("TRG_A2_Flicker3", "The counter, where he stood")],
+    # Sprint 4: the robbery night, in two more pieces.
+    "A3B.6b": [("TRG_A3_Flicker1", "The squad's radio, crackling"),
+               ("TRG_A3_Flicker2", "The getaway car, idling")],
 }
 
 # beat id -> [(tag, text, response), ...] — the same flat shape as
@@ -376,6 +480,20 @@ DIALOGUE = {
         ("comfort", "Tell him it will be all right.",
          "He does not believe you. But he goes back inside anyway."),
     ],
+    # Sprint 4: the spare key (a real choice — take it or leave it), and
+    # the landlady (tone-only, like A4B.6).
+    "A2B.7c": [
+        ("take", "Take the spare key from under the mat.",
+         "The key is in your pocket. In the present, it is still there — a shop that no longer exists, and a key that still opens it."),
+        ("leave", "Leave the key where it is.",
+         "The key stays under the mat. Some things are better left where he left them."),
+    ],
+    "A4B.7b": [
+        ("truth", "Tell her the truth — the squad took the ledger.",
+         "She nods, slowly. 'They take the paper. They always take the paper.'"),
+        ("reassure", "Tell her the family will be all right.",
+         "She does not believe you. But she lets you pass, which is the same thing, tonight."),
+    ],
 }
 
 
@@ -391,6 +509,9 @@ BEAT_EFFECTS = {
     "A3B.7": {"fixed_point": "isabella_death"},
     "A4B.4": {"flag": "echo_chicago_photo"},
     "A4B.7": {"micro_ripple": ("A4", "copy_ledger")},
+    # Sprint 4: the glowing name sticks — the copied page now names the
+    # neighbour boy's father (a fact in the present, not a state move).
+    "A4B.7c": {"micro_ripple": ("A4", "read_name")},
 }
 
 

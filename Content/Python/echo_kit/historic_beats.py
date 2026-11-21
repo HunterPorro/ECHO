@@ -203,6 +203,22 @@ BEATS = [
        "Hold (3 s): the paper, in the light, while the court watches.",
        "The paper holds. An emperor nods. Somewhere, a library gains a century.",
        (1000, 300, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): H1, +2 beats
+    # H1B.7a The Sample Sheet — take a sheet from the drying frame while
+    # the Squad's man is led away. H1B.7b The Inkstone — the Sprint 4
+    # H1 choice: give Cai Lun your inkstone, or keep it.
+    _b("H1B.7a", "H1", "The Sample Sheet",
+       "Take a sample sheet from the drying frame, while the Squad's man is led away.",
+       "TRG_H1_Sample", "hold",
+       "Hold (3 s): a sample sheet, from the drying frame — while the Squad's man is led away.",
+       "The sheet is in your pocket. In the present, the library has a sample of the first paper.",
+       (600, -300, GROUND, 0)),
+    _b("H1B.7b", "H1", "The Inkstone",
+       "Cai Lun signs the presentation. Give him your inkstone, or keep it.",
+       "TRG_H1_Inkstone", "dialogue",
+       "He reaches for a brush. Your inkstone is in your pocket — worn smooth on one side.",
+       "The presentation is signed. What you gave, or kept, is in the present now.",
+       (800, 0, GROUND, 0)),
     _b("H1B.8", "H1", "Return",
        "The portal pulls you home. Paper survives — a micro-ripple, not a rewrite.",
        "TRG_H1_Return", "shift",
@@ -252,6 +268,22 @@ BEATS = [
        "The coin, on the Duomo floor. Take it — it is an Echo now.",
        "Coin in your pocket. A Florence that the timeline forgot.",
        (800, 0, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): H2, +2 beats
+    # H2B.7a The Piazza, After — the crowd thinning, the Squad's men
+    # melting into it. H2B.7b The Bells — ring the Duomo bells, the
+    # signal that Lorenzo lives.
+    _b("H2B.7a", "H2", "The Piazza, After",
+       "Timeline Sight: the piazza, after — the crowd thinning, the Squad's men melting into it.",
+       "TRG_H2_PiazzaAfter", "sight",
+       "Timeline Sight. The piazza, after — the crowd thinning, the Squad's men melting into it.",
+       "The assassins are gone. The piazza keeps its dead and its living, and does not know which is which yet.",
+       (-200, 0, GROUND, 0)),
+    _b("H2B.7b", "H2", "The Bells",
+       "Ring the Duomo bells — the signal that Lorenzo lives.",
+       "TRG_H2_Bells", "hold",
+       "Hold (3 s): ring the Duomo bells — the signal that Lorenzo lives.",
+       "The bells ring. In the present, the museum rings one on Easter, and nobody knows why.",
+       (1200, 400, GROUND, 0)),
     _b("H2B.8", "H2", "Return",
        "The portal pulls you home. Lorenzo lives — a micro-ripple, not a rewrite.",
        "TRG_H2_Return", "shift",
@@ -301,6 +333,22 @@ BEATS = [
        "Hold (3 s): the back door — Ryoma is on the other side of it.",
        "The door holds. Ryoma is gone into the snow. The letters go with him.",
        (1200, -400, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): H3, +2 beats
+    # H3B.7a The Snow — the assassins searching the street in the snow.
+    # H3B.7b The Letter — the Sprint 4 H3 choice: copy Ryoma's letter,
+    # or leave it where he wrote it.
+    _b("H3B.7a", "H3", "The Snow",
+       "Timeline Sight: the snow street — the assassins searching house by house, finding nothing.",
+       "TRG_H3_Snow", "sight",
+       "Timeline Sight. The snow street — the assassins searching house by house, and finding nothing.",
+       "They search the street in the snow. Ryoma is already gone, and the snow covers his tracks.",
+       (-200, 0, GROUND, 0)),
+    _b("H3B.7b", "H3", "The Letter",
+       "Ryoma's letter is on the table. Copy it, or leave it where he wrote it.",
+       "TRG_H3_Letter", "dialogue",
+       "The letter, half-written, on the table. The ink is still wet.",
+       "The letter is decided. In the present, the archive holds what you carried — or what you left.",
+       (800, 0, GROUND, 0)),
     _b("H3B.8", "H3", "Return",
        "The portal pulls you home. Ryoma lives — a micro-ripple, not a rewrite.",
        "TRG_H3_Return", "shift",
@@ -349,6 +397,22 @@ BEATS = [
        "TRG_H4_Plan", "puzzle",
        "Pick the right plan (D.pick).",
        "The step plan. Not the tomb, not the temple — the steps. That is what they wanted to erase.",
+       (1200, 300, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): H4, +2 beats
+    # H4B.7a The Workers — the doubled guard marching the Squad's man
+    # off the site. H4B.7b The Chisel — pick up the copper chisel he
+    # dropped.
+    _b("H4B.7a", "H4", "The Workers",
+       "Timeline Sight: the work gang, at the ramp — the doubled guard marching the Squad's man off the site.",
+       "TRG_H4_Workers", "sight",
+       "Timeline Sight. The work gang, at the ramp — the overseer's doubled guard marching the Squad's man off the site.",
+       "The guard marches him to the Nile road. The workers go back to the stone, as if nothing happened. Something did.",
+       (600, -300, GROUND, 0)),
+    _b("H4B.7b", "H4", "The Chisel",
+       "Pick up the copper chisel the Squad's man dropped.",
+       "TRG_H4_Chisel", "hold",
+       "Hold (3 s): the copper chisel, dropped in the dust.",
+       "The chisel is in your pocket. In the present, it is in the Lakemont museum, labelled wrong.",
        (1200, 300, GROUND, 0)),
     _b("H4B.8", "H4", "Return",
        "The portal pulls you home. Imhotep lives — a micro-ripple, not a rewrite.",
@@ -399,6 +463,22 @@ BEATS = [
        "The mirror, on the ground. Take it — it is an Echo now.",
        "Mirror in your pocket. A Syracuse that the timeline forgot.",
        (800, 0, GROUND, 0)),
+    # ------------------------------------------- Sprint 4 (deepen): H5, +2 beats
+    # H5B.7a The City, After — the soldier reporting a failure to the
+    # Squad agent. H5B.7b The Rubbing — the Sprint 4 H5 choice: take a
+    # rubbing of the circles, or leave them untouched.
+    _b("H5B.7a", "H5", "The City, After",
+       "Timeline Sight: the street, after — the soldier reporting to the Squad agent, and the agent shaking his head.",
+       "TRG_H5_CityAfter", "sight",
+       "Timeline Sight. The street, after — the soldier reporting to the Squad agent, and the agent shaking his head.",
+       "The soldier reports a failure. The agent does not shout. That is worse — it means he is already planning the next one.",
+       (-200, 0, GROUND, 0)),
+    _b("H5B.7b", "H5", "The Rubbing",
+       "The circles are in the sand. Take a rubbing of them, or leave them untouched.",
+       "TRG_H5_Rubbing", "dialogue",
+       "The circles, in the sand, unbroken. Paper and charcoal, or nothing at all.",
+       "The circles are decided. In the present, the library holds what you carried — or what you left.",
+       (1000, 300, GROUND, 0)),
     _b("H5B.8", "H5", "Return",
        "The portal pulls you home. Archimedes lives — a micro-ripple, not a rewrite.",
        "TRG_H5_Return", "shift",
@@ -450,6 +530,10 @@ TRIGGERS = {
                         "The Squad's man checks the courtyard", {}),
     "TRG_H1_Presentation": ("hold", (1000, 300, GROUND), (300, 300, 240), "H1B.7",
                             "The paper, in the light", {"hold": 3.0}),
+    # Sprint 4: the sample sheet, the inkstone.
+    "TRG_H1_Sample": ("hold", (600, -300, GROUND), (300, 300, 240), "H1B.7a",
+                      "A sample sheet, from the drying frame", {"hold": 3.0}),
+    "TRG_H1_Inkstone": ("dialogue", (800, 0, GROUND), (300, 300, 240), "H1B.7b", "", {}),
     "TRG_H1_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "H1B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_H2_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "H2B.1", "", {}),
@@ -464,6 +548,11 @@ TRIGGERS = {
                         "The assassins check the sacristy door", {}),
     "TRG_H2_Coin": ("collectible", (800, 0, GROUND), (300, 300, 240), "H2B.7", "",
                     {"mesh": "MediciCoin"}),
+    # Sprint 4: the piazza after, the bells.
+    "TRG_H2_PiazzaAfter": ("sight", (-200, 0, GROUND), (400, 400, 240), "H2B.7a",
+                           "Timeline Sight — the piazza, after", {"hold": 3.0}),
+    "TRG_H2_Bells": ("hold", (1200, 400, GROUND), (300, 300, 240), "H2B.7b",
+                     "Ring the Duomo bells", {"hold": 3.0}),
     "TRG_H2_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "H2B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_H3_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "H3B.1", "", {}),
@@ -478,6 +567,10 @@ TRIGGERS = {
                          "The assassins check the street", {}),
     "TRG_H3_Door": ("hold", (1200, -400, GROUND), (300, 300, 240), "H3B.7",
                     "The back door — Ryoma is on the other side", {"hold": 3.0}),
+    # Sprint 4: the snow, the letter.
+    "TRG_H3_Snow": ("sight", (-200, 0, GROUND), (400, 400, 240), "H3B.7a",
+                    "Timeline Sight — the snow street", {"hold": 3.0}),
+    "TRG_H3_Letter": ("dialogue", (800, 0, GROUND), (300, 300, 240), "H3B.7b", "", {}),
     "TRG_H3_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "H3B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_H4_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "H4B.1", "", {}),
@@ -491,6 +584,11 @@ TRIGGERS = {
     "TRG_H4_Blade": ("stealth", (-200, 0, GROUND), (400, 400, 240), "H4B.6",
                      "The Squad's man checks the camp", {}),
     "TRG_H4_Plan": ("puzzle", (1200, 300, GROUND), (300, 300, 240), "H4B.7", "", {"puzzle": "H4B.7"}),
+    # Sprint 4: the workers, the chisel.
+    "TRG_H4_Workers": ("sight", (600, -300, GROUND), (400, 400, 240), "H4B.7a",
+                       "Timeline Sight — the work gang, at the ramp", {"hold": 3.0}),
+    "TRG_H4_Chisel": ("hold", (1200, 300, GROUND), (300, 300, 240), "H4B.7b",
+                      "The copper chisel, dropped in the dust", {"hold": 3.0}),
     "TRG_H4_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "H4B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_H5_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "H5B.1", "", {}),
@@ -505,6 +603,10 @@ TRIGGERS = {
                        "The soldier checks the street", {}),
     "TRG_H5_Mirror": ("collectible", (800, 0, GROUND), (300, 300, 240), "H5B.7", "",
                       {"mesh": "BronzeMirror"}),
+    # Sprint 4: the city after, the rubbing.
+    "TRG_H5_CityAfter": ("sight", (-200, 0, GROUND), (400, 400, 240), "H5B.7a",
+                         "Timeline Sight — the street, after", {"hold": 3.0}),
+    "TRG_H5_Rubbing": ("dialogue", (1000, 300, GROUND), (300, 300, 240), "H5B.7b", "", {}),
     "TRG_H5_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "H5B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
 }
@@ -579,6 +681,26 @@ DIALOGUE = {
         ("distract", "Throw the mirror — catch the sun in the soldier's eyes.",
          "The sun flashes off the bronze. The soldier blinks — and the moment passes."),
     ],
+    # Sprint 4: the three missing smaller choices — H1's inkstone, H3's
+    # letter, H5's rubbing. (H2 and H4 already had one each: H2B.4, H4B.4.)
+    "H1B.7b": [
+        ("give", "Give Cai Lun your inkstone — he signs the presentation with it.",
+         "He signs with your inkstone. In the present, it sits in the Lakemont library."),
+        ("keep", "Keep the inkstone. He has his own.",
+         "He signs with his own brush. The inkstone stays yours — and stays out of history."),
+    ],
+    "H3B.7b": [
+        ("copy", "Copy Ryoma's letter — take the copy with you.",
+         "The copy is in your pocket. In the present, the archive has two letters from Ryoma, not one."),
+        ("leave", "Leave the letter where it is. It is his, not yours.",
+         "The letter stays on the table. Some futures you carry, and some you leave where they were written."),
+    ],
+    "H5B.7b": [
+        ("rub", "Take a rubbing of the circles — press paper to the sand.",
+         "The rubbing is in your pocket. In the present, the library has Archimedes' circles, drawn twice."),
+        ("leave", "Leave the circles untouched. They are his.",
+         "The circles stay in the sand. The tide of history will take them — but not today, and not by you."),
+    ],
 }
 
 
@@ -593,6 +715,12 @@ BEAT_EFFECTS = {
     "H4B.8": {"micro_ripple": ("H4", "save_imhotep")},
     "H5B.7": {"flag": "echo_archimedes_mirror"},
     "H5B.8": {"micro_ripple": ("H5", "save_archimedes")},
+    # Sprint 4: the new hold beats stick small facts in the present.
+    # The three new dialogue choices set their flags through
+    # dialogue.CHOICE_EFFECTS (deepen4.py), not here.
+    "H1B.7a": {"micro_ripple": ("H1", "take_sample")},
+    "H2B.7b": {"micro_ripple": ("H2", "ring_bells")},
+    "H4B.7b": {"micro_ripple": ("H4", "keep_chisel")},
 }
 
 

@@ -349,8 +349,9 @@ def validate_puzzles():
     errors = []
     if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3",
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
-                       "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a" % sorted(PUZZLES))
+                       "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
+                       "A2B.7b"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
