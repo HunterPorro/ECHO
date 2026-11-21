@@ -255,12 +255,28 @@ def _advance_chapter(w):
         return False
     nxt = CHAPTER_ORDER[idx + 1]
     _map, _sid, _who = JB.CHAPTERS[nxt]
-    _say(w, "CHAPTER %s complete. Next: chapter %s on %s — load that map to continue." % (
-        STATE["chapter"], nxt, _map), 8.0, (0.65, 0.95, 0.65))
-    STATE["chapter"] = nxt
-    STATE["beat"] = None
+    # GAP-3 (slice 2, Nov 21): this used to set STATE["chapter"] = nxt
+    # and STATE["beat"] = None and stop. Two things were wrong with
+    # that. First, gs.chapter was never updated, so the save still said
+    # the OLD chapter — on the next map load _reset() re-activated the
+    # old chapter, found all its beats done, and advanced again into
+    # the same stall. Second, nothing ever activated the next chapter,
+    # so the director sat with beat None after the last beat of EVERY
+    # chapter (same-map 7 -> 8 as well as cross-map 10 -> 11 and
+    # 11 -> 11b) until the player typed D.start_chapter() in the
+    # console. Now the save moves to the next chapter and the chapter
+    # activates at once: on the same map the next beat starts
+    # immediately; on another map the player loads it and _reset()
+    # re-activates from the saved chapter, which is now correct.
+    if _map == STATE.get("map"):
+        _say(w, "CHAPTER %s complete. Next: chapter %s." % (
+            STATE["chapter"], nxt), 8.0, (0.65, 0.95, 0.65))
+    else:
+        _say(w, "CHAPTER %s complete. Next: chapter %s on %s — load that map to continue." % (
+            STATE["chapter"], nxt, _map), 8.0, (0.65, 0.95, 0.65))
+    gs.set_chapter(nxt)
     GS.save_shared()
-    return True
+    return _activate_chapter(w, nxt)
 
 
 def _start_beat(w):
@@ -337,6 +353,15 @@ def _complete(w, b):
     if b["id"] == "J08.8":
         _say(w, "FIXED POINT: Isabella lives in this timeline now. The ambush "
                 "is the point that saves her.", 6.0, (0.65, 0.95, 0.65))
+    if b["id"] == "J08.9":
+        # GAP-4 (slice 2, Nov 21): the beat's mechanic says "headache
+        # +25, you collapse (3 s)", but a plain "hold" beat adds no
+        # headache in _tick — only "sight" holds do (they add the hold
+        # seconds). The collapse was free. It now costs the promised
+        # +25, the same value as a ripple (timeline_runtime).
+        gs.add_headache(TR.RIPPLE_HEADACHE)
+        _say(w, "The crossing costs you: headache +25. You collapse.",
+             6.0, (1.0, 0.5, 0.45))
     if b["id"] == "J15.4":
         _say(w, "FIXED POINT: Ava's death is in the timeline now. It cannot be undone in this playthrough.",
              6.0, (1.0, 0.5, 0.45))

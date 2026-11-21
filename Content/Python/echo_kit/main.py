@@ -21,6 +21,12 @@
                         builds the 4 intro maps + Trial 1, the 53 beats of
                         vertical_slice.py, in play order. Play it first.)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Vertical slice 2 (the Josh arc first hour, never part of 'all'):
+    slice2            - = josh_level (the 5 Josh maps; this slice plays
+                        ch. 7-11b, the 46 beats of vertical_slice_2.py,
+                        on L_Josh_Riverside + L_Josh_Sewers. Play it
+                        second, after slice 1.)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
   Intro (chapters P, 1-5, never part of 'all'):
     intro             - = intro_level (greybox v0.1: the four new intro maps,
                         lights applied by lighting.py; the intro director
@@ -121,6 +127,14 @@ def run(stages=None, quit_editor=None):
     stages = (stages or os.environ.get("ECHO_STAGES", "all")).lower()
     want = set(s.strip() for s in stages.split(",")) if stages != "all" else {
         "perf", "materials", "level", "sequence", "render"}
+    if "slice2" in want:
+        # Vertical slice 2 (vertical_slice_2.py): the Josh arc first
+        # hour, ch. 7-11b. It plays on L_Josh_Riverside +
+        # L_Josh_Sewers, both built by the josh stage — so slice2 is
+        # just josh_level, and the josh expansion below handles it.
+        # (Unlike slice 1, there is no sub-stage ordering trap here:
+        # josh_level is a single stage.)
+        want |= {"josh_level"}
     if "slice" in want:
         # Vertical slice (vertical_slice.py): the gala already exists, so
         # this builds the 4 intro maps + the whole Trial 1 set. This

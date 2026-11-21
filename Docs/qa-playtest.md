@@ -268,3 +268,31 @@ Severity guide: **blocker** — the chapter cannot be finished;
 offline validator can see is a data bug: fix the data, re-run the
 validator, record the fix in `COOPER_BUILD_NOTES.md` with the section
 that caught it.
+
+### Vertical slice 2 (ch. 7–11b) — 46 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)
+| # | Case | How | Status |
+|---|---|---|---|
+| VS2-01 | One build: `ECHO_STAGES=slice2` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice2`: 0 failures, >= 46 trigger volumes, >= 46 notes, 5 PlayerStarts | NOT RUN |
+| VS2-02 | Play the whole slice in order, ch. 7 → 11b, no console chapter jumps | PIE Riverside → Sewers → Riverside in order; the director activates each next chapter itself (GAP-3 fix) — it must never stall with beat None after a chapter's last beat | NOT RUN |
+| VS2-03 | Same-map chapter flow (7 → 8 → 9 → 9b → 10 on Riverside) | Finish each chapter's last beat; the next chapter's first beat starts immediately, no `D.start_chapter()` typed | NOT RUN |
+| VS2-04 | Cross-map chapter flow (10 → 11 Sewers, 11 → 11b Riverside) | Finish J10.8 / J11.3, load the other map, PIE: the next chapter starts from the save (GAP-3 fix) — no replay of the finished chapter, no stall | NOT RUN |
+| VS2-05 | J07.5 live ripple end to end: S1 → S2, 12 s, headache +25 | Check the headache vignette pulses, the save records S2, the ripple log prints, and J07.5 does not replay on reload | NOT RUN |
+| VS2-06 | J11B.2 live ripple end to end: S2 → S2a, paper-tear wave ahead of the train | Same as VS2-05 for the second ripple; check the S2a state diff lands (wall / posters / convoy per state_diffs) | NOT RUN |
+| VS2-07 | J08.9 collapse costs +25 headache (GAP-4 fix) | Play J08.9: headache rises 25 on the collapse, not 0 — check the meter before and after | NOT RUN |
+| VS2-08 | J08.4 Khan flash: shown, never played | The flash plays as a sight hold; no choice, no combat trigger, no kill input exists anywhere in the beat | NOT RUN |
+| VS2-09 | Sewer puzzles: J11.1 (place 3 steps) and J11.1a (link 3 landmarks) | Solve both from the map alone, no hint; wrong links teach rather than punish (`D.hint()` after 2 wrong) | NOT RUN |
+| VS2-10 | J11.3 choice: protest now vs FAR first | Pick each option: both funnel to chapter 12 (protest now gets Dylan's redirect, "We need the F.A.R.") — neither strands the player | NOT RUN |
+| VS2-11 | Headache meter hits 100 by J11B.7 | Play the slice straight through: the meter caps at 100 before the close. Note whether that feels like a cost or like nothing — no gameplay consequence exists at 100 today (Hunter's design call, not a bug) | NOT RUN |
+| VS2-12 | Slice 2 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice2` | Both must still pass with 46 beats before the next playtest counts | NOT RUN |
+
+### Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16
+| # | Case | How | Status |
+|---|---|---|---|
+| CE-01 | CE_ch8_breach_clear (J08.1): staged breach as Unit 14 | Hold the door while the squad clears; waves [2] / [2,1] / [2,2] per difficulty; check the fight reads as a breach, not a free-fire room | NOT RUN |
+| CE-02 | CE_ch8_ambush_rivers (J08.7): Rivers takes the burglars | Hold the perimeter; no shot is ever offered at Rivers or at Isabella (fixed point J08.8) | NOT RUN |
+| CE-03 | CE_ch11_sewer_guard (J11.2): rehearsal stealth | Cross the junction lane unseen; second guard appears on Standard+; being seen resets to the manhole, never a death | NOT RUN |
+| CE-04 | CE_ch11_girder_fire (J11B.6): girder under fire | Cross the girder while the squad fires from the platform; no cover exists on the route — check speed + grip is the defence, and a slip resets to the car roof | NOT RUN |
+| CE-05 | CE_ch15_tail_guard (J15.1): tail the guard, do not be seen | Follow 2 waypoints on Ava's calls; second patrol joins on Hard; being seen resets to the stairwell door | NOT RUN |
+| CE-06 | CE_ch15_hall_overwatch (J15.3): move only on Ava's call | Wait for "Clear", then move; moving early resets; on Hard a roaming squad member patrols the hall | NOT RUN |
+| CE-07 | CE_ch16_stairwell_breach (J16.3): 6 rounds vs 5 enemies on Hard | Play on Hard: the third wave cannot be shot through — check the director offers duck / run and the fight is finishable that way | NOT RUN |
+| CE-08 | CE_ch16_spider_nest (J16.1): hold breath through the sweep | `D.breath()` while the beam is on you; sweep 12 s Story / 8 s Standard / 6 s Hard; spotted resets to the desk; the scaffold route (J16.1a) is the way over it | NOT RUN |

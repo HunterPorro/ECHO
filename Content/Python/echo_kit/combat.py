@@ -135,6 +135,14 @@ COVER_POINTS = {
         ("Cover_Wall", (1500, -500, 120), "high"),
         ("Cover_Dumpster", (-2000, 1500, 120), "low"),
     ],
+    # Sewers cover (combat deepening, Nov 21): the rehearsal guard
+    # encounter (CE_ch11_sewer_guard) hides behind a pipe and the
+    # junction wall. Inside the Sewers bounds (-2000..2000, -1500..1500).
+    "L_Josh_Sewers": [
+        ("Cover_Pipe", (-800, 400, 120), "low"),
+        ("Cover_Junction", (0, -600, 120), "high"),
+        ("Cover_Grate", (1200, 800, 120), "low"),
+    ],
 }
 
 

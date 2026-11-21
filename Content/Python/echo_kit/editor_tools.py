@@ -71,6 +71,12 @@ STAGES = [
      "Vertical slice: the first ~30 minutes, 53 beats (gala + intro + "
      "Trial 1, vertical_slice.py) — the path Hunter plays first. "
      "One build: ECHO_STAGES=slice python echo_build_all.py."),
+    ("slice2", ["L_Josh_Riverside", "L_Josh_Sewers"],
+     "python3 Content/Python/echo_kit/echo_validate.py",
+     "Vertical slice 2: the Josh arc first hour, 46 beats ch. 7-11b "
+     "(vertical_slice_2.py) — the path Hunter plays second, after "
+     "slice 1. One build: ECHO_STAGES=slice2 python echo_build_all.py "
+     "(expands to josh_level, which builds all 5 Josh maps)."),
 ]
 
 # MRQ presets that exist today (render.py targets). The new cinematics
@@ -108,6 +114,8 @@ def checklist():
          "L_Hub_Lakemont, 444 actors"),
         ("build josh", "ECHO_STAGES=josh python echo_build_all.py",
          "5 Josh maps, 536 actors"),
+        ("build slice2", "ECHO_STAGES=slice2 python echo_build_all.py",
+         "5 Josh maps (slice 2 plays ch. 7-11b on Riverside + Sewers, 46 beats in play order, vertical_slice_2.py)"),
         ("build trials", "ECHO_STAGES=trials python echo_build_all.py",
          "Trials 2-7 maps (separate tranche)"),
         ("build anchors", "ECHO_STAGES=anchors python echo_build_all.py",

@@ -1134,3 +1134,142 @@ of VS-01–VS-12 (every case NOT RUN); the cross-map wait (GAP-1) and
 the B11 headache (GAP-2) are both fixed in data only — VS-02/VS-03/
 VS-04 and VS-08 are the in-editor proof. Everything in "Still needs
 the laptop" from §23 still stands.
+
+## §25 — Vertical slice 2 (Josh arc first hour) + combat deepening, 2 more real gaps fixed (Nov 21; this tranche)
+
+**Task:** Hunter said "continue" — next sprint: a second vertical
+slice (Josh arc first hour, ch. 7–11) plus combat deepening (6+
+encounters across ch. 8, 11, 15, 16), same pattern as slice 1.
+
+**Tree found:** clean at `3bc2f50` (19 local commits), as briefed.
+No sibling tranches were running; nothing to reconcile.
+
+**What I built (new):**
+- `Content/Python/echo_kit/vertical_slice_2.py` — `SLICE2_BEATS`
+  (46, Josh ch. 7–11b in order, referenced never duplicated), 7
+  `SEGMENTS` with per-segment "what to judge" + "cut" notes, `CUT`
+  list, `walk_slice2()` (pure simulation from slice 1's end state:
+  ch. 7 / S1 / headache 25 — 7 dialogue picks via
+  `dialogue.record_choice`, 3 puzzles solved from their datasets
+  including J11.1a from `deepen3`, two live ripples J07.5 S1 → S2
+  and J11B.2 S2 → S2a via `state_diffs.apply_diff` + headache,
+  J08.9 collapse +25, J11B.7 close into chapter 12 — no disk
+  writes), `validate_slice2()` (9 checks, incl. GAP-3/GAP-4
+  regression guards and a build-path check), `main()` dry-run
+  printer.
+- `Content/Python/echo_kit/combat_deep.py` — 8 encounters, all on
+  Josh-arc beats: CE_ch8_breach_clear (J08.1, squad), CE_ch8_ambush_
+  rivers (J08.7, rivers), CE_ch11_sewer_guard (J11.2, stealth),
+  CE_ch11_girder_fire (J11B.6, stealth_to_firefight, josh),
+  CE_ch15_tail_guard (J15.1, stealth), CE_ch15_hall_overwatch
+  (J15.3, stealth), CE_ch16_stairwell_breach (J16.3, josh),
+  CE_ch16_spider_nest (J16.1, spider, 8 s sweep). Each carries
+  cover labels, a detection zone (stealth kinds), and an own-beat
+  checkpoint; `tuned()` mirrors `systems_deep.tuned()` on the same
+  `accessibility.DIFFICULTY` multipliers. `validate_combat_deep()`
+  enforces: shooter matches the beat's own trigger where the beat
+  is a combat beat, waves non-decreasing across difficulties,
+  spider only with a sweep, stealth kinds need a detection zone,
+  cover labels real on the map, and no encounter on J15.4 / J08.4
+  (fixed points, never fights). The convoy beats (J10.2/J10.4/J10.6)
+  deliberately have no encounter — they are `setpieces.ConvoyChase`,
+  not Firefight.
+- `Docs/vertical-slice-2.md` — the plan: build command, play order,
+  segment table, cut list, the two gaps, the headache-cap note, what
+  the slice does NOT prove.
+- `Docs/combat-deep.md` — the encounter table, tuning, per-encounter
+  notes, the validator rules, and the Blueprint / animation gaps
+  (weapon Blueprint, NPC perception AI, spider mesh, cover geometry).
+- `Docs/qa-playtest.md` — 20 new cases appended at the end of the
+  file (so the line numbers audit6 pins — :18, :104, :113, :193 —
+  do not move): VS2-01–VS2-12 (slice 2) and CE-01–CE-08 (combat
+  deep). All NOT RUN.
+
+**What I changed (existing files):**
+- `Content/Python/echo_kit/josh_runtime.py` — GAP-3 + GAP-4 (below).
+- `Content/Python/echo_kit/combat.py` — 3 new cover points on
+  `L_Josh_Sewers` (Cover_Pipe / Cover_Junction / Cover_Grate, inside
+  the Sewers bounds) for the rehearsal-guard encounter.
+- `Content/Python/echo_kit/main.py` — `ECHO_STAGES=slice2` expands
+  to `josh_level` (all 5 Josh maps; the slice plays on 2), plus the
+  docstring entry.
+- `Content/Python/echo_kit/editor_tools.py` — `STAGES` gains a
+  `slice2` entry; checklist gains a "build slice2" step (now 20
+  steps — the validator's pinned count was updated 19 → 20).
+- `Kit/tools/mock_run.py` — `slice2` dispatch + `_slice2_checks()`
+  (46 beats, >= 46 trigger volumes, >= 46 notes, 5 PlayerStarts).
+- `Content/Python/echo_kit/echo_validate.py` — `_slice2()` and
+  `_combat_deep()` sections, wired into `main()` and the PASSED line.
+
+**Gaps this slice found (fixed in this tranche):**
+- **GAP-3 — the Josh director stalled after every chapter.**
+  `_advance_chapter()` set `STATE["chapter"]` to the next chapter
+  and `STATE["beat"]` to `None`, but never updated `gs.chapter` —
+  so the save still said the OLD chapter, and on the next map load
+  `_reset()` re-activated the old chapter, found all its beats done,
+  and advanced into the same stall. Nothing ever activated the next
+  chapter, so the director sat idle after the last beat of every
+  chapter (same-map 7 → 8 as well as cross-map 10 → 11 and
+  11 → 11b) until the player typed `D.start_chapter()` in the
+  console. Fixed: `_advance_chapter()` now calls
+  `gs.set_chapter(nxt)` and returns `_activate_chapter(w, nxt)`.
+  The "load that map" message is kept for cross-map moves only.
+  Regression-guarded in `validate_slice2()` step 8 (source check)
+  and by QA cases VS2-02/VS2-03/VS2-04.
+- **GAP-4 — J08.9 never added the headache.** The beat's mechanic
+  says "headache +25, you collapse (3 s)", but a plain "hold" beat
+  adds no headache in the director — only "sight" holds do. The
+  collapse was free. Fixed: `_complete()` now calls
+  `gs.add_headache(TR.RIPPLE_HEADACHE)` for J08.9.
+  Regression-guarded in `validate_slice2()` step 8 and by QA case
+  VS2-07.
+
+**Walk result:** 46 beats, 7 dialogue picks (J08.5=say_nothing,
+J09.1=dylan_birthday, J09.1a=side_dylan, J09.3=she_remembers,
+J10.3a=the_car, J10.8=the_truth, J11.3=protest_now — both J11.3
+options funnel to chapter 12, Dylan redirects the protest pick),
+3 puzzles solved (J09.2, J11.1, J11.1a), ripples S1 → S2 then
+S2 → S2a, end state chapter 12 / S2a / headache 100 (the meter
+caps: 25 start + 20 sight holds + 25 + 25 ripples + 25 collapse =
+120, clamped to 100), flags `intro_complete` + `trial1_complete`
+kept, plus `sided_dylan_ch9` and `distraction_protest_now`.
+
+**Headache-cap note:** nothing in the code reacts to headache 100
+(the meter only clamps), so reaching the cap by J11B.7 has no
+gameplay consequence today. If Hunter wants hitting 100 to mean
+something (blackout, forced rest, a new sight), that is his design
+call — recorded in `Docs/vertical-slice-2.md` and QA case VS2-11,
+not built here.
+
+**Validators (all green after this tranche):**
+- `python3 -m echo_kit.vertical_slice_2` — PASSED (46 beats, 7
+  segments, walk ch. 7/S1 → ch. 12/S2a, headache 100 capped).
+- `python3 -m echo_kit.combat_deep` — PASSED (8 encounters, waves
+  non-decreasing, checkpoints own-beat, no forbidden beats).
+- `echo_validate.py` — PASSED (new `_slice2` + `_combat_deep`
+  sections; one fix during the run: the checklist count pin 19 →
+  20 after adding the "build slice2" step).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `mock_run.py slice2` — 0 failures (536 actors, 120 trigger
+  volumes, 89 notes, 5 PlayerStarts).
+- `mock_run.py slice` — 0 failures (905 actors, 53 beats).
+- `mock_run.py all josh` — 0 failures.
+- `audit6.py` — exit 0, only pre-existing NOTEs (the Sprints 4–5
+  doc-counts note predates this tranche).
+
+**Counts after this tranche:** 474 beats in data (unchanged — the
+slice references beats, it adds none; the 8 encounters reference
+existing beats), 46 slice-2 beats, 7 segments, 8 new combat
+encounters (18 total: 10 systems-deep + 8 combat-deep), 20 new QA
+cases (VS2-01–VS2-12, CE-01–CE-08). No new maps, assets, or beats.
+Sewers cover points added to `combat.COVER_POINTS` (3).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 20); `ECHO_STAGES=slice2` build in Unreal 5.8 + PIE
+playthrough of VS2-01–VS2-12 and CE-01–CE-08 (every case NOT RUN);
+the GAP-3 chapter flow and GAP-4 headache are fixed in data only —
+VS2-02/VS2-03/VS2-04 and VS2-07 are the in-editor proof. Weapon
+Blueprint + firing animation, NPC perception AI, spider mesh +
+laser, and cover geometry for the 8 encounters (see
+`Docs/combat-deep.md`). Everything in "Still needs the laptop"
+from §24 still stands.

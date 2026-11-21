@@ -103,6 +103,8 @@ from echo_kit import ambient as AMB
 from echo_kit import rescue_anchors as RB
 from echo_kit import rivers_beats as RVB
 from echo_kit import vertical_slice as VS
+from echo_kit import vertical_slice_2 as VS2
+from echo_kit import combat_deep as CD
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
@@ -861,7 +863,7 @@ def _editor_tools():
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 19, "editor checklist is not 19 steps")
+    check(len(ET.checklist()) == 20, "editor checklist is not 20 steps")
 
 
 def _trials():
@@ -1969,6 +1971,29 @@ def _slice():
     check(len(VS.SEGMENTS) == 9, "slice segments are %d, expected 9" % len(VS.SEGMENTS))
 
 
+def _slice2():
+    print("-- vertical slice 2: Josh arc first hour, 46 beats, walk ch. 7/S1 -> ch. 12/S2a --")
+    FAILURES.extend(VS2.validate_slice2())
+    check(len(VS2.SLICE2_BEATS) == 46, "slice 2 beats are %d, expected 46" % len(VS2.SLICE2_BEATS))
+    check(len(VS2.SEGMENTS) == 7, "slice 2 segments are %d, expected 7" % len(VS2.SEGMENTS))
+    check(len(VS2.PLAY_MAPS) == 2, "slice 2 plays on %d maps, expected 2" % len(VS2.PLAY_MAPS))
+
+
+def _combat_deep():
+    print("-- combat deepening: 8 encounters, ch. 8 / 11 / 11b / 15 / 16 --")
+    FAILURES.extend(CD.validate_combat_deep())
+    check(len(CD.ENCOUNTERS) == 8, "combat deep encounters are %d, expected 8" % len(CD.ENCOUNTERS))
+    # Every combat-deep encounter's beat is a real Josh beat on the
+    # encounter's map, and its tuned Standard values match the
+    # combat.py base tunables (suspicion 45 %/s, detection 2000 cm).
+    for eid, enc in CD.ENCOUNTERS.items():
+        t = CD.tuned(eid, "standard")
+        check(t["suspicion_rate"] == 45.0,
+              "%s standard suspicion is %s, expected 45" % (eid, t["suspicion_rate"]))
+        check(t["detection_range_cm"] == 2000,
+              "%s standard detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
+
+
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
@@ -2163,13 +2188,15 @@ def main():
     _accessibility()
     _epilogue()
     _slice()
+    _slice2()
+    _combat_deep()
     _performance()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + combat deep + performance")
     return 0
 
 

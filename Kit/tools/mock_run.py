@@ -248,6 +248,8 @@ def main():
                 total_fail += _trial1_checks()
             if target == "slice":
                 total_fail += _slice_checks()
+            if target == "slice2":
+                total_fail += _slice2_checks()
             if target == "trials":
                 total_fail += _trials_checks()
             if target == "anchors":
@@ -359,6 +361,42 @@ def _slice_checks():
         print("   FAIL slice:", b)
     print("    slice: %d beats, %d trigger volumes, %d notes, %d PlayerStarts"
           % (len(VS.SLICE_BEATS), SPAWNED["unreal.TriggerBox"],
+             SPAWNED["unreal.Note"], SPAWNED["unreal.PlayerStart"]))
+    return len(bad)
+
+
+def _slice2_checks():
+    """Vertical slice 2 guards (vertical_slice_2.py): the Josh arc
+    first hour — ch. 7-11b on L_Josh_Riverside + L_Josh_Sewers.
+    ECHO_STAGES=slice2 expands to josh_level, which builds all 5 Josh
+    maps (5 PlayerStarts), so the counts here are floors, not exact
+    matches: the build spawns a trigger volume and a note for every
+    one of the 93 Josh beats, and the slice needs 46 of each. The
+    data-level check — every slice beat has its trigger — is the
+    exact one."""
+    import echo_kit.josh_beats as JB
+    import echo_kit.vertical_slice_2 as VS2
+    bad = []
+    if len(VS2.SLICE2_BEATS) != 46:
+        bad.append("%d slice 2 beats (want 46)" % len(VS2.SLICE2_BEATS))
+    missing = [b["id"] for b in JB.BEATS if b["id"] in VS2.SLICE2_BEATS
+               and b["trigger"] not in JB.TRIGGERS]
+    if missing:
+        bad.append("slice 2 beats without a trigger volume: %s" % missing)
+    want_triggers = len(VS2.SLICE2_BEATS)  # one volume per slice beat, minimum
+    if SPAWNED["unreal.TriggerBox"] < want_triggers:
+        bad.append("%d trigger volumes spawned (want >= %d)"
+                   % (SPAWNED["unreal.TriggerBox"], want_triggers))
+    if SPAWNED["unreal.Note"] < want_triggers:
+        bad.append("%d beat notes spawned (want >= %d)"
+                   % (SPAWNED["unreal.Note"], want_triggers))
+    if SPAWNED["unreal.PlayerStart"] != 5:
+        bad.append("%d PlayerStarts (want 5: all Josh maps, slice 2 plays on 2)"
+                   % SPAWNED["unreal.PlayerStart"])
+    for b in bad:
+        print("   FAIL slice2:", b)
+    print("    slice2: %d beats, %d trigger volumes, %d notes, %d PlayerStarts"
+          % (len(VS2.SLICE2_BEATS), SPAWNED["unreal.TriggerBox"],
              SPAWNED["unreal.Note"], SPAWNED["unreal.PlayerStart"]))
     return len(bad)
 
