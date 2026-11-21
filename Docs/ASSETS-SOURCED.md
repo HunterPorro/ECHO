@@ -1,0 +1,179 @@
+# ECHO — Assets actually sourced (Nov 21, 2026)
+
+**What this is:** real source files now on disk in this repo — not a
+catalogue, not a plan. **What it is not:** an Unreal import. Nothing
+here has been imported into Unreal Editor, no `.uasset` exists for any
+of it, and no in-engine screenshot exists. The import is Hunter's
+laptop step (checklist in §4 below).
+
+## 1. What was downloaded (Poly Haven, CC0)
+
+All Poly Haven assets — textures, models, HDRIs — are **CC0**
+(public domain, commercial use allowed, no attribution required).
+Verified Nov 21, 2026 on https://polyhaven.com/license. No login was
+needed and none was used. Every file was md5-checked against the
+Poly Haven `/files` API on download; the full record (URLs, md5,
+sha256, sizes) is in `Content/ECHO/Imported/MANIFEST.json`.
+
+Downloaded with `/tmp/download_assets.py` (kept outside the repo;
+re-run it to re-fetch or verify). All textures are **1k JPG**
+(deliberate: 2K is plenty on the Radeon 880M, and 1k keeps the repo
+push sane). Normal maps are the **DirectX** variant (`nor_dx`), which
+is the one Unreal wants.
+
+### Textures — 15 slugs, 45 files (diff + rough + nor_dx each)
+
+| Catalogue key (`visual_design.MATERIAL_CATALOGUE`) | Poly Haven slug | Files in `Content/ECHO/Imported/PolyHaven/Textures/<slug>/` | Notes |
+|---|---|---|---|
+| `MI_Marble_White` | `marble_01` | `marble_01_{diff,rough,normal}_1k.jpg` | Cream marble tiles with veining (verified visually) — warm, not pure white. Gala columns / back wall. |
+| `MI_Floor_BlackMarble` | `granite_tile` | `granite_tile_{diff,rough,normal}_1k.jpg` | **Stand-in, not marble:** dark grey slate tiles (verified visually). Reads as a dark gala floor; swap for a real Fab black marble later if Hunter wants the veined look. |
+| `MI_Wall_Walnut` | `american_walnut_veneer` | `american_walnut_veneer_{diff,rough,normal}_1k.jpg` | Gala side walls. |
+| `MI_Asphalt_Wet` | `asphalt_01` | `asphalt_01_{diff,rough,normal}_1k.jpg` | Trial 1 / Riverside streets. No separate puddle decal was sourced; wet look comes from the roughness map + lighting. |
+| `MI_Concrete_Wet` | `concrete_pavement_02` | `concrete_pavement_02_{diff,rough,normal}_1k.jpg` | Gala plaza. |
+| `MI_RedCarpet` | `velour_velvet` | `velour_velvet_{diff,rough,normal}_1k.jpg` | Deep red velvet (verified visually) — gala aisle + velvet ropes. |
+| `MI_Brick_Red` | `red_brick` | `red_brick_{diff,rough,normal}_1k.jpg` | Riverside row houses, Cortaz building. |
+| `MI_Wood_Floor` | `dark_wooden_planks` | `dark_wooden_planks_{diff,rough,normal}_1k.jpg` | Rivers home, killers' house floors. |
+| `MI_Concrete_Rough` | `concrete_wall_001` | `concrete_wall_001_{diff,rough,normal}_1k.jpg` | Sewers, FAR warehouse, campus. |
+| `MI_Metal_Corrugated` | `corrugated_iron` | `corrugated_iron_{diff,rough,normal}_1k.jpg` | Lab server racks, shutters. |
+| `MI_Stone_Cemetery` | `granite_wall` | `granite_wall_{diff,rough,normal}_1k.jpg` | Headstones, chapel stone. |
+| `MI_Snow` | `snow_01` | `snow_01_{diff,rough,normal}_1k.jpg` | FAR bridge snow, S3 ground. |
+| `MI_Asphalt_Cracked` | `asphalt_06` | `asphalt_06_{diff,rough,normal}_1k.jpg` | S2/S4 ruined streets. |
+| `MI_Palm_Trunk` | `palm_bark` | `palm_bark_{diff,rough,normal}_1k.jpg` | Miami palms (bark — the fronds still need a Fab palm or a modelled crown). |
+| `MI_ArtDeco_Tile` | `patterned_terracotta_tiling` | `patterned_terracotta_tiling_{diff,rough,normal}_1k.jpg` | **Stand-in:** patterned terracotta, not pastel art-deco tile. Reads as period Miami flooring; swap later if Hunter wants the pastel look. |
+
+### 3D models — 8 FBX, 50 files (FBX + its 1k textures)
+
+| Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
+|---|---|---|
+| `street_lamp_01` | `street_lamp_01_1k.fbx` + 5 textures | Trial 1 / Riverside streets, gala plaza |
+| `street_lamp_02` | `street_lamp_02_1k.fbx` + 5 textures | Riverside / hub streets |
+| `fire_hydrant` | `fire_hydrant_1k.fbx` + 8 textures | Riverside streets |
+| `metal_trash_can` | `metal_trash_can_1k.fbx` + 8 textures | Trial 1 alley, hub alleys |
+| `wooden_crate_01` | `wooden_crate_01_1k.fbx` + 4 textures | FAR warehouse, sewers |
+| `planter_box_01` | `planter_box_01_1k.fbx` + 4 textures | Gala plaza, Riverside stoops |
+| `water_manhole_cover` | `water_manhole_cover_1k.fbx` + 4 textures | Sewer infiltration, Riverside streets |
+| `SchoolChair_01` | `SchoolChair_01_1k.fbx` + 4 textures | Miami High 1989 classrooms |
+
+Model textures are the FBX's own include set at 1k (diff JPG, plus
+metal / rough / normal as EXR or PNG where Poly Haven only ships
+those). The two big folders are the second material variants
+(`fire_hydrant` "aged" set, `metal_trash_can` "rust" set, ~23 MB and
+~18 MB) — kept, because the FBX references both material slots;
+deleting them would break the import. Total import folder: **~91 MB,
+99 files** (45 texture + 50 model + 3 derived + `MANIFEST.json`).
+
+## 2. Derived in-repo textures (made here, not downloaded)
+
+Generated by `Content/ECHO/Imported/Derived/_generate.py` (fixed
+random seed — re-run it to regenerate byte-identically):
+
+| Catalogue key | File | How |
+|---|---|---|
+| `MI_Brick_Scorched` | `Derived/scorched_brick/scorched_brick_diff_1k.jpg` | Poly Haven `red_brick` (CC0) darkened 48%, desaturated, soot blotches. Verified visually: dark sooty red brick. Rough + normal are **shared with `red_brick`** (not duplicated). |
+| `MI_Paper_Ledger` | `Derived/aged_paper/aged_paper_diff_1k.jpg` + `aged_paper_rough_1k.jpg` | Procedural from scratch: cream paper, fibre noise, stains, edge burn. Verified visually. Lakemont Ledger pages / notes — fictional masthead only. |
+
+## 3. Coverage against the 24-material catalogue
+
+**Now sourced on disk (17 of 24):** black marble (stand-in),
+white marble, walnut, wet asphalt, wet concrete, red carpet, red
+brick, scorched brick (derived), wood floor, rough concrete,
+corrugated metal, cemetery stone, snow, cracked asphalt, palm trunk,
+art-deco tile (stand-in), ledger paper (derived).
+
+**Still Fab-only (7 of 24) — no CC0 equivalent was downloaded:**
+`MI_CarPaint_Pearl`, `MI_CarGlass_Dark`, `MI_Chrome`, `MI_Tire`
+(Epic Automotive Materials, Fab), `MI_Gold` (brushed gold / brass,
+Fab), `MI_Glass_Frosted` (frosted glass, Fab — glass is a material,
+not a texture; a Poly Haven glass texture would not have helped),
+`MI_Ripple_Paper` (already in-repo procedural, `MPC_Ripple` — no
+download needed).
+
+## 4. Import checklist — Hunter's laptop, Unreal Editor 5.8
+
+Do this once, in order. Nothing below was done on this VM.
+
+1. **Pull the repo** (this pass is local-only until pushed; the
+   `Content/ECHO/Imported/` folder comes with it — 91 MB, so let
+   the pull finish).
+2. **Textures:** in the Content Browser, right-click
+   `Content/ECHO/Imported/PolyHaven/Textures/<slug>/` → **Import**
+   is not needed for files already on disk under `Content/` — the
+   editor picks them up on project open / rescan. For each texture
+   set, confirm the three maps imported as: diffuse → sRGB on,
+   roughness → sRGB **off**, normal (`*_normal_1k.jpg`) → sRGB off,
+   **Compression: Normalmap**, and check "Flip Green Channel" is
+   **off** (these are DirectX normals).
+3. **Materials:** for each catalogue key, create a Material Instance
+   named `MI_<key>` under
+   `Content/ECHO/Imported/PolyHaven/Materials/` (e.g.
+   `MI_Floor_BlackMarble`), parented to the project's master
+   material, and plug in Diffuse / Roughness / Normal. Then
+   uncomment the matching line in `settings.py`
+   `MATERIAL_OVERRIDES` (they are written out, commented, with the
+   intended paths — see §5) and re-run
+   `setup.ps1 -Stages "level,sequence"`. `materials.get()` warns
+   and falls back to the generated material if a path is missing, so
+   a half-finished set degrades gracefully instead of breaking the
+   build.
+4. **Models:** drag each `.fbx` from
+   `Content/ECHO/Imported/PolyHaven/Models/<slug>/` into the
+   Content Browser (or **Import** it). Import at **1k**, **do not**
+   generate LODs by hand (the editor can), and let it pull its
+   `textures/` folder in alongside. Place them by hand where the
+   dressing / level builders expect them: street lamps on Delancey
+   and the gala plaza, hydrant + trash can in the Trial 1 alley,
+   crates in the FAR warehouse / sewers, planters on the gala plaza,
+   manhole cover at the sewer entry, school chairs in Miami High.
+   The greybox dressing boxes they replace are tagged
+   `ECHO.Dress.<map>.<label>` — delete the box when the mesh lands.
+5. **Verify:** run `python3 Content/Python/echo_kit/echo_validate.py`
+   (offline, must pass first), then
+   `ET.verify()` in the editor console, then Play-In-Editor on
+   `L_Prologue_Gala` and `L_Trial1_Riverside2008` and judge the
+   materials in play. 1k textures are the working resolution; swap
+   individual sets to 2k from the same Poly Haven slugs if a
+   close-up needs it (re-run `/tmp/download_assets.py` with the
+   resolution changed — the script is outside the repo, ask Cooper
+   for it, or re-download the slug from polyhaven.com).
+
+## 5. Wiring done on this VM (text/Python only)
+
+- `Content/Python/echo_kit/assets_sourced.py` (new): the
+  `SOURCED_ASSETS` record — every sourced file, its catalogue key,
+  its intended `/Game/...` path after import, its licence, and
+  `validate_sourced_assets()`, which checks every file exists on
+  disk, is non-empty, is a readable image / FBX, and has a licence
+  record. Run it standalone: `python3 assets_sourced.py`.
+- `settings.py`: new `SOURCED_TEXTURES` dict (active data — the
+  intended texture paths per catalogue key) and commented
+  `MATERIAL_OVERRIDES` lines for all 17 sourced materials, to
+  uncomment after step 3 above. `ECHO_CAR_MESH`,
+  `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
+  no car, no MetaHumans, no Mixamo clips were sourced here).
+- `visual_design.py`: every covered `MATERIAL_CATALOGUE` entry now
+  carries a `"sourced"` record (source, slug, licence, folder).
+  Uncovered entries (car paint/glass/chrome/tire, gold, frosted
+  glass) are unchanged and still say Fab.
+- `echo_validate.py` was **not** edited in this pass — a concurrent
+  tranche is working in the same tree and editing it. The sourced
+  check lives in `assets_sourced.py` instead; merging it into
+  `echo_validate.py` is a one-function step for the parent agent.
+
+## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
+
+- **MetaHumans** (Dr. Rivers, Isabella, assistant) — create inside
+  UE 5.6+ MetaHuman Creator, per `Kit/ASSETS.md` §4.
+- **Echo car mesh** — free concept / sci-fi car from Fab, plus Epic
+  Automotive Materials for paint / glass / chrome / tire.
+- **City Sample Vehicles / Crowds / Game Animation Sample** —
+  Fab, Epic Games (drivable cars, crowd, 500+ mocap anims).
+- **Weapon, spider, elevator car, convoy / ambulance assets** —
+  still needed for the Josh arc set pieces; no CC0 equivalents
+  were sourced in this pass.
+- **Gold / brass, frosted glass** — Fab surfaces (see §3).
+- **Sound** — crowd applause, camera shutter, rain on glass:
+  Fab audio or freesound.org (login-gated download — not done
+  here).
+- **Anything `.uasset`** — no material instances, meshes, or
+  Blueprints were created here. The first real screenshot of the
+  game still has to come from Hunter's laptop after §4.

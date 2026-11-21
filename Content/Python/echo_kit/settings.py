@@ -144,6 +144,85 @@ MATERIAL_OVERRIDES = {
     # "MI_Marble_White": "/Game/Fab/Megascans/Surfaces/White_Marble_Tiles/MI_White_Marble_Tiles",
     # "MI_CarPaint_Pearl": "/Game/AutomotiveMaterials/Materials/Exterior/CarPaint/MI_CarPaint_Pearl",
 }
+
+# --- sourced assets (Nov 21, 2026 — see Docs/ASSETS-SOURCED.md) ---
+# Real source files now on disk under Content/ECHO/Imported/ (Poly Haven
+# CC0 textures/models + 2 in-repo derived textures). These are the texture
+# paths the files will have once imported in Unreal Editor — use them when
+# creating the Material Instances below. Nothing here is imported yet.
+SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/patterned_terracotta_tiling/T_patterned_terracotta_tiling_Diff',
+                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/patterned_terracotta_tiling/T_patterned_terracotta_tiling_Normal',
+                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/patterned_terracotta_tiling/T_patterned_terracotta_tiling_Rough'},
+ 'MI_Asphalt_Cracked': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_06/T_asphalt_06_Diff',
+                        'normal': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_06/T_asphalt_06_Normal',
+                        'rough': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_06/T_asphalt_06_Rough'},
+ 'MI_Asphalt_Wet': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_01/T_asphalt_01_Diff',
+                    'normal': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_01/T_asphalt_01_Normal',
+                    'rough': '/Game/ECHO/Imported/PolyHaven/Textures/asphalt_01/T_asphalt_01_Rough'},
+ 'MI_Brick_Red': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/red_brick/T_red_brick_Diff',
+                  'normal': '/Game/ECHO/Imported/PolyHaven/Textures/red_brick/T_red_brick_Normal',
+                  'rough': '/Game/ECHO/Imported/PolyHaven/Textures/red_brick/T_red_brick_Rough'},
+ 'MI_Brick_Scorched': {'diff': '/Game/ECHO/Imported/Derived/scorched_brick/T_scorched_brick_Diff'},
+ 'MI_Concrete_Rough': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_wall_001/T_concrete_wall_001_Diff',
+                       'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_wall_001/T_concrete_wall_001_Normal',
+                       'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_wall_001/T_concrete_wall_001_Rough'},
+ 'MI_Concrete_Wet': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_pavement_02/T_concrete_pavement_02_Diff',
+                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_pavement_02/T_concrete_pavement_02_Normal',
+                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_pavement_02/T_concrete_pavement_02_Rough'},
+ 'MI_Floor_BlackMarble': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/granite_tile/T_granite_tile_Diff',
+                          'normal': '/Game/ECHO/Imported/PolyHaven/Textures/granite_tile/T_granite_tile_Normal',
+                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/granite_tile/T_granite_tile_Rough'},
+ 'MI_Marble_White': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/marble_01/T_marble_01_Diff',
+                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/marble_01/T_marble_01_Normal',
+                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/marble_01/T_marble_01_Rough'},
+ 'MI_Metal_Corrugated': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/corrugated_iron/T_corrugated_iron_Diff',
+                         'normal': '/Game/ECHO/Imported/PolyHaven/Textures/corrugated_iron/T_corrugated_iron_Normal',
+                         'rough': '/Game/ECHO/Imported/PolyHaven/Textures/corrugated_iron/T_corrugated_iron_Rough'},
+ 'MI_Palm_Trunk': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/palm_bark/T_palm_bark_Diff',
+                   'normal': '/Game/ECHO/Imported/PolyHaven/Textures/palm_bark/T_palm_bark_Normal',
+                   'rough': '/Game/ECHO/Imported/PolyHaven/Textures/palm_bark/T_palm_bark_Rough'},
+ 'MI_Paper_Ledger': {'diff': '/Game/ECHO/Imported/Derived/aged_paper/T_aged_paper_Diff',
+                     'rough': '/Game/ECHO/Imported/Derived/aged_paper/T_aged_paper_Rough'},
+ 'MI_RedCarpet': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/velour_velvet/T_velour_velvet_Diff',
+                  'normal': '/Game/ECHO/Imported/PolyHaven/Textures/velour_velvet/T_velour_velvet_Normal',
+                  'rough': '/Game/ECHO/Imported/PolyHaven/Textures/velour_velvet/T_velour_velvet_Rough'},
+ 'MI_Snow': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/snow_01/T_snow_01_Diff',
+             'normal': '/Game/ECHO/Imported/PolyHaven/Textures/snow_01/T_snow_01_Normal',
+             'rough': '/Game/ECHO/Imported/PolyHaven/Textures/snow_01/T_snow_01_Rough'},
+ 'MI_Stone_Cemetery': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/granite_wall/T_granite_wall_Diff',
+                       'normal': '/Game/ECHO/Imported/PolyHaven/Textures/granite_wall/T_granite_wall_Normal',
+                       'rough': '/Game/ECHO/Imported/PolyHaven/Textures/granite_wall/T_granite_wall_Rough'},
+ 'MI_Wall_Walnut': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/american_walnut_veneer/T_american_walnut_veneer_Diff',
+                    'normal': '/Game/ECHO/Imported/PolyHaven/Textures/american_walnut_veneer/T_american_walnut_veneer_Normal',
+                    'rough': '/Game/ECHO/Imported/PolyHaven/Textures/american_walnut_veneer/T_american_walnut_veneer_Rough'},
+ 'MI_Wood_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dark_wooden_planks/T_dark_wooden_planks_Diff',
+                   'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dark_wooden_planks/T_dark_wooden_planks_Normal',
+                   'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dark_wooden_planks/T_dark_wooden_planks_Rough'}}
+
+# Uncomment a line below AFTER creating the Material Instance at that path
+# (Content Browser: right-click > Material > Material Instance, parent = the
+# project master material, plug in Diffuse / Roughness / Normal from
+# SOURCED_TEXTURES). materials.get() warns and falls back to the generated
+# material if a path is missing, so a half-finished set degrades gracefully.
+# SOURCED_MATERIAL_OVERRIDES = {
+#     "MI_ArtDeco_Tile": "/Game/ECHO/Imported/PolyHaven/Materials/MI_ArtDeco_Tile",
+#     "MI_Asphalt_Cracked": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Asphalt_Cracked",
+#     "MI_Asphalt_Wet": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Asphalt_Wet",
+#     "MI_Brick_Red": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Red",
+#     "MI_Brick_Scorched": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Scorched",
+#     "MI_Concrete_Rough": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Concrete_Rough",
+#     "MI_Concrete_Wet": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Concrete_Wet",
+#     "MI_Floor_BlackMarble": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Floor_BlackMarble",
+#     "MI_Marble_White": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Marble_White",
+#     "MI_Metal_Corrugated": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Metal_Corrugated",
+#     "MI_Palm_Trunk": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Palm_Trunk",
+#     "MI_Paper_Ledger": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Paper_Ledger",
+#     "MI_RedCarpet": "/Game/ECHO/Imported/PolyHaven/Materials/MI_RedCarpet",
+#     "MI_Snow": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Snow",
+#     "MI_Stone_Cemetery": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Stone_Cemetery",
+#     "MI_Wall_Walnut": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wall_Walnut",
+#     "MI_Wood_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor",
+# }
 # Replace the primitive Echo with a real car mesh (StaticMesh or SkeletalMesh path). Empty = primitives.
 ECHO_CAR_MESH = ""
 ECHO_CAR_MESH_YAW_OFFSET = 0.0     # many car assets face +Y; set 90 or -90 if the nose points sideways
