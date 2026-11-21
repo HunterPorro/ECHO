@@ -227,6 +227,37 @@ def frosted_glass():
     return _save(out, _rough(102, 2026, spread=10), "frosted_glass", "frosted_glass")
 
 
+def blue_ceramic_tile():
+    # Blue glazed ceramic tile (MI_Tile_Blue_Ceramic): 8x8 grid of
+    # 128 px tiles, per-tile blue variation, cream grout lines, gloss
+    # speckle. No Poly Haven floor tile is actually blue — the only
+    # blue-pattern tile on Poly Haven (blue_floor_tiles_01) averages
+    # beige (#958B71), a blue pattern on a cream field — so a genuinely
+    # blue floor is derived from scratch here, same honest-derived
+    # approach as chrome/glass. In Unreal: roughness 0.35, metalness 0.
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    w = h = 1024
+    rnd = random.Random(1989)
+    out = Image.new("RGB", (w, h), (224, 214, 196))  # grout
+    d = ImageDraw.Draw(out)
+    tile = 128
+    for ty in range(8):
+        for tx in range(8):
+            # Per-tile blue: deep cobalt to dusty sky blue.
+            base = (rnd.randint(38, 62), rnd.randint(88, 122), rnd.randint(138, 172))
+            x0, y0 = tx * tile + 4, ty * tile + 4
+            d.rectangle([x0, y0, x0 + tile - 9, y0 + tile - 9], fill=base)
+            # Glaze speckle: lighter flecks, darker corner wear.
+            for _ in range(60):
+                x, y = rnd.randint(x0, x0 + tile - 10), rnd.randint(y0, y0 + tile - 10)
+                v = rnd.randint(150, 220)
+                d.point((x, y), fill=(v - 40, v - 10, v))
+            d.rectangle([x0, y0, x0 + tile - 9, y0 + 8], fill=(base[0] + 18, base[1] + 18, base[2] + 14))
+    out = out.filter(ImageFilter.GaussianBlur(0.6))
+    return _save(out, _rough(89, 1989, spread=8), "blue_ceramic_tile", "blue_ceramic_tile")
+
+
 if __name__ == "__main__":
     print("scorched_brick:", scorched_brick())
     print("aged_paper:", aged_paper())
@@ -236,3 +267,4 @@ if __name__ == "__main__":
     print("tire_rubber:", tire_rubber())
     print("dark_glass:", dark_glass())
     print("frosted_glass:", frosted_glass())
+    print("blue_ceramic_tile:", blue_ceramic_tile())

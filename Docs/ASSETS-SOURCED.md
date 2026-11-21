@@ -1,4 +1,4 @@
-# ECHO — Assets actually sourced (Nov 21, 2026 — third graphics pass, same day)
+# ECHO — Assets actually sourced (Nov 21, 2026 — fourth graphics pass, same day)
 
 **What this is:** real source files now on disk in this repo — not a
 catalogue, not a plan. **What it is not:** an Unreal import. Nothing
@@ -97,14 +97,28 @@ SchoolDesk_01's map-key-style textures).
 | `MI_Metal_Grate` | `metal_grate_rusty` | Lab floor, sewer walkways. |
 | `MI_Sandstone_Blocks` | `large_sandstone_blocks` | Saqqara H4 pyramid base, historic stone. |
 | `MI_Mosaic_Marble` | `marble_mosaic_tiles` | Gala entry, Miami courtyard, Syracuse H5. |
-| `MI_Brick_Painted` | `painted_brick` | Blue-grey painted brick — hub walls, bodega, ruins. |
+| `MI_Brick_Painted` | `painted_brick` | Blue-grey painted brick — hub walls, bodega, ruins. Pass 4: retuned to blue-grey painted wall only; the cream-brick use is now `MI_Brick_Painted_Cream`, the blue-plaster use is `MI_Plaster_Blue`. |
 | `MI_Floor_Herringbone` | `herringbone_parquet` | Gala side rooms, Rivers home, office. |
 | `MI_Roof_Clay` | `clay_roof_tiles` | Miami / Riverside roofs. |
 | `MI_Gravel` | `gravel` | Hub alleys, sewer beds, historic courtyards. |
 | `MI_Stone_Wall_Old` | `old_stone_wall` | Chicago 1900s, historic interiors. |
 | `MI_Concrete_Block` | `concrete_block_wall` | FAR warehouse, campus, lab server rooms. |
-| `MI_Tile_Blue` | `blue_floor_tiles_01` | **Stand-in:** averages beige (#958B71) — blue pattern on a cream field, not a blue floor. |
-| `MI_Grass` | `grass_ground` | **Stand-in:** averages dry brown (#6D603D) — neglected lawn, not lush green. |
+| `MI_Tile_Blue` | `blue_floor_tiles_01` | **Stand-in:** averages beige (#958B71) — blue pattern on a cream field, not a blue floor. Pass 4: **fixed** — the blue floor is now derived `MI_Tile_Blue_Ceramic` (avg #4977A0, genuinely blue); this key is pattern accent only. |
+| `MI_Grass` | `grass_ground` | **Stand-in:** averages dry brown (#6D603D) — neglected lawn, not lush green. Pass 4: **fixed** — the lush lawn is now `MI_Grass_Lush` (`leafy_grass`, avg #978359); this key is dry / neglected ground only. |
+
+### Textures — fourth pass, 3 more slugs, 9 files (Nov 21, 2026)
+
+Downloaded with `/tmp/download_graphics4.py` (kept outside the repo).
+Poly Haven's API was down (HTTP 522) again, so slugs were found by
+web search and HEAD-probed against `dl.polyhaven.org`; every file was
+still md5-checked on download. No login was needed or used. These
+three fix the pass-3 stand-ins (see the amended notes above).
+
+| Catalogue key | Poly Haven slug | Notes |
+|---|---|---|
+| `MI_Grass_Lush` | `leafy_grass` | The lush lawn — leafy green over brown litter, avg #978359, visually verified greener than `grass_ground`. Hub park, Miami quad, Riverside regrowth. |
+| `MI_Plaster_Blue` | `blue_plaster_wall` | Genuinely blue plaster, avg #7296AA. Hub wall row, Riverside ruins. (An earlier #F4F4F4 reading was a wrong file pick.) |
+| `MI_Brick_Painted_Cream` | `painted_worn_brick` | Cream painted brick, avg #AA9D77. Sewer junction, campus lab wall. |
 
 ### HDRIs — 4 environment maps, 1k `.hdr` (second pass, Nov 21, 2026)
 
@@ -132,6 +146,17 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 `cobblestone_parish_road` (recorded in
 `graphics_detail3.HDRI_TO_PULL_3`).
 
+### HDRIs — fourth pass, 3 more (Nov 21, 2026)
+
+| HDRI | Use |
+|---|---|
+| `st_peters_square_night` | Night square — gala plaza exterior, S0 night. |
+| `zwinger_night` | Night courtyard — campus / lab exteriors. |
+| `cobblestone_parish_road` | Overcast old-town street — Chicago 1900s daytime. |
+
+Nothing left to pull: the HDRI to-pull list is now empty (9 HDRIs
+on disk, recorded in `graphics_detail4.HDRI_ENVIRONMENTS_4`).
+
 ### 3D models — 8 FBX, 50 files (FBX + its 1k textures)
 
 | Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
@@ -147,6 +172,10 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 | `cardboard_box_01` | `cardboard_box_01_1k.fbx` + 3 textures | FAR warehouse / sewers / moving boxes — Rivers home, lab |
 | `Barrel_01` | `Barrel_01_1k.fbx` + 6 textures (oxide_grey variant) | Lab / sewers / hub barrels. The FBX ships 4 variants; oxide_grey is the one downloaded — the 'explosive' hazard variant was deliberately not taken. |
 | `SchoolDesk_01` | `SchoolDesk_01_1k.fbx` + 6 textures | Miami High 1989 classrooms (pairs with SchoolChair_01). |
+| `potted_plant_01` | `potted_plant_01_1k.fbx` + 14 textures | Gala plaza, Rivers home, office, Miami High. |
+| `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library. |
+| `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR warehouse radio bench, lab bench. |
+| `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega. |
 
 Model textures are the FBX's own include set at 1k (diff JPG, plus
 metal / rough / normal as EXR or PNG where Poly Haven only ships
@@ -163,7 +192,12 @@ derived + 4 audio files + `MANIFEST.json`). The third pass alone added
 **55 files, ~33 MB** (39 texture + 2 HDRI + 14 model files),
 all md5/sha256-verified; a first download run wrote 0-byte files
 (script read the data but never wrote it) — caught by a file-size
-check, fixed, and re-run clean.
+check, fixed, and re-run clean. Total import folder after the fourth
+pass: **~223 MB, 332 files** (183 texture + 117 model + 9 HDRI + 18
+derived incl. `_generate.py` + 3 audio + 2 manifests). The fourth
+pass alone added **63 files** (61 downloaded, ~35.3 MB: 9 texture +
+3 HDRI + 49 model files; plus 2 derived blue-ceramic files),
+all md5/sha256-verified.
 
 ## 2. Derived in-repo textures (made here, not downloaded)
 
@@ -180,16 +214,19 @@ random seed — re-run it to regenerate byte-identically):
 | `MI_Tire` | `Derived/tire_rubber/tire_rubber_{diff,rough}_1k.jpg` | Procedural tire rubber with tread grooves (avg RGB 25,25,25). |
 | `MI_CarGlass_Dark` | `Derived/dark_glass/dark_glass_{diff,rough}_1k.jpg` | Procedural dark glass (near-black blue-grey, faint sheen). Third pass: Poly Haven has no glass texture — same honest-derived approach as chrome. In Unreal: roughness 0.05. |
 | `MI_Glass_Frosted` | `Derived/frosted_glass/frosted_glass_{diff,rough}_1k.jpg` | Procedural frosted glass (pale blue-grey, heavy blurred blotches). Third pass. In Unreal: translucent, roughness 0.4, opacity 0.35, refraction 1.0. |
+| `MI_Tile_Blue_Ceramic` | `Derived/blue_ceramic_tile/blue_ceramic_tile_{diff,rough}_1k.jpg` | Procedural glazed 8x8 blue ceramic tile, cream grout (avg #4977A0, tile centre (56,99,154)). Fourth pass — fixes the `MI_Tile_Blue` stand-in: no Poly Haven floor tile is actually blue (floor_tiles_02/04/06/08/09 probed, all beige/brown stone), so this is derived from scratch like chrome/glass. Miami bathroom floor. |
 
 ## 3. Coverage against the 24-material catalogue
 
 **Now sourced on disk (23 of 24):** everything from the first two
-passes plus the 13 third-pass textures and the two derived glass
-textures. The extended catalogues in
-`graphics_detail.EXTENDED_CATALOGUE` (35 keys) and
-`graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys) plus the derived
-glass mean **66 material keys have source files on disk in total**
-(51 was the pass-2 count).
+passes plus the 13 third-pass textures, the two derived glass
+textures, and the 3 fourth-pass textures plus the derived blue
+ceramic tile. The extended catalogues in
+`graphics_detail.EXTENDED_CATALOGUE` (35 keys),
+`graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys) and
+`graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) plus the derived
+textures mean **70 material keys have source files on disk in total**
+(66 was the pass-3 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -262,8 +299,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **66 keys** (was 51)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 66, to
+- `settings.py`: `SOURCED_TEXTURES` now has **70 keys** (was 66)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 70, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -281,8 +318,8 @@ Do this once, in order. Nothing below was done on this VM.
   for the 6 cinematics, 40 extra dressing items across 17 maps
   (reusing level-builder prop centres), and model placements for
   all 9 models. `validate_graphics_detail()` passes (0 errors).
-- `assets_sourced.py`: now records **66 sourced assets, 11 models,
-  6 HDRIs** (was 51 / 9 / 4 in pass 2, 17 / 8 / 0 in pass 1);
+- `assets_sourced.py`: now records **70 sourced assets, 15 models,
+  9 HDRIs** (was 66 / 11 / 6 in pass 3, 51 / 9 / 4 in pass 2, 17 / 8 / 0 in pass 1);
   `validate_sourced_assets()` also checks the HDRIs now and passes.
   `coverage()` now counts the base-catalogue intersection honestly:
   **23/24** (it used to return the raw sourced-key count, 51,
@@ -302,6 +339,19 @@ Do this once, in order. Nothing below was done on this VM.
   new `_graphics_detail()` and `_graphics_detail3()` sections
   run both graphics validators + the sourced-assets check and pin
   23/24 coverage, 66 keys, 11 models, 6 HDRIs.
+- `graphics_detail4.py` (new, fourth pass): the extended 3-key
+  catalogue + derived blue tile, `RETUNED_USES` (the three pass-3
+  stand-ins narrowed to their honest uses, enforced by the
+  validator), 3 more HDRIs (9 total, none left to pull), 6
+  lighting-polish entries, 30 extra dressing items across 10 maps,
+  and model placements for the 4 new models (13 placements).
+  `validate_graphics_detail4()` passes (0 errors).
+- `performance.py`: LOD guidance added for the 4 fourth-pass models
+  (plant 2 LODs, bookshelf 2, radio 3, clock 2).
+- `echo_validate.py`: new `_graphics_detail4()` section runs the
+  pass-4 validator and pins 70 keys, 15 models, 9 HDRIs; the
+  `_collectibles` section pins 38 conversations (was 30) and the
+  detail4 Echo / journal behaviour.
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

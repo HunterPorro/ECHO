@@ -94,6 +94,7 @@ from echo_kit import visual_design as VD
 from echo_kit import anchors_beats as AB
 from echo_kit import graphics_detail as G2
 from echo_kit import graphics_detail3 as G3
+from echo_kit import graphics_detail4 as G4
 from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
@@ -852,9 +853,32 @@ def _graphics_detail3():
     # edge effect, not a surface) has no texture, by design.
     got, total = AS.coverage()
     check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
-    check(len(AS.SOURCED_ASSETS) == 66, "sourced asset keys are not 66")
-    check(len(AS.SOURCED_MODELS) == 11, "sourced models are not 11")
-    check(len(AS.SOURCED_HDRIS) == 6, "sourced HDRIs are not 6")
+    check(len(AS.SOURCED_ASSETS) == 70, "sourced asset keys are not 70")
+    check(len(AS.SOURCED_MODELS) == 15, "sourced models are not 15")
+    check(len(AS.SOURCED_HDRIS) == 9, "sourced HDRIs are not 9")
+
+
+def _graphics_detail4():
+    print("-- graphics detail pass 4: 3 new keys, derived blue tile, 3 HDRIs, 30 dressing, 13 placements, detail4 collectibles --")
+    FAILURES.extend(G4.validate_graphics_detail4())
+    check(len(G4.EXTENDED_CATALOGUE_4) == 3, "graphics pass 4 catalogue is not 3 keys")
+    check(len(G4.DERIVED_BLUE_TILE) == 1, "graphics pass 4 derived blue tile is not 1 key")
+    check(len(G4.HDRI_ENVIRONMENTS_4) == 3, "graphics pass 4 HDRIs are not 3")
+    check(len(G4.HDRI_TO_PULL_4) == 0, "graphics pass 4 still has HDRIs to pull")
+    check(len(G4.LIGHTING_POLISH_4) == 6, "graphics pass 4 lighting polish is not 6 entries")
+    check(sum(len(v) for v in G4.DRESSING_EXTRA_4.values()) == 30,
+          "graphics pass 4 dressing is not 30 items")
+    check(sum(len(v) for v in G4.MODEL_PLACEMENTS_4.values()) == 13,
+          "graphics pass 4 model placements are not 13")
+    # the three pass-3 stand-ins are fixed, not just re-documented:
+    # the blue tile is genuinely blue, the lush grass and blue plaster
+    # and cream brick are real source files, and the old keys are
+    # absent from every pass-4 dressing item.
+    check(G4.DERIVED_BLUE_TILE["MI_Tile_Blue_Ceramic"]["tuning"]["base_colour"] == "#4977A0",
+          "derived blue tile is not #4977A0")
+    check(G4.EXTENDED_CATALOGUE_4["MI_Plaster_Blue"]["tuning"]["base_colour"] == "#7296AA",
+          "blue plaster is not #7296AA")
+    check(len(G4.RETUNED_USES) == 3, "graphics pass 4 retunes are not 3")
 
 
 def _cinematics():
@@ -1789,7 +1813,7 @@ def _deepen4():
 def _hub_life():
     print("-- hub life (merged): 26 ambient NPCs, 22 district changes, 12 hub conversations, 5 hub echoes, 3 hub journals --")
     FAILURES.extend(HLV.validate_hub_life())
-    check(len(CX.CONVERSATIONS) == 30, "conversations are %d, expected 30 (12 + 12 hub + 6 deepen4)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 38, "conversations are %d, expected 38 (12 + 12 hub + 6 deepen4 + 8 detail4)" % len(CX.CONVERSATIONS))
     check(len(CX.HUB_ECHOES) == 5, "hub echoes are %d, expected 5" % len(CX.HUB_ECHOES))
     check(len(CX.HUB_JOURNALS) == 3, "hub journals are %d, expected 3" % len(CX.HUB_JOURNALS))
     # every hub patrol exists, every hub prop / mannequin is in the hub level
@@ -1824,10 +1848,13 @@ def _hub_life():
 def _collectibles():
     print("-- collectibles: Echoes, Ledger pages, journals, conversations --")
     FAILURES.extend(CX.validate_collectibles())
+    FAILURES.extend(CX.validate_detail4_collectibles())
     check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
     check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
     check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
-    check(len(CX.CONVERSATIONS) == 30, "conversations are %d, expected 30 (12 + 12 hub + 6 deepen4)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 38, "conversations are %d, expected 38 (12 + 12 hub + 6 deepen4 + 8 detail4)" % len(CX.CONVERSATIONS))
+    check(len(CX.DETAIL4_ECHOES) == 4, "detail4 echoes are %d, expected 4" % len(CX.DETAIL4_ECHOES))
+    check(len(CX.DETAIL4_JOURNALS) == 2, "detail4 journals are %d, expected 2" % len(CX.DETAIL4_JOURNALS))
     gs = GS.GameState()
     # an Echo is not visible in the wrong state, and is found once
     ok, _msg = CX.find_echo(gs, "echo_bodega_menu")
@@ -1860,8 +1887,8 @@ def _collectibles():
     check(CX.conversations_for(gs) == [], "conversations available in S0")
     gs.timeline_sid = "S1"
     avail = [c[0] for c in CX.conversations_for(gs)]
-    check(avail == ["dylan_bodega", "hl_conv_dylan_seam", "hl_conv_ava_bodega"],
-          "S1 conversations are %s, expected [dylan_bodega, hl_conv_dylan_seam, hl_conv_ava_bodega]" % avail)
+    check(avail == ["dylan_bodega", "hl_conv_dylan_seam", "hl_conv_ava_bodega", "d4_deli_sign"],
+          "S1 conversations are %s, expected [dylan_bodega, hl_conv_dylan_seam, hl_conv_ava_bodega, d4_deli_sign]" % avail)
     s = CX.open_conversation("dylan_bodega")
     lines = []
     while True:
@@ -1876,6 +1903,22 @@ def _collectibles():
     check("dylan_bodega" not in [c[0] for c in CX.conversations_for(gs)],
           "dylan_bodega still offered after finishing")
     check(CX.open_conversation("no_such_talk") is None, "open_conversation did not return None for unknown id")
+    # detail pass 4: the deli Echo is found in S1, the dance Echo in S5,
+    # and the detail4 field notes unlock on their chapters
+    gs = GS.GameState()
+    gs.timeline_sid = "S1"
+    ok, text = CX.find_detail4_echo(gs, "echo_deli_receipt")
+    check(ok and "echo_echo_deli_receipt" in gs.flags, "echo_deli_receipt not found in S1")
+    check("Lucky Star Deli" in text, "echo_deli_receipt text does not name the deli")
+    gs.timeline_sid = "S5"
+    ok, _msg = CX.find_detail4_echo(gs, "echo_blue_tile")
+    check(ok, "echo_blue_tile not found in S5")
+    ok, _msg = CX.read_journal(gs, "detail4_journal_1")
+    check(ok is False, "detail4 journal 1 was readable before ch. 7")
+    gs.chapter = "7"
+    ok, text = CX.read_journal(gs, "detail4_journal_1")
+    check(ok and "journal_detail4_journal_1" in gs.flags, "detail4 journal 1 not readable at ch. 7")
+    check("Lucky Star Deli" in text, "detail4 journal 1 text does not name the deli")
 
 
 def _traversal():
@@ -2304,6 +2347,7 @@ def main():
     _visual_design()
     _graphics_detail()
     _graphics_detail3()
+    _graphics_detail4()
     _cinematics()
     _editor_tools()
     _trials()
@@ -2345,7 +2389,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3 + graphics detail 4")
     return 0
 
 

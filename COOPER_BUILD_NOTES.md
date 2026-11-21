@@ -1605,3 +1605,109 @@ the 66 Material Instances and uncomment `settings.py`
 `MATERIAL_OVERRIDES`; apply the pass-3 dressing + lighting rigs +
 HDRI sky lights; bake lighting; first real screenshot. Everything
 in "Still needs the laptop" from §27 still stands.
+
+## §29 — Detail / graphics pass 4: stand-in fixes, HDRI list closed, dressing + ambient (Nov 21; this tranche)
+
+Hunter: "next detail and graphics improve." Same night as pass 3.
+This pass fixes the three stand-ins pass 3 measured honestly instead
+of re-documenting them, closes the HDRI to-pull list, and dresses
+the thinnest maps.
+
+**Downloads (Poly Haven CC0, md5-checked, no login):** 61 files,
+35.3 MB, via `/tmp/download_graphics4.py` — 3 textures
+(`leafy_grass`, `blue_plaster_wall`, `painted_worn_brick`), 3 HDRIs
+(`st_peters_square_night`, `zwinger_night`,
+`cobblestone_parish_road` — the last 3 on the to-pull list), 4 models
+(`potted_plant_01`, `wooden_bookshelf_worn`,
+`vintage_radio_transceiver`, `wall_clock`). Poly Haven API was down
+(HTTP 522) again; slugs found by web search and HEAD-probed.
+Plus 1 derived texture (`blue_ceramic_tile`, diff + rough) from
+`Derived/_generate.py`. Pass 4 added 63 files total.
+`Content/ECHO/Imported/` now **~223 MB, 332 files** (183 texture +
+117 model + 9 HDRI + 18 derived incl. `_generate.py` + 3 audio +
+2 manifests).
+
+**Stand-in fixes (measured, not just re-documented):**
+- `MI_Tile_Blue` averages beige (#958B71) → the blue floor is now
+  derived `MI_Tile_Blue_Ceramic`, avg **#4977A0**, tile centre
+  (56,99,154). No Poly Haven floor tile is actually blue
+  (floor_tiles_02/04/06/08/09 probed, all beige/brown stone), so
+  it is derived from scratch like chrome/glass. Old key retuned to
+  pattern accent only.
+- `MI_Grass` averages dry brown (#6D603D) → the lush lawn is now
+  real CC0 `MI_Grass_Lush` (`leafy_grass`, avg #978359, visually
+  verified greener). Old key retuned to dry / neglected ground only.
+- `MI_Brick_Painted` averages blue-grey (#779EAA) → split into real
+  CC0 `MI_Plaster_Blue` (`blue_plaster_wall`, avg **#7296AA** — an
+  earlier #F4F4F4 reading was a wrong file pick) and
+  `MI_Brick_Painted_Cream` (`painted_worn_brick`, avg #AA9D77).
+  Old key retuned to blue-grey painted wall only.
+- The retunes are enforced: `graphics_detail4.RETUNED_USES` +
+  `validate_graphics_detail4()` fails if any old key appears in a
+  pass-4 dressing item.
+
+**New module `graphics_detail4.py`:** 3-key extended catalogue +
+derived blue tile, `RETUNED_USES`, 3 HDRIs (`HDRI_TO_PULL_4` empty
+— list closed), 6 lighting-polish entries (map-keyed lux values,
+not invented colour temperatures), **30 dressing items** across 10
+maps (gala 4, home 4, lab 3, hub 6, sewers 3, Miami 4, Riverside 2,
+office 2, FAR 1, campus 1), **13 model placements** (plant 4,
+bookshelf 3, radio 2, clock 4). `validate_graphics_detail4()` —
+0 errors on first run.
+
+**Ambient (`collectibles.py`):** 4 Echoes (`echo_deli_receipt` S1,
+`echo_dance_ticket` S5, `echo_radio_dial` S3, `echo_blue_tile` S5),
+2 Josh field-note journals (`detail4_journal_1` unlock ch. 7,
+`detail4_journal_2` unlock ch. 18), 8 walk-and-talks
+(`d4_deli_sign`, `d4_payphone`, `d4_far_poster`, `d4_sewer_arrow`,
+`d4_radio_far`, `d4_dance_poster`, `d4_library_books`,
+`d4_park_regrowth`). Journal totals now **37 Echoes / 10 Ledger /
+26 journals / 38 conversations** (was 33 / 10 / 24 / 30).
+
+**Wiring:** `assets_sourced.py` 70 assets / 15 models / 9 HDRIs
+(coverage still 23/24 — only `MI_Ripple_Paper` left, a torn-paper
+edge effect); `settings.py` `SOURCED_TEXTURES` 66 → 70;
+`performance.py` `MODEL_LOD` rows for the 4 new models;
+`menus.py` journal viewer + `audit6.py` include the DETAIL4 lists;
+`echo_validate.py` new `_graphics_detail4()` section + `_collectibles`
+pins (conversations 30 → 38, S1 list gains `d4_deli_sign`, detail4
+Echo/journal behaviour). `Docs/design-realism-4.md` (new),
+`Docs/ASSETS-SOURCED.md` updated (pass-4 tables, counts, wiring §5),
+D4 QA cases appended to `Docs/qa-playtest.md` (D4-01–D4-10, NOT RUN),
+`Docs/game-systems.md` journal totals noted as then-vs-now.
+
+**Wiring repair (worth remembering):** two registry inserts into
+`assets_sourced.py` landed after their dicts' closing braces
+(the anchor line's `}}` closed both the last entry and the dict),
+which broke the file with IndentationError, then a trailing comma
+after the HDRI dict close made `SOURCED_HDRIS` a 1-tuple. Fixed by
+moving both blocks inside their dicts and removing the stray comma;
+file now parses and `validate_sourced_assets()` passes with 0 errors.
+Lesson: when inserting into a pprint dict, anchor on the entry's
+single closing brace, not on a line that also closes the dict.
+
+**Validators after this pass:** `py_compile` OK;
+`echo_validate.py` **PASSED**; `intro_validate.py` OK (33 beats, 39
+triggers, 36 quests, 10 timeline states); `Kit/tools/mock_run.py`
+all targets (all, intro, hub, josh, trials, anchors, trial1,
+historic, design, slice, slice2, slice3, ripple) — **25 runs,
+0 failures**; `audit6.py` — **18 findings, 0 FIX, 18 notes** (the
+one FIX it flagged mid-pass was a stale journal-totals line in
+`Docs/game-systems.md`, fixed in this pass).
+
+**Counts after this tranche:** 464 campaign beats (492 in the data
+with the 28 Rivers interludes) — unchanged, no beats added;
+70 sourced asset keys / 15 models / 9 HDRIs; base catalogue
+23/24; 30 new dressing items; 6 lighting-polish entries; 8 new
+walk-and-talks; 6 new collectibles.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 24 after this commit); import per `Docs/ASSETS-SOURCED.md` §4
+(sRGB off on rough/normal, DirectX normals, "Flip Green Channel"
+off); create the 70 Material Instances and uncomment `settings.py`
+`MATERIAL_OVERRIDES`; apply the pass-4 dressing + lighting rigs +
+HDRI sky lights; bake lighting; first real screenshot. Whether the
+blue tile reads blue under the gala chandeliers, whether the grass
+reads lush under the Riverside sun, and whether the deli sign
+backlight works at night are all laptop questions. Everything in
+"Still needs the laptop" from §28 still stands.

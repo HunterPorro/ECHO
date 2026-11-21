@@ -432,6 +432,159 @@ def validate_deepen4_collectibles():
     return errors
 
 
+# ------------------------------------------------------------------ Detail pass 4 layer
+# (Nov 21, 2026.) Four more Echoes, two of Josh's field notes, and
+# eight companion walk-and-talks that react to the new pass-4
+# dressing — the fictional signage, the blue ceramic tile, the lush
+# lawns, the FAR radio, the payphone. Kept in SEPARATE lists so the
+# base counts (12 Echoes / 8 journals / 10 Ledger pages) do not move;
+# the conversations are appended to CONVERSATIONS at import, like the
+# hub and deepen4 ones, so conversations_for() and the Journal see
+# them. Every line references a dressing item or model placement from
+# graphics_detail4.py, so the world and the words cannot drift.
+DETAIL4_ECHOES = [
+    ("echo_deli_receipt", "A receipt, Lucky Star Deli", QB.MAP_HUB, (-1400, 900, GROUND),
+     ["S1"], "A receipt from the Lucky Star Deli, 2010. Two coffees, one sandwich. Somebody's lunch, the day before everything changed."),
+    ("echo_dance_ticket", "A dance ticket, Miami High 1989", JB.MAP_MIAMI, (2000, 1500, GROUND),
+     ["S5"], "A ticket to the spring dance, Miami High, 1989. Somebody kept it in a library book for ten years."),
+    ("echo_radio_dial", "A radio dial card", JB.MAP_FAR, (500, 500, GROUND),
+     ["S3"], "A card with the FAR radio frequencies, written in pencil. The handwriting is Charlie's. The dial still works."),
+    ("echo_blue_tile", "A blue ceramic tile", JB.MAP_MIAMI, (2000, -500, GROUND),
+     ["S5"], "One blue ceramic tile, pried loose from the Miami High bathroom floor. Genuinely blue — the pattern tile in the gala was never this blue."),
+]
+
+# id, chapter that unlocks it, map, centre, text (Josh's field notes).
+DETAIL4_JOURNALS = [
+    ("detail4_journal_1", "7", QB.MAP_HUB, (-1500, 1000, GROUND),
+     "Josh, ch. 7: 'The deli sign is still up. Lucky Star Deli, same menu board, same prices in pencil. The city changed around it and the sign did not notice.'"),
+    ("detail4_journal_2", "18", JB.MAP_MIAMI, (2500, -500, GROUND),
+     "Josh, ch. 18: 'The dance poster is still on the wall. Spring dance, 1989. He is seventeen and he does not know her yet, and the poster knows it before he does.'"),
+]
+
+# id, companion, map, centre, states available in, expires after state,
+# prompt, lines [(speaker, text)] — same shape as CONVERSATIONS.
+DETAIL4_CONVERSATIONS = [
+    ("d4_deli_sign", "Dylan", QB.MAP_HUB, (-1400, 900, GROUND), ["S1"], "S1a",
+     "Walk with Dylan past the Lucky Star Deli.",
+     [("Dylan", "The deli menu board still lists the same sandwiches. Same prices, in pencil."),
+      ("Josh", "My dad used to eat here. Before the night. Before all of it."),
+      ("Dylan", "Then the sign stays. Whatever else we change, the sign stays.")]),
+    ("d4_payphone", "Dylan", QB.MAP_HUB, (-500, 2500, GROUND), ["S2"], "S2a",
+     "Walk with Dylan past the payphone.",
+     [("Dylan", "The payphone still works. I checked. Nobody calls anybody anymore, but it works."),
+      ("Josh", "Who would you call?"),
+      ("Dylan", "Nobody. That is the point — in this city, the phone that works is the one nobody uses.")]),
+    ("d4_far_poster", "Charlie", QB.MAP_HUB, (2000, 2000, GROUND), ["S3"], "S3a",
+     "Walk with Charlie past the FAR poster wall.",
+     [("Charlie", "We pasted these up in one night. Five hundred posters, and the wall held them all."),
+      ("Josh", "The squad tears them down by morning."),
+      ("Charlie", "They do. And we paste them up again by night. That is the whole war, Josh.")]),
+    ("d4_sewer_arrow", "Charlie", JB.MAP_SEWERS, (-1000, 500, GROUND), ["S3"], "S3a",
+     "Walk with Charlie through the sewers.",
+     [("Charlie", "The arrow is still there. Somebody painted it in a hurry and it still points the right way."),
+      ("Josh", "FAR painted it?"),
+      ("Charlie", "Somebody did. In a sewer, an arrow is a promise.")]),
+    ("d4_radio_far", "FAR leader", JB.MAP_FAR, (500, 500, GROUND), ["S3"], "S3a",
+     "Walk with the FAR leader by the radio.",
+     [("FAR leader", "The radio is older than the revolution. It still picks up the Ledger's frequency."),
+      ("Josh", "Does anybody listen?"),
+      ("FAR leader", "Everybody listens. Nobody admits it. That is how a city survives martial law.")]),
+    ("d4_dance_poster", "Ava", JB.MAP_MIAMI, (2000, 1500, GROUND), ["S5"], "S5",
+     "Walk with Ava past the gym dance poster.",
+     [("Ava", "Spring dance, 1989. Somebody kept this poster up for ten years."),
+      ("Josh", "He is in there. Seventeen. He does not know me yet."),
+      ("Ava", "He will. And when he does, ask him to dance. Properly, this time.")]),
+    ("d4_library_books", "Ava", JB.MAP_MIAMI, (2500, -500, GROUND), ["S5"], "S5",
+     "Walk with Ava in the library.",
+     [("Ava", "The bookshelf is full of books nobody read. Except one — the library card says Rivers."),
+      ("Josh", "He read. That is the whole point of him, isn't it. He read."),
+      ("Ava", "Then let's make sure he keeps reading. That is the plan now.")]),
+    ("d4_park_regrowth", "Dylan", JB.MAP_RIVERSIDE, (1500, 2000, GROUND), ["S5"], "S5",
+     "Walk with Dylan through the regrown park.",
+     [("Dylan", "Look at this. Grass. Real grass, not the dry stuff. The park grew back."),
+      ("Josh", "Ten years. The city forgot the war and the grass remembered the rain."),
+      ("Dylan", "That is the ending, Josh. Not a speech. Grass.")]),
+]
+
+
+def find_detail4_echo(gs, echo_id):
+    """Record a detail-pass-4 Echo as found. Returns (ok, text or reason)."""
+    for eid, _name, _map, _c, states, text in DETAIL4_ECHOES:
+        if eid != echo_id:
+            continue
+        if "echo_%s" % echo_id in gs.flags:
+            return False, "Already found: %s" % echo_id
+        if gs.timeline_sid not in states:
+            return False, "That Echo is not visible in %s." % gs.timeline_sid
+        gs.flags.add("echo_%s" % echo_id)
+        return True, text
+    return False, "No detail-pass-4 Echo called %s." % echo_id
+
+
+def validate_detail4_collectibles():
+    """Offline checks for the detail-pass-4 Echoes / field notes /
+    conversations. Returns a list of error strings (empty = ok)."""
+    errors = []
+    seen = set()
+    for eid, name, map_name, centre, states, text in DETAIL4_ECHOES:
+        if eid in seen:
+            errors.append("detail4 echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("detail4 echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("detail4 echo %s centre %s outside %s" % (eid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("detail4 echo %s names unknown state %s" % (eid, s))
+        if not name or not text:
+            errors.append("detail4 echo %s has empty name/text" % eid)
+    if len(DETAIL4_ECHOES) != 4:
+        errors.append("detail4 echoes are %d, expected 4" % len(DETAIL4_ECHOES))
+    seen = set()
+    for jid, unlock, map_name, centre, text in DETAIL4_JOURNALS:
+        if jid in seen:
+            errors.append("detail4 journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("detail4 journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("detail4 journal %s centre %s outside %s" % (jid, centre, map_name))
+        if unlock not in ("7", "18"):
+            errors.append("detail4 journal %s unlocks on unknown chapter %s" % (jid, unlock))
+        if not text:
+            errors.append("detail4 journal %s has empty text" % jid)
+    if len(DETAIL4_JOURNALS) != 2:
+        errors.append("detail4 journals are %d, expected 2" % len(DETAIL4_JOURNALS))
+    seen = set()
+    for conv in DETAIL4_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("detail4 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("detail4 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("detail4 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("detail4 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("detail4 conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("detail4 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("detail4 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("detail4 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("detail4 conversation %s line from unknown speaker %s" % (cid, speaker))
+    if len(DETAIL4_CONVERSATIONS) != 8:
+        errors.append("detail4 conversations are %d, expected 8" % len(DETAIL4_CONVERSATIONS))
+    return errors
+
+
 # ------------------------------------------------------------------ Conversations
 # id, companion, map, centre, states available in, expires after state,
 # prompt, lines [(speaker, text)].
@@ -526,6 +679,9 @@ CONVERSATIONS.extend(_HUB_CONVERSATIONS)
 # micro-ripples. Same pattern as the hub ones above.
 CONVERSATIONS.extend(DEEPEN4_CONVERSATIONS)
 
+# Detail pass 4: 8 more walk-and-talks reacting to the new dressing.
+CONVERSATIONS.extend(DETAIL4_CONVERSATIONS)
+
 
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
@@ -559,7 +715,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS + HUB_JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS + DETAIL4_JOURNALS:
         if entry[0] == jid:
             return entry
     return None

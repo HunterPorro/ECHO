@@ -144,7 +144,8 @@ MEMORY_BUDGET = {"ram_gb_target": 16, "ram_gb_min": 16,
                  "note": "1k textures (the asset pass) keep the streaming pool small; swap individual sets to 2k only for close-ups."}
 
 # LOD guidance for the sourced Poly Haven models (assets_sourced.py).
-# (11 models since the third graphics pass added Barrel_01 and SchoolDesk_01.)
+# (15 models since the fourth graphics pass added potted_plant_01,
+# wooden_bookshelf_worn, vintage_radio_transceiver, and wall_clock.)
 # No LODs are hand-made — the editor generates them (ASSETS-SOURCED.md
 # §4 step 4). This table is the target, not a measurement.
 MODEL_LOD = {
@@ -170,6 +171,14 @@ MODEL_LOD = {
                   "note": "A cylinder. LOD 1 is a cylinder (third graphics pass model; oxide_grey variant)."},
     "SchoolDesk_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
                       "note": "Miami High classrooms: many instances next to SchoolChair_01, so LOD 2 matters."},
+    "potted_plant_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                        "note": "Leaves are alpha cards; LOD 1 drops the cards (fourth graphics pass model)."},
+    "wooden_bookshelf_worn": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                              "note": "One big box with books; LOD 1 is the box (fourth graphics pass model)."},
+    "vintage_radio_transceiver": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.1],
+                                  "note": "Small hero prop on the FAR radio bench; dials vanish at LOD 2 (fourth graphics pass model)."},
+    "wall_clock": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                   "note": "Flat on the wall; LOD 1 is the face (fourth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

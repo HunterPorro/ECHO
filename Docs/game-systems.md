@@ -579,7 +579,9 @@ see `Docs/trials-plan.md`). The Anchors pass adds: 35 beats, 39
 triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
-/ 10 Ledger pages / 24 journals / 30 conversations, and 4 more hub
+/ 10 Ledger pages / 24 journals / 30 conversations at that point
+(37 Echoes / 10 Ledger pages / 26 journals / 38 conversations after
+detail pass 4, Nov 21, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used

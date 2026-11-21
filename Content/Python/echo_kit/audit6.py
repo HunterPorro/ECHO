@@ -610,11 +610,13 @@ def _collectibles():
     journal_convs = {c["id"] for c in pages["conversations"]}
     all_echoes = ([e[0] for e in CX.ECHOES] + [e[0] for e in HL.HUB_ECHOES]
                   + [e[0] for e in CX.DEEPEN4_ECHOES]
-                  + [e[0] for e in CX.HISTORIC_ECHOES])
+                  + [e[0] for e in CX.HISTORIC_ECHOES]
+                  + [e[0] for e in CX.DETAIL4_ECHOES])
     all_journals = ([j[0] for j in CX.JOURNALS]
                     + [j[0] for j in HL.HUB_JOURNALS]
                     + [n[0] for n in CX.ANCHOR_NOTES]
-                    + [n[0] for n in CX.HISTORIC_NOTES])
+                    + [n[0] for n in CX.HISTORIC_NOTES]
+                    + [j[0] for j in CX.DETAIL4_JOURNALS])
     missing_echoes = sorted(set(all_echoes) - journal_echoes)
     missing_journals = sorted(set(all_journals) - journal_journals)
     check(not missing_echoes, "FIX", "collectibles",
@@ -633,7 +635,8 @@ def _collectibles():
     # Every collectible's states are real timeline states; maps are known.
     for lst_name, lst in (("ECHOES", CX.ECHOES), ("HUB_ECHOES", HL.HUB_ECHOES),
                           ("DEEPEN4_ECHOES", CX.DEEPEN4_ECHOES),
-                          ("HISTORIC_ECHOES", CX.HISTORIC_ECHOES)):
+                          ("HISTORIC_ECHOES", CX.HISTORIC_ECHOES),
+                          ("DETAIL4_ECHOES", CX.DETAIL4_ECHOES)):
         for e in lst:
             check(set(e[4]) <= set(TL.ORDER), "FIX", "collectibles",
                   "%s %s names an unknown state: %s" % (lst_name, e[0], e[4]))
@@ -986,8 +989,9 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
          "subtitles for 102 beats (92 dialogue + 10 narration, JE.3 both)",
          subtitled == 102, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:503",
-         "journal totals 33 Echoes / 10 Ledger / 24 journals / 30 conversations",
-         len(pages["echoes"]) == 33 and len(pages["rivers_journals"]) == 24,
+         "journal totals 37 Echoes / 10 Ledger / 26 journals / 38 conversations",
+         len(pages["echoes"]) == 37 and len(pages["rivers_journals"]) == 26
+         and len(pages["conversations"]) == 38,
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
