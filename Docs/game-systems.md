@@ -378,7 +378,7 @@ mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
 never death). Counts: 550 beats in the data (522 campaign + 28
-rivers interludes), 120 subtitled, 108 VO beats / 217 lines. Test
+rivers interludes), 126 subtitled, 114 VO beats / 229 lines. Test
 cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
@@ -397,7 +397,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (120 subtitled / 108 VO total).
+  other dialogue beat (126 subtitled / 114 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -599,7 +599,7 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(42 Echoes / 10 Ledger pages / 31 journals / 38 conversations after
+(46 Echoes / 10 Ledger pages / 35 journals / 42 conversations after
 the H11–H15 sprint, Nov 21, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
@@ -672,10 +672,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
   crowd_cheer), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 103 dialogue beats + 5 encounter barks (108
+  placeholders for all 109 dialogue beats + 5 encounter barks (114
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 108 beats (217 lines; scripted, no recording).
+  lines for all 114 beats (229 lines; scripted, no recording).
   **10 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -826,10 +826,10 @@ Each close (B6) carries a hub consequence in
 tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
 Hub mock is now 499 actors (was 472), within the 550 budget (raised
 from 500 — 499/500 left no headroom).
-Campaign total is now **528 beats** (intro 33, Trial 1 20, Trials
-2–7 93, Josh 95, hub quests 104, anchors 34, historic 132, rescue 11,
-epilogue 6; 556 in the data with the 28 Rivers interludes), **120
-subtitled, 108 VO beats / 217 lines**. `T1_LOOK` stays `"night"`.
+Campaign total is now **564 beats** (intro 33, Trial 1 20, Trials
+2–7 93, Josh 95, hub quests 140, anchors 34, historic 132, rescue 11,
+epilogue 6; 592 in the data with the 28 Rivers interludes), **126
+subtitled, 114 VO beats / 229 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 
 ## §27 — Side deepening 2 + full-campaign walk (Nov 21)
@@ -885,3 +885,32 @@ ending for a player who skips every side quest is the Erased
 one, which Hunter should know before he judges the ending.
 `T1_LOOK` stays `"night"`. Q1–Q10 still open for Hunter. No
 1939 Germany content.
+
+## Hub deepening 2 (Nov 21, sprint 6 of 10)
+
+Six new hub quests, one per timeline era, each 6 beats in the
+deepened-lab shape (walk → checklist of 2 → hold/sight → stealth
+hold → tone-only dialogue → walk close with a hub consequence):
+Q_S0_GALA (press officer, Downtown plaza), Q_S1_FERRY (Ferryman,
+Harbor pier), Q_S2_SHELTER (Chaplain, Harbor shelter), Q_S3_PRINT
+(FAR printer, basement press, FAR trust +1), Q_S4_WINDOW (the
+woman at the window, Riverside — Timeline Sight only, nobody is
+rescued), Q_S5_LIBRARY (Librarian, Riverside library). 42 new
+triggers, 6 new dialogue beats (subtitled, VO-covered, scripted),
+6 new hub consequences — the present remembers each quest.
+
+Eight new ambient encounters (26 total): baker, fisher, sweeper,
+doctor, pressman, elder, gardener, driver. Once per state, no
+quest, no timeline move, no FAR trust; mannequins are a laptop
+step. Twelve new collectibles (`HUB2_` in `collectibles.py`): 4
+Echoes, 4 field notes, 4 walk-and-talks. Journal now shows 46
+Echoes / 10 Ledger / 35 journals / 42 conversations. VO script
+covers 114 beats / 229 lines.
+
+Campaign total is now **564 beats** (intro 33, Trial 1 20, Trials
+2–7 93, Josh 95, hub quests 140, anchors 34, historic 132, rescue
+11, epilogue 6; 592 in the data with the 28 Rivers interludes),
+**692 triggers**, **47 quests** (32 hub + 15 historic), **126
+subtitled, 114 VO beats / 229 lines**. Hub mock is 613 actors,
+budget 650. QA cases HD2-01–HD2-06 in `Docs/qa-playtest.md`, all
+NOT RUN. Full plan: `Docs/hub-deep-2-plan.md`.

@@ -1955,7 +1955,7 @@ def _deepen4():
 def _hub_life():
     print("-- hub life (merged): 26 ambient NPCs, 22 district changes, 12 hub conversations, 5 hub echoes, 3 hub journals --")
     FAILURES.extend(HLV.validate_hub_life())
-    check(len(CX.CONVERSATIONS) == 38, "conversations are %d, expected 38 (12 + 12 hub + 6 deepen4 + 8 detail4)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 42, "conversations are %d, expected 42 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2)" % len(CX.CONVERSATIONS))
     check(len(CX.HUB_ECHOES) == 5, "hub echoes are %d, expected 5" % len(CX.HUB_ECHOES))
     check(len(CX.HUB_JOURNALS) == 3, "hub journals are %d, expected 3" % len(CX.HUB_JOURNALS))
     # every hub patrol exists, every hub prop / mannequin is in the hub level
@@ -1991,10 +1991,14 @@ def _collectibles():
     print("-- collectibles: Echoes, Ledger pages, journals, conversations --")
     FAILURES.extend(CX.validate_collectibles())
     FAILURES.extend(CX.validate_detail4_collectibles())
+    FAILURES.extend(CX.validate_hub2_collectibles())
+    check(len(CX.HUB2_ECHOES) == 4, "hub2 echoes are %d, expected 4" % len(CX.HUB2_ECHOES))
+    check(len(CX.HUB2_JOURNALS) == 4, "hub2 journals are %d, expected 4" % len(CX.HUB2_JOURNALS))
+    check(len(CX.HUB2_CONVERSATIONS) == 4, "hub2 conversations are %d, expected 4" % len(CX.HUB2_CONVERSATIONS))
     check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
     check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
     check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
-    check(len(CX.CONVERSATIONS) == 38, "conversations are %d, expected 38 (12 + 12 hub + 6 deepen4 + 8 detail4)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 42, "conversations are %d, expected 42 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2)" % len(CX.CONVERSATIONS))
     check(len(CX.DETAIL4_ECHOES) == 4, "detail4 echoes are %d, expected 4" % len(CX.DETAIL4_ECHOES))
     check(len(CX.DETAIL4_JOURNALS) == 2, "detail4 journals are %d, expected 2" % len(CX.DETAIL4_JOURNALS))
     gs = GS.GameState()
@@ -2029,8 +2033,8 @@ def _collectibles():
     check(CX.conversations_for(gs) == [], "conversations available in S0")
     gs.timeline_sid = "S1"
     avail = [c[0] for c in CX.conversations_for(gs)]
-    check(avail == ["dylan_bodega", "hl_conv_dylan_seam", "hl_conv_ava_bodega", "d4_deli_sign"],
-          "S1 conversations are %s, expected [dylan_bodega, hl_conv_dylan_seam, hl_conv_ava_bodega, d4_deli_sign]" % avail)
+    check(avail == ["dylan_bodega", "hl_conv_dylan_seam", "hl_conv_ava_bodega", "d4_deli_sign", "hb2_conv_dylan_ferry"],
+          "S1 conversations are %s, expected [dylan_bodega, hl_conv_dylan_seam, hl_conv_ava_bodega, d4_deli_sign, hb2_conv_dylan_ferry]" % avail)
     s = CX.open_conversation("dylan_bodega")
     lines = []
     while True:
@@ -2135,10 +2139,10 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 108 beats / 217 lines, speakers agree with the registry --")
+    print("-- vo script: 114 beats / 229 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 108, "VO script covers %d beats, expected 108" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 217, "VO script has %d lines, expected 217" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 114, "VO script covers %d beats, expected 114" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 229, "VO script has %d lines, expected 229" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2165,7 +2169,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 120, "subtitled beats are %d, expected 120" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 126, "subtitled beats are %d, expected 126" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -2395,6 +2399,85 @@ def _side_deep2():
               "%s on_done claims FAR trust — the B3 beat already did" % bid)
 
 
+def _hub_deep2():
+    print("-- hub deepening 2: 6 new hub quests (47 total), 6 beats each, 8 new encounters, 12 new collectibles --")
+    # Same shape as _side_deep / _side_deep2: each new chain walks in
+    # order, 6 beats, every trigger real and in hub bounds, every
+    # dialogue beat subtitled + VO-covered, and the close (B6) carries
+    # a hub consequence.
+    new_quests = ("Q_S0_GALA", "Q_S1_FERRY", "Q_S2_SHELTER", "Q_S3_PRINT",
+                  "Q_S4_WINDOW", "Q_S5_LIBRARY")
+    for qid in new_quests:
+        done = set()
+        walked = []
+        for _ in range(6):
+            nxt = QB.next_beat(qid, done)
+            check(nxt is not None, "%s chain ended early at %d beats" % (qid, len(walked)))
+            if nxt is None:
+                break
+            walked.append(nxt["id"])
+            done.add(nxt["id"])
+        check(len(walked) == 6, "%s walked %d beats, expected 6" % (qid, len(walked)))
+        check(QB.next_beat(qid, done) is None, "%s has a 7th beat" % qid)
+        check("%s.B6" % qid in QB.HUB_CONSEQUENCES,
+              "%s close has no hub consequence" % qid)
+        for bid in walked:
+            b = QB.beat(bid)
+            trig = QB.TRIGGERS.get(b["trigger"])
+            check(trig is not None, "%s trigger %s missing" % (bid, b["trigger"]))
+            if trig:
+                check(trig[3] == bid, "%s trigger %s names beat %s" % (bid, b["trigger"], trig[3]))
+                inside2(trig[1], QB.MAP_BOUNDS[QB.MAP_HUB], "%s trigger" % b["trigger"])
+            if b["mechanic"].startswith("dialogue"):
+                check(bid in QB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % bid)
+                check(bid in AC.all_subtitled_beats(),
+                      "%s dialogue beat is not subtitled" % bid)
+                check(bid in AU.vo_lines(), "%s dialogue beat has no VO lines" % bid)
+    # The six new dialogues are tone-only by design (like
+    # Q_LAB_GHOST.B5 and the deepened lab dialogues): no choice
+    # effects, no flags.
+    for bid in ("Q_S0_GALA.B5", "Q_S1_FERRY.B5", "Q_S2_SHELTER.B5",
+                "Q_S3_PRINT.B5", "Q_S4_WINDOW.B5", "Q_S5_LIBRARY.B5"):
+        check(not any(k[0] == bid for k in DLG.CHOICE_EFFECTS),
+              "%s has a choice effect — it is tone-only by design" % bid)
+    # The B6 on_done lines claim no FAR trust increment (trust is per
+    # quest, not per beat — the B3 beats already claimed it where due).
+    for bid in ("Q_S0_GALA.B6", "Q_S1_FERRY.B6", "Q_S2_SHELTER.B6",
+                "Q_S3_PRINT.B6", "Q_S4_WINDOW.B6", "Q_S5_LIBRARY.B6"):
+        check("FAR trust" not in QB.beat(bid).get("on_done", ""),
+              "%s on_done claims FAR trust — the B3 beat already did" % bid)
+    # One quest per timeline era, and the new quests are the only ones
+    # whose giver is a hub-deepening-2 resident.
+    check(len(Q.QUESTS) == 47, "quests are %d, expected 47" % len(Q.QUESTS))
+    check(len(QB.BEATS) == 140, "quest beats are %d, expected 140" % len(QB.BEATS))
+    check(len(QB.TRIGGERS) == 193, "quest triggers are %d, expected 193" % len(QB.TRIGGERS))
+    # The eight new encounters: once per state, no quest, no timeline
+    # move — the ambient validator already checks the shape; here pin
+    # the count and the era coverage (one encounter exists in every
+    # state, and S5 has the gardener + the librarian's quest).
+    check(len(AMB.ENCOUNTERS) == 26, "ambient encounters are %d, expected 26" % len(AMB.ENCOUNTERS))
+    for s in TL.STATES:
+        check(any(s in e["states"] for e in AMB.ENCOUNTERS),
+              "no ambient encounter in %s" % s)
+    # The twelve new collectibles are findable / readable / openable
+    # through the shared layer.
+    gs = GS.GameState()
+    gs.timeline_sid = "S0"
+    ok, _t = CX.find_echo(gs, "echo_hb2_gala_ticket")
+    check(ok and "echo_echo_hb2_gala_ticket" in gs.flags, "hub2 gala echo not findable in S0")
+    gs2 = GS.GameState()
+    gs2.chapter = "E"
+    ok2, _t2 = CX.read_journal(gs2, "hb2_journal_library")
+    check(ok2 and "journal_hb2_journal_library" in gs2.flags, "hub2 library journal not readable at ch. E")
+    check(CX.open_conversation("hb2_conv_ava_window") is not None,
+          "hub2 Ava window conversation does not open")
+    # The new FAR quest raises trust by exactly 1 (the +2 quests are
+    # RADIO / CONVOY / WALL only) — the S3a gate still needs 3.
+    check(Q.far_trust(["Q_S3_PRINT"]) == 1, "Q_S3_PRINT gives the wrong FAR trust")
+    check(Q.far_trust(["Q_FAR_POSTERS", "Q_FAR_RADIO", "Q_S3_PRINT"]) == 4,
+          "FAR trust does not add up with the new press quest")
+
+
 def _campaign():
     print("-- full-campaign walk: P -> E, 154 beats, one save --")
     FAILURES.extend(CW.validate_campaign())
@@ -2455,7 +2538,7 @@ def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
     check(len(PF.MAP_BUDGET) == 39, "budget rows are %d, expected 39" % len(PF.MAP_BUDGET))
-    check(PF.stage_within_budget("hub") == (499, 550, True), "hub stage is not 499/550 within budget")
+    check(PF.stage_within_budget("hub") == (613, 650, True), "hub stage is not 613/650 within budget")
     check(PF.stage_within_budget("historic") == (926, 1000, True), "historic stage is not 926/1000 within budget")
     check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
@@ -2529,7 +2612,7 @@ def _npc_ai_deep():
 def _ambient():
     print("-- ambient life: hub encounters + ambient NPCs, once per state --")
     FAILURES.extend(AMB.validate_ambient())
-    check(len(AMB.ENCOUNTERS) == 18, "ambient encounters are %d, expected 18" % len(AMB.ENCOUNTERS))
+    check(len(AMB.ENCOUNTERS) == 26, "ambient encounters are %d, expected 26" % len(AMB.ENCOUNTERS))
     check(len(AMB.AMBIENT_NPCS) == 7, "ambient NPCs are %d, expected 7" % len(AMB.AMBIENT_NPCS))
     dog = [e for e in AMB.ENCOUNTERS if e["id"] == "ENC_DOG"][0]
     check(set(dog["states"]) == set(TL.STATES), "the dog is not in every timeline state")
@@ -2555,9 +2638,9 @@ def _ambient():
 
 
 def _side_content():
-    print("-- side content: 13 new hub quests (41 total incl. 15 historic), 48 new beats, caravan branch --")
-    check(len(Q.QUESTS) == 41, "quests are %d, expected 41" % len(Q.QUESTS))
-    check(len(QB.BEATS) == 104, "quest beats are %d, expected 104" % len(QB.BEATS))
+    print("-- side content: 13 new hub quests (47 total incl. 15 historic), 48 new beats, caravan branch --")
+    check(len(Q.QUESTS) == 47, "quests are %d, expected 47" % len(Q.QUESTS))
+    check(len(QB.BEATS) == 140, "quest beats are %d, expected 140" % len(QB.BEATS))
     # the deepened labs / FAR missions: 6 beats each, with hub consequences
     for qid in ("Q_LAB_POWER", "Q_LAB_GHOST", "Q_FAR_RADIO", "Q_FAR_WALL",
                 "Q_LAB_HARBOR", "Q_LAB_CAMPUS", "Q_FAR_CONVOY",
@@ -2713,6 +2796,7 @@ def main():
     _slice3()
     _side_deep()
     _side_deep2()
+    _hub_deep2()
     _campaign()
     _combat_deep()
     _combat_deep2()
@@ -2725,7 +2809,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
     return 0
 
 

@@ -266,6 +266,72 @@ QUESTS = [
      "objectives": ["Find 6 echoes across Lakemont (Timeline Sight)"],
      "reward": "Story. Six more pieces of the timeline that was.",
      "expires_note": "Never erased."},
+    # ---- Hub deepening 2 (Nov 21, sprint 6 of 10): six more hub quests,
+    # one per timeline era the hub lives in, each 6 beats in quest_beats.py.
+    # All givers are fictional Lakemont residents; none touches a fixed
+    # point, none saves Isabella, none rewrites the timeline. Each close
+    # (B6) carries a hub consequence — the present remembers the quest.
+    {"id": "Q_S0_GALA", "chain": "World", "name": "After the Gala",
+     "giver": "Rivers Industries press officer, Downtown plaza", "available_in": ["S0"],
+     "summary": "The morning after the unveiling: three million orders, a press "
+                "conference, and a city that already believes. Take the press's "
+                "temperature before the night takes it all back.",
+     "objectives": ["Reach the plaza the morning after the gala",
+                    "Collect 2 press items (a badge, an order slip)",
+                    "Listen to the press conference replay"],
+     "reward": "Story. The Echo launch, the morning after.",
+     "expires_note": "Erased when the world hits S1 - the gala is a memory by then."},
+    {"id": "Q_S1_FERRY", "chain": "World", "name": "The Ferryman's Fare",
+     "giver": "The Ferryman, Harbor pier", "available_in": ["S1", "S1a"],
+     "summary": "The river is the one road the timeline cannot move, and the "
+                "ferryman charges the same either way. Find his lost coin, pay "
+                "the fare, and cross before the Squad notices the pier.",
+     "objectives": ["Reach the Harbor pier",
+                    "Find the lost coin and the fare token",
+                    "Cross the river"],
+     "reward": "Story. The river, and the man who counts the tide.",
+     "expires_note": "Erased when the world hits S1b - the pier is a Rivers storefront then."},
+    {"id": "Q_S2_SHELTER", "chain": "World", "name": "The Shelter",
+     "giver": "The Chaplain, Harbor shelter", "available_in": ["S2", "S2a"],
+     "summary": "After the Fracture, the shelter is the only warm room in "
+                "Lakemont. Bring blankets and medicine, sit with the people "
+                "who are waiting, and keep the quiet.",
+     "objectives": ["Reach the Harbor shelter",
+                    "Scavenge 2 caches (blankets, medicine)",
+                    "Sit with the shelter, and report back"],
+     "reward": "Story. The shelter, and the chaplain who buries the dead in every timeline.",
+     "expires_note": "Erased when the world hits S3 - martial law empties the shelter."},
+    {"id": "Q_S3_PRINT", "chain": "FAR", "name": "The Underground Press",
+     "giver": "FAR printer, Riverside basement", "available_in": ["S3", "S3a"],
+     "summary": "The Squad jams the radio and burns the posters. The press "
+                "is what is left. Ink, paper, and one hour while the "
+                "checkpoint sweep passes.",
+     "objectives": ["Reach the basement press",
+                    "Collect ink and paper",
+                    "Run the press while the sweep passes"],
+     "reward": "FAR trust +1, the truth, printed (story)",
+     "expires_note": "Never erased while S3/S3a lasts."},
+    {"id": "Q_S4_WINDOW", "chain": "World", "name": "The Window",
+     "giver": "None - found in the world", "available_in": ["S4"],
+     "summary": "A woman watches from a ruined window in Riverside. She does "
+                "not come down. She does not have to. Leave food, knock "
+                "twice, and read the letter she leaves for you.",
+     "objectives": ["Reach the ruined window in Riverside",
+                    "Leave food and the letter",
+                    "Wait out the guard, and read her answer"],
+     "reward": "Story. The woman at the window, and the husband in the basement.",
+     "expires_note": "Erased when the world hits S5 - the window is whole again, and empty."},
+    {"id": "Q_S5_LIBRARY", "chain": "World", "name": "The Library Card",
+     "giver": "The Librarian, Riverside library", "available_in": ["S5"],
+     "summary": "The city woke up whole, and the library got its books back - "
+                "including one card, in a young man's handwriting, that was "
+                "never supposed to be there. Return the overdue stack, and "
+                "put the card where it belongs.",
+     "objectives": ["Reach the Riverside library",
+                    "Find the card and the overdue stack",
+                    "Reshelve the books, and report back"],
+     "reward": "Story. The library, whole, and one card that remembers.",
+     "expires_note": "Never erased - the reset keeps the books."},
 ]
 
 

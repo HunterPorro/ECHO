@@ -829,7 +829,74 @@ VO_SCRIPT.update({
 })
 
 VO_SCRIPT.update({
-    # -- Side quests (sprint 3 of 10: VO completion) --
+    # -- Hub deepening 2 (Nov 21, sprint 6 of 10): six tone-only
+    # dialogue beats, one per new hub quest. Same shape as the other
+    # side-quest entries: Josh narrates the pick, 2 lines each.
+    "Q_S0_GALA.B5": [
+        {"line_id": "Q_S0_GALA.B5.1", "speaker": "Josh",
+         "text": "You ask her what the night was like, from the inside, and she says it was the best night of his life, and she ran it, and she was proud of it.",
+         "direction": "Narration. She ran the gala, and she does not know it was the last good night.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S0_GALA.B5.2", "speaker": "Josh",
+         "text": "You thank her. The gala was perfect, and she knows it, and nobody says that to the person who ran it.",
+         "direction": "Narration. The thank-you lands, because nobody else thought to say it.",
+         "status": SCRIPTED},
+    ],
+    "Q_S1_FERRY.B5": [
+        {"line_id": "Q_S1_FERRY.B5.1", "speaker": "Josh",
+         "text": "You ask him what the river remembers, and he says every boat, even the ones that never sailed.",
+         "direction": "Narration. The river keeps what the timeline drops.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S1_FERRY.B5.2", "speaker": "Josh",
+         "text": "You pay him double. The crossing is worth it, and he takes it, and he counts the tide twice.",
+         "direction": "Narration. The fare is paid, twice over, and the ferry is coming.",
+         "status": SCRIPTED},
+    ],
+    "Q_S2_SHELTER.B5": [
+        {"line_id": "Q_S2_SHELTER.B5.1", "speaker": "Josh",
+         "text": "You ask him how he keeps going, and he says somebody has to bury the dead. The names change. The work does not.",
+         "direction": "Narration. The chaplain is not surprised by anything, and that is the point.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S2_SHELTER.B5.2", "speaker": "Josh",
+         "text": "You thank him. The shelter is the only warm room in Lakemont, and he says, then keep it warm, because that is the whole job.",
+         "direction": "Narration. The thank-you is the job, and the job is the thank-you.",
+         "status": SCRIPTED},
+    ],
+    "Q_S3_PRINT.B5": [
+        {"line_id": "Q_S3_PRINT.B5.1", "speaker": "Josh",
+         "text": "You ask him why he keeps printing when the Squad burns the pages, and he says the wall comes down one page at a time, and somebody has to print them.",
+         "direction": "Narration. The press is loud, and the truth is louder.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S3_PRINT.B5.2", "speaker": "Josh",
+         "text": "You offer to run the press with him, and he hands you the lever. Slow, he says. The ink is patient. Be patient too.",
+         "direction": "Narration. He is teaching you the press, one lever pull at a time.",
+         "status": SCRIPTED},
+    ],
+    "Q_S4_WINDOW.B5": [
+        {"line_id": "Q_S4_WINDOW.B5.1", "speaker": "Josh",
+         "text": "You ask her what she is waiting for, and she says her husband. He has been in the basement for three days.",
+         "direction": "Narration. She is waiting, not hiding, and the window is her post.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S4_WINDOW.B5.2", "speaker": "Josh",
+         "text": "You promise her the food will keep coming, and she says, then I will keep watching. Somebody has to watch.",
+         "direction": "Narration. The promise is small, and it is everything.",
+         "status": SCRIPTED},
+    ],
+    "Q_S5_LIBRARY.B5": [
+        {"line_id": "Q_S5_LIBRARY.B5.1", "speaker": "Josh",
+         "text": "You ask her where the impossible pages come from, and she says she files them. She does not ask. The shelves keep growing backwards.",
+         "direction": "Narration. The librarian files the impossible, and does not flinch.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S5_LIBRARY.B5.2", "speaker": "Josh",
+         "text": "You thank her. The library is whole again, and she says, then read something. A whole library is no good unread.",
+         "direction": "Narration. The library is whole, and the invitation is open.",
+         "status": SCRIPTED},
+    ],
+})
+# NOTE: the update above is the second VO_SCRIPT.update in this file
+# (the first holds the original 40 beats). It is kept separate so the
+# hub-deepening-2 lines stay attributable to their sprint.
+VO_SCRIPT.update({
     "Q_FAR_POSTERS.B5": [
         {"line_id": "Q_FAR_POSTERS.B5.1", "speaker": "Josh",
          "text": "You tell him the truth. The posters worked, and the city saw, and he grins, because that was the whole point.",

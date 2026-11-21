@@ -703,9 +703,133 @@ CONVERSATIONS.extend(DEEPEN4_CONVERSATIONS)
 CONVERSATIONS.extend(DETAIL4_CONVERSATIONS)
 
 
+# Hub deepening 2 (Nov 21, sprint 6 of 10): 4 more hub Echoes, 4 more
+# of Josh's field notes, 4 more walk-and-talks — one per new hub quest,
+# reacting to what the quest put in the present. Same shapes as the
+# hub-life lists above; HUB2_ ids, no collisions. Echoes are found
+# with Timeline Sight (find_echo searches this list too); journals
+# are locked until their chapter is reached (journal() searches it
+# too); conversations expire when their state passes.
+HUB2_ECHOES = [
+    ("echo_hb2_gala_ticket", "A gala ticket, unused", QB.MAP_HUB, (-1500, 1000, GROUND),
+     ["S0"], "A gala ticket, unused. Somebody bought a seat and never sat in it."),
+    ("echo_hb2_ferry_coin", "A ferry coin, worn smooth", QB.MAP_HUB, (200, -2600, GROUND),
+     ["S1"], "A ferry coin, worn smooth by a thousand crossings. The ferryman lost it once."),
+    ("echo_hb2_press_plate", "A press plate, inked", QB.MAP_HUB, (-2100, -600, GROUND),
+     ["S3"], "A press plate, inked and warm. The truth, in reverse, waiting for paper."),
+    ("echo_hb2_library_book", "A library book, returned", QB.MAP_HUB, (-1200, 1800, GROUND),
+     ["S5"], "A library book, returned three years late. The card inside is in a young man's handwriting."),
+]
+
+HUB2_JOURNALS = [
+    ("hb2_journal_ferry", "7", QB.MAP_HUB, (0, -2500, GROUND),
+     "Josh, ch. 7: 'The ferryman charges the same either way. The river is the one road the timeline cannot move, and that is either a comfort or a warning.'"),
+    ("hb2_journal_shelter", "12", QB.MAP_HUB, (-1000, -2000, GROUND),
+     "Josh, ch. 12: 'The shelter is the only warm room in Lakemont. I sat with them. Nobody talked. That was the whole job, some nights.'"),
+    ("hb2_journal_window", "13b", QB.MAP_HUB, (-2000, 2000, GROUND),
+     "Josh, ch. 13b: 'She will not come down. Her husband is in the basement. She is waiting, not hiding — and a lamp burns in her window now.'"),
+    ("hb2_journal_library", "E", QB.MAP_HUB, (-1200, 1800, GROUND),
+     "Josh, ch. E: 'The library is whole. The card is in a young man's handwriting, and he has not met her yet. Start over. Do it right this time.'"),
+]
+
+HUB2_CONVERSATIONS = [
+    ("hb2_conv_dylan_ferry", "Dylan", QB.MAP_HUB, (200, -2600, GROUND), ["S1"], "S1a",
+     "Walk with Dylan to the ferry pier.",
+     [("Dylan", "The river is the one road they cannot move. My dad used to say that about Delancey."),
+      ("Josh", "The ferryman charges the same either way."),
+      ("Dylan", "Then let's pay it. Some roads are worth the fare.")]),
+    ("hb2_conv_charlie_press", "Charlie", QB.MAP_HUB, (-2100, -600, GROUND), ["S3"], "S3a",
+     "Walk with Charlie to the basement press.",
+     [("Charlie", "Ink and paper. That is the whole revolution, when the radio is jammed."),
+      ("Josh", "The wall comes down one page at a time?"),
+      ("Charlie", "One page at a time. Somebody has to print them.")]),
+    ("hb2_conv_ava_window", "Ava", QB.MAP_HUB, (-2000, 2000, GROUND), ["S4"], "S4",
+     "Walk with Ava past the ruined window.",
+     [("Ava", "She will not come down. I understand that. Waiting is a kind of fighting."),
+      ("Josh", "Her husband is in the basement."),
+      ("Ava", "Then we leave food, and we keep leaving it. That is the plan.")]),
+    ("hb2_conv_far_library", "FAR leader", QB.MAP_HUB, (-1200, 1800, GROUND), ["S5"], "S5",
+     "Walk with the FAR leader in the reset library.",
+     [("FAR leader", "The city woke up whole. Nobody remembers the war. Somebody has to."),
+      ("Josh", "The books came back. The card came back."),
+      ("FAR leader", "Then read it. A whole library is no good unread.")]),
+]
+CONVERSATIONS.extend(HUB2_CONVERSATIONS)
+
+
+def validate_hub2_collectibles():
+    """Offline checks for the hub-deepening-2 collectibles. Returns a
+    list of error strings (empty = ok). Mirrors the deepen4 / detail4
+    validators: unique ids, known companions / maps / states, in-bounds
+    centres, expiry after availability, no banned brands."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for eid, name, map_name, centre, states, text in HUB2_ECHOES:
+        if eid in seen:
+            errors.append("hub2 echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub2 echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub2 echo %s centre %s outside %s" % (eid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("hub2 echo %s names unknown state %s" % (eid, s))
+        for brand in banned:
+            if brand.lower() in text.lower() or brand.lower() in name.lower():
+                errors.append("hub2 echo %s uses banned brand %s" % (eid, brand))
+    if len(HUB2_ECHOES) != 4:
+        errors.append("hub2 echoes are %d, expected 4" % len(HUB2_ECHOES))
+    seen = set()
+    for jid, unlock, map_name, centre, text in HUB2_JOURNALS:
+        if jid in seen:
+            errors.append("hub2 journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub2 journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub2 journal %s centre %s outside %s" % (jid, centre, map_name))
+        if not text:
+            errors.append("hub2 journal %s has empty text" % jid)
+    if len(HUB2_JOURNALS) != 4:
+        errors.append("hub2 journals are %d, expected 4" % len(HUB2_JOURNALS))
+    seen = set()
+    for conv in HUB2_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("hub2 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("hub2 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub2 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub2 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("hub2 conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("hub2 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("hub2 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("hub2 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("hub2 conversation %s line from unknown speaker %s" % (cid, speaker))
+    if len(HUB2_CONVERSATIONS) != 4:
+        errors.append("hub2 conversations are %d, expected 4" % len(HUB2_CONVERSATIONS))
+    return errors
+
+
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
-    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES:
+    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES:
         if eid != echo_id:
             continue
         if "echo_%s" % echo_id in gs.flags:
@@ -735,7 +859,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS + HUB_JOURNALS + DETAIL4_JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + DETAIL4_JOURNALS:
         if entry[0] == jid:
             return entry
     return None
@@ -825,7 +949,7 @@ def validate_collectibles():
     except Exception:
         banned = []
     seen = set()
-    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES:
+    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES:
         if eid in seen:
             errors.append("echo %s listed twice" % eid)
         seen.add(eid)
@@ -852,7 +976,7 @@ def validate_collectibles():
             if banned_brand.lower() in headline.lower() or banned_brand.lower() in text.lower():
                 errors.append("ledger %s uses banned brand %s" % (state, banned_brand))
     seen = set()
-    for jid, unlock, map_name, centre, text in JOURNALS + HUB_JOURNALS:
+    for jid, unlock, map_name, centre, text in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS:
         if jid in seen:
             errors.append("journal %s listed twice" % jid)
         seen.add(jid)

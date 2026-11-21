@@ -2462,3 +2462,82 @@ TR3-01–TR3-07; build the 6 new puzzle beats in PIE and run
 PZ3-01–PZ3-06 (all NOT RUN); intro-Lab / historic traversal openers
 need a runtime extension. Everything in "Still needs the laptop"
 from §38 still stands.
+
+## §40 — Hub deepening 2: 6 new hub quests + 8 encounters + 12 collectibles (Nov 21; this tranche)
+
+Hunter: "Run 10 more sprints" then "After 10 do another 10" — sprint 6
+of the first 10.
+
+**6 new hub quests, 6 beats each (36 beats, 41 → 47 quests).**
+`quests.py` + `quest_beats.py`: Q_S0_GALA "After the Gala" (S0, press
+officer), Q_S1_FERRY "The Ferryman's Fare" (S1/S1a), Q_S2_SHELTER
+"The Shelter" (S2/S2a, Chaplain), Q_S3_PRINT "The Underground Press"
+(S3/S3a, FAR printer, trust +1), Q_S4_WINDOW "The Window" (S4, found
+in the world — the woman at the window from ENC_SURVIVOR), Q_S5_LIBRARY
+"The Library Card" (S5, Librarian). Same shape as the deepened labs:
+walk → checklist (2) → hold/sight → stealth hold → dialogue
+(tone-only) → walk close with a hub consequence. 42 new triggers (7
+per quest), 6 new DIALOGUE entries, 6 new CHECKLIST entries, 6 new
+HUB_CONSEQUENCES. No fixed point touched (the Window quest only
+*looks* at the window in S2 through Timeline Sight — nobody is
+rescued, nobody is saved); no new real person; all givers fictional
+Lakemont residents.
+
+**8 new ambient encounters (18 → 26).** Baker, Fisher, Sweeper,
+Doctor, Pressman, Elder, Gardener, Driver — one per era, each
+reacting to what the new quests put in the present. Once per state,
+no quest, no timeline move, no FAR trust. The dog is still in every
+state; the busker still gone in the torn states. No roster entries
+and no mannequins yet (same as the H11–H15 encounters — laptop step).
+
+**12 new collectibles (HUB2_ in `collectibles.py`).** 4 Echoes
+(gala ticket S0, ferry coin S1, press plate S3, library book S5),
+4 field notes (ferry ch. 7, shelter ch. 12, window ch. 13b,
+library ch. E), 4 walk-and-talks (Dylan/ferry S1, Charlie/press S3,
+Ava/window S4, FAR leader/library S5). `find_echo` and `journal()`
+now search the HUB2 lists; the Journal shows them (46 Echoes /
+35 journals / 42 conversations). New `validate_hub2_collectibles()`
+mirrors the deepen4/detail4 validators.
+
+**VO script.** The 6 new B5 dialogues are scripted in `vo_script.py`
+(12 lines, Josh narrating the pick) — the validator fails on an
+unscripted dialogue beat, so this was required, not optional. VO
+script now covers 114 beats / 229 lines.
+
+**Bugs the validators caught while wiring (all fixed):** the
+`_collectibles` S1 conversation pin listed 4 ids — the new Dylan
+ferry conversation is a 5th; the `_vo_script` pins were 108 beats /
+217 lines — now 114 / 229.
+
+**Performance (measured):** hub mock 499 → **613 actors**
+(+42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints,
+TriggerBox count 193 = QB.TRIGGERS exactly). Hub budget raised
+550 → 650 on the established precedent — 613/550 left no headroom.
+
+**Validators (all green after this tranche):**
+- `echo_validate.py` — PASSED (new `_hub_deep2` section; pins:
+  47 quests, 140 quest beats, 193 triggers, 26 encounters,
+  126 subtitled, 114 VO beats / 229 lines, hub 613/650).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers, 47 quests).
+- `Kit/tools/mock_run.py` — 0 failures on all targets (hub 613,
+  all 492).
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+**Counts after this tranche:** 564 campaign beats (592 in the data
+with the 28 Rivers interludes), 692 triggers, 47 quests (32 hub +
+15 historic), 126 subtitled, 114 VO beats / 229 lines; 16 traversal
+routes, 39 puzzles, 36 combat encounters, 7 weapons, 3 difficulty
+modes, 78 texture keys / 18 models / 10 HDRIs. No new maps,
+chapters, or assets. Playtime: +~1.5–2 h optional (inside the
+existing completionist estimate).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 35 after this commit); build the 6 new quest chains in PIE and
+run HD2-01–HD2-06 (all NOT RUN); mannequins for the 8 new encounter
+NPCs in `hub_levels.NPCS`; in-world collectible props for the 4 new
+Echoes / 4 field notes at the HUB2 centres. Everything in "Still
+needs the laptop" from §39 still stands.

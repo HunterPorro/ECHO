@@ -28,12 +28,12 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   expired, Echo found, UI select/back.
 - **Mixing:** dialogue ducks music −12 dB while a choice is open,
   −6 dB while a line plays; the gala speech ducks the crowd −9 dB.
-- **VO placeholders — 108 beats / 217 lines**, built from the
+- **VO placeholders — 114 beats / 229 lines**, built from the
   dialogue tables, so the VO list can never drift from the script.
   Status on every line: "placeholder — no recording yet". No
   recording exists. The VO *script* (`Docs/vo-script.md`,
   `vo_script.py`) writes full spoken lines for all 108 of those beats
-  (217 lines, scripted, no recording) — complete since the sprint-3
+  (229 lines, scripted, no recording) — complete since the sprint-3
   VO completion pass, which also fixed the speaker parser for
   `(Flag: ...)` suffixes and bare "FAR:" responses.
 - **Audio Blueprints (laptop):** 6 — `MS_ECHO_Ambience`,
@@ -118,7 +118,7 @@ licence and its status: "to-pull".
 
 ## 3. Accessibility (`accessibility.py`)
 
-- **Subtitles — 120 beats:** all 103 dialogue beats (built from the
+- **Subtitles — 126 beats:** all 109 dialogue beats (built from the
   dialogue tables, with a named speaker per beat) + 10 narration
   captions for the beats with no dialogue (I03 scripted loss, B11
   snap-back, J08.4 Khan flash, J08.8 Isabella lives, J10.5 defib,
@@ -151,7 +151,7 @@ licence and its status: "to-pull".
 
 ## 3a. Accessibility deepening — sprint 3 of 10 (VO completion)
 
-- **VO script complete: 108 beats / 217 lines.** Every dialogue beat
+- **VO script complete: 114 beats / 229 lines.** Every dialogue beat
   in the game is scripted now (was 40 beats / 84 lines). The
   validator enforces coverage — a dialogue beat added later fails
   validation until its lines are scripted. The completion pass fixed

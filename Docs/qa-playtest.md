@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 528 beats total —
-intro 33, Trial 1 20, Trials 2–7 93, Josh arc 95, hub quests 104,
-anchors 34, historic 132, rescue 11, epilogue 6. 41 quests (26 hub + 15 historic).
+Counts (Nov 21, 2026, all validated offline): 564 beats total —
+intro 33, Trial 1 20, Trials 2–7 93, Josh arc 95, hub quests 140,
+anchors 34, historic 132, rescue 11, epilogue 6. 47 quests (32 hub + 15 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -101,10 +101,10 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-11 | Traversal: 16 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops, FAR yard wall, Miami roof run, campus roof escape, school fire escape, hub alley climb, campus lab ducts, FAR barn loft, Miami bleacher run, gala catwalk) | `D.climb()`; `D.open_route("<id>")` opens any route from the console; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
 
-### Hub + side quests — 41 quests (26 hub + 15 historic), 86 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 47 quests (32 hub + 15 historic), 140 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
-| H-01 | Quest list: `D.quests()` shows all 31 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
+| H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
 | H-02 | FAR trust gate: S3a needs trust ≥ 3 | Complete 3 FAR quests, check the gate opens; complete 2, check it stays shut | NOT RUN |
 | H-03 | Quest expiry: move the timeline past a quest's window | Check the quest lands in the Erased log with the plain-language note | NOT RUN |
 | H-04 | Convoy choice (Q_FAR_CONVOY.B2): ambush vs sabotage | Check the flag + the later-chapter read | NOT RUN |
@@ -113,9 +113,15 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | H-07 | The Last Train (Q_S2A_LASTTRAIN): timed rescue off the Elevated | Check the hold-5-s train beat | NOT RUN |
 | H-08 | The Boxed-In (Q_HUB_RESCUE): hold the line 5 s | Check the hold completes and the rescue is recorded | NOT RUN |
 | H-09 | Echo hunt (Q_WORLD_ECHO2): 6 echoes via Timeline Sight | Check all 6 register | NOT RUN |
-| H-10 | Ambient encounters: 18 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
+| H-10 | Ambient encounters: 26 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
 | H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
 | H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
+| HD2-01 | Hub deepening 2 quests: 6 new chains, 6 beats each (Q_S0_GALA, Q_S1_FERRY, Q_S2_SHELTER, Q_S3_PRINT, Q_S4_WINDOW, Q_S5_LIBRARY) | Play each chain in its state window: walk → checklist (2) → hold/sight → stealth hold → dialogue → close; check the B6 on_done names the hub consequence | NOT RUN |
+| HD2-02 | Hub deepening 2 closes change the present | Complete Q_S0_GALA in S0, move to S1, check the plaza still carries the Echo banners; complete Q_S4_WINDOW in S4, move to S5, check the lamp burns in the Riverside window | NOT RUN |
+| HD2-03 | Hub deepening 2 dialogues are tone-only | Pick either option on each new B5 dialogue; check no flag is set and no choice effect fires | NOT RUN |
+| HD2-04 | Hub deepening 2 encounters: 8 new (baker, fisher, sweeper, doctor, pressman, elder, gardener, driver) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
+| HD2-05 | Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hb2_gala_ticket` in S0 (Timeline Sight), read `hb2_journal_library` at ch. E, open `hb2_conv_ava_window` in S4; check the Journal shows 46 Echoes / 35 journals / 42 conversations | NOT RUN |
+| HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 34 beats, 5 maps
 | # | Case | How | Status |
@@ -218,7 +224,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (120 subtitled, 108 VO) — the 21 historic dialogue beats
+   ARE covered (126 subtitled, 114 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -354,9 +360,9 @@ that caught it.
 | D4-04 | HDRI skies: gala plaza (`st_peters_square_night`), campus/lab (`zwinger_night`), Chicago 1900s (`cobblestone_parish_road`) | In PIE on each map at night / daytime: the sky reads as a real place, not a flat dark backdrop; Chicago 1900s reads as overcast daylight, not a night map | NOT RUN |
 | D4-05 | Dressing present: 30 items across 10 maps (gala 4, home 4, lab 3, hub 6, sewers 3, Miami 4, Riverside 2, office 2, FAR 1, campus 1) | Walk each map in PIE: every dressing item in `graphics_detail4.DRESSING_EXTRA_4` is placed and readable; no item floats, clips, or uses a real brand | NOT RUN |
 | D4-06 | Model placements: 13 placements for the 4 new models (plant 4, bookshelf 3, radio 2, clock 4) | In PIE: plants in gala / home / office / Miami, bookshelves in home / office / Miami library, radios on the FAR and lab benches, clocks in home hallway / office / Miami / hub bodega — all sit on surfaces, none float | NOT RUN |
-| D4-07 | Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5) | Collect each in PIE in its state: the journal shows 42 Echoes total; the blue tile text calls out that the gala pattern tile was never this blue | NOT RUN |
+| D4-07 | Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5) | Collect each in PIE in its state: the journal shows 46 Echoes total; the blue tile text calls out that the gala pattern tile was never this blue | NOT RUN |
 | D4-08 | Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18 | Before ch. 7 the deli journal is locked; at ch. 7 it reads; before ch. 18 the dance journal is locked; at ch. 18 it reads; journal shows 26 journals total | NOT RUN |
-| D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 38 conversations total | NOT RUN |
+| D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 42 conversations total | NOT RUN |
 | D4-10 | Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub) | In PIE: gala plaza has a real night sky with the hall key staying warm; Chicago reads as overcast daylight; Miami sun stays the key with a cool fill off the blue floor; hub lawn reads in daylight | NOT RUN |
 | D5-01 | Walnut is pale, not dark: gala stage trim / home desk (`MI_Walnut_Black`, #AB947E) | In PIE, gala stage edge and Rivers home desk: the wood reads pale tan, not dark walnut — if it reads dark, the wrong material was applied; the dark-wood need is still open, do not fake it by darkening the instance | NOT RUN |
 | D5-02 | Leather reads as leather: gala seats / home armchairs and sofa (`MI_Leather_Brown`, #502D0F) | In PIE, gala seat row and home armchairs: dark brown leather with a soft sheen, not cloth or flat brown — sit the camera at seat height and check the roughness response under the warm key | NOT RUN |
@@ -406,7 +412,7 @@ that caught it.
 ### VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours
 | # | Case | How | Status |
 |---|---|---|---|
-| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 108 beats, 217 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded; a dialogue beat added later fails until scripted | NOT RUN |
+| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 114 beats, 229 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded; a dialogue beat added later fails until scripted | NOT RUN |
 | VO-02 | Survivor speaker fix | In PIE on the hub, play Q_HUB_SURVIVORS.B2: the subtitle speaker is the Survivor, not Dylan; the VO line speaks as the Survivor | NOT RUN |
 | VO-03 | Unit 14 narration fix | In PIE on the Trial 4 map, play T4B.4.1 / T4B.4.2: the lines read as Unit 14 narrating ("He takes it. He forgets your face."), not the foreman speaking | NOT RUN |
 | VO-04 | J19.2 lines are recorded, outcome not decided | In PIE on `L_Miami1989`, play J19.2 and pick each option: the line plays, the choice is recorded, and nothing in the scene changes — no direction in the script says what happens next | NOT RUN |
@@ -430,7 +436,7 @@ that caught it.
 | SP2-02 | Bridge van set piece in PIE | Play J12.1: headlights in the snow, the van stops, slow motion on the doors, Dylan's line; get spotted: the piece resets to the J12.1 checkpoint, back under the bridge | NOT RUN |
 | SP2-03 | Campus siege set piece in PIE | Play J17.1: the door comes down, slow motion on the breach, lab glow to 1.6, Rivers' line; get caught in the open: the run resets to the J17.1 checkpoint, back behind the bench | NOT RUN |
 
-| VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 108 beats / 217 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
+| VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
 | VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |
 | VO2-03 | One-line NPC parts speak | In PIE, play T2B.10b.1 (Arsonist), T2B.3a.1 (Tenant), T3B.2a.1 (Waiter), T5B.2a.1 (Judge), T6B.2a.1 (Postman), T7B.2a.1 (Protester): each line plays in that character's voice with the right subtitle speaker | NOT RUN |
 | VO2-04 | FAR and Witmore attributions | In PIE, play Q_S3_CARAVAN.B2 (FAR Commander speaks for the F.A.R.) and Q_LAB_GHOST.B5.1 (Witmore speaks, not "quiet"): subtitle speaker and VO speaker agree | NOT RUN |
