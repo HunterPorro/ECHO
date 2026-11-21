@@ -5,7 +5,9 @@ maps, so the gala and ripple maps are untouched by the Trial 1 director and
 the intro director only acts on the gala + the intro maps.
 Turn them off with settings.T1_DIRECTOR_AUTOSTART = False (or env ECHO_T1_DIRECTOR=0)
 and intro_runtime.INTRO_DIRECTOR_AUTOSTART = False (or env ECHO_INTRO_DIRECTOR=0)
-and quest_runtime.QUEST_DIRECTOR_AUTOSTART = False (or env ECHO_QUEST_DIRECTOR=0)."""
+and quest_runtime.QUEST_DIRECTOR_AUTOSTART = False (or env ECHO_QUEST_DIRECTOR=0)
+and josh_runtime.JOSH_DIRECTOR_AUTOSTART = False (or env ECHO_JOSH_DIRECTOR=0)
+and trials_runtime.TRIALS_DIRECTOR_AUTOSTART = False (or env ECHO_TRIALS_DIRECTOR=0)."""
 import os
 
 try:
@@ -24,6 +26,9 @@ try:
     if os.environ.get("ECHO_JOSH_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
         from echo_kit import josh_runtime as _JD
         _JD.start()
+    if os.environ.get("ECHO_TRIALS_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import trials_runtime as _TD
+        _TD.start()
 except Exception as _exc:     # never block the editor from starting
     try:
         unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)

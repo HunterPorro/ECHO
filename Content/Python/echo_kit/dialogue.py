@@ -42,7 +42,7 @@ import time
 
 # Timed dialogue beats: beat id -> seconds to pick before the default fires.
 # P02 is a speech beat (the crowd is waiting); T03 is Witmore pressing him.
-TIMED_SECONDS = {"P02": 10.0, "T03": 15.0, "J13.3": 10.0, "JE.2": 10.0}
+TIMED_SECONDS = {"P02": 10.0, "T03": 15.0, "T3B.7": 10.0, "J13.3": 10.0, "JE.2": 10.0}
 DEFAULT_TIMED_SECONDS = 20.0
 
 # Effects a choice has beyond its response line. Tone-only intro choices
@@ -81,6 +81,21 @@ CHOICE_EFFECTS = {
     ("J13.3", "dylan"): {
         "flag": "knife_standoff_survived",
         "followup": "Dylan vouches for you. The knife lowers.",
+    },
+    # Trials 2-3: the choices are flags the later chapters read, not
+    # branches — the trial still ends the same way (the snap-back).
+    # T2B.6 is the one Trial 2 dialogue beat (save the child or the
+    # building); T3B.7 / T3B.12 are tone-only picks, like J19.2 — their
+    # outcome is recorded, not decided here. T2B.11 (the arsonist's
+    # fate) and T3B.8 (the ledger) are a combat beat and a checklist
+    # beat, not dialogue — they have no CHOICE_EFFECTS entry on purpose.
+    ("T2B.6", "save_child"): {
+        "flag": "saved_child_1978",
+        "followup": "The child lives. In S1a, someone on that block remembers a stranger in the smoke.",
+    },
+    ("T2B.6", "save_building"): {
+        "flag": "saved_building_1978",
+        "followup": "The can is stopped. The child is carried out after — the fire is partial either way.",
     },
 }
 
@@ -222,7 +237,7 @@ def record_choice(gs, beat_id, choice, timed_out=False):
     return effect
 
 
-def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None):
+def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials_dialogue=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for bid, raw in intro_dialogue.items():
@@ -240,13 +255,19 @@ def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None):
             normalize_choices(bid, raw, "tag_text_response")
         except ValueError as exc:
             errors.append(str(exc))
+    for bid, raw in (trials_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
     for (bid, tag) in CHOICE_EFFECTS:
         raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
-               or (josh_dialogue or {}).get(bid))
+               or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid))
         if raw is None:
             errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
             continue
-        order = "tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {}) else "text_response_tag"
+        order = ("tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {})
+                 or bid in (trials_dialogue or {}) else "text_response_tag")
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]
             if tag not in tags:

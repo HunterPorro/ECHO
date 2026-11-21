@@ -35,7 +35,23 @@
                         L_Josh_Campus, L_Miami1989 (beats in josh_beats.py;
                         the josh director runs in PIE, see josh_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Visual design (never part of 'all'):
+    design            - = design_dress + design_cine (dressing + palette
+                        notes on every existing map + the three new
+                        cinematics; never rebuilds a level)
+    design_dress      - dressing only (visual_design.apply_dressing)
+    design_cine       - the three new cinematics only (cinematics.py)
     Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+    Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Trials 2-7 (chapters 6b, 6c, T4-T7, never part of 'all'):
+    trials            - = trials_level (greybox v0.1: the six trial maps,
+                        lights applied by lighting.py)
+    trials_level      - L_Trial2_Riverside1978, L_Trial3_Midtown1990s,
+                        L_Trial4_Elevated1960s, L_Trial5_Courthouse1980s,
+                        L_Trial6_Family1990s, L_Trial7_CityHall
+                        (beats in trials_beats.py; the trials director
+                        runs in PIE, see trials_runtime.py)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -83,6 +99,10 @@ def run(stages=None, quit_editor=None):
         want |= {"hub_level"}
     if "josh" in want:
         want |= {"josh_level"}
+    if "design" in want:
+        want |= {"design_dress", "design_cine"}
+    if "trials" in want:
+        want |= {"trials_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -194,6 +214,25 @@ def run(stages=None, quit_editor=None):
         from . import josh_levels
         with U.step("josh levels (greybox v0.1)"):
             josh_levels.build_all()
+
+    # ---------------------------------------------------------------- Trials 2-7 (chapters 6b, 6c, T4-T7)
+    if "trials_level" in want:
+        from . import trials_levels
+        with U.step("trials levels (greybox v0.1)"):
+            trials_levels.build_all()
+
+    # ---------------------------------------------------------------- Visual design (never part of 'all')
+    # Dressing + cinematics only. This stage never rebuilds a level, so
+    # it cannot wipe a director's live actors; it only dresses maps
+    # that already exist (editor_tools._existing_maps).
+    if want & {"design_dress", "design_cine"}:
+        from . import editor_tools as ET
+        if "design_cine" in want:
+            with U.step("design cinematics"):
+                ET.build_cinematics()
+        if "design_dress" in want:
+            with U.step("design dressing"):
+                ET.dress_all()
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)

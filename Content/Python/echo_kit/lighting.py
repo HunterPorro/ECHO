@@ -80,6 +80,23 @@ BEAT_LIGHTS = {
     "J17.4": {"PortalCore": 2.0, "LabGlow": 1.5},
     "J18.1": {"MiamiSun": 1.2, "StoreNeon": 1.0},
     "J19.4": {"LibraryLamp": 0.5, "MiamiSun": 0.6},
+    # Trials 2-7: the fire glows in the tenement (T2B.6), the hall dims
+    # for the fundraiser (T3B.4), the site floods go dark on the swap
+    # (T4B.5), the archive lamp is the only light (T5B.4), the street
+    # lamp flickers on the family edit (T6B.4), City Hall goes dark on
+    # the burn (T7B.5).
+    "T2B.6": {"FireGlow": 1.8, "TenementLamp": 0.5},
+    "T2B.12": {"FireGlow": 0.3, "SavedBlockLamp": 1.2},
+    "T3B.4": {"HallChandelier": 0.6, "StreetLamp1990s": 1.2},
+    "T3B.12": {"PlazaGlow": 1.5, "HallChandelier": 0.8},
+    "T4B.5": {"SiteFlood": 0.3, "OfficeLamp": 1.4},
+    "T4B.7": {"TrackMoon": 1.2, "SiteFlood": 0.5},
+    "T5B.4": {"ArchiveLamp": 1.6, "CourthouseLamp": 0.4},
+    "T5B.7": {"ChambersLamp": 0.5, "ArchiveLamp": 0.8},
+    "T6B.4": {"StreetLamp": 0.6, "PostOfficeLamp": 1.4},
+    "T6B.7": {"HouseLamp": 1.2, "StreetLamp": 0.8},
+    "T7B.5": {"CityHallLamp": 0.3, "PlazaLamp": 1.5},
+    "T7B.7": {"GarageLamp": 0.6, "CityHallLamp": 0.8},
 }
 
 
@@ -236,7 +253,7 @@ def apply_beat(w, map_name, beat_id, lights):
 
 
 def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
-                      josh_beats=(), josh_lights=None):
+                      josh_beats=(), josh_lights=None, trials_beats=(), trials_lights=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for map_name, lights in (josh_lights or {}).items():
@@ -286,9 +303,25 @@ def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                 errors.append("hub light %s is outside the hub bounds" % spec["label"])
     except Exception as exc:
         errors.append("hub light bounds check failed: %s" % exc)
-    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats}
+    for map_name, lights in (trials_lights or {}).items():
+        try:
+            plan = light_plan(map_name, lights)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            from . import trials_beats as TB
+            bounds = TB.MAP_BOUNDS.get(map_name)
+        except Exception:
+            bounds = None
+        if bounds:
+            for spec in plan:
+                x, y, _z = spec["loc"]
+                if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                    errors.append("trials light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats}
     all_labels = set()
-    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()):
+    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()):
         for entry in lights:
             all_labels.add(entry[0])
     for bid, mults in BEAT_LIGHTS.items():

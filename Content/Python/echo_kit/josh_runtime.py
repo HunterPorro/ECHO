@@ -192,12 +192,14 @@ def _activate_chapter(w, chapter, announce=True):
     _map, sid, _who = JB.CHAPTERS[chapter]
     if gs.timeline_sid != sid:
         # Move the world state forward through the diff (never backwards,
-        # never resetting FAR trust — state_diffs.apply_diff).
+        # never resetting FAR trust — state_diffs.apply_diff). If the
+        # player arrived via a detour (Trials 2-3: live state S1b, ch. 7
+        # entry S1), the live state is AHEAD of the chapter entry — keep
+        # it, never silently reset it backwards.
         try:
             if TL.ORDER.index(sid) > TL.ORDER.index(gs.timeline_sid):
                 SD.apply_diff(gs, sid)
-            else:
-                gs.timeline_sid = sid
+            # else: live state is ahead of (or equal to) the entry state — keep it.
         except Exception:
             gs.timeline_sid = sid
     gs.set_chapter(chapter)
@@ -281,7 +283,7 @@ def _complete(w, b):
     STATE["drive"] = None
     if b["id"] == "J13B.2":
         gs.flags.add("field_rig")
-        _say(w, "TIME TRAVEL UNLOCKED: the field portal rig. Anchors A1-A4, A6-A7 open (D.jump in time_travel).",
+        _say(w, "TIME TRAVEL UNLOCKED: the field portal rig. Anchors A1-A4, A6-A11 open (D.jump in time_travel).",
              8.0, (0.65, 0.95, 0.65))
     if b["id"] == "J15.4":
         _say(w, "FIXED POINT: Ava's death is in the timeline now. It cannot be undone in this playthrough.",
@@ -383,7 +385,12 @@ def _tick(dt):
         if b["trigger"] in now_in:
             ripple = (trig[5] or {}).get("ripple")
             if ripple:
-                _from, _to = ripple
+                # The ripple's `from` is the LIVE state, not the trigger's
+                # hardcoded one: a player arriving from S1b (Trials 2-3)
+                # ripples S1b -> S2, not S1 -> S2. The trigger data still
+                # carries ("S1", "S2") for the direct path.
+                _from = GS.get_state().timeline_sid
+                _to = ripple[1]
                 plan = TR.begin_ripple(w, _from, _to, trig[1])
                 SD.apply_diff(GS.get_state(), _to)
                 for line in TR.ripple_log_lines(plan):

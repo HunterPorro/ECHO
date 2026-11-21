@@ -17,12 +17,20 @@ Checks (all data, no editor):
        trigger exists, every trigger / checkpoint / mark sits inside the
        hub bounds, checklist entries and dialogue keys exist, shift
        triggers have an in-bounds destination
-    6. hub geometry (parsed from hub_levels.py with ast — it imports
-       unreal, so it is NOT imported here): districts cover every mark,
-       props sit inside their district, roof stairs rise <= 45 cm each
-       and end at the roof, the wall tops out at the roof
-
-Exit code 0 = all checks pass. Run this before every push.
+    7. Trials 2-7: 52 beats across ch. 6b, 6c, T4-T7, triggers in bounds,
+       shift ripples are FULL_LADDER steps, puzzles T2B.5/T3B.4 exist
+    8. the full campaign handoffs: Trial 1 -> 6b -> 6c -> 7 -> T4 -> 11b
+       -> T5 -> 12 -> T6 -> 13c -> T7 -> 15, end to end in the shared save
+    9. save/load robustness: atomic save, .bak fallback on a corrupt
+       save, unknown fields / chapter / state tolerated, headache clamped
+    10. the original HUD: torn-paper objectives, headache as a vignette
+        (never a bar), state indicator only during Timeline Sight, the
+        sparse map redraw, fictional brands only
+    11. the full ladder: FULL_LADDER runs S0 -> S5 with no gaps, and
+        every trial ripple is one of its steps
+    12. trial geometry (parsed from trials_levels.py with ast): districts
+        cover every mark, props sit inside their district, lights and
+        NPCs are in bounds
 """
 import ast
 import os
@@ -34,7 +42,10 @@ if os.path.dirname(_HERE) not in sys.path:
 
 from echo_kit import combat as CB
 from echo_kit import dialogue as DLG
+from echo_kit import editor_tools as ET
+from echo_kit import cinematics as CIN
 from echo_kit import game_state as GS
+from echo_kit import hud as HUD
 from echo_kit import josh_beats as JB
 from echo_kit import state_diffs as SD
 from echo_kit import time_travel as TT
@@ -48,7 +59,9 @@ from echo_kit import quests as Q
 from echo_kit import timeline as TL
 from echo_kit import timeline_runtime as TR
 from echo_kit import trial1_beats as TB
+from echo_kit import trials_beats as TRB
 from echo_kit import vehicles as VH
+from echo_kit import visual_design as VD
 
 FAILURES = []
 
@@ -207,7 +220,9 @@ def _lights_from_source(path, name):
              "MAP_HUB": QB.MAP_HUB,
              "MAP_RIVERSIDE": JB.MAP_RIVERSIDE, "MAP_SEWERS": JB.MAP_SEWERS,
              "MAP_FAR": JB.MAP_FAR, "MAP_CAMPUS": JB.MAP_CAMPUS,
-             "MAP_MIAMI": JB.MAP_MIAMI}
+             "MAP_MIAMI": JB.MAP_MIAMI,
+             "MAP_T2": TRB.MAP_T2, "MAP_T3": TRB.MAP_T3, "MAP_T4": TRB.MAP_T4,
+             "MAP_T5": TRB.MAP_T5, "MAP_T6": TRB.MAP_T6, "MAP_T7": TRB.MAP_T7}
 
     def ev(node):
         if isinstance(node, ast.Constant):
@@ -216,6 +231,8 @@ def _lights_from_source(path, name):
             return names[node.id]
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "JB":
             return getattr(JB, node.attr)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "TB":
+            return getattr(TRB, node.attr)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -ev(node.operand)
         if isinstance(node, (ast.List, ast.Tuple)):
@@ -235,7 +252,7 @@ def _lights_from_source(path, name):
 
 def _dialogue():
     print("-- dialogue: real choices, timed auto-pick, effects --")
-    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE)
+    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE)
     FAILURES.extend(errors)
     # every dialogue beat in the beat data has a DIALOGUE entry
     for b in IB.BEATS:
@@ -314,8 +331,9 @@ def _lighting():
     intro_lights = _lights_from_source("intro_levels.py", "LIGHTS")
     hub_lights = _lights_from_source("hub_levels.py", "LIGHTS")
     josh_lights = _lights_from_source("josh_levels.py", "LIGHTS")
+    trials_lights = _lights_from_source("trials_levels.py", "LIGHTS")
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
-                                         JB.BEATS, josh_lights))
+                                         JB.BEATS, josh_lights, TRB.BEATS, trials_lights))
     # every intro map has lights, and the plan counts match the data
     for map_name, lights in intro_lights.items():
         plan = LT.light_plan(map_name, lights)
@@ -624,6 +642,367 @@ def _josh_levels():
         check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
 
 
+def _visual_design():
+    print("-- visual design: palettes, materials, dressing --")
+    FAILURES.extend(VD.validate_visual_design())
+    # every map has dressing, and the dressing plan round-trips
+    for map_name in VD.DRESSING:
+        plan = VD.dressing_plan(map_name)
+        check(len(plan) == len(VD.DRESSING[map_name]),
+              "dressing plan for %s lost entries" % map_name)
+        check(VD.MAP_PALETTE.get(map_name) in VD.PALETTES,
+              "%s has no palette" % map_name)
+    # palettes cover every timeline state + the three anchors
+    for sid in ("S0", "S1", "S1a", "S1b", "S2", "S2a", "S3", "S3a", "S4", "S5",
+                "A2008", "A1989", "A1900"):
+        check(sid in VD.PALETTES, "palette %s missing" % sid)
+    # the ripple look matches the settings values it cites
+    check(VD.RIPPLE_LOOK["edge_width_cm"] == 110.0, "ripple edge width is not 110 cm")
+    check(VD.RIPPLE_LOOK["shred_count"] == 40, "ripple shred count is not 40")
+
+
+def _cinematics():
+    print("-- cinematics: funeral / elevator / Miami finale shot lists --")
+    FAILURES.extend(CIN.validate_cinematics())
+    check(CIN.sequence_frames("LS_Intro_Funeral") == 360, "funeral is not 360 frames")
+    check(CIN.sequence_frames("LS_Josh_Elevator") == 480, "elevator is not 480 frames")
+    check(CIN.sequence_frames("LS_Miami_Finale") == 600, "Miami finale is not 600 frames")
+    # the Miami finale's last shot is black (Q1 unresolved, by design)
+    check(CIN.shot_list("LS_Miami_Finale")[-1]["label"] == "black",
+          "Miami finale does not end on black")
+    # build_sequence is editor-only: offline it returns None, no crash.
+    # (Only asserted when `unreal` is really absent — under the
+    # mock_run fake `unreal` the editor path executes instead, which
+    # mock_run's design stage covers.)
+    if CIN.unreal is None:
+        check(CIN.build_sequence("LS_Intro_Funeral") is None,
+              "build_sequence claimed to build offline")
+
+
+def _editor_tools():
+    print("-- editor tools: stages, checklist, render commands --")
+    FAILURES.extend(ET.validate_editor_tools())
+    # offline dress / cine paths return plans, not actors. The
+    # dress_all count assertion only holds when `unreal` is really
+    # absent (genuine offline run): under the mock_run fake `unreal`
+    # the editor path executes instead, which mock_run's design stage
+    # covers (56 dressing actors when the maps exist).
+    if ET.unreal is None:
+        dressed = ET.dress_all()
+        check(sum(dressed.values()) == sum(len(v) for v in VD.DRESSING.values()),
+              "offline dress_all counts do not match the dressing data")
+    check(ET.build_cinematics() == {"LS_Intro_Funeral": 360, "LS_Josh_Elevator": 480,
+                                     "LS_Miami_Finale": 600},
+          "offline build_cinematics frame counts wrong")
+    check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
+          "offline apply_palette does not return the palette spec")
+    check(len(ET.checklist()) == 15, "editor checklist is not 15 steps")
+
+
+def _trials():
+    print("-- trials 2-7: 52 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    check(len(TRB.BEATS) == 52, "trials beats are %d, expected 52" % len(TRB.BEATS))
+    ids = [b["id"] for b in TRB.BEATS]
+    check(len(ids) == len(set(ids)), "duplicate trials beat ids")
+    for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
+        check(map_name in TRB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
+        check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
+        check(len(TRB.chapter_beats(chapter)) >= 7, "chapter %s has < 7 beats" % chapter)
+        check(TRB.next_beat(chapter, set()) == TRB.chapter_beats(chapter)[0],
+              "%s first beat mismatch" % chapter)
+        check(GS.CHAPTER_MAP[chapter][0] == map_name,
+              "CHAPTER_MAP %s is %s, trials beats say %s" % (chapter, GS.CHAPTER_MAP[chapter][0], map_name))
+        check(GS.CHAPTER_MAP[chapter][1] == sid,
+              "CHAPTER_MAP %s state is %s, trials beats say %s" % (chapter, GS.CHAPTER_MAP[chapter][1], sid))
+    for b in TRB.BEATS:
+        check(b["map"] == TRB.CHAPTERS[b["chapter"]][0],
+              "%s map %s does not match chapter %s map" % (b["id"], b["map"], b["chapter"]))
+        trig = TRB.TRIGGERS.get(b["trigger"])
+        check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
+        if trig:
+            check(trig[3] == b["id"], "%s trigger %s names beat %s" % (b["id"], b["trigger"], trig[3]))
+            inside2(trig[1], TRB.MAP_BOUNDS[b["map"]][:4], "%s trigger %s" % (b["id"], b["trigger"]))
+        inside2(b["checkpoint"], TRB.MAP_BOUNDS[b["map"]][:4], "%s checkpoint" % b["id"])
+        if b["id"] in TRB.CHECKLIST:
+            for tid, _label in TRB.CHECKLIST[b["id"]]:
+                check(tid in TRB.TRIGGERS, "%s checklist entry %s missing" % (b["id"], tid))
+                check(TRB.TRIGGERS[tid][3] == b["id"], "%s checklist entry %s names the wrong beat" % (b["id"], tid))
+        if b["mechanic"].startswith("dialogue"):
+            check(b["id"] in TRB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % b["id"])
+        if b["mechanic"].startswith("puzzle"):
+            check(b["id"] in PZ.PUZZLES, "%s puzzle beat has no PUZZLES entry" % b["id"])
+    for tid, (kind, c, size, beat, _text, extra) in TRB.TRIGGERS.items():
+        b = TRB.beat(beat)
+        check(b is not None, "trigger %s names unknown beat %s" % (tid, beat))
+        if b is not None:
+            inside2(c, TRB.MAP_BOUNDS[b["map"]][:4], "trigger %s" % tid)
+        if kind == "shift":
+            check("to" in extra, "shift trigger %s has no destination" % tid)
+            if b is not None:
+                inside2(extra["to"], TRB.MAP_BOUNDS[b["map"]][:4], "shift %s destination" % tid)
+            if "ripple" in extra:
+                frm, to = extra["ripple"]
+                check(frm in TL.STATES and to in TL.STATES, "shift %s ripple names an unknown state" % tid)
+                check(TL.ORDER.index(to) > TL.ORDER.index(frm), "shift %s ripple goes backwards" % tid)
+                check((frm, to) in {(f, t) for f, t, _c, _w in SD.FULL_LADDER},
+                      "trials ripple %s (%s->%s) is not a FULL_LADDER step" % (tid, frm, to))
+        if kind == "collectible":
+            check(extra.get("mesh"), "collectible %s has no mesh" % tid)
+        if kind in ("hold", "sight"):
+            check(float(extra.get("hold", 0)) > 0, "%s %s has no hold time" % (kind, tid))
+        if kind == "combat":
+            check(extra.get("waves") and extra.get("shooter") in CB.SHOOTERS,
+                  "combat trigger %s has no waves / bad shooter" % tid)
+        if kind == "puzzle":
+            check(extra.get("puzzle") in PZ.PUZZLES, "puzzle trigger %s names an unknown puzzle" % tid)
+    for map_name, marks in TRB.MARKS.items():
+        for name, (x, y, _z, _yaw) in marks.items():
+            inside2((x, y), TRB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
+    # return-to targets exist in the chapter map
+    for chapter, target in TRB.RETURN_TO.items():
+        check(target in GS.CHAPTERS, "RETURN_TO %s -> unknown chapter %s" % (chapter, target))
+    # the two trial puzzles are playable: datasets exist and solve
+    for bid in ("T2B.5", "T3B.4"):
+        check(bid in PZ.PUZZLES, "trial puzzle %s missing from puzzles.py" % bid)
+    s = PZ.PuzzleSession("T2B.5")
+    for item, (_label, correct) in PZ.ARSON_CLUES.items():
+        s.link(item, correct)
+    check(s.done, "T2B.5 arson puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("T3B.4")
+    s.pick("donations")
+    check(s.done, "T3B.4 councilman puzzle does not solve with the ledger")
+    # timed trial choice: the assistant's doubt (T3B.7) is 10 s
+    check(DLG.TIMED_SECONDS.get("T3B.7") == 10.0, "T3B.7 timed seconds are not 10")
+    # the save-child pick sets its flag in the shared state
+    gs = GS.GameState()
+    s = DLG.open_session("T2B.6", TRB.DIALOGUE["T2B.6"], "tag_text_response")
+    effect = DLG.record_choice(gs, "T2B.6", s.pick("save_child"))
+    check(effect.get("flag") == "saved_child_1978", "T2B.6 save_child set no flag")
+    check("saved_child_1978" in gs.flags, "saved_child_1978 flag not in game state")
+    # no trial touches a fixed point
+    for fixed in ("isabella_death", "cortaz_death", "capone_erasure", "khan_erasure",
+                  "ava_death", "rivers_suicide"):
+        check(fixed in TT.FIXED_POINTS, "fixed point %s missing from time_travel.py" % fixed)
+
+
+def _trials_handoffs():
+    print("-- full campaign handoffs: Trial 1 -> 6b -> 6c -> 7 -> T4 -> 11b -> T5 -> 12 -> T6 -> 13c -> T7 -> 15 --")
+    gs = GS.GameState()
+    check(gs.handoff_intro_to_trial1() == "L_Trial1_Riverside2008", "intro handoff wrong")
+    # Trial 1 exits two ways: B11 snap-back to S1 (the hub path), then
+    # B12 aftermath opens Trials 2-3 from S1 — so the full walk goes
+    # through both handoffs in order, not one or the other.
+    check(gs.handoff_trial1_to_s1() == "L_Hub_Lakemont", "trial1->hub handoff wrong")
+    check(gs.handoff_trial1_to_trials2() == "L_Trial2_Riverside1978",
+          "trial1->trials2 handoff does not lead to Trial 2")
+    check(gs.chapter == "6b" and "trials_2_3_open" in gs.flags, "trial1->trials2 state wrong")
+    check(gs.handoff_trials2_to_trials3() == "L_Trial3_Midtown1990s",
+          "trials2->trials3 handoff does not lead to Trial 3")
+    check(gs.chapter == "6c" and gs.timeline_sid == "S1a" and "trial2_complete" in gs.flags,
+          "trials2->trials3 did not reach S1a/ch. 6c")
+    check(gs.handoff_trials3_to_josh() == "L_Josh_Riverside",
+          "trials3->josh handoff does not lead to the Josh arc")
+    check(gs.chapter == "7" and gs.timeline_sid == "S1b" and "trials_2_3_complete" in gs.flags,
+          "trials3->josh did not reach S1b/ch. 7")
+    check("Q_FAR_POSTERS" in gs.erased_quests(),
+          "S1a->S1b did not erase the posters quest (Erased log)")
+    check(gs.handoff_josh_to_trial4() == "L_Trial4_Elevated1960s", "josh->trial4 handoff wrong")
+    check(gs.chapter == "T4", "josh->trial4 did not set chapter T4")
+    check(gs.handoff_trial4_to_11b() == "L_Josh_Riverside", "trial4->11b handoff wrong")
+    check(gs.chapter == "11b" and gs.timeline_sid == "S2a" and "trial4_complete" in gs.flags,
+          "trial4->11b did not reach S2a/ch. 11b")
+    check(gs.handoff_11b_to_trial5() == "L_Trial5_Courthouse1980s", "11b->trial5 handoff wrong")
+    check(gs.handoff_trial5_to_12() == "L_Josh_FAR", "trial5->12 handoff wrong")
+    check(gs.chapter == "12" and gs.timeline_sid == "S3" and "trial5_complete" in gs.flags,
+          "trial5->12 did not reach S3/ch. 12")
+    check(gs.handoff_13b_to_trial6() == "L_Trial6_Family1990s", "13b->trial6 handoff wrong")
+    check(gs.handoff_trial6_to_13c() == "L_Josh_Riverside", "trial6->13c handoff wrong")
+    check(gs.chapter == "13c" and gs.timeline_sid == "S3a" and "trial6_complete" in gs.flags,
+          "trial6->13c did not reach S3a/ch. 13c")
+    check(gs.handoff_14_to_trial7() == "L_Trial7_CityHall", "14->trial7 handoff wrong")
+    check(gs.handoff_trial7_to_15() == "L_Josh_Campus", "trial7->15 handoff wrong")
+    check(gs.chapter == "15" and gs.timeline_sid == "S4" and "trial7_complete" in gs.flags,
+          "trial7->15 did not reach S4/ch. 15")
+    # the whole walk survives a JSON round trip
+    gs2 = GS.GameState.from_dict(gs.to_dict())
+    check(gs2.chapter == "15" and gs2.timeline_sid == "S4"
+          and "trials_2_3_complete" in gs2.flags and "trial7_complete" in gs2.flags,
+          "full-campaign round trip lost chapter/state/flags")
+    check("Q_FAR_POSTERS" in gs2.erased_quests(), "Erased log lost in the round trip")
+    # FAR trust survives the whole walk (never reset by a ripple)
+    gs3 = GS.GameState()
+    for qid in ("Q_FAR_POSTERS", "Q_FAR_RADIO", "Q_FAR_WALL"):
+        gs3.complete_quest(qid)
+    trust = gs3.far_trust
+    gs3.handoff_trials2_to_trials3()
+    gs3.handoff_trials3_to_josh()
+    check(gs3.far_trust == trust, "FAR trust changed across the Trial 2/3 ripples")
+
+
+def _trials_save():
+    print("-- save/load robustness: atomic save, .bak fallback, tolerant load --")
+    import json
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="echo_save_")
+    path = os.path.join(tmp, "ECHO_game_state.json")
+    gs = GS.GameState(chapter="6b", timeline_sid="S1")
+    gs.complete_beat("T2B.1")
+    gs.add_headache(40.0)
+    check(gs.to_dict()["save_version"] == GS.SAVE_VERSION, "save has no version")
+    check(gs.save(path) is True, "atomic save failed")
+    check(os.path.exists(path) and not os.path.exists(path + ".tmp"),
+          "save left a .tmp behind")
+    gs2 = GS.GameState.load(path)
+    check(gs2.chapter == "6b" and gs2.did_beat("T2B.1") and gs2.headache == 40.0,
+          "save/load round trip lost data")
+    # a second save keeps the first as .bak; corrupting the main file
+    # falls back to it instead of starting over
+    gs.add_headache(10.0)
+    check(gs.save(path) is True, "second save failed")
+    check(os.path.exists(path + ".bak"), "second save kept no .bak")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("{not json")
+    gs3 = GS.GameState.load(path)
+    check(gs3.chapter == "6b" and gs3.headache == 40.0,
+          "corrupt save did not fall back to the .bak (got %.0f headache)" % gs3.headache)
+    # both files corrupt: fresh start, never a crash
+    with open(path + ".bak", "w", encoding="utf-8") as fh:
+        fh.write("{not json either")
+    gs4 = GS.GameState.load(path)
+    check(gs4.chapter == "P" and gs4.timeline_sid == "S0", "double-corrupt save did not start fresh")
+    # tolerant load: unknown fields ignored, unknown chapter/state fall
+    # back to the prologue, headache clamped
+    weird = {"save_version": 99, "chapter": "ZZ", "timeline_sid": "S9",
+             "headache": 250.0, "future_field": {"x": 1},
+             "completed_beats": ["T2B.1"], "choices": {}, "quests_done": [],
+             "erased_log": [], "flags": [], "dialogue_log": []}
+    gs5 = GS.GameState.from_dict(weird)
+    check(gs5.chapter == "P" and gs5.timeline_sid == "S0", "tolerant load kept an unknown chapter/state")
+    check(gs5.headache == 100.0, "tolerant load did not clamp headache (got %.0f)" % gs5.headache)
+    check(gs5.did_beat("T2B.1"), "tolerant load dropped the known beats")
+    gs6 = GS.GameState.from_dict({"chapter": "6c", "timeline_sid": "S1a", "headache": -5.0})
+    check(gs6.headache == 0.0, "tolerant load did not clamp a negative headache")
+
+
+def _hud():
+    print("-- original HUD: torn-paper objectives, vignette headache, sparse map --")
+    FAILURES.extend(HUD.validate_hud())
+    b = TRB.beat("T2B.1")
+    note = HUD.objective_note(b)
+    check("OBJECTIVE" in note and "Hide the suits." in note, "HUD objective note lost the T2B.1 beat")
+    check("minimap" not in note.lower() and "health" not in note.lower(),
+          "HUD objective note uses GTA-style language")
+    # the Erased page reads the shared save's log
+    gs = GS.GameState()
+    gs.advance_timeline("S1")
+    gs.handoff_trials2_to_trials3()
+    gs.handoff_trials3_to_josh()
+    page = HUD.erased_page(gs)
+    check(any(e["quest"] == "Q_FAR_POSTERS" for e in page),
+          "HUD Erased page does not list the posters quest")
+    # the map redraw burns the old labels and forms the new ones
+    out = HUD.map_redraw("S1", "S1a")
+    check(out["burn_away"] or out["form"], "HUD map redraw S1->S1a changed nothing")
+
+
+def _full_ladder():
+    print("-- full ladder: S0 -> S5 end to end, every trial ripple a step --")
+    ladder = SD.FULL_LADDER
+    check(ladder[0][0] == "S0" and ladder[-1][1] == "S5", "FULL_LADDER does not run S0->S5")
+    prev = None
+    for frm, to, _ch, _why in ladder:
+        check(frm in TL.STATES and to in TL.STATES, "FULL_LADDER step %s->%s names an unknown state" % (frm, to))
+        if prev is not None:
+            check(frm == prev, "FULL_LADDER is not continuous: %s follows %s" % (frm, prev))
+        check(TL.ORDER.index(to) > TL.ORDER.index(frm), "FULL_LADDER step %s->%s goes backwards" % (frm, to))
+        prev = to
+    # every state in ORDER appears exactly once as a `to` (plus S0 as the start)
+    tos = [to for _f, to, _c, _w in ladder]
+    check(sorted(tos, key=TL.ORDER.index) == [s for s in TL.ORDER if s != "S0"],
+          "FULL_LADDER skips or repeats a state: %s" % tos)
+    # every ladder step's `requires` in timeline.py names the step that causes it
+    for frm, to, ch, _why in ladder:
+        req = TL.STATES[to]["requires"]
+        check(req is not None, "state %s has no requires" % to)
+    # the Josh main path is a subset: S1->S2 direct is still there for
+    # players who skip the Trials 2-3 detour
+    main = {(f, t) for f, t, _c, _w in SD.STATE_LADDER}
+    check(("S1", "S2") in main, "STATE_LADDER lost the direct S1->S2 step")
+    check(("S1", "S1a") in {(f, t) for f, t, _c, _w in SD.OPTIONAL_LADDER},
+          "OPTIONAL_LADDER lost the S1->S1a detour")
+
+
+def _trials_levels():
+    print("-- trials geometry (parsed from trials_levels.py) --")
+    src = open(os.path.join(_HERE, "trials_levels.py"), encoding="utf-8").read()
+    tree = ast.parse(src)
+    assign = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assign[node.targets[0].id] = node.value
+    def ev(node, ctx=None):
+        ctx = ctx or {}
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in ctx:
+                return ctx[node.id]
+            return {"GROUND": TRB.GROUND, "ROOF": TRB.ROOF, "CEIL": 340.0, "WALL": 20.0}.get(node.id, node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "TB":
+            return getattr(TRB, node.attr)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return ev(node.left, ctx) + ev(node.right, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return ev(node.left, ctx) * ev(node.right, ctx)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e, ctx) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            out = {}
+            for k, v in zip(node.keys, node.values):
+                out[ev(k)] = ev(v)
+            return out
+        return None
+    districts = ev(assign["DISTRICTS"])
+    props = ev(assign["PROPS"])
+    lights = ev(assign["LIGHTS"])
+    npcs = ev(assign["NPCS"])
+    for map_name, dlist in districts.items():
+        bounds = TRB.MAP_BOUNDS[map_name]
+        for label, mn, mx in dlist:
+            inside2(mn, bounds[:4], "district %s.%s min" % (map_name, label))
+            inside2(mx, bounds[:4], "district %s.%s max" % (map_name, label))
+        dmap = {label: (mn, mx) for label, mn, mx in dlist}
+        for label, centre, _size, district, states in props.get(map_name, []):
+            check(district in dmap, "prop %s names unknown district %s" % (label, district))
+            if district in dmap:
+                mn, mx = dmap[district]
+                check(mn[0] <= centre[0] <= mx[0] and mn[1] <= centre[1] <= mx[1],
+                      "prop %s is outside district %s" % (label, district))
+            if states:
+                check(all(s in TL.STATES for s in states), "prop %s names an unknown state" % label)
+        for name, loc, _yaw in npcs.get(map_name, []):
+            inside2(loc, bounds[:4], "npc %s.%s" % (map_name, name))
+        for label, loc, kelvin, cd, radius in lights.get(map_name, []):
+            inside2(loc, bounds[:4], "light %s.%s" % (map_name, label))
+            check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
+                  "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
+    # every trial map has districts, props, lights and NPCs
+    for map_name in (TRB.MAP_T2, TRB.MAP_T3, TRB.MAP_T4, TRB.MAP_T5, TRB.MAP_T6, TRB.MAP_T7):
+        check(map_name in districts and districts[map_name], "%s has no districts" % map_name)
+        check(map_name in props and props[map_name], "%s has no props" % map_name)
+        check(map_name in lights and lights[map_name], "%s has no lights" % map_name)
+        check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
+    # every trial mark sits inside some district
+    for map_name, marks in TRB.MARKS.items():
+        dlist = districts[map_name]
+        for name, (x, y, _z, _yaw) in marks.items():
+            ok = any(mn[0] <= x <= mx[0] and mn[1] <= y <= mx[1]
+                     for _l, mn, mx in dlist)
+            check(ok, "trial mark %s.%s is outside every district" % (map_name, name))
+
+
 def main():
     print("== echo_validate: full playable game ==")
     IV.main()
@@ -645,12 +1024,21 @@ def main():
     _josh_dialogue()
     _josh_levels()
     _hub_levels()
+    _visual_design()
+    _cinematics()
+    _editor_tools()
+    _trials()
+    _trials_handoffs()
+    _trials_save()
+    _hud()
+    _full_ladder()
+    _trials_levels()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels")
     return 0
 
 

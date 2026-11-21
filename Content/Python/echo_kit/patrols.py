@@ -80,6 +80,16 @@ PATROLS = {
     # F.A.R. leader (L_Josh_FAR, ch. 12/13): the warehouse floor.
     "josh_far_leader": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
                         "waypoints": [(0, 0, 120), (500, 500, 120)]},
+    # Trials 2-3 (L_Trial2_Riverside1978 / L_Trial3_Midtown1990s): the
+    # arsonist's route, the fundraiser staff, the getaway.
+    "trials_tyler": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                     "waypoints": [(-1900, 100, 120), (-1800, 200, 120), (-1900, 0, 120)]},
+    "trials_john": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                    "waypoints": [(-1900, -100, 120), (-1800, -200, 120), (-1900, 0, 120)]},
+    "trials_assistant": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
+                         "waypoints": [(-1500, -1000, 120), (-1500, -500, 120)]},
+    "trials_aide": {"mode": "pingpong", "speed": 100.0, "pause": 1.0,
+                    "waypoints": [(0, 500, 120), (500, 500, 120)]},
 }
 
 # Follow / escort routes, as waypoint lists the NPC walks in order.

@@ -56,13 +56,31 @@ ANCHORS = {
            "summary": "The finale map; locked until chapter 18.",
            "unlocked_by": "17"},
     "A6": {"name": "1978 Riverside", "date": "1978",
-           "map": "L_Josh_Riverside", "chapter": "6b+",
+           "map": "L_Trial2_Riverside1978", "chapter": "6b+",
            "summary": "Rivers' Trial 2 (the tenement fire). Josh can revisit it after 13b to find Rivers' journal pages and Echoes.",
            "unlocked_by": "13b"},
     "A7": {"name": "1990s Midtown", "date": "1990s",
-           "map": "L_Josh_Riverside", "chapter": "6c+",
+           "map": "L_Trial3_Midtown1990s", "chapter": "6c+",
            "summary": "Rivers' Trial 3 (the councilman). Josh can revisit it after 13b.",
            "unlocked_by": "13b"},
+    # Trials 4-7 anchors (trials_beats.py): the same eras Rivers edited
+    # later in the campaign, revisitable after the field rig (ch. 13b).
+    "A8": {"name": "1960s Elevated", "date": "1960s",
+           "map": "L_Trial4_Elevated1960s", "chapter": "T4+",
+           "summary": "Rivers' Trial 4 (the Elevated extension). Revisit after 13b.",
+           "unlocked_by": "13b"},
+    "A9": {"name": "1980s Courthouse", "date": "1980s",
+           "map": "L_Trial5_Courthouse1980s", "chapter": "T5+",
+           "summary": "Rivers' Trial 5 (the swapped ruling). Revisit after 13b.",
+           "unlocked_by": "13b"},
+    "A10": {"name": "1990s Family", "date": "1990s",
+            "map": "L_Trial6_Family1990s", "chapter": "T6+",
+            "summary": "Rivers' Trial 6 (the family edit). Revisit after 13b.",
+            "unlocked_by": "13b"},
+    "A11": {"name": "City Hall", "date": "1980s",
+            "map": "L_Trial7_CityHall", "chapter": "T7+",
+            "summary": "Rivers' Trial 7 (the burned peace deal). Revisit after 13b.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -190,6 +208,9 @@ def validate_time_travel():
         pass
     for aid, a in ANCHORS.items():
         if a["map"] not in ("L_Trial1_Riverside2008", "L_Josh_Riverside",
-                            "L_Intro_RiversHome", "L_Miami1989"):
+                            "L_Intro_RiversHome", "L_Miami1989",
+                            "L_Trial2_Riverside1978", "L_Trial3_Midtown1990s",
+                            "L_Trial4_Elevated1960s", "L_Trial5_Courthouse1980s",
+                            "L_Trial6_Family1990s", "L_Trial7_CityHall"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

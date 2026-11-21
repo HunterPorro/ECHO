@@ -246,6 +246,8 @@ def main():
                 total_fail += _gala_checks()
             if target == "trial1":
                 total_fail += _trial1_checks()
+            if target == "trials":
+                total_fail += _trials_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -313,6 +315,31 @@ def _trial1_checks():
               len(T.SOLIDS), len(T.GROUPS["A"]), len(T.GROUPS["B"]), len(T.LIGHTS["A"]), len(T.LIGHTS["B"]),
               len(T.LIGHTS["base"]), len(T.LIGHTS["blast"]), len(T.TRIGGERS), len(T.MARKERS["cover"]),
               len(T.MARKERS["climb"]), TS.INFO["shift_mode"], TS.INFO["groups"], TS.INFO["lights"], TS.INFO["fly"]))
+    return len(bad)
+
+
+def _trials_checks():
+    """Trials 2-7 slice guards: every beat has its trigger volume and a
+    Note, one PlayerStart per map, lights applied per map."""
+    import echo_kit.trials_beats as TB
+    import echo_kit.trials_levels as TLv
+    bad = []
+    if len(TB.BEATS) != 52:
+        bad.append("%d trial beats (want 52)" % len(TB.BEATS))
+    if SPAWNED["unreal.TriggerBox"] != len(TB.TRIGGERS):
+        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(TB.TRIGGERS)))
+    if SPAWNED["unreal.Note"] != len(TB.BEATS):
+        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(TB.BEATS)))
+    if SPAWNED["unreal.PlayerStart"] != 6:
+        bad.append("%d PlayerStarts (want 6, one per trial map)" % SPAWNED["unreal.PlayerStart"])
+    if SPAWNED["unreal.PointLight"] != sum(len(v) for v in TLv.LIGHTS.values()):
+        bad.append("%d lights spawned (want %d)" % (
+            SPAWNED["unreal.PointLight"], sum(len(v) for v in TLv.LIGHTS.values())))
+    for b in bad:
+        print("   FAIL trials:", b)
+    print("    trials: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
+        len(TB.BEATS), len(TB.TRIGGERS), len(TB.BEATS),
+        sum(len(v) for v in TLv.LIGHTS.values()), len(TLv.DISTRICTS)))
     return len(bad)
 
 

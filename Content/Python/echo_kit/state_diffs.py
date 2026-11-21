@@ -163,6 +163,25 @@ OPTIONAL_LADDER = [
     ("S1a", "S1b", "6c", "Trial 3: the 1990s councilman (new chapter, needs Hunter's sign-off)"),
     ("S1b", "S2", "7", "Rejoin the main ladder at the ch. 7 ripple"),
 ]
+# FULL_LADDER: every state in ORDER, the complete campaign ladder with
+# the Trials 2-7 detours BUILT (trials_beats.py / trials_runtime.py).
+# This is the walkable end-to-end path: P -> Trial 1 -> hub -> Trials
+# 2-7 -> Josh arc -> S5 finale. STATE_LADDER above stays the Josh main
+# path (S1 -> S2 direct) for code that reads the script's live ripple;
+# FULL_LADDER is the one the validator simulates end to end. The
+# Trial 2/3 targets are inventions from the timeline ladder steps, NOT
+# Hunter-approved — see Docs/trials-plan.md.
+FULL_LADDER = [
+    ("S0", "S1", "6", "Trial 1: Cortaz dies in 2008"),
+    ("S1", "S1a", "6b", "Trial 2: the 1978 tenement fire — BUILT"),
+    ("S1a", "S1b", "6c", "Trial 3: the 1990s councilman — BUILT"),
+    ("S1b", "S2", "7", "The Death Squad's Capone / Khan edits + the Hitler flash — the live S1b->S2 ripple"),
+    ("S2", "S2a", "T4", "Trial 4: the Elevated extension is erased — BUILT"),
+    ("S2a", "S3", "T5", "Trial 5: the ruling is swapped; martial law declared — BUILT"),
+    ("S3", "S3a", "T6", "Trial 6: the family edit — BUILT"),
+    ("S3a", "S4", "T7", "Trial 7: the peace deal burns; the crackdown — BUILT"),
+    ("S4", "S5", "19", "The Miami 1989 finale — the final ripple"),
+]
 
 
 def quests_erased(from_sid, to_sid):

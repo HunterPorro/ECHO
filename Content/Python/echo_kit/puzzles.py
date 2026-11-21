@@ -87,6 +87,31 @@ PORTAL_DATES = {
     "2008": ("2008 Jan 22 — Trial 1. Already done. Wrong portal.", False),
 }
 
+# T2B.5: the arsonist's clues — link 3 clues to what they prove.
+# (Trials 2, ch. 6b: the 1978 tenement fire was set, not an accident.
+# The clues are invented for the trial — the script never names the
+# arsonist — and the targets are fictional Lakemont figures only.)
+ARSON_CLUES = {
+    "clue_kerosene": ("Clue 1 — a kerosene can, hidden behind the stairwell", "accelerant"),
+    "clue_watch": ("Clue 2 — a watch, stopped at 2:14 AM, found in the ash", "time_set"),
+    "clue_ledger": ("Clue 3 — a ledger page: the tenement was bought the week before", "motive"),
+}
+ARSON_PROOFS = {
+    "accelerant": "Proof — the fire was set, not an accident",
+    "time_set": "Proof — the fire was timed for when the building was full",
+    "motive": "Proof — someone profited from the fire",
+    "fault": "Proof — a wiring fault (a decoy: the wiring was new)",
+}
+
+# T3B.4: the fundraiser — pick the right file from the councilman's desk.
+# Only the donation ledger proves the councilman sold the vote; the
+# other files are real-looking decoys.
+COUNCILMAN_FILES = {
+    "donations": ("Donation ledger — the councilman's votes, bought and paid for. Correct.", True),
+    "speech": ("Speech notes — the councilman's promises. Pretty words, no proof.", False),
+    "guestlist": ("Guest list — who was at the fundraiser. Names, no money.", False),
+}
+
 PUZZLES = {
     "R03": {"type": "link", "beat": "R03",
             "prompt": "Link each CCTV still to the suspect in it (3 links, any order)."},
@@ -94,6 +119,10 @@ PUZZLES = {
             "prompt": "Place the 3 equations on the whiteboard, in order."},
     "S03": {"type": "pick", "beat": "S03",
             "prompt": "Pick the test target. One file is the right one."},
+    "T2B.5": {"type": "link", "beat": "T2B.5",
+              "prompt": "Link each clue to what it proves (3 links, any order)."},
+    "T3B.4": {"type": "pick", "beat": "T3B.4",
+              "prompt": "Pick the file that proves the councilman sold the vote."},
     "J09.2": {"type": "link", "beat": "J09.2",
               "prompt": "Link each piece of evidence to the cause (3 links, any order)."},
     "J11.1": {"type": "order", "beat": "J11.1",
@@ -105,11 +134,12 @@ PUZZLES = {
 # Per-beat datasets, so link / place / pick work for every puzzle:
 # link: beat -> (items {id: (label, correct)}, options {id: label})
 LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
+                 "T2B.5": (ARSON_CLUES, ARSON_PROOFS),
                  "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS}
 # pick: beat -> {id: (label, correct)}
-PICK_DATASETS = {"S03": TARGET_FILES, "J17.3": PORTAL_DATES}
+PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -248,8 +278,8 @@ def open_session(beat_id):
 def validate_puzzles():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
-    if set(PUZZLES) != {"R03", "T02", "S03", "J09.2", "J11.1", "J17.3"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/J09.2/J11.1/J17.3" % sorted(PUZZLES))
+    if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

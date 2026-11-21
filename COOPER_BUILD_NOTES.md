@@ -362,3 +362,146 @@ in this order. Full detail in `Docs/game-systems.md` (updated).
   weapon/spider/elevator assets, Trials 2/3 not built, Trial 1 look
   (night vs 11 AM) still open — T1_LOOK untouched. Q1/Q2/Q3/Q4/Q7/Q10
   still open for Hunter.
+
+## §11 — Visual design + Unreal Editor tools (Nov 20, late; UNCOMMITTED — see below)
+
+Hunter: "Keep building but also want to develop unreal editor feature
+and actual design fully beautifully made." This pass is the editor
+side + the look, as far as text/Python can go on this VM. Full plan:
+`Docs/visual-design.md`.
+
+- **Visual design** (`visual_design.py`, new, pure + editor apply):
+  13 palettes (S0–S5 + anchors A2008 / A1989 / A1900) derived from
+  settings.py tunables and design-doc ch. 10.1 — bright states warm
+  gold, torn states desaturated ash + orange fire / smoke / snow,
+  1989 Miami golden-hour pastels, 2008 cold rainy night; post-process
+  spec per palette (saturation / grain / vignette / bloom / temp /
+  EV / fog). 24-material Fab / Megascans catalogue from Kit/ASSETS.md
+  (Fab search, MATERIAL_OVERRIDES hook, licence, priority 1–3).
+  56 dressing items across all 12 maps, centres reusing the level
+  builders' own prop centres, tagged ECHO.Dress.<map>.<label> (+
+  ECHO.State.<sid>). Ripple look ("time is like paper") cites the
+  settings.py RIPPLE_* values. Validator enforces the two
+  never-ship rules from Hunter's mockups: no GTA/RDR-style HUD, no
+  real brands (Budweiser / Chicago Tribune / Dolphins) — fictional
+  brands only.
+- **Cinematics** (`cinematics.py`, new): three new shot lists that
+  build real LevelSequences in the editor (sequence.make_camera /
+  add_transform, same helpers as the gala): LS_Intro_Funeral
+  (360 frames, 4 shots), LS_Josh_Elevator (480, 5), LS_Miami_Finale
+  (600, 5, ends on black — Q1 unresolved, by design). The gala /
+  Trial 1 / ripple sequences are referenced, not rebuilt. No MRQ
+  preset exists for the three new ones yet (render_shot prints the
+  exact laptop command once the preset is created).
+- **Editor tools** (`editor_tools.py`, new): one-click build/verify/
+  dress/render — 15-step checklist, ET.verify() (in-process
+  validators; fixed a real path bug: intro_validate does a top-level
+  `import intro_beats`, so verify() puts the echo_kit dir on
+  sys.path first), ET.dress_all(), ET.apply_palette(map, state)
+  (writes the palette spec as a Note actor on the map),
+  ET.build_cinematics(), ET.render_shot(), ET.build_all().
+  main.py gains a `design` stage (never part of `all`, never rebuilds
+  a level — only dresses existing maps + builds cinematics);
+  echo_build_all.py imports + reloads the three new modules.
+- **Validation:** visual_design / cinematics / editor_tools validators
+  all pass standalone. echo_validate.py gained three sections
+  (_visual_design / _cinematics / _editor_tools) — they add 0
+  failures. The full echo_validate run currently FAILS with 42
+  failures, ALL from the Trials 2–7 tranche running concurrently
+  in the same working tree (T2B–T7B dialogue effects / puzzles /
+  BEAT_LIGHTS entries naming beats and lights not yet wired, plus
+  CHAPTER_MAP 15 S4 vs josh S3a) — none of them are from this pass,
+  and none were touched here. intro_validate.py still passes.
+  mock_run.py design: 0 failures — assets new: 14 cameras; assets
+  existing: 56 dressing actors + 14 cameras. mock_run.py all:
+  0 failures, gala checks ok.
+- **NOT committed, NOT pushed (deliberate):** the working tree also
+  holds the Trials agent's uncommitted work (modified dialogue.py,
+  game_state.py, josh_runtime.py, lighting.py, patrols.py,
+  puzzles.py, state_diffs.py, time_travel.py, timeline.py,
+  init_unreal.py + new hud.py / trials_beats.py / trials_levels.py /
+  trials_runtime.py, plus its main.py / echo_build_all.py wiring).
+  Committing now would sweep that in-progress work into my commit,
+  so this pass is left UNCOMMITTED: new files visual_design.py,
+  cinematics.py, editor_tools.py, Docs/visual-design.md; edited
+  echo_validate.py, main.py, echo_build_all.py, Docs/game-systems.md,
+  COOPER_BUILD_NOTES.md (this file). Hunter / the parent agent
+  decides when the Trials tranche lands, then this pass commits
+  cleanly on top.
+- Still not done / not verified here: no Unreal Editor run (API
+  names, dressing / palette judgment in play, shot-list framing),
+  no Fab downloads (licences to check on each listing), no
+  MetaHuman / Echo car / weapon / spider / elevator assets, no MRQ
+  presets or renders for the three new cinematics, Trial 1 look
+  (night vs 11 AM) still open — T1_LOOK untouched. Q1–Q10 still
+  open for Hunter.
+
+## §12 — Trials 2–7 built, full campaign walkable (Nov 20, late; commit TBD)
+
+Full plan: `Docs/trials-plan.md`.
+
+- **Trials 2 and 3 — complete playable sequences** (`trials_beats.py`,
+  `trials_runtime.py`, `trials_levels.py`, 12 beats each): Trial 2
+  ch. 6b "The Fire of '78" (1978 Riverside, S1 → S1a — stealth,
+  T2B.5 arson-clue link puzzle, T2B.6 save-child/building choice,
+  combat, live snap-back shift, aftermath) and Trial 3 ch. 6c "The
+  Councilman" (1990s Midtown, S1a → S1b — fundraiser stealth, T3B.4
+  ledger pick puzzle, T3B.7 timed 10 s doubt dialogue, T3B.6 getaway
+  drive scaffold, snap-back, aftermath).
+- **Trials 4–7 — playable beat charts** (7 beats each, Unit 14
+  interludes): T4 → 11b (S2 → S2a, Elevated extension sabotage, no
+  one killed), T5 → 12 (S2a → S3, swapped ruling), T6 → 13c
+  (S3 → S3a, the family edit, no one hurt), T7 → 15 (S3a → S4, the
+  burned peace deal). Full ladder `state_diffs.FULL_LADDER`
+  (S0 → S1 → S1a → S1b → S2 → S2a → S3 → S3a → S4 → S5) is now
+  walkable end to end in data + directors; `STATE_LADDER` stays the
+  Josh main path (S1 → S2 direct). `game_state.py` has a handoff
+  method for every step.
+- **HUD** (`hud.py`, new): the original HUD — torn-paper objective
+  notes, headache as a vignette/pulse (never a bar), state indicator
+  only during Timeline Sight, sparse map redraw, fictional brands
+  only (validator rejects Budweiser / Chicago Tribune / RDR / GTA /
+  Dolphins in HUD strings).
+- **Save/load robustness** (`game_state.py`): `SAVE_VERSION = 2`,
+  atomic save (tmp + `os.replace`), previous save kept as `.bak`,
+  load falls back to `.bak` on a corrupt main file and to a fresh
+  game if both are corrupt, tolerant load (unknown fields ignored,
+  unknown chapter/state → prologue, headache clamped 0–100).
+- **Supporting systems**: `puzzles.py` T2B.5/T3B.4 datasets;
+  `dialogue.py` T2B.6 effects (`saved_child_1978` /
+  `saved_building_1978`) + T3B.7 10 s timer (also fixed a real bug:
+  `validate_dialogue` used the wrong choice order for trials beats,
+  so the new effects were flagged as unknown choices);
+  `time_travel.py` anchors A6/A7 now point at the real Trial 2/3
+  maps, A8–A11 cover Trials 4–7; `timeline.py` `requires` now name
+  the built trials; `patrols.py` four trial patrols; `lighting.py`
+  12 trial beat-light entries; `josh_runtime.py` no longer resets
+  S1b → S1 on ch. 7 activation and the J07.5 shift ripples from the
+  live state; `trials_runtime.py` drive/brake fixed to the real
+  `DriveSession.update()` API. Wiring: `main.py` `trials` stage,
+  `echo_build_all.py` imports/reloads, `init_unreal.py` arms the
+  trials director.
+- **Bugs found by the validator while wiring this in (all fixed,
+  all in the trials data, none in Hunter's script):** T4B.3/T5B.3
+  named checklist triggers that did not exist (now the first
+  checklist trigger); the MovingVan prop sat outside its district;
+  `validate_puzzles` expected the old 6-puzzle key set;
+  `CHAPTER_MAP` 15 had been set to S4 (reverted to S3a — the direct
+  path's entry state; the Trial 7 path arrives already in S4).
+- **Validation (this pass, all passing):** `echo_validate.py`
+  PASSED (new sections: trials, full-campaign handoffs, save/load,
+  HUD, full ladder, trials geometry) — this supersedes the §11 note
+  that said it FAILED with 42 failures: those were the unwired
+  Trials pieces, now wired. `intro_validate.py` passes (22 beats,
+  26 triggers, 9 quests, 10 states). `mock_run.py trials` 359
+  actors, 0 failures (new + existing assets); hub 184 / intro 239 /
+  josh 410 unchanged, 0 failures.
+- **NOT decided here:** Trial 2/3 and Trials 4–7 targets are
+  inventions from the ladder steps, flagged in `Docs/trials-plan.md`
+  as NOT Hunter-approved (fictional Lakemont figures only, never
+  real people); no trial touches a fixed point. T1_LOOK untouched
+  ("night"). Q1–Q10 still open for Hunter.
+- **Still needs the laptop:** in-editor verification of the six
+  trial maps, `BP_GetawayCar` / `BP_RiversCar` (T3B.6 drive is a
+  scaffold that falls back to walking), push + playtest (all
+  commits local only).

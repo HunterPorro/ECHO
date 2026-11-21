@@ -211,13 +211,14 @@ design doc Q1, Hunter's call).
 
 `state_diffs.py`: per-district lighting/crowd/props per state, the
 built ladder S0→S1→S2 (ch. 7, live)→S2a (11b, live)→S3 (12)→S3a
-(13c, live)→S4 (15/16)→S5 (19, final). S1a/S1b are optional detours
-(Trials 2/3, ch. 6b/6c) — not built, need Hunter's sign-off; their
-diffs are kept as design. Quest expiry is derived from `quests.py`
-(the arbiter; a ripple erases whatever is no longer available in the
-new state, and the Erased log dedupes per quest). FAR trust is never
-reset by a ripple. Protest crowd: 2,000 + 1,500 (posters quest) +
-500 (convoy choice), cap 5,000.
+(13c, live)→S4 (15/16)→S5 (19, final), plus `FULL_LADDER`, the
+complete ladder with the Trials 2–7 detours built (S0→S1→S1a→S1b→
+S2→S2a→S3→S3a→S4→S5; Trials 2/3 are ch. 6b/6c, Trials 4–7 are the
+T4–T7 interludes — see `Docs/trials-plan.md`). Quest expiry is
+derived from `quests.py` (the arbiter; a ripple erases whatever is no
+longer available in the new state, and the Erased log dedupes per
+quest). FAR trust is never reset by a ripple. Protest crowd: 2,000 +
+1,500 (posters quest) + 500 (convoy choice), cap 5,000.
 
 ## Combat / stealth — pure logic, assets still needed
 
@@ -235,6 +236,31 @@ mesh + laser Niagara, the elevator car, `BP_Convoy` for ch. 10.
 The Python is the timing/state logic for those set pieces, not the
 art.
 
+## Visual design + Unreal Editor tools — palettes, dressing, cinematics
+
+Full plan: `Docs/visual-design.md`. `visual_design.py` is the look as
+data: 13 palettes (S0–S5 + anchors 2008 / 1989 Miami / early-1900s
+Chicago — bright states warm gold, torn states desaturated ash with
+orange fire / smoke / snow), 24 Fab / Megascans materials from
+`Kit/ASSETS.md` (each with its Fab search, `MATERIAL_OVERRIDES` hook,
+licence and priority), 56 dressing items across all 12 maps, and the
+"paper-tear" ripple look (values cited from `settings.py`).
+`cinematics.py` adds three shot lists that build real LevelSequences:
+`LS_Intro_Funeral` (360 frames, 4 shots), `LS_Josh_Elevator` (480, 5),
+`LS_Miami_Finale` (600, 5, ends on black — Q1 unresolved).
+`editor_tools.py` is the one-click editor side: a 15-step checklist,
+`ET.verify()` / `ET.dress_all()` / `ET.apply_palette(map, state)` /
+`ET.build_cinematics()` / `ET.render_shot(name)` / `ET.build_all()`,
+and a `design` stage in `main.py` (never part of `all`, never rebuilds
+a level — it only dresses maps that already exist). Mock_run proves the
+code paths: design stage 0 failures, 56 dressing actors + 14 cameras
+when the maps exist. Still laptop steps: download the Fab packs and
+fill `MATERIAL_OVERRIDES`, MetaHuman cast / Echo car / weapon /
+spider / elevator assets, MRQ presets for the three new cinematics,
+and judging any of it in play. Banned from shipping, enforced by the
+validator: the GTA / RDR-style HUD and real brands from Hunter's
+mockups (Budweiser, Chicago Tribune, Dolphins) — fictional brands only.
+
 ## How to test (Hunter's laptop)
 
 ```bash
@@ -244,6 +270,7 @@ python3 Content/Python/echo_kit/intro_validate.py  # intro only
 python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (184 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (239 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (410 actors, 0 failures)
+python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (56 dressing actors + 14 cameras, 0 failures)
 
 # in the editor
 ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
@@ -274,7 +301,13 @@ hub districts/props/stairs/wall geometry, and that the hub level builds
 triggers, 5 maps (410 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
 whole arc (all 61 beats, ripples erase the right quests, FAR trust
-holds at 3, Erased log has no duplicates).
+holds at 3, Erased log has no duplicates). The Trials 2–7 pass adds:
+52 beats, 59 triggers, 6 maps (359 actors, 0 failures), the full
+campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 →
+12 → T6 → 13c → T7 → 15 in the shared save, atomic save + .bak
+fallback + tolerant load, and the original HUD (torn-paper objectives,
+headache as a vignette, sparse map redraw, fictional brands only —
+see `Docs/trials-plan.md`).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
 by the directors are right in UE 5.8 (the mock accepts anything), that

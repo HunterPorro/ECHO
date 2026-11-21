@@ -31,8 +31,8 @@ from . import quests as Q
 from . import timeline as TL
 
 CHAPTERS = ["P", "1", "2", "3", "4", "5", "6", "6b", "6c", "7", "8", "9",
-            "9b", "10", "11", "11b", "12", "13", "13b", "13c", "14", "15",
-            "16", "17", "18", "19", "E"]
+            "9b", "10", "11", "T4", "11b", "T5", "12", "13", "13b", "T6",
+            "13c", "14", "T7", "15", "16", "17", "18", "19", "E"]
 
 # chapter -> (map, timeline state on entry). Only the built chapters are
 # playable today; the rest are the design-doc roadmap, kept here so a
@@ -45,19 +45,25 @@ CHAPTER_MAP = {
     "4": ("L_Intro_RiversHome", "S0"),
     "5": ("L_Intro_Lab", "S0"),
     "6": ("L_Trial1_Riverside2008", "S0"),
-    "7": ("L_Josh_Riverside", "S1"),
+    "6b": ("L_Trial2_Riverside1978", "S1"),
+    "6c": ("L_Trial3_Midtown1990s", "S1a"),
+    "7": ("L_Josh_Riverside", "S1"),  # entry state is S1b if Trials 2-3 were played
     "8": ("L_Josh_Riverside", "S2"),
     "9": ("L_Josh_Riverside", "S2"),
     "9b": ("L_Josh_Riverside", "S2"),
     "10": ("L_Josh_Riverside", "S2"),
     "11": ("L_Josh_Sewers", "S2"),
+    "T4": ("L_Trial4_Elevated1960s", "S2"),
     "11b": ("L_Josh_Riverside", "S2"),
+    "T5": ("L_Trial5_Courthouse1980s", "S2a"),
     "12": ("L_Josh_FAR", "S3"),
     "13": ("L_Josh_FAR", "S3"),
     "13b": ("L_Josh_FAR", "S3"),
+    "T6": ("L_Trial6_Family1990s", "S3"),
     "13c": ("L_Josh_Riverside", "S3"),
     "14": ("L_Josh_Sewers", "S3a"),
-    "15": ("L_Josh_Campus", "S3a"),
+    "T7": ("L_Trial7_CityHall", "S3a"),
+    "15": ("L_Josh_Campus", "S3a"),  # entry state on the direct path; the Trials 7 path arrives already in S4
     "16": ("L_Josh_Campus", "S4"),
     "17": ("L_Josh_Campus", "S4"),
     "18": ("L_Miami1989", "S5"),
@@ -70,6 +76,28 @@ INTRO_TO_TRIAL1 = {"from_chapter": "5", "to_chapter": "6",
                    "from_beat": "S04", "to_map": "L_Trial1_Riverside2008"}
 TRIAL1_TO_S1 = {"from_beat": "B11", "to_chapter": "7",
                 "to_state": "S1", "to_map": "L_Hub_Lakemont"}
+# Trials 2-7 handoffs (trials_runtime.py calls these; the full campaign
+# ladder is P -> 6 -> 6b -> 6c -> 7 -> ... -> T4 -> 11b -> T5 -> 12 ->
+# ... -> T6 -> 13c -> 14 -> T7 -> 15 -> ... -> E).
+TRIAL1_TO_TRIALS2 = {"from_beat": "B12", "to_chapter": "6b",
+                     "to_state": "S1", "to_map": "L_Trial2_Riverside1978"}
+TRIALS2_TO_TRIALS3 = {"from_beat": "T2B.12", "to_chapter": "6c",
+                      "to_state": "S1a", "to_map": "L_Trial3_Midtown1990s"}
+TRIALS3_TO_JOSH = {"from_beat": "T3B.12", "to_chapter": "7",
+                   "to_state": "S1b", "to_map": "L_Josh_Riverside"}
+TRIAL4_TO_11B = {"from_beat": "T4B.7", "to_chapter": "11b",
+                 "to_state": "S2a", "to_map": "L_Josh_Riverside"}
+TRIAL5_TO_12 = {"from_beat": "T5B.7", "to_chapter": "12",
+                "to_state": "S3", "to_map": "L_Josh_FAR"}
+TRIAL6_TO_13C = {"from_beat": "T6B.7", "to_chapter": "13c",
+                 "to_state": "S3a", "to_map": "L_Josh_Riverside"}
+TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
+                "to_state": "S4", "to_map": "L_Josh_Campus"}
+
+# Save format version. Bump it if a future pass changes the shape of
+# to_dict(); from_dict() tolerates older and newer files (unknown
+# fields are ignored, missing fields get defaults).
+SAVE_VERSION = 2
 
 
 class GameState:
@@ -121,6 +149,86 @@ class GameState:
         self.advance_timeline("S1")
         self.flags.add("trial1_complete")
         return TRIAL1_TO_S1["to_map"]
+
+    def handoff_trial1_to_trials2(self):
+        """Trial 1 B12 aftermath: Rivers chooses the next edit — 1978."""
+        self.complete_beat("B12")
+        self.set_chapter("6b")
+        self.flags.add("trials_2_3_open")
+        return TRIAL1_TO_TRIALS2["to_map"]
+
+    def handoff_trials2_to_trials3(self):
+        """Trial 2 T2B.12 snap-back: the tenement stands. S1 -> S1a."""
+        self.complete_beat("T2B.12")
+        self.set_chapter("6c")
+        self.advance_timeline("S1a")
+        self.flags.add("trial2_complete")
+        return TRIALS2_TO_TRIALS3["to_map"]
+
+    def handoff_trials3_to_josh(self):
+        """Trial 3 T3B.12 snap-back: the councilman falls. S1a -> S1b."""
+        self.complete_beat("T3B.12")
+        self.set_chapter("7")
+        self.advance_timeline("S1b")
+        self.flags.add("trial3_complete")
+        self.flags.add("trials_2_3_complete")
+        return TRIALS3_TO_JOSH["to_map"]
+
+    def handoff_josh_to_trial4(self):
+        """Ch. 11: the Severed Line — Rivers erases the Elevated extension."""
+        self.set_chapter("T4")
+        self.flags.add("trial4_open")
+        return "L_Trial4_Elevated1960s"
+
+    def handoff_trial4_to_11b(self):
+        """Trial 4 T4B.7 snap-back: the extension is gone. S2 -> S2a."""
+        self.complete_beat("T4B.7")
+        self.set_chapter("11b")
+        self.advance_timeline("S2a")
+        self.flags.add("trial4_complete")
+        return TRIAL4_TO_11B["to_map"]
+
+    def handoff_11b_to_trial5(self):
+        """Ch. 11b: martial law needs a judge who will not block it."""
+        self.set_chapter("T5")
+        self.flags.add("trial5_open")
+        return "L_Trial5_Courthouse1980s"
+
+    def handoff_trial5_to_12(self):
+        """Trial 5 T5B.7 snap-back: the ruling is swapped. S2a -> S3."""
+        self.complete_beat("T5B.7")
+        self.set_chapter("12")
+        self.advance_timeline("S3")
+        self.flags.add("trial5_complete")
+        return TRIAL5_TO_12["to_map"]
+
+    def handoff_13b_to_trial6(self):
+        """Ch. 13b: the family edit — intercept the job letter."""
+        self.set_chapter("T6")
+        self.flags.add("trial6_open")
+        return "L_Trial6_Family1990s"
+
+    def handoff_trial6_to_13c(self):
+        """Trial 6 T6B.7 snap-back: the van never leaves. S3 -> S3a."""
+        self.complete_beat("T6B.7")
+        self.set_chapter("13c")
+        self.advance_timeline("S3a")
+        self.flags.add("trial6_complete")
+        return TRIAL6_TO_13C["to_map"]
+
+    def handoff_14_to_trial7(self):
+        """Ch. 14: the peace deal must burn before the crackdown."""
+        self.set_chapter("T7")
+        self.flags.add("trial7_open")
+        return "L_Trial7_CityHall"
+
+    def handoff_trial7_to_15(self):
+        """Trial 7 T7B.7 snap-back: the deal is ash. S3a -> S4."""
+        self.complete_beat("T7B.7")
+        self.set_chapter("15")
+        self.advance_timeline("S4")
+        self.flags.add("trial7_complete")
+        return TRIAL7_TO_15["to_map"]
 
     def handoff_hub_to_josh(self):
         """Hub ch. 7: Josh wakes in the ripple — the Josh arc starts."""
@@ -188,7 +296,8 @@ class GameState:
 
     # -- serialisation ---------------------------------------------------------
     def to_dict(self):
-        return {"chapter": self.chapter, "timeline_sid": self.timeline_sid,
+        return {"save_version": SAVE_VERSION,
+                "chapter": self.chapter, "timeline_sid": self.timeline_sid,
                 "completed_beats": sorted(self.completed_beats),
                 "choices": dict(self.choices),
                 "quests_done": sorted(self.quests_done),
@@ -198,32 +307,63 @@ class GameState:
 
     @classmethod
     def from_dict(cls, d):
-        gs = cls(d.get("chapter", "P"), d.get("timeline_sid", "S0"))
-        gs.completed_beats = set(d.get("completed_beats", []))
-        gs.choices = dict(d.get("choices", {}))
-        gs.quests_done = set(d.get("quests_done", []))
-        gs.erased_log = [tuple(e) for e in d.get("erased_log", [])]
-        gs.flags = set(d.get("flags", []))
-        gs.headache = float(d.get("headache", 0.0))
-        gs.dialogue_log = [dict(e) for e in d.get("dialogue_log", [])]
+        """Tolerant load: unknown fields are ignored (a newer save can
+        be read by an older build), missing fields get defaults, an
+        unknown chapter / state falls back to the prologue instead of
+        crashing, and the headache meter is clamped to 0..100."""
+        if not isinstance(d, dict):
+            return cls()
+        chapter = d.get("chapter", "P")
+        if chapter not in CHAPTERS:
+            chapter = "P"
+        sid = d.get("timeline_sid", "S0")
+        if sid not in TL.STATES:
+            sid = "S0"
+        gs = cls(chapter, sid)
+        gs.completed_beats = set(d.get("completed_beats", []) or [])
+        gs.choices = dict(d.get("choices", {}) or {})
+        gs.quests_done = set(d.get("quests_done", []) or [])
+        gs.erased_log = [tuple(e) for e in (d.get("erased_log", []) or [])]
+        gs.flags = set(d.get("flags", []) or [])
+        try:
+            gs.headache = max(0.0, min(100.0, float(d.get("headache", 0.0))))
+        except (TypeError, ValueError):
+            gs.headache = 0.0
+        gs.dialogue_log = [dict(e) for e in (d.get("dialogue_log", []) or [])]
         return gs
 
     def save(self, path):
+        """Atomic save: write a temp file, then os.replace() it over the
+        old save, so a crash mid-write never leaves a half-written
+        file. The previous save is kept as <path>.bak."""
+        if not path:
+            return False
         try:
-            with open(path, "w", encoding="utf-8") as fh:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(self.to_dict(), fh, indent=2, sort_keys=True)
+            try:
+                if os.path.exists(path):
+                    os.replace(path, path + ".bak")
+            except Exception:
+                pass
+            os.replace(tmp, path)
             return True
         except Exception:
             return False
 
     @classmethod
     def load(cls, path):
-        try:
-            if path and os.path.exists(path):
-                with open(path, encoding="utf-8") as fh:
-                    return cls.from_dict(json.load(fh))
-        except Exception:
-            pass
+        """Load a save; if the main file is corrupt or unreadable, fall
+        back to the .bak, and if that fails too, start fresh (never crash
+        the game on a bad save)."""
+        for candidate in (path, (path + ".bak") if path else None):
+            try:
+                if candidate and os.path.exists(candidate):
+                    with open(candidate, encoding="utf-8") as fh:
+                        return cls.from_dict(json.load(fh))
+            except Exception:
+                continue
         return cls()
 
 
