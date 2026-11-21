@@ -1330,6 +1330,132 @@ def _save_deep():
           "autosave_points listed the wrong checkpoints: %s" % GS.autosave_points(done))
     check(GS.autosave_points(GS.GameState()) == [],
           "a fresh save already passed an autosave checkpoint")
+    # --- save deepening 2 (Nov 21, 2026, sprint 9 of the second 10):
+    # named save slots, backup rotation, playtime tracking, Rivers
+    # autosave checkpoints. The slot contract lives in game_state
+    # (the arbiter); the menus delegate — the two must agree exactly.
+    check(MN.SAVE_SLOTS == GS.SAVE_SLOTS, "menus.SAVE_SLOTS != game_state.SAVE_SLOTS")
+    check(MN.SLOT_FILENAMES == GS.SLOT_FILENAMES,
+          "menus.SLOT_FILENAMES != game_state.SLOT_FILENAMES")
+    check(len(GS.SAVE_SLOTS) == 4, "save slots are %d, expected 4" % len(GS.SAVE_SLOTS))
+    check("autosave" in GS.SAVE_SLOTS, "autosave is not a save slot")
+    for slot in GS.SAVE_SLOTS:
+        check(GS.SLOT_FILENAMES[slot].startswith("ECHO_save_"),
+              "%s filename does not start ECHO_save_ (have %s)" % (slot, GS.SLOT_FILENAMES[slot]))
+    import os
+    import tempfile
+    _tmp = tempfile.mkdtemp()
+    slot_gs = GS.GameState(chapter="17", timeline_sid="S4")
+    slot_gs.flags.add("rivers_disbanded_squad")
+    slot_gs.record_playtime(3600)
+    for slot in GS.SAVE_SLOTS:
+        path = MN.save_to_slot(slot_gs, slot, _tmp)
+        check(path is not None and os.path.exists(path), "slot %s did not write a file" % slot)
+        loaded = MN.load_from_slot(slot, _tmp)
+        check(loaded.chapter == "17" and loaded.timeline_sid == "S4",
+              "slot %s did not load the chapter/state back" % slot)
+        check("rivers_disbanded_squad" in loaded.flags, "slot %s lost the rivers flag" % slot)
+        check(abs(loaded.playtime_seconds - 3600) < 0.01,
+              "slot %s lost playtime (have %s)" % (slot, loaded.playtime_seconds))
+        summary = GS.slot_summary_file(slot, _tmp)
+        check(summary is not None and summary.get("valid") is True,
+              "slot %s summary is not valid" % slot)
+        check(summary.get("chapter") == "17" and summary.get("timeline_sid") == "S4",
+              "slot %s summary chapter/state mismatch" % slot)
+        check(abs(summary.get("playtime_seconds", -1) - 3600) < 0.01,
+              "slot %s summary playtime is not 3600" % slot)
+        check("playtime_seconds" in MN.slot_summary(loaded),
+              "menus.slot_summary does not carry playtime")
+    try:
+        MN.save_to_slot(slot_gs, "slot_9", _tmp)
+        check(False, "save_to_slot('slot_9') did not raise")
+    except ValueError:
+        pass
+    try:
+        GS.load_from_slot("slot_9", _tmp)
+        check(False, "load_from_slot('slot_9') did not raise")
+    except ValueError:
+        pass
+    check(GS.slot_summary_file("slot_1", tempfile.mkdtemp()) is None,
+          "an empty slot did not read as None")
+    # backup rotation: .bak, .bak1, .bak2 — load falls back through them
+    path = os.path.join(_tmp, "ECHO_save.json")
+    rot = GS.GameState()
+    rot.chapter = "P"
+    rot.save(path)
+    rot.chapter = "8"
+    rot.save(path)
+    rot.chapter = "12"
+    rot.save(path)
+    rot.chapter = "16"
+    rot.save(path)
+    check(os.path.exists(path + ".bak"), ".bak missing after 4 saves")
+    check(os.path.exists(path + ".bak1"), ".bak1 missing after 4 saves")
+    check(os.path.exists(path + ".bak2"), ".bak2 missing after 4 saves")
+    check(GS.BACKUP_KEEP == 3, "BACKUP_KEEP is %s, expected 3" % GS.BACKUP_KEEP)
+    check(GS.GameState.load(path + ".bak2").chapter == "P",
+          ".bak2 is not the oldest save (chapter P)")
+    check(GS.GameState.load(path + ".bak1").chapter == "8",
+          ".bak1 is not chapter 8")
+    check(GS.GameState.load(path + ".bak").chapter == "12",
+          ".bak is not chapter 12")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("{corrupt")
+    check(GS.GameState.load(path).chapter == "12",
+          "a corrupt main save did not fall back to .bak")
+    with open(path + ".bak", "w", encoding="utf-8") as fh:
+        fh.write("{corrupt")
+    check(GS.GameState.load(path).chapter == "8",
+          "a corrupt .bak did not fall further to .bak1")
+    # playtime: tracked, never negative, validated, survives save/load
+    pt = GS.GameState()
+    check(pt.playtime_seconds == 0.0, "a new save does not have 0.0 playtime")
+    check(pt.record_playtime(120) == 120, "record_playtime(120) is not 120")
+    check(pt.record_playtime(60) == 180, "record_playtime(60) is not 180")
+    check(pt.record_playtime(-30) == 180, "negative playtime was not ignored")
+    check(pt.record_playtime("not a number") == 180, "non-numeric playtime was not ignored")
+    check(pt.save(path), "a save with playtime did not write")
+    check(abs(GS.GameState.load(path).playtime_seconds - 180) < 0.01,
+          "playtime did not survive save/load")
+    check(GS.SAVE_VERSION == 5, "SAVE_VERSION is %s, expected 5" % GS.SAVE_VERSION)
+    check(bool(GS.validate_save_dict(
+        {"save_version": 5, "chapter": "P", "timeline_sid": "S0",
+         "completed_beats": [], "playtime_seconds": -1})),
+        "validate_save_dict accepted a negative playtime")
+    check(not GS.validate_save_dict(
+        {"save_version": 5, "chapter": "P", "timeline_sid": "S0",
+         "completed_beats": [], "playtime_seconds": 180}),
+        "validate_save_dict rejected a valid playtime")
+    # A v4 save (no playtime field) loads fine — playtime "unknown",
+    # never corrupt.
+    legacy_v4 = {"save_version": 4, "chapter": "P", "timeline_sid": "S0",
+                 "completed_beats": [], "flags": [], "headache": 0.0,
+                 "dialogue_log": [], "quests_done": [], "erased_log": [],
+                 "choices_made": {}, "timeline": "S0", "ngplus_cycles": 0}
+    check(not GS.validate_save_dict(legacy_v4), "a v4 save failed validation")
+    check(GS.GameState.from_dict(legacy_v4).playtime_seconds == 0.0,
+          "a v4 save did not load with 0.0 playtime")
+    # Rivers autosave checkpoints: one per interlude, on its return beat
+    check(len(GS.AUTOSAVE_CHECKPOINTS_RIVERS) == 6,
+          "Rivers autosave checkpoints are %d, expected 6" % len(GS.AUTOSAVE_CHECKPOINTS_RIVERS))
+    for rv, ret in (("RV1", "RV1B.7"), ("RV2", "RV2B.7"), ("RV3", "RV3B.7"),
+                    ("RV4", "RV4B.7"), ("RV5", "RV5B.8"), ("RV6", "RV6B.8")):
+        check(GS.AUTOSAVE_CHECKPOINTS_RIVERS.get(rv, (None,))[0] == ret,
+              "%s autosave is not on its return beat %s" % (rv, ret))
+        check(GS.AUTOSAVE_CHECKPOINTS_RIVERS[rv][0] not in
+              {beat for beat, _label in GS.AUTOSAVE_CHECKPOINTS.values()},
+              "%s autosave is also a campaign checkpoint" % rv)
+        check(rv not in GS.CHAPTER_MAP,
+              "Rivers chapter %s leaked into CHAPTER_MAP" % rv)
+    check(GS.autosave_due(GS.GameState(), "RV6B.8"), "RV6B.8 is not an autosave checkpoint")
+    check(GS.autosave_due(GS.GameState(), "RV1B.7"), "RV1B.7 is not an autosave checkpoint")
+    done_rv = GS.GameState()
+    done_rv.completed_beats = ["RV1B.7", "RV6B.8"]
+    points = GS.autosave_points(done_rv)
+    check(("RV1", "RV1B.7", "interlude complete — back to chapter 8") in points,
+          "autosave_points did not list RV1 after it passed")
+    check(("RV6", "RV6B.8", "interlude complete — back to chapter 17") in points,
+          "autosave_points did not list RV6 after it passed")
 
 
 def _hud():
@@ -1616,16 +1742,16 @@ def _anchors_levels():
 
 
 def _rivers():
-    print("-- rivers interludes RV1-RV5: 36 beats, memories, no ripple --")
-    check(len(RVB.BEATS) == 36, "rivers beats are %d, expected 36" % len(RVB.BEATS))
+    print("-- rivers interludes RV1-RV6: 44 beats, memories, no ripple --")
+    check(len(RVB.BEATS) == 44, "rivers beats are %d, expected 44" % len(RVB.BEATS))
     ids = [b["id"] for b in RVB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate rivers beat ids")
     for chapter, (map_name, sid, _who) in RVB.CHAPTERS.items():
         check(map_name in RVB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(RVB.beats_for(chapter)) == (8 if chapter == "RV5" else 7),
+        check(len(RVB.beats_for(chapter)) == (8 if chapter in ("RV5", "RV6") else 7),
               "chapter %s has %d beats, expected %d" % (chapter, len(RVB.beats_for(chapter)),
-                                                        8 if chapter == "RV5" else 7))
+                                                        8 if chapter in ("RV5", "RV6") else 7))
         check(RVB.next_beat(chapter, set()) == RVB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # rivers interludes are NOT in CHAPTER_MAP on purpose: they never
@@ -1674,9 +1800,9 @@ def _rivers():
         check("fixed_point" not in fx, "rivers beat %s touches a fixed point" % bid)
         check("micro_ripple" not in fx, "rivers beat %s has a micro-ripple" % bid)
     check("isabella_death" not in str(RVB.BEAT_EFFECTS), "rivers effects mention isabella_death")
-    # the four recordings are real flags
+    # the five recordings are real flags
     for flag in ("rivers_recording_1", "rivers_recording_2", "rivers_recording_3",
-                 "rivers_recording_4"):
+                 "rivers_recording_4", "rivers_recording_5"):
         check(flag in [fx.get("flag") for fx in RVB.BEAT_EFFECTS.values()],
               "recording flag %s not produced" % flag)
     # every dialogue option has a CHOICE_EFFECTS entry, and the RV2B.2
@@ -1695,6 +1821,37 @@ def _rivers():
           "RV5B.3 sign_crackdown does not produce rivers_signed_crackdown")
     check(DLG.CHOICE_EFFECTS[("RV5B.3", "delay_crackdown")].get("flag") == "rivers_delayed_crackdown",
           "RV5B.3 delay_crackdown does not produce rivers_delayed_crackdown")
+    # RV6: the last order — after Josh ch. 17, in S4, on the office.
+    # Disband the Squad or keep them; tell the city the truth or keep
+    # the lie. The disbanding is a signature, never a scene on the
+    # street; the sweep itself is never staged, only the signature.
+    # RV6B.6 reads the crackdown order RV5B.3 signed or delayed.
+    check(RVB.CHAPTERS["RV6"] == (RVB.MAP_OFFICE, "S4", "Rivers"),
+          "RV6 is not the office in S4 (have %s)" % (RVB.CHAPTERS["RV6"],))
+    check(RVB.UNLOCKS["RV6"] == "17", "RV6 does not unlock at chapter 17 (have %s)" % RVB.UNLOCKS["RV6"])
+    check(RVB.RETURN_TO["RV6"] == "17", "RV6 does not return to chapter 17 (have %s)" % RVB.RETURN_TO["RV6"])
+    check(RVB.RETURN_MAP["RV6"] == "L_Josh_Campus",
+          "RV6 does not return to L_Josh_Campus (have %s)" % RVB.RETURN_MAP["RV6"])
+    check(RVB.beat("RV6B.6").get("reads_flags") == ["rivers_signed_crackdown"],
+          "RV6B.6 does not read rivers_signed_crackdown")
+    check(DLG.CHOICE_EFFECTS[("RV6B.3", "disband")].get("flag") == "rivers_disbanded_squad",
+          "RV6B.3 disband does not produce rivers_disbanded_squad")
+    check(DLG.CHOICE_EFFECTS[("RV6B.3", "keep_squad")].get("flag") == "rivers_kept_squad",
+          "RV6B.3 keep_squad does not produce rivers_kept_squad")
+    check(DLG.CHOICE_EFFECTS[("RV6B.5", "tell_truth")].get("flag") == "rivers_told_truth",
+          "RV6B.5 tell_truth does not produce rivers_told_truth")
+    check(DLG.CHOICE_EFFECTS[("RV6B.5", "keep_lie")].get("flag") == "rivers_kept_lie",
+          "RV6B.5 keep_lie does not produce rivers_kept_lie")
+    # All five new rivers_* flags are NG+ carry flags — carried by
+    # the rivers_ prefix (game_state.NGPLUS_CARRY_PREFIXES), so the
+    # check runs the real carry function instead of the exact list.
+    carry_gs = GS.GameState()
+    carry_gs.flags.update(("rivers_disbanded_squad", "rivers_kept_squad", "rivers_told_truth",
+                           "rivers_kept_lie", "rivers_recording_5"))
+    carried = GS.ngplus_carry_flags(carry_gs)
+    for flag in ("rivers_disbanded_squad", "rivers_kept_squad", "rivers_told_truth",
+                 "rivers_kept_lie", "rivers_recording_5"):
+        check(flag in carried, "%s is not carried into New Game+" % flag)
     # the four puzzles solve
     s = PZ.PuzzleSession("RV1B.4")
     for item, (_label, correct) in PZ.RIVERS_UNITS.items():
@@ -1710,6 +1867,13 @@ def _rivers():
     s = PZ.PuzzleSession("RV5B.4")
     s.pick("curfew_order")
     check(s.done, "RV5B.4 crackdown puzzle does not solve on the curfew order")
+    s = PZ.PuzzleSession("RV6B.4")
+    for item, (_label, correct) in PZ.RIVERS_POSTS.items():
+        s.link(item, correct)
+    check(s.done, "RV6B.4 posts puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("RV6B.4")
+    s.link("unit_north", "post_street")
+    check(not s.done and s.wrong == 1, "RV6B.4 posts puzzle accepted the loud decoy post")
     # chapter_reached helper behaves at the unlock boundaries
     check(GS.chapter_reached("8", "8") and not GS.chapter_reached("7", "8"),
           "chapter_reached is wrong at the RV1 boundary")
@@ -1717,6 +1881,8 @@ def _rivers():
           "chapter_reached is wrong at the RV4 boundary")
     check(GS.chapter_reached("16", "16") and not GS.chapter_reached("15", "16"),
           "chapter_reached is wrong at the RV5 boundary")
+    check(GS.chapter_reached("17", "17") and not GS.chapter_reached("16", "17"),
+          "chapter_reached is wrong at the RV6 boundary")
     check(not GS.chapter_reached("RV1", "8"),
           "chapter_reached accepts an interlude as a campaign chapter")
 
@@ -2567,10 +2733,10 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 169 beats / 339 lines, speakers agree with the registry --")
+    print("-- vo script: 171 beats / 343 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 169, "VO script covers %d beats, expected 169" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 339, "VO script has %d lines, expected 339" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 171, "VO script covers %d beats, expected 171" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 343, "VO script has %d lines, expected 343" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2597,7 +2763,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 181, "subtitled beats are %d, expected 181" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 183, "subtitled beats are %d, expected 183" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -2722,7 +2888,7 @@ def _traversal_puzzles_deep3():
     # puzzles: literal 42 (26 canonical + 3 deepen + 3 deepen3 + 1 deepen4
     # + 6 new + 1 rivers RV5B.4 + 2 deepening-3 T2B.12f/T5B.7e) + 7
     # registered by deepen/deepen3/deepen4 = 49 at validate time.
-    check(len(PZ.PUZZLES) == 49, "puzzles are %d, expected 49" % len(PZ.PUZZLES))
+    check(len(PZ.PUZZLES) == 50, "puzzles are %d, expected 50" % len(PZ.PUZZLES))
     new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
     for bid in new_puzzles:
         check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
@@ -3250,8 +3416,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 299,
-              "qa-playtest.md has %d distinct case ids, expected 299 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 309,
+              "qa-playtest.md has %d distinct case ids, expected 309 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -3673,7 +3839,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10")
     return 0
 
 

@@ -340,12 +340,11 @@ def chapter_select_entries(gs):
 
 # ---------------------------------------------------------------------------
 # Save slots — 3 slots + autosave, each a campaign save file.
+# The slot contract lives in game_state (the arbiter); these delegate
+# so the menu and the save system can never drift.
 # ---------------------------------------------------------------------------
-SAVE_SLOTS = ("slot_1", "slot_2", "slot_3", "autosave")
-SLOT_FILENAMES = {"slot_1": "ECHO_save_slot1.json",
-                  "slot_2": "ECHO_save_slot2.json",
-                  "slot_3": "ECHO_save_slot3.json",
-                  "autosave": "ECHO_save_autosave.json"}
+SAVE_SLOTS = GS.SAVE_SLOTS
+SLOT_FILENAMES = GS.SLOT_FILENAMES
 
 
 def slot_summary(gs):
@@ -354,26 +353,18 @@ def slot_summary(gs):
             "beats_done": len(gs.completed_beats),
             "quests_done": len(gs.quests_done),
             "erased": len(gs.erased_log),
-            "headache": round(gs.headache, 1)}
+            "headache": round(gs.headache, 1),
+            "playtime_seconds": round(gs.playtime_seconds, 1)}
 
 
 def save_to_slot(gs, slot, directory):
     """Write the campaign save into a slot. Returns the path or None."""
-    if slot not in SAVE_SLOTS:
-        raise ValueError("unknown save slot %s" % slot)
-    if not directory:
-        return None
-    path = os.path.join(directory, SLOT_FILENAMES[slot])
-    return path if gs.save(path) else None
+    return GS.save_to_slot(gs, slot, directory)
 
 
 def load_from_slot(slot, directory):
     """Load a campaign save from a slot. Missing / corrupt -> a fresh game."""
-    if slot not in SAVE_SLOTS:
-        raise ValueError("unknown save slot %s" % slot)
-    if not directory:
-        return GS.GameState()
-    return GS.GameState.load(os.path.join(directory, SLOT_FILENAMES[slot]))
+    return GS.load_from_slot(slot, directory)
 
 
 def autosave(gs, directory):

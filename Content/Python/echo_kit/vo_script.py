@@ -1269,6 +1269,26 @@ VO_SCRIPT.update({
          "direction": "Rivers, delaying it. One more quiet night, bought with a signature withheld.",
          "status": SCRIPTED},
     ],
+    "RV6B.3": [
+        {"line_id": "RV6B.3.1", "speaker": "Rivers",
+         "text": "Disband the Squad. Send them home, tonight, while the city is still quiet enough to let them go, and the Squad stops being a squad.",
+         "direction": "Rivers, disbanding them. The order is a release, not a command.",
+         "status": SCRIPTED},
+        {"line_id": "RV6B.3.2", "speaker": "Rivers",
+         "text": "Keep them on the streets. The city still needs order, and the streets stay quiet, because the Squad is on them, and you tell yourself that is order.",
+         "direction": "Rivers, keeping them out. The streets stay quiet, and he does not ask why.",
+         "status": SCRIPTED},
+    ],
+    "RV6B.5": [
+        {"line_id": "RV6B.5.1", "speaker": "Rivers",
+         "text": "Tell the city the truth. About the wall, and what it cost, while the broadcast is honest, for once, and the city hears it, all of it.",
+         "direction": "Rivers, telling the truth. The broadcast is honest, for once.",
+         "status": SCRIPTED},
+        {"line_id": "RV6B.5.2", "speaker": "Rivers",
+         "text": "Keep the lie. The city is not ready for the truth, and the broadcast says what it always says, and the city believes what it always believed.",
+         "direction": "Rivers, keeping the lie. The broadcast is the same as always.",
+         "status": SCRIPTED},
+    ],
 })
 
 VO_SCRIPT.update({

@@ -18,6 +18,10 @@ decisions Josh only ever sees the consequences of:
     RV5  "The Crackdown" — after Josh ch. 16, S4: Rivers reviews the
          crackdown orders in the office — sign them, or hold them one
          more night. The wall, the broadcast, the fourth recording.
+    RV6  "The Last Order" — after Josh ch. 17, S4: the portal jump
+         happened, the lab is empty, and Rivers is left with the city
+         and the Squad — disband them, or keep them on the streets;
+         tell the city the truth, or keep the lie. The fifth recording.
 
 What these are: memory interludes. Josh walks them from the lab
 archive (the field rig, ch. 13b) once he has lived the Josh chapter
@@ -51,7 +55,12 @@ The choices are real, and they are read later:
     RV5B.3  sign the crackdown / delay it -> rivers_signed_crackdown /
              rivers_delayed_crackdown (RV5B.6 reads
              rivers_signed_ruling, the ruling RV2B.2 signed or refused)
-The four recordings (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7) are collectibles
+    RV6B.3  disband the Squad / keep them -> rivers_disbanded_squad /
+             rivers_kept_squad
+    RV6B.5  tell the city the truth / keep the lie ->
+             rivers_told_truth / rivers_kept_lie (RV6B.6 reads
+             rivers_signed_crackdown, the order RV5B.3 signed or delayed)
+The five recordings (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7 / RV6B.7) are collectibles
 in this module (RECORDINGS), not in collectibles.py — they are
 Rivers' own words, and the journal already has 8 of his pages.
 
@@ -85,16 +94,17 @@ CHAPTERS = {
     "RV3": (MAP_RV3, "S0", "Rivers"),
     "RV4": (MAP_RV4, "S5", "Rivers"),
     "RV5": (MAP_OFFICE, "S4", "Rivers"),
+    "RV6": (MAP_OFFICE, "S4", "Rivers"),
 }
 
 # chapter -> Josh chapter that unlocks it (and that it returns to).
-UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19", "RV5": "16"}
+UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19", "RV5": "16", "RV6": "17"}
 RETURN_TO = dict(UNLOCKS)
 
 # chapter -> map the return shift teleports to (the unlock chapter's map).
 RETURN_MAP = {"RV1": "L_Josh_Riverside", "RV2": "L_Josh_FAR",
               "RV3": "L_Josh_Campus", "RV4": "L_Miami1989",
-              "RV5": "L_Josh_Campus"}
+              "RV5": "L_Josh_Campus", "RV6": "L_Josh_Campus"}
 
 MARKS = {
     MAP_OFFICE: {
@@ -365,6 +375,61 @@ BEATS = [
        "The memory ends here. Back to Josh, chapter 16.",
        "RV5 complete. Back to chapter 16 on L_Josh_Campus.",
        (-1800, 0, GROUND, 0)),
+    # ------------------------------------------------ RV6: The Last Order (S4, office)
+    # After Josh ch. 17: the portal jump happened, the lab is empty,
+    # and Rivers is left with the city and the Squad. Same rules as
+    # RV1/RV2/RV5: a board-room decision, never a playable killing;
+    # the disbanding is a signature, never a scene on the street.
+    # RV6B.6 reads the crackdown order RV5B.3 signed or delayed.
+    _b("RV6B.1", "RV6", "The Office, After the Jump",
+       "The office, in S4. Walk to the desk.",
+       "TRG_RV6_Arrival", "objective",
+       "S4. The portal jump happened. The lab is empty, and the city is still yours.",
+       "The desk. The Squad's orders, waiting for a last decision.",
+       (-1800, 0, GROUND, 0)),
+    _b("RV6B.2", "RV6", "The Wall Map, One More Time",
+       "Timeline Sight: the wall map of Lakemont, marked up one more time.",
+       "TRG_RV6_Wall", "sight",
+       "Timeline Sight. The wall map, marked up one more time — the crackdown districts, circled in red.",
+       "The map is a list of what you already did. It does not argue with you.",
+       (1200, 400, GROUND, 0)),
+    _b("RV6B.3", "RV6", "Disband the Squad",
+       "Disband the Squad — or keep them on the streets.",
+       "TRG_RV6_Disband", "dialogue",
+       "The Squad. Disband them, and they go home. Keep them, and the streets stay quiet.",
+       "Disbanded, or kept. Either way, you said it out loud.",
+       (800, 0, GROUND, 0)),
+    _b("RV6B.4", "RV6", "The Posts",
+       "Match each remaining unit to its post. Link them.",
+       "TRG_RV6_Posts", "puzzle",
+       "Link each unit to its post (D.link).",
+       "Three units, three posts. The Squad has a shape, even now.",
+       (800, 0, GROUND, 0)),
+    _b("RV6B.5", "RV6", "Tell Them the Truth",
+       "Tell the city the truth about the wall — or keep the lie.",
+       "TRG_RV6_Truth", "dialogue",
+       "The broadcast. Tell them the truth, and the city hears it. Keep the lie, and it believes what it always believed.",
+       "Told, or kept. The broadcast went out either way.",
+       (-1700, 0, GROUND, 0)),
+    _b("RV6B.6", "RV6", "The Crackdown, On the Wall",
+       "Timeline Sight: the crackdown order, on the wall — signed, or delayed.",
+       "TRG_RV6_Crackdown", "sight",
+       "Timeline Sight. The crackdown order, on the wall — the one you signed, or delayed.",
+       "Signed or not, it is up there now. The wall remembers what you did with it.",
+       (1200, 400, GROUND, 0),
+       reads_flags=["rivers_signed_crackdown"]),
+    _b("RV6B.7", "RV6", "Recording Five",
+       "A recording, left on the desk. Take it.",
+       "TRG_RV6_Recording", "collectible",
+       "A recording, left on the desk. Your voice, quiet — the quietest it has ever been.",
+       "Recording five is in your pocket. In the present, Josh will find it.",
+       (800, 0, GROUND, 0)),
+    _b("RV6B.8", "RV6", "Back to Josh",
+       "Return to the present — chapter 17.",
+       "TRG_RV6_Return", "shift",
+       "The memory ends here. Back to Josh, chapter 17.",
+       "RV6 complete. Back to chapter 17 on L_Josh_Campus.",
+       (-1800, 0, GROUND, 0)),
 ]
 
 # No checklist beats in this module (objective / hold / sight /
@@ -430,6 +495,18 @@ TRIGGERS = {
                           {"mesh": "Recording4"}),
     "TRG_RV5_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "RV5B.8", "",
                        {"to": (0, 0, GROUND), "return": True}),
+    "TRG_RV6_Arrival": ("objective", (-1800, 0, GROUND), (300, 300, 240), "RV6B.1", "", {}),
+    "TRG_RV6_Wall": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV6B.2",
+                     "Timeline Sight — the wall map, one more time", {"hold": 3.0}),
+    "TRG_RV6_Disband": ("dialogue", (800, 0, GROUND), (300, 300, 240), "RV6B.3", "", {}),
+    "TRG_RV6_Posts": ("puzzle", (800, 0, GROUND), (300, 300, 240), "RV6B.4", "", {"puzzle": "RV6B.4"}),
+    "TRG_RV6_Truth": ("dialogue", (-1700, 0, GROUND), (300, 300, 240), "RV6B.5", "", {}),
+    "TRG_RV6_Crackdown": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV6B.6",
+                          "Timeline Sight — the crackdown order, on the wall", {"hold": 3.0}),
+    "TRG_RV6_Recording": ("collectible", (800, 0, GROUND), (300, 300, 240), "RV6B.7", "",
+                          {"mesh": "Recording5"}),
+    "TRG_RV6_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "RV6B.8", "",
+                       {"to": (0, 0, GROUND), "return": True}),
 }
 
 DIALOGUE = {
@@ -463,6 +540,18 @@ DIALOGUE = {
         ("delay_crackdown", "Delay the crackdown — hold the orders for one more night.",
          "You delay it. The orders wait on the desk, unsigned. The city gets one more quiet night."),
     ],
+    "RV6B.3": [
+        ("disband", "Disband the Squad — send them home, tonight.",
+         "You disband them. The Squad stops being a squad, and starts being people again."),
+        ("keep_squad", "Keep them on the streets — the city still needs order.",
+         "You keep them out. The streets stay quiet, because the Squad is on them."),
+    ],
+    "RV6B.5": [
+        ("tell_truth", "Tell the city the truth — about the wall, and what it cost.",
+         "You tell them. The broadcast is honest, for once, and the city hears it."),
+        ("keep_lie", "Keep the lie — the city is not ready for the truth.",
+         "You keep it. The broadcast says what it always says, and the city believes what it always believed."),
+    ],
 }
 
 # beat id -> effects the director applies on completion.
@@ -474,6 +563,7 @@ BEAT_EFFECTS = {
     "RV2B.6": {"flag": "rivers_recording_2"},
     "RV4B.6": {"flag": "rivers_recording_3"},
     "RV5B.7": {"flag": "rivers_recording_4"},
+    "RV6B.7": {"flag": "rivers_recording_5"},
 }
 
 # The four recordings — Rivers' own words, kept in this module (see
@@ -487,6 +577,8 @@ RECORDINGS = {
                            "Isabella. I tried to fix it. I broke it worse. If Josh finds this — son, I am sorry. The machine is yours now. Do better than I did."),
     "rivers_recording_4": ("Recording 4 — the crackdown",
                            "The curfew is in force. If Josh finds this — son, I signed things I should not have signed. Do not sign them twice."),
+    "rivers_recording_5": ("Recording 5 — the last order",
+                           "If Josh finds this — son, I disbanded them. Or I didn't. Either way, the city is yours now. Do not sign what I signed. Do not keep what I kept."),
 }
 
 

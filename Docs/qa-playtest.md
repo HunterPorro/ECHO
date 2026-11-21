@@ -173,7 +173,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD3-03 | Hub deepening 3 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`banners_asked_colour`, `market_haggled`, `bridge_asked_lamp`, `wire_ran_it`, `shop_bought_candles`, `archive_asked_ledger`) and the follow-up line prints | NOT RUN |
 | HD3-04 | Hub deepening 3 encounters: 8 new (painter, market crier, ferry singer, bridge lamp, radio listener, night watch, reader, returner) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
 | HD3-05 | Hub deepening 3 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_gold_banner` in S1, read `hub3_note_archive` at ch. E, open `hub3_talk_archivist` in S5; check the Journal shows 55 Echoes / 44 journals / 58 conversations | NOT RUN |
-| HD3-06 | Hub deepening 3 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 169 beats / 339 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD3-06 | Hub deepening 3 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 171 beats / 343 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 46 beats, 5 maps
 | # | Case | How | Status |
@@ -208,7 +208,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
-### Rivers interludes (RV1–RV5) — 36 beats, 1 new map (office)
+### Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)
 | # | Case | How | Status |
 |---|---|---|---|
 | RV-01 | RV1: give the order → `rivers_order_given`; hold it → `rivers_order_held` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
@@ -221,14 +221,24 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | RV2-04 | RV5: RV5B.6 reads `rivers_signed_ruling` | Play RV5B.6 after signing the ruling, then after refusing it; the sight text names the ruling either way | NOT RUN |
 | RV2-05 | RV5: unlock gate — locked before Josh ch. 16 and before the field rig (13b) | Try `D.start_chapter("RV5")` on a ch. 15 save and on a ch. 16 save without the rig; check the lock message | NOT RUN |
 | RV2-06 | RV5: the sweep is never staged, only the signature | Play the whole interlude; confirm no combat prompt, no squad-on-street beat, no fixed-point touch | NOT RUN |
+| RV3-01 | RV6: disband the Squad → `rivers_disbanded_squad`; keep them → `rivers_kept_squad` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
+| RV3-02 | RV6: tell the truth → `rivers_told_truth`; keep the lie → `rivers_kept_lie` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
+| RV3-03 | RV6: the posts puzzle | Link a unit to the main-street post (rejected, the city would see them), then link all three units to their quiet posts (completes) | NOT RUN |
+| RV3-04 | RV6: Recording Five | Take it on the desk; check `rivers_recording_5` + the journal text | NOT RUN |
+| RV3-05 | RV6: RV6B.6 reads `rivers_signed_crackdown` | Play RV6B.6 after signing the crackdown, then after delaying it; the sight text names the order either way | NOT RUN |
+| RV3-06 | RV6: unlock gate + return — locked before Josh ch. 17, returns to ch. 17 on L_Josh_Campus; the disbanding is a signature, never a scene | Try `D.start_chapter("RV6")` on a ch. 16 save (locked); play it, confirm no combat prompt, no squad-on-street beat, no fixed-point touch, and the return lands on ch. 17 | NOT RUN |
 
-### Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 4
+### Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)
 | # | Case | How | Status |
 |---|---|---|---|
 | SV-01 | Checksum guard: tamper → .bak fallback | Save, edit a flag in the save file, reload: the tampered file is rejected and the .bak loads instead | NOT RUN |
 | SV-02 | Chapter select: locked chapters refuse, detour states apply | On a ch. 12 save, load ch. 19 (refuses); load ch. 7 (S1); on a save with T3B.12 done, load ch. 7 (S1b) | NOT RUN |
 | SV-03 | NG+ carry-over: Rivers + historic flags kept, progress flags dropped | Finish ch. E with `rivers_order_given` + `saved_cai_lun` + `trial2_complete` set; start NG+: the first two carry, the third does not | NOT RUN |
 | SV-04 | Autosave checkpoints: one per handoff | Play through B12, T2B.12, J17.4: an autosave fires at each; quit mid-chapter and reload from the autosave slot | NOT RUN |
+| SV2-01 | Named save slots: 3 manual + autosave, menu and save system agree | Save the same game into slot_1, slot_2, slot_3 and autosave; load each back and check chapter, state, flags and playtime match; try slot_9 (refuses) | NOT RUN |
+| SV2-02 | Backup rotation: .bak, .bak1, .bak2 | Save four times in a row; check .bak/.bak1/.bak2 exist and hold the 3rd, 2nd and 1st saves; corrupt the main file, reload (falls to .bak); corrupt the .bak too, reload (falls to .bak1) | NOT RUN |
+| SV2-03 | Playtime tracking: shown in the slot summary, survives save/load | Play ~10 minutes, save, check the slot summary shows ~10 minutes; reload and check the playtime is still there; load a v4 save and check playtime reads 0.0 (unknown, not corrupt) | NOT RUN |
+| SV2-04 | Rivers autosave checkpoints: one per interlude, on its return beat | Play through RV1B.7, RV5B.8 and RV6B.8: an autosave fires at each return; quit mid-interlude and reload from the autosave slot | NOT RUN |
 | RV-05 | Unlock gate: RV1 locked before Josh ch. 8; all locked before the field rig (13b) | Try `D.start_chapter("RV1")` on a ch. 7 save and on a ch. 8 save without the rig; check the lock message | NOT RUN |
 
 ### Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)

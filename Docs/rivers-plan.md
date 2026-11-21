@@ -1,4 +1,4 @@
-# Rivers interludes RV1–RV5 — play as Rivers, memories only (Nov 21, 2026)
+# Rivers interludes RV1–RV6 — play as Rivers, memories only (Nov 21, 2026)
 
 Full plan: `Docs/rivers-plan.md` (this file). Built Nov 21, 2026.
 Hunter keeps asking to go deeper on the current sections, and the one
@@ -7,7 +7,7 @@ is Rivers, but it is a straight line: gala, robbery, funeral, lab,
 Trial 1. These four interludes are the other side of the story — the
 decisions Josh only ever sees the consequences of.
 
-## The five interludes (36 beats, 36 triggers, 7 beats each — RV5 has 8)
+## The six interludes (44 beats, 44 triggers, 7 beats each — RV5 and RV6 have 8)
 
 | # | Name | Unlock (Josh ch.) | Map / state | What happens |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@ L_Josh_Campus, RV4 → 19 / L_Miami1989).
 
 ## Systems touched (same pattern as the rescue beats)
 
-`rivers_beats.py` (36 beats, 36 triggers, 5 dialogue, 4 puzzles),
+`rivers_beats.py` (44 beats, 44 triggers, 7 dialogue, 5 puzzles),
 `rivers_levels.py` (office greybox), `rivers_runtime.py` (PIE
 director, Slate tick — same shape as `anchors_runtime.py`),
 `game_state.chapter_reached()` (new helper), `dialogue.py`
@@ -152,5 +152,41 @@ loaded — build those stages first (`anchors`, `intro`).
   real office assets (Fab / Megascans), no baked lighting.
 - The UMG dialogue widget (console picks only, same as every other
   director); VO recording (placeholders only).
+
+## Deepening 2 (Nov 21, 2026, sprint 9 of the second 10): RV6 "The Last Order"
+
+RV6 is the sixth interlude — 8 beats, after Josh ch. 17, in S4, on
+`L_Rivers_Office` (no new map). The portal jump happened, the lab is
+empty, and Rivers is left with the city and the Squad.
+
+- **RV6B.1 The Office, After the Jump** — objective, walk to the desk.
+- **RV6B.2 The Wall Map, One More Time** — Timeline Sight, 3 s hold,
+  the crackdown districts circled in red.
+- **RV6B.3 Disband the Squad** — dialogue, real choice: disband them
+  (`rivers_disbanded_squad`) or keep them on the streets
+  (`rivers_kept_squad`).
+- **RV6B.4 The Posts** — link puzzle, new `RIVERS_POSTS` /
+  `RIVERS_POST_TASKS`: match each remaining unit to its post. The
+  decoy is the loud option (march down the main street, where the
+  city would see them); the plan is quiet, like RV1B.4.
+- **RV6B.5 Tell Them the Truth** — dialogue, real choice: tell the
+  city the truth (`rivers_told_truth`) or keep the lie
+  (`rivers_kept_lie`).
+- **RV6B.6 The Crackdown, On the Wall** — Timeline Sight, reads
+  `rivers_signed_crackdown` (the order RV5B.3 signed or delayed).
+- **RV6B.7 Recording Five** — collectible, `rivers_recording_5`,
+  the fifth recording.
+- **RV6B.8 Back to Josh** — shift return to ch. 17 on
+  `L_Josh_Campus`.
+
+Same rules as RV1–RV5, validator-enforced: a board-room decision,
+never a playable killing; the disbanding is a signature, never a
+scene on the street; the sweep itself is never staged, only the
+signature; no timeline move, no micro-ripple, no fixed-point touch
+(`isabella_death` absent). All five new `rivers_*` flags are NG+
+carry flags (the `rivers_` prefix). Office mock is now 133 actors
+(117 + 8 triggers + 8 notes), budget raised 120 → 150 (hub
+precedent). QA RV3-01–RV3-06 in `Docs/qa-playtest.md`, all NOT RUN.
+Full plan: `Docs/rivers-save-deep2-plan.md`.
 - Reading the rivers flags in the epilogue lenses is a future
   decision, not built here.

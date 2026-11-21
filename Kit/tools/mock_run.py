@@ -538,7 +538,7 @@ def _rivers_checks():
     """Rivers slice guards: the office map only (RV3/RV4 reuse the
     robbery-night and lab maps, built by their own stages). Every
     office beat has its trigger volume and a Note, one PlayerStart,
-    lights applied. 22 office beats (RV1 + RV2 + RV5), 3 of the 4 office
+    lights applied. 30 office beats (RV1 + RV2 + RV5 + RV6), 3 of the 4 office
     lights are point lights (TerraceMoon is directional)."""
     import echo_kit.rivers_beats as RB
     import echo_kit.rivers_levels as RLv
@@ -547,10 +547,10 @@ def _rivers_checks():
     office_beats = [b for b in RB.BEATS if b["map"] == RB.MAP_OFFICE]
     office_triggers = [t for t, trig in RB.TRIGGERS.items()
                        if RB.beat(trig[3])["map"] == RB.MAP_OFFICE]
-    if len(RB.BEATS) != 36:
-        bad.append("%d rivers beats (want 36)" % len(RB.BEATS))
-    if len(office_beats) != 22:
-        bad.append("%d office beats (want 22, RV1 + RV2 + RV5)" % len(office_beats))
+    if len(RB.BEATS) != 44:
+        bad.append("%d rivers beats (want 44)" % len(RB.BEATS))
+    if len(office_beats) != 30:
+        bad.append("%d office beats (want 30, RV1 + RV2 + RV5 + RV6)" % len(office_beats))
     if SPAWNED["unreal.TriggerBox"] != len(office_triggers):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(office_triggers)))
     if SPAWNED["unreal.Note"] != len(office_beats):

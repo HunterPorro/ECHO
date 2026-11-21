@@ -732,6 +732,22 @@ CHOICE_EFFECTS = {
         "flag": "rivers_delayed_crackdown",
         "followup": "The crackdown waits one more night. The orders stay on the desk, unsigned.",
     },
+    ("RV6B.3", "disband"): {
+        "flag": "rivers_disbanded_squad",
+        "followup": "The Squad stops being a squad, and starts being people again.",
+    },
+    ("RV6B.3", "keep_squad"): {
+        "flag": "rivers_kept_squad",
+        "followup": "The streets stay quiet, because the Squad is on them.",
+    },
+    ("RV6B.5", "tell_truth"): {
+        "flag": "rivers_told_truth",
+        "followup": "The broadcast is honest, for once, and the city hears it.",
+    },
+    ("RV6B.5", "keep_lie"): {
+        "flag": "rivers_kept_lie",
+        "followup": "The broadcast says what it always says, and the city believes what it always believed.",
+    },
     # Lab / FAR deepening 2 (sprint 2 of the second 10): one real choice
     # per new dialogue beat — the flag is what the present remembers,
     # not a branch. Each beat still ends the same way. The RECRUIT and

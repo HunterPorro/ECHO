@@ -164,6 +164,13 @@ BEAT_LIGHTS = {
     "RV5B.2": {"OfficeLamp": 1.4},
     "RV5B.5": {"BoardLamp": 1.5},
     "RV5B.6": {"OfficeLamp": 1.3},
+    # RV6 (the last order, S4 office): the wall map one more time
+    # (RV6B.2), the boardroom lamp carries the last broadcast
+    # (RV6B.5), the crackdown order on the wall (RV6B.6) is lit like
+    # the ruling itself (RV2B.2 / RV5B.6).
+    "RV6B.2": {"OfficeLamp": 1.4},
+    "RV6B.5": {"BoardLamp": 1.5},
+    "RV6B.6": {"OfficeLamp": 1.3},
     # Trials 2-7: the fire glows in the tenement (T2B.6), the hall dims
     # for the fundraiser (T3B.4), the site floods go dark on the swap
     # (T4B.5), the archive lamp is the only light (T5B.4), the street

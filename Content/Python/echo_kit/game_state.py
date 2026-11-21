@@ -214,18 +214,135 @@ AUTOSAVE_CHECKPOINTS = {
 }
 
 
+# Autosave checkpoints for the Rivers interludes: one per interlude,
+# on its return beat. They are a separate dict because interlude
+# chapters ("RV1".."RV6") are not campaign chapters and must never
+# appear in CHAPTER_MAP or chapter select. autosave_due() checks both
+# dicts; autosave_points() lists the campaign checkpoints first, then
+# the interludes, in interlude order.
+AUTOSAVE_CHECKPOINTS_RIVERS = {
+    "RV1": ("RV1B.7", "interlude complete — back to chapter 8"),
+    "RV2": ("RV2B.7", "interlude complete — back to chapter 12"),
+    "RV3": ("RV3B.7", "interlude complete — back to chapter 15"),
+    "RV4": ("RV4B.7", "interlude complete — back to chapter 19"),
+    "RV5": ("RV5B.8", "interlude complete — back to chapter 16"),
+    "RV6": ("RV6B.8", "interlude complete — back to chapter 17"),
+}
+
+
 def autosave_points(gs):
     """[(chapter, beat, label)] for the autosave checkpoints this save
-    has already passed, in campaign order."""
-    return [(ch, beat, label)
-            for ch, (beat, label) in AUTOSAVE_CHECKPOINTS.items()
-            if beat in gs.completed_beats]
+    has already passed, in campaign order, then interlude order."""
+    points = [(ch, beat, label)
+              for ch, (beat, label) in AUTOSAVE_CHECKPOINTS.items()
+              if beat in gs.completed_beats]
+    points += [(ch, beat, label)
+               for ch, (beat, label) in AUTOSAVE_CHECKPOINTS_RIVERS.items()
+               if beat in gs.completed_beats]
+    return points
 
 
 def autosave_due(gs, beat_id):
     """Is `beat_id` an autosave checkpoint (whether or not this save
     has reached it yet)? The directors call this on beat completion."""
-    return beat_id in {beat for beat, _label in AUTOSAVE_CHECKPOINTS.values()}
+    return beat_id in ({beat for beat, _label in AUTOSAVE_CHECKPOINTS.values()} |
+                       {beat for beat, _label in AUTOSAVE_CHECKPOINTS_RIVERS.values()})
+
+
+# ---------------------------------------------------------------------------
+# Save system deepening 2 (Nov 21, 2026, sprint 9 of the second 10):
+# named save slots, backup rotation, playtime tracking. The menus
+# mirror these (menus.save_to_slot / load_from_slot delegate here);
+# this module is the arbiter, and echo_validate._save_deep2 checks the
+# two agree instead of trusting either one alone.
+# ---------------------------------------------------------------------------
+
+# Named save slots: 3 manual slots + autosave, each a campaign save
+# file in the Saved dir. The slot filenames are the contract — the
+# menus show the same four slots, and a slot file is a plain save
+# (same format, same checksum), so any slot loads like the main save.
+SAVE_SLOTS = ("slot_1", "slot_2", "slot_3", "autosave")
+SLOT_FILENAMES = {"slot_1": "ECHO_save_slot1.json",
+                  "slot_2": "ECHO_save_slot2.json",
+                  "slot_3": "ECHO_save_slot3.json",
+                  "autosave": "ECHO_save_autosave.json"}
+
+
+def slot_path(slot, directory):
+    """The file for a slot. Raises ValueError on an unknown slot —
+    the menu never silently writes a save to a made-up slot."""
+    if slot not in SAVE_SLOTS:
+        raise ValueError("unknown save slot %s" % slot)
+    if not directory:
+        return None
+    return os.path.join(directory, SLOT_FILENAMES[slot])
+
+
+def save_to_slot(gs, slot, directory):
+    """Write the campaign save into a slot. Returns the path or None."""
+    path = slot_path(slot, directory)
+    if path is None:
+        return None
+    return path if gs.save(path) else None
+
+
+def load_from_slot(slot, directory):
+    """Load a campaign save from a slot. Missing / corrupt -> a fresh game."""
+    path = slot_path(slot, directory)
+    if path is None:
+        return GameState()
+    return GameState.load(path)
+
+
+def slot_summary_file(slot, directory):
+    """What a save slot shows on the menu, read from the slot file:
+    chapter, state, progress, playtime, and whether the file is a
+    well-formed save. None when the slot is empty; valid False when
+    the file exists but fails validation (the menu shows it as
+    corrupt, it never loads it)."""
+    path = slot_path(slot, directory)
+    if path is None or not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except Exception:
+        return {"slot": slot, "valid": False, "chapter": "?", "timeline_sid": "?"}
+    errors = validate_save_dict(d)
+    if errors:
+        return {"slot": slot, "valid": False, "chapter": d.get("chapter", "?"),
+                "timeline_sid": d.get("timeline_sid", "?"), "errors": errors}
+    return {"slot": slot, "valid": True, "chapter": d.get("chapter", "P"),
+            "timeline_sid": d.get("timeline_sid", "S0"),
+            "beats_done": len(d.get("completed_beats", [])),
+            "quests_done": len(d.get("quests_done", [])),
+            "erased": len(d.get("erased_log", [])),
+            "headache": round(float(d.get("headache", 0.0)), 1),
+            "playtime_seconds": round(float(d.get("playtime_seconds", 0.0) or 0.0), 1),
+            "save_version": d.get("save_version", SAVE_VERSION)}
+
+
+# Backup rotation: how many backup files a save keeps. save() rotates
+# .bak -> .bak1 -> .bak2 (dropping the oldest) before writing, so a
+# save that was good three writes ago is still there. load() tries
+# them in order after the main file and .bak.
+BACKUP_KEEP = 3
+
+
+def rotate_backups(path):
+    """Rotate the backups of `path`: .bak1 -> .bak2 (the old .bak2 is
+    dropped), .bak -> .bak1, path -> .bak. Missing files are skipped;
+    a failed rotation never raises — the save still writes."""
+    if not path or not os.path.exists(path):
+        return
+    try:
+        if os.path.exists(path + ".bak1"):
+            os.replace(path + ".bak1", path + ".bak2")
+        if os.path.exists(path + ".bak"):
+            os.replace(path + ".bak", path + ".bak1")
+        os.replace(path, path + ".bak")
+    except Exception:
+        pass
 
 
 def _save_checksum(payload):
@@ -266,6 +383,14 @@ def validate_save_dict(d):
     else:
         if not 0.0 <= headache <= 100.0:
             errors.append("headache %s is out of range 0..100" % (headache,))
+    if "playtime_seconds" in d:
+        try:
+            playtime = float(d["playtime_seconds"])
+        except (TypeError, ValueError):
+            errors.append("playtime_seconds %r is not a number" % (d["playtime_seconds"],))
+        else:
+            if playtime < 0:
+                errors.append("playtime_seconds %s is negative" % (playtime,))
     if not isinstance(d.get("completed_beats", []), list):
         errors.append("completed_beats is not a list")
     if not isinstance(d.get("flags", []), list):
@@ -313,7 +438,11 @@ TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
 # .bak, like a corrupt file); the chapter-select and NG+ carry-over
 # rules below are code now, not menu-only. A v3 save loads fine —
 # a missing checksum means "legacy", never "corrupt".
-SAVE_VERSION = 4
+# v5 (Nov 21, 2026): playtime_seconds in every save, named save slots
+# (slot_1/2/3 + autosave) with a slot contract in this module, and
+# backup rotation (.bak, .bak1, .bak2) on every save. A v4 save loads
+# fine — a missing playtime means "unknown", never corrupt.
+SAVE_VERSION = 5
 
 
 class GameState:
@@ -328,6 +457,10 @@ class GameState:
         self.erased_log = []
         self.flags = set()
         self.headache = 0.0
+        # Playtime (seconds, all sessions on this save). Tracked by the
+        # directors, which call record_playtime() on save; the menus
+        # show it in the slot summary. 0.0 means "unknown" on a v4 save.
+        self.playtime_seconds = 0.0
         self.dialogue_log = []   # [{beat, tag, timed_out}] — the picks, in order
         # New Game+ (epilogue.py): a NG+ run keeps found flags and the
         # chapters reached in earlier cycles, and replays from the
@@ -588,6 +721,19 @@ class GameState:
         self.headache = max(0.0, min(100.0, self.headache + amount))
         return self.headache
 
+    # -- playtime ------------------------------------------------------------
+    def record_playtime(self, seconds):
+        """Add `seconds` of playtime to the save (a session's length,
+        reported by the director on save). Negative or non-numeric
+        input is ignored; the total never goes backwards."""
+        try:
+            seconds = float(seconds)
+        except (TypeError, ValueError):
+            return self.playtime_seconds
+        if seconds > 0:
+            self.playtime_seconds += seconds
+        return self.playtime_seconds
+
     # -- serialisation ---------------------------------------------------------
     def to_dict(self):
         payload = {"save_version": SAVE_VERSION,
@@ -597,6 +743,7 @@ class GameState:
                    "quests_done": sorted(self.quests_done),
                    "erased_log": [list(e) for e in self.erased_log],
                    "flags": sorted(self.flags), "headache": self.headache,
+                   "playtime_seconds": round(self.playtime_seconds, 1),
                    "dialogue_log": [dict(e) for e in self.dialogue_log],
                    "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
                    "ngplus_chapters": sorted(self.ngplus_chapters)}
@@ -635,6 +782,10 @@ class GameState:
             gs.headache = max(0.0, min(100.0, float(d.get("headache", 0.0))))
         except (TypeError, ValueError):
             gs.headache = 0.0
+        try:
+            gs.playtime_seconds = max(0.0, float(d.get("playtime_seconds", 0.0) or 0.0))
+        except (TypeError, ValueError):
+            gs.playtime_seconds = 0.0
         gs.dialogue_log = [dict(e) for e in (d.get("dialogue_log", []) or [])]
         gs.ngplus = bool(d.get("ngplus", False))
         try:
@@ -648,18 +799,15 @@ class GameState:
     def save(self, path):
         """Atomic save: write a temp file, then os.replace() it over the
         old save, so a crash mid-write never leaves a half-written
-        file. The previous save is kept as <path>.bak."""
+        file. The previous saves are kept as <path>.bak, .bak1, .bak2
+        (rotate_backups, above)."""
         if not path:
             return False
         try:
             tmp = path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(self.to_dict(), fh, indent=2, sort_keys=True)
-            try:
-                if os.path.exists(path):
-                    os.replace(path, path + ".bak")
-            except Exception:
-                pass
+            rotate_backups(path)
             os.replace(tmp, path)
             return True
         except Exception:
@@ -668,9 +816,11 @@ class GameState:
     @classmethod
     def load(cls, path):
         """Load a save; if the main file is corrupt or unreadable, fall
-        back to the .bak, and if that fails too, start fresh (never crash
-        the game on a bad save)."""
-        for candidate in (path, (path + ".bak") if path else None):
+        back to the .bak, then .bak1, then .bak2, and if they all fail,
+        start fresh (never crash the game on a bad save)."""
+        for candidate in (path, (path + ".bak") if path else None,
+                          (path + ".bak1") if path else None,
+                          (path + ".bak2") if path else None):
             try:
                 if candidate and os.path.exists(candidate):
                     with open(candidate, encoding="utf-8") as fh:

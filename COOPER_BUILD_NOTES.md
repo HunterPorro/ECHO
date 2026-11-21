@@ -3507,3 +3507,119 @@ only through `80ef2d3`, and its part links expire Nov 23, 07:26
 UTC); build the 36 new beats in PIE on `L_Hub_Lakemont` and run
 HD3-01–HD3-06 (all NOT RUN); VO recording for the 6 new beats.
 Everything in "Still needs the laptop" from §51 still stands.
+
+## §53 — Sprint 9 of the second 10: Rivers interludes + save deepening 2 (Nov 21, 2026)
+
+RV6 "The Last Order" (8 beats, Rivers 36 → 44) + 4 new save-system
+features (SAVE_VERSION 4 → 5). No new map, no new assets.
+
+**RV6** (after Josh ch. 17, S4, `L_Rivers_Office`): RV6B.1 arrival
+(objective), RV6B.2 wall map (Sight, 3 s hold), RV6B.3 disband the
+Squad / keep them (dialogue, real choice →
+`rivers_disbanded_squad` / `rivers_kept_squad`), RV6B.4 The Posts
+(link puzzle, new `RIVERS_POSTS` / `RIVERS_POST_TASKS` — the decoy
+is the loud main-street post, the plan is quiet like RV1B.4),
+RV6B.5 tell the truth / keep the lie (dialogue, real choice →
+`rivers_told_truth` / `rivers_kept_lie`), RV6B.6 crackdown order on
+the wall (Sight, reads `rivers_signed_crackdown`), RV6B.7 Recording
+Five (`rivers_recording_5`), RV6B.8 return to ch. 17 on
+`L_Josh_Campus`. Same rules as RV1–RV5, validator-enforced: board-
+room decision only, the disbanding is a signature never a scene,
+the sweep never staged, no timeline move, no micro-ripple, no
+fixed-point touch, `isabella_death` absent. Wiring: `rivers_beats`
+(beats/triggers/DIALOGUE/BEAT_EFFECTS/RECORDINGS/CHAPTERS/UNLOCKS/
+RETURN_MAP), `dialogue.py` CHOICE_EFFECTS +4, `puzzles.py` (RV6B.4
++ the `RIVERS_POSTS` datasets), `lighting.py` BEAT_LIGHTS +3 (same
+intensities as the RV5 set), `vo_script.py` +2 beats / 4 lines
+(Rivers), `rivers_runtime.py` (CHAPTER_ORDER + RV6, CHAPTER_NAMES
++ "The Last Order", recording list + RV6B.7). All five new
+`rivers_*` flags are NG+ carry flags via the `rivers_` prefix.
+
+**Save deepening 2** (all in `game_state.py`, menus delegate):
+(1) Named save slots — `SAVE_SLOTS` (slot_1/2/3 + autosave),
+`SLOT_FILENAMES`, `save_to_slot` / `load_from_slot` /
+`slot_summary_file`; an unknown slot raises ValueError on both
+sides; an empty slot reads as None; a corrupt slot file reports
+`valid: False` with its validation errors and never loads.
+`menus.py`'s old local slot copies are gone — it delegates.
+(2) Backup rotation — `BACKUP_KEEP = 3`, `rotate_backups(path)`
+(.bak1 → .bak2, .bak → .bak1, old save → .bak) on every `save()`;
+`load()` falls back through .bak, .bak1, .bak2. A failed rotation
+never raises. (3) Playtime tracking — `playtime_seconds` (0.0 new,
+"unknown" on a v4 save), `record_playtime(seconds)` ignores
+negative/non-numeric input, round-tripped in to_dict/from_dict,
+validated (negative fails), shown in the slot summary.
+(4) Rivers autosave checkpoints — `AUTOSAVE_CHECKPOINTS_RIVERS`,
+one per interlude on its return beat (RV1B.7 … RV6B.8); a separate
+dict because interlude chapters are never campaign chapters and
+must never reach CHAPTER_MAP or chapter select; `autosave_due()`
+checks both dicts, `autosave_points()` lists campaign first, then
+interludes in order.
+
+**Real bugs caught while building (all fixed before commit):**
+(1) My first validator draft checked the new flags against
+`NGPLUS_CARRY_FLAGS_EXACT` — rivers flags are carried by the
+`rivers_` prefix, not the exact list, so the check would have
+failed for every rivers flag, old and new. Rewrote it to run the
+real `ngplus_carry_flags()` on a GameState holding the five flags.
+(2) The `puzzles.py` self-check set literal was missing `RV6B.4`
+(the error-message string had it, the set did not) — added it.
+(3) `echo_validate._puzzles` pinned 49 puzzles — now 50.
+(4) `audit6._doc_counts` verifies doc claims against measured
+values, so the 181/169/164 claims in game-systems.md,
+qa-playtest.md (HD3-06 row), audio-menus-accessibility.md and
+editor_tools.py all had to move to 183/171/166 together with the
+docs themselves — six claim entries in audit6, plus the
+editor_tools string.
+
+**Pins moved:** echo_validate `_rivers` (44 beats, RV6 chapter/
+unlock/return/reads/choices/puzzle/recording/NG+ checks, RV6B.4
+solve + decoy-reject, chapter_reached RV6 boundary),
+`_save_deep` (slot agreement + round-trip for all 4 slots,
+unknown-slot raises, empty slot None, backup rotation + fallback
+chain, playtime record/validate/round-trip, v4 legacy load,
+6 Rivers autosave checkpoints), `_vo_script` 169/339 → 171/343,
+`_accessibility` 181 → 183 subtitled, `_qa_audit_10` 299 → 309
+QA cases. audit6 MEASURED_MOCK rivers 117 → 133, rivers NOTE
+36/36 → 44/44, doc-count claims 181/169/164 → 183/171/166.
+performance `L_Rivers_Office` 117 → 133 actors, budget 120 → 150
+(hub precedent; stage budget was already 150). mock_run
+`_rivers_checks` 36 → 44 beats, 22 → 30 office beats
+(RV1+RV2+RV5+RV6).
+
+**Live-doc fixes along the way:** `Docs/game-systems.md`
+(762 in the data with 44 Rivers, 874 triggers, 183/171/343, 166
+dialogue + 5 barks, save v5 + slots/rotation/playtime/Rivers
+autosaves, both "Campaign total is now" blocks),
+`Docs/rivers-plan.md` (six interludes, 44/44, 7 dialogue, 5
+puzzles, new deepening-2 section), `Docs/vo-script.md` (171 beats
+/ 343 lines, Rivers row 7 beats / 14 lines, +2 Rivers beats in the
+scripted-in paragraph), `Docs/audio-menus-accessibility.md`
+(subtitles 183, 166 dialogue beats), `Docs/qa-playtest.md`
+(RV3-01–RV3-06, SV2-01–SV2-04, save header v5, HD3-06 row
+171/343). New `Docs/rivers-save-deep2-plan.md`. Dated plan docs
+keep their at-the-time totals per the sprint-10 rule — notably
+`Docs/UNREAL-BUILD-GUIDE.md` and `Docs/GROK-HANDOFF.md` still
+carry the pre-sprint totals (718/754, 866 triggers, 181/169/339,
+164 dialogue, 49 puzzles, save v4); a refresh pass is due in
+sprint 10 (QA audit), same as the first 10.
+
+**Totals now:** 762 beats in the data (718 campaign + 44 Rivers),
+874 triggers, 59 quests, 166 dialogue beats / 336 options, 183
+subtitled, 171 VO beats / 343 lines (scripted, none recorded),
+50 puzzles, 309 distinct QA cases (all NOT RUN), save v5, office
+mock 133 actors (budget 150).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 48 after this commit — the Nov 21 bundle covers only
+through `80ef2d3`, and its part links expire Nov 23, 07:26 UTC);
+build the `rivers` stage in PIE on `L_Rivers_Office` and run
+RV3-01–RV3-06 + SV2-01–SV2-04 (all NOT RUN); the directors must
+call `record_playtime()` on save and the slot screens are not
+built as UMG widgets yet (the slot contract is code); VO
+recording for the 2 new beats. Everything in "Still needs the
+laptop" from §52 still stands.

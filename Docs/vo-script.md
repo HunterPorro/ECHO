@@ -1,8 +1,8 @@
 # VO Script — ECHO
 
 Full spoken lines for the dialogue beats, scripted not recorded.
-Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 169 beats,
-339 lines — every VO beat in the game, scripted). Validator:
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 171 beats,
+343 lines — every VO beat in the game, scripted). Validator:
 `vo_script.validate_vo_script()`, wired into
 `echo_validate.py` as `_vo_script`.
 
@@ -27,7 +27,7 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 169 beats, 339 lines (complete)
+## Coverage — 171 beats, 343 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|
@@ -37,11 +37,11 @@ claims a recording exists, and the validator enforces that.
 | Trials 2–7 | T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.3a, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T4B.2a, T4B.4, T4B.4a, T5B.2a, T5B.4, T5B.5a, T6B.2a, T6B.4, T6B.4b, T7B.2a, T7B.3, T7B.5a | 60 |
 | Anchors | A2B.5, A2B.7c, A3B.4, A4B.6, A4B.7b | 16 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
-| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3 | 10 |
+| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3, RV6B.3, RV6B.5 | 14 |
 | Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_RECRUIT.B5, Q_HUB_RESCUE.B5, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_LAB_SEWER.B3, Q_S0_BANNERS.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S1_MARKET.B5, Q_S2_BRIDGE.B5, Q_S2_SHELTER.B5, Q_S3_CARAVAN.B2, Q_S3_CARAVAN.B5, Q_S3_CHECKPOINT.B5, Q_S3_PRINT.B5, Q_S3_WIRE.B5, Q_S4_SHOP.B5, Q_S4_WINDOW.B5, Q_S5_ARCHIVE.B5, Q_S5_LIBRARY.B5 | 64 |
 | Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5, H16B.5, H17B.5, H18B.5, H19B.5, H20B.5 | 52 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
-| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3 | 10 |
+| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3, RV6B.3, RV6B.5 | 14 |
 
 Every dialogue beat in the game is scripted now — the 68 beats that
 still had only registry placeholders are done (133 lines), in the
@@ -49,7 +49,8 @@ same shape as the first 40, plus the 6 hub-deepening-2 dialogue beats
 (12 lines) scripted in the same shape, plus the 5 lab / FAR
 deepening 2 dialogue beats (10 lines) scripted in the same shape,
 plus the 6 hub-deepening-3 dialogue beats (12 lines) scripted in
-the same shape.
+the same shape, plus the 2 Rivers deepening 2 dialogue beats
+(4 lines) scripted in the same shape.
 The validator enforces coverage: any
 beat `audio.vo_lines()` knows that `VO_SCRIPT` does not is an error,
 so a dialogue beat added later fails validation until its lines are

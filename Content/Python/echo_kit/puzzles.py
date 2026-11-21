@@ -475,6 +475,21 @@ RIVERS_CRACKDOWN_ORDERS = {
     "broadcast_order": ("Broadcast the warning — the targets would hear it first. Wrong.", False),
 }
 
+# RV6B.4: the posts — match each remaining unit to its post. The
+# decoy is the loud option (march down the main street, where the
+# city would see them); the plan is quiet, like RV1B.4.
+RIVERS_POSTS = {
+    "unit_north": ("Unit North — the bridge team, holding the north span", "post_bridge"),
+    "unit_yard": ("Unit Yard — the yard team, at the rail depot", "post_depot"),
+    "unit_roof": ("Unit Roof — the roof team, above the plaza", "post_plaza"),
+}
+RIVERS_POST_TASKS = {
+    "post_bridge": "Post — hold the north bridge, quietly",
+    "post_depot": "Post — watch the rail depot, out of sight",
+    "post_plaza": "Post — hold the plaza roof, unseen",
+    "post_street": "Post — march down the main street (a decoy: the city would see them)",
+}
+
 # RV4B.4: the lab steps, one last time — portal, anchor, return.
 RIVERS_LAB_STEPS = [
     ("step_portal", "1. Open the portal — hold the tear"),
@@ -568,6 +583,8 @@ PUZZLES = {
                "prompt": "Place the 3 lab steps in order."},
     "RV5B.4": {"type": "pick", "beat": "RV5B.4",
                "prompt": "Pick the order the crackdown runs on. One order is the one it runs on."},
+    "RV6B.4": {"type": "link", "beat": "RV6B.4",
+               "prompt": "Link each remaining unit to its post (3 links, any order)."},
     # Trials / anchors deepening 2 (Nov 21): two pick puzzles, one per
     # trial that did not already have a post-snap-back puzzle.
     "T3B.12d": {"type": "pick", "beat": "T3B.12d",
@@ -598,7 +615,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
-                 "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS)}
+                 "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS),
+                 "RV6B.4": (RIVERS_POSTS, RIVERS_POST_TASKS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
                   "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
@@ -761,8 +779,8 @@ def validate_puzzles():
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
-                       "T2B.12f", "T5B.7e"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e" % sorted(PUZZLES))
+                       "T2B.12f", "T5B.7e", "RV6B.4"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e/RV6B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
@@ -871,6 +889,16 @@ def validate_puzzles():
     ok, _m = s.pick("curfew_order")
     if not ok or not s.done:
         errors.append("crackdown puzzle did not complete on the curfew order")
+    s = PuzzleSession("RV6B.4")
+    ok, _m = s.link("unit_north", "post_street")
+    if ok or s.wrong != 1:
+        errors.append("posts puzzle accepted the loud decoy post")
+    for uid, (_l, c) in RIVERS_POSTS.items():
+        ok, _m = s.link(uid, c)
+        if not ok:
+            errors.append("posts puzzle rejected the right post for %s" % uid)
+    if not s.done:
+        errors.append("posts puzzle did not complete after 3 right links")
     # the Sprint 5 (traversal + puzzles deepening) puzzles, solved right and wrong
     s = PuzzleSession("H2B.4a")
     ok, _m = s.link("dagger", "signal")
