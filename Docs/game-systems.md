@@ -860,10 +860,12 @@ on the established precedent, since 499/500 left no headroom.
 
 Full-campaign walk (`Docs/campaign-walk.md`,
 `campaign_walk.py`): the whole story P → E on one fresh save —
-152 beats (slice 1's 53 + slice 2's 46 + the middle leg's 29 +
-slice 3's 24), 25 chapters, 11 maps, 33 dialogue picks, 10
+166 beats (slice 1's 53 + slice 2's 52 + the middle leg's 34 +
+slice 3's 27), 25 chapters, 11 maps, 43 dialogue picks, 12
 puzzles, 5 live ripples (S0→S1, S1→S2, S2→S2a, S3→S3a, S4→S5),
-ending at chapter E / S5 / headache 100 (capped). The middle leg
+ending at chapter E / S5 / headache 100 (capped), ending The
+Witness on the main path (sprint 8 changed the default from The
+Erased — see §42 of COOPER_BUILD_NOTES.md). The middle leg
 (ch. 12–16) is the part no slice covered: FAR recruitment, the
 knife, the field rig (J13B.2 sets the `field_rig` flag), the live
 ripple at J13C.2 (S3→S3a, +25 headache), the sewer run, the

@@ -156,8 +156,14 @@ for _bid, _raw in RVB.DIALOGUE.items():
 
 # mock_run.py counts measured this audit session (Nov 21, 2026),
 # "spawned actors" for the assets-existing run, 0 failures each.
-MEASURED_MOCK = {"intro": 288, "hub": 613, "josh": 578, "trials": 479,
-                 "anchors": 312, "historic": 926, "design": 111,
+# Re-measured in the QA audit (sprint 10 of 10): trials 479 -> 518,
+# anchors 312 -> 333, historic 926 -> 932, design 111 -> 137
+# (88 dressing + 49 cameras). These pins and performance.STAGE_ACTORS
+# drifted together once already — echo_validate._qa_audit_10 now
+# re-runs mock_run live for these stages, so a future drift fails
+# instead of passing quietly.
+MEASURED_MOCK = {"intro": 288, "hub": 613, "josh": 578, "trials": 518,
+                 "anchors": 333, "historic": 932, "design": 137,
                  "trial1": 617, "all": 492, "rivers": 117}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
@@ -1062,11 +1068,11 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
             finding("FIX", "doc-counts",
                     "%s claims %r; %s" % (where, claim, measured))
     finding("NOTE", "doc-counts",
-            "COOPER_BUILD_NOTES.md has no section for Sprints 4-5 "
-            "(deepen-sprint4.md says it was left dirty by sibling "
-            "tranches); its latest total is 370 beats (§17), superseded "
-            "by deepen-sprint4.md's 389. The notes file is a dated log, "
-            "so this is a missing section, not a wrong line.")
+            "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
+            "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
+            "its latest section is §43 (594 beats, sprint 9 of 10). The "
+            "notes file is a dated log, so older sections keep their "
+            "at-the-time totals — only the latest section is current.")
 
 
 # ---------------------------------------------------------------------------

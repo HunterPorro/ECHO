@@ -6,14 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 21, 2026, HEAD after the Trials deepening):**
-25 local commits, nothing pushed via git. 482 campaign beats (510 in
-the data with the 28 Rivers interludes), 36 quests, 108 subtitled,
-103 VO beats / 207 lines (placeholders only — no recording exists).
+**Current state (Nov 21, 2026, HEAD c1c9778, after sprint 9 of 10):**
+38 local commits, nothing pushed via git. 594 campaign beats (630 in
+the data with the 36 Rivers interludes), 47 quests, 146 subtitled,
+134 VO beats / 269 lines (scripted only — no recording exists).
 78 sourced assets / 18 models / 10 HDRIs on disk under
 `Content/ECHO/Imported/` (~273 MB), catalogue 23/24. Three vertical
-slices, a full-campaign walk (152 beats), 18 combat encounters.
-All offline validators pass; every QA case is NOT RUN.
+slices, a full-campaign walk (166 beats), 36 combat encounters,
+16 traversal routes, 42 puzzles, 11 cinematics, 7 set pieces.
+All offline validators pass; every QA case (237) is NOT RUN.
 
 ---
 
@@ -22,9 +23,9 @@ All offline validators pass; every QA case is NOT RUN.
 - **Unreal Engine 5.8** (the `.uproject` targets 5.8; do not open it
   in 5.9+ and convert — the Python directors and the sequencer work
   were written against 5.8).
-- A Windows or Mac laptop with a GPU. The project is ~223 MB of
+- A Windows or Mac laptop with a GPU. The project is ~273 MB of
   imported assets plus the repo; a full lighting bake of the hub
-  (`L_Hub_Lakemont`, 499 mock actors, budget 550) is the heaviest
+  (`L_Hub_Lakemont`, 613 mock actors, budget 650) is the heaviest
   single step.
 - Git. Python 3 (for the offline validators only — the editor runs
   its own Python).
@@ -188,26 +189,29 @@ one unblocks the next:
 | slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 52 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
 | slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 27 beats, 4 maps | VS3-01–VS3-12 |
 | trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 105 beats, 6 maps | deepen3_validate pins + mock_run trials |
-| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 26 hub quests | SC-01–SC-06 (side chains) |
-| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 40 beats | — |
-| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H10, 92 beats | — |
-| rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV4, 28 beats | RV-01–RV-05 |
+| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 32 hub quests | SC-01–SC-06 (side chains) |
+| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 40 beats | AD2-01–AD2-06 |
+| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H15, 132 beats | HS-01–HS-07 |
+| rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV5, 36 beats | RV-01–RV-05, RV2-01–RV2-06 |
 | all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 166 beats) |
 
 Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 `Docs/combat-deep.md`. Lighting rigs per map:
 `graphics_detail.py` / `graphics_detail3.py` /
-`graphics_detail4.py` (lighting rigs for 17 + 10 + 10 maps,
-time-of-day rigs, 30 + 44 dressing items). Dressing placement:
+`graphics_detail4.py` / `graphics_detail5.py` (lighting rigs for
+17 + 10 + 10 maps plus the hero-map pass, time-of-day rigs, 30 + 44
+dressing items). Dressing placement:
 `visual_design.py` catalogue (23/24 materials) and the
-`ECHO.Dress.<map>.<label>` tags.
+`ECHO.Dress.<map>.<label>` tags. QA audit for this pack:
+`Docs/qa-audit-10.md` (top 10 in-engine risks, what was checked,
+what is NOT RUN).
 
 ## 7. What is NOT built yet (do not expect these to work)
 
 - **UMG widgets** — 7 widget build checklists exist in `menus.py`;
   no widget is built in-editor. Dialogue still runs on console
   picks (`D.choose()`) until the widgets land.
-- **NPC Blueprints** — 4 specs exist in `npc_ai.py`; no Blueprint
+- **NPC Blueprints** — 6 specs exist in `npc_ai.py`; no Blueprint
   is built, and there is no real in-engine perception AI yet
   (guard suspicion / patrol / investigate / search are data + a
   mock brain).
@@ -217,9 +221,18 @@ time-of-day rigs, 30 + 44 dressing items). Dressing placement:
 - **MetaHuman cast, Echo car mesh, Fab downloads** — the cast is
   placeholder mannequins; the Echo is primitives (turntable +
   car parts in `gala.py`); Fab assets were never downloaded.
-- **MRQ presets** for the new cinematics (`cinematics.py`:
-  `LS_Intro_Funeral`, `LS_Josh_Elevator`, `LS_Miami_Finale`).
-- **VO recording** — all 103 VO beats / 207 lines are placeholders.
+- **MRQ presets** for the 11 cinematics (`cinematics.py`:
+  `LS_Intro_Funeral`, `LS_Josh_Elevator`, `LS_Miami_Finale`,
+  `LS_Josh_Convoy`, `LS_Severed_Line`, plus the 6 from the
+  cinematics deepening — `LS_Intro_Board`, `LS_Trial2_Fire`,
+  `LS_Josh_Strangers`, `LS_FAR_Bridge`, `LS_Sewer_Rise`,
+  `LS_Portal_Jump`. Specs exist in `cinematics.MRQ_PRESET_SPECS`,
+  no preset is built. The gala / Trial 1 sequences
+  (`LS_Prologue_Unveiling`, `LS_Trial1_Flythrough`,
+  `LS_Trial1_Shift`) already have MRQ presets from the original
+  build.)
+- **VO recording** — all 134 VO beats / 269 lines are scripted,
+  none recorded.
 - **Trial 1 look**: `T1_LOOK` is `"night"` in the data; the script
   says 11 AM. That is Hunter's call, not yours (see
   `Docs/GROK-HANDOFF.md`).
@@ -234,10 +247,10 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | Validator | What it guards |
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
-| `intro_validate.py` | Intro: 33 beats, 39 triggers, 36 quests, 10 timeline states |
+| `intro_validate.py` | Intro: 33 beats, 39 triggers, 47 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 105 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 482, subtitled 108, VO 103), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 479, hub 499, josh 536, intro 288, design 111, trial1 617, all 492) |
+| `audit6.py` | Counts vs docs (campaign 594, subtitled 146, VO 134), performance budgets, doc-count claims |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 518, hub 613, josh 578, intro 288, design 137, trial1 617, all 492, anchors 333, historic 932, rivers 117) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat

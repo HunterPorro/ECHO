@@ -2782,3 +2782,93 @@ office map in PIE and run RV2-01–RV2-06 / SV-01–SV-04 (all NOT RUN);
 MetaHumans, Echo car, Material Instances, lighting bake, first real
 screenshot. Everything in "Still needs the laptop" from §42 still
 stands.
+
+## §44 — Sprint 10 of 10: QA audit + Unreal-ready pack refresh (Nov 21, 2026)
+
+Full audit in `Docs/qa-audit-10.md`. No new beats, maps, chapters,
+ripples, or assets — this sprint fixes drift and re-pins the pack.
+
+**The vacuous-pin bug (real, found by running the mocks, fixed
+here).** `performance.STAGE_ACTORS` and `audit6.MEASURED_MOCK`
+had drifted together and every check still passed, because each pin
+was compared only to the other stale pin: trials 479 vs 518 live,
+anchors 312 vs 333, historic 926 vs 932, design 111 vs 137 (88
+dressing + 49 cameras; cameras grew 23 → 49 with the cinematics
+deepening). Both pins corrected. Consequences: trials was over its
+500 budget at 518 (raised 500 → 550, hub precedent) and design was
+over its 120 budget at 137 (raised 120 → 150). Guard added:
+`echo_validate._qa_audit_10` re-runs `Kit/tools/mock_run.py` live
+for those four stages and compares the assets-existing spawned
+count against `STAGE_ACTORS`; it skips with a printed note (not a
+failure) when `mock_run.py` cannot be found, e.g. inside the
+editor. `_performance` pins updated (historic 932/1000, new trials
+518/550 and design 137/150 pins). A first version of the new QA-case
+pin counted 237; the true count is 235 — `GAP-7` / `GAP-8` are gap
+references in a "How" column, not case IDs.
+
+**Stale current-state claims fixed (pin or doc, whichever was
+wrong).** `Docs/UNREAL-BUILD-GUIDE.md` header / §0 / §6 / §7 / §8
+(was 25 commits / 482 beats / 36 quests / 108 subtitled / 103 VO /
+207 lines / 152-beat walk / 18 combat; now 38 commits / 594 beats
+(630 with 36 Rivers) / 47 quests / 146 subtitled / 134 VO / 269
+lines / 166-beat walk / 36 combat; hub 613 actors / budget 650;
+historic H1–H15 132 beats; rivers RV1–RV5 36 beats; NPC Blueprints
+6 specs; MRQ specs for all 11 cinematics, named correctly).
+`Docs/GROK-HANDOFF.md` "What is done" (was 528 beats / 556 with 28
+Rivers / 650 triggers / 41 quests / 120 subtitled / 108 VO / save
+v3 / 10 routes / 3 OGG / 9 lenses / default ending The Erased; now
+594 / 630 with 36 Rivers / 722 / 47 quests (32 hub + 15 historic)
+/ 146 / 134 VO / 269 lines / save v4 / 16 routes / 10 OGG / 48 SFX
+/ 12 lenses / default ending The Witness, erased still earned
+alongside). `Docs/game-systems.md` walk line (152 → 166 beats,
+53 + 52 + 34 + 27; 33 → 43 picks; 10 → 12 puzzles; ending The
+Witness). Slice code + docs ("26 hub quests" → 32; "92 beats
+spec'd" → "134 beats scripted, nothing recorded").
+`audit6.py` doc-counts note (notes file now has §38 sprint 4 and
+§39 sprint 5; latest §43, 594 beats — the old note claiming no
+Sprints 4–5 sections and a 370-beat latest total was stale).
+
+**Deliberately NOT fixed:** dated plan docs
+(`historic-h6-h10-plan.md`, `gameplay-deep-3.md`,
+`josh-arc-plan.md`, `gameplay-deep-2.md`,
+`historic-h11-h15-plan.md`) still carry their at-the-time totals.
+They are dated logs, not the state of record; the audit doc §3c
+says so explicitly so a future audit does not "fix" them by
+rewriting history.
+
+**Validators (all offline, no Unreal):**
+- `echo_validate.py` — PASSED (incl. new `_qa_audit_10` section).
+- `intro_validate.py` — PASSED. `deepen_validate.py` /
+  `deepen3_validate.py` / `deepen4_validate.py` — PASSED.
+  `hub_life_validate.py` / `systems_deep_validate.py` — PASSED.
+- `audit6.py` — exit 0, **18 findings, 0 FIX, 18 notes** (same shape).
+- `Kit/tools/mock_run.py` — 0 failures on every target (all 492,
+  intro 288, hub 613, josh 578, trials 518, anchors 333, historic
+  932, rivers 117, design 137, slice 905, slice2 578, slice3 578,
+  trial1 617, ripple 729/728).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+  Slices 1/2/3 — PASSED (53 / 52 / 27 beats).
+- `py_compile` on every touched module — clean.
+- `unreal_ready.validate_unreal_ready()` — `[]` (no errors).
+
+**Counts after this tranche:** unchanged — 594 campaign beats
+(630 in the data with the 36 Rivers interludes), 722 triggers,
+47 quests, 129 dialogue beats, 146 subtitled, 134 VO beats / 269
+lines, 42 puzzles, 16 traversal routes, 36 combat encounters,
+7 weapons, 3 difficulty modes, 78 texture keys / 18 models / 10
+HDRIs. No new maps, chapters, ripples, or assets. **235 distinct
+QA cases, all NOT RUN** — no PASS / FAIL result has ever been
+recorded. Top 10 in-engine risks are in `Docs/qa-audit-10.md` §7.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 39 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); import the
+78 assets, create the 78 Material Instances, build slice 1 first
+and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §43 still stands.

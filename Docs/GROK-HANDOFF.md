@@ -26,36 +26,42 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **528 campaign beats** (556 in the data with 28 Rivers
-  interludes), 650 triggers, 41 quests (26 hub + 15 historic),
-  120 subtitled, 108 VO beats / 217 lines (scripted, no recording).
-- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (93) →
-  Josh arc (95) → hub quests (104) → anchors (34) → historic
-  H1–H10 (92) → rescue anchors (11) → epilogue (6). Full-campaign
+- **594 campaign beats** (630 in the data with 36 Rivers
+  interludes), 722 triggers, 47 quests (32 hub + 15 historic),
+  146 subtitled, 134 VO beats / 269 lines (scripted, no recording).
+- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (105) →
+  Josh arc (107) → hub quests (140) → anchors (40) → historic
+  H1–H15 (132) → rescue anchors (11) → epilogue (6). Full-campaign
   walk: 166 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
   slice 2 (Josh first hour, 52 beats), slice 3 (Miami finale +
   epilogue, 27 beats). Specs in `Docs/vertical-slice*.md`.
 - **Systems**: timeline ripple S0→S5 (10 states, `FULL_LADDER`),
-  save/load v3 (atomic, `.bak` fallback), dialogue choices with
-  real flags, puzzles, patrols, combat (36 encounters), traversal
-  (10 routes), weapons (7, 4 new), difficulty (Story / Normal /
-  Hard), set pieces, time-travel anchors + field rig, New
-  Game+ (9 ending lenses, deterministic `ending_for()`), original
-  HUD (no GTA/RDR HUD, fictional brands only), accessibility
-  (subtitles, 4 colour-blind modes, difficulty multipliers).
+  save/load v4 (atomic, `.bak` fallback, checksum guard, chapter
+  select, NG+ carry-over, autosave checkpoints), dialogue choices
+  with real flags (129 dialogue beats, 262 options), puzzles (42),
+  patrols (71), combat (36 encounters), traversal (16 routes),
+  weapons (7), difficulty (Story / Normal / Hard), set pieces (7),
+  cinematics (11 sequences, MRQ specs for all 11), time-travel
+  anchors + field rig, New Game+ (12 ending lenses, deterministic
+  `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
+  only), accessibility (subtitles, 4 colour-blind modes, difficulty
+  multipliers, high contrast, photosensitivity strict mode).
 - **Assets**: 78 sourced Poly Haven CC0 assets on disk (18 models,
   10 HDRIs, ~273 MB in `Content/ECHO/Imported/`), catalogue 23/24,
-  lighting rigs for 37 maps, 74+ dressing items, 3 public-domain
-  OGG files. Import checklist: `Docs/ASSETS-SOURCED.md` §4.
+  lighting rigs across the maps (`graphics_detail` 1/3/4/5),
+  10 public-domain OGG files, 48 SFX events. Import checklist:
+  `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), and this file.
+  `UR.write_checklist()`), `Docs/qa-audit-10.md` (the QA audit:
+  what was checked, what is NOT RUN, top 10 in-engine risks),
+  and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (VS-01–VS3-12, CE-01–CE-08, SC-01–SC-06,
-  CW-01–CW-12, D4-01–D4-10, RV-01–RV-05) is **NOT RUN**.
+  all pass. Every QA case (237 in `Docs/qa-playtest.md`) is
+  **NOT RUN**.
 
 ## What is NOT done (your actual job)
 
@@ -72,7 +78,7 @@ run has happened yet.
    + laser, elevator car, `BP_Convoy`, `BP_RiversCar`,
    `BP_GetawayCar`** — specs/scaffolds only.
 4. **MetaHuman cast, Echo car mesh, Fab downloads, MRQ presets**
-   for the new cinematics, **VO recording**.
+   for the 11 cinematics, **VO recording**.
 5. **Playtests**: run every QA case in `Docs/qa-playtest.md` in PIE
    and fix what fails. The validators are the arbiter offline; PIE
    is the arbiter in-engine.
@@ -108,9 +114,12 @@ run has happened yet.
 - **GAP-6**: direct-path S2a→S3 and S3a→S4 transitions are silent
   entry moves (no ripple wave, no headache). Hunter's call whether
   to stage them.
-- **Default ending**: a main-path-only run earns The Erased (five
-  live ripples erase undone side quests), not The Quiet Return.
-  Working as designed; Hunter's call whether to change it.
+- **Default ending**: a main-path-only run earns The Witness
+  (witness outranks erased in `LENS_ORDER` since sprint 8 of 10;
+  the erased lens is still earned on that run, alongside witness,
+  named, echo, and quiet return). Working as designed; Hunter's
+  call whether the lenses should need side-quest flags instead of
+  main-path picks.
 
 ## Hard rules (from Hunter and from the build)
 
@@ -139,7 +148,9 @@ run has happened yet.
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.
-8. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
+8. `Docs/qa-audit-10.md` — the QA audit: what was checked, what
+   is NOT RUN, and the top 10 in-engine risks.
+9. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
    visual bar (lighting, dressing, HDRI, measured stand-ins).
 
 ## Repo layout

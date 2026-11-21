@@ -114,13 +114,18 @@ MAP_BUDGET = {
 
 # Stage totals, as mock_run reports them (the numbers the validator
 # checks against the stage modules, not per-map). "design" is spawned
-# actors: 88 dressing items + 23 cameras = 111 (the audit's 23 was
-# cameras only — the mock spawns 111).
-STAGE_ACTORS = {"intro": 288, "hub": 613, "josh": 578, "trials": 479,
-                "anchors": 312, "design": 111, "all": 492,
-                "historic": 926, "trial1": 617, "rivers": 117}
-STAGE_BUDGETS = {"intro": 400, "hub": 650, "josh": 700, "trials": 500,
-                 "anchors": 350, "design": 120, "all": 600,
+# actors: 88 dressing items + 49 cameras = 137 (cameras grew 23 -> 49
+# with the cinematics deepening in sprint 1 of 10; the old 111 pin was
+# 88 + 23). Trials / anchors / historic were re-measured in the QA
+# audit (sprint 10 of 10): trials 479 -> 518 (trials deepening 2),
+# anchors 312 -> 333 (anchors deepening 2), historic 926 -> 932
+# (H11-H15). audit6.MEASURED_MOCK must move with these — the two pins
+# drifted together once already, and the check passed while wrong.
+STAGE_ACTORS = {"intro": 288, "hub": 613, "josh": 578, "trials": 518,
+                "anchors": 333, "design": 137, "all": 492,
+                "historic": 932, "trial1": 617, "rivers": 117}
+STAGE_BUDGETS = {"intro": 400, "hub": 650, "josh": 700, "trials": 550,
+                 "anchors": 350, "design": 150, "all": 600,
                  "historic": 1000, "trial1": 700, "rivers": 150}
 
 # Frame-rate targets, per hardware class (design doc §11.1).

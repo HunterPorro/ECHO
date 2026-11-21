@@ -56,10 +56,10 @@ chapter 7, timeline S1, headache 25, flags `intro_complete` +
 
 ## What is intentionally cut (do not judge the slice for these)
 
-- Hub / `L_Hub_Lakemont` and all 26 hub quests — playtest after the slice.
+- Hub / `L_Hub_Lakemont` and all 32 hub quests — playtest after the slice.
 - Trials 2–7, Josh arc, anchors, historic quests, rescue anchors, Rivers interludes.
 - Side labs and FAR missions beyond what the slice teaches.
-- Voice acting: VO is placeholders only (92 beats spec'd, nothing recorded).
+- Voice acting: VO is placeholders only (134 beats scripted, nothing recorded).
 - A01 / getaway driving: walk fallback until `BP_RiversCar` / `BP_GetawayCar` exist.
 - Real NPC faces: mannequin placeholders with tags, no MetaHumans.
 - Real brands: fictional only (Lakemont Ledger, Lucky Star Deli) — the

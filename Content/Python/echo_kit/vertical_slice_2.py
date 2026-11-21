@@ -159,7 +159,7 @@ SEGMENTS = [
 # What is intentionally NOT in the slice (judge the slice without these).
 CUT = [
     "Chapter 12 (FAR recruitment) and everything after it — the slice ends with ch. 12 unlocked.",
-    "Hub / L_Hub_Lakemont and its 26 hub quests (separate playtest).",
+    "Hub / L_Hub_Lakemont and its 32 hub quests (separate playtest).",
     "Trials 2-7, anchors, historic quests, rescue anchors, Rivers interludes.",
     "Ch. 15-16 combat (the combat-deep encounters there are validated by combat_deep.py, not by this slice).",
     "Voice acting: VO is placeholders only (nothing recorded).",
