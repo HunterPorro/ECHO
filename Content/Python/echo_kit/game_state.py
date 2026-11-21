@@ -265,12 +265,13 @@ class GameState:
 
     def handoff_to_anchor(self, aid):
         """Ch. 13b: Josh walks an optional anchor (A2, A3 or A4) or a
-        historic quest (H1-H5) with the field rig. Anchors / historic
+        historic quest (H1-H10) with the field rig. Anchors / historic
         quests are observation / micro-ripples, not edits: the chapter
         stays 13b and the timeline state does not move. Returns the
         anchor map. Raises ValueError on an unknown anchor, or if the
         field rig is not built yet (ch. 13b not reached)."""
-        if aid not in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5"):
+        if aid not in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
+                       "H6", "H7", "H8", "H9", "H10"):
             raise ValueError("unknown anchor %s" % aid)
         if self.chapter not in ("13b", "13c", "14", "15", "16", "17", "18", "19", "E") and \
            "field_rig" not in self.flags:
@@ -286,14 +287,20 @@ class GameState:
                 "H2": "L_Historic_Florence1478",
                 "H3": "L_Historic_Kyoto1867",
                 "H4": "L_Historic_Egypt2650",
-                "H5": "L_Historic_Syracuse212"}[aid]
+                "H5": "L_Historic_Syracuse212",
+                "H6": "L_Historic_Alexandria415",
+                "H7": "L_Historic_Florence1503",
+                "H8": "L_Historic_London1843",
+                "H9": "L_Historic_Paris1898",
+                "H10": "L_Historic_Cambridge1936"}[aid]
 
     def handoff_anchor_to_present(self, aid):
         """An anchor's / historic quest's return shift: back to ch. 13b
         on L_Josh_FAR. No timeline move — the anchor changed nothing
         (a historic save is a micro-ripple flag, applied by the quest
         itself). Returns the map."""
-        if aid not in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5"):
+        if aid not in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
+                       "H6", "H7", "H8", "H9", "H10"):
             raise ValueError("unknown anchor %s" % aid)
         if aid.startswith("H"):
             self.flags.add("historic_%s_complete" % aid.lower())

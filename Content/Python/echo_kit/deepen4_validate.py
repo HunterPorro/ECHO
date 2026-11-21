@@ -86,7 +86,8 @@ NEW_HISTORIC_BEATS = ["H1B.7a", "H1B.7b", "H2B.7a", "H2B.7b", "H3B.7a",
 def _beats():
     print("-- deepen4 beats: %d anchor, %d historic --" % (len(AB.BEATS), len(HB.BEATS)))
     check(len(AB.BEATS) == 33, "anchor beats are %d, expected 33" % len(AB.BEATS))
-    check(len(HB.BEATS) == 50, "historic beats are %d, expected 50" % len(HB.BEATS))
+    h1_h5 = sum(len(HB.beats_for(c)) for c in ("H1", "H2", "H3", "H4", "H5"))
+    check(h1_h5 == 50, "historic H1-H5 beats are %d, expected 50" % h1_h5)
     for chapter in ("A2", "A3", "A4"):
         check(len(AB.beats_for(chapter)) == 11,
               "chapter %s has %d beats, expected 11" % (chapter, len(AB.beats_for(chapter))))
@@ -328,8 +329,9 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: anchors 33 beats, historic 50 beats, 8 new micro-ripples, "
-          "6 Echoes + 3 anchor notes + 6 conversations, whole tree green")
+    print("PASSED: anchors 33 beats, historic H1-H5 50 beats (H6-H10 40 more), "
+          "8 new micro-ripples, 6 Echoes + 3 anchor notes + 6 conversations, "
+          "whole tree green")
     return 0
 
 

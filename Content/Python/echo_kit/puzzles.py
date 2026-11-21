@@ -159,6 +159,62 @@ ESCAPE_STEPS = [
     ("step_river", "3. To the river, and away in the snow"),
 ]
 
+# H6B.4: Hypatia's commentaries — link each work to its subject. The
+# works are real (her commentaries on Euclid, Ptolemy and Diophantus,
+# as the ancient sources describe them); the link is the puzzle.
+HYPATIA_WORKS = {
+    "euclid": ("Work 1 — a commentary on Euclid's Elements", "geometry"),
+    "ptolemy": ("Work 2 — a commentary on Ptolemy's Almagest", "astronomy"),
+    "diophantus": ("Work 3 — a commentary on Diophantus' Arithmetica", "arithmetic"),
+}
+HYPATIA_SUBJECTS = {
+    "geometry": "Subject — geometry: circles, proofs, the Elements",
+    "astronomy": "Subject — astronomy: the stars, the Almagest",
+    "arithmetic": "Subject — arithmetic: numbers, the Arithmetica",
+    "alchemy": "Subject — alchemy (a decoy: she taught mathematics, not alchemy)",
+}
+
+# H7B.4: Leonardo's sketches — pick the sketch the Squad wants to burn.
+# Only the flying machine is what they came for; the portrait and the
+# hand are real Leonardo studies, and wrong answers here.
+LEONARDO_SKETCHES = {
+    "flying": ("Flying-machine sketch — a wing, drawn in mirror writing. Correct.", True),
+    "portrait": ("Portrait study — a smile, half-painted. Wrong sketch.", False),
+    "anatomy": ("Anatomy study — a hand, dissected. Wrong sketch.", False),
+}
+
+# H8B.4: Ada's program — place the 3 steps of the Bernoulli program in
+# order (set the variables, loop, print the result). The steps are the
+# real shape of the Notes: variables, repetition, output.
+ADA_PROGRAM = [
+    ("step_vars", "1. Set the variables — the numbers the Engine will work on"),
+    ("step_loop", "2. Loop — repeat the operation until the count runs out"),
+    ("step_output", "3. Print the result — the Bernoulli numbers, in order"),
+]
+
+# H9B.4: Marie Curie's ores — link each ore to the element it hides.
+# Pitchblende holds radium (and uranium); the polonium sample and the
+# uranium ore are the other two real links.
+CURIE_ORES = {
+    "pitchblende": ("Ore 1 — pitchblende residue, from the shed bench", "radium"),
+    "polonium_ore": ("Ore 2 — the polonium sample, in its jar", "polonium"),
+    "uranium_ore": ("Ore 3 — uranium ore, dark and heavy", "uranium"),
+}
+CURIE_ELEMENTS = {
+    "radium": "Element — radium: the glow in the shed",
+    "polonium": "Element — polonium: named for Poland",
+    "uranium": "Element — uranium: the heavy one, in the ore",
+    "lead": "Element — lead (a decoy: heavy, but not what she found)",
+}
+
+# H10B.4: Turing's tables — pick the table the Squad wants to destroy.
+# Only the universal machine table is what they came for.
+TURING_TABLES = {
+    "universal": ("Universal-machine table — a machine that can be any machine. Correct.", True),
+    "adding": ("Adding-machine table — a machine that adds. Wrong table.", False),
+    "cipher": ("Cipher table — a machine that scrambles. Wrong table.", False),
+}
+
 # H4B.7: the step-pyramid plan — pick the right plan from Imhotep's
 # table. Only the steps plan is what the Squad was after; the others
 # are real-looking period decoys.
@@ -195,6 +251,16 @@ PUZZLES = {
               "prompt": "Place the 3 escape steps in order."},
     "H4B.7": {"type": "pick", "beat": "H4B.7",
               "prompt": "Pick the plan the squad was after. One plan is the right one."},
+    "H6B.4": {"type": "link", "beat": "H6B.4",
+              "prompt": "Link each commentary to its subject (3 links, any order)."},
+    "H7B.4": {"type": "pick", "beat": "H7B.4",
+              "prompt": "Pick the sketch the squad wants to burn. One sketch is the right one."},
+    "H8B.4": {"type": "order", "beat": "H8B.4",
+              "prompt": "Place the 3 program steps in order."},
+    "H9B.4": {"type": "link", "beat": "H9B.4",
+              "prompt": "Link each ore to the element it hides (3 links, any order)."},
+    "H10B.4": {"type": "pick", "beat": "H10B.4",
+               "prompt": "Pick the table the squad wants to destroy. One table is the right one."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -203,12 +269,16 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "T2B.5": (ARSON_CLUES, ARSON_PROOFS),
                  "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES),
                  "A2B.4": (ROBBERY_MOMENTS, ROBBERY_PROOFS),
-                 "H1B.4": (PAPER_STEPS, PAPER_PROOFS)}
+                 "H1B.4": (PAPER_STEPS, PAPER_PROOFS),
+                 "H6B.4": (HYPATIA_WORKS, HYPATIA_SUBJECTS),
+                 "H9B.4": (CURIE_ORES, CURIE_ELEMENTS)}
 # order: beat -> [(id, label), ...] in the right order
-ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS}
+ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
+                  "H8B.4": ADA_PROGRAM}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
-                 "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS}
+                 "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS,
+                 "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -349,9 +419,10 @@ def validate_puzzles():
     errors = []
     if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3",
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
+                       "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

@@ -61,11 +61,13 @@
                         runs in PIE, see anchors_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
   Historic quests (H1-H5, never part of 'all'):
-    historic          - = historic_level (greybox v0.1: the five historic maps,
+    historic          - = historic_level (greybox v0.1: the ten historic maps,
                         lights applied by lighting.py)
     historic_level    - L_Historic_China105, L_Historic_Florence1478,
                         L_Historic_Kyoto1867, L_Historic_Egypt2650,
-                        L_Historic_Syracuse212
+                        L_Historic_Syracuse212, L_Historic_Alexandria415,
+                        L_Historic_Florence1503, L_Historic_London1843,
+                        L_Historic_Paris1898, L_Historic_Cambridge1936
                         (beats in historic_beats.py; the historic director
                         runs in PIE, see historic_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py

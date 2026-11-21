@@ -188,6 +188,49 @@ CHOICE_EFFECTS = {
     },
     # H5B.4 has NO entry on purpose: talk to Archimedes or leave him
     # is a tone-only pick, recorded but with no flag — like J19.2.
+    # Historic quests H6-H10: the same save choice — intervene (the Squad
+    # sees your face) or distract (the Squad never sees you). Both save
+    # the figure; the micro-ripple is applied by the final beat.
+    ("H6B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "The mob sees your face — and the Squad's man sees it too.",
+    },
+    ("H6B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Scrolls everywhere. The Squad's man never sees you.",
+    },
+    ("H7B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H7B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Paint everywhere. The patron's man never sees you.",
+    },
+    ("H8B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "The agent sees your face — and he will remember it.",
+    },
+    ("H8B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Ink everywhere. The agent never sees you.",
+    },
+    ("H9B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H9B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Steam everywhere. The agent never sees you.",
+    },
+    ("H10B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H10B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Papers everywhere. The agent never sees you.",
+    },
 }
 
 

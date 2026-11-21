@@ -39,12 +39,19 @@ GROUND = JB.GROUND
 # Historic figures Josh saved, in quest order. The flag names are the
 # micro-ripple receipt flags from time_travel.MICRO_RIPPLES.
 HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
-                       "saved_imhotep", "saved_archimedes")
+                       "saved_imhotep", "saved_archimedes", "saved_hypatia",
+                       "saved_leonardo", "saved_ada", "saved_curie",
+                       "saved_turing")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
                        "saved_imhotep": "Imhotep (Saqqara, c. 2650 BCE)",
-                       "saved_archimedes": "Archimedes (Syracuse, 212 BCE)"}
+                       "saved_archimedes": "Archimedes (Syracuse, 212 BCE)",
+                      "saved_hypatia": "Hypatia (Alexandria, 415 CE)",
+                      "saved_leonardo": "Leonardo da Vinci (Florence, 1503)",
+                      "saved_ada": "Ada Lovelace (London, 1843)",
+                      "saved_curie": "Marie Curie (Paris, 1898)",
+                      "saved_turing": "Alan Turing (Cambridge, 1936)"}
 
 
 # ---------------------------------------------------------------------------
@@ -142,6 +149,11 @@ LIBRARY_LINES = {
     "saved_ryoma": "A letter in the archive, half-written, in Ryoma's hand — finished, this time.",
     "saved_imhotep": "The pyramid plan is in the museum. Four thousand years old, and it starts with a step.",
     "saved_archimedes": "A circle diagram hangs by the door. The sand never got disturbed.",
+    "saved_hypatia": "A commentary on Euclid sits on the shelf — a book that was burned, twice, and is here anyway.",
+    "saved_leonardo": "A sketchbook page hangs in the museum — a flying machine, drawn in mirror writing.",
+    "saved_ada": "The Notes are on the shelf — the first algorithm, printed and shelved, a hundred years early.",
+    "saved_curie": "A copy of a notebook page is in the museum. The originals are sealed away, and always were.",
+    "saved_turing": "The 1936 paper is on the shelf — the machine that can be any machine.",
 }
 
 

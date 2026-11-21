@@ -297,7 +297,7 @@ the existing quest system: Q_HUB_TWODADS "Two Dads" (S1/S1a),
 Q_HUB_SURVIVORS "Survivors" (S2/S2a), Q_HUB_RECRUIT "Recruit the
 March" (S3/S3a, FAR +1), Q_HUB_RESCUE "The Boxed-In" (S4, FAR +1).
 
-## Historic side quests H1–H5 — save the figure, micro-ripple only
+## Historic side quests H1–H10 — save the figure, micro-ripple only
 
 Full plan: `Docs/historic-quests-plan.md`. Built Nov 21, 2026 at
 Hunter's explicit direction ("Yeah, no, I definitely want to do it.
@@ -366,7 +366,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (85 subtitled / 81 VO total).
+  other dialogue beat (92 subtitled / 88 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -379,7 +379,7 @@ all that hold.
 **New Game+** (`epilogue.new_game_plus(gs)`): a fresh save at P /
 S0, `ngplus=True`, cycles +1, `ngplus_chapters` = chapters reached
 in this save ∪ previous cycles, flag `new_game_plus_cycle_<n>`.
-Kept: collectible flags and the exact choice flags (5 historic
+Kept: collectible flags and the exact choice flags (10 historic
 saves, `squad_knows_josh` / `squad_blind`, caravan/convoy flags,
 `saved_child_1978` / `saved_building_1978`). Reset: beats, quests,
 Erased log, headache. Main menu gains a New Game+ entry, greyed
@@ -432,7 +432,7 @@ packaging table marks `npc_ai` blocked on them.
   4 new hub patrols (Tip Caller, Guide, Vendor, Busker) walk their
   posts; their 4 mannequins are a laptop step in `hub_levels.NPCS`
   (the runtime skips actors that do not exist yet).
-- **Side content — 13 new hub quests (31 total incl. 5 historic, 75 quest beats):**
+- **Side content — 13 new hub quests (36 total incl. 10 historic, 86 quest beats):**
   a news tip line, a papers chain, an investor pitch, families of
   the saved 1978 block, a surveillance-camera chain, the last
   civilians off the Elevated, pieces of Josh's old life, a ruins
@@ -443,7 +443,7 @@ packaging table marks `npc_ai` blocked on them.
   fictional Lakemont labs only), and a second echo hunt (6 more
   echoes). 5 new dialogue beats (Tip Caller, Witmore, Investor,
   Survivor, FAR Commander) are subtitled and VO-covered (85
-  subtitled beats, 81 VO beats — the Sprint 3 deepening added 18
+  subtitled beats, 88 VO beats — the Sprint 3 deepening added 18
   more dialogue beats, all covered the same way).
 - **Rescue quests R1/R2/R3 (`rescue_anchors.py`, 11 beats, 13
   triggers):** warn / hide / misdirect rescues in Tang-dynasty
@@ -459,15 +459,15 @@ packaging table marks `npc_ai` blocked on them.
   rescue exists (needs Hunter's explicit call).
 
 **Corrected this pass (measured, not claimed):** the hub mock now
-spawns 409 actors (was 226 at `ba6118d` — the growth is the 13 new
+spawns 444 actors (was 226 at `ba6118d` — the growth is the 13 new
 side quests' 37 beats plus the historic quests' 12 beats plus the
 hub-life merge's 48: 22 district-change props + 26 ambient-NPC
 mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
 their triggers/notes). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 395 beats total
-(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75,
-anchors 33, historic 50, rescue 11, epilogue 6). Full test plan:
+111 (88 dressing + 23 cameras), budget 100 → 120. 446 beats total
+(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 86,
+anchors 33, historic 90, rescue 11, epilogue 6). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
 result: no chapter has run in Unreal yet.
@@ -478,7 +478,7 @@ result: no chapter has run in Unreal yet.
 # offline first — must pass before any push
 python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (409 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (444 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (536 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
@@ -514,7 +514,7 @@ import echo_kit.anchors_runtime as D; D.start(); D.status(); D.start_chapter("A2
 # collectibles: from echo_kit import collectibles as CX; CX.find_echo(gs, "echo_bodega_menu")
 
 # historic quests
-ECHO_STAGES=historic python echo_build_all.py      # builds the 5 historic maps (greybox v0.1)
+ECHO_STAGES=historic python echo_build_all.py      # builds the 10 historic maps (greybox v0.1)
 # then Play-In-Editor on L_Historic_China105; the historic director is armed on editor start.
 # In the Output Log Python console:
 import echo_kit.historic_runtime as D; D.start(); D.status(); D.start_chapter("H1")
@@ -549,8 +549,8 @@ headache as a vignette, sparse map redraw, fictional brands only —
 see `Docs/trials-plan.md`). The Anchors pass adds: 35 beats, 39
 triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
-validator), the A3B.7 fixed-point snap-back (+25 headache), 28 Echoes
-/ 10 Ledger pages / 19 journals / 30 conversations, and 4 more hub
+validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
+/ 10 Ledger pages / 24 journals / 30 conversations, and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -617,7 +617,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 76 dialogue beats + 5 encounter barks (81 beats total; no
+  −12 dB / −6 dB), VO placeholders for all 83 dialogue beats + 5 encounter barks (88 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -638,7 +638,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).
 - **Performance (`performance.py`):** budget rows for all 23 maps
-  (hub measured 409 actors, design 111 — corrected this pass from the
+  (hub measured 444 actors, design 111 — corrected this pass from the
   stale 226 / 91), FPS targets (1080p Medium 30 fps on the Radeon
   880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
   guidance for all 8 sourced models. The gala and Trial 1 maps are

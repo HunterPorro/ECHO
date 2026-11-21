@@ -1,5 +1,7 @@
 # ECHO — Historic time-travel side quests H1–H5 (Nov 21, 2026)
 
+> H6–H10 added Nov 21, 2026 — see `Docs/historic-h6-h10-plan.md`. This doc keeps the H1–H5 history as written.
+
 Hunter, on a voice call Nov 21, 2026, asked for the game to be longer
 than the ~8–12 hour estimate, with more time travel into the past where
 the main character can save historic figures the Death Squad is trying

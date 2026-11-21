@@ -229,9 +229,12 @@ def _quests():
             # not QB.BEATS — 8 beats each, order by the historic director.
             _hist_ch = {"Q_HIST_CHINA": "H1", "Q_HIST_FLORENCE": "H2",
                         "Q_HIST_KYOTO": "H3", "Q_HIST_EGYPT": "H4",
-                        "Q_HIST_SYRACUSE": "H5"}[q["id"]]
+                        "Q_HIST_SYRACUSE": "H5", "Q_HIST_ALEXANDRIA": "H6",
+                        "Q_HIST_FLORENCE1503": "H7", "Q_HIST_LONDON": "H8",
+                        "Q_HIST_PARIS": "H9", "Q_HIST_CAMBRIDGE": "H10"}[q["id"]]
             beats = HB.beats_for(_hist_ch)
-            check(len(beats) == 10, "%s has %d historic beats, expected 10" % (q["id"], len(beats)))
+            expected = 10 if _hist_ch in ("H1", "H2", "H3", "H4", "H5") else 8
+            check(len(beats) == expected, "%s has %d historic beats, expected %d" % (q["id"], len(beats), expected))
             check(all(s in TL.STATES for s in q["available_in"]),
                   "%s available_in names an unknown state" % q["id"])
             continue
@@ -1311,14 +1314,15 @@ def _anchors_levels():
 
 
 def _historic():
-    print("-- historic quests H1-H5: 50 beats, save the figure, micro-ripple only --")
-    check(len(HB.BEATS) == 50, "historic beats are %d, expected 50" % len(HB.BEATS))
+    print("-- historic quests H1-H10: 90 beats, save the figure, micro-ripple only --")
+    check(len(HB.BEATS) == 90, "historic beats are %d, expected 90" % len(HB.BEATS))
     ids = [b["id"] for b in HB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate historic beat ids")
     for chapter, (map_name, sid, _who) in HB.CHAPTERS.items():
         check(map_name in HB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(HB.beats_for(chapter)) == 10, "chapter %s has %d beats, expected 10" % (chapter, len(HB.beats_for(chapter))))
+        expected = 10 if chapter in ("H1", "H2", "H3", "H4", "H5") else 8
+        check(len(HB.beats_for(chapter)) == expected, "chapter %s has %d beats, expected %d" % (chapter, len(HB.beats_for(chapter)), expected))
         check(HB.next_beat(chapter, set()) == HB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # historic quests are NOT in CHAPTER_MAP on purpose: they never
@@ -1365,7 +1369,7 @@ def _historic():
             inside2((x, y), HB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
     for chapter, target in HB.RETURN_TO.items():
         check(target in GS.CHAPTERS, "RETURN_TO %s -> unknown chapter %s" % (chapter, target))
-    # the three historic puzzles are playable: datasets exist and solve
+    # the eight historic puzzles are playable: datasets exist and solve
     s = PZ.PuzzleSession("H1B.4")
     for item, (_label, correct) in PZ.PAPER_STEPS.items():
         s.link(item, correct)
@@ -1377,6 +1381,24 @@ def _historic():
     s = PZ.PuzzleSession("H4B.7")
     s.pick("steps")
     check(s.done, "H4B.7 pyramid puzzle does not solve with the steps plan")
+    s = PZ.PuzzleSession("H6B.4")
+    for item, (_label, correct) in PZ.HYPATIA_WORKS.items():
+        s.link(item, correct)
+    check(s.done, "H6B.4 Hypatia puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("H7B.4")
+    s.pick("flying")
+    check(s.done, "H7B.4 Leonardo puzzle does not solve with the flying sketch")
+    s = PZ.PuzzleSession("H8B.4")
+    for n in (1, 2, 3):
+        s.place(n)
+    check(s.done, "H8B.4 Ada puzzle does not solve in order 1,2,3")
+    s = PZ.PuzzleSession("H9B.4")
+    for item, (_label, correct) in PZ.CURIE_ORES.items():
+        s.link(item, correct)
+    check(s.done, "H9B.4 Curie puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("H10B.4")
+    s.pick("universal")
+    check(s.done, "H10B.4 Turing puzzle does not solve with the universal table")
     # the save choice is real: intervene vs distract set different flags
     gs = GS.GameState()
     s = DLG.open_session("H1B.5", HB.DIALOGUE["H1B.5"], "tag_text_response")
@@ -1388,10 +1410,19 @@ def _historic():
     effect = DLG.record_choice(gs, "H1B.5", s.pick("distract"))
     check(effect.get("flag") == "squad_blind", "H1B.5 distract set no flag")
     check("squad_blind" in gs.flags, "squad_blind flag not in game state")
+    # the H6 save choice is real too (same two flags, new era)
+    gs = GS.GameState()
+    s = DLG.open_session("H6B.5", HB.DIALOGUE["H6B.5"], "tag_text_response")
+    effect = DLG.record_choice(gs, "H6B.5", s.pick("intervene"))
+    check(effect.get("flag") == "squad_knows_josh", "H6B.5 intervene set no flag")
+    gs = GS.GameState()
+    s = DLG.open_session("H6B.5", HB.DIALOGUE["H6B.5"], "tag_text_response")
+    effect = DLG.record_choice(gs, "H6B.5", s.pick("distract"))
+    check(effect.get("flag") == "squad_blind", "H6B.5 distract set no flag")
     # no historic figure is a fixed point, and no historic beat touches one
     for bid, fx in HB.BEAT_EFFECTS.items():
         check("fixed_point" not in fx, "%s touches a fixed point — historic saves never do" % bid)
-    for aid in ("H1", "H2", "H3", "H4", "H5"):
+    for aid in ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10"):
         check(aid in TT.ANCHORS, "historic anchor %s missing from time_travel.ANCHORS" % aid)
         check(TT.ANCHORS[aid]["map"] in HB.MAP_BOUNDS, "anchor %s map is not a historic map" % aid)
     # historic micro-ripples are real MICRO_RIPPLES
@@ -1399,7 +1430,12 @@ def _historic():
                                ("H2B.8", ("H2", "save_lorenzo")),
                                ("H3B.8", ("H3", "save_ryoma")),
                                ("H4B.8", ("H4", "save_imhotep")),
-                               ("H5B.8", ("H5", "save_archimedes"))):
+                               ("H5B.8", ("H5", "save_archimedes")),
+                               ("H6B.8", ("H6", "save_hypatia")),
+                               ("H7B.8", ("H7", "save_leonardo")),
+                               ("H8B.8", ("H8", "save_ada")),
+                               ("H9B.8", ("H9", "save_curie")),
+                               ("H10B.8", ("H10", "save_turing"))):
         check(HB.BEAT_EFFECTS.get(bid, {}).get("micro_ripple") == (aid, action),
               "%s micro-ripple mismatch" % bid)
         check((aid, action) in TT.MICRO_RIPPLES, "%s micro-ripple not in time_travel.py" % bid)
@@ -1438,7 +1474,7 @@ def _historic():
         check(q["objectives"] and q["summary"] and q["reward"], "historic quest %s is missing text" % q["id"])
         for sid in q["available_in"]:
             check(sid in TL.STATES, "historic quest %s names unknown state %s" % (q["id"], sid))
-    check(len(HB.HISTORIC_QUESTS) == 5, "historic quests are %d, expected 5" % len(HB.HISTORIC_QUESTS))
+    check(len(HB.HISTORIC_QUESTS) == 10, "historic quests are %d, expected 10" % len(HB.HISTORIC_QUESTS))
     # historic patrols: every spec builds a Patrol and steps without error
     for spec_name, spec in HB.HISTORIC_PATROLS.items():
         try:
@@ -1449,10 +1485,10 @@ def _historic():
             check(False, "historic patrol %s is invalid: %s" % (spec_name, exc))
         for wpt in spec["waypoints"]:
             inside2(wpt, (-2500.0, 2500.0, -2000.0, 2000.0), "historic patrol %s waypoint" % spec_name)
-    # historic collectibles: 5 Echoes + 5 field notes, all valid
+    # historic collectibles: 10 Echoes + 10 field notes, all valid
     FAILURES.extend(CX.validate_historic_collectibles())
-    check(len(CX.HISTORIC_ECHOES) == 5, "historic echoes are %d, expected 5" % len(CX.HISTORIC_ECHOES))
-    check(len(CX.HISTORIC_NOTES) == 5, "historic notes are %d, expected 5" % len(CX.HISTORIC_NOTES))
+    check(len(CX.HISTORIC_ECHOES) == 10, "historic echoes are %d, expected 10" % len(CX.HISTORIC_ECHOES))
+    check(len(CX.HISTORIC_NOTES) == 10, "historic notes are %d, expected 10" % len(CX.HISTORIC_NOTES))
     gs = GS.GameState(chapter="13b", timeline_sid="S3")
     gs.flags.add("historic_h1_complete")
     ok, _m = CX.read_historic_note(gs, "historic_note_1")
@@ -1526,7 +1562,7 @@ def _historic_levels():
 
 
 def _deepen4():
-    print("-- deepen4: anchors 33 + historic 50, 8 micro-ripples, 6 Echoes + 3 notes + 6 conversations --")
+    print("-- deepen4: anchors 33 + historic H1-H5 50 (H6-H10 40 more), 13 micro-ripples, 11 Echoes + 8 notes + 6 conversations --")
     D4V.FAILURES.clear()
     D4V._beats()
     D4V._dialogue()
@@ -1720,7 +1756,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 85, "subtitled beats are %d, expected 85" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 92, "subtitled beats are %d, expected 92" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -1752,8 +1788,9 @@ def _epilogue():
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
-    check(len(PF.MAP_BUDGET) == 28, "budget rows are %d, expected 28" % len(PF.MAP_BUDGET))
-    check(PF.stage_within_budget("hub") == (409, 450, True), "hub stage is not 409/450 within budget")
+    check(len(PF.MAP_BUDGET) == 33, "budget rows are %d, expected 33" % len(PF.MAP_BUDGET))
+    check(PF.stage_within_budget("hub") == (444, 500, True), "hub stage is not 444/500 within budget")
+    check(PF.stage_within_budget("historic") == (631, 700, True), "historic stage is not 631/700 within budget")
     check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
@@ -1810,9 +1847,14 @@ def _ambient():
 
 
 def _side_content():
-    print("-- side content: 13 new hub quests (31 total incl. 5 historic), 37 new beats, caravan branch --")
-    check(len(Q.QUESTS) == 31, "quests are %d, expected 31" % len(Q.QUESTS))
-    check(len(QB.BEATS) == 75, "quest beats are %d, expected 75" % len(QB.BEATS))
+    print("-- side content: 13 new hub quests (36 total incl. 10 historic), 48 new beats, caravan branch --")
+    check(len(Q.QUESTS) == 36, "quests are %d, expected 36" % len(Q.QUESTS))
+    check(len(QB.BEATS) == 86, "quest beats are %d, expected 86" % len(QB.BEATS))
+    # the deepened labs / FAR missions: 6 beats each, with hub consequences
+    for qid in ("Q_LAB_POWER", "Q_LAB_GHOST", "Q_FAR_RADIO", "Q_FAR_WALL"):
+        check(len(QB.quest_beats(qid)) == 6, "%s has %d beats, expected 6" % (qid, len(QB.quest_beats(qid))))
+    for bid in QB.HUB_CONSEQUENCES:
+        check(QB.beat(bid) is not None, "hub consequence %s is not a real quest beat" % bid)
     new_quests = ["Q_S0_TIPLINE", "Q_S0_WITMORE", "Q_S0_INVESTOR", "Q_S1A_FAMILIES",
                   "Q_S1B_CAMERAS", "Q_S2A_LASTTRAIN", "Q_S3A_PIECES", "Q_S2_SCAVENGE",
                   "Q_S3_CARAVAN", "Q_S3_CHECKPOINT", "Q_LAB_HARBOR", "Q_LAB_CAMPUS",

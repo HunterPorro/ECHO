@@ -149,8 +149,8 @@ for _bid, _raw in RB.DIALOGUE.items():
 
 # mock_run.py counts measured this audit session (Nov 21, 2026),
 # "spawned actors" for the assets-existing run, 0 failures each.
-MEASURED_MOCK = {"intro": 288, "hub": 409, "josh": 536, "trials": 425,
-                 "anchors": 312, "historic": 336, "design": 111,
+MEASURED_MOCK = {"intro": 288, "hub": 444, "josh": 536, "trials": 425,
+                 "anchors": 312, "historic": 631, "design": 111,
                  "trial1": 617, "all": 492}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
@@ -161,7 +161,8 @@ KNOWN_MAPS |= {QB.MAP_HUB}
 # Chapters outside CHAPTER_MAP that are legitimate homes for content:
 # anchors / historic quests deliberately never set chapter, and the
 # Sprint 5 encounters for them unlock in their own directors.
-NON_CHAPTER_MAP_CHAPTERS = {"A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5"}
+NON_CHAPTER_MAP_CHAPTERS = {"A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
+                            "H6", "H7", "H8", "H9", "H10"}
 
 
 def normalized_options(beat_id):
@@ -194,19 +195,19 @@ def _counts():
              len(TRB.TRIGGERS), len(JB.TRIGGERS), len(AB.TRIGGERS),
              len(HB.TRIGGERS), len(QB.TRIGGERS), len(EP.TRIGGERS)))
     print("   quests: %d (hub %d + historic %d), chapters in CHAPTER_MAP: %d"
-          % (len(Q.QUESTS), len(Q.QUESTS) - 5, 5, len(GS.CHAPTER_MAP)))
-    check(total == 395, "FIX", "counts",
-          "campaign total is %d beats, deepen-sprint4.md claims 389 "
-          "(intro 33, Trial 1 20, Trials 2-7 74, Josh 93, hub quests 75, "
-          "anchors 33, historic 50, rescue 11) + 6 epilogue beats" % total)
+          % (len(Q.QUESTS), len(Q.QUESTS) - 10, 10, len(GS.CHAPTER_MAP)))
+    check(total == 446, "FIX", "counts",
+          "campaign total is %d beats, historic-h6-h10-plan.md claims 440 "
+          "(intro 33, Trial 1 20, Trials 2-7 74, Josh 93, hub quests 86, "
+          "anchors 33, historic 90, rescue 11) + 6 epilogue beats" % total)
     check(per_module["anchors"] == 33, "FIX", "counts",
           "anchors are %d beats, deepen-sprint4.md claims 33"
           % per_module["anchors"])
-    check(per_module["historic"] == 50, "FIX", "counts",
-          "historic are %d beats, deepen-sprint4.md claims 50"
+    check(per_module["historic"] == 90, "FIX", "counts",
+          "historic are %d beats, historic-h6-h10-plan.md claims 90"
           % per_module["historic"])
-    check(len(Q.QUESTS) == 31, "FIX", "counts",
-          "quest registry is %d, expected 31 (26 hub + 5 historic)"
+    check(len(Q.QUESTS) == 36, "FIX", "counts",
+          "quest registry is %d, expected 36 (26 hub + 10 historic)"
           % len(Q.QUESTS))
     return total
 
@@ -531,7 +532,8 @@ def _handoffs():
         ("handoff_miami_to_epilogue", "E", "S5"),
     ])
     # Anchors / historic: chapter must not move, timeline must not move.
-    for aid in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5"):
+    for aid in ("A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
+               "H6", "H7", "H8", "H9", "H10"):
         gs = GS.GameState(chapter="13b", timeline_sid="S3")
         gs.flags.add("field_rig")
         try:
@@ -662,7 +664,9 @@ BANNED = ("budweiser", "chicago tribune", "dolphins", "miami dolphins",
           "grand theft auto", "red dead redemption", "rockstar")
 BANNED_WORDS = ("gta", "rdr")
 HISTORIC_ALLOW = ("cai lun", "lorenzo", "medici", "giuliano", "ryoma",
-                  "imhotep", "archimedes", "capone")
+                  "imhotep", "archimedes", "capone", "hypatia", "leonardo",
+                  "da vinci", "ada", "lovelace", "marie", "curie", "alan",
+                  "turing")
 
 
 def _player_text():
@@ -786,7 +790,9 @@ def _performance():
           % (PF.STAGE_ACTORS.get("design"), MEASURED_MOCK["design"]))
     historic_maps = {"L_Historic_China105", "L_Historic_Florence1478",
                      "L_Historic_Kyoto1867", "L_Historic_Egypt2650",
-                     "L_Historic_Syracuse212"}
+                     "L_Historic_Syracuse212", "L_Historic_Alexandria415",
+                     "L_Historic_Florence1503", "L_Historic_London1843",
+                     "L_Historic_Paris1898", "L_Historic_Cambridge1936"}
     missing_rows = sorted(historic_maps - set(PF.MAP_BUDGET))
     check(not missing_rows, "FIX", "performance",
           "MAP_BUDGET has no rows for the historic maps: %s (note: "
@@ -911,7 +917,9 @@ def _systems_deep():
 
 _HIST_MAP = {"Q_HIST_CHINA": "H1", "Q_HIST_FLORENCE": "H2",
              "Q_HIST_KYOTO": "H3", "Q_HIST_EGYPT": "H4",
-             "Q_HIST_SYRACUSE": "H5"}
+             "Q_HIST_SYRACUSE": "H5", "Q_HIST_ALEXANDRIA": "H6",
+             "Q_HIST_FLORENCE1503": "H7", "Q_HIST_LONDON": "H8",
+             "Q_HIST_PARIS": "H9", "Q_HIST_CAMBRIDGE": "H10"}
 
 
 def _quests():
@@ -923,9 +931,10 @@ def _quests():
     for q in Q.QUESTS:
         if q["id"].startswith("Q_HIST_"):
             beats = HB.beats_for(_HIST_MAP[q["id"]])
-            check(len(beats) == 10, "FIX", "quests",
-                  "%s has %d historic beats, expected 10"
-                  % (q["id"], len(beats)))
+            expected = 10 if _HIST_MAP[q["id"]] in ("H1", "H2", "H3", "H4", "H5") else 8
+            check(len(beats) == expected, "FIX", "quests",
+                  "%s has %d historic beats, expected %d"
+                  % (q["id"], len(beats), expected))
         else:
             beats = QB.quest_beats(q["id"])
             check(len(beats) >= 1, "BLOCKER", "quests",
@@ -954,43 +963,43 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     total = sum(len(m.BEATS) for _n, m in BEAT_MODULES) + len(RB.BEATS)
     pages = MN.journal_pages(GS.GameState())
     claims = [
-        ("Docs/deepen-sprint4.md", "389 beats total (pre-epilogue)", total == 395,
-         "measured %d (389 at Sprint 4 + 6 epilogue beats)" % total),
-        ("Docs/game-systems.md:418", "395 beats (33/20/74/93/75/33/50/11 + 6 epilogue)",
-         total == 395, "measured %d" % total),
-        ("Docs/game-systems.md:395-396", "85 subtitled / 81 VO beats",
-         subtitled == 85 and vo_beats == 81,
+        ("Docs/historic-h6-h10-plan.md", "440 beats total (pre-epilogue)", total == 446,
+         "measured %d (440 pre-epilogue + 6 epilogue beats)" % total),
+        ("Docs/game-systems.md:418", "446 beats (33/20/74/93/86/33/90/11 + 6 epilogue)",
+         total == 446, "measured %d" % total),
+        ("Docs/game-systems.md:395-396", "92 subtitled / 88 VO beats",
+         subtitled == 92 and vo_beats == 88,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
-        ("Docs/game-systems.md:570", "VO placeholders for all 76 dialogue beats + 5 barks (81 beats)",
-         vo_beats == 81, "measured %d VO beats" % vo_beats),
+        ("Docs/game-systems.md:570", "VO placeholders for all 83 dialogue beats + 5 barks (88 beats)",
+         vo_beats == 88, "measured %d VO beats" % vo_beats),
         ("Docs/game-systems.md:585",
-         "subtitles for 85 beats (76 dialogue + 10 narration, JE.3 both)",
-         subtitled == 85, "measured %d subtitled" % subtitled),
+         "subtitles for 92 beats (83 dialogue + 10 narration, JE.3 both)",
+         subtitled == 92, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:503",
-         "journal totals 28 Echoes / 10 Ledger / 19 journals / 30 conversations",
-         len(pages["echoes"]) == 28 and len(pages["rivers_journals"]) == 19,
+         "journal totals 33 Echoes / 10 Ledger / 24 journals / 30 conversations",
+         len(pages["echoes"]) == 33 and len(pages["rivers_journals"]) == 24,
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
-        ("Docs/qa-playtest.md:18", "395 beats total; anchors 33; historic 50; epilogue 6",
-         total == 395, "measured %d beats; anchors 33; historic 50; epilogue 6" % total),
+        ("Docs/qa-playtest.md:18", "446 beats total; anchors 33; historic 90; epilogue 6",
+         total == 446, "measured %d beats; anchors 33; historic 90; epilogue 6" % total),
         ("Docs/qa-playtest.md:104", "Anchors — 33 beats, 5 maps",
          len(AB.BEATS) == 33, "measured %d beats, 5 maps incl. rescue"
          % len(AB.BEATS)),
-        ("Docs/qa-playtest.md:113", "Historic quests — 50 beats",
-         len(HB.BEATS) == 50, "measured %d beats" % len(HB.BEATS)),
+        ("Docs/qa-playtest.md:113", "Historic quests — 90 beats",
+         len(HB.BEATS) == 90, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:193",
-         "85 subtitled, 81 VO; historic dialogue covered",
-         subtitled == 85 and vo_beats == 81,
+         "92 subtitled, 88 VO; historic dialogue covered",
+         subtitled == 92 and vo_beats == 88,
          "measured %d subtitled / %d VO beats"
          % (subtitled, vo_beats)),
         ("Docs/audio-menus-accessibility.md:105",
-         "Subtitles — 85 beats; all 76 dialogue beats",
-         subtitled == 85 and len(ALL_DIALOGUE) == 76,
+         "Subtitles — 92 beats; all 83 dialogue beats",
+         subtitled == 92 and len(ALL_DIALOGUE) == 83,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 81 beats",
-         vo_beats == 81, "measured %d VO beats" % vo_beats),
+        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 88 beats",
+         vo_beats == 88, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
          "measured %d beats / %d triggers"

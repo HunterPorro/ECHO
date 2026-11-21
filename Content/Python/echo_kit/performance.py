@@ -44,8 +44,8 @@ MAP_BUDGET = {
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
                                "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
-    "L_Hub_Lakemont": {"actors": 409, "actor_budget": 450,
-                       "note": "Mock hub: 409 actors, 0 failures (361 at 84fecb7; +48 from the hub-life merge: 22 district-change props + 26 ambient-NPC mannequins. Budget raised 400 -> 450."},
+    "L_Hub_Lakemont": {"actors": 444, "actor_budget": 500,
+                       "note": "Mock hub: 444 actors, 0 failures (409 at 952b8a2; +35 from the H6-H10 labs/FAR deepening: 12 quest triggers + 11 beat notes + 11 checkpoint TargetPoints + 1 collectible box. Budget raised 450 -> 500 (hub precedent: 300 -> 450)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (536 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -88,18 +88,28 @@ MAP_BUDGET = {
                              "note": "Mock historic per-map build: 67 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_Syracuse212": {"actors": 68, "actor_budget": 100,
                                "note": "Mock historic per-map build: 68 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Historic_Alexandria415": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
+    "L_Historic_Florence1503": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
+    "L_Historic_London1843": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
+    "L_Historic_Paris1898": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
+    "L_Historic_Cambridge1936": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
 # checks against the stage modules, not per-map). "design" is spawned
 # actors: 88 dressing items + 23 cameras = 111 (the audit's 23 was
 # cameras only — the mock spawns 111).
-STAGE_ACTORS = {"intro": 288, "hub": 409, "josh": 536, "trials": 425,
+STAGE_ACTORS = {"intro": 288, "hub": 444, "josh": 536, "trials": 425,
                 "anchors": 312, "design": 111, "all": 492,
-                "historic": 336, "trial1": 617}
-STAGE_BUDGETS = {"intro": 400, "hub": 450, "josh": 700, "trials": 500,
+                "historic": 631, "trial1": 617}
+STAGE_BUDGETS = {"intro": 400, "hub": 500, "josh": 700, "trials": 500,
                  "anchors": 350, "design": 120, "all": 600,
-                 "historic": 400, "trial1": 700}
+                 "historic": 700, "trial1": 700}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {
@@ -131,7 +141,8 @@ MEMORY_BUDGET = {"ram_gb_target": 16, "ram_gb_min": 16,
                  "texture_streaming_pool_mb": 1024,
                  "note": "1k textures (the asset pass) keep the streaming pool small; swap individual sets to 2k only for close-ups."}
 
-# LOD guidance for the 8 sourced Poly Haven models (assets_sourced.py).
+# LOD guidance for the sourced Poly Haven models (assets_sourced.py).
+# (9 models since the second graphics pass added cardboard_box_01.)
 # No LODs are hand-made — the editor generates them (ASSETS-SOURCED.md
 # §4 step 4). This table is the target, not a measurement.
 MODEL_LOD = {
@@ -151,6 +162,8 @@ MODEL_LOD = {
                             "note": "Flat, on the ground. No LOD needed."},
     "SchoolChair_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
                        "note": "Miami High classrooms: many instances, so LOD 2 matters."},
+    "cardboard_box_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "A box. LOD 1 is a box (second graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

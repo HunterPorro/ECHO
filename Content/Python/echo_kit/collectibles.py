@@ -146,6 +146,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A plan drawn in reed ink: a pyramid, in steps. The first one ever drawn."),
     ("echo_sand_circle", "A circle, drawn in sand", "L_Historic_Syracuse212", (1000, 300, GROUND),
      ["S3"], "A circle in the sand, unbroken. The soldier's boot never landed in it."),
+    ("echo_hypatia_scroll", "A scroll, Euclid's Elements", "L_Historic_Alexandria415", (1000, 300, GROUND),
+     ["S3"], "A scroll, on Euclid — Hypatia's commentary, copied by a student who stayed."),
+    ("echo_leonardo_sketch", "A sketch, a flying machine", "L_Historic_Florence1503", (1000, 300, GROUND),
+     ["S3"], "A sketch, a wing, drawn in mirror writing. It never flew — but it was drawn."),
+    ("echo_ada_notes", "Notes, on the Analytical Engine", "L_Historic_London1843", (1000, 300, GROUND),
+     ["S3"], "Notes in the margin — the first algorithm, written before the machine existed."),
+    ("echo_curie_notebook", "A notebook page, Paris", "L_Historic_Paris1898", (1000, 300, GROUND),
+     ["S3"], "A notebook page, in her hand. It is a copy — the originals are too dangerous to touch."),
+    ("echo_turing_paper", "A paper, On Computable Numbers", "L_Historic_Cambridge1936", (1000, 300, GROUND),
+     ["S3"], "A paper, on a machine that can be any machine. The ink is still fresh."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -160,6 +170,16 @@ HISTORIC_NOTES = [
      "Josh, Saqqara: 'He said the plan must outlive him. It did. It outlived all of us, by four thousand years.'"),
     ("historic_note_5", "H5", "L_Historic_Syracuse212", (800, 0, GROUND),
      "Josh, Syracuse: 'Do not disturb my circles. He was right. Some things are worth standing in front of a sword for.'"),
+    ("historic_note_6", "H6", "L_Historic_Alexandria415", (800, 0, GROUND),
+     "Josh, Alexandria: 'She taught geometry while the city burned around her. The mob wanted her dead for knowing things. She kept teaching.'"),
+    ("historic_note_7", "H7", "L_Historic_Florence1503", (800, 0, GROUND),
+     "Josh, Florence: 'He draws everything — wings, hands, smiles. The Squad wanted one sketch burned. They got paint on their shoes instead.'"),
+    ("historic_note_8", "H8", "L_Historic_London1843", (800, 0, GROUND),
+     "Josh, London: 'She wrote a program for a machine that did not exist yet. The first algorithm, and the Squad could not even read it.'"),
+    ("historic_note_9", "H9", "L_Historic_Paris1898", (800, 0, GROUND),
+     "Josh, Paris: 'She stirs pitchblende in a shed and finds a new element. The Squad wanted the glow gone. The glow stayed.'"),
+    ("historic_note_10", "H10", "L_Historic_Cambridge1936", (800, 0, GROUND),
+     "Josh, Cambridge: 'A machine that can be any machine. He wrote it down in 1936, and the Squad wanted the paper. The paper won.'"),
 ]
 
 
@@ -218,8 +238,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 5:
-        errors.append("historic echoes are %d, expected 5" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 10:
+        errors.append("historic echoes are %d, expected 10" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -233,8 +253,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 5:
-        errors.append("historic notes are %d, expected 5" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 10:
+        errors.append("historic notes are %d, expected 10" % len(HISTORIC_NOTES))
     return errors
 
 

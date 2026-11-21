@@ -121,6 +121,26 @@ ANCHORS = {
            "map": "L_Historic_Syracuse212", "chapter": "13b+",
            "summary": "Save Archimedes from the Roman soldier in the courtyard.",
            "unlocked_by": "13b"},
+    "H6": {"name": "415 CE, Alexandria — Hypatia", "date": "415 CE",
+           "map": "L_Historic_Alexandria415", "chapter": "13b+",
+           "summary": "Save Hypatia from the mob outside the library.",
+           "unlocked_by": "13b"},
+    "H7": {"name": "1503, Florence — Leonardo da Vinci", "date": "1503",
+           "map": "L_Historic_Florence1503", "chapter": "13b+",
+           "summary": "Save Leonardo in the workshop from the patron's man.",
+           "unlocked_by": "13b"},
+    "H8": {"name": "1843, London — Ada Lovelace", "date": "1843",
+           "map": "L_Historic_London1843", "chapter": "13b+",
+           "summary": "Save Ada Lovelace and her Notes on the Analytical Engine.",
+           "unlocked_by": "13b"},
+    "H9": {"name": "1898, Paris — Marie Curie", "date": "1898",
+           "map": "L_Historic_Paris1898", "chapter": "13b+",
+           "summary": "Save Marie Curie and her pitchblende samples in the shed.",
+           "unlocked_by": "13b"},
+    "H10": {"name": "1936, Cambridge — Alan Turing", "date": "1936",
+            "map": "L_Historic_Cambridge1936", "chapter": "13b+",
+            "summary": "Save Alan Turing and his 1936 paper at the college.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -177,6 +197,16 @@ MICRO_RIPPLES = {
                              "In the present, the step-pyramid plan is in the Lakemont museum. The stone remembers."),
     ("H5", "save_archimedes"): ("saved_archimedes",
                                 "In the present, Archimedes' circle diagram is in the Lakemont library. Someone drew it twice."),
+    ("H6", "save_hypatia"): ("saved_hypatia",
+                             "In the present, the Lakemont library holds Hypatia's commentary on Euclid — a book that was burned, twice."),
+    ("H7", "save_leonardo"): ("saved_leonardo",
+                              "In the present, the Lakemont museum has a Leonardo sketchbook page — a flying machine, drawn in mirror writing."),
+    ("H8", "save_ada"): ("saved_ada",
+                         "In the present, the Lakemont library holds Ada Lovelace's Notes — the first algorithm, printed and shelved."),
+    ("H9", "save_curie"): ("saved_curie",
+                           "In the present, the Lakemont museum has a copy of a Curie notebook page — the originals are sealed away, and always were."),
+    ("H10", "save_turing"): ("saved_turing",
+                             "In the present, the Lakemont library holds Turing's 1936 paper — the machine that can be any machine."),
 }
 
 
@@ -287,6 +317,8 @@ def validate_time_travel():
                             "L_Trial6_Family1990s", "L_Trial7_CityHall",
                             "L_Historic_China105", "L_Historic_Florence1478",
                             "L_Historic_Kyoto1867", "L_Historic_Egypt2650",
-                            "L_Historic_Syracuse212"):
+                            "L_Historic_Syracuse212", "L_Historic_Alexandria415",
+                            "L_Historic_Florence1503", "L_Historic_London1843",
+                            "L_Historic_Paris1898", "L_Historic_Cambridge1936"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

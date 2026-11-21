@@ -2,7 +2,9 @@
 
 Runs as an editor Slate tick callback while you Play-In-Editor on any
 Historic map (L_Historic_China105 / L_Historic_Florence1478 /
-L_Historic_Kyoto1867 / L_Historic_Egypt2650 / L_Historic_Syracuse212).
+L_Historic_Kyoto1867 / L_Historic_Egypt2650 / L_Historic_Syracuse212 /
+L_Historic_Alexandria415 / L_Historic_Florence1503 /
+L_Historic_London1843 / L_Historic_Paris1898 / L_Historic_Cambridge1936).
 It reads the pawn's position against the trigger volumes in
 historic_beats.py, exactly like the Anchors director, and walks one
 quest at a time, in order.
@@ -35,7 +37,7 @@ Chapter order and returns (historic_beats.RETURN_TO):
     H3 Ryoma, 1867 -> 13b
     H4 Imhotep, c. 2650 BCE -> 13b
     H5 Archimedes, 212 BCE -> 13b
-All five are optional, unlocked when Josh builds the field rig in
+All ten are optional, unlocked when Josh builds the field rig in
 ch. 13b. They do not set gs.chapter — Josh stays on 13b — and they
 never change the timeline state: the entry state in
 historic_beats.CHAPTERS is S3, the present Josh travels FROM. The
@@ -68,8 +70,9 @@ D4.register()
 
 HISTORIC_DIRECTOR_AUTOSTART = os.environ.get("ECHO_HISTORIC_DIRECTOR", "1") != "0"
 
-CHAPTER_ORDER = ["H1", "H2", "H3", "H4", "H5"]
-HISTORIC_MAPS = (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5)
+CHAPTER_ORDER = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10"]
+HISTORIC_MAPS = (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
+                 HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10)
 
 AMBIENT_PATROLS = {
     HB.MAP_H1: {"CaiLun": "historic_h1_cailun", "SquadAgent": "historic_h1_agent",
@@ -80,10 +83,15 @@ AMBIENT_PATROLS = {
     HB.MAP_H4: {"Imhotep": "historic_h4_imhotep", "SquadAgent": "historic_h4_agent"},
     HB.MAP_H5: {"Archimedes": "historic_h5_archimedes", "RomanSoldier": "historic_h5_soldier",
                 "RomanGuard": "historic_h5_guard"},
+    HB.MAP_H6: {"Hypatia": "historic_h6_hypatia", "SquadAgent": "historic_h6_agent"},
+    HB.MAP_H7: {"Leonardo": "historic_h7_leonardo", "PatronsMan": "historic_h7_agent"},
+    HB.MAP_H8: {"Ada": "historic_h8_ada", "SquadAgent": "historic_h8_agent"},
+    HB.MAP_H9: {"Marie": "historic_h9_curie", "SquadAgent": "historic_h9_agent"},
+    HB.MAP_H10: {"Turing": "historic_h10_turing", "SquadAgent": "historic_h10_agent"},
 }
 
 # Guards the stealth beats watch for, in order — first one found wins.
-STEALTH_GUARDS = ("SquadAgent", "PazziAssassin", "Assassin", "RomanSoldier")
+STEALTH_GUARDS = ("SquadAgent", "PazziAssassin", "Assassin", "RomanSoldier", "PatronsMan")
 
 STATE = {"cb": None, "world": None, "chapter": None, "beat": None,
          "hold": {}, "checklist_done": set(), "inside": set(),

@@ -857,3 +857,86 @@ it (see below).
   the walk once per ending lens; everything in
   `Docs/qa-playtest.md` (every case NOT RUN); push + playtest
   (all commits local only).
+
+## §22 — Historic quests H6–H10 + labs/FAR deepening (Nov 21; this tranche)
+
+Hunter: "keep improving next sprint" (Nov 21). Five new historic
+time-travel quests + 2 side labs and 2 FAR missions deepened to 6
+playable beats each. Full plan: `Docs/historic-h6-h10-plan.md`.
+
+- **H6–H10 (40 new beats, 50 new triggers, 5 new maps, 5 new
+  quests):** Hypatia of Alexandria 415 CE (commentaries link puzzle),
+  Leonardo da Vinci Florence 1503 (flying-machine sketch pick),
+  Ada Lovelace London 1843 (Bernoulli program order), Marie Curie
+  Paris 1898 (ore→element link), Alan Turing Cambridge 1936
+  (universal-machine table pick). Same shape as H1–H5: arrive →
+  Timeline Sight → flickers → puzzle → real save choice (.5,
+  intervene `squad_knows_josh` vs distract `squad_blind`) → stealth
+  → save (Return beat B.8 carries the micro-ripple, same as H1–H5)
+  → return to ch. 13b. No 1939 Germany, no child target, no
+  fixed-point touch (validator-enforced).
+- **Labs / FAR (11 new beats, 12 new triggers):** Q_LAB_POWER 3→6
+  (Backup hold, Server Room collectible, Out in the Dark),
+  Q_LAB_GHOST 4→6 (Prototype's Voice dialogue with Witmore, Seam
+  Closes hold), Q_FAR_RADIO 3→6 (Broadcast Live, Patrol, City
+  Hears), Q_FAR_WALL 3→6 (Medics checklist, Megaphone dialogue,
+  Wall Holds). Hub consequences in `quest_beats.HUB_CONSEQUENCES`
+  (validator-checked) and each beat's `on_done`.
+- **Shared systems:** `time_travel.py` anchors A6–A10 + 5
+  micro-ripples; `game_state.py` handoffs; `dialogue.py` 10 new
+  CHOICE_EFFECTS; `puzzles.py` 5 new puzzles (all solve);
+  `collectibles.py` 10 Echoes + 10 notes; `lighting.py` 5 new sun
+  labels; `epilogue.py` save flags/names/library lines 5→10 (JE.5
+  reads all ten).
+- **Bugs the validators caught (all fixed):**
+  - `historic_levels.build_all()` only built H1–H5 — the mock was
+    silently spawning 336 actors / 5 PlayerStarts for a 10-map
+    stage. Now builds all 10; mock historic is 631 actors.
+  - My first micro-ripple check pinned B.7; the ripple lives on
+    the Return beat B.8 (H1–H5 pattern). Validator corrected to B.8.
+  - `time_travel.validate_time_travel()` had a hardcoded map
+    allowlist without the 5 new maps. Extended.
+  - Hub mock moved 409→444 (+35: 12 triggers, 11 notes, 11
+    checkpoint TargetPoints, 1 collectible box). Recorded numbers
+    updated everywhere; hub budget raised 450→500 on the
+    established precedent (trial1 300→700, hub 400→450) — 444/450
+    left no headroom for the next sprint.
+  - The two new lab/FAR dialogue beats (Q_LAB_GHOST.B5,
+    Q_FAR_WALL.B5) are tone-only by design (audit lists them as
+    such); their consequences live in `on_done` / HUB_CONSEQUENCES.
+- **Totals now:** 446 beats / 558 triggers, 36 quests (26 hub +
+  10 historic), 92 subtitled (83 dialogue + 10 narration, JE.3
+  both), 88 VO beats / 177 lines (placeholders only), journal 33
+  Echoes / 10 Ledger / 24 journals / 30 conversations. Playtime
+  estimate (beat-count reasoning, not playtest): main ~12–15 h,
+  completionist ~20–25 h.
+- **Concurrent work in the tree (NOT this tranche):** a second
+  graphics pass is running in parallel — it added 45 Poly Haven
+  textures, a 9th FBX model (`cardboard_box_01`), 4 HDRIs and 6
+  derived textures (uncommitted: `Content/ECHO/Imported/…`,
+  `assets_sourced.py`, `MANIFEST.json`, `Derived/_generate.py`,
+  new `graphics_detail.py`). It left `validate_performance`
+  failing on the missing MODEL_LOD row for `cardboard_box_01`, so
+  this tranche added the one 4-line LOD row (same shape as
+  `wooden_crate_01`) to keep the validators green. That row is the
+  only edit of mine outside this sprint's own files; the rest of
+  the graphics pass is untouched and NOT committed here.
+- **Validators:** `echo_validate.py` PASSED; `intro_validate.py`
+  PASSED; `audit6.py` 18 findings (0 fix-needed, 18 notes — same
+  shape as §21); `deepen4_validate.py` PASSED; `py_compile` clean;
+  `mock_run.py all / intro / hub / josh / trials / anchors /
+  historic / design / trial1` 0 failures (historic 631, hub 444,
+  all 492, ripple 729/728/3627).
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+  open. Miami High name, save-Ava/Isabella branching untouched.
+  No 1939 Germany content. No VO recorded. The other two side labs
+  (Q_LAB_HARBOR, Q_LAB_CAMPUS) are still 2–3 beat chains, still
+  flagged invented / not Hunter-approved.
+- **Still needs the laptop:** push all local commits from his
+  laptop; build every map stage in Unreal 5.8 + PIE playtests
+  (`Docs/qa-playtest.md` — every case NOT RUN, including new
+  HS-06); Fab downloads + `MATERIAL_OVERRIDES`; MetaHuman / Echo
+  car / weapon / spider / elevator / `BP_RiversCar` /
+  `BP_GetawayCar` / `BP_Convoy` assets; MRQ presets for
+  `LS_Intro_Funeral` / `LS_Josh_Elevator` / `LS_Miami_Finale`;
+  UMG dialogue widget.

@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 395 beats total —
-intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 75,
-anchors 33, historic 50, rescue 11, epilogue 6. 31 quests (26 hub + 5 historic).
+Counts (Nov 21, 2026, all validated offline): 446 beats total —
+intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 86,
+anchors 33, historic 90, rescue 11, epilogue 6. 36 quests (26 hub + 10 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -85,7 +85,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-11 | Traversal: 6 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops) | `D.climb()`; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
 
-### Hub + side quests — 31 quests (26 hub + 5 historic), 75 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 36 quests (26 hub + 10 historic), 86 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 31 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -110,12 +110,13 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
 | A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
 
-### Historic quests (H1–H5) — 50 beats, 5 maps
+### Historic quests (H1–H10) — 90 beats, 10 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
 | HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
-| HS-03 | Each quest's `.8` final beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram) | NOT RUN |
+| HS-03 | Each quest's final beat applies its micro-ripple (`.8` for H1–H5, `.7` for H6–H10) | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper) | NOT RUN |
+| HS-06 | H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
@@ -190,12 +191,12 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (85 subtitled, 81 VO) — the 11 historic dialogue beats
+   ARE covered (92 subtitled, 88 VO) — the 16 historic dialogue beats
    are covered too since the QA-fix pass.
-10. **Historic maps have no performance budget rows.** The 5
-    `L_Historic_*` maps are not in `performance.py` `MAP_BUDGET`
-    (23 rows cover the other maps). Add 5 rows + update the count
-    check when they are measured.
+10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
+    2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
+    `performance.py` `MAP_BUDGET` (33 rows; historic stage 631 actors
+    against a 700 budget, mock-measured).
 11. **No `deepen.py` consolidation.** The Sprint 1 deepening
     registrations live in `deepen.py` (merged into the shared
     globals at import) instead of in `dialogue.py` / `puzzles.py` /
@@ -218,7 +219,7 @@ consistent.
 16. **Hub-life merge — DONE.** `hub_life.py` (Sprint 2 deepening)
     is merged: `HL.register()` runs from the hub build path (the hub
     mock spawns its 22 district-change props + 26 ambient-NPC
-    mannequins, 409 actors total) and `echo_validate.py` has a
+    mannequins, 444 actors total) and `echo_validate.py` has a
     `_hub_life` section. What is still NOT built is the greybox
     geometry for those 22 district changes (they are prop labels +
     centres for a later greybox pass) and the patrol specs for the
