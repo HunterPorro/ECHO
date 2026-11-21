@@ -189,6 +189,12 @@ MODEL_LOD = {
                                   "note": "Small hero prop on the FAR radio bench; dials vanish at LOD 2 (fourth graphics pass model)."},
     "wall_clock": {"lod_count": 2, "screen_size": [1.0, 0.3],
                    "note": "Flat on the wall; LOD 1 is the face (fourth graphics pass model)."},
+    "Chandelier_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
+                      "note": "Gala hero prop, two instances overhead; crystals drop at LOD 1, arms at LOD 2 (fifth graphics pass model)."},
+    "Sofa_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
+                "note": "Rivers home living room, two instances; cushions drop at LOD 1, frame at LOD 2 (fifth graphics pass model)."},
+    "WoodenTable_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                       "note": "Home, Miami library, hub kiosk; LOD 1 is the slab (fifth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

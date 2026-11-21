@@ -192,11 +192,12 @@ consistent.
    means playable in data + directors + offline validators.
 2. **No push.** All commits are local only; git push fails here (no
    git auth on this VM). Hunter pushes from his laptop.
-3. **No real assets beyond the Poly Haven pass.** 100 CC0 files
-   (15 textures, 8 FBX models, 2 derived) are on disk and wired as
-   far as text/Python can go. No MetaHuman cast, no Echo car mesh,
-   no City Sample Vehicles/Crowds, no weapon/spider/elevator/convoy
-   meshes, no Fab downloads, no `.uasset` files at all.
+3. **No real assets beyond the Poly Haven pass.** 78 texture keys,
+   18 FBX models, and 10 HDRIs (373 files, ~273 MB) are on disk and
+   wired as far as text/Python can go. No MetaHuman cast, no Echo
+   car mesh, no City Sample Vehicles/Crowds, no
+   weapon/spider/elevator/convoy meshes, no Fab downloads, no
+   `.uasset` files at all.
 4. **No VO recordings.** 44 dialogue beats have placeholder VO lines
    ("placeholder — no recording yet"). Nothing is recorded.
 5. **No UMG widgets.** 7 widget specs + a pure-Python dialogue
@@ -357,6 +358,14 @@ that caught it.
 | D4-08 | Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18 | Before ch. 7 the deli journal is locked; at ch. 7 it reads; before ch. 18 the dance journal is locked; at ch. 18 it reads; journal shows 26 journals total | NOT RUN |
 | D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 38 conversations total | NOT RUN |
 | D4-10 | Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub) | In PIE: gala plaza has a real night sky with the hall key staying warm; Chicago reads as overcast daylight; Miami sun stays the key with a cool fill off the blue floor; hub lawn reads in daylight | NOT RUN |
+| D5-01 | Walnut is pale, not dark: gala stage trim / home desk (`MI_Walnut_Black`, #AB947E) | In PIE, gala stage edge and Rivers home desk: the wood reads pale tan, not dark walnut — if it reads dark, the wrong material was applied; the dark-wood need is still open, do not fake it by darkening the instance | NOT RUN |
+| D5-02 | Leather reads as leather: gala seats / home armchairs and sofa (`MI_Leather_Brown`, #502D0F) | In PIE, gala seat row and home armchairs: dark brown leather with a soft sheen, not cloth or flat brown — sit the camera at seat height and check the roughness response under the warm key | NOT RUN |
+| D5-03 | Checker reads at 2k: Miami plaza / hub square / gala entry (`MI_Pavement_Checkered`) | In PIE, Miami plaza, hub square, gala entry inlay: the checker pattern is readable at player distance, not a grey mush — if it mushes, the 1k fallback was imported by mistake | NOT RUN |
+| D5-04 | Lab floor is painted concrete, portal has a base (`MI_Concrete_Painted`, `MI_Metal_Plate_2`) | In PIE, lab hall: the floor reads painted concrete with wear (not smooth grey), the portal sits on a metal base, the benches are dark metal — not bright steel | NOT RUN |
+| D5-05 | Weathered plaster is teal-green, not blue (`MI_Plaster_Blue_Weathered`, #87A49F) | In PIE, Miami High walls and the hub wall row in S2/S2a: the weathered plaster reads teal-grey-green; the blue wall is still `MI_Plaster_Blue` (#7296AA) — the two must not be confused | NOT RUN |
+| D5-06 | Brick streets, not asphalt everywhere (`MI_Brick_Pavement`) | In PIE, hub Riverside street and plaza and the Miami street: brick underfoot with a readable bond pattern; the asphalt keys must not appear on those streets | NOT RUN |
+| D5-07 | Hero models placed: 2 chandeliers (gala), 2 sofas (home), 3 tables (home / Miami library / hub kiosk) | In PIE: chandeliers hang over the gala hall (none floating, none clipping the ceiling), sofas sit on the home living-room floor, tables sit on surfaces in all three spots — check at 3 LOD distances for the chandelier and sofa | NOT RUN |
+| D5-08 | Miami golden hour: `venice_sunset` HDRI + lighting polish | In PIE on `L_Miami1989` at S5: warm sunset key, long shadows, the sky reads as a real sunset, not a flat backdrop or the old `victoria_sunset` look — compare against the design-realism-5 description | NOT RUN |
 
 ### Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes
 | # | Case | How | Status |

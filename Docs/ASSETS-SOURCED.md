@@ -120,6 +120,28 @@ three fix the pass-3 stand-ins (see the amended notes above).
 | `MI_Plaster_Blue` | `blue_plaster_wall` | Genuinely blue plaster, avg #7296AA. Hub wall row, Riverside ruins. (An earlier #F4F4F4 reading was a wrong file pick.) |
 | `MI_Brick_Painted_Cream` | `painted_worn_brick` | Cream painted brick, avg #AA9D77. Sewer junction, campus lab wall. |
 
+### Textures — fifth pass (hero maps), 8 more slugs, 24 files, 5 at 2k (Nov 21, 2026)
+
+Downloaded with `/tmp/download_graphics5.py` (kept outside the repo).
+Poly Haven's API was up for this pass, so slugs and md5s came from
+`https://api.polyhaven.com/files/<slug>` directly; every file was
+still md5/sha256-checked on download. No login was needed or used.
+The 2k textures are for the hero maps (gala / lab / Miami); the 1k
+ones are for hub streets and plaster where 1k is enough. Two of the
+eight names lie about their colour — the validator pins the measured
+averages so a later pass cannot silently re-tint them in the docs.
+
+| Catalogue key | Poly Haven slug | Res | Notes |
+|---|---|---|---|
+| `MI_Walnut_Black` | `black_walnut_veneer_01` | 2k | **Name lies: averages pale tan (#AB947E), NOT dark walnut.** Pale walnut trim only — gala stage, Rivers home desk, bar counter. No dark walnut veneer on Poly Haven is actually dark at 2k; the dark-wood need stays open. |
+| `MI_Leather_Brown` | `brown_leather` | 2k | Genuinely dark brown leather (#502D0F). Gala seating, Rivers home armchairs and sofa — the seats finally read as leather, not cloth. |
+| `MI_Pavement_Checkered` | `checkered_pavement_tiles` | 2k | Checkered pavement (#564B3E). Miami plaza, hub square, gala entry inlay — the checker pattern reads at 2k; at 1k it would mush into grey. |
+| `MI_Concrete_Painted` | `concrete_floor_painted` | 2k | Painted concrete floor (#504A3F). Project Isabella lab floors — the lab floor stops being smooth grey. |
+| `MI_Plaster_Blue_Weathered` | `blue_plaster_weathered` | 2k | **Name lies: averages teal-grey-green (#87A49F), not blue.** Weathered wall only — Miami walls, hub walls in torn states. `MI_Plaster_Blue` is the blue wall. |
+| `MI_Brick_Pavement` | `brick_pavement_02` | 1k | Brick pavement (#4F4841). Hub streets and plazas, Miami street — the hub stops being asphalt everywhere. |
+| `MI_Metal_Plate_2` | `metal_plate_02` | 1k | Warm dark metal (#54483D), not bright steel. Lab benches, portal base. `MI_Chrome` is the chrome. |
+| `MI_Plaster_Clay` | `clay_plaster` | 1k | Warm clay plaster (#72593B). Rivers home hallway, lab wall, Miami classrooms — the home stops being all white stucco. |
+
 ### HDRIs — 4 environment maps, 1k `.hdr` (second pass, Nov 21, 2026)
 
 | HDRI | Use |
@@ -153,11 +175,13 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 | `st_peters_square_night` | Night square — gala plaza exterior, S0 night. |
 | `zwinger_night` | Night courtyard — campus / lab exteriors. |
 | `cobblestone_parish_road` | Overcast old-town street — Chicago 1900s daytime. |
+| `venice_sunset` | Golden-hour sunset — Miami 1989 sky (fifth pass). |
 
-Nothing left to pull: the HDRI to-pull list is now empty (9 HDRIs
-on disk, recorded in `graphics_detail4.HDRI_ENVIRONMENTS_4`).
+Nothing left to pull: the HDRI to-pull list is now empty (10 HDRIs
+on disk, the 10th `venice_sunset` recorded in
+`graphics_detail5.HDRI_ENVIRONMENTS_5`).
 
-### 3D models — 8 FBX, 50 files (FBX + its 1k textures)
+### 3D models — 18 FBX (FBX + its 1k textures)
 
 | Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
 |---|---|---|
@@ -173,6 +197,12 @@ on disk, recorded in `graphics_detail4.HDRI_ENVIRONMENTS_4`).
 | `Barrel_01` | `Barrel_01_1k.fbx` + 6 textures (oxide_grey variant) | Lab / sewers / hub barrels. The FBX ships 4 variants; oxide_grey is the one downloaded — the 'explosive' hazard variant was deliberately not taken. |
 | `SchoolDesk_01` | `SchoolDesk_01_1k.fbx` + 6 textures | Miami High 1989 classrooms (pairs with SchoolChair_01). |
 | `potted_plant_01` | `potted_plant_01_1k.fbx` + 14 textures | Gala plaza, Rivers home, office, Miami High. |
+| `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library (fourth pass). |
+| `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR radio bench, lab bench (fourth pass). |
+| `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega (fourth pass). |
+| `Chandelier_01` | `Chandelier_01_1k.fbx` + 2 textures | Gala hall chandeliers, 2 placements (fifth pass, hero prop). |
+| `Sofa_01` | `Sofa_01_1k.fbx` + 2 textures | Rivers home living room sofa, 2 placements (fifth pass, hero prop). |
+| `WoodenTable_01` | `WoodenTable_01_1k.fbx` + 2 textures | Rivers home dining table, Miami library table, hub kiosk table — 3 placements (fifth pass). |
 | `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library. |
 | `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR warehouse radio bench, lab bench. |
 | `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega. |
@@ -223,10 +253,11 @@ passes plus the 13 third-pass textures, the two derived glass
 textures, and the 3 fourth-pass textures plus the derived blue
 ceramic tile. The extended catalogues in
 `graphics_detail.EXTENDED_CATALOGUE` (35 keys),
-`graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys) and
-`graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) plus the derived
-textures mean **70 material keys have source files on disk in total**
-(66 was the pass-3 count).
+`graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys),
+`graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) and
+`graphics_detail5.EXTENDED_CATALOGUE_5` (8 keys) plus the derived
+textures mean **78 material keys have source files on disk in total**
+(70 was the pass-4 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -299,8 +330,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **70 keys** (was 66)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 70, to
+- `settings.py`: `SOURCED_TEXTURES` now has **78 keys** (was 70)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 78, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -318,8 +349,9 @@ Do this once, in order. Nothing below was done on this VM.
   for the 6 cinematics, 40 extra dressing items across 17 maps
   (reusing level-builder prop centres), and model placements for
   all 9 models. `validate_graphics_detail()` passes (0 errors).
-- `assets_sourced.py`: now records **70 sourced assets, 15 models,
-  9 HDRIs** (was 66 / 11 / 6 in pass 3, 51 / 9 / 4 in pass 2, 17 / 8 / 0 in pass 1);
+- `assets_sourced.py`: now records **78 sourced assets, 18 models,
+  10 HDRIs** (was 70 / 15 / 9 in pass 4, 66 / 11 / 6 in pass 3,
+  51 / 9 / 4 in pass 2, 17 / 8 / 0 in pass 1);
   `validate_sourced_assets()` also checks the HDRIs now and passes.
   `coverage()` now counts the base-catalogue intersection honestly:
   **23/24** (it used to return the raw sourced-key count, 51,
@@ -349,9 +381,26 @@ Do this once, in order. Nothing below was done on this VM.
 - `performance.py`: LOD guidance added for the 4 fourth-pass models
   (plant 2 LODs, bookshelf 2, radio 3, clock 2).
 - `echo_validate.py`: new `_graphics_detail4()` section runs the
-  pass-4 validator and pins 70 keys, 15 models, 9 HDRIs; the
+  pass-4 validator and pins 78 keys, 18 models, 10 HDRIs (updated
+  from 70 / 15 / 9 in this pass); the
   `_collectibles` section pins 38 conversations (was 30) and the
   detail4 Echo / journal behaviour.
+- `graphics_detail5.py` (new, fifth pass, hero maps): the extended
+  8-key catalogue (5 keys at 2k for the gala / lab / Miami hero
+  maps, 3 at 1k), 1 more HDRI (`venice_sunset`, Miami golden hour —
+  the HDRI to-pull list stays empty, 10 on disk), 5 lighting-polish
+  entries for the 5 hero maps, 30 extra dressing items across those
+  5 maps (6 each), and model placements for the 3 new models
+  (7 placements: 2 chandeliers, 2 sofas, 3 tables).
+  `validate_graphics_detail5()` passes (0 errors) and pins the two
+  honest measurements — walnut #AB947E (pale tan, not dark) and
+  weathered blue plaster #87A49F (teal-green, not blue).
+- `performance.py`: LOD guidance added for the 3 fifth-pass models
+  (chandelier 3 LODs, sofa 3, table 2).
+- `echo_validate.py`: new `_graphics_detail5()` section runs the
+  pass-5 validator and pins 8 keys / 5 at 2k / 1 HDRI / 5 polish /
+  30 dressing / 7 placements; the `_unreal_ready` section now pins
+  78 Material Instances to create (was 70).
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

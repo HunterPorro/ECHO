@@ -95,6 +95,7 @@ from echo_kit import anchors_beats as AB
 from echo_kit import graphics_detail as G2
 from echo_kit import graphics_detail3 as G3
 from echo_kit import graphics_detail4 as G4
+from echo_kit import graphics_detail5 as G5
 from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
@@ -858,9 +859,9 @@ def _graphics_detail3():
     # edge effect, not a surface) has no texture, by design.
     got, total = AS.coverage()
     check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
-    check(len(AS.SOURCED_ASSETS) == 70, "sourced asset keys are not 70")
-    check(len(AS.SOURCED_MODELS) == 15, "sourced models are not 15")
-    check(len(AS.SOURCED_HDRIS) == 9, "sourced HDRIs are not 9")
+    check(len(AS.SOURCED_ASSETS) == 78, "sourced asset keys are not 78")
+    check(len(AS.SOURCED_MODELS) == 18, "sourced models are not 18")
+    check(len(AS.SOURCED_HDRIS) == 10, "sourced HDRIs are not 10")
 
 
 def _graphics_detail4():
@@ -884,6 +885,30 @@ def _graphics_detail4():
     check(G4.EXTENDED_CATALOGUE_4["MI_Plaster_Blue"]["tuning"]["base_colour"] == "#7296AA",
           "blue plaster is not #7296AA")
     check(len(G4.RETUNED_USES) == 3, "graphics pass 4 retunes are not 3")
+
+
+def _graphics_detail5():
+    print("-- graphics detail pass 5: 8 hero keys (5 at 2k), 1 sunset HDRI, 3 models, 30 dressing, 7 placements --")
+    FAILURES.extend(G5.validate_graphics_detail5())
+    check(len(G5.EXTENDED_CATALOGUE_5) == 8, "graphics pass 5 catalogue is not 8 keys")
+    check(len([k for k, v in G5.EXTENDED_CATALOGUE_5.items() if v["res"] == "2k"]) == 5,
+          "graphics pass 5 does not have 5 keys at 2k")
+    check(len(G5.HDRI_ENVIRONMENTS_5) == 1, "graphics pass 5 HDRIs are not 1")
+    check(len(G5.HDRI_TO_PULL_5) == 0, "graphics pass 5 still has HDRIs to pull")
+    check(len(G5.LIGHTING_POLISH_5) == 5, "graphics pass 5 lighting polish is not 5 entries")
+    check(sum(len(v) for v in G5.DRESSING_EXTRA_5.values()) == 30,
+          "graphics pass 5 dressing is not 30 items")
+    check(sum(len(v) for v in G5.MODEL_PLACEMENTS_5.values()) == 7,
+          "graphics pass 5 model placements are not 7")
+    # the two keys whose names lie about their colour keep their measured
+    # averages — walnut is pale tan, weathered blue plaster is teal-green.
+    check(G5.EXTENDED_CATALOGUE_5["MI_Walnut_Black"]["tuning"]["base_colour"] == "#AB947E",
+          "walnut is not the measured #AB947E")
+    check(G5.EXTENDED_CATALOGUE_5["MI_Plaster_Blue_Weathered"]["tuning"]["base_colour"] == "#87A49F",
+          "weathered blue plaster is not the measured #87A49F")
+    # Miami's golden hour is the sunset HDRI, not a key light alone.
+    check(G5.LIGHTING_POLISH_5["L_Miami1989"]["hdri"] == "venice_sunset",
+          "Miami lighting polish does not use the venice_sunset HDRI")
 
 
 def _cinematics():
@@ -2509,14 +2534,14 @@ def _packaging():
 
 
 def _unreal_ready():
-    print("-- unreal ready: 70 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
+    print("-- unreal ready: 78 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
     from echo_kit import unreal_ready as UR
     FAILURES.extend(UR.validate_unreal_ready())
     rep = UR.verify_unreal_ready()
     check(rep["assets"]["coverage"] == (23, 24),
           "unreal-ready coverage is %s, expected (23, 24)" % (rep["assets"]["coverage"],))
-    check(len(rep["missing_material_instances"]) == 70,
-          "unreal-ready missing MIs are %d offline, expected 70 (none created yet)"
+    check(len(rep["missing_material_instances"]) == 78,
+          "unreal-ready missing MIs are %d offline, expected 78 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
     check(UR.stage_readiness("trials")["beats"] == 92, "trials readiness is not 92 beats")
@@ -2549,6 +2574,7 @@ def main():
     _graphics_detail()
     _graphics_detail3()
     _graphics_detail4()
+    _graphics_detail5()
     _cinematics()
     _editor_tools()
     _trials()
@@ -2594,7 +2620,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready + vo script + cinematics deepening + setpieces deepening")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
     return 0
 
 

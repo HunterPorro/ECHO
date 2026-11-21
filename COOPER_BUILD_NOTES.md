@@ -2185,3 +2185,66 @@ judge framing in the renders (CN-01–CN-06); build the 3 new pieces
 in PIE with their camera rails and Chaos destruction geometry
 (SP2-01–SP2-03). Everything in "Still needs the laptop" from §34
 still stands.
+
+## §36 — Graphics pass 5: hero maps, higher-res (Nov 21; this tranche)
+
+Hunter: "Run 10 more sprints" — sprint 2 of 10. Prompt: "also keep
+adding graphics detail and actual assets from online we need to
+really build this thing out needs to look incredibly realistic and
+beutiful."
+
+**Sourced (Poly Haven CC0, API up this pass, md5/sha256-checked,
+`/tmp/download_graphics5.py` kept outside the repo):** 8 textures,
+24 files — 5 at 2k for the hero maps (`black_walnut_veneer_01`,
+`brown_leather`, `checkered_pavement_tiles`,
+`concrete_floor_painted`, `blue_plaster_weathered`) and 3 at 1k
+(`brick_pavement_02`, `metal_plate_02`, `clay_plaster`); 3 models,
+9 files (`Chandelier_01`, `Sofa_01`, `WoodenTable_01` — FBX 1k +
+diff + roughness each); 1 HDRI (`venice_sunset`, Miami golden
+hour). 34 files, 47.3 MB. `Content/ECHO/Imported/` is now 373
+files, ~273 MB. HDRI to-pull list stays empty (10 on disk).
+
+**Honest measurements (64x64 avg RGB):** `MI_Walnut_Black`
+#AB947E — pale tan, NOT dark walnut despite the name (pale trim
+only; no dark walnut veneer on Poly Haven is actually dark at
+2k, so the dark-wood need stays open); `MI_Plaster_Blue_Weathered`
+#87A49F — teal-grey-green, not blue (weathered wall only;
+`MI_Plaster_Blue` is the blue wall). The other six measure as
+advertised (leather #502D0F genuinely dark brown, checker
+#564B3E, painted concrete #504A3F, brick pavement #4F4841, warm
+dark metal #54483D, clay plaster #72593B). Both lying keys are
+pinned in the validator so a later pass cannot re-tint them.
+
+**Built:** `graphics_detail5.py` (new, 8-key extended catalogue,
+1 HDRI env, 5 lighting-polish entries for the 5 hero maps, 30
+dressing items — 6 per hero map — 7 model placements: 2
+chandeliers gala, 2 sofas home, 3 tables home/Miami library/hub
+kiosk). Wired into `assets_sourced.py` (78 keys / 18 models /
+10 HDRIs), `settings.py` (`SOURCED_TEXTURES` 78 keys, override
+lines 78/78), `performance.py` (LOD for the 3 new models),
+`unreal_ready.py` (78 MIs to create), `echo_validate.py` (new
+`_graphics_detail5()` section; pins updated 70 → 78). Docs:
+`Docs/design-realism-5.md` (new), `Docs/ASSETS-SOURCED.md`
+(pass-5 tables, model rows for the 3 pass-4 models that were
+missing plus the 3 new ones, counts 78/18/10),
+`Docs/UNREAL-BUILD-GUIDE.md` + `Docs/GROK-HANDOFF.md` (78 MIs),
+`Docs/qa-playtest.md` (D5-01–D5-08, NOT RUN; Known-gaps asset
+line updated from the stale pass-1 "100 CC0 files"), and a
+one-line fix in `Docs/game-systems.md` (LOD guidance, 8 → 18
+sourced models).
+
+**Validators:** `echo_validate.py` PASSED (incl. the new
+graphics-detail-5 section), `intro_validate.py` OK,
+`Kit/tools/mock_run.py` 5 targets 0 failures, audit 18 findings
+/ 0 FIX / 18 notes (unchanged). No beats added: still 522
+campaign beats (550 with Rivers), 644 triggers, 41 quests, 120
+subtitled, 108 VO beats / 217 lines. Catalogue still 23/24
+(`MI_Ripple_Paper` is a torn-paper effect, not a surface).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 31 after this commit); import the 78 keys per
+`Docs/ASSETS-SOURCED.md` §4, create the 78 Material Instances
+and uncomment the 78 override lines, then run the D5 QA cases
+in PIE — the hero maps are more dressed in data, not more proven
+in the editor. Everything in "Still needs the laptop" from §35
+still stands.

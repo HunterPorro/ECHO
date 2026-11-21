@@ -240,6 +240,19 @@
    },
    "use": "Night square \u2014 gala plaza exterior, S0 night"
   },
+  "venice_sunset": {
+   "files": {
+    "hdr": {
+     "bytes": 1440400,
+     "file": "venice_sunset_1k.hdr",
+     "md5": "a5ec4d30fc3421c214a17b208fb66d5f",
+     "sha256": "92fe2b29b1957828fb8925a57633540bbba5bf380d9285ed553443e834249352",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr"
+    }
+   },
+   "use": "Miami golden-hour sunset - L_Miami1989 sky"
+  },
   "victoria_sunset": {
    "files": {
     "hdr": {
@@ -343,6 +356,34 @@
    },
    "use": "Lab / sewers / hub barrels",
    "variant": "oxide_grey"
+  },
+  "Chandelier_01": {
+   "files": {
+    "fbx": {
+     "bytes": 1219132,
+     "file": "Chandelier_01_1k.fbx",
+     "md5": "5c634578ab253169eb0e5ff1aaa1aaef",
+     "sha256": "5e02d650a2b443570d25f6b32a843a7fc628e0eb570c8cdebbfa2083ee6c8ce2",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Chandelier_01/Chandelier_01_1k.fbx"
+    },
+    "textures/Chandelier_01_diff_1k.jpg": {
+     "bytes": 86766,
+     "file": "Chandelier_01_diff_1k.jpg",
+     "md5": "361990948d40e7dc4f252ffc66702c6f",
+     "sha256": "b52eaa35e990d61842006ee8c4a24e08c82e36d87e9ff7a751a6400547a0eba2",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Chandelier_01/Chandelier_01_diff_1k.jpg"
+    },
+    "textures/Chandelier_01_roughness_1k.jpg": {
+     "bytes": 104619,
+     "file": "Chandelier_01_roughness_1k.jpg",
+     "md5": "95e5878ed4cbc42b819d778b87f98d0b",
+     "sha256": "7c3fbb3e2301b78e502688663ebb50691a22d33ae56796e6b75a2b16d23cc824",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Chandelier_01/Chandelier_01_roughness_1k.jpg"
+    }
+   }
   },
   "SchoolChair_01": {
    "files": {
@@ -450,6 +491,62 @@
    },
    "use": "Miami High 1989 classrooms (pairs with SchoolChair_01)",
    "variant": "single-material"
+  },
+  "Sofa_01": {
+   "files": {
+    "fbx": {
+     "bytes": 191292,
+     "file": "Sofa_01_1k.fbx",
+     "md5": "9257693cc42d4478f0ed10e281683488",
+     "sha256": "796d9ac01196985fc579df01b64878321bbf9c529bbe83ab41433da3f1fb7466",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Sofa_01/Sofa_01_1k.fbx"
+    },
+    "textures/Sofa_01_diff_1k.jpg": {
+     "bytes": 134925,
+     "file": "Sofa_01_diff_1k.jpg",
+     "md5": "a4d07c6c0fd696cb6fa4bd5bad1debc3",
+     "sha256": "1772047e7887a9ec44878e0720eda0829abfa744dec6ca03b492a31c4dc51cab",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_diff_1k.jpg"
+    },
+    "textures/Sofa_01_roughness_1k.jpg": {
+     "bytes": 99983,
+     "file": "Sofa_01_roughness_1k.jpg",
+     "md5": "c30e7b72d844e58eb1bf22da9744def2",
+     "sha256": "d691a01d97c30a5d4b4a1a61ad674078f56bb5d9957d511a279989d45e3aaeba",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_roughness_1k.jpg"
+    }
+   }
+  },
+  "WoodenTable_01": {
+   "files": {
+    "fbx": {
+     "bytes": 53372,
+     "file": "WoodenTable_01_1k.fbx",
+     "md5": "c2f6ac1ede5d6dad15f4abaecb92ddff",
+     "sha256": "96530a600036da29a3e5a0b062d6ecd797d5053d9c4eceac21c7c6f8c37ecdad",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/WoodenTable_01/WoodenTable_01_1k.fbx"
+    },
+    "textures/WoodenTable_01_diff_1k.jpg": {
+     "bytes": 160147,
+     "file": "WoodenTable_01_diff_1k.jpg",
+     "md5": "be2bf3134566e1280412d191bd6657f8",
+     "sha256": "9535de577ad6b64deb68457af14240dd9b6d82143da0b6d2bf337660ebd855f3",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/WoodenTable_01/WoodenTable_01_diff_1k.jpg"
+    },
+    "textures/WoodenTable_01_roughness_1k.jpg": {
+     "bytes": 202505,
+     "file": "WoodenTable_01_roughness_1k.jpg",
+     "md5": "9e853b597ce4ef8d1a8f2c20cefd89e5",
+     "sha256": "23ce70fc8163cf3d764e819e03d77fb5717d75efd9a5704060b067dfa5f2f202",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/WoodenTable_01/WoodenTable_01_roughness_1k.jpg"
+    }
+   }
   },
   "cardboard_box_01": {
    "files": {
@@ -1415,6 +1512,36 @@
    },
    "use": "Tree bark \u2014 Riverside / park trees"
   },
+  "black_walnut_veneer_01": {
+   "catalogue_key": "MI_Walnut_Black",
+   "files": {
+    "diff": {
+     "bytes": 2487539,
+     "file": "black_walnut_veneer_01_diff_2k.jpg",
+     "md5": "4dac45ab24bc39c75cf94dd640da816c",
+     "sha256": "131a5322d045f86dcf6fa413cdf34f230f8f7f96d820221a1637647108bf2304",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/black_walnut_veneer_01/black_walnut_veneer_01_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 1929039,
+     "file": "black_walnut_veneer_01_normal_2k.jpg",
+     "md5": "0a82b293dd61a6a286fcb33bb2acc0b2",
+     "sha256": "0245e75a5a69f464169f7ccf4d0a8ad34986aec85ea81a96956f6439463098d6",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/black_walnut_veneer_01/black_walnut_veneer_01_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 3012578,
+     "file": "black_walnut_veneer_01_rough_2k.jpg",
+     "md5": "4e59273813751a0becc93cba9706bed7",
+     "sha256": "8c2ab9b1ab0681c93e777906e2bd98eedb0a4c37db5a7b3ad28a734a0de88814",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/black_walnut_veneer_01/black_walnut_veneer_01_rough_2k.jpg"
+    }
+   },
+   "use": "Dark walnut veneer - gala stage, Rivers home desk"
+  },
   "blue_floor_tiles_01": {
    "catalogue_key": "MI_Tile_Blue",
    "files": {
@@ -1505,6 +1632,96 @@
    },
    "use": "Pale blue cracked plaster \u2014 the true blue painted wall"
   },
+  "blue_plaster_weathered": {
+   "catalogue_key": "MI_Plaster_Blue_Weathered",
+   "files": {
+    "diff": {
+     "bytes": 2736265,
+     "file": "blue_plaster_weathered_diff_2k.jpg",
+     "md5": "3f8fde49106e7ed8fc8e15e9d175bff8",
+     "sha256": "eed0bd3b1484730adb8e79ee767ba9119beeb14ea80d348e4f4ac35e0c530ed9",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_plaster_weathered/blue_plaster_weathered_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 2997395,
+     "file": "blue_plaster_weathered_normal_2k.jpg",
+     "md5": "0ca287367a31cdd941124bae5906cde6",
+     "sha256": "56f05561f61cff209bb95173dc8e49a23805effa845c6e6f6a8a5eaa416170ea",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_plaster_weathered/blue_plaster_weathered_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1083651,
+     "file": "blue_plaster_weathered_rough_2k.jpg",
+     "md5": "01f69bcceb375808e2e4732099bbc047",
+     "sha256": "7a126bd5b8edb2d8ef3f053cbb184bc924c9f2b208a2e6dd31d9faa4870c65f2",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_plaster_weathered/blue_plaster_weathered_rough_2k.jpg"
+    }
+   },
+   "use": "Weathered blue plaster - Miami walls, hub"
+  },
+  "brick_pavement_02": {
+   "catalogue_key": "MI_Brick_Pavement",
+   "files": {
+    "diff": {
+     "bytes": 961154,
+     "file": "brick_pavement_02_diff_1k.jpg",
+     "md5": "9fa4072c602f2092eaf5a750f65658b5",
+     "sha256": "fa1ce4c6da38bc75e488557420a03cb94e696c651075d36a7363cdc61c1b3944",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_pavement_02/brick_pavement_02_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1050015,
+     "file": "brick_pavement_02_normal_1k.jpg",
+     "md5": "0c438c9ddf6bea085aa4f5a10030d47f",
+     "sha256": "12914b10734b0e1d3a8c55eb5f8a63c70c2d81977e2550cc4c976ce94cf17f38",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_pavement_02/brick_pavement_02_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 466345,
+     "file": "brick_pavement_02_rough_1k.jpg",
+     "md5": "aecb7f26448e7d5924505b7977ad266d",
+     "sha256": "c0e0446a2067317226b8296b425f2fb6a00390cb895918b8f5cbb14342d92dbf",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_pavement_02/brick_pavement_02_rough_1k.jpg"
+    }
+   },
+   "use": "Brick pavement - hub streets, Riverside"
+  },
+  "brown_leather": {
+   "catalogue_key": "MI_Leather_Brown",
+   "files": {
+    "diff": {
+     "bytes": 2137518,
+     "file": "brown_leather_diff_2k.jpg",
+     "md5": "1bd381c43817743a2affdd1ce2d193c7",
+     "sha256": "b0de2403a31efa31e501b0028c0bd8e504d5bd6318f4a5ce90c550c3067f96d8",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_albedo_2k.jpg"
+    },
+    "normal": {
+     "bytes": 3143818,
+     "file": "brown_leather_normal_2k.jpg",
+     "md5": "f0ae424b5a80c601c250b8d125914bc2",
+     "sha256": "1b12a10da8a5b48ee1e9fb17c65da1811c46077889502a302196d1a588141f1b",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 2801956,
+     "file": "brown_leather_rough_2k.jpg",
+     "md5": "95b48a5c95b02d87dadee46c26f1cfb5",
+     "sha256": "8a47afca2630310849034fe40ca9497db0956c67c0d933e6efd49d3cd2befe83",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_leather/brown_leather_rough_2k.jpg"
+    }
+   },
+   "use": "Brown leather - gala seating, home armchairs"
+  },
   "ceiling_interior": {
    "catalogue_key": "MI_Ceiling",
    "files": {
@@ -1534,6 +1751,66 @@
     }
    },
    "use": "Ceiling \u2014 gala hall, Rivers home, classrooms"
+  },
+  "checkered_pavement_tiles": {
+   "catalogue_key": "MI_Pavement_Checkered",
+   "files": {
+    "diff": {
+     "bytes": 2818669,
+     "file": "checkered_pavement_tiles_diff_2k.jpg",
+     "md5": "a5d82a5ee27ce86b3376b067f51767db",
+     "sha256": "737219439d60b8caf265d1e430a031521955367ab24111b7d1e83a00f3826ade",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 1832630,
+     "file": "checkered_pavement_tiles_normal_2k.jpg",
+     "md5": "ef1db1bac98067d44797611ff8f175e7",
+     "sha256": "6696cd3f7fce3868e8b388c0e5aca06ee85ec5a99691ad16ffef1e9c37c486d8",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 2292082,
+     "file": "checkered_pavement_tiles_rough_2k.jpg",
+     "md5": "cbc6bc8e95b3f2d799bf3e98c70431a9",
+     "sha256": "e0653f317ce69c17a4a23438678340e59d4bfa8e9f9a565ec1fb648d5827d422",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/checkered_pavement_tiles/checkered_pavement_tiles_rough_2k.jpg"
+    }
+   },
+   "use": "Checkered pavement - Miami plaza, hub square"
+  },
+  "clay_plaster": {
+   "catalogue_key": "MI_Plaster_Clay",
+   "files": {
+    "diff": {
+     "bytes": 354209,
+     "file": "clay_plaster_diff_1k.jpg",
+     "md5": "aab6ac83dcf134a370279825de143c26",
+     "sha256": "82e43c68bddebb55a18577ae3cb0d01c02c23f086d342a854ff8a174d9f4fd73",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 772096,
+     "file": "clay_plaster_normal_1k.jpg",
+     "md5": "4241fa62894328256672eba974c3195d",
+     "sha256": "5f2de0cf8066030802c1c0469548b1e35b69e2929ab9c06a270ce383ca80347f",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 345709,
+     "file": "clay_plaster_rough_1k.jpg",
+     "md5": "d46fdc82c0538d0905281a761c63d9cf",
+     "sha256": "e91a6238456b54a82dbf2c025e0b046851c90e7e772fe2affd26a46b243ce7b7",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_plaster/clay_plaster_rough_1k.jpg"
+    }
+   },
+   "use": "Warm clay plaster - Rivers home, Miami interiors"
   },
   "clay_roof_tiles": {
    "catalogue_key": "MI_Roof_Clay",
@@ -1624,6 +1901,36 @@
     }
    },
    "use": "FAR warehouse / campus walls"
+  },
+  "concrete_floor_painted": {
+   "catalogue_key": "MI_Concrete_Painted",
+   "files": {
+    "diff": {
+     "bytes": 2493746,
+     "file": "concrete_floor_painted_diff_2k.jpg",
+     "md5": "e4105c6c47c60e9ce98535d4963f8214",
+     "sha256": "0a2a6983d52d20ef21030c4e03b485ce0ce6d6157b94e905fd2c1ec631c8934c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_painted/concrete_floor_painted_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 4359427,
+     "file": "concrete_floor_painted_normal_2k.jpg",
+     "md5": "1dce9fc549675e5a40b9d13f8e5d3e22",
+     "sha256": "a8b3272c87fac724c8719a64c707c4a4b61464efefc93d3a28c4f74024ca34a5",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_painted/concrete_floor_painted_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1823109,
+     "file": "concrete_floor_painted_rough_2k.jpg",
+     "md5": "0aa970315263380d72bf852e6810ca8d",
+     "sha256": "0076e9c665473db41a409a9d0f1d6aba12aa89fbacdf027a4aded2d92bc6b895",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_painted/concrete_floor_painted_rough_2k.jpg"
+    }
+   },
+   "use": "Painted concrete floor - Project Isabella lab"
   },
   "concrete_floor_worn_001": {
    "catalogue_key": "MI_Concrete_Floor",
@@ -2337,6 +2644,36 @@
     }
    },
    "use": "Weathered steel plate \u2014 NOT polished chrome (derived chrome covers MI_Chrome)"
+  },
+  "metal_plate_02": {
+   "catalogue_key": "MI_Metal_Plate_2",
+   "files": {
+    "diff": {
+     "bytes": 625917,
+     "file": "metal_plate_02_diff_1k.jpg",
+     "md5": "531b7e067dc537e0b3c7962175e04ffd",
+     "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 183934,
+     "file": "metal_plate_02_normal_1k.jpg",
+     "md5": "02714bb17f2c62e03dd0f685757d7721",
+     "sha256": "51e1f102bd522ca51cab51effe247c3252848a1ae7e4b105c0463f246b73fea9",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 911772,
+     "file": "metal_plate_02_rough_1k.jpg",
+     "md5": "1fa97d5031aa575656a316bfd404ca4d",
+     "sha256": "73a6bd6393f6de7be42058584c2d382f2a3e9148ceabc2d02e748e2c860e74d1",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate_02/metal_plate_02_rough_1k.jpg"
+    }
+   },
+   "use": "Brushed metal plate - lab benches, portal rig"
   },
   "old_stone_wall": {
    "catalogue_key": "MI_Stone_Wall_Old",

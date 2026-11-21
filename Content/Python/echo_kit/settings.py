@@ -282,7 +282,15 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
   'rough': '/Game/ECHO/Imported/PolyHaven/Textures/decrepit_wallpaper/T_decrepit_wallpaper_Rough'},
  'MI_Wood_Cabinet': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/wood_cabinet_worn_long/T_wood_cabinet_worn_long_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/wood_cabinet_worn_long/T_wood_cabinet_worn_long_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/wood_cabinet_worn_long/T_wood_cabinet_worn_long_Rough'},
  'MI_Wood_Floor_02': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/wooden_floor_02/T_wooden_floor_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/wooden_floor_02/T_wooden_floor_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/wooden_floor_02/T_wooden_floor_02_Rough'},
- 'MI_Wood_Floor_Old': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Rough'},}
+ 'MI_Wood_Floor_Old': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_wooden_floor_03/T_old_wooden_floor_03_Rough'},
+ 'MI_Walnut_Black': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/black_walnut_veneer_01/T_black_walnut_veneer_01_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/black_walnut_veneer_01/T_black_walnut_veneer_01_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/black_walnut_veneer_01/T_black_walnut_veneer_01_Rough'},
+ 'MI_Leather_Brown': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brown_leather/T_brown_leather_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brown_leather/T_brown_leather_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brown_leather/T_brown_leather_Rough'},
+ 'MI_Pavement_Checkered': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/checkered_pavement_tiles/T_checkered_pavement_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/checkered_pavement_tiles/T_checkered_pavement_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/checkered_pavement_tiles/T_checkered_pavement_tiles_Rough'},
+ 'MI_Concrete_Painted': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_floor_painted/T_concrete_floor_painted_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_floor_painted/T_concrete_floor_painted_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_floor_painted/T_concrete_floor_painted_Rough'},
+ 'MI_Plaster_Blue_Weathered': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/blue_plaster_weathered/T_blue_plaster_weathered_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/blue_plaster_weathered/T_blue_plaster_weathered_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/blue_plaster_weathered/T_blue_plaster_weathered_Rough'},
+ 'MI_Brick_Pavement': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brick_pavement_02/T_brick_pavement_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brick_pavement_02/T_brick_pavement_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brick_pavement_02/T_brick_pavement_02_Rough'},
+ 'MI_Metal_Plate_2': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/metal_plate_02/T_metal_plate_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/metal_plate_02/T_metal_plate_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/metal_plate_02/T_metal_plate_02_Rough'},
+ 'MI_Plaster_Clay': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Rough'}}
 
 # Uncomment a line below AFTER creating the Material Instance at that path
 # (Content Browser: right-click > Material > Material Instance, parent = the
@@ -341,6 +349,15 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
 #     "MI_Wood_Cabinet": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Cabinet",
 #     "MI_Wood_Floor_02": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor_02",
 #     "MI_Wood_Floor_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor_Old",
+#     # Pass 5 additions (Nov 21, hero maps): 8 more keys - the list is now complete (78/78).
+#     "MI_Walnut_Black": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Walnut_Black",
+#     "MI_Leather_Brown": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Leather_Brown",
+#     "MI_Pavement_Checkered": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Pavement_Checkered",
+#     "MI_Concrete_Painted": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Concrete_Painted",
+#     "MI_Plaster_Blue_Weathered": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Plaster_Blue_Weathered",
+#     "MI_Brick_Pavement": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Pavement",
+#     "MI_Metal_Plate_2": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Metal_Plate_2",
+#     "MI_Plaster_Clay": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Plaster_Clay",
 #     # Pass 3/4 additions (Nov 21, Unreal-ready pack): these 19 sourced
 #     # keys had no override line — the list is now complete (70/70).
 #     "MI_Brick_Painted": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Painted",

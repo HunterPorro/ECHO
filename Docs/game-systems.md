@@ -699,7 +699,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   (hub measured 472 actors, design 111 — corrected this pass from the
   stale 226 / 91), FPS targets (1080p Medium 30 fps on the Radeon
   880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
-  guidance for all 8 sourced models. The gala and Trial 1 maps are
+  guidance for all 18 sourced models. The gala and Trial 1 maps are
   honestly unmeasured offline. Still laptop steps: import the 3 OGG
   files, build the 6 audio Blueprints and 7 UMG widgets, pull the
   catalogue, record VO, measure the gala + Trial 1 counts.
