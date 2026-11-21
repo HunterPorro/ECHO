@@ -92,6 +92,9 @@ from echo_kit import trials_beats as TRB
 from echo_kit import vehicles as VH
 from echo_kit import visual_design as VD
 from echo_kit import anchors_beats as AB
+from echo_kit import graphics_detail as G2
+from echo_kit import graphics_detail3 as G3
+from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
 from echo_kit import audio as AU
@@ -825,6 +828,33 @@ def _visual_design():
     # the ripple look matches the settings values it cites
     check(VD.RIPPLE_LOOK["edge_width_cm"] == 110.0, "ripple edge width is not 110 cm")
     check(VD.RIPPLE_LOOK["shred_count"] == 40, "ripple shred count is not 40")
+
+
+def _graphics_detail():
+    print("-- graphics detail pass 2: 35 extended keys, 4 HDRIs, 9 models --")
+    FAILURES.extend(G2.validate_graphics_detail())
+    check(len(G2.EXTENDED_CATALOGUE) == 35, "graphics pass 2 catalogue is not 35 keys")
+    check(len(G2.HDRI_ENVIRONMENTS) == 4, "graphics pass 2 HDRIs are not 4")
+
+
+def _graphics_detail3():
+    print("-- graphics detail pass 3: 13 new keys, 2 derived glass, 2 HDRIs, 2 models, historic rigs --")
+    FAILURES.extend(G3.validate_graphics_detail3())
+    FAILURES.extend(AS.validate_sourced_assets())
+    check(len(G3.EXTENDED_CATALOGUE_3) == 13, "graphics pass 3 catalogue is not 13 keys")
+    check(len(G3.DERIVED_GLASS) == 2, "graphics pass 3 derived glass is not 2 keys")
+    check(len(G3.HDRI_ENVIRONMENTS_3) == 2, "graphics pass 3 HDRIs are not 2")
+    check(len(G3.LIGHTING_RIGS_3) == 11, "graphics pass 3 lighting rigs are not 11")
+    check(len(G3.ESTABLISHING_SHOTS) == 10, "graphics pass 3 establishing shots are not 10")
+    check(sum(len(v) for v in G3.DRESSING_EXTRA_3.values()) == 44,
+          "graphics pass 3 dressing is not 44 items")
+    # base catalogue coverage: 23/24 — only MI_Ripple_Paper (a torn-paper
+    # edge effect, not a surface) has no texture, by design.
+    got, total = AS.coverage()
+    check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
+    check(len(AS.SOURCED_ASSETS) == 66, "sourced asset keys are not 66")
+    check(len(AS.SOURCED_MODELS) == 11, "sourced models are not 11")
+    check(len(AS.SOURCED_HDRIS) == 6, "sourced HDRIs are not 6")
 
 
 def _cinematics():
@@ -2272,6 +2302,8 @@ def main():
     _josh_levels()
     _hub_levels()
     _visual_design()
+    _graphics_detail()
+    _graphics_detail3()
     _cinematics()
     _editor_tools()
     _trials()
@@ -2313,7 +2345,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3")
     return 0
 
 

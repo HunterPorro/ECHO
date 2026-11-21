@@ -1519,3 +1519,89 @@ exactly once on the direct path. GAP-6 (whether to stage the
 S2a→S3 / S3a→S4 transitions on the direct path) and the
 Erased-as-default-ending fact are Hunter's calls. Everything in
 "Still needs the laptop" from §26 still stands.
+
+## §28 — Design / realism pass 3 (Nov 21; this tranche)
+
+Hunter: "keep improving the design and make it more realistic."
+No beats, chapters, or decisions changed. T1_LOOK stays "night",
+Q1–Q10 open, no 1939 Germany content. Plan doc:
+`Docs/design-realism.md`.
+
+**Sourced (Poly Haven CC0, md5/sha256-verified, `/tmp/download_graphics3.py`):**
+13 new textures (39 files), 2 HDRIs (`dikhololo_night`,
+`preller_drive`), 2 FBX models (`Barrel_01` oxide_grey variant,
+`SchoolDesk_01`) — 55 files, ~33 MB. `Content/ECHO/Imported/`
+is now ~187 MB, 269 files (174 texture + 68 model + 6 HDRI +
+16 derived + 4 audio + MANIFEST). This time the Poly Haven API
+was up, so slugs came from the real asset list; the first run
+failed on the model `/files` API structure (map keys are variant
+keys for Barrel_01, map-type keys for SchoolDesk_01) — fixed, and
+a fix-up script (`/tmp/fix_models3.py`) swapped Barrel_01 from
+the alphabetically-first 'explosive' hazard variant to oxide_grey
+and fetched SchoolDesk_01's textures.
+
+**Derived glass (`Derived/_generate.py`, +2 functions):**
+`dark_glass` (MI_CarGlass_Dark) and `frosted_glass`
+(MI_Glass_Frosted), made from scratch like chrome/gold. Base
+catalogue coverage is now **23/24** — the only key left is
+`MI_Ripple_Paper`, a torn-paper edge effect, not a surface.
+`assets_sourced.coverage()` now counts the base-catalogue
+intersection honestly (it used to return the raw sourced-key
+count, 51, against 24).
+
+**New module `graphics_detail3.py`:** 13-key extended catalogue
+(base colours are measured avg RGB of the 1k diffs), 2 derived
+glass records, 2 HDRIs (3 still to pull), lighting rigs for the
+10 historic maps + the Rivers office (the two map groups pass 2
+never covered), time-of-day rigs (dawn/day/dusk/night) for the
+hub / Riverside / Miami, 3 more volumetric specs, establishing
+shots for all 10 historic maps, 44 dressing items across 18 maps
+(including the historic maps and the office, which had no dressing
+before), model placements for the 2 new models.
+`validate_graphics_detail3()` passes (0 errors).
+
+**Honest stand-ins:** `blue_floor_tiles_01` averages beige
+(#958B71) — blue pattern on cream, not a blue floor;
+`grass_ground` averages dry brown (#6D603D) — neglected lawn,
+not lush green; `painted_brick` averages blue-grey (#779EAA).
+
+**Wiring:** `assets_sourced.py` now 66 keys / 11 models / 6 HDRIs
+(`validate_sourced_assets()` 0 errors); `settings.py`
+`SOURCED_TEXTURES` 66 keys; `visual_design.py` "sourced" records
+added for the two glass keys (23/24 now carry one);
+`performance.py` LOD guidance for Barrel_01 (2) + SchoolDesk_01
+(3); `echo_validate.py` gained `_graphics_detail()` and
+`_graphics_detail3()` sections — pass 2's validator was never
+wired in, this pass wires both and pins 23/24, 66, 11, 6.
+
+**Bugs found by the validator while wiring this in (all fixed):**
+the HDRI state check rejected `A1100` — anchor eras are not
+timeline states (same as pass 2's A2008), so the check now accepts
+the palette-era set; `GravelDriveway` sat outside the KillersHouse
+bounds (y 1500 > 1000) — moved in-bounds; the performance LOD
+table had no rows for the 2 new models.
+
+**Validation (all after the changes):**
+- `python3 -m py_compile Content/Python/echo_kit/*.py` — OK.
+- `python3 -m echo_kit.graphics_detail3` — 0 errors.
+- `python3 -m echo_kit.assets_sourced` — PASSED, 23/24.
+- `echo_validate.py` — PASSED (new graphics sections).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `audit6.py` — exit 0, 0 FIX, 18 notes (same shape as before).
+- `mock_run.py` — 0 failures on every target: all, slice,
+  slice2, slice3, hub 499, josh 536, intro 288, trials 425,
+  anchors 312, historic 631, rivers 92, design 111, trial1 617.
+
+**Counts after this tranche:** 464 campaign beats (492 in the data
+with the 28 Rivers interludes) — unchanged, no beats added;
+66 sourced asset keys / 11 models / 6 HDRIs; base catalogue
+23/24; 44 new dressing items; 11 new lighting rigs; 10
+establishing shots; 3 time-of-day rig sets.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 23); import per `Docs/ASSETS-SOURCED.md` §4 (sRGB off on
+rough/normal, DirectX normals, "Flip Green Channel" off); create
+the 66 Material Instances and uncomment `settings.py`
+`MATERIAL_OVERRIDES`; apply the pass-3 dressing + lighting rigs +
+HDRI sky lights; bake lighting; first real screenshot. Everything
+in "Still needs the laptop" from §27 still stands.

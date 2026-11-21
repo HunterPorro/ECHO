@@ -144,7 +144,7 @@ MEMORY_BUDGET = {"ram_gb_target": 16, "ram_gb_min": 16,
                  "note": "1k textures (the asset pass) keep the streaming pool small; swap individual sets to 2k only for close-ups."}
 
 # LOD guidance for the sourced Poly Haven models (assets_sourced.py).
-# (9 models since the second graphics pass added cardboard_box_01.)
+# (11 models since the third graphics pass added Barrel_01 and SchoolDesk_01.)
 # No LODs are hand-made — the editor generates them (ASSETS-SOURCED.md
 # §4 step 4). This table is the target, not a measurement.
 MODEL_LOD = {
@@ -166,6 +166,10 @@ MODEL_LOD = {
                        "note": "Miami High classrooms: many instances, so LOD 2 matters."},
     "cardboard_box_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
                          "note": "A box. LOD 1 is a box (second graphics pass model)."},
+    "Barrel_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                  "note": "A cylinder. LOD 1 is a cylinder (third graphics pass model; oxide_grey variant)."},
+    "SchoolDesk_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
+                      "note": "Miami High classrooms: many instances next to SchoolChair_01, so LOD 2 matters."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

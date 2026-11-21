@@ -1,7 +1,7 @@
 {
  "source": "Poly Haven (https://polyhaven.com)",
  "licence": "CC0 \u2014 all Poly Haven assets (textures, models, HDRIs) are CC0, verified 2026-11-21 at https://polyhaven.com/license. No attribution required (appreciated). Commercial use allowed.",
- "downloaded_by": "download_assets.py (/tmp/download_assets.py, kept outside the repo) for the first pass; /tmp/download_graphics2.py for the second pass (30 textures, 4 HDRIs, 1 model); Derived/_generate.py for the 6 in-repo derived textures",
+ "downloaded_by": "download_assets.py (/tmp/download_assets.py, kept outside the repo) for the first pass; /tmp/download_graphics2.py for the second pass (30 textures, 4 HDRIs, 1 model); Derived/_generate.py for the 6 in-repo derived textures; /tmp/download_graphics3.py for the third pass (13 textures, 2 HDRIs, 2 models)",
  "textures": {
   "marble_01": {
    "catalogue_key": "MI_Marble_White",
@@ -1337,6 +1337,396 @@
      "status": "downloaded"
     }
    }
+  },
+  "blue_floor_tiles_01": {
+   "catalogue_key": "MI_Tile_Blue",
+   "files": {
+    "diff": {
+     "bytes": 583318,
+     "file": "blue_floor_tiles_01_diff_1k.jpg",
+     "md5": "f73a9f0064c1844b20a28981b6ca9e6c",
+     "sha256": "aed68dd650f97d0f98220e40524dceac34cc259f712f224f099365f643610b58",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 706230,
+     "file": "blue_floor_tiles_01_normal_1k.jpg",
+     "md5": "bbb359c917434c185cc2b727ebaa61cc",
+     "sha256": "a2f146912dba3c3e046ac29969af962ab23d3a7563e62b4466ab905d14486b47",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 220483,
+     "file": "blue_floor_tiles_01_rough_1k.jpg",
+     "md5": "328e555a2e2221d1e822269d385cec1c",
+     "sha256": "0064bd6b7d014b64a9f9e1d3c214154ad60c8236c684f29766571ffd4b9e88a0",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_floor_tiles_01/blue_floor_tiles_01_rough_1k.jpg"
+    }
+   },
+   "use": "Miami High bathrooms / pool tile"
+  },
+  "clay_roof_tiles": {
+   "catalogue_key": "MI_Roof_Clay",
+   "files": {
+    "diff": {
+     "bytes": 878367,
+     "file": "clay_roof_tiles_diff_1k.jpg",
+     "md5": "d862ac9932b09b0918b5971ddb77099c",
+     "sha256": "aac0f4e742a2cce21afb5dfb523b47c720c6a8e2782a312b823608fe3f80eae6",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1102591,
+     "file": "clay_roof_tiles_normal_1k.jpg",
+     "md5": "61d18ec6c815ec72dfb2f628bbf45b1f",
+     "sha256": "1d08fb2dbb3d91c601c612b43232c3f26977559dbe6e6ae57b17904fa0e46b60",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 306665,
+     "file": "clay_roof_tiles_rough_1k.jpg",
+     "md5": "a5881067d2ba78e439f4782b1f6045bd",
+     "sha256": "9dbddfda928ea582e520d5e6fe7fadcfb886a169df9aa8ecaefa689363679b58",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles/clay_roof_tiles_rough_1k.jpg"
+    }
+   },
+   "use": "Miami / Riverside roofs"
+  },
+  "concrete_block_wall": {
+   "catalogue_key": "MI_Concrete_Block",
+   "files": {
+    "diff": {
+     "bytes": 848947,
+     "file": "concrete_block_wall_diff_1k.jpg",
+     "md5": "887af6e633fd0fb241eb5924623e510c",
+     "sha256": "cf80ccec877fc8d18e81b03479a8cd60763a51975de1735fb429af52d8e82421",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1101425,
+     "file": "concrete_block_wall_normal_1k.jpg",
+     "md5": "92f1175c94e3a364e78081ecfd4ec170",
+     "sha256": "0d8034e5beaab3c86605294a2de6d10a7aba8bbf75ca1279ac572d4feccb2e5e",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 192534,
+     "file": "concrete_block_wall_rough_1k.jpg",
+     "md5": "77537d2451eec22a687f1c7192506b88",
+     "sha256": "2aa209b29fe2522a6a03570639d31aaddacd008348238b79c2242ed1ff221664",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_rough_1k.jpg"
+    }
+   },
+   "use": "FAR warehouse / campus walls"
+  },
+  "decrepit_wallpaper": {
+   "catalogue_key": "MI_Wallpaper",
+   "files": {
+    "diff": {
+     "bytes": 814172,
+     "file": "decrepit_wallpaper_diff_1k.jpg",
+     "md5": "25db62cc09d0350756e60c0127853bbb",
+     "sha256": "895823967eba5296c0928694d1299964aa1884184215c510515fb246f5bbe4ec",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 688788,
+     "file": "decrepit_wallpaper_normal_1k.jpg",
+     "md5": "bd9a97df66b765f2c568b9edf54789d7",
+     "sha256": "8a39fb8ffd3f68054f15a425b3759a4f396e7c57637c2c259cdcd7dce81c52a5",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 402582,
+     "file": "decrepit_wallpaper_rough_1k.jpg",
+     "md5": "9d0adc4ca540ee91f91925f8ec059722",
+     "sha256": "25dd0dfc2021fe98fa40fbeaed8e634e420c2a34fa9227f36525d56b01cec22d",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/decrepit_wallpaper/decrepit_wallpaper_rough_1k.jpg"
+    }
+   },
+   "use": "Rivers home / killers' house wallpaper"
+  },
+  "dirty_carpet": {
+   "catalogue_key": "MI_Carpet_Dirty",
+   "files": {
+    "diff": {
+     "bytes": 978020,
+     "file": "dirty_carpet_diff_1k.jpg",
+     "md5": "97c0a4b94e5660c117cc511b240aa3b3",
+     "sha256": "b0ef2b248cb7dfa1d33f1b2215fb3b83e815527d4091a2c3a423bdcd63bef60a",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1088797,
+     "file": "dirty_carpet_normal_1k.jpg",
+     "md5": "a0abd6314b7a43948ae6f58e4c72ba78",
+     "sha256": "1e3d486ee38b93fecf124be50e561fbf2d7761782292e0a0809008a45d2f7e4d",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 434062,
+     "file": "dirty_carpet_rough_1k.jpg",
+     "md5": "c2862c2725bddaa3ad6bbf5eb0ccb9d8",
+     "sha256": "a2e13692bd7e5af9875150130ce9904c11879e693e70753d417b93121cf65be4",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_carpet/dirty_carpet_rough_1k.jpg"
+    }
+   },
+   "use": "Home / gala side-room carpet"
+  },
+  "grass_ground": {
+   "catalogue_key": "MI_Grass",
+   "files": {
+    "diff": {
+     "bytes": 876584,
+     "file": "grass_ground_diff_1k.jpg",
+     "md5": "299047258586c762735b7284d3c662c3",
+     "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1310166,
+     "file": "grass_ground_normal_1k.jpg",
+     "md5": "feeb2a1f7b2bb5a016836579a2b9db3d",
+     "sha256": "70dccebfcaf144b08a92d352cf4367a68a4c23cdb13c9d59aa4cc8d201227f28",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 328190,
+     "file": "grass_ground_rough_1k.jpg",
+     "md5": "2e6afca246cf6b80bdb53f46fe7e5ce5",
+     "sha256": "111341f948b7e073edf7ac6add8777e1bf10df8959400df3863243e89bbc8c08",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_rough_1k.jpg"
+    }
+   },
+   "use": "Funeral grounds / park / hub lawns"
+  },
+  "gravel": {
+   "catalogue_key": "MI_Gravel",
+   "files": {
+    "diff": {
+     "bytes": 925640,
+     "file": "gravel_diff_1k.jpg",
+     "md5": "a4cbe2105f51b692057d70459c56b4a3",
+     "sha256": "9f668e7926d2e8347eddc9090360da26848b55a12ba306e332cd08ac98c534cf",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel/gravel_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1527371,
+     "file": "gravel_normal_1k.jpg",
+     "md5": "c48092f3b96268a3ecc6998af22a4ddf",
+     "sha256": "9dfb75e3b40e8dba7c6cfd2308a06bc92003c0886215d4c6f0d8fe8b00cf2511",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel/gravel_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 439593,
+     "file": "gravel_rough_1k.jpg",
+     "md5": "dffec5e726f83101f3c1f44672b43756",
+     "sha256": "169e7d0d78cec8bbe271dfa80ed6d639a1d4bdcb042a7e274a52c0a80f707bda",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel/gravel_rough_1k.jpg"
+    }
+   },
+   "use": "Hub alleys / sewer ground"
+  },
+  "herringbone_parquet": {
+   "catalogue_key": "MI_Floor_Herringbone",
+   "files": {
+    "diff": {
+     "bytes": 829046,
+     "file": "herringbone_parquet_diff_1k.jpg",
+     "md5": "dae9d3dd6d8a2c2e387da22fd8228265",
+     "sha256": "d6c66492a6c4cfd4e8ed18c9cdd4e0303f3de4e04613d2adca8bc2b8f2dd2350",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 371362,
+     "file": "herringbone_parquet_normal_1k.jpg",
+     "md5": "fee63905c8bf000bfdecc268b2eb20ce",
+     "sha256": "1e7bf70577fccee840b5d64af09a7a00111badd1c5f2f034207f12af23dcf2da",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 515202,
+     "file": "herringbone_parquet_rough_1k.jpg",
+     "md5": "180a5e058fb9529fdd07245f8a0a7702",
+     "sha256": "6058f5a1d27cef64f40057370188fec65c34998868d202a944f346ad9866ed62",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/herringbone_parquet/herringbone_parquet_rough_1k.jpg"
+    }
+   },
+   "use": "Gala / Rivers home parquet"
+  },
+  "large_sandstone_blocks": {
+   "catalogue_key": "MI_Sandstone_Blocks",
+   "files": {
+    "diff": {
+     "bytes": 750937,
+     "file": "large_sandstone_blocks_diff_1k.jpg",
+     "md5": "fbc24ce12cb1dd05490749c7b951c4bc",
+     "sha256": "2ad242551c841b0c3227bdaec693acc4a4fff3fee6a9576aa501310af2595ee9",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 715536,
+     "file": "large_sandstone_blocks_normal_1k.jpg",
+     "md5": "572495d39d3b1e809fb2e34f62bd3515",
+     "sha256": "e1efcf5e96bd3fdd7348480f960947c60999edac4326e99f4582f1136755c112",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 574293,
+     "file": "large_sandstone_blocks_rough_1k.jpg",
+     "md5": "8e92bb0b028aaa04930beaaab6d3e60f",
+     "sha256": "f6ecff09649153976a53a612d8ba1bea02c2cbebc56adf981709af2601d9fb84",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_rough_1k.jpg"
+    }
+   },
+   "use": "Saqqara H4 / historic stone"
+  },
+  "marble_mosaic_tiles": {
+   "catalogue_key": "MI_Mosaic_Marble",
+   "files": {
+    "diff": {
+     "bytes": 960485,
+     "file": "marble_mosaic_tiles_diff_1k.jpg",
+     "md5": "87d75615bfc7457462370045bfc946a7",
+     "sha256": "436d823e566b7744dd5c969efff183de6eeee9cd94e843a0517b2a5425c50f11",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_mosaic_tiles/marble_mosaic_tiles_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 813673,
+     "file": "marble_mosaic_tiles_normal_1k.jpg",
+     "md5": "aff3b3a0e0a32bba5d5a12b366c5e1b4",
+     "sha256": "b21fbd47eeb85525d6e466b03387751ebf00761d6ba6dd3e20c1ba40b009beb0",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_mosaic_tiles/marble_mosaic_tiles_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 858799,
+     "file": "marble_mosaic_tiles_rough_1k.jpg",
+     "md5": "c79c365d5589c322f805defb8f319a9d",
+     "sha256": "fefa595bddf4e7e83a4b26b850965950d5dfc1f405e7761c451b3d971e36498c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_mosaic_tiles/marble_mosaic_tiles_rough_1k.jpg"
+    }
+   },
+   "use": "Gala / Miami mosaic floors"
+  },
+  "metal_grate_rusty": {
+   "catalogue_key": "MI_Metal_Grate",
+   "files": {
+    "diff": {
+     "bytes": 929481,
+     "file": "metal_grate_rusty_diff_1k.jpg",
+     "md5": "96ca939eb6dd637959ee64d1a03bb2ab",
+     "sha256": "dc24176c7cdc8f526611fca206e852179b5fe2be157eea8a180ddd8985347df8",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 874157,
+     "file": "metal_grate_rusty_normal_1k.jpg",
+     "md5": "39865a80a28fa655099bf31bd23714e8",
+     "sha256": "480997f4b4a88375bff6a6f1f691b690b080e786d050b42d78200fdab30d3751",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 847824,
+     "file": "metal_grate_rusty_rough_1k.jpg",
+     "md5": "5e0e02466a962b25f5b40de7297442d9",
+     "sha256": "5784f8e8e8d309382b343b17344ec7a9902ec84b737a6be5f9a4b36195715a8b",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_grate_rusty/metal_grate_rusty_rough_1k.jpg"
+    }
+   },
+   "use": "Lab / sewer grates"
+  },
+  "old_stone_wall": {
+   "catalogue_key": "MI_Stone_Wall_Old",
+   "files": {
+    "diff": {
+     "bytes": 880453,
+     "file": "old_stone_wall_diff_1k.jpg",
+     "md5": "6cc7415f446cd7a04d86461ddbac0a28",
+     "sha256": "76210155ce0a17f006664f602305583e145a8a00be77bea8a0e3341df5148710",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1186915,
+     "file": "old_stone_wall_normal_1k.jpg",
+     "md5": "3c7c17288527f8fdc8ccf540a1d88f4c",
+     "sha256": "415fdb010de159a4c8020c73a00bbc4f2c974b8ed818ebf7f82f8b9ac076cb51",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 233946,
+     "file": "old_stone_wall_rough_1k.jpg",
+     "md5": "f707aa4f2052cd6e8523937f85700d88",
+     "sha256": "d6811fb6431f30d3c9295a8b3f3e22b66f61bafcf11f53d98709ad0a8ddcf4d5",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_rough_1k.jpg"
+    }
+   },
+   "use": "Chicago 1900s / historic walls"
+  },
+  "painted_brick": {
+   "catalogue_key": "MI_Brick_Painted",
+   "files": {
+    "diff": {
+     "bytes": 842226,
+     "file": "painted_brick_diff_1k.jpg",
+     "md5": "f9254726fbcf32a5c56db7c6c883ef49",
+     "sha256": "927c8742a483ff37a76a2571e5470215ca7b1d2acd62d6e93303ed109374f0ec",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_brick/painted_brick_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1138119,
+     "file": "painted_brick_normal_1k.jpg",
+     "md5": "780ff4c0f4e2c9c2e1e31e799702da80",
+     "sha256": "847fbb99c34520ed44b964035624d832b1c9d8f58f4de98e83af64964d2268a8",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_brick/painted_brick_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 370213,
+     "file": "painted_brick_rough_1k.jpg",
+     "md5": "532c15e2e61747e254a0876fd2ebf84a",
+     "sha256": "9832256f393e4a68fe5a56765665e8a3fa1a23076f880346b91da7144cd18ef7",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_brick/painted_brick_rough_1k.jpg"
+    }
+   },
+   "use": "Hub painted-brick walls"
   }
  },
  "models": {
@@ -1816,6 +2206,130 @@
      "status": "downloaded"
     }
    }
+  },
+  "Barrel_01": {
+   "files": {
+    "fbx": {
+     "bytes": 97052,
+     "file": "Barrel_01_1k.fbx",
+     "md5": "c493537e374d417e976f7509fded43da",
+     "sha256": "556ddbad76c46be47efe8923f560f65ed6c46c14218d0b0163ddc3cc922db9d9",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Barrel_01/Barrel_01_1k.fbx"
+    },
+    "textures/Barrel_01_oxide_grey_arm_1k.jpg": {
+     "bytes": 238780,
+     "file": "Barrel_01_oxide_grey_arm_1k.jpg",
+     "md5": "3dceb718bba01e4d0917deb4dfc2d5bf",
+     "sha256": "1f30f35e2592f8bc97d4ba4aeeea73bcc3ad86fc850f2aa4ea8ae15a389293a5",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_arm_1k.jpg"
+    },
+    "textures/Barrel_01_oxide_grey_diff_1k.jpg": {
+     "bytes": 150976,
+     "file": "Barrel_01_oxide_grey_diff_1k.jpg",
+     "md5": "fd163c7036231470b99ae62271150f67",
+     "sha256": "2030951b3aa2fc32533cec3af351968374121a3dca8f0a7ecdf540e8af039270",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_diff_1k.jpg"
+    },
+    "textures/Barrel_01_oxide_grey_metallic_1k.jpg": {
+     "bytes": 212582,
+     "file": "Barrel_01_oxide_grey_metallic_1k.jpg",
+     "md5": "dc2e4e00b1b37ff71bbf6d465460304e",
+     "sha256": "c2196f5b1010b17ee4825433f2ed1a3a782395b8b0a11655c35511b38b11192a",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_metallic_1k.jpg"
+    },
+    "textures/Barrel_01_oxide_grey_nor_dx_1k.jpg": {
+     "bytes": 221005,
+     "file": "Barrel_01_oxide_grey_nor_dx_1k.jpg",
+     "md5": "0bbde522257df3051718f4f381a968bd",
+     "sha256": "f124e7015a27429e3c7814dab64442cdf92a69131c793dc5177e30f3500cc861",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_nor_dx_1k.jpg"
+    },
+    "textures/Barrel_01_oxide_grey_nor_gl_1k.jpg": {
+     "bytes": 221191,
+     "file": "Barrel_01_oxide_grey_nor_gl_1k.jpg",
+     "md5": "64f60f853a9074570b171c223ffb41a8",
+     "sha256": "22a2dfb2eadd1439907d5a326023de4ad0896c729ade7218b234b91cc6f644f7",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_nor_gl_1k.jpg"
+    },
+    "textures/Barrel_01_oxide_grey_roughness_1k.jpg": {
+     "bytes": 237496,
+     "file": "Barrel_01_oxide_grey_roughness_1k.jpg",
+     "md5": "2ca454d5f6e5c7cf91c2fd0dfa50afe5",
+     "sha256": "922e890969460b2ee4e8c588c4bab528fad07a6d94482fbc4f577734c73551bc",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_oxide_grey_roughness_1k.jpg"
+    }
+   },
+   "use": "Lab / sewers / hub barrels",
+   "variant": "oxide_grey"
+  },
+  "SchoolDesk_01": {
+   "files": {
+    "fbx": {
+     "bytes": 135916,
+     "file": "SchoolDesk_01_1k.fbx",
+     "md5": "515812a52f6d8e74399970fc46eb5f3d",
+     "sha256": "2837c146dab5d8ca2a174b85e4948985319875a5fc1d7991cef99923c6182221",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/SchoolDesk_01/SchoolDesk_01_1k.fbx"
+    },
+    "textures/SchoolDesk_01_arm_1k.jpg": {
+     "bytes": 134042,
+     "file": "SchoolDesk_01_arm_1k.jpg",
+     "md5": "34b3a4444d2a2b0266e3bf3a6dfc9b2c",
+     "sha256": "ee1e2ea17ca21471b8a4822400ddc6bd3a4d441822a7eb429bef8cb1ab6dd43d",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_arm_1k.jpg"
+    },
+    "textures/SchoolDesk_01_diff_1k.jpg": {
+     "bytes": 71566,
+     "file": "SchoolDesk_01_diff_1k.jpg",
+     "md5": "f6be3e2428c88c86c1a328798b592e5e",
+     "sha256": "4fed6d98265c6be27b9e6c9b010a5bba55a9aca4edfcc3fae9a12309ca6a5b94",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_diff_1k.jpg"
+    },
+    "textures/SchoolDesk_01_metallic_1k.jpg": {
+     "bytes": 23627,
+     "file": "SchoolDesk_01_metallic_1k.jpg",
+     "md5": "bff88b644ebd61ac4cb46acde25c135f",
+     "sha256": "64689d0edf25a9b346b23a7ec6ed8f6dccffc6ab2d0df688a392b67243012f60",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_metallic_1k.jpg"
+    },
+    "textures/SchoolDesk_01_nor_dx_1k.jpg": {
+     "bytes": 85190,
+     "file": "SchoolDesk_01_nor_dx_1k.jpg",
+     "md5": "ba72c9162c5f5bbfc9111a4a711a970d",
+     "sha256": "a3ebbdf19c61aa750f802f3c320482720c8fdf99d69fb1214bf95b64fb055aca",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_nor_dx_1k.jpg"
+    },
+    "textures/SchoolDesk_01_nor_gl_1k.jpg": {
+     "bytes": 85765,
+     "file": "SchoolDesk_01_nor_gl_1k.jpg",
+     "md5": "b79a0c557ecea2c7d79433ac70547a43",
+     "sha256": "64de8791fec46894945136190504127d194c1fc8d999e15c639dc94d053581be",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_nor_gl_1k.jpg"
+    },
+    "textures/SchoolDesk_01_roughness_1k.jpg": {
+     "bytes": 103462,
+     "file": "SchoolDesk_01_roughness_1k.jpg",
+     "md5": "40de81ba3cef645654a1b1b3a9d9eeb7",
+     "sha256": "4216dc514a6f3819a03b634272e6b2cd5858d4a8af7b8e9fc2993f40e9db4c05",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/SchoolDesk_01/SchoolDesk_01_roughness_1k.jpg"
+    }
+   },
+   "use": "Miami High 1989 classrooms (pairs with SchoolChair_01)",
+   "variant": "single-material"
   }
  },
  "derived": {
@@ -1939,6 +2453,44 @@
      "status": "derived"
     }
    }
+  },
+  "dark_glass": {
+   "files": {
+    "diff": {
+     "bytes": 25502,
+     "file": "dark_glass_diff_1k.jpg",
+     "md5": "89e1772e84d2d9fa30888ca5659cbe5e",
+     "sha256": "4096e13f93103766ea22887b1dfc7d5e453cfb3e1f9034825395323ea1eb915b",
+     "status": "generated"
+    },
+    "rough": {
+     "bytes": 77660,
+     "file": "dark_glass_rough_1k.jpg",
+     "md5": "fb9cfdfcd02ea95a4d908921ed98f218",
+     "sha256": "eaafb3e136ed4624d09063f4fa697fcc2273ea23591ac73e2ab9e6578912a758",
+     "status": "generated"
+    }
+   },
+   "generator": "Derived/_generate.py"
+  },
+  "frosted_glass": {
+   "files": {
+    "diff": {
+     "bytes": 35353,
+     "file": "frosted_glass_diff_1k.jpg",
+     "md5": "8d41fbe7a0f0452763f7f1bfe6f7e6c5",
+     "sha256": "a54c92505e809d1ea2bec273f9570f634ed692352e060f1e3f5ca9a5c2b92c7f",
+     "status": "generated"
+    },
+    "rough": {
+     "bytes": 105609,
+     "file": "frosted_glass_rough_1k.jpg",
+     "md5": "730f500bb8572b11ca9c8180d3fb7b70",
+     "sha256": "df84e3465b70f99976fee4138be6238d764849ee0f82af01635225f7fc66671a",
+     "status": "generated"
+    }
+   },
+   "generator": "Derived/_generate.py"
   }
  },
  "hdris": {
@@ -1993,6 +2545,32 @@
      "status": "downloaded"
     }
    }
+  },
+  "dikhololo_night": {
+   "files": {
+    "hdr": {
+     "bytes": 1745132,
+     "file": "dikhololo_night_1k.hdr",
+     "md5": "4a760813214ec4d97da8e1739bb616a5",
+     "sha256": "6861489f983cdc0c22435b781a3487171bd25f25f9cc52c46ac402d48e08249e",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/dikhololo_night_1k.hdr"
+    }
+   },
+   "use": "Night savanna, stars \u2014 steppe anchor A1100 sky"
+  },
+  "preller_drive": {
+   "files": {
+    "hdr": {
+     "bytes": 1851723,
+     "file": "preller_drive_1k.hdr",
+     "md5": "4995d9760c8b952d949ddf32396a8e65",
+     "sha256": "d7e5a72a533e791608372e4f31cff7047f5316fd39fbb646485405bd79c17f93",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/preller_drive_1k.hdr"
+    }
+   },
+   "use": "Night suburban street \u2014 S3a night streets"
   }
  }
 }

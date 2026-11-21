@@ -182,6 +182,51 @@ def tire_rubber():
     return _save(out, _rough(230, 2026, spread=10), "tire_rubber", "tire_rubber")
 
 
+def dark_glass():
+    # Dark car glass (MI_CarGlass_Dark): near-black blue-grey with a
+    # faint vertical sheen gradient. Poly Haven has no glass texture;
+    # this is derived from scratch, same as chrome/gold. In Unreal:
+    # metalness 0.0, roughness 0.05, base colour from this map.
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    w = h = 1024
+    rnd = random.Random(2026)
+    out = Image.new("RGB", (w, h), (15, 20, 32))
+    layer = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(layer)
+    for x in range(0, w, 7):
+        d.line([x, 0, x + 180, h], fill=rnd.randint(8, 30), width=3)
+    layer = layer.filter(ImageFilter.GaussianBlur(3.0))
+    out = Image.composite(Image.new("RGB", (w, h), (48, 62, 88)), out, layer)
+    return _save(out, _rough(13, 2026, spread=5), "dark_glass", "dark_glass")
+
+
+def frosted_glass():
+    # Frosted glass (MI_Glass_Frosted): pale blue-grey with heavy
+    # blurred blotches — the diffusion a frosted pane gives. No glass
+    # texture exists on Poly Haven; derived from scratch. In Unreal:
+    # translucent, roughness 0.4, opacity 0.35, refraction 1.0.
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    w = h = 1024
+    rnd = random.Random(2026)
+    base = Image.new("RGB", (w, h), (191, 227, 232))
+    noise = Image.new("L", (w, h))
+    noise.putdata([rnd.randint(170, 235) for _ in range(w * h)])
+    noise = noise.filter(ImageFilter.GaussianBlur(2.0))
+    out = Image.composite(Image.new("RGB", (w, h), (160, 200, 210)), base,
+                          noise.point(lambda v: 255 - v))
+    blotch = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(blotch)
+    for _ in range(40):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        r = rnd.randint(30, 140)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=rnd.randint(15, 45))
+    blotch = blotch.filter(ImageFilter.GaussianBlur(30))
+    out = Image.composite(Image.new("RGB", (w, h), (210, 235, 238)), out, blotch)
+    return _save(out, _rough(102, 2026, spread=10), "frosted_glass", "frosted_glass")
+
+
 if __name__ == "__main__":
     print("scorched_brick:", scorched_brick())
     print("aged_paper:", aged_paper())
@@ -189,3 +234,5 @@ if __name__ == "__main__":
     print("car_paint_pearl:", car_paint_pearl())
     print("chrome:", chrome())
     print("tire_rubber:", tire_rubber())
+    print("dark_glass:", dark_glass())
+    print("frosted_glass:", frosted_glass())

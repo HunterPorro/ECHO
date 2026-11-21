@@ -1,4 +1,4 @@
-# ECHO — Assets actually sourced (Nov 21, 2026 — second graphics pass, same day)
+# ECHO — Assets actually sourced (Nov 21, 2026 — third graphics pass, same day)
 
 **What this is:** real source files now on disk in this repo — not a
 catalogue, not a plan. **What it is not:** an Unreal import. Nothing
@@ -80,6 +80,32 @@ md5/sha256-checked against the download manifest.
 | `MI_Metal_Blue` | `blue_metal_plate` | Blue-painted steel, substation / hub. |
 | `MI_Metal_Rusted` | `rusty_metal_04` | Rusted steel, S2/S4 ruins, car shells. |
 
+### Textures — third pass, 13 more slugs, 39 files (Nov 21, 2026)
+
+Downloaded with `/tmp/download_graphics3.py` (kept outside the repo).
+This time the Poly Haven API was up, so slugs were picked from the
+real asset list and every file was md5-checked against the `/files`
+API on download (one run wrote the textures + HDRIs, then failed on
+the model API structure — fixed and re-run; a fix-up script then
+swapped Barrel_01 to the oxide_grey variant and fetched
+SchoolDesk_01's map-key-style textures).
+
+| Catalogue key | Poly Haven slug | Notes |
+|---|---|---|
+| `MI_Wallpaper` | `decrepit_wallpaper` | Rivers home / killers' house / office wallpaper. |
+| `MI_Carpet_Dirty` | `dirty_carpet` | Home living room, gala side rooms, office rug. |
+| `MI_Metal_Grate` | `metal_grate_rusty` | Lab floor, sewer walkways. |
+| `MI_Sandstone_Blocks` | `large_sandstone_blocks` | Saqqara H4 pyramid base, historic stone. |
+| `MI_Mosaic_Marble` | `marble_mosaic_tiles` | Gala entry, Miami courtyard, Syracuse H5. |
+| `MI_Brick_Painted` | `painted_brick` | Blue-grey painted brick — hub walls, bodega, ruins. |
+| `MI_Floor_Herringbone` | `herringbone_parquet` | Gala side rooms, Rivers home, office. |
+| `MI_Roof_Clay` | `clay_roof_tiles` | Miami / Riverside roofs. |
+| `MI_Gravel` | `gravel` | Hub alleys, sewer beds, historic courtyards. |
+| `MI_Stone_Wall_Old` | `old_stone_wall` | Chicago 1900s, historic interiors. |
+| `MI_Concrete_Block` | `concrete_block_wall` | FAR warehouse, campus, lab server rooms. |
+| `MI_Tile_Blue` | `blue_floor_tiles_01` | **Stand-in:** averages beige (#958B71) — blue pattern on a cream field, not a blue floor. |
+| `MI_Grass` | `grass_ground` | **Stand-in:** averages dry brown (#6D603D) — neglected lawn, not lush green. |
+
 ### HDRIs — 4 environment maps, 1k `.hdr` (second pass, Nov 21, 2026)
 
 | HDRI | Use |
@@ -95,6 +121,17 @@ per `graphics_detail.HDRI_ENVIRONMENTS`. To pull next:
 `zwinger_night`, `cobblestone_parish_road` (recorded in
 `graphics_detail.HDRI_TO_PULL`).
 
+### HDRIs — third pass, 2 more (Nov 21, 2026)
+
+| HDRI | Use |
+|---|---|
+| `dikhololo_night` | Night savanna, stars — steppe anchor A1100 sky. |
+| `preller_drive` | Night suburban street — S3a night streets. |
+
+Still to pull: `st_peters_square_night`, `zwinger_night`,
+`cobblestone_parish_road` (recorded in
+`graphics_detail3.HDRI_TO_PULL_3`).
+
 ### 3D models — 8 FBX, 50 files (FBX + its 1k textures)
 
 | Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
@@ -108,6 +145,8 @@ per `graphics_detail.HDRI_ENVIRONMENTS`. To pull next:
 | `water_manhole_cover` | `water_manhole_cover_1k.fbx` + 4 textures | Sewer infiltration, Riverside streets |
 | `SchoolChair_01` | `SchoolChair_01_1k.fbx` + 4 textures | Miami High 1989 classrooms |
 | `cardboard_box_01` | `cardboard_box_01_1k.fbx` + 3 textures | FAR warehouse / sewers / moving boxes — Rivers home, lab |
+| `Barrel_01` | `Barrel_01_1k.fbx` + 6 textures (oxide_grey variant) | Lab / sewers / hub barrels. The FBX ships 4 variants; oxide_grey is the one downloaded — the 'explosive' hazard variant was deliberately not taken. |
+| `SchoolDesk_01` | `SchoolDesk_01_1k.fbx` + 6 textures | Miami High 1989 classrooms (pairs with SchoolChair_01). |
 
 Model textures are the FBX's own include set at 1k (diff JPG, plus
 metal / rough / normal as EXR or PNG where Poly Haven only ships
@@ -118,6 +157,10 @@ deleting them would break the import. Total import folder after the
 second pass: **~153 MB, ~196 files** (135 texture + 54 model +
 4 HDRI + 6 derived files + `MANIFEST.json`). The second pass alone
 added **98 files, 65.2 MB** (90 texture + 4 HDRI + 4 model files),
+all md5/sha256-verified. Total import folder after the third pass:
+**~187 MB, 269 files** (174 texture + 68 model + 6 HDRI + 16
+derived + 4 audio files + `MANIFEST.json`). The third pass alone added
+**55 files, ~33 MB** (39 texture + 2 HDRI + 14 model files),
 all md5/sha256-verified; a first download run wrote 0-byte files
 (script read the data but never wrote it) — caught by a file-size
 check, fixed, and re-run clean.
@@ -135,29 +178,32 @@ random seed — re-run it to regenerate byte-identically):
 | `MI_CarPaint_Pearl` | `Derived/car_paint_pearl/car_paint_pearl_{diff,rough}_1k.jpg` | Procedural near-black pearl paint (avg RGB 14,13,18) with metallic flakes. Stand-in: Epic Automotive paint is still better. |
 | `MI_Chrome` | `Derived/chrome/chrome_{diff,rough}_1k.jpg` | Procedural polished chrome (avg RGB 216,216,218). NOT `metal_plate` — that is weathered steel (`MI_Metal_Plate`). |
 | `MI_Tire` | `Derived/tire_rubber/tire_rubber_{diff,rough}_1k.jpg` | Procedural tire rubber with tread grooves (avg RGB 25,25,25). |
+| `MI_CarGlass_Dark` | `Derived/dark_glass/dark_glass_{diff,rough}_1k.jpg` | Procedural dark glass (near-black blue-grey, faint sheen). Third pass: Poly Haven has no glass texture — same honest-derived approach as chrome. In Unreal: roughness 0.05. |
+| `MI_Glass_Frosted` | `Derived/frosted_glass/frosted_glass_{diff,rough}_1k.jpg` | Procedural frosted glass (pale blue-grey, heavy blurred blotches). Third pass. In Unreal: translucent, roughness 0.4, opacity 0.35, refraction 1.0. |
 
 ## 3. Coverage against the 24-material catalogue
 
-**Now sourced on disk (21 of 24):** everything from the first pass
-plus gold / brass, car-paint pearl, chrome and tire rubber — all four
-as in-repo derived stand-ins (see §2). The extended catalogue in
-`graphics_detail.EXTENDED_CATALOGUE` adds 30 more keys (cobblestone,
-marble tiles, plaster, leather, parquet, bark, tatami, …), so 51
-material keys have source files on disk in total.
+**Now sourced on disk (23 of 24):** everything from the first two
+passes plus the 13 third-pass textures and the two derived glass
+textures. The extended catalogues in
+`graphics_detail.EXTENDED_CATALOGUE` (35 keys) and
+`graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys) plus the derived
+glass mean **66 material keys have source files on disk in total**
+(51 was the pass-2 count).
 
-**Still not sourced as a texture (3 of 24) — and honestly not
-texture-shaped:** `MI_CarGlass_Dark` (car glass is a material, not a
-texture — Epic Automotive Materials on Fab), `MI_Glass_Frosted`
-(same: frosted glass is a material spec, recorded in
-`graphics_detail` as such), `MI_Ripple_Paper` (already in-repo
-procedural, `MPC_Ripple` — no download needed).
+**Still not sourced as a texture (1 of 24) — and honestly not
+texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
+`MPC_Ripple` — a torn-paper edge effect, not a surface; no download
+can cover it). The two glass keys that were unsourced in pass 2 are
+now covered by the derived textures in §2 above; Epic Automotive
+Materials on Fab would still be better for the Echo reveal close-up.
 
 ## 4. Import checklist — Hunter's laptop, Unreal Editor 5.8
 
 Do this once, in order. Nothing below was done on this VM.
 
 1. **Pull the repo** (this pass is local-only until pushed; the
-   `Content/ECHO/Imported/` folder comes with it — ~153 MB, so let
+   `Content/ECHO/Imported/` folder comes with it — ~187 MB, so let
    the pull finish).
 2. **Textures:** in the Content Browser, right-click
    `Content/ECHO/Imported/PolyHaven/Textures/<slug>/` → **Import**
@@ -216,16 +262,16 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **51 keys** (was 17)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 51, to
+- `settings.py`: `SOURCED_TEXTURES` now has **66 keys** (was 51)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 66, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
-- `visual_design.py`: 21 of 24 `MATERIAL_CATALOGUE` entries now
+- `visual_design.py`: 23 of 24 `MATERIAL_CATALOGUE` entries now
   carry a `"sourced"` record (source, slug, licence, folder) — the
-  four new ones are the derived gold / car-paint / chrome / tire.
-  The three uncovered entries (car glass, frosted glass, ripple
-  paper) still say Fab / procedural, honestly.
+  two new ones are the derived dark glass / frosted glass.
+  The one uncovered entry (`MI_Ripple_Paper`) still says
+  procedural, honestly.
 - `graphics_detail.py` (new, second pass): the extended 35-key
   catalogue (30 new Poly Haven keys + 5 Fab-gap records), the
   realistic-materials tuning table (`BASE_TUNING`: roughness /
@@ -235,13 +281,27 @@ Do this once, in order. Nothing below was done on this VM.
   for the 6 cinematics, 40 extra dressing items across 17 maps
   (reusing level-builder prop centres), and model placements for
   all 9 models. `validate_graphics_detail()` passes (0 errors).
-- `assets_sourced.py`: now records **51 sourced assets, 9 models,
-  4 HDRIs** (was 17 / 8 / 0); `validate_sourced_assets()` also
-  checks the HDRIs now and passes.
-- `echo_validate.py` was **not** edited in this pass — a concurrent
-  tranche is working in the same tree and editing it. The sourced
-  check lives in `assets_sourced.py` instead; merging it into
-  `echo_validate.py` is a one-function step for the parent agent.
+- `assets_sourced.py`: now records **66 sourced assets, 11 models,
+  6 HDRIs** (was 51 / 9 / 4 in pass 2, 17 / 8 / 0 in pass 1);
+  `validate_sourced_assets()` also checks the HDRIs now and passes.
+  `coverage()` now counts the base-catalogue intersection honestly:
+  **23/24** (it used to return the raw sourced-key count, 51,
+  against 24).
+- `graphics_detail3.py` (new, third pass): the extended 13-key
+  catalogue + 2 derived glass records, 2 more HDRIs (6 total, 3
+  still to pull), lighting rigs for the 10 historic maps + the
+  Rivers office, time-of-day rigs (dawn/day/dusk/night) for the
+  hub / Riverside / Miami, 3 more volumetric specs, establishing
+  shots for all 10 historic maps, 44 extra dressing items across
+  18 maps (including the historic maps and the office, which had
+  no dressing before), and model placements for Barrel_01 +
+  SchoolDesk_01. `validate_graphics_detail3()` passes (0 errors).
+- `performance.py`: LOD guidance added for Barrel_01 (2 LODs) and
+  SchoolDesk_01 (3 LODs, like the chair).
+- `echo_validate.py` **is** wired in this pass (unlike pass 2):
+  new `_graphics_detail()` and `_graphics_detail3()` sections
+  run both graphics validators + the sourced-assets check and pin
+  23/24 coverage, 66 keys, 11 models, 6 HDRIs.
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 
@@ -254,10 +314,10 @@ Do this once, in order. Nothing below was done on this VM.
 - **Weapon, spider, elevator car, convoy / ambulance assets** —
   still needed for the Josh arc set pieces; no CC0 equivalents
   were sourced in this pass.
-- **Frosted glass / car glass** — Fab materials (see §3); the
-  derived gold / chrome / car-paint / tire stand-ins are in the
-  repo but real Epic Automotive Materials would still be better
-  for the Echo reveal close-up.
+- **Frosted glass / car glass** — derived stand-ins are now in the
+  repo (see §2: `dark_glass`, `frosted_glass`); Epic Automotive
+  Materials on Fab would still be better for the Echo reveal
+  close-up.
 - **Sound** — crowd applause, camera shutter, rain on glass:
   Fab audio or freesound.org (login-gated download — not done
   here).
