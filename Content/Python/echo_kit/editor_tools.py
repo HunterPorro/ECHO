@@ -105,7 +105,9 @@ def checklist():
         ("dress + grade", "from echo_kit import editor_tools as ET; ET.dress_all()",
          "dressing on every existing map, palette notes written"),
         ("cinematics", "ET.build_cinematics()",
-         "LS_Intro_Funeral, LS_Josh_Elevator, LS_Miami_Finale"),
+         "LS_Intro_Funeral, LS_Josh_Elevator, LS_Miami_Finale, LS_Josh_Convoy, LS_Severed_Line"),
+        ("package prep", "from echo_kit import packaging as PK; PK.port_plan()",
+         "12-step port plan, no step claims done, blocked items named"),
         ("playtest intro", "PIE on L_Prologue_Gala, then L_Intro_*",
          "intro director: D.status() / D.skip() in the console"),
         ("playtest trial1", "PIE on L_Trial1_Riverside2008",
@@ -181,7 +183,7 @@ def apply_palette(map_name, sid):
 
 
 def build_cinematics():
-    """Editor: build the three new sequences. Returns {name: frames}.
+    """Editor: build the five new sequences. Returns {name: frames}.
     Offline: the frame counts, no assets."""
     if unreal is None:
         return {n: CIN.sequence_frames(n) for n in CIN.SEQUENCES}

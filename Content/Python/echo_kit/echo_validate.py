@@ -31,6 +31,15 @@ Checks (all data, no editor):
     12. trial geometry (parsed from trials_levels.py with ast): districts
         cover every mark, props sit inside their district, lights and
         NPCs are in bounds
+    13. Death Squad interludes (ch. 8, 9 beats), Code Red Convoy
+        (ch. 10, 8 beats) and the Severed Line (ch. 11b, 7 beats):
+        75 josh beats total, the Khan scene is a non-playable flash,
+        the convoy state machine runs ram/PIT/defib to the gates
+    14. traversal routes: 6 routes, nodes in bounds, grip/checkpoint
+        rules, slip resets to a checkpoint
+    15. set pieces + packaging: camera rails in bounds, event lists
+        ordered, slow-mo in range; every runtime module has a port
+        entry, no step claims done
 """
 import ast
 import os
@@ -47,8 +56,11 @@ from echo_kit import cinematics as CIN
 from echo_kit import game_state as GS
 from echo_kit import hud as HUD
 from echo_kit import josh_beats as JB
+from echo_kit import packaging as PK
+from echo_kit import setpieces as SP
 from echo_kit import state_diffs as SD
 from echo_kit import time_travel as TT
+from echo_kit import traversal as TRV
 from echo_kit import intro_beats as IB
 from echo_kit import intro_validate as IV
 from echo_kit import lighting as LT
@@ -346,6 +358,10 @@ def _patrols():
                            ("anchors_agent", AB.MAP_A4)):
         for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
             inside2((x, y), AB.MAP_BOUNDS[map_name][:4], "patrol %s waypoint" % name)
+    # Death Squad interlude + convoy patrols stay inside Riverside
+    for name in ("squad_chicago", "squad_robbery", "convoy_escort"):
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), JB.MAP_BOUNDS[JB.MAP_RIVERSIDE][:4], "patrol %s waypoint" % name)
 
 
 def _lighting():
@@ -459,8 +475,8 @@ def _hub_levels():
 
 
 def _josh():
-    print("-- josh arc: 61 beats, chapters 7-19 + E, triggers in bounds --")
-    check(len(JB.BEATS) == 61, "josh beats are %d, expected 61" % len(JB.BEATS))
+    print("-- josh arc: 75 beats, chapters 7-19 + E, triggers in bounds --")
+    check(len(JB.BEATS) == 75, "josh beats are %d, expected 75" % len(JB.BEATS))
     ids = [b["id"] for b in JB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate josh beat ids")
     for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
@@ -524,6 +540,49 @@ def _josh():
     check(("J19.2", "kill_him") not in DLG.CHOICE_EFFECTS
           and ("J19.2", "spare_him") not in DLG.CHOICE_EFFECTS,
           "J19.2 has a choice effect — the final-shot outcome is not Hunter's to decide here")
+    # Death Squad interludes (ch. 8, 9 beats), Code Red Convoy (ch. 10,
+    # 8 beats), Severed Line (ch. 11b, 7 beats) — the expanded chapters
+    check(len(JB.chapter_beats("8")) == 9, "ch. 8 has %d beats, expected 9" % len(JB.chapter_beats("8")))
+    check(len(JB.chapter_beats("10")) == 8, "ch. 10 has %d beats, expected 8" % len(JB.chapter_beats("10")))
+    check(len(JB.chapter_beats("11b")) == 7, "ch. 11b has %d beats, expected 7" % len(JB.chapter_beats("11b")))
+    # the Khan scene is a non-playable flash: sight hold, no combat
+    # trigger, no choice, and the mechanic says so in plain words
+    khan = JB.beat("J08.4")
+    check(khan is not None and "NON-PLAYABLE" in khan["mechanic"],
+          "J08.4 does not say the Khan flash is non-playable")
+    check(JB.TRIGGERS.get("TRG_J08_Khan", (None,))[0] == "sight",
+          "J08.4 trigger is not a sight hold")
+    check("J08.4" not in JB.DIALOGUE, "J08.4 has dialogue — the flash has no choices")
+    check(not any(t[0] == "combat" and t[3] == "J08.4" for t in JB.TRIGGERS.values()),
+          "J08.4 has a combat trigger — child killing must never be playable")
+    # the ambush is Rivers, staged, and Isabella lives is the fixed point
+    check(JB.TRIGGERS.get("TRG_J08_Ambush", (None,))[5].get("shooter") == "rivers",
+          "J08.7 ambush is not shot by Rivers")
+    check("FIXED POINT" in JB.beat("J08.8")["mechanic"] or "fixed point" in JB.beat("J08.7")["mechanic"],
+          "J08.7/J08.8 do not say the ambush saving Isabella is a fixed point")
+    # the convoy beats use the convoy route: wheel at x 0, gates at x 1500
+    check(JB.TRIGGERS["TRG_J10_Wheel"][1][0] == 0, "J10.1 is not at the wheel (x 0)")
+    check(JB.TRIGGERS["TRG_J10_Gates"][1][0] == 1500, "J10.3 is not at the gates (x 1500)")
+    check("defib" in JB.beat("J10.5")["mechanic"].lower(), "J10.5 does not say defib")
+    check("slow motion" in JB.beat("J10.4")["mechanic"].lower(), "J10.4 does not say slow motion")
+    # the traversal beats name real routes on the right map
+    for bid in ("J11B.5", "J11B.6"):
+        rid = TRV.route_for_beat(bid)
+        check(rid is not None, "%s names no traversal route" % bid)
+        check(rid in TRV.ROUTES, "%s route %s unknown" % (bid, rid))
+        check(TRV.ROUTES[rid]["map"] == JB.beat(bid)["map"],
+              "%s route %s is on the wrong map" % (bid, rid))
+    check(JB.beat("J11B.6")["mechanic"].endswith("route girder_severed_line") or
+          "girder_severed_line" in JB.beat("J11B.6")["mechanic"],
+          "J11B.6 does not use the girder route")
+    check(TRV.ROUTES["girder_severed_line"]["under_fire"] is True,
+          "the girder route is not flagged under fire")
+    # the station collapse is a set piece, not a plain hold
+    check("setpiece" in JB.beat("J11B.7")["mechanic"],
+          "J11B.7 does not say setpiece")
+    check(SP.piece_for_beat("J11B.7") is not None and
+          SP.piece_for_beat("J11B.7").name == "severed_line",
+          "J11B.7 has no severed_line set piece")
 
 
 def _josh_handoffs():
@@ -699,6 +758,8 @@ def _cinematics():
     check(CIN.sequence_frames("LS_Intro_Funeral") == 360, "funeral is not 360 frames")
     check(CIN.sequence_frames("LS_Josh_Elevator") == 480, "elevator is not 480 frames")
     check(CIN.sequence_frames("LS_Miami_Finale") == 600, "Miami finale is not 600 frames")
+    check(CIN.sequence_frames("LS_Josh_Convoy") == 480, "convoy is not 480 frames")
+    check(CIN.sequence_frames("LS_Severed_Line") == 360, "severed line is not 360 frames")
     # the Miami finale's last shot is black (Q1 unresolved, by design)
     check(CIN.shot_list("LS_Miami_Finale")[-1]["label"] == "black",
           "Miami finale does not end on black")
@@ -724,11 +785,12 @@ def _editor_tools():
         check(sum(dressed.values()) == sum(len(v) for v in VD.DRESSING.values()),
               "offline dress_all counts do not match the dressing data")
     check(ET.build_cinematics() == {"LS_Intro_Funeral": 360, "LS_Josh_Elevator": 480,
-                                     "LS_Miami_Finale": 600},
+                                     "LS_Miami_Finale": 600, "LS_Josh_Convoy": 480,
+                                     "LS_Severed_Line": 360},
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 16, "editor checklist is not 16 steps")
+    check(len(ET.checklist()) == 17, "editor checklist is not 17 steps")
 
 
 def _trials():
@@ -1254,6 +1316,77 @@ def _collectibles():
     check(CX.open_conversation("no_such_talk") is None, "open_conversation did not return None for unknown id")
 
 
+def _traversal():
+    print("-- traversal: 6 routes, grip/checkpoint rules, slip resets --")
+    FAILURES.extend(TRV.validate_traversal())
+    check(len(TRV.ROUTES) == 6, "traversal routes are %d, expected 6" % len(TRV.ROUTES))
+    # every route is walkable end to end, and the girder drains grip
+    for rid in TRV.ROUTES:
+        run = TRV.TraversalRun(rid)
+        for _ in range(12):
+            _ok, _msg = run.advance()
+            if run.done:
+                break
+        check(run.done, "traversal route %s did not complete" % rid)
+    run = TRV.TraversalRun("girder_severed_line")
+    run.tick(10.0)
+    check(run.grip < TRV.MAX_GRIP, "girder run did not drain grip under fire")
+    check(TRV.route_length("girder_severed_line") > 0, "girder route has no length")
+    # the routes the beats name are the routes the director can open
+    check(TRV.route_for_beat("J11B.5") == "train_outside", "J11B.5 route is not train_outside")
+    check(TRV.route_for_beat("J11B.6") == "girder_severed_line", "J11B.6 route is not the girder")
+    check(TRV.route_for_beat("J07.1") is None, "J07.1 wrongly names a traversal route")
+
+
+def _setpieces():
+    print("-- set pieces: convoy chase, Severed Line, camera rails --")
+    FAILURES.extend(SP.validate_setpieces())
+    check(len(SP.PIECES) == 4, "set pieces are %d, expected 4" % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 4, "camera rails are %d, expected 4" % len(SP.CAMERA_RAILS))
+    # the convoy chase, played offline: ram, PIT, defib, helicopter, gates
+    chase = SP.ConvoyChase()
+    check(chase.phase == "approach" and chase.speed == SP.CONVOY_SPEED_START,
+          "convoy did not start in approach at full speed")
+    _ok, _msg = chase.ram()
+    check(chase.rams == 1 and chase.speed == SP.CONVOY_SPEED_START - 300.0,
+          "convoy ram did not register")
+    _ok, _msg = chase.pit()
+    check(chase.pits == 1 and chase.phase == "pit", "convoy PIT did not register")
+    for _ in range(SP.DEFIB_BEATS):
+        _ok, _msg = chase.defib()
+    check(chase.vision == 1.0, "convoy defib did not clear Rivers' vision")
+    _ok, _msg = chase.heli()
+    check(chase.phase == "heli", "convoy heli did not register")
+    while not chase.done:
+        _ok, _msg = chase.advance()
+    check(chase.done and chase.phase == "gates", "convoy did not reach the gates")
+    check(SP.CONVOY_ROUTE[0] == (0, -1000, 120), "convoy route does not start at the wheel")
+    # the Severed Line plays its destruction in order
+    piece = SP.SetPiece("severed_line")
+    events = piece.play_all()
+    check(len(events) == 9, "severed_line has %d events, expected 9" % len(events))
+    check(events[0][2] == "destruction", "severed_line does not open on destruction")
+    check(any(e[2] == "slowmo" for e in events), "severed_line has no slow motion")
+    check(piece.done, "severed_line did not finish")
+
+
+def _packaging():
+    print("-- packaging: PIE directors -> packaged GameMode port plan --")
+    FAILURES.extend(PK.validate_packaging())
+    check(len(PK.RUNTIME_MODULES) == 21, "runtime modules are %d, expected 21" % len(PK.RUNTIME_MODULES))
+    check(len(PK.PORT_STEPS) == 12, "port steps are %d, expected 12" % len(PK.PORT_STEPS))
+    check(len(PK.REQUIRED_BLUEPRINTS) == 12, "required blueprints are %d, expected 12" % len(PK.REQUIRED_BLUEPRINTS))
+    # the port plan names the blockers plainly
+    blocked = [m for m, s in PK.PORT_TABLE.items() if s["status"] == "blocked"]
+    check(set(blocked) == {"vehicles", "combat", "traversal"},
+          "blocked modules are %s, expected vehicles/combat/traversal" % blocked)
+    check("BP_ECHO_Director" in [b["name"] for b in PK.REQUIRED_BLUEPRINTS],
+          "port plan has no Director blueprint")
+    check(all(s["status"] != "done" for s in PK.PORT_STEPS),
+          "a port step claims done")
+    check(len(PK.port_plan()) == len(PK.PORT_STEPS) + 3, "port plan line count wrong")
+
+
 def main():
     print("== echo_validate: full playable game ==")
     IV.main()
@@ -1287,12 +1420,15 @@ def main():
     _anchors()
     _anchors_levels()
     _collectibles()
+    _traversal()
+    _setpieces()
+    _packaging()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles + traversal + setpieces + packaging")
     return 0
 
 

@@ -1,0 +1,285 @@
+"""Traversal — Uncharted-style climb / jump / slide / balance routes.
+
+Pure Python director logic, no `unreal` import. The routes are waypoint
+data; the runtime (josh_runtime.py) creates a TraversalRun when a
+"traversal:" beat starts, and entering the beat's checklist triggers
+advances the run one node at a time. D.climb() in the console does the
+same thing for a playtester standing at the route.
+
+Design rules (from the design doc's traversal ask):
+    - Every route is a list of nodes: (label, (x, y, z), kind, grip_cost,
+      height_delta_cm). kind is one of climb / grab / jump / slide /
+      balance / shimmy / vault / drop.
+    - Grip is a meter, not a death: falling costs grip, and at 0 grip
+      the player slips and is reset to the last checkpoint — a retry,
+      never a death. Same rule as combat/stealth elsewhere in ECHO.
+    - Checkpoints are node indices. Node 0 is always a checkpoint.
+    - "Climbing under fire" is a route flag (under_fire): the girder
+      on the Severed Line is shot at while Josh crosses it. It drains
+      grip faster and the director says so; it does not add a health
+      bar or a fail state beyond the slip-and-reset.
+    - Routes reuse the Josh maps' bounds (josh_beats.MAP_BOUNDS), so
+      the validator can check every node sits inside its map.
+
+LAPTOP STEPS (Blueprint / animation assets this data needs, not
+provided here): a climbable-surface tag + mantling animation set for
+BP_ThirdPersonCharacter, a ledge-grab Animation Montage, a balance
+walk (girder) animation, a slide animation, and ledge/grab volumes
+placed on the greybox props (FireEscape, Scaffold, GirderWalk,
+StationPlatform in josh_levels.py). Until those exist the routes play
+as checklist walks in PIE and the director says so.
+"""
+import math
+
+KINDS = ("climb", "grab", "jump", "slide", "balance", "shimmy", "vault", "drop")
+
+# map name -> bounds are taken from josh_beats.MAP_BOUNDS at validation
+# time, so this module does not duplicate them.
+
+# route id -> {map, under_fire, nodes, checkpoints}
+# A node is (label, (x, y, z), kind, grip_cost, height_delta_cm).
+# height_delta is the vertical change INTO this node from the previous
+# one (0 for the first node). grip_cost is what the move costs out of
+# 100 grip. under_fire routes drain +2 grip per second while on them.
+ROUTES = {
+    "fire_escape_riverside": {
+        "map": "L_Josh_Riverside",
+        "under_fire": False,
+        "note": "Ch. 9b: the fire escape up the back of the ruined school. "
+                "The first climb Josh does in S2 — slow, no enemies, it "
+                "teaches the grip meter.",
+        "nodes": [
+            ("base", (-1000, 1500, 120), "climb", 5, 0),
+            ("first landing", (-1000, 1500, 300), "grab", 5, 180),
+            ("across the gap", (-800, 1500, 300), "jump", 10, 0),
+            ("shimmy the rail", (-800, 1700, 300), "shimmy", 10, 0),
+            ("second flight", (-600, 1700, 480), "climb", 15, 180),
+            ("roof vault", (-600, 1900, 480), "vault", 5, 0),
+        ],
+        "checkpoints": [0, 3],
+    },
+    "scaffold_campus": {
+        "map": "L_Josh_Campus",
+        "under_fire": False,
+        "note": "Ch. 13c: the scaffolding on the campus wall, the way "
+                "around the guard room without the keycard. Poles and "
+                "planks, not a ladder — balance matters.",
+        "nodes": [
+            ("scaffold base", (750, -200, 120), "climb", 5, 0),
+            ("first plank", (750, -200, 300), "grab", 5, 180),
+            ("gap to the pole", (1000, -200, 300), "jump", 10, 0),
+            ("pole balance", (1250, 0, 300), "balance", 15, 0),
+            ("slide the tarp", (1500, 200, 120), "slide", 5, -180),
+            ("drop to the hall", (1500, 400, 120), "drop", 0, 0),
+        ],
+        "checkpoints": [0, 3],
+    },
+    "train_outside": {
+        "map": "L_Josh_Riverside",
+        "under_fire": False,
+        "note": "Ch. 11b (J11B.5): the outside of the moving L-train car "
+                "while the line collapses. Hands on the rail, feet on "
+                "the coupling — the climb that gets Josh to the girder.",
+        "nodes": [
+            ("outside rail", (250, -1900, 300), "climb", 5, 0),
+            ("grab the roof edge", (500, -1900, 300), "grab", 10, 0),
+            ("jump the coupling", (750, -1900, 300), "jump", 10, 0),
+            ("drop to the car end", (1000, -1900, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "girder_severed_line": {
+        "map": "L_Josh_Riverside",
+        "under_fire": True,
+        "note": "Ch. 11b (J11B.6): the L-train girder while the line is "
+                "being erased. Climbing under fire — the squad shoots "
+                "at the girder, grip drains faster, and a slip puts Josh "
+                "back at the last checkpoint, not on the street below.",
+        "nodes": [
+            ("girder start", (1250, -2000, 300), "balance", 10, 0),
+            ("grab the cable", (1500, -2000, 300), "grab", 10, 0),
+            ("jump the gap", (1750, -2000, 300), "jump", 15, 0),
+            ("balance the beam", (2000, -2000, 300), "balance", 15, 0),
+            ("drop to the platform", (2000, -2000, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "sewer_pipe": {
+        "map": "L_Josh_Sewers",
+        "under_fire": False,
+        "note": "Ch. 14: the sewer pipe over the flooded stretch. A "
+                "shimmy, not a climb — low ceiling, wet hands, slow.",
+        "nodes": [
+            ("pipe mouth", (0, 0, 120), "shimmy", 5, 0),
+            ("hand over hand", (500, 0, 120), "grab", 10, 0),
+            ("jump the join", (1000, 0, 120), "jump", 10, 0),
+            ("climb the grate", (1500, 0, 150), "climb", 10, 30),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "rooftop_downtown": {
+        "map": "L_Josh_Riverside",
+        "under_fire": False,
+        "note": "Ch. 13c: the Downtown rooftops, the fast way across the "
+                "district when the streets are patrolled. Jumps and a "
+                "slide down a billboard back.",
+        "nodes": [
+            ("school roof", (1500, 1500, 300), "climb", 5, 0),
+            ("jump the alley", (1700, 1500, 300), "jump", 10, 0),
+            ("climb the billboard", (1900, 1500, 480), "climb", 15, 180),
+            ("slide the back", (2100, 1500, 120), "slide", 5, -360),
+            ("drop to the street", (2300, 1500, 120), "drop", 0, 0),
+        ],
+        "checkpoints": [0, 2],
+    },
+}
+
+MAX_GRIP = 100.0
+UNDER_FIRE_DRAIN_PER_SEC = 2.0
+
+
+def route_for_beat(beat_id):
+    """Traversal route id named in a beat's mechanic, or None."""
+    # The mechanic strings live in josh_beats.py, e.g.
+    # "traversal: climb the outside of the car — route girder_severed_line".
+    from . import josh_beats as JB
+    b = JB.beat(beat_id)
+    if b is None:
+        return None
+    mech = b.get("mechanic", "")
+    if not mech.startswith("traversal:"):
+        return None
+    for rid in ROUTES:
+        if rid in mech:
+            return rid
+    return None
+
+
+class TraversalRun:
+    """One attempt at one route. Pure: advance / slip / status."""
+
+    def __init__(self, route_id):
+        if route_id not in ROUTES:
+            raise ValueError("unknown traversal route %s" % route_id)
+        self.route_id = route_id
+        self.route = ROUTES[route_id]
+        self.node = 0
+        self.grip = MAX_GRIP
+        self.slips = 0
+        self.done = False
+
+    def current(self):
+        return self.route["nodes"][self.node]
+
+    def last_checkpoint(self):
+        done = [c for c in self.route["checkpoints"] if c <= self.node]
+        return max(done) if done else 0
+
+    def advance(self):
+        """Move to the next node. Returns (ok, message)."""
+        if self.done:
+            return False, "route already complete"
+        nxt = self.node + 1
+        if nxt >= len(self.route["nodes"]):
+            self.done = True
+            return True, "route complete: %s" % self.route_id
+        _label, _pos, _kind, cost, _dz = self.route["nodes"][nxt]
+        self.grip -= cost
+        if self.grip <= 0:
+            return self.slip()
+        self.node = nxt
+        return True, "node %d/%d: %s (%s, grip %.0f)" % (
+            self.node + 1, len(self.route["nodes"]),
+            self.route["nodes"][self.node][0],
+            self.route["nodes"][self.node][2], self.grip)
+
+    def tick(self, dt):
+        """Grip drain while climbing under fire. Returns nothing."""
+        if self.done or not self.route["under_fire"]:
+            return
+        self.grip -= UNDER_FIRE_DRAIN_PER_SEC * float(dt)
+        if self.grip <= 0:
+            self.slip()
+
+    def slip(self):
+        """Grip ran out: reset to the last checkpoint, grip refilled."""
+        self.slips += 1
+        self.node = self.last_checkpoint()
+        self.grip = MAX_GRIP
+        return False, "SLIPPED — back to checkpoint %d (%s), grip refilled" % (
+            self.node + 1, self.route["nodes"][self.node][0])
+
+    def status(self):
+        label, _pos, kind, _c, _dz = self.current()
+        return "%s: node %d/%d (%s, %s), grip %.0f, slips %d%s" % (
+            self.route_id, self.node + 1, len(self.route["nodes"]),
+            label, kind, self.grip, self.slips,
+            ", UNDER FIRE" if self.route["under_fire"] else "")
+
+
+def route_length(route_id):
+    """Total horizontal length of a route, in cm (for pacing notes)."""
+    nodes = ROUTES[route_id]["nodes"]
+    total = 0.0
+    for a, b in zip(nodes, nodes[1:]):
+        total += math.sqrt((b[1][0] - a[1][0]) ** 2 + (b[1][1] - a[1][1]) ** 2)
+    return total
+
+
+def validate_traversal():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    from . import josh_beats as JB
+    errors = []
+    for rid, spec in ROUTES.items():
+        if spec["map"] not in JB.MAP_BOUNDS:
+            errors.append("traversal route %s names unknown map %s" % (rid, spec["map"]))
+            continue
+        bounds = JB.MAP_BOUNDS[spec["map"]][:4]
+        nodes = spec["nodes"]
+        if len(nodes) < 4:
+            errors.append("traversal route %s has only %d nodes" % (rid, len(nodes)))
+        if 0 not in spec["checkpoints"]:
+            errors.append("traversal route %s has no checkpoint at node 0" % rid)
+        for idx in spec["checkpoints"]:
+            if not (0 <= idx < len(nodes)):
+                errors.append("traversal route %s checkpoint %d out of range" % (rid, idx))
+        for i, (label, pos, kind, cost, dz) in enumerate(nodes):
+            if kind not in KINDS:
+                errors.append("traversal %s node %d kind %s unknown" % (rid, i, kind))
+            if not (bounds[0] <= pos[0] <= bounds[1] and bounds[2] <= pos[1] <= bounds[3]):
+                errors.append("traversal %s node %d %s outside %s bounds" % (rid, i, label, spec["map"]))
+            if not (0 <= pos[2] <= 900):
+                errors.append("traversal %s node %d z %.0f out of range" % (rid, i, pos[2]))
+            if not (0 <= cost <= 40):
+                errors.append("traversal %s node %d grip cost %s out of range" % (rid, i, cost))
+            if abs(dz) > 600:
+                errors.append("traversal %s node %d height delta %s cm too steep" % (rid, i, dz))
+            if i == 0 and dz != 0:
+                errors.append("traversal %s node 0 has a nonzero height delta" % rid)
+        if spec["under_fire"] and rid != "girder_severed_line":
+            errors.append("traversal route %s is under fire but is not the girder" % rid)
+    # every "traversal:" beat in josh_beats names a real route
+    for b in JB.BEATS:
+        if b["mechanic"].startswith("traversal:"):
+            rid = route_for_beat(b["id"])
+            if rid is None:
+                errors.append("beat %s names no traversal route" % b["id"])
+            elif ROUTES[rid]["map"] != b["map"]:
+                errors.append("beat %s route %s is on %s, beat is on %s"
+                              % (b["id"], rid, ROUTES[rid]["map"], b["map"]))
+    # a run completes, and a slip resets to a checkpoint
+    run = TraversalRun("girder_severed_line")
+    for _ in range(10):
+        ok, _msg = run.advance()
+        if run.done:
+            break
+    if not run.done:
+        errors.append("girder run did not complete in 10 advances")
+    run = TraversalRun("fire_escape_riverside")
+    run.grip = 1.0
+    ok, msg = run.advance()
+    if ok or run.node != 0 or run.grip != MAX_GRIP:
+        errors.append("slip did not reset to checkpoint 0 with full grip: %s" % msg)
+    if run.slips != 1:
+        errors.append("slip was not counted")
+    return errors

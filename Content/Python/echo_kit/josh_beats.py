@@ -20,6 +20,24 @@ kinds, plus the new kinds combat.py adds:
     vehicle      a DriveSession (vehicles.py): the ch. 10 convoy chase.
                  SCAFFOLDING until BP_Convoy exists on the laptop —
                  the beat falls back to a walk objective and says so.
+    flash        a Timeline Sight VISION, shown not played (setpieces.py
+                 note, ch. 8 Khan): a sight hold with no player input
+                 in it. The Khan scene is the only flash — a child
+                 killing is never playable, staged, or choosable.
+    traversal    a TraversalRun (traversal.py): climb / grab / jump /
+                 slide / balance / shimmy / vault / drop along a route.
+                 Checklist triggers advance it; a slip resets to the
+                 last checkpoint, never a death.
+    setpiece     a SetPiece (setpieces.py): scripted destruction, chase
+                 camera, slow motion — played as a timed event list.
+
+Ch. 8 (Unit 14) is 9 beats: the Chicago raid, the Khan flash, the
+debrief, Rivers waiting, the ambush, Isabella living, the collapse.
+Ch. 10 (Code Red Convoy) is 8 beats: the wheel, the ram, the gates,
+the PIT flip, the defib, the second ram, helicopter cover, revived.
+Ch. 11b (Severed Line) is 7 beats: the train, the track dissolving,
+jumping cars, the leap, climbing outside, the girder walk, the
+station collapse. 75 beats total across chapters 7-19 + E.
 
 Maps (josh_levels.py builds them, greybox):
     L_Josh_Riverside   ch. 7, 8, 9, 9b, 11b, 13c — S2 Riverside, the
@@ -102,13 +120,20 @@ MARKS = {
         "Elevated": (0, -2000, GROUND, 0),
         "JoshsHouse": (-2500, -1500, GROUND, 90),
         "ChicagoFlat": (2500, -2500, GROUND, 0),
+        "KhanFlat": (2500, -2500, GROUND, 0),
         "ConvoyRoad": (0, -1000, GROUND, 0),
+        "Ambulance": (0, -1000, GROUND, 0),
+        "Gates": (1500, -1000, GROUND, 0),
+        "FireEscape": (-1000, 1500, GROUND, 0),
+        "GirderStart": (1250, -2000, GROUND, 0),
+        "StationPlatform": (2000, -2000, GROUND, 0),
     },
     MAP_SEWERS: {
         "PlayerStart": (-1500, 0, GROUND, 0),
         "PlanningRoom": (-1500, 0, GROUND, 0),
         "Manhole": (1500, 0, GROUND, 0),
         "SewerJunction": (0, 0, GROUND, 0),
+        "SewerPipe": (0, 0, GROUND, 0),
     },
     MAP_FAR: {
         "PlayerStart": (-1500, -1000, GROUND, 0),
@@ -124,6 +149,7 @@ MARKS = {
         "Elevator": (1000, 0, GROUND, 0),
         "Lab": (2500, 0, GROUND, 0),
         "CameraRoom": (-1000, -1000, GROUND, 0),
+        "Scaffold": (750, 0, GROUND, 0),
     },
     MAP_MIAMI: {
         "PlayerStart": (-2000, 0, GROUND, 0),
@@ -193,6 +219,46 @@ BEATS = [
        "The same night, from the other side. Rivers is waiting in the dark.",
        "Isabella comes home, takes her medicine, and lives.",
        (-2500, -1500, GROUND, 90)),
+    # The Khan scene is a FLASH, not a playable beat: Timeline Sight
+    # shows the squad's worst act and the player has no input in it.
+    # No child killing is ever playable, staged, or choosable here.
+    _b("J08.4", "8", "Khan",
+       "A flash. Another flat, another child. You did not choose this.",
+       "TRG_J08_Khan", "flash: Timeline Sight vision only — NON-PLAYABLE. "
+       "The squad's worst act is shown, never played. No kill input, no choice.",
+       "A flash, not a memory you chose. The squad, another flat, another child.",
+       "You did not do that. You watched it happen in a vision. It still happened.",
+       (2500, -2500, GROUND, 0)),
+    _b("J08.5", "8", "Debrief",
+       "The squad leader asks what you saw in the flash.",
+       "TRG_J08_Debrief", "dialogue: what do you tell the squad leader",
+       "The leader watches you. 'You went pale. What did you see?'",
+       "You answer. The squad moves on. The war does not wait for what you saw.",
+       (2500, -2500, GROUND, 0)),
+    _b("J08.6", "8", "Rivers Waits",
+       "Rivers is in the dark of his own house, waiting for the burglars.",
+       "TRG_J08_RiversWaits", "hold: Rivers waits in the dark (4 s)",
+       "The same night, from the other side. Rivers is waiting in the dark.",
+       "Footsteps. The door. He does not move yet.",
+       (-2500, -1500, GROUND, 90)),
+    _b("J08.7", "8", "The Ambush",
+       "Rivers takes the burglars. Isabella lives.",
+       "TRG_J08_Ambush", "combat: staged ambush — Rivers takes the burglars; "
+       "Isabella lives. A fixed point, not a choice",
+       "", "It is over in seconds. The house is quiet. The timeline holds her this time.",
+       (-2500, -1500, GROUND, 90)),
+    _b("J08.8", "8", "Isabella Lives",
+       "Isabella comes home, takes her medicine, and lives.",
+       "TRG_J08_IsabellaLives", "objective: Isabella comes home, takes her medicine, and lives",
+       "Headlights in the drive. She comes in, tired, alive.",
+       "She is alive. The timeline holds her this time.",
+       (-2500, -1500, GROUND, 90)),
+    _b("J08.9", "8", "Collapse",
+       "Crossing back costs you. The vision ends.",
+       "TRG_J08_Collapse", "hold: crossing back costs you — headache +25, you collapse (3 s)",
+       "The flat is gone. The house is gone. Your head is splitting.",
+       "You wake up in the school. The interlude is over. The war is still real.",
+       (-2500, -1500, GROUND, 90)),
     # ---- ch. 9 Strangers ----
     _b("J09.1", "9", "Strangers",
        "They do not know you. Prove you know them.",
@@ -251,6 +317,35 @@ BEATS = [
        "Helicopters overhead. The gates are open. Rivers is still breathing.",
        "He is alive. The defibrillator says so. For now.",
        (1500, -1000, GROUND, 0)),
+    _b("J10.4", "10", "PIT Flip",
+       "The escort car tries the same move. PIT it — slow motion.",
+       "TRG_J10_PIT", "combat: the escort's gunner fires — clear him, then PIT, slow motion",
+       "The escort pulls alongside, gunner up. You have one move.",
+       "The car flips, slow motion. The convoy keeps moving.",
+       (750, -1000, GROUND, 0)),
+    _b("J10.5", "10", "Defib",
+       "Rivers' eyes open. The ceiling of the ambulance is blurred.",
+       "TRG_J10_Defib", "hold: Rivers' blurry first-person view — defib beats, vision 0.2 to 1.0 (5 s)",
+       "Rivers' eyes open. The ceiling of the ambulance is blurred. The defib charges.",
+       "Clear. His vision steadies. He is still here.",
+       (1000, -1000, GROUND, 0)),
+    _b("J10.6", "10", "Second Ram",
+       "A second German car tries the same move. Clear the wave.",
+       "TRG_J10_Ram2", "combat: a second German car tries the same move — clear the wave (2 enemies)",
+       "", "The second car backs off. The road is open again.",
+       (1250, -1000, GROUND, 0)),
+    _b("J10.7", "10", "Helicopter Cover",
+       "The helicopter walks fire ahead of you to the gates.",
+       "TRG_J10_Heli", "objective: the helicopter walks fire ahead of you to the gates",
+       "The helicopter drops low and walks fire up the road ahead.",
+       "The road to the gates is open.",
+       (1750, -1000, GROUND, 0)),
+    _b("J10.8", "10", "Revived",
+       "Rivers wakes. What do you tell him?",
+       "TRG_J10_Revived", "dialogue: Rivers wakes — what do you tell him",
+       "His eyes open. He looks at you. 'Did we make it?'",
+       "He is alive. For now, that is the whole plan.",
+       (1500, -1000, GROUND, 0)),
     # ---- ch. 11 The Plan ----
     _b("J11.1", "11", "The Map",
        "Plan the heist on the school map. Order the sewer steps.",
@@ -291,6 +386,24 @@ BEATS = [
        "TRG_J11B_Leap", "objective: the jump — miss it and you fall with the line",
        "", "You land on a station that is falling apart. You are alive. The line is not.",
        (1000, -2000, GROUND, 0)),
+    _b("J11B.5", "11b", "Climb Outside",
+       "Climb along the outside of the car while the line collapses.",
+       "TRG_J11B_Climb1", "traversal: climb the outside of the car — route train_outside",
+       "The train is moving. Your hands are on the outside of it.",
+       "Three cars climbed. The station is ahead.",
+       (500, -1900, GROUND, 0)),
+    _b("J11B.6", "11b", "Girder Walk",
+       "The L-train girder. Balance, no handrail, under fire.",
+       "TRG_J11B_Girder1", "traversal: the L-train girder — balance, no handrail, under fire — route girder_severed_line",
+       "The girder is all that is left of the line. The squad is shooting at it.",
+       "You are across. The girder holds. For now.",
+       (1500, -2000, GROUND, 0)),
+    _b("J11B.7", "11b", "Station Collapse",
+       "The station erases behind you. Scripted destruction, chase camera.",
+       "TRG_J11B_Collapse", "setpiece: the station erases behind you — scripted destruction, chase camera (4 s)",
+       "You land. Behind you, the station starts to tear.",
+       "The station is gone. You are on solid ground that was not there a minute ago. S2a.",
+       (2000, -2000, GROUND, 0)),
 ]
 
 # ---- ch. 12 Recruited (S2 -> S3) ----
@@ -511,6 +624,12 @@ BEATS += [
 # Dialogue choices for the dialogue beats. Format (tag, line, response)
 # — the quest_beats.DIALOGUE shape ("tag_text_response").
 DIALOGUE = {
+    "J08.5": [
+        ("say_nothing", "Say nothing. You are Unit 14. You do what you are told.",
+         "The leader nods. 'Good. Stay cold.'"),
+        ("say_what_you_saw", "Say what you saw: a child, in the flash. It was wrong.",
+         "The leader looks at you for a long time. 'It is war. Remember that.'"),
+    ],
     "J09.1": [
         ("dylan_birthday", "Dylan — your birthday is the day the bodega burned in the other timeline.",
          "Dylan: 'How do you know that? Nobody knows that.'"),
@@ -524,6 +643,12 @@ DIALOGUE = {
          "Ava: 'A boy. A bodega. I do not know why I know that.'"),
         ("let_it_go", "Let it go. She will remember when she is ready.",
          "Ava looks at you for a long time. Then she passes out."),
+    ],
+    "J10.8": [
+        ("the_truth", "Tell him the truth: you drove, he seized, the convoy held.",
+         "Rivers: 'Then we are still in this. Good. Drive.'"),
+        ("not_yet", "Tell him to rest. The gates are ahead, the helicopter is over us.",
+         "Rivers closes his eyes. 'Wake me at the gates.'"),
     ],
     "J11.3": [
         ("protest_now", "March now, with whoever we have.",
@@ -590,6 +715,12 @@ CHECKLIST = {
     "J11B.3": [("TRG_J11B_Jump1", "car 1: the outside rail"),
                ("TRG_J11B_Jump2", "car 2: the roof edge"),
                ("TRG_J11B_Jump3", "car 3: the coupling")],
+    "J11B.5": [("TRG_J11B_Climb1", "climb 1: the outside rail"),
+               ("TRG_J11B_Climb2", "climb 2: the roof edge"),
+               ("TRG_J11B_Climb3", "climb 3: the coupling")],
+    "J11B.6": [("TRG_J11B_Girder1", "girder 1: the start of the beam"),
+               ("TRG_J11B_Girder2", "girder 2: the cable grab"),
+               ("TRG_J11B_Girder3", "girder 3: the gap jump")],
     "J13.2": [("TRG_J13_Smoke1", "through the smoke, waypoint 1"),
               ("TRG_J13_Smoke2", "through the smoke, waypoint 2"),
               ("TRG_J13_Smoke3", "the hatch")],
@@ -629,6 +760,12 @@ TRIGGERS = {
     "TRG_J08_Breach": ("combat", (2500, -2500, GROUND), (400, 400, 240), "J08.1", "", {"waves": [2], "shooter": "squad"}),
     "TRG_J08_Capone": ("objective", (2500, -2500, GROUND), (300, 300, 240), "J08.2", "", {}),
     "TRG_J08_RobberyNight": ("stealth", (-2500, -1500, GROUND), (400, 400, 240), "J08.3", "Watch from the side of the house", {}),
+    "TRG_J08_Khan": ("sight", (2500, -2500, GROUND), (300, 300, 240), "J08.4", "Timeline Sight: the Khan flash — shown, not played", {"hold": 3.0}),
+    "TRG_J08_Debrief": ("dialogue", (2500, -2500, GROUND), (300, 300, 240), "J08.5", "", {}),
+    "TRG_J08_RiversWaits": ("hold", (-2500, -1500, GROUND), (400, 400, 240), "J08.6", "Rivers waits in the dark", {"hold": 4.0}),
+    "TRG_J08_Ambush": ("combat", (-2500, -1500, GROUND), (400, 400, 240), "J08.7", "", {"waves": [2], "shooter": "rivers"}),
+    "TRG_J08_IsabellaLives": ("objective", (-2500, -1500, GROUND), (300, 300, 240), "J08.8", "", {}),
+    "TRG_J08_Collapse": ("hold", (-2500, -1500, GROUND), (300, 300, 240), "J08.9", "Crossing back", {"hold": 3.0}),
     "TRG_J09_Persuade": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.1", "", {}),
     "TRG_J09_Chalk": ("puzzle", (1500, 1500, GROUND), (300, 300, 240), "J09.2", "", {"puzzle": "J09.2"}),
     "TRG_J09_Ava": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.3", "", {}),
@@ -643,6 +780,11 @@ TRIGGERS = {
     "TRG_J10_Wheel": ("vehicle", (0, -1000, GROUND), (400, 400, 240), "J10.1", "", {"route": "convoy"}),
     "TRG_J10_Ram": ("combat", (500, -1000, GROUND), (400, 400, 240), "J10.2", "", {"waves": [2], "shooter": "squad"}),
     "TRG_J10_Gates": ("objective", (1500, -1000, GROUND), (300, 300, 240), "J10.3", "", {}),
+    "TRG_J10_PIT": ("combat", (750, -1000, GROUND), (400, 400, 240), "J10.4", "", {"waves": [1], "shooter": "squad"}),
+    "TRG_J10_Defib": ("hold", (1000, -1000, GROUND), (400, 400, 240), "J10.5", "Defib — Rivers' blurry first-person view", {"hold": 5.0}),
+    "TRG_J10_Ram2": ("combat", (1250, -1000, GROUND), (400, 400, 240), "J10.6", "", {"waves": [2], "shooter": "squad"}),
+    "TRG_J10_Heli": ("objective", (1750, -1000, GROUND), (300, 300, 240), "J10.7", "", {}),
+    "TRG_J10_Revived": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J10.8", "", {}),
     "TRG_J11_Map": ("puzzle", (-1500, 0, GROUND), (300, 300, 240), "J11.1", "", {"puzzle": "J11.1"}),
     "TRG_J11_Rehearse1": ("objective", (-1500, 0, GROUND), (240, 240, 240), "J11.2", "", {}),
     "TRG_J11_Rehearse2": ("objective", (0, 0, GROUND), (240, 240, 240), "J11.2", "", {}),
@@ -654,6 +796,13 @@ TRIGGERS = {
     "TRG_J11B_Jump2": ("objective", (500, -2000, GROUND), (200, 200, 240), "J11B.3", "", {}),
     "TRG_J11B_Jump3": ("objective", (750, -2000, GROUND), (200, 200, 240), "J11B.3", "", {}),
     "TRG_J11B_Leap": ("objective", (1000, -2000, GROUND), (300, 300, 240), "J11B.4", "", {}),
+    "TRG_J11B_Climb1": ("objective", (250, -1900, GROUND), (200, 200, 240), "J11B.5", "", {}),
+    "TRG_J11B_Climb2": ("objective", (500, -1900, GROUND), (200, 200, 240), "J11B.5", "", {}),
+    "TRG_J11B_Climb3": ("objective", (750, -1900, GROUND), (200, 200, 240), "J11B.5", "", {}),
+    "TRG_J11B_Girder1": ("objective", (1250, -2000, GROUND), (200, 200, 240), "J11B.6", "", {}),
+    "TRG_J11B_Girder2": ("objective", (1500, -2000, GROUND), (200, 200, 240), "J11B.6", "", {}),
+    "TRG_J11B_Girder3": ("objective", (1750, -2000, GROUND), (200, 200, 240), "J11B.6", "", {}),
+    "TRG_J11B_Collapse": ("hold", (2000, -2000, GROUND), (400, 400, 240), "J11B.7", "The station erases behind you", {"hold": 4.0}),
     "TRG_J12_Bridge": ("stealth", (-1500, -1000, GROUND), (400, 400, 240), "J12.1", "Stay out of the patrol's sight", {}),
     "TRG_J12_Bagged": ("hold", (0, 0, GROUND), (300, 300, 240), "J12.2", "Bagged", {"hold": 3.0}),
     "TRG_J12_DNA": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3", "", {}),

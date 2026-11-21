@@ -161,6 +161,7 @@ SHOOTERS = {
     "dylan": {"spread": 110.0, "ammo": 4, "damage": 25.0, "label": "Dylan (untrained)"},
     "charlie": {"spread": 110.0, "ammo": 4, "damage": 25.0, "label": "Charlie (untrained)"},
     "squad": {"spread": 30.0, "ammo": 30, "damage": 50.0, "label": "Death Squad operative"},
+    "rivers": {"spread": 40.0, "ammo": 6, "damage": 50.0, "label": "Rivers (the ambush, ch. 8)"},
     "guard": {"spread": 45.0, "ammo": 12, "damage": 40.0, "label": "Rivers Industries guard"},
 }
 ENEMY_HEALTH = 100.0

@@ -73,6 +73,22 @@ BEAT_LIGHTS = {
     # the portal ramps on the jump (J17.4), Miami is golden hour (J18/19).
     "J07.1": {"SchoolFlicker": 1.5, "BodegaNeon": 0.6},
     "J07.5": {"SchoolFlicker": 2.0, "BillboardGlow": 1.5},
+    # Death Squad interludes (ch. 8): the flat is gaslight-dark for the
+    # Khan flash (J08.4), the porch lamp is the only light when Rivers
+    # waits (J08.6) and comes on when Isabella lives (J08.8).
+    "J08.4": {"ChicagoFlatLamp": 0.4, "StreetMoon": 0.8},
+    "J08.6": {"HousePorchLamp": 0.4, "StreetMoon": 1.2},
+    "J08.7": {"HousePorchLamp": 0.6, "StreetMoon": 1.0},
+    "J08.8": {"HousePorchLamp": 1.6},
+    # Code Red Convoy (ch. 10): headlights on the ram (J10.2), the
+    # helicopter spot on the defib (J10.5, blurry first-person) and the
+    # gates (J10.7), sparks on the girder (J11B.5-6) and the collapse (J11B.7).
+    "J10.2": {"ConvoyHeadlights": 1.5, "HelicopterSpot": 0.6},
+    "J10.5": {"HelicopterSpot": 1.8, "ConvoyHeadlights": 0.5},
+    "J10.7": {"HelicopterSpot": 1.6},
+    "J11B.5": {"TrainSparks": 1.6},
+    "J11B.6": {"GirderWorkLamp": 1.5, "TrainSparks": 1.2},
+    "J11B.7": {"TrainSparks": 0.3, "GirderWorkLamp": 0.5},
     "J15.3": {"GuardRoomLamp": 1.4},
     "J16.1": {"SpiderLaser": 1.8, "LabGlow": 0.4},
     "J16.2": {"ElevatorGlow": 1.6},

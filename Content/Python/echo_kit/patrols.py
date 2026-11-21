@@ -74,6 +74,14 @@ PATROLS = {
     # Death Squad patrol on the Riverside convoy road (ch. 10).
     "josh_squad_riverside": {"mode": "pingpong", "speed": 120.0, "pause": 1.0,
                              "waypoints": [(0, -2000, 120), (500, -2000, 120)]},
+    # Death Squad interludes (ch. 8, Unit 14): the Chicago flat, the
+    # robbery-night house, and the convoy escort (ch. 10).
+    "squad_chicago": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                      "waypoints": [(2300, -2500, 120), (2500, -2500, 120), (2700, -2500, 120)]},
+    "squad_robbery": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                      "waypoints": [(-2700, -1500, 120), (-2500, -1500, 120), (-2300, -1500, 120)]},
+    "convoy_escort": {"mode": "loop", "speed": 150.0, "pause": 1.0,
+                      "waypoints": [(0, -1200, 120), (750, -1200, 120), (1500, -1200, 120)]},
     # Campus guards (L_Josh_Campus, ch. 15/16): the guard room + hall.
     "josh_guard_campus": {"mode": "loop", "speed": 120.0, "pause": 1.0,
                           "waypoints": [(-1000, 500, 120), (0, 0, 120), (1000, 0, 120)]},

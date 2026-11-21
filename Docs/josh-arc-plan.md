@@ -12,8 +12,11 @@ greybox levels, an offline validator section.
 
 | File | What it is |
 |---|---|
-| `Content/Python/echo_kit/josh_beats.py` | Beat chart as DATA: 61 beats (J07.1–JE.3), 84 triggers, dialogue choices, checklists, `MAP_BOUNDS`, `MARKS`, `CHAPTERS`. No `unreal` import. |
-| `Content/Python/echo_kit/josh_runtime.py` | PIE director, mirrors `quest_runtime.py`. Walks chapters in order, gated by map; objectives, holds, checklists, dialogue, puzzles, combat, stealth, spider, elevator, shift ripples, vehicle fallback. `D.start() / D.status() / D.start_chapter() / D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() / D.breath() / D.pick_floor() / D.skip()`. Armed by `init_unreal.py` (env `ECHO_JOSH_DIRECTOR=0` to disable). |
+| `Content/Python/echo_kit/josh_beats.py` | Beat chart as DATA: 75 beats (J07.1–JE.3), 102 triggers, dialogue choices, checklists, `MAP_BOUNDS`, `MARKS`, `CHAPTERS`. No `unreal` import. Ch. 8 (9 beats), ch. 10 (8 beats) and ch. 11b (7 beats) expanded in the set-pieces pass — see `Docs/setpieces-plan.md`. |
+| `Content/Python/echo_kit/josh_runtime.py` | PIE director, mirrors `quest_runtime.py`. Walks chapters in order, gated by map; objectives, holds, checklists, dialogue, puzzles, combat, stealth, spider, elevator, shift ripples, vehicle fallback, traversal, convoy, set pieces. `D.start() / D.status() / D.start_chapter() / D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() / D.breath() / D.pick_floor() / D.climb() / D.ram() / D.pit() / D.defib() / D.heli() / D.skip()`. Armed by `init_unreal.py` (env `ECHO_JOSH_DIRECTOR=0` to disable). |
+| `Content/Python/echo_kit/traversal.py` | Traversal routes (pure): 6 routes, TraversalRun (grip meter, slip resets to checkpoint), `D.climb()`. |
+| `Content/Python/echo_kit/setpieces.py` | Set pieces (pure): 4 pieces, 4 camera rails, ConvoyChase state machine (`D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`). |
+| `Content/Python/echo_kit/packaging.py` | Packaging port plan (pure data): 21 runtime modules, 12 steps, 12 Blueprints. |
 | `Content/Python/echo_kit/josh_levels.py` | Greybox builders for the 5 new maps (see below). Floors/walls/props as boxes, PlayerStart, triggers, marks, checkpoints, NPC placeholders, Notes. Lights applied by `lighting.py`. Run: `ECHO_STAGES=josh` via `echo_build_all.py`, or `josh_levels.build_all()` in the editor console. |
 | `Content/Python/echo_kit/combat.py` | Combat + stealth systems (pure): Detection (sight cone, suspicion 45%/s, noise), Cover, Firefight (waves, ammo, shaky aim), SpiderScan (laser sweep, hold-breath), ElevatorShootout (duck the waves, pick a floor). |
 | `Content/Python/echo_kit/time_travel.py` | Player time travel (pure): field rig unlock (ch. 13b), anchors A1–A7, micro-ripples, fixed-point paradox snap-back, +30 headache per jump. |
@@ -29,15 +32,22 @@ Edited (wiring, text only — no `.uasset` touched):
 - `timeline.py` — S2's erased list fixed: the courier is available in S2 per quests.py, so it is not erased there. quests.py is the arbiter.
 - `main.py` / `echo_build_all.py` / `init_unreal.py` — the `josh` stage, imports/reloads, director arming.
 
-## Beat map (61 beats)
+Set-pieces pass (ch. 8 / 10 / 11b expansion, Nov 20 — see `Docs/setpieces-plan.md`):
+- `combat.py` — new shooter `rivers` (the J08.7 ambush only).
+- `patrols.py` — +3 (`squad_chicago`, `squad_robbery`, `convoy_escort`).
+- `lighting.py` — +10 BEAT_LIGHTS entries (ch. 8/10/11b).
+- `cinematics.py` — +2 sequences (`LS_Josh_Convoy` 480f, `LS_Severed_Line` 360f).
+- `editor_tools.py` — checklist 16 → 17 steps (packaging prep).
+
+## Beat map (75 beats)
 
 - **7 Two Worlds** — wake up (first-person, Timeline Sight), two photos, the billboard, run to the ruined school, LIVE ripple S1→S2.
-- **8 Interlude: The Squad** — Chicago breach-and-clear (Unit 14), Capone (staged, fixed point), the robbery night from the other side (Isabella lives).
+- **8 Interlude: The Squad** — Chicago breach-and-clear (Unit 14), Capone (staged, fixed point), the robbery night from the other side (Isabella lives), **the Khan flash (J08.4 — a Timeline Sight vision, shown never played; no kill input, no choice)**, the debrief, Rivers waiting, the ambush (Rivers, staged), Isabella lives (fixed point), the collapse.
 - **9 Strangers** — memory persuasion dialogue (Dylan's birthday, Ava's violet-and-mint ice cream), the chalkboard deduction puzzle, Ava half-remembers, the textbook flickers.
 - **9b Ruins of Riverside** — wide-linear S2 hub: cross Riverside, find the sewer guide, 3 echoes.
-- **10 Code Red Convoy** — take the wheel (vehicle, scaffolded), the PIT ram (slow motion), helicopter cover to the gates.
+- **10 Code Red Convoy** — take the wheel (vehicle, scaffolded), the PIT ram (slow motion), helicopter cover to the gates, **the PIT flip (J10.4), the defib (J10.5, Rivers' blurry first-person view), the second ram (J10.6), helicopter cover (J10.7), revived (J10.8)**.
 - **11 The Plan** — sewer-plan puzzle, the simulated rehearsal (ends "we forgot the guns"), choose the distraction.
-- **11b The Severed Line** — ride the Elevated, LIVE ripple S2→S2a (the track dissolves ahead of the train), jump cars, leap to the station.
+- **11b The Severed Line** — ride the Elevated, LIVE ripple S2→S2a (the track dissolves ahead of the train), jump cars, leap to the station, **climb outside the car (J11B.5, traversal), the girder walk under fire (J11B.6, traversal), the station collapse (J11B.7, set piece)**.
 - **12 Recruited** — snowy bridge stealth, bagged (scripted), the DNA test + Dylan's parents.
 - **13 Breach** — doors blow (firefight, 3 enemies), smoke escape, the knife standoff (TIMED dialogue, 10 s — wrong answer is a retry, not a death).
 - **13b The Tether** — steal the field portal rig from the scavenger yard; **player time travel unlocks**.
@@ -79,8 +89,9 @@ Unlocked only in ch. 13b (the field rig). Anchors A1 (2008 alley), A2 (2010 robb
 1. `ECHO_STAGES=josh` build — creates the 5 new maps (greybox v0.1).
 2. Play-In-Editor on each Josh map with the josh director (armed on editor start); test commands in `Docs/game-systems.md`.
 3. Verifying the directors' Unreal API names in UE 5.8, play feel of combat/stealth/spider/elevator, and the live ripples.
-4. Asset steps: BP_Convoy (ch. 10), weapon Blueprint, spider mesh + laser, elevator car, MetaHuman cast, Megascans surfaces.
+4. Asset steps: BP_Convoy (ch. 10), BP_RamCar (ch. 10 PIT), weapon Blueprint, spider mesh + laser, elevator car, MetaHuman cast, Megascans surfaces, climb / grab / balance / slide animations + ledge volumes (traversal), Chaos destruction geometry (set pieces).
 5. Dialogue choice UI: console picks (`D.choose`) work; a clickable UMG widget is still a laptop Blueprint step.
+6. Packaging: the 12-step port plan in `packaging.py` — Director, GameMode, SaveGame, widgets — is a laptop pass; nothing in it is done yet.
 
 ## Blockers / open questions (for Hunter — NOT decided here)
 

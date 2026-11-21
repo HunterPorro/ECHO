@@ -193,19 +193,23 @@ becomes a drive with no director change.
 
 ## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
 
-Full plan: `Docs/josh-arc-plan.md`. 61 beats (J07.1–JE.3) in
+Full plan: `Docs/josh-arc-plan.md`. 75 beats (J07.1–JE.3) in
 `josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
 gated by map; `D.start() / D.status() / D.start_chapter() /
 D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
-D.breath() / D.pick_floor() / D.skip()`), and 5 greybox maps in
+D.breath() / D.pick_floor() / D.climb() / D.ram() / D.defib() / D.heli() /
+D.skip()`), and 5 greybox maps in
 `josh_levels.py` (`L_Josh_Riverside`, `L_Josh_Sewers`,
-`L_Josh_FAR`, `L_Josh_Campus`, `L_Miami1989` — 410 actors under the
+`L_Josh_FAR`, `L_Josh_Campus`, `L_Miami1989` — 481 actors under the
 fake Unreal). The arc: Josh remembers the original timeline, the
 F.A.R. recruits him, the sewer infiltration of Rivers Industries,
 Ava's death (scripted fixed point, no save branch), the spider +
 glass elevator, Rivers' suicide (cutscene — the player does not kill
 him), and the 1989 Miami finale (J19.4 ends on black, UNRESOLVED —
-design doc Q1, Hunter's call).
+design doc Q1, Hunter's call). Ch. 8 (Death Squad interludes, 9 beats),
+ch. 10 (Code Red Convoy, 8 beats) and ch. 11b (Severed Line, 7 beats)
+are expanded in `Docs/setpieces-plan.md` — the Khan scene is a
+non-playable flash, never playable killing.
 
 ## Timeline states S1b–S5 as playable diffs
 
@@ -315,6 +319,7 @@ ECHO_STAGES=josh python echo_build_all.py          # builds the 5 Josh maps (gre
 import echo_kit.josh_runtime as D; D.start(); D.status()
 # puzzles (josh maps): D.link("chalk_bodega", "chalk_fire") / D.place(1) / D.pick("1992") / D.hint()
 # combat: D.fire(True) / D.fire(False) to shoot / take cover; D.duck() in the elevator; D.breath() under the spider
+# traversal + convoy + set pieces: D.climb() on a traversal route; D.ram() / D.pit() / D.defib() / D.heli() in the convoy; D.traversal_status() / D.convoy_status() / D.setpiece_status()
 # time travel (after ch. 13b): D.travel("A2") / D.travel("A5") — A5 stays locked until J17.4
 
 # anchors
@@ -333,11 +338,18 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal. The Josh arc adds: 61 beats, 84
-triggers, 5 maps (410 actors, 0 failures), state diffs S1b–S5, combat/
+(178 actors) under a fake Unreal. The Josh arc adds: 75 beats, 102
+triggers, 5 maps (481 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
-whole arc (all 61 beats, ripples erase the right quests, FAR trust
-holds at 3, Erased log has no duplicates). The Trials 2–7 pass adds:
+whole arc (all 75 beats, ripples erase the right quests, FAR trust
+holds at 3, Erased log has no duplicates). The set-pieces pass adds:
+ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
+ch. 10 Code Red Convoy (8 beats, ConvoyChase state machine), ch. 11b
+Severed Line (7 beats, traversal + set-piece framework), 6 traversal
+routes, 4 set pieces, 4 camera rails, 2 new sequences (LS_Josh_Convoy,
+LS_Severed_Line), and the packaging port plan (12 steps, 12 Blueprints,
+blocked on vehicles/combat/traversal assets — see `Docs/setpieces-plan.md`).
+The Trials 2–7 pass adds:
 52 beats, 59 triggers, 6 maps (359 actors, 0 failures), the full
 campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 →
 12 → T6 → 13c → T7 → 15 in the shared save, atomic save + .bak
@@ -356,9 +368,54 @@ by the directors are right in UE 5.8 (the mock accepts anything), that
 that the hub's stairs are actually climbable in play, that the wall roof
 reads as a roof, and how any of it feels to play. The directors only act
 in Play-In-Editor on their own maps, so testing one cannot break another.
-The Josh combat/stealth/spider/elevator timing is pure Python logic —
-its feel, and the assets it needs (weapon Blueprint, spider mesh,
-elevator car, BP_Convoy), are laptop steps.
+The Josh combat/stealth/spider/elevator/traversal/convoy timing is pure
+Python logic — its feel, and the assets it needs (weapon Blueprint,
+spider mesh, elevator car, BP_Convoy, climb / grab / balance
+animations, Chaos destruction geometry), are laptop steps.
+
+## Death Squad interludes, convoy, traversal, set pieces + packaging prep
+
+Full plan: `Docs/setpieces-plan.md`. This pass expands the three
+stub chapters and starts the packaging prep, all as pure Python +
+greybox:
+
+- **Ch. 8 Death Squad interludes (9 beats):** the Chicago raid, the
+  Khan scene as a **non-playable flash** (Timeline Sight vision only —
+  no kill input, no choice, no combat trigger; the validator enforces
+  it), the debrief, Rivers waiting, the ambush (shooter `rivers`,
+  staged), Isabella living (fixed point), the collapse. New patrols
+  `squad_chicago` / `squad_robbery`, set pieces `chicago_raid` /
+  `robbery_ambush`.
+- **Ch. 10 Code Red Convoy (8 beats):** take the wheel, the ram, the
+  gates, the PIT flip (slow motion), the defib (Rivers' blurry
+  first-person view, vision 0.2 → 1.0 over 5 beats), the second ram,
+  helicopter cover, revived. The chase is `setpieces.ConvoyChase`
+  (route x 0 → 1500 on the convoy road, speed 1500 → 600 cm/s).
+  **Scaffolding:** no `BP_Convoy` yet — in PIE the chase is a walk
+  objective and the director says so. New sequence `LS_Josh_Convoy`
+  (480 frames).
+- **Traversal (`traversal.py`):** 6 routes (fire escape, scaffold,
+  train outside, girder under fire, sewer pipe, rooftops). Grip meter,
+  slip resets to the last checkpoint, never a death. The director
+  creates a `TraversalRun` on `traversal:` beats; checklist triggers
+  advance it; `D.climb()` does the same from the console. Laptop
+  steps: climbable-surface tags, mantling / ledge-grab / balance /
+  slide animations, ledge volumes on the greybox props.
+- **Set pieces (`setpieces.py`):** timed event lists (destruction /
+  camera / slowmo / shake / light / sound / dialogue), 4 pieces, 4
+  chase-camera rails. The Severed Line (ch. 11b, 7 beats) adds
+  climbing outside the train (J11B.5), the girder walk under fire
+  (J11B.6), and the station collapse (J11B.7, 9 events: track tears,
+  platform shreds, slow motion, roof collapses, line dissolves).
+  New sequence `LS_Severed_Line` (360 frames).
+- **Packaging prep (`packaging.py`):** the port plan as data — 21
+  runtime modules → packaged equivalents, 9 data modules → DataTables,
+  12 Blueprints (`BP_ECHO_GameMode`, `BP_ECHO_Director`,
+  `BP_ECHO_PlayerController`, `BP_ECHO_SaveGame`, 3 widgets,
+  `BP_ECHO_TimeTravel`, 4 vehicles), 12 ordered steps. Blocked on
+  assets: vehicles, combat, traversal. Nothing claims done.
+  `editor_tools.py` and `echo_validate.py` do NOT port — they stay
+  editor-only / offline.
 
 ## Known gaps (not hidden)
 

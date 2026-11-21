@@ -2,13 +2,7 @@
 
 The gala reveal and the Trial 1 shift already exist (sequence.py /
 trial1_sequence.py own them — this module references them, it does
-not rebuild them). The three sequences here are NEW, and they are
-the ones Hunter's mockups point at:
-
-    LS_Intro_Funeral     ch. 2, R02 — the rainy funeral (mockup 01)
-    LS_Josh_Elevator     ch. 16 — the glass elevator under fire (mockup 05)
-    LS_Miami_Finale      ch. 19 + E — Miami High library, ending on
-                         black, then the epilogue gala mirror (mockup 06)
+not rebuild them).
 
 Each sequence is pure data: shots with frame ranges, camera start/end
 positions and targets, focal length, f-stop, move type, focus actor
@@ -18,6 +12,16 @@ sequence.add_transform (the same helpers sequence.build_main uses),
 plus a camera-cut track. Nothing here renders anything — MRQ presets
 for these sequences are a laptop step (render.build_presets only
 knows gala / ripple / trial1 targets today; see editor_tools.py).
+
+The five sequences here are NEW, and they are the ones Hunter's
+mockups point at (plus the two set-piece boards added later):
+
+    LS_Intro_Funeral     ch. 2, R02 — the rainy funeral (mockup 01)
+    LS_Josh_Elevator     ch. 16 — the glass elevator under fire (mockup 05)
+    LS_Miami_Finale      ch. 19 + E — Miami High library, ending on
+                         black, then the epilogue gala mirror (mockup 06)
+    LS_Josh_Convoy       ch. 10 — the Code Red Convoy chase (mockup 04)
+    LS_Severed_Line      ch. 11b — the L-train erasure set piece
 
 Shot rules the validator enforces: shots are contiguous from frame 0
 (no gaps, no overlaps), every camera and target sits inside the
@@ -102,6 +106,40 @@ SEQUENCES = {
              (2500, -500, 160), (2500, -500, 160), 85, 2.0, "static", "Josh", "MiamiSun 0.6"),
             ("black", (552, 600), (2300, -600, 240), (2300, -600, 240),
              (2500, -500, 160), (2500, -500, 160), 50, 2.0, "static", None, "MiamiSun 0.0"),
+        ]},
+    "LS_Josh_Convoy": {
+        "map": "L_Josh_Riverside", "chapter": "10", "beat": "J10.1",
+        "mockup": "04-death-squad-convoy.png",
+        "note": "Code Red Convoy, ch. 10: the armored ambulance down the "
+                "convoy road, the ram, the PIT flip in slow motion, the "
+                "defib in Rivers' blurry first-person view, the gates.",
+        "shots": [
+            ("wheel", (0, 96), (0, -1400, 300), (0, -1200, 250),
+             (0, -1000, 120), (0, -1000, 120), 35, 2.8, "dolly", "Josh", "ConvoyHeadlights 1.0"),
+            ("ram", (96, 192), (200, -1400, 300), (500, -1200, 250),
+             (500, -1000, 120), (500, -1000, 120), 50, 2.0, "handheld", None, "ConvoyHeadlights 1.5"),
+            ("flip", (192, 288), (500, -1400, 350), (750, -1200, 300),
+             (750, -1000, 150), (750, -1000, 150), 35, 2.8, "crane", None, "HelicopterSpot 1.0"),
+            ("defib", (288, 384), (1000, -1200, 250), (1000, -1100, 200),
+             (1000, -1000, 120), (1000, -1000, 120), 50, 1.8, "static", "Rivers", "HelicopterSpot 1.8"),
+            ("gates", (384, 480), (1200, -1400, 300), (1500, -1200, 250),
+             (1500, -1000, 120), (1500, -1000, 120), 24, 2.8, "dolly", None, "HelicopterSpot 1.6"),
+        ]},
+    "LS_Severed_Line": {
+        "map": "L_Josh_Riverside", "chapter": "11b", "beat": "J11B.7",
+        "mockup": "11b-severed-line.png (no mockup yet — set-piece board)",
+        "note": "The Severed Line, ch. 11b: the L train rides while the "
+                "track tears ahead of it, Josh climbs outside, walks the "
+                "girder under fire, and the station erases behind him.",
+        "shots": [
+            ("train", (0, 96), (0, -2400, 400), (500, -2400, 350),
+             (0, -2000, 200), (500, -2000, 200), 35, 2.8, "dolly", "Josh", "TrainSparks 1.0"),
+            ("tear", (96, 192), (500, -2400, 400), (1000, -2400, 350),
+             (1000, -2000, 200), (1000, -2000, 200), 50, 2.0, "crane", None, "TrainSparks 1.6"),
+            ("girder", (192, 288), (1250, -2400, 400), (1500, -2400, 350),
+             (1500, -2000, 300), (1500, -2000, 300), 35, 2.8, "handheld", "Josh", "GirderWorkLamp 1.5"),
+            ("collapse", (288, 360), (1750, -2400, 400), (2000, -2400, 350),
+             (2000, -2000, 120), (2000, -2000, 120), 24, 2.8, "crane", None, "TrainSparks 0.3"),
         ]},
 }
 

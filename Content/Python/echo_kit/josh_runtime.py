@@ -12,6 +12,7 @@ chapter at a time, in order.
     D.choose(1) / D.choose("kill_him")
     D.link("chalk_bodega", "rivers") / D.place(1) / D.pick("1992")
     D.fire(True) / D.duck() / D.breath(True)
+    D.climb() / D.ram() / D.defib() / D.heli()   # traversal + convoy
     D.skip()
 
 Beat kinds (data in josh_beats.py, logic in the shared systems):
@@ -34,9 +35,24 @@ Beat kinds (data in josh_beats.py, logic in the shared systems):
     puzzle       a PuzzleSession (puzzles.py): D.link / D.place / D.pick.
     vehicle      the ch. 10 convoy chase (vehicles.DriveSession):
                  SCAFFOLDING — no BP_Convoy asset exists yet, so the
-                 beat falls back to a walk objective and says so.
+                 beat falls back to a walk objective and says so. The
+                 chase state itself is setpieces.ConvoyChase, driven
+                 with D.ram() / D.defib() / D.heli().
+    flash        a Timeline Sight VISION (ch. 8 Khan): a sight hold with
+                 no player input. Shown, never played — the director
+                 says so when it fires.
+    traversal    a TraversalRun (traversal.py): climb / grab / jump /
+                 slide / balance along a route. Checklist triggers
+                 advance it; D.climb() does the same from the console.
+                 A slip resets to the last checkpoint, never a death.
+    setpiece     a SetPiece (setpieces.py): scripted destruction, chase
+                 camera, slow motion, played as a timed event list
+                 while the beat's hold runs.
 
 Fixed points (the director says so, plainly, when they fire):
+    J08.4 the Khan flash is shown, not played — no kill input exists.
+    J08.8 Isabella lives in this timeline now (the ambush is the fixed
+          point that saves her).
     J15.4 Ava's death is scripted — no save branch exists.
     J17.2 Rivers' suicide is a cutscene beat — the player does not act.
     J19.4 the final library shot is UNRESOLVED (design doc Q1) — the
@@ -54,9 +70,11 @@ from . import josh_beats as JB
 from . import lighting as LT
 from . import patrols as PT
 from . import puzzles as PZ
+from . import setpieces as SP
 from . import state_diffs as SD
 from . import timeline as TL
 from . import timeline_runtime as TR
+from . import traversal as TRV
 from . import vehicles as VH
 
 JOSH_DIRECTOR_AUTOSTART = os.environ.get("ECHO_JOSH_DIRECTOR", "1") != "0"
@@ -80,6 +98,7 @@ STATE = {"cb": None, "world": None, "chapter": None, "beat": None,
          "msgs": {}, "errors": 0, "choice": None, "puzzle": None,
          "fight": None, "detection": None, "spider": None,
          "spider_t": 0.0, "elevator": None, "drive": None,
+         "traversal": None, "convoy": None, "setpiece": None,
          "ambient": {}, "map": None}
 
 
@@ -248,6 +267,9 @@ def _start_beat(w):
     STATE["spider_t"] = 0.0
     STATE["elevator"] = None
     STATE["drive"] = None
+    STATE["traversal"] = None
+    STATE["convoy"] = None
+    STATE["setpiece"] = None
     trig = JB.TRIGGERS.get(b["trigger"])
     if trig and trig[0] == "combat":
         STATE["fight"] = CB.Firefight(trig[5].get("shooter", "josh"), trig[5].get("waves", [1]))
@@ -259,6 +281,18 @@ def _start_beat(w):
         STATE["elevator"] = CB.ElevatorShootout()
     if trig and trig[0] == "vehicle":
         STATE["drive"] = VH.DriveSession()
+        if b["chapter"] == "10":
+            STATE["convoy"] = SP.ConvoyChase()
+            _say(w, "CONVOY: " + STATE["convoy"].status(), 5.0, (0.85, 0.9, 1.0))
+    if b["mechanic"].startswith("traversal:"):
+        rid = TRV.route_for_beat(b["id"])
+        if rid is not None:
+            STATE["traversal"] = TRV.TraversalRun(rid)
+            _say(w, "TRAVERSE: " + STATE["traversal"].status(), 5.0, (0.85, 0.9, 1.0))
+    if b["mechanic"].startswith("setpiece:"):
+        STATE["setpiece"] = SP.piece_for_beat(b["id"])
+        if STATE["setpiece"] is not None:
+            _say(w, "SET PIECE: " + STATE["setpiece"].spec["note"], 6.0, (0.9, 0.95, 1.0))
     try:
         from . import josh_levels as JL
         LT.apply_beat(w, b["map"], b["id"], JL.LIGHTS.get(b["map"], []))
@@ -281,10 +315,20 @@ def _complete(w, b):
     STATE["spider"] = None
     STATE["elevator"] = None
     STATE["drive"] = None
+    STATE["traversal"] = None
+    STATE["convoy"] = None
+    STATE["setpiece"] = None
     if b["id"] == "J13B.2":
         gs.flags.add("field_rig")
         _say(w, "TIME TRAVEL UNLOCKED: the field portal rig. Anchors A1-A4, A6-A11 open (D.jump in time_travel).",
              8.0, (0.65, 0.95, 0.65))
+    if b["id"] == "J08.4":
+        _say(w, "FLASH: shown, not played. The Khan scene is a Timeline Sight "
+                "vision — there is no kill input, no choice, and it is never "
+                "playable.", 8.0, (1.0, 0.7, 0.4))
+    if b["id"] == "J08.8":
+        _say(w, "FIXED POINT: Isabella lives in this timeline now. The ambush "
+                "is the point that saves her.", 6.0, (0.65, 0.95, 0.65))
     if b["id"] == "J15.4":
         _say(w, "FIXED POINT: Ava's death is in the timeline now. It cannot be undone in this playthrough.",
              6.0, (1.0, 0.5, 0.45))
@@ -311,7 +355,8 @@ def _reset(w):
     STATE.update({"world": w, "hold": {}, "checklist_done": set(), "inside": set(),
                   "msgs": {}, "choice": None, "puzzle": None, "fight": None,
                   "detection": None, "spider": None, "spider_t": 0.0,
-                  "elevator": None, "drive": None, "ambient": {},
+                  "elevator": None, "drive": None, "traversal": None,
+                  "convoy": None, "setpiece": None, "ambient": {},
                   "map": _map_of(w)})
     chapter = gs.chapter if gs.chapter in JB.CHAPTERS else "7"
     for qid in gs.erased_quests():
@@ -335,6 +380,8 @@ def _tick(dt):
         return
     dt = max(0.0, min(float(dt), 0.1))
     _tick_patrols(w, pawn, dt)
+    if STATE.get("traversal") is not None:
+        STATE["traversal"].tick(dt)
     b = JB.beat(STATE["beat"])
     if b is None:
         return
@@ -349,6 +396,9 @@ def _tick(dt):
         for tid, label in entries:
             if tid in entered:
                 STATE["checklist_done"].add(tid)
+                if STATE.get("traversal") is not None:
+                    _ok, tmsg = STATE["traversal"].advance()
+                    _say(w, "TRAVERSE: " + tmsg, 3.0, (0.65, 0.95, 0.65))
                 _say(w, "%s  (%d/%d)" % (label, len(STATE["checklist_done"]), len(entries)),
                      3.0, (0.65, 0.95, 0.65))
         if len(STATE["checklist_done"]) >= len(entries):
@@ -415,6 +465,8 @@ def _tick(dt):
         return
     if kind == "vehicle":
         # Scaffolding: no BP_Convoy exists yet, so the beat is a walk.
+        if STATE.get("convoy") is not None:
+            _say(w, "CONVOY: " + STATE["convoy"].status(), 4.0, key="convoy")
         if b["trigger"] in entered:
             _say(w, "SCAFFOLDING: no convoy vehicle asset yet (BP_Convoy, laptop step). "
                     "The chase is a walk objective until it lands.", 6.0, color=(1.0, 0.7, 0.4))
@@ -486,6 +538,9 @@ def _tick(dt):
         need = float(trig[5].get("hold", 2.0))
         h = STATE["hold"].get(b["trigger"], 0.0) + dt
         STATE["hold"][b["trigger"]] = h
+        if STATE.get("setpiece") is not None:
+            for _t, label, _k, _d in STATE["setpiece"].play(h):
+                _say(w, "SET PIECE: %s" % label, 3.0, (0.9, 0.95, 1.0), key="sp" + label)
         _say(w, "%s...  %d%%" % (trig[4], min(100, int(100 * h / need))), 0.3, key="hold")
         if h >= need:
             STATE["hold"].pop(b["trigger"], None)
@@ -552,12 +607,14 @@ def stop():
 def status():
     gs = GS.get_state()
     b = JB.beat(STATE["beat"])
-    s = "josh ch %s | beat %s (%s) | state %s | headache %.0f | fight %s | choice %s | puzzle %s" % (
+    s = "josh ch %s | beat %s (%s) | state %s | headache %.0f | fight %s | choice %s | puzzle %s | traverse %s | convoy %s" % (
         STATE["chapter"] or "-", b["id"] if b else "-",
         b["name"] if b else "none", gs.timeline_sid, gs.headache,
         "wave %d" % STATE["fight"].wave if STATE["fight"] else "-",
         STATE["choice"].beat_id if STATE["choice"] else "-",
-        STATE["puzzle"].beat_id if STATE["puzzle"] else "-")
+        STATE["puzzle"].beat_id if STATE["puzzle"] else "-",
+        STATE["traversal"].status() if STATE.get("traversal") else "-",
+        STATE["convoy"].status() if STATE.get("convoy") else "-")
     unreal.log("[ECHO JOSH] " + s)
     return s
 
@@ -671,6 +728,87 @@ def breath(holding=True):
     """Hold your breath while the spider's beam is on you."""
     STATE["breathing"] = bool(holding)
     return STATE["breathing"]
+
+
+def climb():
+    """Advance one node on the open traversal route (J11B.5 / J11B.6
+    and the other routes). A slip resets to the last checkpoint."""
+    w = _world()
+    run = STATE.get("traversal")
+    if run is None:
+        _say(w, "No traversal route is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    ok, msg = run.advance()
+    _say(w, "TRAVERSE: " + msg, 4.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    return ok
+
+
+def ram():
+    """PIT / ram in the open convoy chase (ch. 10)."""
+    w = _world()
+    chase = STATE.get("convoy")
+    if chase is None:
+        _say(w, "No convoy chase is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    ok, msg = chase.ram()
+    _say(w, "CONVOY: " + msg, 4.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    return ok
+
+
+def pit():
+    """PIT the escort car in the open convoy chase (ch. 10)."""
+    w = _world()
+    chase = STATE.get("convoy")
+    if chase is None:
+        _say(w, "No convoy chase is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    ok, msg = chase.pit()
+    _say(w, "CONVOY: " + msg, 4.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    return ok
+
+
+def defib():
+    """One defib beat on Rivers in the back of the ambulance (ch. 10).
+    His blurry first-person view clears a little each time."""
+    w = _world()
+    chase = STATE.get("convoy")
+    if chase is None:
+        _say(w, "No convoy chase is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    ok, msg = chase.defib()
+    _say(w, "CONVOY: " + msg, 4.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    return ok
+
+
+def heli():
+    """Helicopter support walks fire ahead of the convoy (ch. 10)."""
+    w = _world()
+    chase = STATE.get("convoy")
+    if chase is None:
+        _say(w, "No convoy chase is open right now.", 3.0, color=(1.0, 0.7, 0.4))
+        return None
+    ok, msg = chase.heli()
+    _say(w, "CONVOY: " + msg, 4.0, (0.65, 0.95, 0.65) if ok else (1.0, 0.7, 0.4))
+    return ok
+
+
+def traversal_status():
+    """Current traversal run, or that none is open."""
+    run = STATE.get("traversal")
+    return run.status() if run is not None else "no traversal route open"
+
+
+def convoy_status():
+    """Current convoy chase, or that none is open."""
+    chase = STATE.get("convoy")
+    return chase.status() if chase is not None else "no convoy chase open"
+
+
+def setpiece_status():
+    """Current set piece, or that none is open."""
+    piece = STATE.get("setpiece")
+    return piece.status() if piece is not None else "no set piece open"
+
 
 
 def pick_floor(floor):
