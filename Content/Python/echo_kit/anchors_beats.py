@@ -241,6 +241,15 @@ BEATS = [
        "Say it out loud, to no one. What did he see that night?",
        "Three timelines, one garden. None of them can touch the others.",
        (-1500, -600, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the night, in order —
+    # the door, the gate latch, the siren, placed in the order they
+    # happened. The sounds are the garden's own; the order is the puzzle.
+    _b("A3B.4a", "A3", "The Night, In Order",
+       "Three sounds in the garden — a door, a gate latch, a siren. Place them in the order they happened.",
+       "TRG_A3_Sounds", "puzzle: place the 3 sounds in order (D.place)",
+       "Listen. The night happened in an order, and the order is the proof.",
+       "Three sounds, in order. The robbers first, the Squad watching, the world after.",
+       (-1500, -600, GROUND, 0)),
     _b("A3B.5", "A3", "The Door",
        "The robbers are at the door. Hold, and watch.",
        "TRG_A3_Door", "hold",
@@ -412,6 +421,7 @@ TRIGGERS = {
     "TRG_A3_Squad": ("sight", (-600, -400, GROUND), (400, 400, 240), "A3B.3",
                      "Timeline Sight — the squad, arriving", {"hold": 3.0}),
     "TRG_A3_Garden": ("dialogue", (-1500, -600, GROUND), (300, 300, 240), "A3B.4", "", {}),
+    "TRG_A3_Sounds": ("puzzle", (-1500, -600, GROUND), (300, 300, 240), "A3B.4a", "", {"puzzle": "A3B.4a"}),
     "TRG_A3_Door": ("hold", (500, 0, GROUND), (300, 300, 240), "A3B.5",
                     "The door — the moment before it opens", {"hold": 3.0}),
     "TRG_A3_Window": ("sight", (800, 400, GROUND), (400, 400, 240), "A3B.6",

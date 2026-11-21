@@ -197,6 +197,103 @@ ROUTES = {
         ],
         "checkpoints": [0, 2],
     },
+    # ---- Sprint 5 (traversal + puzzles deepening): 6 new routes ----
+    "school_fire_escape": {
+        "map": "L_Josh_Riverside",
+        "under_fire": False,
+        "note": "Ch. 7 (J07.1a area): the ruined school's fire escape "
+                "on arrival — the first climb of the Josh arc, before "
+                "the bombs start falling. Teaches the grip meter early, "
+                "with no enemies and no fire.",
+        "nodes": [
+            ("school base", (1500, 1200, 120), "climb", 5, 0),
+            ("first landing", (1500, 1200, 300), "grab", 5, 180),
+            ("jump the gap", (1700, 1200, 300), "jump", 10, 0),
+            ("shimmy the rail", (1700, 1400, 300), "shimmy", 10, 0),
+            ("second flight", (1900, 1400, 480), "climb", 15, 180),
+            ("roof vault", (1900, 1600, 480), "vault", 5, 0),
+        ],
+        "checkpoints": [0, 3],
+    },
+    "hub_alley_climb": {
+        "map": "L_Josh_Riverside",
+        "under_fire": False,
+        "note": "Ch. 9b: the alley behind the bodega, the hub's "
+                "everyday climb — over the back wall and down into "
+                "the yard, the way the kids take when the street is "
+                "watched. No enemies; the patrol walks the front.",
+        "nodes": [
+            ("alley base", (-1800, 800, 120), "climb", 5, 0),
+            ("first ledge", (-1800, 800, 300), "grab", 5, 180),
+            ("jump the gap", (-1600, 800, 300), "jump", 10, 0),
+            ("balance the beam", (-1400, 1000, 300), "balance", 15, 0),
+            ("drop to the yard", (-1200, 1000, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "campus_lab_ducts": {
+        "map": "L_Josh_Campus",
+        "under_fire": False,
+        "note": "Ch. 15: the campus lab's vent ducts, above the guard "
+                "room — the way to the keycard roof without crossing "
+                "the hall Ava is watching. A shimmy, not a climb: low "
+                "ceiling, dusty hands, slow.",
+        "nodes": [
+            ("duct mouth", (0, 0, 120), "shimmy", 5, 0),
+            ("climb the vent", (0, 200, 300), "climb", 10, 180),
+            ("grab the rail", (200, 200, 300), "grab", 5, 0),
+            ("balance the duct", (400, 400, 300), "balance", 15, 0),
+            ("drop to the roof", (600, 400, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "far_barn_loft": {
+        "map": "L_Josh_FAR",
+        "under_fire": False,
+        "note": "Ch. 13: the FAR barn loft, the lookout over the yard "
+                "— up the barn wall and across the beam, the quiet way "
+                "to see the whole yard before the recruitment talk.",
+        "nodes": [
+            ("barn door", (-1000, -500, 120), "climb", 5, 0),
+            ("loft ledge", (-1000, -500, 300), "grab", 5, 180),
+            ("jump the beam", (-800, -500, 300), "jump", 10, 0),
+            ("balance the beam", (-600, -300, 300), "balance", 15, 0),
+            ("slide the hay", (-400, -300, 120), "slide", 5, -180),
+            ("drop to the floor", (-400, -100, 120), "drop", 0, 0),
+        ],
+        "checkpoints": [0, 3],
+    },
+    "miami_bleacher_run": {
+        "map": "L_Miami1989",
+        "under_fire": False,
+        "note": "Ch. 18: the Miami High bleachers and the scoreboard — "
+                "over the top row and down to the court, the way across "
+                "the gym that does not cross the hall or the cashier.",
+        "nodes": [
+            ("bleacher base", (1000, 500, 120), "climb", 5, 0),
+            ("first row", (1000, 500, 300), "grab", 5, 180),
+            ("jump the aisle", (1200, 500, 300), "jump", 10, 0),
+            ("balance the top row", (1400, 700, 300), "balance", 15, 0),
+            ("slide the scoreboard", (1600, 900, 120), "slide", 5, -180),
+            ("drop to the court", (1800, 900, 120), "drop", 0, 0),
+        ],
+        "checkpoints": [0, 2],
+    },
+    "gala_catwalk": {
+        "map": "L_Prologue_Gala",
+        "under_fire": False,
+        "note": "Ch. E: the gala catwalk above the stage — up the stage "
+                "wing and across the lights, the way to see the whole "
+                "room from above before the speech, ten years later.",
+        "nodes": [
+            ("stage wing", (0, 0, 120), "climb", 5, 0),
+            ("catwalk ladder", (0, 0, 300), "grab", 5, 180),
+            ("balance the catwalk", (500, 0, 300), "balance", 15, 0),
+            ("shimmy the light bar", (500, 300, 300), "shimmy", 10, 0),
+            ("drop to the balcony", (1000, 300, 120), "drop", 0, -180),
+        ],
+        "checkpoints": [0, 2],
+    },
 }
 
 MAX_GRIP = 100.0

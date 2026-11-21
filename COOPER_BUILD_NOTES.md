@@ -2410,3 +2410,55 @@ chimney / water tank / parapet / stairwell / tenant door need real
 meshes at the cover coordinates for the cover to read as cover
 in-engine). Everything in "Still needs the laptop" from §37 still
 stands.
+
+## §39 — Gameplay deepening 3 (continued): traversal + puzzles for the thin chapters (Nov 21; this tranche)
+
+Sprint 5 of 10. 6 new traversal routes (10 → 16) in `traversal.py`:
+school_fire_escape (ch. 7, 800 cm), hub_alley_climb (ch. 9b, 683 cm),
+campus_lab_ducts (ch. 15, 883 cm), far_barn_loft (ch. 13, 883 cm),
+miami_bleacher_run (ch. 18, 966 cm), gala_catwalk (ch. E, 1300 cm).
+None under fire; slip resets to checkpoint, never a death. New
+`D.open_route(route_id)` in `josh_runtime.py` opens any route from
+the console (the 3 beat-named routes still open themselves); unknown
+ids are refused plainly. Deliberately NOT built: intro-Lab and
+historic-map routes — their runtimes have no traversal opener yet
+(future sprint, flagged in Docs/gameplay-deep-3.md).
+
+6 new puzzles (33 → 39) in `puzzles.py`, each with a new "a" variant
+beat (deepen pattern, no existing mechanic changed): H2B.4a
+conspiracy link, H5B.4a machines link, A3B.4a night-sounds order,
+T4B.2b desk-drawer pick, J07.1a textbook link, J18.1a outfits pick.
+Puzzle types now 18 link / 8 order / 13 pick.
+
+Beat-count changes (pins updated everywhere — echo_validate,
+deepen4_validate, audit6, mock_run, campaign_walk, vertical_slice_2/3,
+and the live docs): campaign 522 → **528** (intro 33, Trial 1 20,
+Trials 93, Josh 95, hub 104, anchors 34, historic 132, rescue 11,
+epilogue 6; 556 in the data with the 28 Rivers interludes), triggers
+644 → **650**; full-campaign walk 152 → **154** (slice 2: 46 → 47,
+slice 3: 24 → 25; middle leg unchanged at 29). 12 new QA cases
+TR3-01–TR3-07 / PZ3-01–PZ3-06, all NOT RUN.
+
+**Validators (all green after this tranche):**
+- `python3 -m echo_kit.puzzles` / `traversal` — PASSED (39 puzzles, 16 routes).
+- `python3 -m echo_kit.vertical_slice_2` — PASSED (47 beats, 4 puzzles solved).
+- `python3 -m echo_kit.vertical_slice_3` — PASSED (25 beats, 2 puzzles solved).
+- `python3 -m echo_kit.campaign_walk` — PASSED (154 beats).
+- `python3 -m echo_kit.deepen4_validate` — PASSED (anchors 34, H1–H5 52).
+- `echo_validate.py` — PASSED (new `_traversal_puzzles_deep3` section).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `Kit/tools/mock_run.py` — 0 failures on all targets.
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+**Counts after this tranche:** 528 campaign beats (556 in the data),
+650 triggers, 41 quests, 120 subtitled, 108 VO beats / 217 lines
+(all scripted, no recording); 16 traversal routes, 39 puzzles,
+36 combat encounters, 7 weapons, 3 difficulty modes, 78 texture keys /
+18 models / 10 HDRIs. No new maps, chapters, or assets.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 34 after this commit); build the 6 new routes in PIE and run
+TR3-01–TR3-07; build the 6 new puzzle beats in PIE and run
+PZ3-01–PZ3-06 (all NOT RUN); intro-Lab / historic traversal openers
+need a runtime extension. Everything in "Still needs the laptop"
+from §38 still stands.

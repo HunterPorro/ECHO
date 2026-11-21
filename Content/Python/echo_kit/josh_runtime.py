@@ -785,6 +785,25 @@ def climb():
     return ok
 
 
+def open_route(route_id):
+    """Open any traversal route by id, from the console (Sprint 5).
+
+    The three routes the beats name (train_outside, girder_severed_line,
+    spider_scaffold) open themselves when their beat starts; the other
+    thirteen are data the laptop build wires to greybox props, and a
+    playtester opens them here: D.open_route("hub_alley_climb"), then
+    D.climb() node by node. Opening a route replaces an open one.
+    """
+    w = _world()
+    if route_id not in TRV.ROUTES:
+        _say(w, "No traversal route %s (try: %s)." % (route_id, ", ".join(sorted(TRV.ROUTES))),
+             4.0, color=(1.0, 0.7, 0.4))
+        return None
+    STATE["traversal"] = TRV.TraversalRun(route_id)
+    _say(w, "TRAVERSE: " + STATE["traversal"].status(), 5.0, (0.85, 0.9, 1.0))
+    return STATE["traversal"]
+
+
 def ram():
     """PIT / ram in the open convoy chase (ch. 10)."""
     w = _world()

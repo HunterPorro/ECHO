@@ -333,11 +333,11 @@ def validate_campaign():
         return cond
 
     # 1. The campaign is exactly slice 1 + slice 2 + middle + slice 3,
-    #    in order: 152 beats, no duplicates.
+    #    in order: 154 beats, no duplicates.
     want = (list(VS1.SLICE_BEATS) + list(VS2.SLICE2_BEATS)
             + MIDDLE_BEATS + list(VS3.SLICE3_BEATS))
     check(CAMPAIGN_BEATS == want, "CAMPAIGN_BEATS is not slice1 + slice2 + middle + slice3, in order")
-    check(len(CAMPAIGN_BEATS) == 152, "campaign is %d beats, expected 152" % len(CAMPAIGN_BEATS))
+    check(len(CAMPAIGN_BEATS) == 154, "campaign is %d beats, expected 154" % len(CAMPAIGN_BEATS))
     check(len(set(CAMPAIGN_BEATS)) == len(CAMPAIGN_BEATS), "campaign has duplicate beat ids")
     check(len(MIDDLE_BEATS) == 29, "middle leg is %d beats, expected 29" % len(MIDDLE_BEATS))
     check(MIDDLE_BEATS == [b["id"] for b in JB.BEATS if b["chapter"] in MIDDLE_CHAPTERS],
@@ -431,16 +431,16 @@ def validate_campaign():
     except OSError as exc:
         errors.append("cannot read qa-playtest.md: %s" % exc)
 
-    # 9. The full walk: 152 beats, chapter E, S5, headache 100
-    #    (capped), 33 dialogue picks, 10 puzzles, 5 live ripples,
+    # 9. The full walk: 154 beats, chapter E, S5, headache 100
+    #    (capped), 33 dialogue picks, 12 puzzles, 5 live ripples,
     #    2 silent entry moves, ending The Erased (main path only —
     #    the five live ripples erase the side quests the player
     #    never did), 25 chapters in order, timeline never moving
     #    backwards across boundaries.
     try:
         summary = walk_campaign()
-        check(len(summary["beats"]) == 152,
-              "full walk finished %d beats, expected 152" % len(summary["beats"]))
+        check(len(summary["beats"]) == 154,
+              "full walk finished %d beats, expected 154" % len(summary["beats"]))
         check(summary["completed"] == sorted(CAMPAIGN_BEATS),
               "full walk completed beats do not match CAMPAIGN_BEATS")
         check(summary["chapter"] == "E",
@@ -456,8 +456,8 @@ def validate_campaign():
               % summary["dialogue_picks"].get("J13.3"))
         check(summary["dialogue_picks"].get("J19.2") == "talk_to_him",
               "full walk J19.2 pick is %s, expected talk_to_him" % summary["dialogue_picks"].get("J19.2"))
-        check(len(summary["puzzles_solved"]) == 10,
-              "full walk solved %d puzzles, expected 10" % len(summary["puzzles_solved"]))
+        check(len(summary["puzzles_solved"]) == 12,
+              "full walk solved %d puzzles, expected 12" % len(summary["puzzles_solved"]))
         check(summary["ripples"] == ["S0->S1", "S1->S2", "S2->S2a", "S3->S3a", "S4->S5"],
               "full walk live ripples are %s" % summary["ripples"])
         check(summary["entry_moves"] == ["S2a->S3 (ch. 12 activation)",
@@ -483,7 +483,7 @@ def validate_campaign():
         check(all(order.index(seq[i]) <= order.index(seq[i + 1]) for i in range(len(seq) - 1)),
               "timeline moves backwards across boundaries: %s" % seq)
         check([b["beats_so_far"] for b in summary["boundaries"]] ==
-              [0, 53, 99, 103, 108, 111, 114, 119, 124, 128, 152],
+              [0, 53, 100, 104, 109, 112, 115, 120, 125, 129, 154],
               "boundary beat counts are %s"
               % [b["beats_so_far"] for b in summary["boundaries"]])
     except AssertionError as exc:
@@ -492,7 +492,7 @@ def validate_campaign():
 
 
 def main():
-    print("== full campaign walk: P -> E, 152 beats, one save ==")
+    print("== full campaign walk: P -> E, 154 beats, one save ==")
     errors = validate_campaign()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -502,7 +502,7 @@ def main():
     summary = walk_campaign()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 152 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Erased (main path only)")
+    print("PASSED: 154 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Erased (main path only)")
     return 0
 
 

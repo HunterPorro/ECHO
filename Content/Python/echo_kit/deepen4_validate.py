@@ -11,13 +11,15 @@ echo_validate.main() as a whole-tree check. Any echo_validate failure
 IS a failure here — there are no tolerated lines.
 
 Checks (all data, no editor):
-    1. anchors: 33 beats (24 + 9 new), 11 per chapter, in order; every
-       trigger exists / names its beat / sits in bounds; checkpoints in
-       bounds; dialogue beats have DIALOGUE entries; the A2B.7b puzzle
-       beat has a PUZZLES entry (after register)
-    2. historic: 50 beats (40 + 10 new), 10 per quest, in order; same
-       trigger / checkpoint / dialogue checks; no new beat touches a
-       fixed point; no historic figure is a fixed point
+    1. anchors: 34 beats (24 + 9 deepen4 new + 1 Sprint 5 puzzle beat),
+       11 per chapter (A3 12 after the Sprint 5 puzzle beat), in order;
+       every trigger exists / names its beat / sits in bounds;
+       checkpoints in bounds; dialogue beats have DIALOGUE entries;
+       the A2B.7b puzzle beat has a PUZZLES entry (after register)
+    2. historic: 52 beats (40 + 10 deepen4 new + 2 Sprint 5 puzzle
+       beats), 10 per quest (H2/H5 11 after the Sprint 5 puzzle beats),
+       in order; same trigger / checkpoint / dialogue checks; no new
+       beat touches a fixed point; no historic figure is a fixed point
     3. dialogue: every new choice normalises, every deepen4 effect sets
        its flag in the shared GameState (real picks, not tone-only),
        and A2B.8's `reads_flags` are produced by the earlier A2B.7c pick
@@ -85,15 +87,20 @@ NEW_HISTORIC_BEATS = ["H1B.7a", "H1B.7b", "H2B.7a", "H2B.7b", "H3B.7a",
 
 def _beats():
     print("-- deepen4 beats: %d anchor, %d historic --" % (len(AB.BEATS), len(HB.BEATS)))
-    check(len(AB.BEATS) == 33, "anchor beats are %d, expected 33" % len(AB.BEATS))
+    # Sprint 5 added A3B.4a (anchors 33 -> 34) and H2B.4a / H5B.4a
+    # (historic H1-H5 50 -> 52); the deepen4 beats themselves are
+    # unchanged — only the totals moved.
+    check(len(AB.BEATS) == 34, "anchor beats are %d, expected 34" % len(AB.BEATS))
     h1_h5 = sum(len(HB.beats_for(c)) for c in ("H1", "H2", "H3", "H4", "H5"))
-    check(h1_h5 == 50, "historic H1-H5 beats are %d, expected 50" % h1_h5)
+    check(h1_h5 == 52, "historic H1-H5 beats are %d, expected 52" % h1_h5)
     for chapter in ("A2", "A3", "A4"):
-        check(len(AB.beats_for(chapter)) == 11,
-              "chapter %s has %d beats, expected 11" % (chapter, len(AB.beats_for(chapter))))
+        expected = 12 if chapter == "A3" else 11
+        check(len(AB.beats_for(chapter)) == expected,
+              "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
     for chapter in ("H1", "H2", "H3", "H4", "H5"):
-        check(len(HB.beats_for(chapter)) == 10,
-              "chapter %s has %d beats, expected 10" % (chapter, len(HB.beats_for(chapter))))
+        expected = 11 if chapter in ("H2", "H5") else 10
+        check(len(HB.beats_for(chapter)) == expected,
+              "chapter %s has %d beats, expected %d" % (chapter, len(HB.beats_for(chapter)), expected))
     for mod_name, beats, bounds, new_ids in (("anchors", AB.BEATS, AB.MAP_BOUNDS, NEW_ANCHOR_BEATS),
                                              ("historic", HB.BEATS, HB.MAP_BOUNDS, NEW_HISTORIC_BEATS)):
         ids = [b["id"] for b in beats]
@@ -334,7 +341,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: anchors 33 beats, historic H1-H5 50 beats (H6-H10 40 more), "
+    print("PASSED: anchors 34 beats, historic H1-H5 52 beats (H6-H10 40 more), "
           "8 new micro-ripples, 6 Echoes + 3 anchor notes + 6 conversations, "
           "whole tree green")
     return 0

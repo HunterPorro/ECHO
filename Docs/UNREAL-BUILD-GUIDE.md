@@ -185,14 +185,14 @@ one unblocks the next:
 
 | Stage | Command | What it is | QA cases |
 |---|---|---|---|
-| slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 46 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
-| slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 24 beats, 4 maps | VS3-01–VS3-12 |
-| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 92 beats, 6 maps | deepen3_validate pins + mock_run trials |
+| slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 47 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
+| slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 25 beats, 4 maps | VS3-01–VS3-12 |
+| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 93 beats, 6 maps | deepen3_validate pins + mock_run trials |
 | hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 26 hub quests | SC-01–SC-06 (side chains) |
-| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 33 beats | — |
-| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H10, 90 beats | — |
+| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 34 beats | — |
+| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H10, 92 beats | — |
 | rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV4, 28 beats | RV-01–RV-05 |
-| all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 152 beats) |
+| all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 154 beats) |
 
 Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 `Docs/combat-deep.md`. Lighting rigs per map:

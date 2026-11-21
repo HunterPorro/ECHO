@@ -392,6 +392,15 @@ BEATS = [
        "Two brothers, one warning. Choose who hears it.",
        "The warning lands. History takes the other one anyway — that was never the Squad's doing.",
        (800, 0, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the conspiracy, in
+    # pieces — the dagger, the letter and the bell from H2B.3, linked
+    # to what each proves. A warm-up for the warning that follows.
+    _b("H2B.4a", "H2", "The Conspirators' Parts",
+       "Three pieces from the flickers — a dagger, a letter, a bell. Link each to what it proves.",
+       "TRG_H2_Parts", "puzzle: link 3 pieces of the conspiracy (D.link)",
+       "The flickers, held still: a dagger, a letter, a bell. Each one proves something.",
+       "Three links. The conspiracy was planned for months — and the Squad joined it late.",
+       (800, 0, GROUND, 0)),
     _b("H2B.5", "H2", "Intervene or Distract",
        "The assassins move. Stop them — directly, or by distraction.",
        "TRG_H2_Choice", "dialogue",
@@ -586,6 +595,15 @@ BEATS = [
        "TRG_H5_Circles", "dialogue",
        "'Do not disturb my circles.' He says it without looking up. He is right, and he is wrong.",
        "He nods, once, without looking up. That is all the thanks you get. It is enough.",
+       (1000, 300, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the machines — the
+    # claw, the mirror and the screw, linked to what each does. The
+    # machines are real; the link is the puzzle.
+    _b("H5B.4a", "H5", "The Machines",
+       "Three machines in the courtyard — a claw, a mirror, a screw. Link each to what it does.",
+       "TRG_H5_Machines", "puzzle: link 3 machines to what they do (D.link)",
+       "The claw, the mirror, the screw. Each one does something the Squad would rather it did not.",
+       "Three links. You know his machines now — and which one the Squad came for.",
        (1000, 300, GROUND, 0)),
     _b("H5B.5", "H5", "Intervene or Distract",
        "The soldier raises his sword. Stop him — directly, or by distraction.",
@@ -1225,6 +1243,7 @@ TRIGGERS = {
     "TRG_H2_Flicker2": ("objective", (600, -300, GROUND), (240, 240, 240), "H2B.3", "", {}),
     "TRG_H2_Flicker3": ("objective", (1200, 0, GROUND), (240, 240, 240), "H2B.3", "", {}),
     "TRG_H2_Warn": ("dialogue", (800, 0, GROUND), (300, 300, 240), "H2B.4", "", {}),
+    "TRG_H2_Parts": ("puzzle", (800, 0, GROUND), (300, 300, 240), "H2B.4a", "", {"puzzle": "H2B.4a"}),
     "TRG_H2_Choice": ("dialogue", (800, 0, GROUND), (300, 300, 240), "H2B.5", "", {}),
     "TRG_H2_Assassin": ("stealth", (1200, 400, GROUND), (400, 400, 240), "H2B.6",
                         "The assassins check the sacristy door", {}),
@@ -1280,6 +1299,7 @@ TRIGGERS = {
     "TRG_H5_Flicker2": ("objective", (600, -300, GROUND), (240, 240, 240), "H5B.3", "", {}),
     "TRG_H5_Flicker3": ("objective", (1200, 0, GROUND), (240, 240, 240), "H5B.3", "", {}),
     "TRG_H5_Circles": ("dialogue", (1000, 300, GROUND), (300, 300, 240), "H5B.4", "", {}),
+    "TRG_H5_Machines": ("puzzle", (1000, 300, GROUND), (300, 300, 240), "H5B.4a", "", {"puzzle": "H5B.4a"}),
     "TRG_H5_Choice": ("dialogue", (800, 0, GROUND), (300, 300, 240), "H5B.5", "", {}),
     "TRG_H5_Soldier": ("stealth", (-200, 0, GROUND), (400, 400, 240), "H5B.6",
                        "The soldier checks the street", {}),

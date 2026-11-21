@@ -5,7 +5,7 @@ timeline S4 (played standalone, via chapter select — slices 1 and 2
 cover ch. P-11b, and ch. 12-16 are a separate playtest, not this
 slice) and runs ch. 17-19 + E — the confrontation with Rivers, the
 portal jump to 1989 Miami, the library, the gala as Dr. Joshua, and
-the epilogue walk — ending on the ending screen. It is 24 beats
+the epilogue walk — ending on the ending screen. It is 25 beats
 across 4 maps, and it is the only part of the finale that is meant to
 be judged as a demo before anything else in it is built.
 
@@ -94,10 +94,11 @@ SEGMENTS = [
               "menus in a row?",
      "cut": "No fight with Rivers: the suicide is a cutscene, the player watches."},
     {"id": "miami", "title": "Miami 1989 (ch. 18)", "map": "L_Miami1989",
-     "beats": ["J18.1", "J18.2", "J18.2a", "J18.3"],
+     "beats": ["J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3"],
      "est_minutes": 5,
      "judge": "No war, no patrols: the trio in 80s clothes they do not "
-              "own yet, two grabs while Charlie distracts the cashier, "
+              "own yet, the outfits pick (J18.1a, pastels blend), two "
+              "grabs while Charlie distracts the cashier, "
               "Dylan finally telling it, the Commander questioning the "
               "cashier. Does the breather hold after the confrontation, "
               "or does it drag before the library?",
@@ -357,7 +358,7 @@ def validate_slice3():
     want = ([b["id"] for b in JB.BEATS if b["chapter"] in SLICE_CHAPTERS]
             + [b["id"] for b in EP.EPILOGUE_BEATS])
     check(SLICE3_BEATS == want, "SLICE3_BEATS is not josh ch. 17-19+E + epilogue walk, in order")
-    check(len(SLICE3_BEATS) == 24, "slice 3 is %d beats, expected 24" % len(SLICE3_BEATS))
+    check(len(SLICE3_BEATS) == 25, "slice 3 is %d beats, expected 25" % len(SLICE3_BEATS))
     check(len(set(SLICE3_BEATS)) == len(SLICE3_BEATS), "slice 3 has duplicate beat ids")
 
     # 2. Every slice beat has a trigger, a map on the play path, and
@@ -385,8 +386,8 @@ def validate_slice3():
             check(beat_id in JB.DIALOGUE,
                   "slice beat %s looks like dialogue but has no DIALOGUE entry" % beat_id)
         if beat_id in PZ.PUZZLES:
-            check(beat_id == "J17.3",
-                  "slice puzzle %s is not the one slice puzzle (J17.3)" % beat_id)
+            check(beat_id in ("J17.3", "J18.1a"),
+                  "slice puzzle %s is not one of the two slice puzzles (J17.3, J18.1a)" % beat_id)
 
     # 3. Segments cover the slice exactly once, in order, with sane times.
     flat = [b for s in SEGMENTS for b in s["beats"]]
@@ -464,13 +465,13 @@ def validate_slice3():
     except OSError as exc:
         errors.append("cannot read epilogue_runtime.py: %s" % exc)
 
-    # 8. The cold walk: 24 beats, chapter E, S5, headache 25 (J17.4
-    #    only), 8 dialogue picks, 1 puzzle, one ripple, ending the
+    # 8. The cold walk: 25 beats, chapter E, S5, headache 25 (J17.4
+    #    only), 8 dialogue picks, 2 puzzles, one ripple, ending the
     #    Quiet Return with an empty library.
     try:
         summary = walk_slice3()
-        check(len(summary["beats"]) == 24,
-              "cold walk finished %d beats, expected 24" % len(summary["beats"]))
+        check(len(summary["beats"]) == 25,
+              "cold walk finished %d beats, expected 25" % len(summary["beats"]))
         check(summary["chapter"] == "E",
               "cold walk ends at chapter %s, expected E" % summary["chapter"])
         check(summary["timeline_sid"] == "S5",
@@ -483,8 +484,8 @@ def validate_slice3():
               "cold walk made %d dialogue picks, expected 8" % len(summary["dialogue_picks"]))
         check(summary["dialogue_picks"].get("J19.2") == "talk_to_him",
               "cold walk J19.2 pick is %s, expected talk_to_him" % summary["dialogue_picks"].get("J19.2"))
-        check(summary["puzzles_solved"] == ["J17.3"],
-              "cold walk solved puzzles %s, expected J17.3" % summary["puzzles_solved"])
+        check(summary["puzzles_solved"] == ["J17.3", "J18.1a"],
+              "cold walk solved puzzles %s, expected J17.3/J18.1a" % summary["puzzles_solved"])
         check(summary["completed"] == sorted(SLICE3_BEATS),
               "cold walk completed beats do not match SLICE3_BEATS")
         check(summary["ending_primary"] == "The Quiet Return",
@@ -529,7 +530,7 @@ def main():
     summary = walk_slice3()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 24 beats, 5 segments, walk ch. 17/S4 -> ch. E/S5, headache 25, ending The Quiet Return (cold)")
+    print("PASSED: 25 beats, 5 segments, walk ch. 17/S4 -> ch. E/S5, headache 25, ending The Quiet Return (cold)")
     return 0
 
 

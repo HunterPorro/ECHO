@@ -373,14 +373,14 @@ def _slice2_checks():
     ECHO_STAGES=slice2 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 93 Josh beats, and the slice needs 46 of each. The
+    one of the 95 Josh beats, and the slice needs 47 of each. The
     data-level check — every slice beat has its trigger — is the
     exact one."""
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_2 as VS2
     bad = []
-    if len(VS2.SLICE2_BEATS) != 46:
-        bad.append("%d slice 2 beats (want 46)" % len(VS2.SLICE2_BEATS))
+    if len(VS2.SLICE2_BEATS) != 47:
+        bad.append("%d slice 2 beats (want 47)" % len(VS2.SLICE2_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS2.SLICE2_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:
@@ -410,7 +410,7 @@ def _slice3_checks():
     ECHO_STAGES=slice3 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 93 Josh beats, and the slice needs 24 of each. The
+    one of the 95 Josh beats, and the slice needs 25 of each. The
     epilogue walk beats (JE.4-JE.9) live in epilogue.py, not in the
     Josh table — their 6 triggers are on L_Josh_Riverside, which the
     josh build already spawns. The data-level check — every slice
@@ -419,8 +419,8 @@ def _slice3_checks():
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_3 as VS3
     bad = []
-    if len(VS3.SLICE3_BEATS) != 24:
-        bad.append("%d slice 3 beats (want 24)" % len(VS3.SLICE3_BEATS))
+    if len(VS3.SLICE3_BEATS) != 25:
+        bad.append("%d slice 3 beats (want 25)" % len(VS3.SLICE3_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS3.SLICE3_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:
@@ -453,8 +453,8 @@ def _trials_checks():
     import echo_kit.trials_beats as TB
     import echo_kit.trials_levels as TLv
     bad = []
-    if len(TB.BEATS) != 92:
-        bad.append("%d trial beats (want 92)" % len(TB.BEATS))
+    if len(TB.BEATS) != 93:
+        bad.append("%d trial beats (want 93)" % len(TB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != len(TB.TRIGGERS):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(TB.TRIGGERS)))
     if SPAWNED["unreal.Note"] != len(TB.BEATS):
@@ -485,8 +485,8 @@ def _anchors_checks():
     bad = []
     beats = len(AB.BEATS) + len(RB.BEATS)
     triggers = len(AB.TRIGGERS) + len(RB.TRIGGERS)
-    if len(AB.BEATS) != 33:
-        bad.append("%d anchor beats (want 33)" % len(AB.BEATS))
+    if len(AB.BEATS) != 34:
+        bad.append("%d anchor beats (want 34)" % len(AB.BEATS))
     if len(RB.BEATS) != 11:
         bad.append("%d rescue beats (want 11)" % len(RB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != triggers:
@@ -514,8 +514,8 @@ def _historic_checks():
     import echo_kit.historic_levels as HLv
     import echo_kit.lighting as LT
     bad = []
-    if len(HB.BEATS) != 130:
-        bad.append("%d historic beats (want 130)" % len(HB.BEATS))
+    if len(HB.BEATS) != 132:
+        bad.append("%d historic beats (want 132)" % len(HB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != len(HB.TRIGGERS):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(HB.TRIGGERS)))
     if SPAWNED["unreal.Note"] != len(HB.BEATS):

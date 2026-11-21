@@ -275,6 +275,80 @@ TRAJECTORY_STEPS = [
     ("step_go", "3. Go — Glenn flies on the numbers you checked"),
 ]
 
+# H2B.4a: the conspiracy, in pieces — link each flicker from H2B.3
+# (a dagger, a letter, a bell) to what it proves. The flickers are
+# H2B.3's own text; the links are the puzzle. The conspiracy is real
+# (Pazzi, Duomo, April 26, 1478 — Giuliano killed, Lorenzo survived);
+# the Squad joining it late is the game's invention.
+CONSPIRACY_PARTS = {
+    "dagger": ("Piece 1 — a dagger, under a cloak in the Duomo", "planned_in_church"),
+    "letter": ("Piece 2 — a letter, sealed, passed hand to hand for months", "planned_for_months"),
+    "bell": ("Piece 3 — a bell, rung at the wrong hour", "signal"),
+}
+CONSPIRACY_PROOFS = {
+    "planned_in_church": "Proof — the killing was planned for the Mass, in the Duomo",
+    "planned_for_months": "Proof — the conspiracy was planned for months, not days",
+    "signal": "Proof — the bell was the signal to move",
+    "coincidence": "Proof — a coincidence (a decoy: nothing here was coincidence)",
+}
+
+# H5B.4a: Archimedes' machines — link each machine to what it does.
+# The machines are real (the claw that lifted ships, the mirrors, the
+# water screw); the link is the puzzle.
+ARCHIMEDES_MACHINES = {
+    "claw": ("Machine 1 — the claw, iron arms over the harbour wall", "lifts_ships"),
+    "mirror": ("Machine 2 — the mirror, bronze, angled at the sun", "burns_ships"),
+    "screw": ("Machine 3 — the screw, turning in the water channel", "lifts_water"),
+}
+ARCHIMEDES_USES = {
+    "lifts_ships": "Use — the claw lifts ships out of the water",
+    "burns_ships": "Use — the mirror sets ships alight",
+    "lifts_water": "Use — the screw lifts water, uphill",
+    "moves_mountains": "Use — moves mountains (a decoy: he moved ships, not mountains)",
+}
+
+# A3B.4a: the night, in order — place the 3 sounds of the crowded
+# night in the order they happened. The sounds are A3's own garden /
+# door / siren; the order is the puzzle.
+NIGHT_SOUNDS = [
+    ("sound_door", "1. The door — the robbers, arriving"),
+    ("sound_gate", "2. The gate latch — the Squad, watching"),
+    ("sound_siren", "3. The siren, far off — the world that comes after"),
+]
+
+# T4B.2b: the desk drawer — pick the document that proves the line
+# was condemned. Only the survey proves it; the permit approves the
+# build and the invoice only bills for it.
+DESK_DRAWER = {
+    "survey": ("The survey report — the line, condemned in writing. Correct.", True),
+    "permit": ("The building permit — it approves the extension. Wrong paper.", False),
+    "invoice": ("The invoice — it bills for the steel. Wrong paper.", False),
+}
+
+# J07.1a: the textbook — link each thing that changed overnight to
+# what it proves. The photo and the textbook are J07.1 / J09.2's own
+# evidence; the link is the puzzle, a warm-up for the chalkboard.
+CHANGED_THINGS = {
+    "photo_dad": ("Thing 1 — a photo: Dad, at the bodega, in one version", "home_changed"),
+    "textbook": ("Thing 2 — a textbook: a chapter that was not there yesterday", "school_changed"),
+    "newspaper": ("Thing 3 — a newspaper: a date that does not match the calendar", "day_changed"),
+}
+CHANGED_PROOFS = {
+    "home_changed": "Proof — the timeline changed at home",
+    "school_changed": "Proof — the timeline changed at school",
+    "day_changed": "Proof — the timeline changed the day itself",
+    "nothing_changed": "Proof — nothing changed (a decoy: everything changed)",
+}
+
+# J18.1a: the outfits — pick the outfit that does not stand out in
+# 1989 Miami. Pastels blend at golden hour (J18.1's own line); the
+# leather jacket and the suit both draw eyes.
+MIAMI_OUTFITS = {
+    "pastel": ("A pastel shirt — golden hour, pastels, nobody looks twice. Correct.", True),
+    "leather": ("A leather jacket — too much, in this heat. Wrong outfit.", False),
+    "suit": ("A suit — nobody wears a suit to the beach. Wrong outfit.", False),
+}
+
 # RV1B.4: the first briefing — link each Death Squad unit to its task.
 # (Rivers interludes, ch. RV1: the founding is a board-room decision,
 # not a playable killing. The units and tasks are invented for the
@@ -362,6 +436,18 @@ PUZZLES = {
                "prompt": "Link each part of December 1 to what it leads to (3 links, any order)."},
     "H15B.4": {"type": "order", "beat": "H15B.4",
                "prompt": "Place the 3 trajectory steps in order."},
+    "H2B.4a": {"type": "link", "beat": "H2B.4a",
+               "prompt": "Link each piece of the conspiracy to what it proves (3 links, any order)."},
+    "H5B.4a": {"type": "link", "beat": "H5B.4a",
+               "prompt": "Link each machine to what it does (3 links, any order)."},
+    "A3B.4a": {"type": "order", "beat": "A3B.4a",
+               "prompt": "Place the 3 sounds of the night in the order they happened."},
+    "T4B.2b": {"type": "pick", "beat": "T4B.2b",
+               "prompt": "Pick the document that proves the line was condemned. One paper is the right one."},
+    "J07.1a": {"type": "link", "beat": "J07.1a",
+               "prompt": "Link each thing that changed to what it proves (3 links, any order)."},
+    "J18.1a": {"type": "pick", "beat": "J18.1a",
+               "prompt": "Pick the outfit that does not stand out in 1989 Miami. One outfit blends in."},
     "RV1B.4": {"type": "link", "beat": "RV1B.4",
                "prompt": "Link each unit to its task (3 links, any order)."},
     "RV3B.5": {"type": "pick", "beat": "RV3B.5",
@@ -381,16 +467,21 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H9B.4": (CURIE_ORES, CURIE_ELEMENTS),
                  "H12B.4": (GALILEO_OBSERVATIONS, GALILEO_PROOFS),
                  "H14B.4": (BOYCOTT_ROLES, BOYCOTT_OUTCOMES),
+                 "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
+                 "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
+                 "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
                  "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
                   "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
-                  "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS}
+                  "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS,
+                  "A3B.4a": NIGHT_SOUNDS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
                  "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS,
                  "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
+                 "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS}
 
 HINT_AFTER_WRONG = 2
@@ -534,9 +625,10 @@ def validate_puzzles():
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
                        "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
+                       "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
@@ -638,4 +730,59 @@ def validate_puzzles():
             errors.append("lab-steps puzzle rejected step %d in order" % n)
     if not s.done:
         errors.append("lab-steps puzzle did not complete after 1,2,3")
+    # the Sprint 5 (traversal + puzzles deepening) puzzles, solved right and wrong
+    s = PuzzleSession("H2B.4a")
+    ok, _m = s.link("dagger", "signal")
+    if ok or s.wrong != 1:
+        errors.append("conspiracy puzzle accepted a wrong link")
+    for sid, (_l, c) in CONSPIRACY_PARTS.items():
+        ok, _m = s.link(sid, c)
+        if not ok:
+            errors.append("conspiracy puzzle rejected the right link for %s" % sid)
+    if not s.done:
+        errors.append("conspiracy puzzle did not complete after 3 right links")
+    s = PuzzleSession("H5B.4a")
+    ok, _m = s.link("claw", "burns_ships")
+    if ok or s.wrong != 1:
+        errors.append("machines puzzle accepted a wrong link")
+    for sid, (_l, c) in ARCHIMEDES_MACHINES.items():
+        ok, _m = s.link(sid, c)
+        if not ok:
+            errors.append("machines puzzle rejected the right link for %s" % sid)
+    if not s.done:
+        errors.append("machines puzzle did not complete after 3 right links")
+    s = PuzzleSession("A3B.4a")
+    ok, _m = s.place(3)
+    if ok or s.wrong != 1:
+        errors.append("night-sounds puzzle accepted an out-of-order sound")
+    for n in (1, 2, 3):
+        ok, _m = s.place(n)
+        if not ok:
+            errors.append("night-sounds puzzle rejected sound %d in order" % n)
+    if not s.done:
+        errors.append("night-sounds puzzle did not complete after 1,2,3")
+    s = PuzzleSession("T4B.2b")
+    ok, _m = s.pick("permit")
+    if ok or s.wrong != 1:
+        errors.append("desk-drawer puzzle accepted the permit (it approves the build)")
+    ok, _m = s.pick("survey")
+    if not ok or not s.done:
+        errors.append("desk-drawer puzzle did not complete on the survey")
+    s = PuzzleSession("J07.1a")
+    ok, _m = s.link("photo_dad", "school_changed")
+    if ok or s.wrong != 1:
+        errors.append("textbook puzzle accepted a wrong link")
+    for sid, (_l, c) in CHANGED_THINGS.items():
+        ok, _m = s.link(sid, c)
+        if not ok:
+            errors.append("textbook puzzle rejected the right link for %s" % sid)
+    if not s.done:
+        errors.append("textbook puzzle did not complete after 3 right links")
+    s = PuzzleSession("J18.1a")
+    ok, _m = s.pick("suit")
+    if ok or s.wrong != 1:
+        errors.append("outfits puzzle accepted the suit (nobody wears a suit to the beach)")
+    ok, _m = s.pick("pastel")
+    if not ok or not s.done:
+        errors.append("outfits puzzle did not complete on the pastel shirt")
     return errors

@@ -441,6 +441,15 @@ BEATS = [
        "The site office. The survey, on the desk. Take it.",
        "Survey in hand. The extension's route, in your pocket.",
        (1500, 0, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the desk drawer — the
+    # survey, the permit and the invoice are all in the drawer. Only
+    # one proves the line was condemned.
+    _b("T4B.2b", "T4", "The Desk Drawer",
+       "Three papers in the drawer — the survey, the permit, the invoice. Pick the one that proves the line was condemned.",
+       "TRG_T4_Drawer", "puzzle: pick the document that proves the line was condemned (D.pick)",
+       "The drawer, open. Three papers. One of them condemns the line.",
+       "The survey, in your pocket. The line is condemned, in writing.",
+       (1500, 0, GROUND, 0)),
     # Sprint 3: the night watchman does his round. Cigarettes, or the
     # truth about the extension — either way, he is a person, not a lock.
     _b("T4B.2a", "T4", "The Night Watchman",
@@ -986,6 +995,7 @@ TRIGGERS = {
     # Trial 4
     "TRG_T4_Arrival": ("hold", (-1500, 0, GROUND), (300, 300, 240), "T4B.1", "Hiding the suits", {"hold": 1.5}),
     "TRG_T4_Survey": ("stealth", (1500, 0, GROUND), (400, 400, 240), "T4B.2", "The site office", {}),
+    "TRG_T4_Drawer": ("puzzle", (1500, 0, GROUND), (300, 300, 240), "T4B.2b", "", {"puzzle": "T4B.2b"}),
     "TRG_T4_Watchman": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T4B.2a", "", {}),
     "TRG_T4_Plans1": ("objective", (1000, 0, GROUND), (240, 240, 240), "T4B.3", "", {}),
     "TRG_T4_Plans2": ("objective", (1250, 0, GROUND), (240, 240, 240), "T4B.3", "", {}),

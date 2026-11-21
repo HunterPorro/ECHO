@@ -188,6 +188,15 @@ BEATS = [
        "You wake up. Your room. Your photos. One of them has no dad in it.",
        "The photos flicker. Dad is there. Dad is not there.",
        (-1500, 1000, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the textbook — a
+    # warm-up for the chalkboard (J09.2). A photo, a textbook and a
+    # newspaper, each changed overnight; link each to what it proves.
+    _b("J07.1a", "7", "The Textbook",
+       "Three things changed overnight — a photo, a textbook, a newspaper. Link each to what it proves.",
+       "TRG_J07_Textbook", "puzzle: link 3 changed things to what they prove (D.link)",
+       "The room is wrong in three ways. Name each one.",
+       "Three links. Home changed, school changed, the day itself changed. You are not imagining it.",
+       (-1500, 1000, GROUND, 0)),
     _b("J07.2", "7", "Two Photos",
        "Look at the photos. Both versions are true.",
        "TRG_J07_Photos", "sight: hold (3 s), +3 headache",
@@ -706,6 +715,15 @@ BEATS += [
        "TRG_J18_Street", "objective: walk the street — the trio, in 80s clothes they do not own yet",
        "", "Miami, 1989. It smells like salt and gasoline.",
        (-2000, 0, GROUND, 0)),
+    # Sprint 5 (traversal + puzzles deepening): the outfits — three
+    # outfits on the rack, one that does not stand out. Pastels blend
+    # at golden hour; the leather jacket and the suit both draw eyes.
+    _b("J18.1a", "18", "The Outfits",
+       "Three outfits on the rack — a pastel shirt, a leather jacket, a suit. Pick the one that does not stand out.",
+       "TRG_J18_Outfits", "puzzle: pick the outfit that does not stand out (D.pick)",
+       "The rack, in the shop window. Three outfits. One of them is invisible here.",
+       "Pastels. In 1989 Miami, at golden hour, nobody looks twice.",
+       (-2000, 0, GROUND, 0)),
     _b("J18.2", "18", "Shoplifting",
        "Shoplift 80s clothes. Charlie distracts the cashier.",
        "TRG_J18_Shop1", "checklist: 2 grabs while Charlie distracts the cashier — light stealth",
@@ -977,6 +995,7 @@ CHECKLIST = {
 # {"puzzle": id} for puzzle, {"timed": s} for timed dialogue.
 TRIGGERS = {
     "TRG_J07_Wake": ("sight", (-1500, 1000, GROUND), (300, 300, 240), "J07.1", "Timeline Sight: wake up", {"hold": 3.0}),
+    "TRG_J07_Textbook": ("puzzle", (-1500, 1000, GROUND), (300, 300, 240), "J07.1a", "", {"puzzle": "J07.1a"}),
     "TRG_J07_Photos": ("sight", (-1500, 1000, GROUND), (300, 300, 240), "J07.2", "Timeline Sight: the photos", {"hold": 3.0}),
     "TRG_J07A_Chair": ("sight", (-1250, 1000, GROUND), (300, 300, 240), "J07.2a", "Timeline Sight: Dad's chair", {"hold": 3.0}),
     "TRG_J07_Billboard": ("objective", (-500, 2000, GROUND), (300, 300, 240), "J07.3", "", {}),
@@ -1085,6 +1104,7 @@ TRIGGERS = {
     "TRG_J17_Portal": ("puzzle", (2500, 0, GROUND), (300, 300, 240), "J17.3", "", {"puzzle": "J17.3"}),
     "TRG_J17_Jump": ("shift", (2500, 0, GROUND), (300, 300, 240), "J17.4", "", {"to": (-2000, 0, GROUND), "ripple": ("S4", "S5")}),
     "TRG_J18_Street": ("objective", (-2000, 0, GROUND), (300, 300, 240), "J18.1", "", {}),
+    "TRG_J18_Outfits": ("puzzle", (-2000, 0, GROUND), (300, 300, 240), "J18.1a", "", {"puzzle": "J18.1a"}),
     "TRG_J18_Shop1": ("objective", (-500, 500, GROUND), (200, 200, 240), "J18.2", "", {}),
     "TRG_J18_Shop2": ("objective", (-250, 500, GROUND), (200, 200, 240), "J18.2", "", {}),
     "TRG_J18A_Dylan": ("dialogue", (0, 500, GROUND), (300, 300, 240), "J18.2a", "", {}),

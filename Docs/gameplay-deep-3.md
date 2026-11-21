@@ -133,3 +133,141 @@ and the Trial 2 chimney / water tank / parapet / stairwell /
 tenant door need real meshes at the cover coordinates for the
 cover to read as cover in-engine). Everything in "Still needs the
 laptop" from §37 still stands.
+
+---
+
+# ECHO — Gameplay deepening 3 (continued): traversal + puzzles for the thin chapters (Nov 21, 2026)
+
+Hunter: "Run 10 more sprints" then "After 10 do another 10" — this is
+sprint 5 of the first 10: traversal + puzzles. The chapters with the
+least traversal were ch. 7 (none), ch. 9b (hub, none), ch. 13 (FAR,
+one), ch. 15 (lab ducts, none), ch. 18 (Miami, none) and ch. E (gala,
+none). The quests with no deduction puzzle were H2 (Lorenzo), H5
+(Archimedes), A3 (Crowded Night), T4 (the rail extension), ch. 7
+(Josh waking up) and ch. 18 (Miami).
+
+## 6 new traversal routes (10 → 16)
+
+All in `traversal.py`, same shape as the existing ten (nodes with
+label / position / kind / grip cost / height delta, checkpoints
+including node 0, slip resets to the last checkpoint, never a death).
+None is under fire — only the girder is, and the validator still
+enforces that. Host beats are named in each note; the three routes
+the beats name still open themselves, and the other thirteen open
+from the console (see `D.open_route` below).
+
+- **school_fire_escape** (L_Josh_Riverside, ch. 7, J07.1 area) —
+  6 nodes, 800 cm, checkpoints 0/3. The ruined school's fire escape
+  on arrival: the first climb of the Josh arc, before the bombs
+  start falling. Teaches the grip meter early, with no enemies.
+- **hub_alley_climb** (L_Josh_Riverside, ch. 9b) — 5 nodes, 683 cm,
+  checkpoints 0/2. The alley behind the bodega, the hub's everyday
+  climb — over the back wall and down into the yard, the way the
+  kids take when the street is watched.
+- **campus_lab_ducts** (L_Josh_Campus, ch. 15) — 5 nodes, 883 cm,
+  checkpoints 0/2. The campus lab's vent ducts above the guard
+  room — the way to the keycard roof without crossing the hall Ava
+  is watching. A shimmy, not a climb.
+- **far_barn_loft** (L_Josh_FAR, ch. 13) — 6 nodes, 883 cm,
+  checkpoints 0/3. The FAR barn loft, the lookout over the yard.
+- **miami_bleacher_run** (L_Miami1989, ch. 18) — 6 nodes, 966 cm,
+  checkpoints 0/2. The bleachers and the scoreboard, over the top
+  row and down to the court — the way across the gym that does not
+  cross the hall or the cashier.
+- **gala_catwalk** (L_Prologue_Gala, ch. E) — 5 nodes, 1300 cm,
+  checkpoints 0/2. The catwalk above the stage, the way to see the
+  whole room from above before the speech, ten years later.
+
+**`D.open_route(route_id)`** (`josh_runtime.py`, new): the three
+routes the beats name open themselves when their beat starts; the
+other thirteen are data the laptop build wires to greybox props, and
+a playtester opens them from the console — `D.open_route("hub_alley_climb")`,
+then `D.climb()` node by node. Opening a route replaces an open one;
+an unknown id is refused plainly and leaves the open route alone.
+
+**Not built, by design:** the intro Lab map (`L_Intro_Lab`) and the
+historic maps have no traversal opener in their runtimes — only the
+Josh runtime opens `TraversalRun`s. A lab gantry route and historic
+routes (e.g. the Syracuse siege wall) are data-modelled the same
+way, but they need a small runtime extension in `intro_runtime.py` /
+`historic_runtime.py` first. Flagged as a future sprint, not faked
+here — no route in this pass names a map its runtime cannot open.
+
+## 6 new puzzles (33 → 39 total)
+
+All in `puzzles.py` (canonical registry + datasets + solver tests),
+each with a new "a" variant beat following the deepen pattern
+(R03a, T2B.5a, J11.1a, A2B.7b). No existing beat's mechanic changed.
+
+- **H2B.4a The Conspirators' Parts** (link, Florence 1478) — the
+  dagger, the letter and the bell from H2B.3, linked to what each
+  proves. The conspiracy is real (Pazzi, Duomo, April 26, 1478);
+  the Squad joining it late is the game's invention.
+- **H5B.4a The Machines** (link, Syracuse 212 BCE) — the claw, the
+  mirror and the screw, linked to what each does. The machines are
+  real; the link is the puzzle.
+- **A3B.4a The Night, In Order** (order, Crowded Night) — the door,
+  the gate latch and the siren, placed in the order they happened.
+- **T4B.2b The Desk Drawer** (pick, 1960s rail extension) — the
+  survey, the permit and the invoice; only the survey proves the
+  line was condemned. The permit is the trap (it approves the build).
+- **J07.1a The Textbook** (link, ch. 7) — a photo, a textbook and a
+  newspaper, each changed overnight, linked to what each proves. A
+  warm-up for the chalkboard (J09.2).
+- **J18.1a The Outfits** (pick, ch. 18) — a pastel shirt, a leather
+  jacket and a suit; only the pastel shirt does not stand out in
+  1989 Miami at golden hour.
+
+Puzzle types now: link 18, order 8, pick 13 (39 total, incl. the 7
+"a" variants merged from deepen / deepen3 / deepen4).
+
+## Beat-count changes (pins updated everywhere)
+
+Six new beats, so the campaign total moves 522 → **528** (intro 33,
+Trial 1 20, Trials 2–7 93, Josh 95, hub quests 104, anchors 34,
+historic 132, rescue 11, epilogue 6; 556 in the data with the 28
+Rivers interludes), triggers 644 → **650**. The full-campaign walk
+moves 152 → **154 beats** (slice 2: 46 → 47 with J07.1a; slice 3:
+24 → 25 with J18.1a; middle leg unchanged at 29). Per-module pins
+updated in `echo_validate.py`, `deepen4_validate.py`, `audit6.py`,
+`Kit/tools/mock_run.py`, `campaign_walk.py`, `vertical_slice_2.py`,
+`vertical_slice_3.py`, and the live docs (`Docs/game-systems.md`,
+`Docs/qa-playtest.md`, `Docs/GROK-HANDOFF.md`,
+`Docs/UNREAL-BUILD-GUIDE.md`, `Docs/vertical-slice-2.md`,
+`Docs/vertical-slice-3.md`, `Docs/campaign-walk.md`,
+`Docs/historic-h11-h15-plan.md` totals). Dated sprint logs
+(deepen-sprint3/4, josh-arc-plan, anchors-plan) keep their
+at-the-time counts — they are history, not live claims.
+
+## Validation (Sprint 5)
+
+- `python3 -m echo_kit.puzzles` — validate_puzzles passes (39 puzzles).
+- `python3 -m echo_kit.traversal` — validate_traversal passes (16 routes).
+- `python3 -m echo_kit.vertical_slice_2` — PASSED (47 beats, 4 puzzles solved).
+- `python3 -m echo_kit.vertical_slice_3` — PASSED (25 beats, 2 puzzles solved).
+- `python3 -m echo_kit.campaign_walk` — PASSED (154 beats).
+- `python3 -m echo_kit.deepen4_validate` — PASSED (anchors 34, H1–H5 52).
+- `echo_validate.py` — PASSED (new `_traversal_puzzles_deep3` section).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `mock_run.py` — 0 failures on all targets.
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+## Counts after Sprint 5
+
+**528 campaign beats** (556 in the data with the 28 Rivers
+interludes), **650 triggers**, 41 quests, 120 subtitled, 108 VO beats
+/ 217 lines (all scripted, no recording); **16 traversal routes**,
+**39 puzzles** (18 link, 8 order, 13 pick), 36 combat encounters,
+7 weapons, 3 difficulty modes, 78 texture keys / 18 models / 10
+HDRIs. No new maps, chapters, or assets.
+
+## Still needs the laptop (Sprint 5)
+
+Push all local commits from his laptop (now 34 after this commit);
+build the 6 new routes in PIE with climbable-surface tags, mantling /
+ledge-grab / balance / slide animations and ledge volumes on the
+greybox props, and run TR3-01–TR3-07; build the 6 new puzzle beats
+in PIE with their trigger volumes and run PZ3-01–PZ3-06 (all NOT
+RUN); the intro-Lab and historic traversal openers are a runtime
+extension, not a data change. Everything in "Still needs the laptop"
+from §38 still stands.

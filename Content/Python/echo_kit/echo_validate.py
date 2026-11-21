@@ -252,7 +252,7 @@ def _quests():
                         "Q_HIST_SCUTARI": "H13", "Q_HIST_MONTGOMERY": "H14",
                         "Q_HIST_LANGLEY": "H15"}[q["id"]]
             beats = HB.beats_for(_hist_ch)
-            expected = 10 if _hist_ch in ("H1", "H2", "H3", "H4", "H5") else 8
+            expected = 11 if _hist_ch in ("H2", "H5") else (10 if _hist_ch in ("H1", "H3", "H4") else 8)
             check(len(beats) == expected, "%s has %d historic beats, expected %d" % (q["id"], len(beats), expected))
             check(all(s in TL.STATES for s in q["available_in"]),
                   "%s available_in names an unknown state" % q["id"])
@@ -563,8 +563,8 @@ def _hub_levels():
 
 
 def _josh():
-    print("-- josh arc: 93 beats, chapters 7-19 + E, triggers in bounds --")
-    check(len(JB.BEATS) == 93, "josh beats are %d, expected 93" % len(JB.BEATS))
+    print("-- josh arc: 95 beats, chapters 7-19 + E, triggers in bounds --")
+    check(len(JB.BEATS) == 95, "josh beats are %d, expected 95" % len(JB.BEATS))
     ids = [b["id"] for b in JB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate josh beat ids")
     for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
@@ -972,8 +972,8 @@ def _editor_tools():
 
 
 def _trials():
-    print("-- trials 2-7: 92 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
-    check(len(TRB.BEATS) == 92, "trials beats are %d, expected 92" % len(TRB.BEATS))
+    print("-- trials 2-7: 93 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    check(len(TRB.BEATS) == 93, "trials beats are %d, expected 93" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
     for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
@@ -1276,14 +1276,15 @@ def _trials_levels():
 
 
 def _anchors():
-    print("-- anchors A2/A3/A4: 33 beats, observation only, no ripple --")
-    check(len(AB.BEATS) == 33, "anchor beats are %d, expected 33" % len(AB.BEATS))
+    print("-- anchors A2/A3/A4: 34 beats, observation only, no ripple --")
+    check(len(AB.BEATS) == 34, "anchor beats are %d, expected 34" % len(AB.BEATS))
     ids = [b["id"] for b in AB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate anchor beat ids")
     for chapter, (map_name, sid, _who) in AB.CHAPTERS.items():
         check(map_name in AB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(AB.beats_for(chapter)) == 11, "chapter %s has %d beats, expected 11" % (chapter, len(AB.beats_for(chapter))))
+        expected = 12 if chapter == "A3" else 11
+        check(len(AB.beats_for(chapter)) == expected, "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
         check(AB.next_beat(chapter, set()) == AB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # anchors are NOT in CHAPTER_MAP on purpose: they never set
@@ -1598,14 +1599,14 @@ def _rivers_levels():
 
 
 def _historic():
-    print("-- historic quests H1-H15: 130 beats, save the figure, micro-ripple only --")
-    check(len(HB.BEATS) == 130, "historic beats are %d, expected 130" % len(HB.BEATS))
+    print("-- historic quests H1-H15: 132 beats, save the figure, micro-ripple only --")
+    check(len(HB.BEATS) == 132, "historic beats are %d, expected 132" % len(HB.BEATS))
     ids = [b["id"] for b in HB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate historic beat ids")
     for chapter, (map_name, sid, _who) in HB.CHAPTERS.items():
         check(map_name in HB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        expected = 10 if chapter in ("H1", "H2", "H3", "H4", "H5") else 8
+        expected = 11 if chapter in ("H2", "H5") else (10 if chapter in ("H1", "H3", "H4") else 8)
         check(len(HB.beats_for(chapter)) == expected, "chapter %s has %d beats, expected %d" % (chapter, len(HB.beats_for(chapter)), expected))
         check(HB.next_beat(chapter, set()) == HB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
@@ -1938,7 +1939,7 @@ def _historic_levels():
 
 
 def _deepen4():
-    print("-- deepen4: anchors 33 + historic H1-H5 50 (H6-H10 40 more), 13 micro-ripples, 11 Echoes + 8 notes + 6 conversations --")
+    print("-- deepen4: anchors 34 + historic H1-H5 52 (H6-H10 40 more), 13 micro-ripples, 11 Echoes + 8 notes + 6 conversations --")
     D4V.FAILURES.clear()
     D4V._beats()
     D4V._dialogue()
@@ -2063,9 +2064,9 @@ def _collectibles():
 
 
 def _traversal():
-    print("-- traversal: 10 routes, grip/checkpoint rules, slip resets --")
+    print("-- traversal: 16 routes, grip/checkpoint rules, slip resets --")
     FAILURES.extend(TRV.validate_traversal())
-    check(len(TRV.ROUTES) == 10, "traversal routes are %d, expected 10" % len(TRV.ROUTES))
+    check(len(TRV.ROUTES) == 16, "traversal routes are %d, expected 16" % len(TRV.ROUTES))
     # every route is walkable end to end, and the girder drains grip
     for rid in TRV.ROUTES:
         run = TRV.TraversalRun(rid)
@@ -2222,9 +2223,9 @@ def _slice():
 
 
 def _slice2():
-    print("-- vertical slice 2: Josh arc first hour, 46 beats, walk ch. 7/S1 -> ch. 12/S2a --")
+    print("-- vertical slice 2: Josh arc first hour, 47 beats, walk ch. 7/S1 -> ch. 12/S2a --")
     FAILURES.extend(VS2.validate_slice2())
-    check(len(VS2.SLICE2_BEATS) == 46, "slice 2 beats are %d, expected 46" % len(VS2.SLICE2_BEATS))
+    check(len(VS2.SLICE2_BEATS) == 47, "slice 2 beats are %d, expected 47" % len(VS2.SLICE2_BEATS))
     check(len(VS2.SEGMENTS) == 7, "slice 2 segments are %d, expected 7" % len(VS2.SEGMENTS))
     check(len(VS2.PLAY_MAPS) == 2, "slice 2 plays on %d maps, expected 2" % len(VS2.PLAY_MAPS))
 
@@ -2265,6 +2266,46 @@ def _combat_deep2():
               "%s standard detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
 
 
+def _traversal_puzzles_deep3():
+    print("-- traversal + puzzles deepening 3: 6 new routes (16 total), 6 new puzzles (39 total) --")
+    FAILURES.extend(TRV.validate_traversal())
+    FAILURES.extend(PZ.validate_puzzles())
+    check(len(TRV.ROUTES) == 16, "traversal routes are %d, expected 16" % len(TRV.ROUTES))
+    new_routes = ("school_fire_escape", "hub_alley_climb", "campus_lab_ducts",
+                  "far_barn_loft", "miami_bleacher_run", "gala_catwalk")
+    for rid in new_routes:
+        check(rid in TRV.ROUTES, "new traversal route %s missing" % rid)
+        run = TRV.TraversalRun(rid)
+        for _ in range(12):
+            _ok, _msg = run.advance()
+            if run.done:
+                break
+        check(run.done, "new traversal route %s did not complete" % rid)
+        check(not TRV.ROUTES[rid]["under_fire"], "new route %s is under fire (only the girder is)" % rid)
+        check(TRV.route_length(rid) > 0, "new route %s has no length" % rid)
+    # the console opener works for every route, and refuses an unknown one
+    for rid in new_routes:
+        run = TRV.TraversalRun(rid)
+        check(run.grip == TRV.MAX_GRIP and run.node == 0, "new route %s does not start clean" % rid)
+    # puzzles: 26 canonical + 3 deepen + 3 deepen3 + 1 deepen4 + 6 new = 39
+    check(len(PZ.PUZZLES) == 39, "puzzles are %d, expected 39" % len(PZ.PUZZLES))
+    new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
+    for bid in new_puzzles:
+        check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
+        s = PZ.open_session(bid)
+        check(not s.done and s.wrong == 0, "new puzzle %s does not start clean" % bid)
+    # every new puzzle beat has its trigger, and the trigger names the puzzle
+    for bid, beats_mod in (("H2B.4a", HB), ("H5B.4a", HB), ("A3B.4a", AB),
+                           ("T4B.2b", TRB), ("J07.1a", JB), ("J18.1a", JB)):
+        b = beats_mod.beat(bid)
+        check(b is not None, "new puzzle beat %s missing" % bid)
+        if b is not None:
+            check(b["mechanic"].startswith("puzzle"), "%s mechanic is not a puzzle: %s" % (bid, b["mechanic"]))
+            trig = beats_mod.TRIGGERS.get(b["trigger"])
+            check(trig is not None and trig[0] == "puzzle" and (trig[5] or {}).get("puzzle") == bid,
+                  "%s trigger does not name its puzzle" % bid)
+
+
 def _combat_deep3():
     print("-- combat deepening 3: 9 encounters, ch. 2 / 6b / 10 / 13 / 15 + weapons + difficulty --")
     FAILURES.extend(CD3.validate_combat_deep3())
@@ -2302,9 +2343,9 @@ def _combat_deep3():
 
 
 def _slice3():
-    print("-- vertical slice 3: Miami 1989 finale + epilogue walk, 24 beats, walk ch. 17/S4 -> ch. E/S5 --")
+    print("-- vertical slice 3: Miami 1989 finale + epilogue walk, 25 beats, walk ch. 17/S4 -> ch. E/S5 --")
     FAILURES.extend(VS3.validate_slice3())
-    check(len(VS3.SLICE3_BEATS) == 24, "slice 3 beats are %d, expected 24" % len(VS3.SLICE3_BEATS))
+    check(len(VS3.SLICE3_BEATS) == 25, "slice 3 beats are %d, expected 25" % len(VS3.SLICE3_BEATS))
     check(len(VS3.SEGMENTS) == 5, "slice 3 segments are %d, expected 5" % len(VS3.SEGMENTS))
     check(len(VS3.PLAY_MAPS) == 4, "slice 3 plays on %d maps, expected 4" % len(VS3.PLAY_MAPS))
 
@@ -2355,9 +2396,9 @@ def _side_deep2():
 
 
 def _campaign():
-    print("-- full-campaign walk: P -> E, 152 beats, one save --")
+    print("-- full-campaign walk: P -> E, 154 beats, one save --")
     FAILURES.extend(CW.validate_campaign())
-    check(len(CW.CAMPAIGN_BEATS) == 152, "campaign beats are %d, expected 152" % len(CW.CAMPAIGN_BEATS))
+    check(len(CW.CAMPAIGN_BEATS) == 154, "campaign beats are %d, expected 154" % len(CW.CAMPAIGN_BEATS))
     check(len(CW.MIDDLE_BEATS) == 29, "campaign middle leg is %d beats, expected 29" % len(CW.MIDDLE_BEATS))
     check(len(CW.CAMPAIGN_CHAPTERS) == 25, "campaign chapters are %d, expected 25" % len(CW.CAMPAIGN_CHAPTERS))
     check(len(CW.PLAY_MAPS) == 11, "campaign plays on %d maps, expected 11" % len(CW.PLAY_MAPS))
@@ -2606,7 +2647,7 @@ def _unreal_ready():
           "unreal-ready missing MIs are %d offline, expected 78 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
-    check(UR.stage_readiness("trials")["beats"] == 92, "trials readiness is not 92 beats")
+    check(UR.stage_readiness("trials")["beats"] == 93, "trials readiness is not 93 beats")
 
 def main():
     print("== echo_validate: full playable game ==")
@@ -2676,6 +2717,7 @@ def main():
     _combat_deep()
     _combat_deep2()
     _combat_deep3()
+    _traversal_puzzles_deep3()
     _performance()
     _unreal_ready()
     if FAILURES:
@@ -2683,7 +2725,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
     return 0
 
 

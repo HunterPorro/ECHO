@@ -3,7 +3,7 @@
 The walk Hunter's laptop playtest follows once the slices pass. It
 chains the three vertical slices and the middle of the Josh arc that
 no slice covers (ch. 12–16), in order, on one shared save, from a
-fresh start to the ending screen. 152 beats, 25 chapters, 11 maps.
+fresh start to the ending screen. 154 beats, 25 chapters, 11 maps.
 
     python3 -m echo_kit.campaign_walk   # dry-run the walk, print the summary
 

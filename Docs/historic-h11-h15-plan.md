@@ -88,9 +88,9 @@ objective, the dialogue, and the field note (historic_note_14).
 
 ## Campaign totals after this sprint
 
-- **522 beats** (intro 33, Trial 1 20, Trials 2–7 92, Josh 93,
-  hub quests 104, anchors 33, historic 130, rescue 11, epilogue 6),
-  **644 triggers**, **41 quests** (26 hub + 15 historic).
+- **528 beats** (intro 33, Trial 1 20, Trials 2–7 93, Josh 95,
+  hub quests 104, anchors 34, historic 132, rescue 11, epilogue 6),
+  **650 triggers**, **41 quests** (26 hub + 15 historic).
 - **113 subtitled beats** (103 dialogue + 10 narration, JE.3 both),
   **108 VO beats / 217 lines** (103 dialogue + 5 barks, placeholders
   only — no recording exists).

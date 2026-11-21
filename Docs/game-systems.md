@@ -196,7 +196,7 @@ becomes a drive with no director change.
 
 ## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
 
-Full plan: `Docs/josh-arc-plan.md`. 93 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats) in
+Full plan: `Docs/josh-arc-plan.md`. 95 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats + J07.1a/J18.1a) in
 `josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
 gated by map; `D.start() / D.status() / D.start_chapter() /
 D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
@@ -276,7 +276,7 @@ mockups (Budweiser, Chicago Tribune, Dolphins) — fictional brands only.
 
 Full plan: `Docs/anchors-plan.md`. A2 The Robbery Day (2010 bodega),
 A3 The Crowded Night (Isabella's robbery night), A4 Capone's Chicago
-(early-1900s raid aftermath) — 33 beats, 3 greybox maps, one director
+(early-1900s raid aftermath) — 34 beats, 3 greybox maps, one director
 (`anchors_runtime.py`, armed on editor start). They are unlocked by
 the field rig in ch. 13b and return to ch. 13b on `L_Josh_FAR`. They
 never ripple, never move the S-ladder, never set `gs.chapter` —
@@ -577,10 +577,10 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal. The Josh arc adds: 93 beats, 124
+(178 actors) under a fake Unreal. The Josh arc adds: 95 beats, 126
 triggers, 5 maps (536 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
-whole arc (all 93 beats, ripples erase the right quests, FAR trust
+whole arc (all 95 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
 ch. 10 Code Red Convoy (9 beats, ConvoyChase state machine), ch. 11b
@@ -635,12 +635,14 @@ greybox:
   **Scaffolding:** no `BP_Convoy` yet — in PIE the chase is a walk
   objective and the director says so. New sequence `LS_Josh_Convoy`
   (480 frames).
-- **Traversal (`traversal.py`):** 10 routes (fire escape, scaffold, spider scaffold,
+- **Traversal (`traversal.py`):** 16 routes (fire escape, scaffold, spider scaffold,
   train outside, girder under fire, sewer pipe, rooftops, FAR yard wall,
-  Miami roof run, campus roof escape). Grip meter,
+  Miami roof run, campus roof escape, school fire escape, hub alley climb,
+  campus lab ducts, FAR barn loft, Miami bleacher run, gala catwalk). Grip meter,
   slip resets to the last checkpoint, never a death. The director
   creates a `TraversalRun` on `traversal:` beats; checklist triggers
-  advance it; `D.climb()` does the same from the console. Laptop
+  advance it; `D.climb()` does the same from the console, and
+  `D.open_route("<id>")` opens any route from the console. Laptop
   steps: climbable-surface tags, mantling / ledge-grab / balance /
   slide animations, ledge volumes on the greybox props.
 - **Set pieces (`setpieces.py`):** timed event lists (destruction /
@@ -768,7 +770,7 @@ on J15.4 / J08.4 (fixed points). `combat_deep2.py` adds 9 more
 stand + smoke waypoints, ch. 14 manhole route + sewer water, ch. 17
 confrontation patrol, ch. 19 social stealth + hallway run — plus
 3 new traversal routes (FAR yard wall, Miami roof run, campus roof
-escape; 10 routes total) and 3 new Miami cover points. `combat_deep3.py`
+escape; 16 routes total after the Sprint 5 deepening) and 3 new Miami cover points. `combat_deep3.py`
 adds 9 more (36 total): ch. 2 home dark + the call, ch. 6b rooftop
 chase + second can, ch. 10 PIT flip + helicopter cover, ch. 13 knife
 talk, ch. 15 keycard lift + last call — plus a weapons registry
@@ -824,9 +826,9 @@ Each close (B6) carries a hub consequence in
 tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
 Hub mock is now 499 actors (was 472), within the 550 budget (raised
 from 500 — 499/500 left no headroom).
-Campaign total is now **522 beats** (intro 33, Trial 1 20, Trials
-2–7 92, Josh 93, hub quests 104, anchors 33, historic 130, rescue 11,
-epilogue 6; 550 in the data with the 28 Rivers interludes), **120
+Campaign total is now **528 beats** (intro 33, Trial 1 20, Trials
+2–7 93, Josh 95, hub quests 104, anchors 34, historic 132, rescue 11,
+epilogue 6; 556 in the data with the 28 Rivers interludes), **120
 subtitled, 108 VO beats / 217 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 

@@ -205,14 +205,14 @@ def _counts():
              len(HB.TRIGGERS), len(QB.TRIGGERS), len(EP.TRIGGERS)))
     print("   quests: %d (hub %d + historic %d), chapters in CHAPTER_MAP: %d"
           % (len(Q.QUESTS), len(Q.QUESTS) - 15, 15, len(GS.CHAPTER_MAP)))
-    check(total == 522, "FIX", "counts",
-          "campaign total is %d beats (intro 33, Trial 1 20, Trials 2-7 92, "
-          "Josh 93, hub quests 104, anchors 33, historic 130, rescue 11) "
+    check(total == 528, "FIX", "counts",
+          "campaign total is %d beats (intro 33, Trial 1 20, Trials 2-7 93, "
+          "Josh 95, hub quests 104, anchors 34, historic 132, rescue 11) "
           "+ 6 epilogue beats" % total)
-    check(per_module["anchors"] == 33, "FIX", "counts",
+    check(per_module["anchors"] == 34, "FIX", "counts",
           "anchors are %d beats, deepen-sprint4.md claims 33"
           % per_module["anchors"])
-    check(per_module["historic"] == 130, "FIX", "counts",
+    check(per_module["historic"] == 132, "FIX", "counts",
           "historic are %d beats, historic-h11-h15-plan.md claims 130"
           % per_module["historic"])
     check(len(RVB.BEATS) == 28 and len(RVB.TRIGGERS) == 28, "NOTE", "counts",
@@ -960,7 +960,7 @@ def _quests():
     for q in Q.QUESTS:
         if q["id"].startswith("Q_HIST_"):
             beats = HB.beats_for(_HIST_MAP[q["id"]])
-            expected = 10 if _HIST_MAP[q["id"]] in ("H1", "H2", "H3", "H4", "H5") else 8
+            expected = 11 if _HIST_MAP[q["id"]] in ("H2", "H5") else (10 if _HIST_MAP[q["id"]] in ("H1", "H3", "H4") else 8)
             check(len(beats) == expected, "FIX", "quests",
                   "%s has %d historic beats, expected %d"
                   % (q["id"], len(beats), expected))
@@ -992,10 +992,10 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     total = sum(len(m.BEATS) for _n, m in BEAT_MODULES) + len(RB.BEATS)
     pages = MN.journal_pages(GS.GameState())
     claims = [
-        ("Docs/historic-h11-h15-plan.md", "522 beats total (516 pre-epilogue + 6 epilogue)", total == 522,
+        ("Docs/historic-h11-h15-plan.md", "528 beats total (522 pre-epilogue + 6 epilogue)", total == 528,
          "measured %d" % total),
-        ("Docs/game-systems.md:418", "522 beats (33/20/92/93/104/33/130/11 + 6 epilogue)",
-         total == 522, "measured %d" % total),
+        ("Docs/game-systems.md:418", "528 beats (33/20/93/95/104/34/132/11 + 6 epilogue)",
+         total == 528, "measured %d" % total),
         ("Docs/game-systems.md:395-396", "120 subtitled / 108 VO beats",
          subtitled == 120 and vo_beats == 108,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
@@ -1011,13 +1011,13 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
-        ("Docs/qa-playtest.md:18", "522 beats total; anchors 33; historic 130; epilogue 6",
-         total == 522, "measured %d beats; anchors 33; historic 130; epilogue 6" % total),
-        ("Docs/qa-playtest.md:104", "Anchors — 33 beats, 5 maps",
-         len(AB.BEATS) == 33, "measured %d beats, 5 maps incl. rescue"
+        ("Docs/qa-playtest.md:18", "528 beats total; anchors 34; historic 132; epilogue 6",
+         total == 528, "measured %d beats; anchors 34; historic 132; epilogue 6" % total),
+        ("Docs/qa-playtest.md:104", "Anchors — 34 beats, 5 maps",
+         len(AB.BEATS) == 34, "measured %d beats, 5 maps incl. rescue"
          % len(AB.BEATS)),
-        ("Docs/qa-playtest.md:113", "Historic quests — 130 beats",
-         len(HB.BEATS) == 130, "measured %d beats" % len(HB.BEATS)),
+        ("Docs/qa-playtest.md:113", "Historic quests — 132 beats",
+         len(HB.BEATS) == 132, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:193",
          "120 subtitled, 108 VO; historic dialogue covered",
          subtitled == 120 and vo_beats == 108,

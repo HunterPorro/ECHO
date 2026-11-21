@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 522 beats total —
-intro 33, Trial 1 20, Trials 2–7 92, Josh arc 93, hub quests 104,
-anchors 33, historic 130, rescue 11, epilogue 6. 41 quests (26 hub + 15 historic).
+Counts (Nov 21, 2026, all validated offline): 528 beats total —
+intro 33, Trial 1 20, Trials 2–7 93, Josh arc 95, hub quests 104,
+anchors 34, historic 132, rescue 11, epilogue 6. 41 quests (26 hub + 15 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -85,7 +85,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TR-07 | Trials 4–7 (as Unit 14): each hands back to the Josh chapter that experiences the ripple | T4 → 11b, T5 → 12, T6 → 13c, T7 → 15; check the ripple lands in the right chapter | NOT RUN |
 | TR-08 | Trial targets are inventions, not Hunter-approved | **Confirm with Hunter before treating any Trial 2–7 target as final** | BLOCKED — Hunter's call |
 
-### Josh arc (ch. 7–19 + E) — 93 beats, 5 maps
+### Josh arc (ch. 7–19 + E) — 95 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | J-01 | Ch. 7: Josh remembers the original timeline | Check the opening beats land the premise (his dad alive) | NOT RUN |
@@ -98,7 +98,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-08 | Ch. 16 glass elevator shootout: duck waves, pick a floor | `D.duck()`; only Lab 5 advances | NOT RUN |
 | J-09 | Ch. 17 Rivers' suicide: fixed point | No intervention offered | NOT RUN |
 | J-10 | Ch. 18–19 + Epilogue: 1989 Miami, the finale | Check the Miami palette (golden-hour pastels) + the finale ends on black (Q1 open — the final library shot is Hunter's call) | NOT RUN |
-| J-11 | Traversal: 6 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops) | `D.climb()`; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
+| J-11 | Traversal: 16 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops, FAR yard wall, Miami roof run, campus roof escape, school fire escape, hub alley climb, campus lab ducts, FAR barn loft, Miami bleacher run, gala catwalk) | `D.climb()`; `D.open_route("<id>")` opens any route from the console; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
 
 ### Hub + side quests — 41 quests (26 hub + 15 historic), 86 quest beats, map L_Hub_Lakemont
@@ -117,7 +117,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
 | H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 33 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 34 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
@@ -126,7 +126,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
 | A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
 
-### Historic quests (H1–H15) — 130 beats, 15 maps
+### Historic quests (H1–H15) — 132 beats, 15 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
@@ -382,6 +382,12 @@ that caught it.
 | TR2-01 | far_yard_wall route (ch. 12, FAR) | Climb the yard wall instead of through the gate: 5 nodes, 961 cm, checkpoints at nodes 0 and 2; grip never hits 0 on a clean run; a slip resets to the last checkpoint, never a death | NOT RUN |
 | TR2-02 | miami_roof_run route (ch. 19, Miami) | Over the gym roof and down the awning to the court: 5 nodes, 1104 cm; the route must not cross the hall (the hallway run is the other way out) | NOT RUN |
 | TR2-03 | campus_roof_escape route (ch. 17, Campus) | Over the hall roof and down to the quad while the guard patrol sweeps the hall below: 5 nodes, 1104 cm; a slip resets to the last checkpoint, never a death | NOT RUN |
+| TR3-01 | school_fire_escape route (ch. 7, Riverside) | The ruined school's fire escape on arrival: 6 nodes, 800 cm, checkpoints at nodes 0 and 3; grip never hits 0 on a clean run; a slip resets to the last checkpoint, never a death | NOT RUN |
+| TR3-02 | hub_alley_climb route (ch. 9b, Riverside) | The alley behind the bodega: 5 nodes, 683 cm, checkpoints at nodes 0 and 2; the patrol walks the front, never the alley; a slip resets to the last checkpoint | NOT RUN |
+| TR3-03 | campus_lab_ducts route (ch. 15, Campus) | The lab vent ducts above the guard room: 5 nodes, 883 cm, checkpoints at nodes 0 and 2; the route must not cross the hall Ava is watching | NOT RUN |
+| TR3-04 | far_barn_loft route (ch. 13, FAR) | The barn loft lookout over the yard: 6 nodes, 883 cm, checkpoints at nodes 0 and 3; a slip resets to the last checkpoint, never a death | NOT RUN |
+| TR3-05 | miami_bleacher_run route (ch. 18, Miami) | The bleachers and the scoreboard: 6 nodes, 966 cm, checkpoints at nodes 0 and 2; the route must not cross the hall or the cashier | NOT RUN |
+| TR3-06 | gala_catwalk route (ch. E, Gala) | The catwalk above the stage: 5 nodes, 1300 cm, checkpoints at nodes 0 and 2; a slip resets to the last checkpoint, never a death | NOT RUN |
 
 ### NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix
 | # | Case | How | Status |
@@ -453,3 +459,14 @@ that caught it.
 | DF-01 | Difficulty select | In Settings, pick Story, Normal, Hard: the menu shows enemy HP 75 / 100 / 125 and enemy damage 30 / 50 / 70; the pick survives a quit and reload | NOT RUN |
 | DF-02 | Hard is measurably harder | On Hard, play CE3_ch10_pit_flip: enemies take 125 HP to drop, hit for 70, suspicion runs at 63 %/s, and the squad rifle carries 22 rounds (30 x 0.75, floored) | NOT RUN |
 | DF-03 | Story is measurably easier | On Story, play CE3_ch13_knife_talk: the 10 s timer gives 15 s, suspicion runs at 27 %/s, and the flare gun carries 6 flares (3 x 2.0) | NOT RUN |
+
+### Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)
+| # | Case | How | Status |
+|---|---|---|---|
+| PZ3-01 | H2B.4a The Conspirators' Parts (link) | In the Duomo, link the dagger, the letter and the bell to what each proves; a wrong link is rejected with feedback, never stored; after 2 wrong tries `D.hint()` is free | NOT RUN |
+| PZ3-02 | H5B.4a The Machines (link) | In the Syracuse courtyard, link the claw, the mirror and the screw to what each does; all three links complete the beat | NOT RUN |
+| PZ3-03 | A3B.4a The Night, In Order (order) | In the garden, place the door, the gate latch and the siren in the order they happened; an out-of-order sound is rejected | NOT RUN |
+| PZ3-04 | T4B.2b The Desk Drawer (pick) | In the site office, pick the survey report over the permit and the invoice; the permit is the trap (it approves the build) | NOT RUN |
+| PZ3-05 | J07.1a The Textbook (link) | On waking, link the photo, the textbook and the newspaper to what each proves; a warm-up for the chalkboard (J09.2) | NOT RUN |
+| PZ3-06 | J18.1a The Outfits (pick) | On the Miami street, pick the pastel shirt over the leather jacket and the suit; the pick is the social-stealth read for ch. 18 | NOT RUN |
+| TR3-07 | D.open_route opens any route from the console | In PIE on any Josh map, `D.open_route("hub_alley_climb")` opens the route and `D.climb()` advances it; `D.open_route("nope")` refuses plainly and leaves the open route alone | NOT RUN |

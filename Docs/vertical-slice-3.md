@@ -4,7 +4,7 @@ The third path Hunter plays on his laptop. It starts at chapter 17,
 timeline S4 — played standalone, via chapter select — and runs
 ch. 17–19 + E: the confrontation with Rivers, the portal jump to
 1989 Miami, the library, the gala as Dr. Joshua, and the epilogue
-walk, ending on the ending screen. **24 beats, 4 maps, 5 segments,
+walk, ending on the ending screen. **25 beats, 4 maps, 5 segments,
 ~30 minutes at a brisk pace (~40 if you read everything).**
 Everything in this doc is validator-checked:
 `vertical_slice_3.py` walks the whole path in data (dialogue, the
@@ -56,7 +56,7 @@ changes nothing yet.
 | 4 | Home (ch. E, JE.1–JE.3) | JE.1, JE.1a, JE.2, JE.3 (4) | L_Prologue_Gala | 4 | Home, mom, the same line — "I am going to pick you up" — then the gala again, ten years later, the same speech as Dr. Joshua (JE.2, timed 10 s), and Ava: "I could tell." Does the reset feel earned, or like a victory lap? |
 | 5 | The Epilogue Walk (ch. E, JE.4–JE.9) | JE.4, JE.5, JE.6, JE.7, JE.8, JE.9 (6) | L_Josh_Riverside | 8 | The bodega restored, the library remembering what you saved, the wall coming down, the memorial, the stranger who knows your face, the unveiling again. On a cold save the library is empty and the ending is only the Quiet Return — that is the honest outcome, not a bug. Does the walk feel like a homecoming, or like a checklist? |
 
-Walked in data (`vertical_slice_3.walk_slice3()`): 24 beats, 8
+Walked in data (`vertical_slice_3.walk_slice3()`): 25 beats, 8
 dialogue picks, 1 puzzle solved (J17.3, pick '1992'), ripple
 S4 → S5 (+25 headache), slice start (ch. 17 / S4 / headache 0) →
 chapter E, timeline S5, headache 25, ending The Quiet Return (cold
