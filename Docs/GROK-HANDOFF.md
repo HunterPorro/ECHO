@@ -39,9 +39,9 @@ run has happened yet.
 - **Systems**: timeline ripple S0→S5 (10 states, `FULL_LADDER`),
   save/load v4 (atomic, `.bak` fallback, checksum guard, chapter
   select, NG+ carry-over, autosave checkpoints), dialogue choices
-  with real flags (129 dialogue beats, 262 options), puzzles (42),
-  patrols (71), combat (36 encounters), traversal (16 routes),
-  weapons (7), difficulty (Story / Normal / Hard), set pieces (7),
+  with real flags (139 dialogue beats, 282 options), puzzles (47),
+  patrols (71), combat (45 encounters), traversal (16 routes),
+  weapons (9), difficulty (Story / Normal / Hard), set pieces (7),
   cinematics (11 sequences, MRQ specs for all 11), time-travel
   anchors + field rig, New Game+ (12 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands

@@ -23,6 +23,11 @@ validate_difficulty() fails if they ever drift apart, so there is
 exactly one source of truth per tunable and two spellings of one
 mode name, not two tunables.
 
+ENCOUNTER_BALANCE (combat deepening 4) adds per-kind, per-mode
+balance notes the encounter modules are tuned against — the
+firefight Hard note states the ammo floor (Hard rounds must
+cover Hard enemies, 1 round per enemy minimum).
+
     python3 -m echo_kit.difficulty  # validate offline, print the table
 """
 
@@ -83,6 +88,65 @@ SHARED_KEYS = {
     "detection_range_mult": "detection_range_mult",
     "shake_mult": "shake_mult",
 }
+
+
+# Encounter balance notes (combat deepening 4, Nov 21): per-kind,
+# per-mode guidance the encounter modules are tuned against, in
+# words a playtester can check in PIE. Two kinds, three modes each.
+# The firefight Hard note states the ammo floor the deep-4
+# validator enforces: a firefight's Hard rounds must cover its
+# Hard enemy count (1 round per enemy minimum). That is a floor,
+# not a shooting-only win — with 34 dmg a pistol needs 3 hits to
+# drop a 100 HP enemy, so when ammo runs out the director offers
+# duck / run / hide, per the Firefight rule in combat.py.
+ENCOUNTER_BALANCE = {
+    "firefight": {
+        "story": "Story: enemy HP 75, so Josh's pistol (34 dmg) "
+                 "drops one in 3 hits and the squad rifle (50 dmg) "
+                 "in 2; ammo x2.0, so a 3-enemy wave list is "
+                 "comfortable. The fight is still won by cover, "
+                 "not by spraying.",
+        "normal": "Normal: the mode the encounters are balanced "
+                  "for — enemy HP 100, damage 50; Josh's pistol "
+                  "needs 3 hits per enemy, the squad rifle 2, "
+                  "the FAR rifle 3. Ammo as listed on the weapon.",
+        "hard": "Hard: enemy HP 125, damage 70 — Josh's pistol "
+                "needs 4 hits per enemy and Hard ammo is x0.75, "
+                "so a firefight's Hard rounds must cover its Hard "
+                "enemy count (1 round per enemy minimum); when "
+                "ammo runs out the director offers duck / run / "
+                "hide, never a death.",
+    },
+    "stealth_to_firefight": {
+        "story": "Story: the stealth half is forgiving — detection "
+                 "1600 cm, suspicion 27 %/s — and the firefight "
+                 "half opens with the full Story ammo (x2.0). "
+                 "Being seen early resets to the first roof or "
+                 "car, never a death.",
+        "normal": "Normal: the mode the encounters are balanced "
+                  "for — detection 2000 cm, suspicion 45 %/s, "
+                  "then the firefight on the weapon's listed ammo. "
+                  "The stealth half and the firefight half are "
+                  "one encounter, one checkpoint.",
+        "hard": "Hard: detection 2200 cm, suspicion 63 %/s, and "
+                "the firefight half runs on x0.75 ammo — so the "
+                "Hard ammo floor applies here too (Hard rounds "
+                ">= Hard enemies), and the director offers duck / "
+                "run / hide when the rounds run out.",
+    },
+}
+
+
+def balance_note(kind, mode):
+    """The balance note for one encounter kind on one mode.
+
+    Unknown kinds and modes raise — a typo must fail loudly, not
+    silently play Normal guidance.
+    """
+    if kind not in ENCOUNTER_BALANCE:
+        raise ValueError("unknown encounter kind %r (try: %s)"
+                         % (kind, ", ".join(ENCOUNTER_BALANCE)))
+    return ENCOUNTER_BALANCE[kind][mode_for(mode)]
 
 
 def mode_for(name):
@@ -189,6 +253,36 @@ def validate_difficulty():
         errors.append("mode_for accepted an unknown difficulty")
     except ValueError:
         pass
+    # Encounter balance notes: two kinds, all three modes, each a
+    # usable note, and the accessor refuses unknown kinds/modes.
+    check(set(ENCOUNTER_BALANCE.keys()) == {"firefight", "stealth_to_firefight"},
+          "balance notes cover %s, expected firefight / stealth_to_firefight"
+          % sorted(ENCOUNTER_BALANCE.keys()))
+    for kind, notes in ENCOUNTER_BALANCE.items():
+        check(set(notes.keys()) == set(MODES),
+              "balance notes for %s cover %s, expected story / normal / hard"
+              % (kind, sorted(notes.keys())))
+        for mode, note in notes.items():
+            check(note and len(note) > 40,
+                  "balance note %s / %s is not a usable note" % (kind, mode))
+    check("1 round per enemy" in ENCOUNTER_BALANCE["firefight"]["hard"],
+          "firefight hard note does not state the ammo floor")
+    check("1 round per enemy" in ENCOUNTER_BALANCE["stealth_to_firefight"]["hard"]
+          or "Hard rounds" in ENCOUNTER_BALANCE["stealth_to_firefight"]["hard"],
+          "stealth-to-firefight hard note does not state the ammo floor")
+    try:
+        balance_note("spider", "normal")
+        errors.append("balance_note accepted an unknown encounter kind")
+    except ValueError:
+        pass
+    try:
+        balance_note("firefight", "impossible")
+        errors.append("balance_note accepted an unknown difficulty")
+    except ValueError:
+        pass
+    check(balance_note("firefight", "standard") ==
+          ENCOUNTER_BALANCE["firefight"]["normal"],
+          "balance_note('firefight', 'standard') is not the normal note")
     for mode in MODES:
         check(DIFFICULTY_MODES[mode].get("note"),
               "difficulty %s has no menu note" % mode)

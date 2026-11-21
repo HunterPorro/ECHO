@@ -3161,3 +3161,91 @@ and 6 new music cues to their beats/maps; run AU2-01–AU2-06 in
 PIE (all NOT RUN); MetaHumans, Echo car, Material Instances,
 lighting bake, first real screenshot. Everything in "Still needs
 the laptop" from §47 still stands.
+
+## §49 — Sprint 5 of the second 10: combat + weapons deepening 4 (Nov 21, 2026)
+
+Nine more combat encounters on the chapters that were still thin
+(ch. 7 none, ch. 9 / 11 / 11b / 12 one each, ch. 6c Trial 3 one,
+T4 / T7 none, ch. 17 one), 2 new weapons, and balance notes. Full
+detail in `Docs/gameplay-deep-4.md`.
+
+**Built:** new `combat_deep4.py` (9 encounters, same shape as
+deep 3, plus a Hard ammo floor); 6 new cover points in
+`combat.py` (Trial 3 banquette / podium, Trial 4 girder /
+scaffold, Trial 7 desk / column — those three maps had no cover
+at all); 2 new weapons in `weapons.py` (Death Squad pistol 45
+dmg / 1500 cm / 8 rounds, unlock J14.4; flashlight, tool, 0 dmg
+/ 1000 cm / infinite, unlock J07.2); `ENCOUNTER_BALANCE` +
+`balance_note()` in `difficulty.py` (firefight and
+stealth-to-firefight, 3 modes each — the firefight Hard note
+states the ammo floor). QA cases CD4-01–CD4-09, WP2-01–WP2-02,
+DF2-01–DF2-02 added (269 distinct cases total now), all NOT RUN.
+
+**Two beats considered and rejected, on the record:** J12.2
+("Bagged", scripted, "you cannot fight it") and J17.2 (Rivers'
+suicide, a cutscene with no player action) get no encounter;
+J12.1a (Dylan's whisper) and J17.2a (the lab, after the shot)
+are the free beats around them, and the J17.2a encounter starts
+after the shot. Both beats are in `FORBIDDEN_BEATS`, enforced
+by the validator. `TAKEN_BEATS` is the union of the four earlier
+modules' 35 beats, cross-checked against those modules so it
+cannot drift silently.
+
+**The Hard ammo floor is a floor, not a shooting-only win:**
+4 Hard rounds vs 2 enemies (jump cars), 4 vs 3 (the deal).
+With 34 dmg a pistol needs 3 hits to drop a 100 HP enemy, so a
+Hard firefight is not won by shooting alone — combat.py's
+Firefight rule still stands (duck / run / hide when ammo runs
+out). The deep-3 "winnable on every difficulty" wording is not
+repeated here, because it overstated what the ammo counts prove.
+
+**One of my own bugs caught while wiring:** an edit swallowed
+the `def mode_for(name):` line in `difficulty.py` (the
+`ENCOUNTER_BALANCE` block replaced the def line, leaving its
+body orphaned) — caught by `NameError: mode_for is not
+defined` on the first run, the def line restored, all three
+module validators green after.
+
+**Validators (all offline, no Unreal):**
+- `combat_deep4.validate_combat_deep4()` — 0 errors (9
+  encounters, chapters 6c / 7 / 9 / 11 / 11b / 12 / 17 / T4 /
+  T7, Hard ammo floor holds for both firefights).
+- `weapons.validate_weapons()` — 0 errors (9 weapons, 6 new).
+- `difficulty.validate_difficulty()` — 0 errors (3 modes,
+  balance notes read back).
+- `echo_validate.py` — PASSED (new `_combat_deep4` section;
+  pins 45 total encounters, 9 weapons, 6 new, 2 balance-note
+  kinds; QA pin 256 → 269).
+- `intro_validate.py` — PASSED. `Kit/tools/mock_run.py all` —
+  **0 failures**. `audit6.py` — exit 0, **18 findings, 0 FIX,
+  18 notes** (same shape).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+
+**Counts after this tranche:** unchanged — 652 campaign beats
+(688 in the data with the 36 Rivers interludes), 794 triggers,
+53 quests, 156 subtitled, 144 VO beats / 289 lines, 47 puzzles,
+16 traversal routes, **45 combat encounters**, **9 weapons**,
+3 difficulty modes, 84 texture keys / 21 models / 11 HDRIs.
+No new beats, maps, chapters, or assets.
+
+**Live-doc fixes along the way:** `Docs/UNREAL-BUILD-GUIDE.md`
+header still said 41 commits / 237 QA cases / 36 encounters /
+42 puzzles (stale since sprint 2 of the second 10) — now 44
+commits / 269 cases / 45 encounters / 47 puzzles.
+`Docs/GROK-HANDOFF.md` said combat 36 / weapons 7 / puzzles
+42 / dialogue 129 beats / 262 options — now 45 / 9 / 47 /
+139 / 282 (the dialogue counts measured by audit6 this run).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 44 after this commit — the Nov 21 bundle covers
+only through `80ef2d3`, and its part links expire Nov 23, 07:26
+UTC); build the 9 encounters in PIE and run CD4-01–CD4-09,
+WP2-01–WP2-02 and DF2-01–DF2-02 (all NOT RUN); weapon
+Blueprints + firing animations for the squad pistol and
+flashlight, NPC perception AI, cover geometry for the 9
+encounters. Everything in "Still needs the laptop" from §48
+still stands.

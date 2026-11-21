@@ -175,6 +175,30 @@ COVER_POINTS = {
         ("Cover_Stairwell", (0, 0, 120), "high"),
         ("Cover_TenantDoor", (-800, -400, 120), "low"),
     ],
+    # Trial 3 fundraiser cover (combat deepening 4, Nov 21): the
+    # banquette by the file table and the podium, for the ledger
+    # encounter (CE4_ch6c_ledger). Inside the Trial 3 bounds
+    # (-2500..2500, -2000..2000).
+    "L_Trial3_Midtown1990s": [
+        ("Cover_Banquette", (1500, -500, 120), "low"),
+        ("Cover_Podium", (1200, 0, 120), "high"),
+    ],
+    # Trial 4 drafting-room cover (combat deepening 4, Nov 21): the
+    # girder and the scaffold, for the plans encounter
+    # (CE4_chT4_plans). Inside the Trial 4 bounds
+    # (-2000..2000, -1500..1500).
+    "L_Trial4_Elevated1960s": [
+        ("Cover_Girder", (1000, 0, 120), "low"),
+        ("Cover_Scaffold", (1400, 300, 120), "high"),
+    ],
+    # Trial 7 city-hall cover (combat deepening 4, Nov 21): the
+    # mayor's desk and a column, for the deal encounter
+    # (CE4_chT7_deal). Inside the Trial 7 bounds
+    # (-2500..2500, -2000..2000).
+    "L_Trial7_CityHall": [
+        ("Cover_Desk", (0, 500, 120), "low"),
+        ("Cover_Column", (600, -200, 120), "high"),
+    ],
 }
 
 

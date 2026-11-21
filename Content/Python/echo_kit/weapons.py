@@ -10,11 +10,14 @@ is the registry, in two halves:
   Rivers' pistol — with the same damage / ammo the shooter profiles
   already use, so nothing already tuned moves.
 
-  New (4): the FAR rifle, the flare gun, the crowbar, and the smoke
-  canister. Two are firearms, two are tools — tools do 0 damage and
-  are for distraction and cover, not for killing. Every weapon names
-  its unlock: the beat where the player gets it, so the validator
-  can check the beat exists and chapter select can gate it.
+  New (6): the FAR rifle, the flare gun, the crowbar, and the
+  smoke canister (combat deepening 3), plus the Death Squad
+  pistol and the flashlight (combat deepening 4). Three are
+  firearms, three are tools — tools do 0 damage and are for
+  distraction, cover and light, not for killing. Every weapon
+  names its unlock: the beat where the player gets it, so the
+  validator can check the beat exists and chapter select can
+  gate it.
 
 Rules:
   - A firearm's damage matches its shooter's profile where it has
@@ -130,9 +133,35 @@ WEAPONS = {
                 "for the crossing, the same smoke the J13.2 beat "
                 "already plays with. 2 canisters.",
     },
+    # --- new in combat deepening 4 (Nov 21): 2 more ------------------
+    "squad_pistol": {
+        "label": "Death Squad pistol", "kind": "firearm", "damage": 45.0,
+        "range_cm": 1500, "ammo": 8, "shooter": "josh",
+        "unlock": "J14.4",
+        "unlock_text": "Ch. 14, the manhole peek — lifted from a "
+                       "downed squad operative at the sewer mouth.",
+        "note": "NEW: a captured Death Squad sidearm. 45 damage "
+                "sits between Josh's pistol (34) and a squad rifle "
+                "(50): a military pistol in untrained hands. "
+                "8 rounds — 16 on Story, 6 on Hard, so a Hard "
+                "firefight with it is won by cover, not spraying.",
+    },
+    "flashlight": {
+        "label": "Flashlight", "kind": "tool", "damage": 0.0,
+        "range_cm": 1000, "ammo": None, "shooter": "josh",
+        "unlock": "J07.2",
+        "unlock_text": "Ch. 7, the photos — found in the Riverside "
+                       "darkroom drawer, next to the two photos.",
+        "note": "NEW: a tool, not a weapon — it cannot kill. Its "
+                "beam lights dark corners so Josh can read patrol "
+                "routes in the ruined street, and it is the light "
+                "the J07.2 photos encounter is played by. It never "
+                "runs out; it is not a weapon and never becomes one.",
+    },
 }
 
-NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister")
+NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister",
+               "squad_pistol", "flashlight")
 
 
 def weapon_for_beat(beat_id):
@@ -172,8 +201,8 @@ def validate_weapons():
     for mod in (IB, TB, JB):
         for b in mod.BEATS:
             beats[b["id"]] = b
-    check(len(WEAPONS) == 7,
-          "weapons registry has %d entries, expected 7 (3 registry + 4 new)"
+    check(len(WEAPONS) == 9,
+          "weapons registry has %d entries, expected 9 (3 registry + 6 new)"
           % len(WEAPONS))
     check(set(NEW_WEAPONS) <= set(WEAPONS),
           "new weapons %s are not all in the registry" % (NEW_WEAPONS,))
@@ -220,7 +249,7 @@ def validate_weapons():
                   % (wid, w["damage"], w["shooter"],
                      CB.SHOOTERS[w["shooter"]]["damage"]))
     # New weapons only: each unlocks on a different beat.
-    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 4,
+    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 6,
           "new weapons share unlock beats: %s"
           % [WEAPONS[w]["unlock"] for w in NEW_WEAPONS])
     # No weapon unlocks on a forbidden beat.
@@ -246,11 +275,25 @@ def validate_weapons():
           "crowbar hard ammo is not infinite")
     check(effective_damage("flare_gun", "hard") == 0.0,
           "flare gun deals damage on hard")
+    check(effective_ammo("squad_pistol", "story") == 16,
+          "squad pistol story ammo is %s, expected 16"
+          % effective_ammo("squad_pistol", "story"))
+    check(effective_ammo("squad_pistol", "hard") == 6,
+          "squad pistol hard ammo is %s, expected 6"
+          % effective_ammo("squad_pistol", "hard"))
+    check(effective_damage("squad_pistol", "hard") == 45.0,
+          "squad pistol damage is %s on hard, expected 45 (damage "
+          "never scales with difficulty)"
+          % effective_damage("squad_pistol", "hard"))
+    check(effective_ammo("flashlight", "hard") is None,
+          "flashlight hard ammo is not infinite")
+    check(effective_damage("flashlight", "hard") == 0.0,
+          "flashlight deals damage on hard")
     return errors
 
 
 def main():
-    print("== weapons: 3 registry firearms + 4 new ==")
+    print("== weapons: 3 registry firearms + 6 new ==")
     errors = validate_weapons()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -262,7 +305,7 @@ def main():
         print("  %s%-14s %-8s dmg %-5s range %-5s ammo %-4s unlock %s"
               % (tag, wid, w["kind"], w["damage"], w["range_cm"],
                  w["ammo"], w["unlock"]))
-    print("PASSED: 7 weapons, tools deal 0, melee infinite, unlocks real, "
+    print("PASSED: 9 weapons, tools deal 0, melee infinite, unlocks real, "
           "ammo scales with difficulty")
     return 0
 
