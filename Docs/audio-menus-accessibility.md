@@ -12,13 +12,17 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   and one per anchor era (2008 / 1989 Miami / early-1900s Chicago /
   2010). Bright states are warm and clean; torn states are rain, fire,
   smoke and snow. The rain bed is the most-used sound in the game.
-- **Music cues — 17**, one per story family (gala, funeral,
+- **Music cues — 23**, one per story family (gala, funeral,
   investigation, Trial 1, ripple, hope, surveillance, war, martial,
-  no-home, lockdown, convoy, spider, elevator, Miami, epilogue, noir).
+  no-home, lockdown, convoy, spider, elevator, Miami, epilogue, noir,
+  historic, Rivers, Trial 2, march, confrontation, memorial).
   The elevator cue is diegetic (it comes from the elevator speaker,
   and stops when the doors open); the spider cue is silence with one
-  note per sweep; the epilogue reuses the gala theme, slower.
-- **SFX — 42 events**, one per mechanic that already exists: 7 footstep
+  note per sweep; the epilogue reuses the gala theme, slower. The
+  six newest cues (historic, Rivers, Trial 2, march, confrontation,
+  memorial) were added in the audio deepening 2 sprint, each wired
+  to its trigger beat (H1B.1, RV1B.1, T2B.1, J14.1, J17.1, JE.7).
+- **SFX — 54 events**, one per mechanic that already exists: 7 footstep
   surfaces (one per map), combat noise (glass +40, trip +25, gunshot
   +100 — the same numbers as `combat.py`), ripple tear, portal hum,
   snap-back, headache ring (rises with the meter), defib beeps (5),
@@ -40,7 +44,7 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
 
-### Actually sourced audio — 10 files, on disk
+### Actually sourced audio — 16 files, on disk
 
 `Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
 verified against the Commons API, full record in
@@ -58,6 +62,12 @@ verified against the Commons API, full record in
 | `clapping_hurray.ogg` | Crowd cheer (gala P03, protest Q_HUB_RECRUIT.B2) | 11.62 s |
 | `civil_defense_siren.ogg` | Civil-defence siren (lockdown S4, J15.1) | 75.63 s |
 | `binging_glass.ogg` | Glass rung (gala toast, P01) | 65.62 s |
+| `clock_ticking.ogg` | Clock ticking (board R03, Trial 1 wait B01, office RV1B.1) | 18.05 s |
+| `fireworks.ogg` | Fireworks (restored morning S5, unveiling again JE.9) | 102.87 s |
+| `church_bells.oga` | Church bells (funeral R02, memorial JE.7) | 48.20 s |
+| `rain_thunder_2.ogg` | Rain + thunder, second take (S2 storm variation, B01) | 18.90 s |
+| `waves.ogg` | Lake-shore water (hub riverfront, memorial JE.7) | 287.00 s |
+| `rain_against_window.ogg` | Rain against a window (Rivers' home, candlelit room S3a) | 81.66 s |
 
 Downloaded from Wikimedia Commons without a login. One file
 (`applause.ogg`) first came down as an HTML error page — it was
@@ -66,7 +76,18 @@ verified one. Audio sprint (Nov 21): Wikimedia's upload host
 rate-limited the shared egress IP (HTTP 429, one file per several
 hours), so six of the seven new files came down through the Wayback
 Machine mirror of the same Commons files instead; the SHA-1s match
-the Commons API exactly. OGG Vorbis: the editor converts on import.
+the Commons API exactly. Audio deepening 2 (Nov 21): the same
+rate-limit hit again — three direct downloads came down as 3.4 KB
+Wikimedia Error pages (deleted, re-fetched via Wayback); one file
+(`clock_ticking.ogg`) came down direct, five via the Wayback
+mirror, all SHA-1s matching the Commons API. Two files the search
+turned up and **rejected**: `File:Train.ogg` is a harmonica blues
+performance titled "Train", not a train sound, and `File:Siren.ogg`
+is a bird call mimicking a siren — both public domain, neither what
+its name says, neither in the repo. OGG Vorbis: the editor converts
+on import. The 17 MB `waves.ogg` (287 s) is the largest audio file
+in the repo; if the packaged build's audio budget bites, it is the
+first file to trim or loop-cut, not a file to re-source.
 
 ### Still to pull (not downloaded, not claimed)
 

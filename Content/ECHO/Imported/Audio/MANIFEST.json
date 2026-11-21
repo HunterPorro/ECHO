@@ -100,10 +100,70 @@
       "sha1": "6dc71d3fa58bbe10001fd8d3199add30facaf101",
       "licence": "Public domain",
       "used_for": "glass_ring \u2014 the gala toast (P01)"
+    },
+    {
+      "file": "clock_ticking.ogg",
+      "commons_title": "File:Clock ticking.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
+      "duration_s": 18.05,
+      "size_bytes": 504069,
+      "sha1": "d50a33931b3cb1217b41357b1601d3865c340ca5",
+      "licence": "Public domain",
+      "used_for": "clock_tick \u2014 the investigation board (R03), the Trial 1 wait (B01), Rivers' office (RV1B.1)"
+    },
+    {
+      "file": "fireworks.ogg",
+      "commons_title": "File:Fireworks.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Fireworks.ogg",
+      "duration_s": 102.87,
+      "size_bytes": 5565483,
+      "sha1": "7561ee4d079ea588141e36854e8c586920e8afa0",
+      "licence": "Public domain",
+      "used_for": "fireworks_burst \u2014 the restored-morning celebration (S5), the unveiling again (JE.9)"
+    },
+    {
+      "file": "church_bells.oga",
+      "commons_title": "File:Church bells.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Church_bells.ogg",
+      "duration_s": 48.2,
+      "size_bytes": 1187871,
+      "sha1": "f9a8bbc34d66d842f12205d76fbfe14a1d7de628",
+      "licence": "Public domain",
+      "used_for": "church_bells \u2014 the funeral (R02), the memorial (JE.7). Commons file is .oga, kept as .oga"
+    },
+    {
+      "file": "rain_thunder_2.ogg",
+      "commons_title": "File:Rain and thunder.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
+      "duration_s": 18.9,
+      "size_bytes": 226945,
+      "sha1": "5cee3290a09118a6d2fcdcbaa17f451f9ec09499",
+      "licence": "Public domain",
+      "used_for": "storm_bed \u2014 rain + thunder, second take, the S2 storm bed variation, Trial 1 (B01)"
+    },
+    {
+      "file": "waves.ogg",
+      "commons_title": "File:Waves.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Waves.ogg",
+      "duration_s": 287.0,
+      "size_bytes": 17407459,
+      "sha1": "45b52a155db0b8bb22ce0ca8a5617acfa5d7a30f",
+      "licence": "Public domain",
+      "used_for": "waves_shore \u2014 lake-shore water, the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). 17 MB, the largest audio file in the repo"
+    },
+    {
+      "file": "rain_against_window.ogg",
+      "commons_title": "File:Rain against the window.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg",
+      "duration_s": 81.66,
+      "size_bytes": 1208332,
+      "sha1": "9d37ead83781913c95c026559a9ea3490c765d72",
+      "licence": "Public domain",
+      "used_for": "rain_window \u2014 rain against a window, Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)"
     }
   ],
   "licence": "Public domain (all three files)",
   "licence_verified": "2026-11-21, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
-  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly.",
+  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren.",
   "source": "Wikimedia Commons"
 }

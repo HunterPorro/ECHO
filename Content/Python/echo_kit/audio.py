@@ -5,10 +5,14 @@ laptop, MetaSounds / Sound Cues) read. Per-state ambience, music cues
 per chapter, SFX hooks for every mechanic that already exists (combat
 noise, traversal grip, the convoy, the spider, the ripple, the defib),
 footstep surfaces, and VO placeholders for every dialogue line in the
-game. Three audio files ARE on disk (see SOURCED_AUDIO below): rain +
-thunder and two applause takes, public domain from Wikimedia Commons,
-SHA-1 verified. Everything else in SOUND_CATALOGUE is to-pull, and no
-download was attempted for anything login-gated.
+game. Sixteen audio files ARE on disk (see SOURCED_AUDIO below):
+rain + thunder (two takes), two applause takes, rain, rain on a
+veranda, a squeaky door, paper pages, crowd cheer, a civil-defence
+siren, a rung glass, a ticking clock, fireworks, church bells,
+lake-shore waves, and rain against a window — all public domain
+from Wikimedia Commons, SHA-1 verified. Everything else in
+SOUND_CATALOGUE is to-pull, and no download was attempted for
+anything login-gated.
 
 Rules, taken from the design doc and the systems already built:
     - The headache meter is also an audio cue: a high-pitched ring
@@ -133,6 +137,27 @@ MUSIC_CUES = {
     "noir": {"mood": "muted trumpet, rain on a fire escape", "tempo_bpm": 64,
              "trigger_beat": "A4B.1", "end_beat": None,
              "note": "Early-1900s Chicago: sepia, muted."},
+    # Audio deepening 2 (Nov 21): six more cues, one per story family
+    # the first pass never scored. All original / library music to be
+    # sourced, never licensed songs.
+    "historic": {"mood": "old instruments, a single flute, no drums", "tempo_bpm": 66,
+                 "trigger_beat": "H1B.1", "end_beat": None,
+                 "note": "The historic quests (ch. 13b): the past sounds older than the present."},
+    "rivers": {"mood": "cold piano, one note at a time, no warmth", "tempo_bpm": 58,
+               "trigger_beat": "RV1B.1", "end_beat": None,
+               "note": "The Rivers interludes: played as Rivers, the music is his — cold, controlled."},
+    "trial2": {"mood": "low strings, smoke, a held breath", "tempo_bpm": 76,
+               "trigger_beat": "T2B.1", "end_beat": None,
+               "note": "Trial 2 (1978): the tenement before the fire — warm, then it is not."},
+    "march": {"mood": "unarmed crowd, footsteps in time, no brass", "tempo_bpm": 100,
+              "trigger_beat": "J14.1", "end_beat": None,
+              "note": "The march (ch. 14): footsteps are the drum. No military brass — this crowd is unarmed."},
+    "confrontation": {"mood": "two pianos, out of sync, resolving", "tempo_bpm": 70,
+                      "trigger_beat": "J17.1", "end_beat": None,
+                      "note": "The campus confrontation (ch. 17): Rivers and Josh, two themes that will not fit together."},
+    "memorial": {"mood": "a single voice, then the bells", "tempo_bpm": 54,
+                 "trigger_beat": "JE.7", "end_beat": None,
+                 "note": "The memorial (JE.7): almost nothing, then the church bells from the new file."},
 }
 
 # ---------------------------------------------------------------------------
@@ -245,6 +270,20 @@ SFX_EVENTS = {
                     "note": "Squeaky door — the killers' house (A02), the sewer door (ch. 11), the lab door (S01)."},
     "crowd_cheer": {"bus": "ambience", "priority": 3, "source": "diegetic",
                     "note": "Crowd cheer — the gala reveal (P03) second take, the protest cheer (Q_HUB_RECRUIT.B2)."},
+    # Audio deepening 2 (Nov 21): six more events, one per new sourced
+    # file below. Each names the beat / map it belongs to.
+    "clock_tick": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                   "note": "Clock ticking — the investigation board (R03), the Trial 1 wait (B01), Rivers' office (RV1B.1). The investigation's metronome."},
+    "fireworks_burst": {"bus": "ambience", "priority": 2, "source": "diegetic",
+                        "note": "Fireworks — the restored-morning celebration (S5), the unveiling again (JE.9). Distant, over the city, never a jump scare."},
+    "church_bells": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                     "note": "Church bells — the funeral (R02) second layer, the memorial (JE.7). The memorial cue's bell, as a real file."},
+    "storm_bed": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                  "note": "Rain + thunder, second take — the S2 storm bed variation, Trial 1 (B01). Shorter (19 s) than the 60 s first take."},
+    "waves_shore": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                    "note": "Lake-shore water — the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). A long bed (287 s)."},
+    "rain_window": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                    "note": "Rain against a window — Rivers' home (L_Intro_RiversHome), the candlelit room (S3a). Quieter and closer than rain_roof."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).
@@ -344,6 +383,54 @@ SOURCED_AUDIO = [
      "source": "Wikimedia Commons, File:Binging glass.ogg",
      "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Binging_glass.ogg",
      "used_for": "Glass rung — the gala toast (P01)."},
+    # Audio deepening 2 (Nov 21): six more files. Same fetch story as
+    # the first audio sprint — upload.wikimedia.org rate-limited the
+    # shared egress IP (Wikimedia Error pages, ~3.4 KB, deleted and
+    # re-fetched), so five of the six came down through the Wayback
+    # Machine mirror of the same Commons files; clock_ticking came
+    # down direct. The SHA-1s below match the Commons API exactly,
+    # so the bytes are the same files, whatever host served them.
+    # Two files the search turned up and REJECTED, on the record:
+    # File:Train.ogg is a harmonica blues performance titled
+    # "Train", not a train sound; File:Siren.ogg is a bird call
+    # mimicking a siren. Both are public domain, neither is what
+    # its name says — they are not in the repo.
+    {"file": "clock_ticking.ogg", "sfx": "clock_tick",
+     "licence": "Public domain", "sha1": "d50a33931b3cb1217b41357b1601d3865c340ca5",
+     "size_bytes": 504069, "duration_s": 18.05,
+     "source": "Wikimedia Commons, File:Clock ticking.ogg (natalie, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/56/Clock_ticking.ogg",
+     "used_for": "Clock ticking — the investigation board (R03), the Trial 1 wait (B01), Rivers' office (RV1B.1)."},
+    {"file": "fireworks.ogg", "sfx": "fireworks_burst",
+     "licence": "Public domain", "sha1": "7561ee4d079ea588141e36854e8c586920e8afa0",
+     "size_bytes": 5565483, "duration_s": 102.87,
+     "source": "Wikimedia Commons, File:Fireworks.ogg (Stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Fireworks.ogg",
+     "used_for": "Fireworks — the restored-morning celebration (S5), the unveiling again (JE.9)."},
+    {"file": "church_bells.oga", "sfx": "church_bells",
+     "licence": "Public domain", "sha1": "f9a8bbc34d66d842f12205d76fbfe14a1d7de628",
+     "size_bytes": 1187871, "duration_s": 48.20,
+     "source": "Wikimedia Commons, File:Church bells.ogg (natalie, PDSounds) — the Commons file is .oga, kept as .oga on disk",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Church_bells_-_Leverkusen%2C_2007.oga",
+     "used_for": "Church bells — the funeral (R02), the memorial (JE.7)."},
+    {"file": "rain_thunder_2.ogg", "sfx": "storm_bed",
+     "licence": "Public domain", "sha1": "5cee3290a09118a6d2fcdcbaa17f451f9ec09499",
+     "size_bytes": 226945, "duration_s": 18.90,
+     "source": "Wikimedia Commons, File:Rain and thunder.ogg",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Rain_and_thunder.ogg",
+     "used_for": "Rain + thunder, second take — the S2 storm bed variation, Trial 1 (B01)."},
+    {"file": "waves.ogg", "sfx": "waves_shore",
+     "licence": "Public domain", "sha1": "45b52a155db0b8bb22ce0ca8a5617acfa5d7a30f",
+     "size_bytes": 17407459, "duration_s": 287.00,
+     "source": "Wikimedia Commons, File:Waves.ogg (Dsw4 — water sounds recorded on the shores of Lake Ontario)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Waves.ogg",
+     "used_for": "Lake-shore water — the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). 17 MB, the largest audio file in the repo."},
+    {"file": "rain_against_window.ogg", "sfx": "rain_window",
+     "licence": "Public domain", "sha1": "9d37ead83781913c95c026559a9ea3490c765d72",
+     "size_bytes": 1208332, "duration_s": 81.66,
+     "source": "Wikimedia Commons, File:Rain against the window.ogg (cori, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Rain_against_the_window.ogg",
+     "used_for": "Rain against a window — Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)."},
 ]
 
 # ---------------------------------------------------------------------------
@@ -557,7 +644,8 @@ def validate_audio():
         if cue["trigger_beat"] not in ("P01", "R02", "R03", "B01", "B11", "T2B.12",
                                        "T3B.12", "J07.1", "J12.1", "J13C.1", "J15.1",
                                        "J10.1", "J16.1", "J16.2", "J18.1", "JE.1",
-                                       "A4B.1"):
+                                       "A4B.1", "H1B.1", "RV1B.1", "T2B.1",
+                                       "J14.1", "J17.1", "JE.7"):
             errors.append("music cue %s trigger beat %s is not a known beat" % (key, cue["trigger_beat"]))
     # Every SFX event has a bus, a priority 1..5, and a note.
     for name, e in SFX_EVENTS.items():

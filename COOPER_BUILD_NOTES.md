@@ -3077,3 +3077,87 @@ build the Trial / historic / FAR / sewer / campus maps in PIE
 and run D6-01–D6-08 (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §46 still stands.
+
+## §48 — Sprint 4 of the second 10: audio deepening 2 (Nov 21, 2026)
+
+Six more public-domain audio files on disk, six more music cues,
+six more SFX events. Full detail in
+`Docs/audio-menus-accessibility.md` §1 (sourced table now 16 files)
+and `Docs/game-systems.md` §Audio.
+
+**Built:** 6 new files in `Content/ECHO/Imported/Audio/Wikimedia/`,
+all SHA-1 verified against the Commons API, durations measured
+with ffprobe: `clock_ticking.ogg` (18.05 s, 504,069 B),
+`fireworks.ogg` (102.87 s, 5,565,483 B),
+`church_bells.oga` (48.20 s, 1,187,871 B — the Commons file is
+.oga, kept as .oga), `rain_thunder_2.ogg` (18.90 s, 226,945 B),
+`waves.ogg` (287.00 s, 17,407,459 B — lake-shore water recorded
+on Lake Ontario; the largest audio file in the repo),
+`rain_against_window.ogg` (81.66 s, 1,208,332 B). Totals now:
+**16 sourced audio files, 23 music cues, 54 SFX events**.
+`Content/ECHO/Imported/` is now ~322 MB (was ~297 MB).
+
+**Fetch story (same as the first audio sprint, worse).** The
+upload host rate-limited the shared egress IP again: one file
+(`clock_ticking.ogg`) came down direct, then three direct
+downloads returned 3.4 KB Wikimedia Error pages — deleted, never
+committed. Five of the six came down through the Wayback Machine
+mirror of the same Commons files; every SHA-1 matches the Commons
+API exactly, so the bytes are the same files. No login-gated
+source was attempted.
+
+**Two files found and REJECTED, on the record.** `File:Train.ogg`
+is a harmonica blues performance titled "Train", not a train
+sound; `File:Siren.ogg` is a bird call mimicking a siren. Both
+are public domain, neither is what its name says — neither was
+downloaded. The Commons search also surfaced CC BY-SA files
+(Thunder 01, church bells from Fahrafeld/Cologne/Oberlaa) that
+were not used: this sprint kept the established public-domain-only
+rule for sourced audio, so no attribution table was needed.
+
+**Music cues (6):** historic (H1B.1), Rivers (RV1B.1), Trial 2
+(T2B.1), march (J14.1), confrontation (J17.1), memorial (JE.7) —
+each wired to its trigger beat; the validator's trigger-beat
+allowlist was extended with those six real beats. **SFX (6):**
+clock_tick, fireworks_burst, church_bells, storm_bed,
+waves_shore, rain_window — one per new file, each naming its
+beat/map. The module docstring's stale "Three audio files ARE on
+disk" was corrected to sixteen. QA cases AU2-01–AU2-06 added
+(256 distinct cases total now), all NOT RUN.
+
+**Two of my own bugs caught while wiring:** the three new
+`_audio` checks were first placed before `s = AU.AudioSession()`
+(`UnboundLocalError` — moved below it), and the QA-case pin in
+`echo_validate.py` was still 250 (moved to the measured 256).
+
+**Validators (all offline, no Unreal):**
+- `audio.validate_audio()` — 0 errors (23 cues, 54 SFX, 16 files,
+  all SHA-1s match, all trigger beats real).
+- `echo_validate.py` — PASSED (incl. `_audio` pins 23 / 54 / 16
+  and the new session checks).
+- `intro_validate.py` — PASSED. `Kit/tools/mock_run.py all` —
+  **0 failures**. `audit6.py` — exit 0, **18 findings, 0 FIX,
+  18 notes** (same shape).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+
+**Counts after this tranche:** unchanged — 652 campaign beats
+(688 in the data with the 36 Rivers interludes), 794 triggers,
+53 quests, 156 subtitled, 144 VO beats / 289 lines, 47 puzzles,
+16 traversal routes, 36 combat encounters, 7 weapons, 3
+difficulty modes, 84 texture keys / 21 models / 11 HDRIs.
+No new beats, maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The 17 MB `waves.ogg`
+is the first file to trim or loop-cut if the packaged build's
+audio budget bites — not a file to re-source.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 43 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); import the
+6 new OGG/OGA files as SoundWaves and wire the 6 new SFX events
+and 6 new music cues to their beats/maps; run AU2-01–AU2-06 in
+PIE (all NOT RUN); MetaHumans, Echo car, Material Instances,
+lighting bake, first real screenshot. Everything in "Still needs
+the laptop" from §47 still stands.
