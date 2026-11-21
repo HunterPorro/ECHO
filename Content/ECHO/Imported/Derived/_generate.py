@@ -88,6 +88,104 @@ def aged_paper():
     return base.size
 
 
+
+
+def _streaks(base_rgb, streak_rgb, n, seed, horizontal=True, alpha_range=(18, 60), width_range=(1, 3)):
+    """Horizontal (or vertical) brushed streaks over a base colour."""
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    w = h = 1024
+    rnd = random.Random(seed)
+    out = Image.new("RGB", (w, h), base_rgb)
+    layer = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(layer)
+    for _ in range(n):
+        a = rnd.randint(*alpha_range)
+        if horizontal:
+            y = rnd.randint(0, h); x0 = rnd.randint(-200, w); x1 = x0 + rnd.randint(200, 1200)
+            d.line([x0, y, x1, y], fill=a, width=rnd.randint(*width_range))
+        else:
+            x = rnd.randint(0, w); y0 = rnd.randint(-200, h); y1 = y0 + rnd.randint(200, 1200)
+            d.line([x, y0, x, y1], fill=a, width=rnd.randint(*width_range))
+    layer = layer.filter(ImageFilter.GaussianBlur(1.0))
+    return Image.composite(Image.new("RGB", (w, h), streak_rgb), out, layer)
+
+
+def _rough(value, seed, spread=14):
+    import random
+    from PIL import Image, ImageFilter
+    w = h = 1024
+    rnd = random.Random(seed)
+    r = Image.new("L", (w, h))
+    r.putdata([min(255, max(0, value + rnd.randint(-spread, spread))) for _ in range(w * h)])
+    return r.filter(ImageFilter.GaussianBlur(1.0))
+
+
+def _save(out, rough, folder, name):
+    import os
+    dest = os.path.join(HERE, folder)
+    os.makedirs(dest, exist_ok=True)
+    out.save(os.path.join(dest, name + "_diff_1k.jpg"), quality=90)
+    rough.save(os.path.join(dest, name + "_rough_1k.jpg"), quality=90)
+    return out.size
+
+
+def gold_brass():
+    # Brushed gold/brass: warm gold base, lighter brushed streaks.
+    # Honest stand-in: Poly Haven has no gold texture; this is derived
+    # from scratch. In Unreal set metalness 1.0, roughness from the map.
+    out = _streaks((201, 162, 39), (232, 199, 92), 900, 2026)
+    return _save(out, _rough(89, 2026), "gold_brass", "gold_brass")
+
+
+def car_paint_pearl():
+    # Near-black pearl car paint: dark base + fine metallic flakes.
+    import random
+    from PIL import Image, ImageDraw
+    w = h = 1024
+    rnd = random.Random(2026)
+    out = Image.new("RGB", (w, h), (14, 14, 18))
+    d = ImageDraw.Draw(out)
+    for _ in range(9000):
+        x, y = rnd.randint(0, w), rnd.randint(0, h)
+        v = rnd.randint(40, 160)
+        d.point((x, y), fill=(v, v, v + 12))
+    return _save(out, _rough(31, 2026, spread=8), "car_paint_pearl", "car_paint_pearl")
+
+
+def chrome():
+    # Polished chrome: near-white, very low roughness. No real chrome
+    # texture exists on Poly Haven; this is a derived spec texture.
+    # In Unreal: metalness 1.0, base colour from this map, roughness 0.08.
+    out = _streaks((216, 216, 218), (240, 240, 242), 500, 2026, alpha_range=(8, 28))
+    return _save(out, _rough(20, 2026, spread=6), "chrome", "chrome")
+
+
+def tire_rubber():
+    # Tire rubber: near-black with diagonal tread grooves + grain.
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    w = h = 1024
+    rnd = random.Random(2026)
+    out = Image.new("RGB", (w, h), (26, 26, 26))
+    layer = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(layer)
+    for i in range(-8, 24):
+        d.line([i * 64, -40, i * 64 + 400, h + 40], fill=90, width=14)
+        d.line([i * 64 + 32, -40, i * 64 + 432, h + 40], fill=50, width=6)
+    layer = layer.filter(ImageFilter.GaussianBlur(2.0))
+    out = Image.composite(Image.new("RGB", (w, h), (8, 8, 8)), out, layer)
+    grain = Image.new("L", (w, h))
+    grain.putdata([rnd.randint(0, 40) for _ in range(w * h)])
+    grain = grain.filter(ImageFilter.GaussianBlur(1.0))
+    out = Image.composite(Image.new("RGB", (w, h), (40, 40, 40)), out, grain)
+    return _save(out, _rough(230, 2026, spread=10), "tire_rubber", "tire_rubber")
+
+
 if __name__ == "__main__":
     print("scorched_brick:", scorched_brick())
     print("aged_paper:", aged_paper())
+    print("gold_brass:", gold_brass())
+    print("car_paint_pearl:", car_paint_pearl())
+    print("chrome:", chrome())
+    print("tire_rubber:", tire_rubber())
