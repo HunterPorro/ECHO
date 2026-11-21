@@ -154,6 +154,22 @@ BEAT_LIGHTS = {
     "T7B.4b": {"CityHallLamp": 0.8, "PlazaLamp": 1.2},
     "T7B.5a": {"GarageLamp": 1.2, "CityHallLamp": 0.6},
     "T7B.7a": {"PlazaLamp": 1.0, "CityHallLamp": 0.8},
+    # Trials deepening 2 (Nov 21): +2 beats per trial. Every entry
+    # reuses a light that already exists on that trial's map — the
+    # Sight closes dim the fire / plaza / site to 0.2 and bring the
+    # saved-block / podium lamp up, so both versions read in one shot.
+    "T2B.12c": {"TenementLamp": 1.0, "SavedBlockLamp": 0.8},
+    "T2B.12d": {"SavedBlockLamp": 1.2, "FireGlow": 0.2},
+    "T3B.12c": {"PlazaGlow": 1.0, "HallChandelier": 0.8},
+    "T3B.12d": {"PlazaGlow": 1.2, "HallChandelier": 0.5},
+    "T4B.7b": {"SiteFlood": 0.8, "OfficeLamp": 1.0},
+    "T4B.7c": {"TrackMoon": 1.2, "SiteFlood": 0.2},
+    "T5B.7b": {"ChambersLamp": 1.0, "ArchiveLamp": 0.8},
+    "T5B.7c": {"ArchiveLamp": 1.2, "CourthouseLamp": 0.6},
+    "T6B.7b": {"HouseLamp": 1.0, "StreetLamp": 0.8},
+    "T6B.7c": {"HouseLamp": 1.2, "StreetLamp": 0.4},
+    "T7B.7b": {"GarageLamp": 0.8, "CityHallLamp": 1.0},
+    "T7B.7c": {"PlazaLamp": 1.2, "CityHallLamp": 0.4},
     # Anchors: the bodega glows in 2010 (A2B.2), the house dims for the
     # shot (A3B.6) and the fixed point pushes back (A3B.7), the Chicago
     # apartment is gaslight-dark for the raid (A4B.3) and the desk lamp
@@ -165,6 +181,15 @@ BEAT_LIGHTS = {
     "A3B.7": {"HouseLamp": 0.3, "StreetMoon": 1.5},
     "A4B.3": {"ApartmentLamp": 0.5, "StreetLamp1900": 1.2},
     "A4B.7": {"ApartmentLamp": 1.6},
+    # Anchors deepening 2 (Nov 21): +2 beats per anchor. The Sight
+    # closes dim the room lamp and bring the street / moon up, so the
+    # present reads through the past in one shot.
+    "A2B.7d": {"BodegaLamp": 1.0, "ShelfLamp": 0.8},
+    "A2B.7e": {"BodegaLamp": 0.4, "StreetLamp2010": 1.2},
+    "A3B.6d": {"GardenLamp": 1.0, "HouseLamp": 0.6},
+    "A3B.6e": {"HouseLamp": 0.4, "StreetMoon": 1.4},
+    "A4B.7d": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
+    "A4B.7e": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
 }
 
 

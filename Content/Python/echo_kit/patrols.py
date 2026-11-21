@@ -144,6 +144,14 @@ PATROLS = {
                          "waypoints": [(-1500, -1000, 120), (-1500, -500, 120)]},
     "trials_aide": {"mode": "pingpong", "speed": 100.0, "pause": 1.0,
                     "waypoints": [(0, 500, 120), (500, 500, 120)]},
+    # Trials / anchors deepening 2 (Nov 21): the saved block's evening
+    # patrol (T2 map, around the rebuilt block) and the plaza guard
+    # (T7 map, around the empty podium). Waypoints stay inside their
+    # trial maps' bounds.
+    "trials_saved_block": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                           "waypoints": [(1500, 0, 120), (1000, 0, 120), (1500, 500, 120)]},
+    "trials_plaza_guard": {"mode": "loop", "speed": 100.0, "pause": 1.5,
+                           "waypoints": [(-1500, 0, 120), (-1000, 0, 120), (-1500, 500, 120)]},
     # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /
     # L_Anchor_Chicago1900s): the people Josh watches, moving through
     # the moments he is not supposed to touch.

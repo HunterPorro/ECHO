@@ -305,14 +305,17 @@ def _lighting():
     trials_lights = EV._lights_from_source("trials_levels.py", "LIGHTS")
     anchors_lights = EV._lights_from_source("anchors_levels.py", "LIGHTS")
     historic_lights = EV._lights_from_source("historic_levels.py", "LIGHTS")
+    rivers_lights = EV._lights_from_source("rivers_levels.py", "LIGHTS")
     from echo_kit import anchors_beats as AB
     from echo_kit import historic_beats as HB
     from echo_kit import josh_beats as JB
     from echo_kit import quest_beats as QB
+    from echo_kit import rivers_beats as RB
     from echo_kit import trials_beats as TRB
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
                                          JB.BEATS, josh_lights, TRB.BEATS, trials_lights,
-                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights))
+                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights,
+                                         RB.BEATS, rivers_lights))
     plan = dict((label, new) for label, _base, _m, new in
                 LT.beat_light_plan(IB.MAP_HOME, "R03a", intro_lights[IB.MAP_HOME]))
     check(plan["GarageWorkLamp"] > plan["HallLamp"], "R03a did not boost the board lamp over the hall lamp")

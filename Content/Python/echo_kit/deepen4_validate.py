@@ -11,7 +11,7 @@ echo_validate.main() as a whole-tree check. Any echo_validate failure
 IS a failure here — there are no tolerated lines.
 
 Checks (all data, no editor):
-    1. anchors: 34 beats (24 + 9 deepen4 new + 1 Sprint 5 puzzle beat),
+    1. anchors: 40 beats (24 + 9 deepen4 new + 1 Sprint 5 puzzle beat + 6 deepening-2 beats),
        11 per chapter (A3 12 after the Sprint 5 puzzle beat), in order;
        every trigger exists / names its beat / sits in bounds;
        checkpoints in bounds; dialogue beats have DIALOGUE entries;
@@ -90,11 +90,11 @@ def _beats():
     # Sprint 5 added A3B.4a (anchors 33 -> 34) and H2B.4a / H5B.4a
     # (historic H1-H5 50 -> 52); the deepen4 beats themselves are
     # unchanged — only the totals moved.
-    check(len(AB.BEATS) == 34, "anchor beats are %d, expected 34" % len(AB.BEATS))
+    check(len(AB.BEATS) == 40, "anchor beats are %d, expected 40" % len(AB.BEATS))
     h1_h5 = sum(len(HB.beats_for(c)) for c in ("H1", "H2", "H3", "H4", "H5"))
     check(h1_h5 == 52, "historic H1-H5 beats are %d, expected 52" % h1_h5)
     for chapter in ("A2", "A3", "A4"):
-        expected = 12 if chapter == "A3" else 11
+        expected = 14 if chapter == "A3" else 13
         check(len(AB.beats_for(chapter)) == expected,
               "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
     for chapter in ("H1", "H2", "H3", "H4", "H5"):
@@ -341,7 +341,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: anchors 34 beats, historic H1-H5 52 beats (H6-H10 40 more), "
+    print("PASSED: anchors 40 beats, historic H1-H5 52 beats (H6-H10 40 more), "
           "8 new micro-ripples, 6 Echoes + 3 anchor notes + 6 conversations, "
           "whole tree green")
     return 0

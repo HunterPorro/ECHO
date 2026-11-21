@@ -293,6 +293,23 @@ BEATS = [
        "No centre. The block is alive, and the price is written in what is not here. The landlord's name is in your pocket now — or it is not.",
        (1500, 500, GROUND, 0),
        reads_flags=("t2_pressed_name", "t2_let_quiet")),
+    # Deepening 2 (Nov 21): the trial is over — the snap-back already
+    # happened — but the block keeps talking. A real choice with the
+    # tenant from T2B.3a, and a Sight close that reads it. The choice
+    # changes what the present remembers, never the trial outcome.
+    _b("T2B.12c", "6b", "The Tenant's Window",
+       "The tenant from the roof is at her window. Tell her what happened to the landlord's man, or keep it to yourself.",
+       "TRG_T2_Window", "dialogue: the tenant, at her window — tell her, or keep it to yourself",
+       "The tenant, at her window. She has been waiting to hear what happened to the landlord's man.",
+       "Choice recorded. The block remembers what you told her — or what you kept from her.",
+       (-500, 500, GROUND, 0)),
+    _b("T2B.12d", "6b", "The Block, in Both Versions",
+       "Look at the saved block through Timeline Sight, one last time. The block, in both versions.",
+       "TRG_T2_BothVersions", "sight: hold (3 s) — Timeline Sight: the block, in both versions",
+       "The block, through the Sight. The fire, and no fire. The centre, and no centre.",
+       "Both versions, at once. The tenant knows, or she does not — and the block is alive either way.",
+       (1500, 500, GROUND, 0),
+       reads_flags=("t2b_told_tenant", "t2b_kept_quiet")),
     # ---- ch. 6c Trial 3: The Councilman (S1a -> S1b) ----
     _b("T3B.1", "6c", "Arrival, 1990s",
        "1990s Midtown. Hide the suits.",
@@ -428,6 +445,21 @@ BEATS = [
        "The plaza remembers what you chose to fund — the research, or the city that carries your name.",
        (1500, 500, GROUND, 0),
        reads_flags=("t3_fund_research", "t3_keep_city")),
+    # Deepening 2 (Nov 21): the plaza after the toast — a donor wants
+    # to celebrate the new name, and the plaque has a second name on
+    # it. A real choice, then a pick puzzle about whose name belongs.
+    _b("T3B.12c", "6c", "The Donor's Toast",
+       "A donor raises a glass to Rivers Plaza. Drink with him, or walk away from the toast.",
+       "TRG_T3_Toast", "dialogue: the donor's toast — raise a glass, or walk away",
+       "A donor, with champagne. 'To Rivers Plaza. To the man who made it.'",
+       "Choice recorded. The toast goes on with you, or without you — and the plaza keeps your name either way.",
+       (1500, 500, GROUND, 0)),
+    _b("T3B.12d", "6c", "The Plaque's Second Name",
+       "The plaque has a second name on it, smaller. Pick the name that belongs there.",
+       "TRG_T3_Plaque2", "puzzle: pick the name the plaque should carry (D.pick)",
+       "Two names, one plaque. One of them belongs here. The other one was erased.",
+       "The name is right. The plaza remembers the man who paid for it — and the man who was erased for it.",
+       (1500, 500, GROUND, 0)),
     # ---- ch. T4 Trial 4: The Elevated (S2 -> S2a) ----
     _b("T4B.1", "T4", "Arrival, 1960s",
        "1960s Lakemont. The Elevated extension is being built.",
@@ -523,6 +555,22 @@ BEATS = [
        "The gap is the whole edit. A lifeline, gone — and the man who operated the crane either knows why, or never will.",
        (500, -1000, GROUND, 0),
        reads_flags=("t4_warned_operator", "t4_silent_operator")),
+    # Deepening 2 (Nov 21): the foreman, after the report is filed —
+    # he wants to know if the men get paid for a line that no longer
+    # exists. A real choice, then a Sight close that reads it.
+    _b("T4B.7b", "T4", "The Foreman, Again",
+       "The foreman is back, asking about the men's pay. Pay him for the survey work, or leave him unpaid.",
+       "TRG_T4_Foreman2", "dialogue: the foreman, again — pay him, or leave him unpaid",
+       "The foreman: 'The line is condemned. Do the men still get paid?'",
+       "Choice recorded. The men are paid, or they are not — and the site remembers which.",
+       (500, 500, GROUND, 0)),
+    _b("T4B.7c", "T4", "The Site, in Both Versions",
+       "Look at the site through Timeline Sight, one last time. The extension, and no extension.",
+       "TRG_T4_SiteSight", "sight: hold (3 s) — Timeline Sight: the site, in both versions",
+       "The site, through the Sight. Trains full of supplies, and an empty sky.",
+       "Both versions, at once. The foreman is paid, or he is not — and the lifeline is gone either way.",
+       (0, -1000, GROUND, 0),
+       reads_flags=("t4b_paid_foreman", "t4b_left_foreman")),
     # ---- ch. T5 Trial 5: The Judge (S2a -> S3) ----
     _b("T5B.1", "T5", "Arrival, 1980s",
        "1980s Lakemont. The courthouse, before the decree.",
@@ -609,6 +657,21 @@ BEATS = [
        "The checkpoint is the whole edit. The note you took — or left — is the only thing in the city that says what she meant.",
        (-1000, 500, GROUND, 0),
        reads_flags=("t5_took_note", "t5_left_note")),
+    # Deepening 2 (Nov 21): the clerk, after the decree is read — she
+    # wants to know if the ruling she filed was real. A real choice,
+    # then a pick puzzle about which case the decree kills first.
+    _b("T5B.7b", "T5", "The Clerk, Again",
+       "The clerk is back, asking about the ruling she filed. Tell her the truth, or lie to her.",
+       "TRG_T5_Clerk2", "dialogue: the clerk, again — tell her the truth, or lie",
+       "The clerk: 'The ruling. Was it real? I filed it. I need to know.'",
+       "Choice recorded. She knows, or she does not — and the decree goes through either way.",
+       (500, 500, GROUND, 0)),
+    _b("T5B.7c", "T5", "The Docket's Second Case",
+       "The docket lists the decree's next case. Pick the case it kills first.",
+       "TRG_T5_Docket2", "puzzle: pick the case the decree kills first (D.pick)",
+       "Three cases on the docket. One of them is the protest permit.",
+       "The permit. The decree does not stop at one ruling — the march is already illegal.",
+       (500, -500, GROUND, 0)),
     # ---- ch. T6 Trial 6: The Family (S3 -> S3a) ----
     _b("T6B.1", "T6", "Arrival, 1990s",
        "1990s Lakemont. A family is about to move here.",
@@ -697,6 +760,22 @@ BEATS = [
        "They are happy here. That is the worst part — the edit worked, and someone else got the childhood.",
        (1000, -500, GROUND, 0),
        reads_flags=("t6_told_neighbour", "t6_silent_neighbour")),
+    # Deepening 2 (Nov 21): the neighbour, after the sign goes up —
+    # she still has the pie, and she wants to know if the family is
+    # happy where they are. A real choice, then a Sight close.
+    _b("T6B.7b", "T6", "The Neighbour, Again",
+       "The neighbour is back, with the pie. Reassure her the family is happy where they are, or say nothing.",
+       "TRG_T6_Neighbour2", "dialogue: the neighbour, again — reassure her, or say nothing",
+       "The neighbour, with the pie. 'Are they happy, where they went? I made this for them.'",
+       "Choice recorded. She eats the pie herself, or she keeps waiting — and the house is sold either way.",
+       (-500, 0, GROUND, 0)),
+    _b("T6B.7c", "T6", "The Porch Light, in Both Versions",
+       "Look at the house through Timeline Sight, one last time. The porch light, in both versions.",
+       "TRG_T6_PorchSight", "sight: hold (3 s) — Timeline Sight: the porch light, in both versions",
+       "The house, through the Sight. A porch light on, and a porch light off.",
+       "Both versions, at once. She knows, or she does not — and someone else got the childhood either way.",
+       (1000, -500, GROUND, 0),
+       reads_flags=("t6b_reassured", "t6b_silent2")),
     # ---- ch. T7 Trial 7: The Mayor (S3a -> S4) ----
     _b("T7B.1", "T7", "Arrival, City Hall",
        "City Hall, before the protest. A mayor who would negotiate.",
@@ -783,6 +862,22 @@ BEATS = [
        "The podium is the whole edit. A deal, burned — and the aide you comforted, or walked past, is the only one who knows it existed.",
        (0, 500, GROUND, 0),
        reads_flags=("t7_comforted_aide", "t7_walked_past")),
+    # Deepening 2 (Nov 21): the aide, after the crowd is boxed in —
+    # she is still on the steps, and she wants to know if the deal
+    # was ever real. A real choice, then a Sight close that reads it.
+    _b("T7B.7b", "T7", "The Aide, Again",
+       "The aide is still on the steps. Comfort her again, or walk past her again.",
+       "TRG_T7_Aide2", "dialogue: the aide, again — comfort her, or walk past",
+       "The aide, on the steps. 'The deal was real. I held it. Tell me it was real.'",
+       "Choice recorded. She believes someone saw it, or she learns no one in this building did.",
+       (1500, -500, GROUND, 0)),
+    _b("T7B.7c", "T7", "The Podium, in Both Versions",
+       "Look at the podium through Timeline Sight, one last time. The speech, and no speech.",
+       "TRG_T7_PodiumSight", "sight: hold (3 s) — Timeline Sight: the podium, in both versions",
+       "The podium, through the Sight. A mayor speaking, and an empty stage.",
+       "Both versions, at once. She knows, or she does not — and the crackdown happened either way.",
+       (0, 500, GROUND, 0),
+       reads_flags=("t7b_comforted_again", "t7b_walked_again")),
 ]
 
 # Dialogue choices for the dialogue beats. Format (tag, line, response)
@@ -931,6 +1026,46 @@ DIALOGUE = {
         ("walk_past", "Walk past. She is an aide's problem, not yours.",
          "You walk past. She cries alone, in City Hall. (Flag: t7_walked_past)"),
     ],
+
+    # Deepening 2 (Nov 21): one real choice per trial, after the
+    # snap-back — the flag is read by the trial's Sight close (.d / .c),
+    # never by a branch. The trial still ends the same way.
+    "T2B.12c": [
+        ("tell_her", "Tell her the truth: the landlord paid him, and the police have him now.",
+         "The tenant: 'Then he will pay. Good. The block will remember you asked.' (Flag: t2b_told_tenant)"),
+        ("keep_quiet", "Keep it to yourself. Some names are safer unspoken.",
+         "She nods, and goes back inside. The block will never know his name. (Flag: t2b_kept_quiet)"),
+    ],
+    "T3B.12c": [
+        ("raise_glass", "Raise a glass with him. The plaza is yours now — own it.",
+         "The donor: 'To Rivers Plaza. To the man who made it.' (Flag: t3b_raised_glass)"),
+        ("walk_away", "Walk away from the toast. The plaza is not a celebration.",
+         "You walk away. The toast goes on without you. (Flag: t3b_walked_away)"),
+    ],
+    "T4B.7b": [
+        ("pay_him", "Pay him for the survey work. He earned it, even if the line is gone.",
+         "The foreman: 'Paid, then. I will tell the men the line was condemned, not cursed.' (Flag: t4b_paid_foreman)"),
+        ("leave_him", "Leave him unpaid. The Squad does not pay witnesses.",
+         "He watches you go. The men will hear about the surveyor who did not pay. (Flag: t4b_left_foreman)"),
+    ],
+    "T5B.7b": [
+        ("tell_her", "Tell her the truth: the ruling was swapped, and the decree is coming.",
+         "The clerk: 'Then the decree is already here, and I helped file it.' (Flag: t5b_told_clerk)"),
+        ("lie_to_her", "Lie to her. Say the ruling is safe in the archive.",
+         "She believes you. She files the blank copy and goes home. (Flag: t5b_lied_clerk)"),
+    ],
+    "T6B.7b": [
+        ("reassure", "Reassure her: the family is happy where they are. The pie was not wasted.",
+         "The neighbour: 'Then I will eat it myself, and think of them.' (Flag: t6b_reassured)"),
+        ("say_nothing", "Say nothing. Let her wait with the pie.",
+         "She waits, with the pie, for people who will never arrive. (Flag: t6b_silent2)"),
+    ],
+    "T7B.7b": [
+        ("comfort_again", "Comfort her again: the deal was real, and someone saw it.",
+         "The aide: 'You saw it too? Then it was real.' (Flag: t7b_comforted_again)"),
+        ("walk_past_again", "Walk past again. She is an aide's problem, not yours.",
+         "You walk past. She cries alone, in City Hall. (Flag: t7b_walked_again)"),
+    ],
 }
 
 # Checklist beats: beat id -> [(trigger id, label), ...] in order.
@@ -1062,6 +1197,22 @@ TRIGGERS = {
     "TRG_T7_Speech": ("objective", (0, -500, GROUND), (300, 300, 240), "T7B.4b", "", {}),
     "TRG_T7_Aide": ("dialogue", (1500, -500, GROUND), (300, 300, 240), "T7B.5a", "", {}),
     "TRG_T7_Podium": ("sight", (0, 500, GROUND), (300, 300, 240), "T7B.7a", "Timeline Sight: the podium where the mayor would have spoken", {"hold": 3.0}),
+
+    # Deepening 2 (Nov 21): +2 beats per trial — the post-snap-back
+    # reflection beats. All in map bounds; dialogue / sight / puzzle
+    # kinds only, no new ripples, no new shifts.
+    "TRG_T2_Window": ("dialogue", (-500, 500, GROUND), (300, 300, 240), "T2B.12c", "", {}),
+    "TRG_T2_BothVersions": ("sight", (1500, 500, GROUND), (300, 300, 240), "T2B.12d", "Timeline Sight: the block, in both versions", {"hold": 3.0}),
+    "TRG_T3_Toast": ("dialogue", (1500, 500, GROUND), (300, 300, 240), "T3B.12c", "", {}),
+    "TRG_T3_Plaque2": ("puzzle", (1500, 500, GROUND), (300, 300, 240), "T3B.12d", "", {"puzzle": "T3B.12d"}),
+    "TRG_T4_Foreman2": ("dialogue", (500, 500, GROUND), (300, 300, 240), "T4B.7b", "", {}),
+    "TRG_T4_SiteSight": ("sight", (0, -1000, GROUND), (300, 300, 240), "T4B.7c", "Timeline Sight: the site, in both versions", {"hold": 3.0}),
+    "TRG_T5_Clerk2": ("dialogue", (500, 500, GROUND), (300, 300, 240), "T5B.7b", "", {}),
+    "TRG_T5_Docket2": ("puzzle", (500, -500, GROUND), (300, 300, 240), "T5B.7c", "", {"puzzle": "T5B.7c"}),
+    "TRG_T6_Neighbour2": ("dialogue", (-500, 0, GROUND), (300, 300, 240), "T6B.7b", "", {}),
+    "TRG_T6_PorchSight": ("sight", (1000, -500, GROUND), (300, 300, 240), "T6B.7c", "Timeline Sight: the porch light, in both versions", {"hold": 3.0}),
+    "TRG_T7_Aide2": ("dialogue", (1500, -500, GROUND), (300, 300, 240), "T7B.7b", "", {}),
+    "TRG_T7_PodiumSight": ("sight", (0, 500, GROUND), (300, 300, 240), "T7B.7c", "Timeline Sight: the podium, in both versions", {"hold": 3.0}),
 }
 
 

@@ -325,6 +325,22 @@ DESK_DRAWER = {
     "invoice": ("The invoice — it bills for the steel. Wrong paper.", False),
 }
 
+# T3B.12d: the plaque's second name — two names, one plaque. Only
+# Rivers' name belongs there; Hale's was erased with him.
+PLAQUE_NAMES = {
+    "plaque_rivers": ("Rivers Plaza — the name the city gave the square after the trial. Correct.", True),
+    "plaque_hale": ("Councilman Hale — the man Rivers erased. His name is nowhere now.", False),
+    "plaque_donor": ("The Meridian Group — the donors who funded the plaza. Wrong square.", False),
+}
+
+# T5B.7c: the docket's second case — three cases, and the decree kills
+# the protest permit first.
+DOCKET_CASES = {
+    "docket_protest": ("The protest permit — the march the decree will ban first. Correct.", True),
+    "docket_permit": ("A building permit — the new tower on the plaza. Not the decree's target.", False),
+    "docket_tax": ("A tax dispute — the mayor's office, years old. Not the decree's target.", False),
+}
+
 # J07.1a: the textbook — link each thing that changed overnight to
 # what it proves. The photo and the textbook are J07.1 / J09.2's own
 # evidence; the link is the puzzle, a warm-up for the chalkboard.
@@ -454,6 +470,12 @@ PUZZLES = {
                "prompt": "Pick the signal the squad is waiting for. One signal is the one they know."},
     "RV4B.4": {"type": "order", "beat": "RV4B.4",
                "prompt": "Place the 3 lab steps in order."},
+    # Trials / anchors deepening 2 (Nov 21): two pick puzzles, one per
+    # trial that did not already have a post-snap-back puzzle.
+    "T3B.12d": {"type": "pick", "beat": "T3B.12d",
+                "prompt": "Pick the name the plaque should carry. One name belongs there."},
+    "T5B.7c": {"type": "pick", "beat": "T5B.7c",
+               "prompt": "Pick the case the decree kills first. One case is the protest permit."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -482,7 +504,8 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
-                 "RV3B.5": RIVERS_SIGNALS}
+                 "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
+                 "T5B.7c": DOCKET_CASES}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -627,7 +650,7 @@ def validate_puzzles():
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
-                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4"}:
+                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "T3B.12d", "T5B.7c"}:
         errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:

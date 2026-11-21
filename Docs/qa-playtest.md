@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 564 beats total —
-intro 33, Trial 1 20, Trials 2–7 93, Josh arc 95, hub quests 140,
-anchors 34, historic 132, rescue 11, epilogue 6. 47 quests (32 hub + 15 historic).
+Counts (Nov 21, 2026, all validated offline): 582 beats total —
+intro 33, Trial 1 20, Trials 2–7 105, Josh arc 95, hub quests 140,
+anchors 40, historic 132, rescue 11, epilogue 6. 47 quests (32 hub + 15 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -73,7 +73,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | VS-11 | Slice judgement pass: the three "does it feel real" questions | Gala (segment 1), the street (segment 7), the snap-back (segment 9): note what reads as greybox vs what reads as a game, per Docs/vertical-slice.md | NOT RUN |
 | VS-12 | Slice regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice` | Both must still pass with 53 beats before the next playtest counts | NOT RUN |
 
-### Trials 2–7 (ch. 6b, 6c, T4–T7) — 74 beats
+### Trials 2–7 (ch. 6b, 6c, T4–T7) — 105 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | TR-01 | Trial 2 (ch. 6b, 1978 fire): save the child or the building (T2B.6) | Real branch: check `saved_child_1978` / `saved_building_1978` flag + the present-day effect | NOT RUN |
@@ -84,6 +84,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TR-06 | Trial 3 getaway drive (T3B.6) — scaffolded, no vehicle asset | Walk fallback objective prints; the beat completes without `BP_GetawayCar` | NOT RUN |
 | TR-07 | Trials 4–7 (as Unit 14): each hands back to the Josh chapter that experiences the ripple | T4 → 11b, T5 → 12, T6 → 13c, T7 → 15; check the ripple lands in the right chapter | NOT RUN |
 | TR-08 | Trial targets are inventions, not Hunter-approved | **Confirm with Hunter before treating any Trial 2–7 target as final** | BLOCKED — Hunter's call |
+| TD2-01 | Deepening 2: each trial's post-snap-back reflection dialogue (T2B.12c, T3B.12c, T4B.7b, T5B.7b, T6B.7b, T7B.7b) | Play the choice; check the flag lands and the followup line plays; the trial outcome is unchanged either way | NOT RUN |
+| TD2-02 | Deepening 2: each trial's Sight close reads its choice flag (T2B.12d, T3B.12d, T4B.7c, T5B.7c, T6B.7c, T7B.7c) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| TD2-03 | Deepening 2: T3B.12d The Plaque's Second Name (pick puzzle) | Pick the wrong name first (rejected, 1 wrong), then Rivers' name — the beat completes and the plaque shows both names | NOT RUN |
+| TD2-04 | Deepening 2: T5B.7c The Docket's Second Case (pick puzzle) | Pick the wrong case first (rejected, 1 wrong), then the protest permit — the beat completes and the docket shows both cases | NOT RUN |
+| TD2-05 | Deepening 2: new patrols `trials_saved_block` (T2 map) and `trials_plaza_guard` (T7 map) | Walk the block / the plaza; the patrol loops its waypoints and stays inside the map | NOT RUN |
+| TD2-06 | Deepening 2: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
 
 ### Josh arc (ch. 7–19 + E) — 95 beats, 5 maps
 | # | Case | How | Status |
@@ -123,7 +129,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD2-05 | Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hb2_gala_ticket` in S0 (Timeline Sight), read `hb2_journal_library` at ch. E, open `hb2_conv_ava_window` in S4; check the Journal shows 46 Echoes / 35 journals / 42 conversations | NOT RUN |
 | HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 34 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 40 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
@@ -131,6 +137,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | A-03 | A3: warn Isabella — touches the fixed point, snaps back +25 headache | Check the snap-back fires and the beat does not complete | NOT RUN |
 | A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
 | A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
+| AD2-01 | Deepening 2: each anchor's pre-return choice (A2B.7d, A3B.6d, A4B.7d) | Play the choice; check the flag lands and the followup line plays; the anchor still returns to 13b | NOT RUN |
+| AD2-02 | Deepening 2: each anchor's Sight close reads its choice flag (A2B.7e, A3B.6e, A4B.7e) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| AD2-03 | Deepening 2: A3B.6d the warning cannot stick — the fixed point holds | Warn the neighbour; check the night does not change and the return still snaps back with the +25 headache | NOT RUN |
+| AD2-04 | Deepening 2: A2B.7d the lie is remembered, not the shop | Lie to the neighbour; check the present remembers the lie and the shop is still a ruin | NOT RUN |
+| AD2-05 | Deepening 2: A4B.7d the boy learns his father's name | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
+| AD2-06 | Deepening 2: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep2`); re-check after any beat edit | NOT RUN |
 
 ### Historic quests (H1–H15) — 132 beats, 15 maps
 | # | Case | How | Status |
@@ -224,7 +236,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (126 subtitled, 114 VO) — the 21 historic dialogue beats
+   ARE covered (135 subtitled, 123 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

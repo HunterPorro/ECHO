@@ -187,9 +187,9 @@ one unblocks the next:
 |---|---|---|---|
 | slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 47 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
 | slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 25 beats, 4 maps | VS3-01–VS3-12 |
-| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 93 beats, 6 maps | deepen3_validate pins + mock_run trials |
+| trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 105 beats, 6 maps | deepen3_validate pins + mock_run trials |
 | hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 26 hub quests | SC-01–SC-06 (side chains) |
-| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 34 beats | — |
+| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 40 beats | — |
 | historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H10, 92 beats | — |
 | rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV4, 28 beats | RV-01–RV-05 |
 | all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 154 beats) |
@@ -235,7 +235,7 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 36 quests, 10 timeline states |
-| `deepen3_validate.py` | Trials 2–7: 92 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
+| `deepen3_validate.py` | Trials 2–7: 105 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
 | `audit6.py` | Counts vs docs (campaign 482, subtitled 108, VO 103), performance budgets, doc-count claims |
 | `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 479, hub 499, josh 536, intro 288, design 111, trial1 617, all 492) |
 

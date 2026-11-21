@@ -2541,3 +2541,65 @@ run HD2-01–HD2-06 (all NOT RUN); mannequins for the 8 new encounter
 NPCs in `hub_levels.NPCS`; in-world collectible props for the 4 new
 Echoes / 4 field notes at the HUB2 centres. Everything in "Still
 needs the laptop" from §39 still stands.
+
+## §41 — Sprint 7 of 10: Trials 2–7 + anchors deepening 2 (Nov 21, 2026)
+
+Trials 93 → 105 beats (+12, 2 per trial), anchors 34 → 40 (+6,
+2 per anchor). Every trial/anchor gains a post-close reflection: a
+real-choice dialogue beat, then a Sight close that reads the flag the
+choice set. Choices change what the present remembers, never the trial
+outcome; no new ripples/shifts, no fixed-point touches, no new
+micro-ripples. Trials chapters now 6b 22, 6c 22, T4 16, T5 15, T6 15,
+T7 15; anchors A2 13, A3 14, A4 13. RETURN_TO unchanged on both.
+New beats: T2B.12c/d, T3B.12c/d (pick puzzle, plaque names),
+T4B.7b/c, T5B.7b/c (pick puzzle, docket cases), T6B.7b/c, T7B.7b/c;
+A2B.7d/e, A3B.6d/e (warning cannot stick — fixed point holds),
+A4B.7d/e. Systems: dialogue CHOICE_EFFECTS +18, puzzles +2 (41
+total), patrols +2 (71 total, trials_saved_block + trials_plaza_guard),
+lighting BEAT_LIGHTS +18, accessibility SPEAKERS +9, VO script +9
+entries / 18 lines (123 beats / 247 lines). deepen4.py CHOICE_EFFECTS
+also gained the 3 anchor choices verbatim (14 total) so its merge
+cannot collide. New validator section `_trials_anchors_deep2` in
+echo_validate.py; pins updated in audit6, mock_run, deepen4_validate,
+deepen3_validate. Side fix: deepen_validate.py `_lighting` never
+passed Rivers beats/lights to validate_lighting — it failed 13 lines
+on the clean tree (pre-existing, from the Rivers commit); fixed, now
+passes. deepen3_validate now passes for the first time (also gained
+the previously-missing T4B.2b, J07.1a, J18.1a in its expected orders).
+Docs: deepening-2 section in Docs/trials-plan.md, new
+Docs/trials-anchors-deep2-plan.md, counts updated in game-systems.md,
+qa-playtest.md (new cases TD2-01–TD2-06, AD2-01–AD2-06, all NOT RUN),
+audio-menus-accessibility.md, historic-h11-h15-plan.md,
+UNREAL-BUILD-GUIDE.md.
+
+- `echo_validate.py` — PASSED (incl. new trials anchors deepening 2 section).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers, 47 quests).
+- `Kit/tools/mock_run.py` — 0 failures on all targets (trials 518
+  actors / 112 triggers / 105 notes; anchors 333 actors / 56 triggers /
+  51 notes).
+- `audit6.py` — exit 0, notes only (same shape as before; the
+  COOPER_BUILD_NOTES note about missing Sprints 4–5 sections is now
+  stale — this section covers sprint 7).
+- `deepen_validate.py` / `deepen3_validate.py` / `deepen4_validate.py`
+  / `hub_life_validate.py` / `epilogue_validate.py` /
+  `systems_deep_validate.py` — all PASSED.
+
+**Counts after this tranche:** 582 campaign beats (610 in the data
+with the 28 Rivers interludes), 710 triggers, 47 quests (32 hub +
+15 historic), 135 subtitled, 123 VO beats / 247 lines; 16 traversal
+routes, 41 puzzles, 36 combat encounters, 7 weapons, 3 difficulty
+modes, 78 texture keys / 18 models / 10 HDRIs. No new maps,
+chapters, or assets. Playtime: +~20–30 min optional (inside the
+existing completionist estimate).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+Trial 2–7 targets still inventions, NOT Hunter-approved.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 36 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); build the
+trial/anchor maps in PIE and run TD2-01–TD2-06 / AD2-01–AD2-06
+(all NOT RUN); mannequins for patrol NPCs on the T2/T7 maps.
+Everything in "Still needs the laptop" from §40 still stands.

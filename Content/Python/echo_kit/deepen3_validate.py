@@ -15,12 +15,13 @@ The exact fixes are printed by this validator and in the sprint
 report. Any other echo_validate failure IS a failure here.
 
 Checks (all data, no editor):
-    1. trials: 74 beats in exact order (52 + 22 new), chapters 6b/6c
-       17 each, T4-T7 10 each; every trigger exists / names its beat /
+    1. trials: 105 beats in exact order (74 + 1 Sprint-5 puzzle beat
+       + 12 deepening-2 beats + 18 Sprint-3 beats), chapters 6b/6c
+       22 each, T4 16, T5-T7 15 each; every trigger exists / names its beat /
        sits in bounds; checkpoints in bounds; dialogue beats have
        DIALOGUE entries; puzzle beats have PUZZLES entries (after
        register); shift ripples are FULL_LADDER steps
-    2. josh: 93 beats in exact order (75 + 18 new), per-chapter counts;
+    2. josh: 95 beats in exact order (75 + 18 new + 2 Sprint-5 beats), per-chapter counts;
        same trigger / checkpoint / dialogue / puzzle checks; fixed
        points intact (J15.4, J19.4, J17.3 1992, J19.2 and J15.3a have
        no choice effects); ch. 8/10/11b are 9/9/7; traversal beats
@@ -108,21 +109,21 @@ SIBLING_KNOWN_PREFIXES = ("subtitled beats are ",)
 EXPECTED_TRIALS_BEATS = [
     "T2B.1", "T2B.2", "T2B.3", "T2B.3a", "T2B.4", "T2B.5", "T2B.5a",
     "T2B.6", "T2B.6a", "T2B.6b", "T2B.7", "T2B.8", "T2B.9", "T2B.10", "T2B.10a",
-    "T2B.10b", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b",
+    "T2B.10b", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b", "T2B.12c", "T2B.12d",
     "T3B.1", "T3B.2", "T3B.2a", "T3B.3", "T3B.4", "T3B.4a", "T3B.5a",
     "T3B.5", "T3B.5b", "T3B.6", "T3B.7", "T3B.7a", "T3B.7b", "T3B.8", "T3B.9", "T3B.9a",
-    "T3B.10", "T3B.11", "T3B.12", "T3B.12b",
-    "T4B.1", "T4B.2", "T4B.2a", "T4B.3", "T4B.3a", "T4B.4", "T4B.4a", "T4B.5",
-    "T4B.5a", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a",
+    "T3B.10", "T3B.11", "T3B.12", "T3B.12b", "T3B.12c", "T3B.12d",
+    "T4B.1", "T4B.2", "T4B.2b", "T4B.2a", "T4B.3", "T4B.3a", "T4B.4", "T4B.4a", "T4B.5",
+    "T4B.5a", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a", "T4B.7b", "T4B.7c",
     "T5B.1", "T5B.2", "T5B.2a", "T5B.3", "T5B.3a", "T5B.4", "T5B.4a", "T5B.5",
-    "T5B.5a", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a",
+    "T5B.5a", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a", "T5B.7b", "T5B.7c",
     "T6B.1", "T6B.2", "T6B.2a", "T6B.3", "T6B.4", "T6B.4a", "T6B.4b", "T6B.5",
-    "T6B.5a", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a",
+    "T6B.5a", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a", "T6B.7b", "T6B.7c",
     "T7B.1", "T7B.2", "T7B.2a", "T7B.3", "T7B.4", "T7B.4a", "T7B.4b", "T7B.5",
-    "T7B.5a", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a",
+    "T7B.5a", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a", "T7B.7b", "T7B.7c",
 ]
 EXPECTED_JOSH_BEATS = [
-    "J07.1", "J07.2", "J07.2a", "J07.3", "J07.4", "J07.5",
+    "J07.1", "J07.1a", "J07.2", "J07.2a", "J07.3", "J07.4", "J07.5",
     "J08.1", "J08.2", "J08.3", "J08.4", "J08.5", "J08.6", "J08.7",
     "J08.8", "J08.9",
     "J09.1", "J09.1a", "J09.2", "J09.3", "J09.3a", "J09.4",
@@ -139,16 +140,16 @@ EXPECTED_JOSH_BEATS = [
     "J15.1", "J15.2", "J15.3", "J15.3a", "J15.4",
     "J16.1", "J16.1a", "J16.2", "J16.3",
     "J17.1", "J17.1a", "J17.2", "J17.3", "J17.4",
-    "J18.1", "J18.2", "J18.2a", "J18.3",
+    "J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3",
     "J19.1", "J19.2", "J19.3", "J19.3a", "J19.4",
     "JE.1", "JE.1a", "JE.2", "JE.3",
 ]
-EXPECTED_TRIALS_CHAPTERS = {"6b": 20, "6c": 20, "T4": 13, "T5": 13,
-                            "T6": 13, "T7": 13}
-EXPECTED_JOSH_CHAPTERS = {"7": 6, "8": 9, "9": 6, "9b": 4, "10": 9,
+EXPECTED_TRIALS_CHAPTERS = {"6b": 22, "6c": 22, "T4": 16, "T5": 15,
+                            "T6": 15, "T7": 15}
+EXPECTED_JOSH_CHAPTERS = {"7": 7, "8": 9, "9": 6, "9b": 4, "10": 9,
                           "11": 5, "11b": 7, "12": 4, "13": 5, "13b": 3,
                           "13c": 3, "14": 5, "15": 5, "16": 4, "17": 5,
-                          "18": 4, "19": 5, "E": 4}
+                          "18": 5, "19": 5, "E": 4}
 
 # New-beat -> (map, patrol) for the patrols this sprint adds.
 NEW_PATROLS = {
@@ -245,7 +246,7 @@ def _check_beats(beats_mod, expected_ids, expected_chapters, label):
 
 
 def _trials():
-    print("-- deepen3 trials: 92 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    print("-- deepen3 trials: 105 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
     _check_beats(TRB, EXPECTED_TRIALS_BEATS, EXPECTED_TRIALS_CHAPTERS, "trials")
     # shift ripples are FULL_LADDER steps (the new beats add no new ripples)
     for tid, (kind, _c, _s, _b, _t, extra) in TRB.TRIGGERS.items():
@@ -255,10 +256,10 @@ def _trials():
                   "trials ripple %s (%s->%s) is not a FULL_LADDER step" % (tid, frm, to))
     # the last beat of ch. 6b / 6c is the new aftermath close, and the
     # trial still completes into the next chapter (RETURN_TO unchanged)
-    check(TRB.chapter_beats("6b")[-1]["id"] == "T2B.12b",
-          "ch. 6b does not end on T2B.12b")
-    check(TRB.chapter_beats("6c")[-1]["id"] == "T3B.12b",
-          "ch. 6c does not end on T3B.12b")
+    check(TRB.chapter_beats("6b")[-1]["id"] == "T2B.12d",
+          "ch. 6b does not end on T2B.12d")
+    check(TRB.chapter_beats("6c")[-1]["id"] == "T3B.12d",
+          "ch. 6c does not end on T3B.12d")
     check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
                             "T6": "13c", "T7": "15"},
           "RETURN_TO changed: %s" % TRB.RETURN_TO)
@@ -508,8 +509,8 @@ def _mock_trials():
     fails = [ln.strip() for ln in text.splitlines() if "FAIL trials:" in ln]
     check(len(fails) == 0, "mock_run trials has %d FAIL lines, expected 0 (the 52-count hardcode was fixed to 74): %s"
           % (len(fails), fails))
-    check("99 triggers" in text and "92 beats" in text,
-          "mock_run trials did not report 99 triggers / 92 beats")
+    check("112 triggers" in text and "105 beats" in text,
+          "mock_run trials did not report 112 triggers / 105 beats")
 
 
 def main():
@@ -562,7 +563,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: deepen3 trials (92 beats) + josh (93 beats) + dialogue flags + "
+    print("PASSED: deepen3 trials (105 beats) + josh (95 beats) + dialogue flags + "
           "puzzles + patrols + lighting + combat/traversal + mock_run trials "
           "(echo_validate clean apart from the tolerated lines above)")
     return 0

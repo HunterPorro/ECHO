@@ -206,6 +206,24 @@ BEATS = [
        "The mat, by the door. The key is under it, where it always is.",
        "The key is decided. In the present, the shop is a ruin — and the key is still a key.",
        (-800, -300, GROUND, 0)),
+    # ------------------------------------------- Deepening 2 (Nov 21): A2, +2 beats
+    # A2B.7d The Neighbour at the Counter — a regular asks where Dad
+    # went. A real choice (tell him, or lie), read by the Sight close.
+    # A2B.7e The Shop, in the Present — the shop as it is now, through
+    # the Sight, with the choice in it.
+    _b("A2B.7d", "A2", "The Neighbour at the Counter",
+       "A regular asks where your dad went. Tell him the truth, or lie to him.",
+       "TRG_A2_Neighbour", "dialogue",
+       "A regular, at the counter. 'Where is your dad? He is always here.'",
+       "Choice recorded. He believes you, or he does not — and the shop is still standing, for now.",
+       (-800, 300, GROUND, 0)),
+    _b("A2B.7e", "A2", "The Shop, in the Present",
+       "Timeline Sight: the shop as it is now — a ruin, with the counter still standing.",
+       "TRG_A2_Present", "sight",
+       "Timeline Sight. The shop, in the present — a ruin, and the counter, still standing.",
+       "The shop is a ruin in the present. The regular knows, or he does not — and the key is still a key.",
+       (-1000, 0, GROUND, 0),
+       reads_flags=["a2b_told_neighbour", "a2b_lied_neighbour"]),
     _b("A2B.8", "A2", "Return",
        "The portal pulls you home. No ripple — this was only watching.",
        "TRG_A2_Return", "shift",
@@ -291,6 +309,24 @@ BEATS = [
        "Hold (3 s): the ambulance, arriving too late.",
        "The ambulance arrives. The street is already empty. It was always going to be too late.",
        (-1200, -1200, GROUND, 0)),
+    # ------------------------------------------- Deepening 2 (Nov 21): A3, +2 beats
+    # A3B.6d The Neighbour at the Fence — she is already inside, and
+    # the night does not change, whatever Josh says. A real choice
+    # that cannot stick, by design: the fixed point holds.
+    # A3B.6e The Street, in the Present — the street as it is now.
+    _b("A3B.6d", "A3", "The Neighbour at the Fence",
+       "A neighbour at the fence asks what the noise is. Warn her to stay inside, or stay silent.",
+       "TRG_A3_Fence", "dialogue",
+       "A neighbour, at the fence. 'What is that noise? Is everything all right over there?'",
+       "Choice recorded. She is already inside, and the night does not change — it never could.",
+       (-1500, -600, GROUND, 0)),
+    _b("A3B.6e", "A3", "The Street, in the Present",
+       "Timeline Sight: the street as it is now — quiet, and the house, still lit.",
+       "TRG_A3_Present", "sight",
+       "Timeline Sight. The street, in the present — quiet, and the house, still lit.",
+       "The street is quiet now. She was warned, or she was not — and the night is still the night.",
+       (-1200, 0, GROUND, 0),
+       reads_flags=["a3b_warned_neighbour", "a3b_silent_neighbour"]),
     _b("A3B.8", "A3", "Return",
        "The portal pulls you home. Nothing here sticks — it never could.",
        "TRG_A3_Return", "shift",
@@ -364,6 +400,24 @@ BEATS = [
        "Timeline Sight. On the copied page, one name glows — the neighbour boy's father.",
        "The name is on the page now, in the present. The boy from the hallway has a father with a name.",
        (1000, 300, GROUND, 0)),
+    # ------------------------------------------- Deepening 2 (Nov 21): A4, +2 beats
+    # A4B.7d The Boy's Father — the boy asks about his father, and the
+    # name on the copied page is the answer. A real choice, read by
+    # the Sight close. The boy keeps the father he remembers either way.
+    # A4B.7e The Page, in the Present — the copied page, in the present.
+    _b("A4B.7d", "A4", "The Boy's Father",
+       "The boy asks about his father. Tell him his father's name is on the page you copied, or say nothing.",
+       "TRG_A4_Father", "dialogue",
+       "The boy, in the hallway. 'My father. Do you know my father?'",
+       "Choice recorded. He keeps the father he remembers — and the name stays on the page, in your bag.",
+       (0, 0, GROUND, 0)),
+    _b("A4B.7e", "A4", "The Page, in the Present",
+       "Timeline Sight: the copied page, in the present — and the name on it, glowing still.",
+       "TRG_A4_Present", "sight",
+       "Timeline Sight. The copied page, in the present — and the name, glowing still.",
+       "The page is in your bag, in the present. The boy knows, or he does not — and the name is still there.",
+       (1000, 300, GROUND, 0),
+       reads_flags=["a4b_told_boy", "a4b_silent_boy"]),
     _b("A4B.8", "A4", "Return",
        "The portal pulls you home. No ripple — this was only watching.",
        "TRG_A4_Return", "shift",
@@ -413,6 +467,10 @@ TRIGGERS = {
                          "Timeline Sight — the afternoon, again", {"hold": 3.0}),
     "TRG_A2_Closing": ("puzzle", (-800, 0, GROUND), (300, 300, 240), "A2B.7b", "", {"puzzle": "A2B.7b"}),
     "TRG_A2_SpareKey": ("dialogue", (-800, -300, GROUND), (300, 300, 240), "A2B.7c", "", {}),
+    # Deepening 2: the neighbour at the counter, the shop in the present.
+    "TRG_A2_Neighbour": ("dialogue", (-800, 300, GROUND), (300, 300, 240), "A2B.7d", "", {}),
+    "TRG_A2_Present": ("sight", (-1000, 0, GROUND), (400, 400, 240), "A2B.7e",
+                       "Timeline Sight — the shop, in the present", {"hold": 3.0}),
     "TRG_A2_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "A2B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_A3_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A3B.1", "", {}),
@@ -435,6 +493,10 @@ TRIGGERS = {
     "TRG_A3_Flicker2": ("objective", (-1200, 0, GROUND), (240, 240, 240), "A3B.6b", "", {}),
     "TRG_A3_Ambulance": ("hold", (-1200, -1200, GROUND), (300, 300, 240), "A3B.6c",
                          "The ambulance, arriving too late", {"hold": 3.0}),
+    # Deepening 2: the neighbour at the fence, the street in the present.
+    "TRG_A3_Fence": ("dialogue", (-1500, -600, GROUND), (300, 300, 240), "A3B.6d", "", {}),
+    "TRG_A3_Present": ("sight", (-1200, 0, GROUND), (400, 400, 240), "A3B.6e",
+                       "Timeline Sight — the street, in the present", {"hold": 3.0}),
     "TRG_A3_Return": ("shift", (-1800, 600, GROUND), (300, 300, 240), "A3B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
     "TRG_A4_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A4B.1", "", {}),
@@ -454,6 +516,10 @@ TRIGGERS = {
     "TRG_A4_Landlady": ("dialogue", (0, 400, GROUND), (300, 300, 240), "A4B.7b", "", {}),
     "TRG_A4_GlowingName": ("sight", (1000, 300, GROUND), (400, 400, 240), "A4B.7c",
                            "Timeline Sight — the name that glows", {"hold": 3.0}),
+    # Deepening 2: the boy's father, the page in the present.
+    "TRG_A4_Father": ("dialogue", (0, 0, GROUND), (300, 300, 240), "A4B.7d", "", {}),
+    "TRG_A4_Present": ("sight", (1000, 300, GROUND), (400, 400, 240), "A4B.7e",
+                       "Timeline Sight — the page, in the present", {"hold": 3.0}),
     "TRG_A4_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "A4B.8", "",
                       {"to": (0, 0, GROUND), "return": True}),
 }
@@ -503,6 +569,27 @@ DIALOGUE = {
          "She nods, slowly. 'They take the paper. They always take the paper.'"),
         ("reassure", "Tell her the family will be all right.",
          "She does not believe you. But she lets you pass, which is the same thing, tonight."),
+    ],
+    # Deepening 2 (Nov 21): one real choice per anchor, before the
+    # return — the flag is read by the anchor's Sight close (.e),
+    # never by a ripple. The chapter stays observation-only.
+    "A2B.7d": [
+        ("tell_him", "Tell him the truth: your dad closes the shop tonight, and he does not come back.",
+         "The neighbour: 'Then I will come back tomorrow, and he will be here. He is always here.' (Flag: a2b_told_neighbour)"),
+        ("lie_to_him", "Lie to him. Say your dad is out back, and the shop is fine.",
+         "He believes you. He buys his bread and leaves, and the shop is still standing — for now. (Flag: a2b_lied_neighbour)"),
+    ],
+    "A3B.6d": [
+        ("warn_her", "Warn her: stay inside tonight. Do not open the door.",
+         "The neighbour: 'Inside? It is a quiet street. Nothing ever happens here.' (Flag: a3b_warned_neighbour)"),
+        ("stay_silent", "Stay silent. She is already inside, and the night does not change.",
+         "She goes back inside. The night goes on exactly as it always did. (Flag: a3b_silent_neighbour)"),
+    ],
+    "A4B.7d": [
+        ("tell_him", "Tell him: his father's name is on the page you copied.",
+         "He nods, like that explains it. It does not. He goes back inside. (Flag: a4b_told_boy)"),
+        ("say_nothing", "Say nothing. Let him keep the father he remembers.",
+         "He goes back inside, and the name stays on the page, in your bag. (Flag: a4b_silent_boy)"),
     ],
 }
 

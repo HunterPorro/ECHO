@@ -7,8 +7,8 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
 ## What was built
 
 - **Trials 2 and 3 — complete playable sequences** (`trials_beats.py`,
-  `trials_runtime.py`, `trials_levels.py`, 17 beats each after the
-  Sprint 3 deepening, mirroring Trial 1 / the Josh arc: beats as pure
+  `trials_runtime.py`, `trials_levels.py`, 22 beats each after the
+  deepening 2 (Nov 21), mirroring Trial 1 / the Josh arc: beats as pure
   data, a PIE director, greybox level builder, validator section).
   - Trial 2, ch. 6b, "The Fire of '78" — 1978 Riverside, S1 → S1a.
     Rivers, Tyler and John stop the arson that burned a tenement and
@@ -26,8 +26,8 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
     scaffolded, see below), a snap-back shift (T3B.10) and an
     aftermath beat (T3B.12, tone-only dialogue — the cost, recorded
     not decided).
-- **Trials 4–7 — playable beat charts** (10 beats each after the
-  Sprint 3 deepening, same pattern, shorter than Trial 1). They are interludes, played as Death Squad
+- **Trials 4–7 — playable beat charts** (15 beats each after the
+  deepening 2, Nov 21 — T4 has 16; same pattern, shorter than Trial 1). They are interludes, played as Death Squad
   operative Unit 14, unlocked when Josh reaches the chapter that
   experiences their ripple, and they hand back there:
   - T4, ch. T4 → 11b, S2 → S2a — erase the 1960s Elevated extension
@@ -105,7 +105,7 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
 ```
 ECHO_STAGES=trials python echo_build_all.py     # build the six trial maps
 python3 Content/Python/echo_kit/echo_validate.py  # full validator, trials sections included
-python3 Kit/tools/mock_run.py trials            # 425 actors, 81 triggers, 74 notes — 1 known failure: mock_run hardcodes 52 beats (fix: 52 -> 74)
+python3 Kit/tools/mock_run.py trials            # 518 actors, 112 triggers, 105 notes — 0 failures (mock_run pins updated to 105 in deepening 2)
 ```
 
 In PIE on a trial map: `import echo_kit.trials_runtime as D;
@@ -162,10 +162,84 @@ directors, handoffs (`RETURN_TO`) and the full ladder are unchanged.
   order, triggers / checkpoints / checklists in bounds, shift ripples
   still FULL_LADDER steps, `RETURN_TO` unchanged, the 8 real picks set
   their flags, `reads_flags` producers come before readers. A sibling
-  pass has since updated `echo_validate.py` to expect 74 / 93 and to
+  pass has since updated `echo_validate.py` to expect 105 and to
   call `D3.register()` itself, so the whole-tree check passes clean.
-- **Still open (not fixed here):** `mock_run.py` `_trials_checks`
-  still hardcodes 52 trial beats — one-line fix, 52 → 74. The mock
-  build itself already handles the new beats: 425 actors spawned,
-  81 TriggerBoxes, 74 Notes, 6 PlayerStarts, 20 lights, 0 other
-  failures.
+- **RESOLVED in deepening 2 (Nov 21):** `mock_run.py` `_trials_checks`
+  updated to 105 trial beats / 112 triggers. The mock build: 518 actors
+  spawned, 112 TriggerBoxes, 105 Notes, 6 PlayerStarts, 20 lights,
+  0 failures.
+
+## Deepening 2 (Nov 21, 2026) — Sprint 7 of 10
+
+Trials 93 → 105 beats, anchors 34 → 40. Same shape as the Sprint 3
+deepening, one more layer: every trial and anchor gains a post-close
+reflection — a real-choice dialogue beat, then a Sight close that
+reads the flag the choice set. Choices change what the present
+remembers, never the trial outcome; no new ripples, no new shifts,
+no fixed-point touches.
+
+- **Trials (+12, 2 per trial), appended after each chapter's
+  aftermath close, so each chapter still ends on its new beat:**
+  - ch. 6b: T2B.12c The Tenant's Window (dialogue, tell her / say
+    nothing — `t2b_told_tenant` / `t2b_kept_tenant`), T2B.12d The
+    Block, in Both Versions (Sight, reads the flag).
+  - ch. 6c: T3B.12c The Donor's Toast (dialogue, raise a glass /
+    keep it down), T3B.12d The Plaque's Second Name (pick puzzle —
+    Rivers' name vs Hale's vs the city's; the plaque shows both).
+  - T4: T4B.7b The Foreman, Again (dialogue, pay him / walk past),
+    T4B.7c The Site, in Both Versions (Sight).
+  - T5: T5B.7b The Clerk, Again (dialogue, tell her / let her go),
+    T5B.7c The Docket's Second Case (pick puzzle — the protest
+    permit vs the tax case vs the injury claim).
+  - T6: T6B.7b The Neighbour, Again (dialogue, reassure / say
+    nothing), T6B.7c The Porch Light, in Both Versions (Sight).
+  - T7: T7B.7b The Aide, Again (dialogue, comfort her again /
+    let her go), T7B.7c The Podium, in Both Versions (Sight).
+  - Per-chapter counts now: 6b 22, 6c 22, T4 16, T5 15, T6 15,
+    T7 15. `RETURN_TO` unchanged (6b→6c, 6c→7, T4→11b, T5→12,
+    T6→13c, T7→15).
+- **Anchors (+6, 2 per anchor), inserted just before each return
+  beat, so each chapter still ends on its return (A2B.8 / A3B.8 /
+  A4B.8):**
+  - A2: A2B.7d The Neighbour at the Counter (dialogue, tell him /
+    lie to him), A2B.7e The Shop, in the Present (Sight).
+  - A3: A3B.6d The Neighbour at the Fence (dialogue, warn her /
+    stay silent — the warning cannot stick, the fixed point holds
+    by design), A3B.6e The Street, in the Present (Sight).
+  - A4: A4B.7d The Boy's Father (dialogue, tell him / say nothing),
+    A4B.7e The Page, in the Present (Sight).
+  - Per-chapter counts now: A2 13, A3 14, A4 13. `RETURN_TO`
+    unchanged (all → 13b). No new micro-ripples, no fixed-point
+    touches — the anchors stay observation-only.
+- **Systems:** `dialogue.py` CHOICE_EFFECTS +18 entries (9 new
+  dialogue beats × 2 tags); `puzzles.py` +2 pick puzzles
+  (PLAQUE_NAMES, DOCKET_CASES; 41 puzzles total); `patrols.py` +2
+  (`trials_saved_block` on the T2 map, `trials_plaza_guard` on the
+  T7 map; 71 patrols); `lighting.py` BEAT_LIGHTS +18 entries
+  (existing map lights only); `accessibility.py` SPEAKERS +9;
+  `vo_script.py` +9 entries / 18 lines (123 beats / 247 lines).
+  `deepen4.py` CHOICE_EFFECTS also gained the 3 anchor choices
+  verbatim, so its merge cannot collide with `dialogue.py`.
+- **Validators:** new `echo_validate.py` section
+  `_trials_anchors_deep2` (per-chapter counts, chapter-end beats,
+  RETURN_TO unchanged, both new puzzles solve right and wrong,
+  all 9 new choices set their flags and their Sight closes read
+  them in order, new patrols in bounds, no new trial shift, no
+  new anchor fixed-point/micro-ripple). Pins updated everywhere:
+  echo_validate (trials 105, anchors 40, VO 123/247, subtitled
+  135, puzzles 41), audit6 (campaign 582), mock_run (105/40),
+  deepen4_validate (anchors 40), deepen3_validate (full 105-beat
+  order incl. the previously-missing T4B.2b, J07.1a, J18.1a;
+  chapters 22/22/16/15/15/15; mock 112/105). Also fixed a
+  pre-existing gap found along the way: `deepen_validate.py`
+  `_lighting` never passed the Rivers beats/lights to
+  `validate_lighting`, so it failed 13 lines on the clean tree —
+  now passes.
+- **Mock:** trials 518 actors, 112 TriggerBoxes, 105 Notes,
+  20 lights, 6 maps, 0 failures; anchors 333 actors, 56
+  TriggerBoxes, 51 Notes (40 anchors + 11 rescue), 0 failures.
+- **QA cases:** TD2-01–TD2-06, AD2-01–AD2-06 in
+  `Docs/qa-playtest.md`, all NOT RUN.
+- **Still open:** Trial 2–7 targets are inventions, NOT
+  Hunter-approved (TR-08, BLOCKED — Hunter's call). `T1_LOOK`
+  stays `"night"`. Q1–Q10 still open. No 1939 Germany content.

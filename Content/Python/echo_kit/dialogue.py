@@ -168,6 +168,82 @@ CHOICE_EFFECTS = {
         "flag": "t7_walked_past",
         "followup": "You walk past. In S4, the aide cries alone — and the deal is forgotten by everyone but her.",
     },
+    # Trials / anchors deepening 2 (Nov 21): one real choice per trial
+    # and per anchor, after the snap-back / before the return — the
+    # flag is read by the chapter's Sight close, never by a branch.
+    # The trial still ends the same way; the anchor stays observation.
+    ("T2B.12c", "tell_her"): {
+        "flag": "t2b_told_tenant",
+        "followup": "The tenant knows. In S1a, the block remembers a stranger who told the truth.",
+    },
+    ("T2B.12c", "keep_quiet"): {
+        "flag": "t2b_kept_quiet",
+        "followup": "Silence. In S1a, the block never learns the landlord's name.",
+    },
+    ("T3B.12c", "raise_glass"): {
+        "flag": "t3b_raised_glass",
+        "followup": "The toast is yours. In S1b, the plaza remembers its name being celebrated.",
+    },
+    ("T3B.12c", "walk_away"): {
+        "flag": "t3b_walked_away",
+        "followup": "You walk away. In S1b, the toast goes on without the man it is for.",
+    },
+    ("T4B.7b", "pay_him"): {
+        "flag": "t4b_paid_foreman",
+        "followup": "The men are paid. In S2a, the site remembers a surveyor who paid.",
+    },
+    ("T4B.7b", "leave_him"): {
+        "flag": "t4b_left_foreman",
+        "followup": "Unpaid. In S2a, the men tell the story of the surveyor who did not pay.",
+    },
+    ("T5B.7b", "tell_her"): {
+        "flag": "t5b_told_clerk",
+        "followup": "She knows. In S3, one clerk in the courthouse knows the decree was made, not passed.",
+    },
+    ("T5B.7b", "lie_to_her"): {
+        "flag": "t5b_lied_clerk",
+        "followup": "She believes the lie. In S3, the blank copy is filed as if it were real.",
+    },
+    ("T6B.7b", "reassure"): {
+        "flag": "t6b_reassured",
+        "followup": "She eats the pie herself. In S3a, a neighbour remembers a kind lie about a family.",
+    },
+    ("T6B.7b", "say_nothing"): {
+        "flag": "t6b_silent2",
+        "followup": "Silence. In S3a, a neighbour waits with a pie for people who never arrive — twice over.",
+    },
+    ("T7B.7b", "comfort_again"): {
+        "flag": "t7b_comforted_again",
+        "followup": "She believes it again. In S4, one person in City Hall still knows the deal was real.",
+    },
+    ("T7B.7b", "walk_past_again"): {
+        "flag": "t7b_walked_again",
+        "followup": "You walk past again. In S4, the aide stops asking anyone if it was real.",
+    },
+    ("A2B.7d", "tell_him"): {
+        "flag": "a2b_told_neighbour",
+        "followup": "He will come back tomorrow, and the shop will be a ruin. The present remembers the warning, not the shop.",
+    },
+    ("A2B.7d", "lie_to_him"): {
+        "flag": "a2b_lied_neighbour",
+        "followup": "He believes the shop is fine. The present remembers the lie, not the shop.",
+    },
+    ("A3B.6d", "warn_her"): {
+        "flag": "a3b_warned_neighbour",
+        "followup": "She is already inside. The night does not change — the fixed point holds, and the warning is only words.",
+    },
+    ("A3B.6d", "stay_silent"): {
+        "flag": "a3b_silent_neighbour",
+        "followup": "Silence. The night goes on exactly as it always did — it never could have gone another way.",
+    },
+    ("A4B.7d", "tell_him"): {
+        "flag": "a4b_told_boy",
+        "followup": "He knows his father's name is on the page. In the present, the boy has a name for his father.",
+    },
+    ("A4B.7d", "say_nothing"): {
+        "flag": "a4b_silent_boy",
+        "followup": "Silence. In the present, the name stays on the page — and the boy keeps the father he remembers.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

@@ -9,9 +9,11 @@ themselves live where they belong — `anchors_beats.py` (9 new beats,
 registrations those tables need in the shared systems live here, and
 `register()` merges them into the shared module globals:
 
-    dialogue.CHOICE_EFFECTS   the 8 real choice effects (A2B.7c take/
+    dialogue.CHOICE_EFFECTS   the 14 real choice effects (A2B.7c take/
                               leave; H1B.7b give/keep; H3B.7b copy/leave;
-                              H5B.7b rub/leave)
+                              H5B.7b rub/leave; deepening 2: A2B.7d tell/
+                              lie, A3B.6d warn/stay silent, A4B.7d tell/
+                              say nothing)
     puzzles.PUZZLES / LINK_DATASETS
                               the 1 new deduction puzzle (A2B.7b, the
                               closing routine)
@@ -95,6 +97,33 @@ CHOICE_EFFECTS = {
     ("H5B.7b", "leave"): {
         "flag": "left_circles",
         "followup": "The circles stay in the sand. The tide of history will take them — but not today, and not by you.",
+    },
+    # Anchors deepening 2 (Nov 21): one real choice per anchor, before
+    # the return — the flag is read by the anchor's Sight close (.e).
+    # Verbatim matches dialogue.py (register() collides otherwise).
+    ("A2B.7d", "tell_him"): {
+        "flag": "a2b_told_neighbour",
+        "followup": "He will come back tomorrow, and the shop will be a ruin. The present remembers the warning, not the shop.",
+    },
+    ("A2B.7d", "lie_to_him"): {
+        "flag": "a2b_lied_neighbour",
+        "followup": "He believes the shop is fine. The present remembers the lie, not the shop.",
+    },
+    ("A3B.6d", "warn_her"): {
+        "flag": "a3b_warned_neighbour",
+        "followup": "She is already inside. The night does not change — the fixed point holds, and the warning is only words.",
+    },
+    ("A3B.6d", "stay_silent"): {
+        "flag": "a3b_silent_neighbour",
+        "followup": "Silence. The night goes on exactly as it always did — it never could have gone another way.",
+    },
+    ("A4B.7d", "tell_him"): {
+        "flag": "a4b_told_boy",
+        "followup": "He knows his father's name is on the page. In the present, the boy has a name for his father.",
+    },
+    ("A4B.7d", "say_nothing"): {
+        "flag": "a4b_silent_boy",
+        "followup": "Silence. In the present, the name stays on the page — and the boy keeps the father he remembers.",
     },
 }
 
