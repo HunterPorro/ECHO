@@ -105,6 +105,7 @@ from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
 from echo_kit import deepen4_validate as D4V
+from echo_kit import epilogue as EP
 from echo_kit import hub_life_validate as HLV
 
 FAILURES = []
@@ -1719,17 +1720,39 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 73, "subtitled beats are %d, expected 73" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 85, "subtitled beats are %d, expected 85" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
     check(AC.subtitle_for("J07.1") == [], "an untimed non-dialogue beat got subtitles")
 
 
+def _epilogue():
+    print("-- epilogue: the walk, ending lenses, New Game+ --")
+    FAILURES.extend(EP.validate_epilogue())
+    check(len(EP.EPILOGUE_BEATS) == 6, "epilogue beats are %d, expected 6" % len(EP.EPILOGUE_BEATS))
+    check(len(EP.ENDING_LENSES) == 9, "ending lenses are %d, expected 9" % len(EP.ENDING_LENSES))
+    # JE.8 is subtitled and VO-covered through the shared tables.
+    check("JE.8" in AC.all_subtitled_beats(), "epilogue dialogue JE.8 has no subtitles")
+    check("JE.8" in AU.vo_lines(), "epilogue dialogue JE.8 has no VO placeholder")
+    # New Game+ is on the main menu, and chapter select unlocks the
+    # chapters an earlier cycle reached. A cycle that got as far as
+    # 11b unlocks 11b in NG+ but not 12 — a cycle that finished E
+    # would unlock everything, by index.
+    check("new_game_plus" in MN.SCREENS["main_menu"]["entries"],
+          "main menu has no New Game+ entry")
+    finished = GS.GameState("11b", "S2a")
+    finished.ngplus_chapters = {"7"}
+    ngs = EP.new_game_plus(finished)
+    check(ngs.chapter == "P" and ngs.ngplus, "NG+ save did not reset to P/ngplus")
+    check(MN.chapter_unlocked("11b", ngs), "NG+ chapters did not unlock 11b")
+    check(not MN.chapter_unlocked("12", ngs), "NG+ chapters unlocked 12 too early")
+
+
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
-    check(len(PF.MAP_BUDGET) == 23, "budget rows are %d, expected 23" % len(PF.MAP_BUDGET))
+    check(len(PF.MAP_BUDGET) == 28, "budget rows are %d, expected 28" % len(PF.MAP_BUDGET))
     check(PF.stage_within_budget("hub") == (409, 450, True), "hub stage is not 409/450 within budget")
     check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
@@ -1910,13 +1933,14 @@ def main():
     _audio()
     _menus()
     _accessibility()
+    _epilogue()
     _performance()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + performance")
     return 0
 
 

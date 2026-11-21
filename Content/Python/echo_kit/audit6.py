@@ -74,6 +74,7 @@ from echo_kit import anchors_beats as AB
 from echo_kit import audio as AU
 from echo_kit import collectibles as CX
 from echo_kit import dialogue as DLG
+from echo_kit import epilogue as EP
 from echo_kit import game_state as GS
 from echo_kit import historic_beats as HB
 from echo_kit import hub_life as HL
@@ -124,12 +125,13 @@ def check(cond, severity, section, msg):
 
 BEAT_MODULES = [("intro", IB), ("trial1", TB), ("trials", TRB),
                 ("josh", JB), ("anchors", AB), ("historic", HB),
-                ("quests", QB)]
+                ("quests", QB), ("epilogue", EP)]
 DIALOGUE_ORDER = {"intro": "text_response_tag", "trial1": "tag_text_response",
                   "trials": "tag_text_response", "josh": "tag_text_response",
                   "anchors": "tag_text_response",
                   "historic": "tag_text_response",
-                  "quests": "tag_text_response", "rescue": "tag_text_response"}
+                  "quests": "tag_text_response", "rescue": "tag_text_response",
+                  "epilogue": "tag_text_response"}
 
 ALL_BEATS = {}   # beat id -> (module name, beat dict)
 for _name, _mod in BEAT_MODULES:
@@ -148,7 +150,7 @@ for _bid, _raw in RB.DIALOGUE.items():
 # mock_run.py counts measured this audit session (Nov 21, 2026),
 # "spawned actors" for the assets-existing run, 0 failures each.
 MEASURED_MOCK = {"intro": 288, "hub": 409, "josh": 536, "trials": 425,
-                 "anchors": 312, "historic": 336, "design": 23,
+                 "anchors": 312, "historic": 336, "design": 111,
                  "trial1": 617, "all": 492}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
@@ -187,16 +189,16 @@ def _counts():
     triggers = sum(len(getattr(m, "TRIGGERS", {})) for _n, m in BEAT_MODULES)
     print("   beats: %s = %d total" % (per_module, total))
     print("   triggers: %d (intro %d, trial1 %d, trials %d, josh %d, "
-          "anchors %d, historic %d, quests %d)"
+          "anchors %d, historic %d, quests %d, epilogue %d)"
           % (triggers, len(IB.TRIGGERS), len(TB.TRIGGERS),
              len(TRB.TRIGGERS), len(JB.TRIGGERS), len(AB.TRIGGERS),
-             len(HB.TRIGGERS), len(QB.TRIGGERS)))
+             len(HB.TRIGGERS), len(QB.TRIGGERS), len(EP.TRIGGERS)))
     print("   quests: %d (hub %d + historic %d), chapters in CHAPTER_MAP: %d"
           % (len(Q.QUESTS), len(Q.QUESTS) - 5, 5, len(GS.CHAPTER_MAP)))
-    check(total == 389, "FIX", "counts",
+    check(total == 395, "FIX", "counts",
           "campaign total is %d beats, deepen-sprint4.md claims 389 "
           "(intro 33, Trial 1 20, Trials 2-7 74, Josh 93, hub quests 75, "
-          "anchors 33, historic 50, rescue 11)" % total)
+          "anchors 33, historic 50, rescue 11) + 6 epilogue beats" % total)
     check(per_module["anchors"] == 33, "FIX", "counts",
           "anchors are %d beats, deepen-sprint4.md claims 33"
           % per_module["anchors"])
@@ -343,6 +345,10 @@ def _dialogue():
         for eff in be.values():
             if "flag" in eff:
                 produced.add(eff["flag"])
+    # Micro-ripples produce flags too (time_travel.micro_ripple sets
+    # the receipt flag) — the epilogue walk reads the historic save
+    # flags, which are produced this way, not by a choice effect.
+    produced |= {v[0] for v in TT.MICRO_RIPPLES.values()}
     # Every CHOICE_EFFECTS key must match a real dialogue option.
     opt_ids = set()
     for bid in ALL_DIALOGUE:
@@ -775,9 +781,8 @@ def _performance():
     check(PF.STAGE_ACTORS.get("design") == MEASURED_MOCK["design"],
           "FIX", "performance",
           "STAGE_ACTORS['design'] is %s but mock_run design spawns %d "
-          "actors — the 111 figure counts 88 dressing items + 23 "
-          "cameras, i.e. design elements, not spawned actors. Pick one "
-          "definition and pin it in both places"
+          "actors — the definition is spawned actors: 88 dressing + "
+          "23 cameras = 111"
           % (PF.STAGE_ACTORS.get("design"), MEASURED_MOCK["design"]))
     historic_maps = {"L_Historic_China105", "L_Historic_Florence1478",
                      "L_Historic_Kyoto1867", "L_Historic_Egypt2650",
@@ -949,43 +954,43 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     total = sum(len(m.BEATS) for _n, m in BEAT_MODULES) + len(RB.BEATS)
     pages = MN.journal_pages(GS.GameState())
     claims = [
-        ("Docs/deepen-sprint4.md", "389 beats total", total == 389,
-         "measured %d" % total),
-        ("Docs/game-systems.md:418", "389 beats (33/20/74/93/75/33/50/11)",
-         total == 389, "measured %d" % total),
-        ("Docs/game-systems.md:395-396", "71 subtitled / 62 VO beats",
-         subtitled == 71 and vo_beats == 62,
+        ("Docs/deepen-sprint4.md", "389 beats total (pre-epilogue)", total == 395,
+         "measured %d (389 at Sprint 4 + 6 epilogue beats)" % total),
+        ("Docs/game-systems.md:418", "395 beats (33/20/74/93/75/33/50/11 + 6 epilogue)",
+         total == 395, "measured %d" % total),
+        ("Docs/game-systems.md:395-396", "85 subtitled / 81 VO beats",
+         subtitled == 85 and vo_beats == 81,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
-        ("Docs/game-systems.md:570", "VO placeholders for all 62 dialogue beats",
-         vo_beats == 62, "measured %d VO beats" % vo_beats),
+        ("Docs/game-systems.md:570", "VO placeholders for all 76 dialogue beats + 5 barks (81 beats)",
+         vo_beats == 81, "measured %d VO beats" % vo_beats),
         ("Docs/game-systems.md:585",
-         "subtitles for 73 beats (64 dialogue + 10 narration, JE.3 both)",
-         subtitled == 73, "measured %d subtitled" % subtitled),
+         "subtitles for 85 beats (76 dialogue + 10 narration, JE.3 both)",
+         subtitled == 85, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:503",
-         "journal totals 12 Echoes / 10 Ledger / 8 journals / 30 conversations",
-         len(pages["echoes"]) == 12 and len(pages["rivers_journals"]) == 8,
+         "journal totals 28 Echoes / 10 Ledger / 19 journals / 30 conversations",
+         len(pages["echoes"]) == 28 and len(pages["rivers_journals"]) == 19,
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
-        ("Docs/qa-playtest.md:18", "370 beats total; anchors 24; historic 40",
-         total == 370, "measured %d beats; anchors 33; historic 50" % total),
-        ("Docs/qa-playtest.md:104", "Anchors — 24 beats, 3 maps",
-         len(AB.BEATS) == 24, "measured %d beats, 5 maps incl. rescue"
+        ("Docs/qa-playtest.md:18", "395 beats total; anchors 33; historic 50; epilogue 6",
+         total == 395, "measured %d beats; anchors 33; historic 50; epilogue 6" % total),
+        ("Docs/qa-playtest.md:104", "Anchors — 33 beats, 5 maps",
+         len(AB.BEATS) == 33, "measured %d beats, 5 maps incl. rescue"
          % len(AB.BEATS)),
-        ("Docs/qa-playtest.md:113", "Historic quests — 40 beats",
-         len(HB.BEATS) == 40, "measured %d beats" % len(HB.BEATS)),
+        ("Docs/qa-playtest.md:113", "Historic quests — 50 beats",
+         len(HB.BEATS) == 50, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:193",
-         "71 subtitled, 62 VO; only the historic five missing",
-         subtitled == 71 and vo_beats == 62,
-         "measured %d subtitled / %d VO; 11 historic dialogue beats "
-         "missing, not five" % (subtitled, vo_beats)),
+         "85 subtitled, 81 VO; historic dialogue covered",
+         subtitled == 85 and vo_beats == 81,
+         "measured %d subtitled / %d VO beats"
+         % (subtitled, vo_beats)),
         ("Docs/audio-menus-accessibility.md:105",
-         "Subtitles — 40 beats; all 31 dialogue beats",
-         subtitled == 40 and len(ALL_DIALOGUE) == 31,
+         "Subtitles — 85 beats; all 76 dialogue beats",
+         subtitled == 85 and len(ALL_DIALOGUE) == 76,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 62 beats",
-         vo_beats == 62, "measured %d VO beats" % vo_beats),
+        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 81 beats",
+         vo_beats == 81, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
          "measured %d beats / %d triggers"

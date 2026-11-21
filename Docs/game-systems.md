@@ -350,6 +350,56 @@ QUESTS.extend(HISTORIC_QUESTS)`. The quests are playable through
 the historic director today without the append; the append only
 puts them in the hub quest list.
 
+## Epilogue + New Game+ — the ending reads the save
+
+Full plan: `Docs/epilogue-plan.md`. Built Nov 21, 2026. After JE.3
+the walk JE.4–JE.9 (ch. E, S5, on `L_Josh_Riverside`) shows the city
+Josh saved instead of telling the player how the story ends. The
+walk never changes the ending — it reads the save:
+
+- **JE.4 The Bodega, Restored** — the bodega from Trial 1, whole.
+- **JE.5 The Library Remembers** — one line per historic figure
+  saved (`saved_cai_lun`, `saved_lorenzo`, `saved_ryoma`,
+  `saved_imhotep`, `saved_archimedes`); nothing if none were.
+- **JE.6 The Wall Comes Down** — the Rivers Industries wall.
+- **JE.7 The Memorial** — the Erased log, read aloud.
+- **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
+  when `squad_knows_josh` (the Squad saw his face in a historic
+  quest), default otherwise. Subtitled and VO-covered like every
+  other dialogue beat (85 subtitled / 81 VO total).
+- **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
+
+**9 ending lenses** in priority order (`ending_for(gs)` is
+deterministic): known_face, remembered (3+ historic saves), family
+(`saved_child_1978`), trusted (FAR trust ≥ 6), ally (FAR trust ≥
+3), erased (Erased log ≥ 5), caravan, convoy, quiet_return (always
+earned — an empty save earns only this). `ending_lenses(gs)` returns
+all that hold.
+
+**New Game+** (`epilogue.new_game_plus(gs)`): a fresh save at P /
+S0, `ngplus=True`, cycles +1, `ngplus_chapters` = chapters reached
+in this save ∪ previous cycles, flag `new_game_plus_cycle_<n>`.
+Kept: collectible flags and the exact choice flags (5 historic
+saves, `squad_knows_josh` / `squad_blind`, caravan/convoy flags,
+`saved_child_1978` / `saved_building_1978`). Reset: beats, quests,
+Erased log, headache. Main menu gains a New Game+ entry, greyed
+until a save has finished ch. E; chapter select unlocks
+`gs.ngplus_chapters`. **Save version is 3** — v2 saves load fine,
+NG+ fields default off.
+
+**Detour entry states** (`chapter_entry_state(ch, gs)`): chapter
+select shows the state a chapter *starts in* when the player
+arrived through a Trial detour — ch. 7 from T3B.12 → S1b, 11b from
+T4B.7 → S2a, 13c from T6B.7 → S3a, 15 from T7B.7 → S4. T4 is
+deliberately not special-cased (its S1b bare-chain arrival is a
+chain artefact — the S1b→S2 live ripple happens during ch. 7–8
+play). Q1 is still unresolved: the epilogue does not answer who
+fires in 1989 or the final library shot.
+
+Laptop work not done here: drive the walk from the josh director
+after JE.3, build the NG+ menu entry + summary screen in UMG, and
+play the walk once per ending lens.
+
 ## NPC AI + ambient life + side content + rescue quests — playable logic, Blueprints still needed
 
 Built Nov 21, 2026, on Hunter's "build, build, build" (see
@@ -392,8 +442,8 @@ packaging table marks `npc_ai` blocked on them.
   `"invented": True`, inventions, NOT Hunter-approved targets, in
   fictional Lakemont labs only), and a second echo hunt (6 more
   echoes). 5 new dialogue beats (Tip Caller, Witmore, Investor,
-  Survivor, FAR Commander) are subtitled and VO-covered (71
-  subtitled beats, 62 VO beats — the Sprint 3 deepening added 18
+  Survivor, FAR Commander) are subtitled and VO-covered (85
+  subtitled beats, 81 VO beats — the Sprint 3 deepening added 18
   more dialogue beats, all covered the same way).
 - **Rescue quests R1/R2/R3 (`rescue_anchors.py`, 11 beats, 13
   triggers):** warn / hide / misdirect rescues in Tang-dynasty
@@ -415,9 +465,9 @@ hub-life merge's 48: 22 district-change props + 26 ambient-NPC
 mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
 their triggers/notes). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 389 beats total
+111 (88 dressing + 23 cameras), budget 100 → 120. 395 beats total
 (intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75,
-anchors 33, historic 50, rescue 11). Full test plan:
+anchors 33, historic 50, rescue 11, epilogue 6). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
 result: no chapter has run in Unreal yet.
@@ -499,8 +549,8 @@ headache as a vignette, sparse map redraw, fictional brands only —
 see `Docs/trials-plan.md`). The Anchors pass adds: 35 beats, 39
 triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
-validator), the A3B.7 fixed-point snap-back (+25 headache), 12 Echoes
-/ 10 Ledger pages / 8 journals / 30 conversations, and 4 more hub
+validator), the A3B.7 fixed-point snap-back (+25 headache), 28 Echoes
+/ 10 Ledger pages / 19 journals / 30 conversations, and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -567,7 +617,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 62 dialogue beats (no
+  −12 dB / −6 dB), VO placeholders for all 76 dialogue beats + 5 encounter barks (81 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -582,8 +632,8 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   (torn-paper panel, one button per choice bound to `D.choose(n)`,
   timer bar for timed beats) and its pure-Python mirror
   `DialogueWidgetState`, which does not change what a pick does.
-- **Accessibility (`accessibility.py`):** subtitles for 73 beats (64
-  dialogue + 10 narration; JE.3 is both, so 73 not 74), 4 colour-blind HUD modes with a text twin
+- **Accessibility (`accessibility.py`):** subtitles for 85 beats (76
+  dialogue + 10 narration; JE.3 is both, so 85 not 86), 4 colour-blind HUD modes with a text twin
   for every colour, 7 flash events each with a reduced version, and
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).

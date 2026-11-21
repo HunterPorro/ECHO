@@ -254,6 +254,8 @@ def subtitle_for(beat_id):
     """Captions for a dialogue beat: [{speaker, text, response}].
     Returns [] for a beat with no dialogue (use narration_for)."""
     from . import anchors_beats as AB
+    from . import epilogue as EP
+    from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
@@ -266,6 +268,8 @@ def subtitle_for(beat_id):
                                    (TRB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["trials"]),
                                    (AB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
                                    (RB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
+                                   (HB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
+                                   (EP.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["josh"]),
                                    (T1B.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["trials"])):
         if beat_id in source:
             choices = DLG.normalize_choices(beat_id, source[beat_id], order)
@@ -283,13 +287,15 @@ def narration_for(beat_id):
 def all_subtitled_beats():
     """Every beat with a caption — dialogue beats + narration beats."""
     from . import anchors_beats as AB
+    from . import epilogue as EP
+    from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
     from . import rescue_anchors as RB
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
-    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE) | set(T1B.DIALOGUE)
+    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE) | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE)
     return sorted(beats | set(NARRATION))
 
 
@@ -299,6 +305,8 @@ def validate_accessibility():
     # Subtitles cover every dialogue beat in the game, with a speaker
     # and a non-empty line, and every caption's speaker is named.
     from . import anchors_beats as AB
+    from . import epilogue as EP
+    from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
@@ -306,9 +314,10 @@ def validate_accessibility():
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
-                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE))
+                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE)
+                      + len(HB.DIALOGUE) + len(EP.DIALOGUE))
     covered = 0
-    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE, RB.DIALOGUE, T1B.DIALOGUE):
+    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE, RB.DIALOGUE, T1B.DIALOGUE, HB.DIALOGUE, EP.DIALOGUE):
         for bid in source:
             caps = subtitle_for(bid)
             if not caps:

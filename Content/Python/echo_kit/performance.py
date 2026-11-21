@@ -42,8 +42,8 @@ MAP_BUDGET = {
                              "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Intro_Lab": {"actors": None, "actor_budget": 120,
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
-    "L_Trial1_Riverside2008": {"actors": None, "actor_budget": 300,
-                               "note": "Unmeasured offline (Trial 1 slice; no mock target of its own). Measure in the editor."},
+    "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
+                               "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
     "L_Hub_Lakemont": {"actors": 409, "actor_budget": 450,
                        "note": "Mock hub: 409 actors, 0 failures (361 at 84fecb7; +48 from the hub-life merge: 22 district-change props + 26 ambient-NPC mannequins. Budget raised 400 -> 450."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
@@ -78,14 +78,28 @@ MAP_BUDGET = {
                          "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
                         "note": "Part of the anchors stage (312 actors across 5 maps)."},
+    "L_Historic_China105": {"actors": 66, "actor_budget": 100,
+                            "note": "Mock historic per-map build: 66 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Historic_Florence1478": {"actors": 68, "actor_budget": 100,
+                                "note": "Mock historic per-map build: 68 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Historic_Kyoto1867": {"actors": 67, "actor_budget": 100,
+                             "note": "Mock historic per-map build: 67 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Historic_Egypt2650": {"actors": 67, "actor_budget": 100,
+                             "note": "Mock historic per-map build: 67 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Historic_Syracuse212": {"actors": 68, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 68 actors, 0 failures (measured Nov 21, 2026)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
-# checks against the stage modules, not per-map).
+# checks against the stage modules, not per-map). "design" is spawned
+# actors: 88 dressing items + 23 cameras = 111 (the audit's 23 was
+# cameras only — the mock spawns 111).
 STAGE_ACTORS = {"intro": 288, "hub": 409, "josh": 536, "trials": 425,
-                "anchors": 312, "design": 111, "all": 492}
+                "anchors": 312, "design": 111, "all": 492,
+                "historic": 336, "trial1": 617}
 STAGE_BUDGETS = {"intro": 400, "hub": 450, "josh": 700, "trials": 500,
-                 "anchors": 350, "design": 120, "all": 600}
+                 "anchors": 350, "design": 120, "all": 600,
+                 "historic": 400, "trial1": 700}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {

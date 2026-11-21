@@ -8,21 +8,25 @@ the PlayerController (packaging.py: BP_ECHO_PlayerController) owns the
 menu stack, pauses the director (time dilation 0), and resumes it.
 
 Screens:
-    main_menu     Continue / New Game / Chapter Select / Settings /
-                  Journal / How to Play / Quit
+    main_menu     Continue / New Game / New Game+ / Chapter Select /
+                  Settings / Journal / How to Play / Quit
     pause         Resume / Settings / Save & Quit to Main Menu
     chapter_select  every chapter in game_state.CHAPTERS; a chapter is
                   unlocked once the player has reached it (its index
-                  <= the current chapter's index). Locked chapters show
-                  their number only — no name, no spoiler.
+                  <= the current chapter's index) or in an earlier
+                  New Game+ cycle (epilogue.py: ngplus_chapters).
+                  Locked chapters show their number only — no name,
+                  no spoiler. A chapter reached via a Trials detour
+                  starts in its detour state (game_state.
+                  chapter_entry_state), not the CHAPTER_MAP state.
     settings      audio buses, subtitles, difficulty, colour-blind
                   mode, photosensitivity, camera shake, head bob
                   (PlayerSettings — saved separately from the campaign
                   save, so a settings change never touches a save file)
     journal       Echoes found / Ledger pages / Rivers journals /
-                  companion conversations / the Erased page, all read
-                  from the shared GameState via collectibles.py and
-                  hud.erased_page
+                  Sprint 5 field notes / companion conversations /
+                  the Erased page, all read from the shared GameState
+                  via collectibles.py and hud.erased_page
     save_slots    3 slots + autosave (at every handoff)
     how_to_play   the controls, Timeline Sight, headache, ripples
     credits       the team, the script credit, the open-font + CC0
@@ -51,9 +55,9 @@ from . import hud as HUD
 # ---------------------------------------------------------------------------
 SCREENS = {
     "main_menu": {"title": "ECHO", "subtitle": "A story about time, and what it costs.",
-                  "entries": ["continue", "new_game", "chapter_select", "settings",
-                              "journal", "how_to_play", "credits", "quit"],
-                  "note": "Continue is greyed out when no save exists."},
+                  "entries": ["continue", "new_game", "new_game_plus", "chapter_select",
+                              "settings", "journal", "how_to_play", "credits", "quit"],
+                  "note": "Continue is greyed out when no save exists. New Game+ is greyed out until a save has finished ch. E."},
     "pause": {"title": "Paused", "subtitle": "",
               "entries": ["resume", "settings", "save_and_quit"],
               "note": "Pausing sets time dilation 0; the director's tick stops."},
@@ -83,6 +87,7 @@ SCREENS = {
 NAVIGATION = {
     ("main_menu", "continue"): "in_game",
     ("main_menu", "new_game"): "in_game",
+    ("main_menu", "new_game_plus"): "in_game",
     ("main_menu", "chapter_select"): "chapter_select",
     ("main_menu", "settings"): "settings",
     ("main_menu", "journal"): "journal",
@@ -265,25 +270,56 @@ class MenuState:
 # ---------------------------------------------------------------------------
 def chapter_unlocked(chapter, gs):
     """A chapter is unlocked when the player has reached it: its index
-    in CHAPTERS is <= the current chapter's index. The prologue is
-    always unlocked."""
+    in CHAPTERS is <= the current chapter's index, or the chapter was
+    reached in an earlier New Game+ cycle (gs.ngplus_chapters). The
+    prologue is always unlocked."""
     if chapter == "P":
+        return True
+    if chapter in getattr(gs, "ngplus_chapters", set()):
         return True
     if chapter not in GS.CHAPTERS or gs.chapter not in GS.CHAPTERS:
         return False
     return GS.CHAPTERS.index(chapter) <= GS.CHAPTERS.index(gs.chapter)
 
 
+def chapter_replay_encounters(chapter, gs):
+    """Sprint 5 encounters replayable from this chapter (systems_deep
+    CHAPTER_SELECT_DEEP): the chapter must be unlocked AND the rule's
+    unlock beat must be in the save's finished beats. The H3 / A4 rules
+    are not here — historic quests and anchors are not in CHAPTER_MAP,
+    so those encounters unlock in their own directors, not chapter
+    select. Returns [{encounter, note}]."""
+    from .systems_deep import CHAPTER_SELECT_DEEP
+    out = []
+    for rule in CHAPTER_SELECT_DEEP:
+        if rule["chapter"] != chapter:
+            continue
+        if rule["chapter"] not in GS.CHAPTER_MAP:
+            continue
+        if not chapter_unlocked(chapter, gs):
+            continue
+        if rule["unlock_beat"] not in gs.completed_beats:
+            continue
+        out.append({"encounter": rule["encounter"], "note": rule["note"]})
+    return out
+
+
 def chapter_select_entries(gs):
     """One entry per chapter: (chapter, unlocked, label). Locked
-    chapters show their number only — no name, no spoiler."""
+    chapters show their number only — no name, no spoiler. Each entry
+    also lists its replayable Sprint 5 encounters (see
+    chapter_replay_encounters)."""
     out = []
     for ch in GS.CHAPTERS:
         map_name, sid = GS.CHAPTER_MAP[ch]
         unlocked = chapter_unlocked(ch, gs)
-        label = ("ch. %s — %s (%s)" % (ch, map_name, sid)) if unlocked else "ch. %s — ???" % ch
+        # A chapter reached via a Trials detour starts in its detour
+        # state (game_state.chapter_entry_state), not the map state.
+        entry_sid = GS.chapter_entry_state(ch, gs) if unlocked else ""
+        label = ("ch. %s — %s (%s)" % (ch, map_name, entry_sid)) if unlocked else "ch. %s — ???" % ch
         out.append({"chapter": ch, "unlocked": unlocked, "label": label,
-                    "map": map_name if unlocked else "", "state": sid if unlocked else ""})
+                    "map": map_name if unlocked else "", "state": entry_sid,
+                    "replays": chapter_replay_encounters(ch, gs) if unlocked else []})
     return out
 
 
@@ -334,9 +370,9 @@ def autosave(gs, directory):
 # Journal viewer — what the Journal screen shows, from the shared save.
 # ---------------------------------------------------------------------------
 def journal_pages(gs):
-    """The Journal's five tabs, each a list of {id, title, text, found}."""
+    """The Journal's tabs, each a list of {id, title, text, found}."""
     echoes = [{"id": e[0], "title": e[1], "text": e[5], "found": ("echo_%s" % e[0]) in gs.flags}
-              for e in CX.ECHOES + CX.HUB_ECHOES + CX.DEEPEN4_ECHOES]
+              for e in CX.ECHOES + CX.HUB_ECHOES + CX.DEEPEN4_ECHOES + CX.HISTORIC_ECHOES]
     # A Ledger page is "found" when it has been read (flag ledger_<state>,
     # set by CX.read_ledger); the current state's page is always readable.
     ledger = [{"id": sid, "title": page[0], "text": page[1],
@@ -350,7 +386,18 @@ def journal_pages(gs):
                  for j in CX.HUB_JOURNALS]
               + [{"id": j[0], "title": "Josh's field note — anchor %s" % j[1], "text": j[4],
                   "found": ("note_%s" % j[0]) in gs.flags}
-                 for j in CX.ANCHOR_NOTES])
+                 for j in CX.ANCHOR_NOTES]
+              + [{"id": n[0], "title": "Josh's field note — historic %s" % n[1], "text": n[4],
+                  "found": ("note_%s" % n[0]) in gs.flags}
+                 for n in CX.HISTORIC_NOTES])
+    # Sprint 5 field notes (systems_deep.JOURNAL_DEEP): a sixth Journal
+    # section. Found = flag fieldnote_<id> in the save; unfound shows
+    # "???" like the rest of the Journal. Lazy import: systems_deep
+    # imports the shared systems, so a top-level import would be circular.
+    from .systems_deep import JOURNAL_DEEP
+    field_notes = [{"id": n["id"], "title": n["title"], "text": n["text"],
+                    "found": n["flag"] in gs.flags}
+                   for n in JOURNAL_DEEP]
     convs = [{"id": c[0], "title": "%s — %s" % (c[1], c[6]), "text": " / ".join(l[1] for l in c[7]),
               "found": ("talked_%s" % c[0]) in gs.flags}
              for c in CX.CONVERSATIONS]
@@ -358,6 +405,7 @@ def journal_pages(gs):
                "text": "Lost when the world moved %s -> %s." % (frm, to), "found": True}
               for qid, frm, to in HUD.erased_page(gs)]
     return {"echoes": echoes, "ledger": ledger, "rivers_journals": journals,
+            "field_notes": field_notes,
             "conversations": convs, "erased": erased}
 
 
@@ -373,7 +421,7 @@ WIDGETS = [
          {"name": "Subtitle", "type": "TextBlock", "anchor": "top centre, below Title",
           "text": "A story about time, and what it costs.", "binding": "none"},
          {"name": "MenuList", "type": "VerticalBox", "anchor": "centre",
-          "text": "Continue / New Game / Chapter Select / Settings / Journal / How to Play / Credits / Quit",
+          "text": "Continue / New Game / New Game+ / Chapter Select / Settings / Journal / How to Play / Credits / Quit",
           "binding": "each button -> MenuState.select(entry); Continue disabled when no save exists"},
          {"name": "Version", "type": "TextBlock", "anchor": "bottom right",
           "text": "ECHO v0.1 — prototype build", "binding": "none"}],
@@ -558,17 +606,20 @@ def validate_menus():
         errors.append("reduce_motion did not kill camera shake / head bob")
     if s.volumes_for_audio() != {"master": 80, "music": 70, "sfx": 80, "vo": 90, "ambience": 70}:
         errors.append("settings volumes for audio are wrong")
-    # Journal: five tabs, Echoes / Ledger / journals / conversations /
-    # Erased, counts match the collectibles tables.
+    # Journal: six tabs, Echoes / Ledger / journals / field notes /
+    # conversations / Erased, counts match the collectibles tables.
     pages = journal_pages(GS.GameState())
-    if set(pages) != {"echoes", "ledger", "rivers_journals", "conversations", "erased"}:
+    if set(pages) != {"echoes", "ledger", "rivers_journals", "field_notes", "conversations", "erased"}:
         errors.append("journal tabs are %s" % sorted(pages))
-    if len(pages["echoes"]) != len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.DEEPEN4_ECHOES):
-        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.DEEPEN4_ECHOES)))
+    if len(pages["echoes"]) != len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES):
+        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES)))
     if len(pages["ledger"]) != len(CX.LEDGER_PAGES):
         errors.append("journal ledger pages are %d, expected %d" % (len(pages["ledger"]), len(CX.LEDGER_PAGES)))
-    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.ANCHOR_NOTES):
-        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.ANCHOR_NOTES)))
+    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES):
+        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES)))
+    from .systems_deep import JOURNAL_DEEP
+    if len(pages["field_notes"]) != len(JOURNAL_DEEP):
+        errors.append("journal field notes are %d, expected %d" % (len(pages["field_notes"]), len(JOURNAL_DEEP)))
     if len(pages["conversations"]) != len(CX.CONVERSATIONS):
         errors.append("journal conversations are %d, expected %d" % (len(pages["conversations"]), len(CX.CONVERSATIONS)))
     # Widgets: 7, including the dialogue widget and the HUD; the

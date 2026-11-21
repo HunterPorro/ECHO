@@ -771,3 +771,89 @@ historic 50, rescue 11), 490 triggers, 31 quests, 20 puzzles,
   No 1939 Germany content. No VO recorded.
 - **Still needs the laptop:** everything in `Docs/qa-playtest.md`
   (every case NOT RUN), push + playtest (all commits local only).
+
+## §21 — QA fixes F-01–F-22 + Epilogue / New Game+ (Nov 21; this tranche)
+
+Reconcile first: the tree at the start of this tranche was the
+§20 reconcile commit 567a107 plus the uncommitted QA-fix pass and
+epilogue module described in the handoff. Nothing was stale — git
+status showed the same uncommitted files, no conflicts, no sibling
+tranche in flight. This tranche finished that work and committed
+it (see below).
+
+- **QA fixes F-01–F-22 applied** (audit now 0 FIX / 18 notes):
+  - F-01/F-02: `menus.journal_pages()` includes
+    `CX.HISTORIC_ECHOES` (flag `echo_<id>`) and
+    `CX.HISTORIC_NOTES` (flag `note_<id>`). Journal now shows
+    28 Echoes / 10 Ledger / 19 journals / 30 conversations.
+  - F-03/F-04: historic dialogue (11 beats) is now subtitled and
+    VO-covered — `accessibility` and `audio` union
+    `HB.DIALOGUE` like every other dialogue table.
+  - F-11–F-13: the three Sprint 5 merges landed — `audio.vo_lines()`
+    loops `VO_DEEP` (lazy import; bark lines extend the beat, response
+    `""`), `menus.journal_pages()` has a 6th `field_notes` section
+    reading `JOURNAL_DEEP`, `menus.chapter_replay_encounters()`
+    consults `CHAPTER_SELECT_DEEP` (chapter unlocked AND unlock beat
+    in `gs.completed_beats`; H3/A4 rules excluded — not in
+    `CHAPTER_MAP`, they unlock in their own directors).
+  - F-05–F-10: performance bookkeeping — `STAGE_ACTORS` /
+    `STAGE_BUDGETS` gained `historic: 336/400`, `trial1: 617/700`;
+    5 historic `MAP_BUDGET` rows with mock-measured counts
+    (66/68/67/67/68 = 336, budgets 100 each); Trial 1 budget
+    300 → 700; design spawned actors defined as 111 (88 dressing
+    + 23 cameras), `MEASURED_MOCK["design"]` corrected 23 → 111.
+  - F-14–F-22: doc numbers re-pinned to the measured values
+    (`game-systems.md`, `qa-playtest.md`,
+    `audio-menus-accessibility.md`, `editor_tools.py:122`).
+- **Epilogue + New Game+** (`epilogue.py`, `epilogue_validate.py`,
+  `Docs/epilogue-plan.md`, § in `Docs/game-systems.md`): the walk
+  JE.4–JE.9 (ch. E, S5, `L_Josh_Riverside`), 9 ending lenses in
+  priority order (`ending_for(gs)` deterministic; empty save earns
+  only `quiet_return`), NG+ (`kept_flags()` /
+  `new_game_plus(gs)` / `ngplus_summary(gs)`), save version 3
+  (v2 loads fine, NG+ off), detour entry states
+  (`chapter_entry_state()`; T4 deliberately not special-cased —
+  its S1b bare-chain arrival is a chain artefact). The walk never
+  changes the ending; JE.2/JE.3 untouched; Q1 unresolved by design.
+- **JE.8 is a real dialogue beat in the shared systems**: `EP.DIALOGUE`
+  is unioned into `accessibility` (subtitles) and `audio` (VO) as a
+  9th source, and `audit6.py` includes `("epilogue", EP)` in
+  `BEAT_MODULES` (with `BEATS = EPILOGUE_BEATS` alias in
+  `epilogue.py`). Campaign total is now **395 beats / 496 triggers**;
+  subtitled 85 beats (76 dialogue + 10 narration, JE.3 both), VO
+  81 beats / 163 lines.
+- **Audit fix of a checker bug, not the game**: `_dialogue()`'s
+  produced-flag set now includes micro-ripple receipt flags
+  (`{v[0] for v in TT.MICRO_RIPPLES.values()}`) — the epilogue
+  walk reads the historic save flags, which are produced by
+  `time_travel.micro_ripple`, not by a choice effect. Without this
+  the audit would BLOCKER-flag JE.5's reads. The 18 remaining notes
+  include the produced-but-never-read flags the epilogue still does
+  not read through a beat: `squad_knows_josh` is now read by JE.8
+  (its `reads_flags`), the 5 historic save flags are read by JE.5,
+  but the branch/lens flags (caravan, convoy, `saved_child_1978`,
+  FAR trust, Erased log) are read by `ending_for()` / the memorial,
+  not by a beat's `reads_flags`, so the audit still lists them —
+  a checker-scope gap, not a game gap.
+- **Validator bug caught by the run**: the first `_epilogue` check
+  in `echo_validate.py` tested NG+ unlocks against a save at ch. E,
+  where every chapter is unlocked by index — the test was wrong,
+  not the code. It now uses a cycle that reached 11b (11b unlocked,
+  12 not).
+- **Validators**: `echo_validate.py` PASSED (new `_epilogue`
+  section: 6 beats / 9 lenses, JE.8 subtitles + VO, main-menu NG+
+  entry, NG+ chapter unlocks); `intro_validate.py` PASSED;
+  `epilogue_validate.py` PASSED (walk + lenses + NG+ + JE.8
+  subtitles/VO, then the full tree); `audit6.py` 18 findings
+  (0 fix-needed, 18 notes); `py_compile` clean; `mock_run.py all /
+  intro / hub / josh / trials / anchors / historic / design`
+  0 failures.
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+  open. Miami High name, save-Ava/Isabella branching untouched.
+  No 1939 Germany content. No VO recorded.
+- **Still needs the laptop:** drive the epilogue walk from the
+  josh director after JE.3 on `L_Josh_Riverside` in S5; build the
+  NG+ menu entry + summary screen in the UMG MainMenu widget; play
+  the walk once per ending lens; everything in
+  `Docs/qa-playtest.md` (every case NOT RUN); push + playtest
+  (all commits local only).

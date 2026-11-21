@@ -414,6 +414,8 @@ def vo_lines():
     script. Each line is a placeholder: no recording exists yet.
     Returns {beat_id: [{line_id, speaker, text, status}]}."""
     from . import anchors_beats as AB
+    from . import epilogue as EP
+    from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
     from . import quest_beats as QB
@@ -427,6 +429,8 @@ def vo_lines():
                           (TRB.DIALOGUE, "tag_text_response"),
                           (AB.DIALOGUE, "tag_text_response"),
                           (RB.DIALOGUE, "tag_text_response"),
+                          (HB.DIALOGUE, "tag_text_response"),
+                          (EP.DIALOGUE, "tag_text_response"),
                           (T1B.DIALOGUE, "tag_text_response")):
         for bid, raw in source.items():
             try:
@@ -438,6 +442,17 @@ def vo_lines():
                          "response": c["response"],
                          "status": "placeholder — no recording yet"}
                         for c in choices]
+    # Sprint 5 bark lines (systems_deep.VO_DEEP): encounter barks, not
+    # dialogue-table options — they extend the beat's lines instead of
+    # replacing them. Lazy import: systems_deep imports the shared
+    # systems, so a top-level import would be circular.
+    from .systems_deep import VO_DEEP
+    for bid, lines in VO_DEEP.items():
+        out.setdefault(bid, []).extend(
+            [{"line_id": line["line_id"], "speaker": line["speaker"],
+              "text": line["text"], "response": "",
+              "status": "placeholder — no recording yet"}
+             for line in lines])
     return out
 
 
@@ -503,16 +518,33 @@ def validate_audio():
     for banned in HUD.BANNED_BRANDS:
         if banned.lower() in haystack.lower():
             errors.append("audio mentions banned brand %s" % banned)
-    # VO covers every dialogue beat in the game.
+    # VO covers every dialogue beat in the game. The VO list may also
+    # carry the Sprint 5 bark beats (VO_DEEP), which are encounter
+    # beats, not dialogue beats — those are the only extra keys allowed.
     lines = vo_lines()
     from . import anchors_beats as AB
+    from . import epilogue as EP
+    from . import historic_beats as HB
     from . import josh_beats as JB
     from . import rescue_anchors as RB
     from . import trial1_beats as T1B
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
-                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE))
-    if len(lines) != total_dialogue:
-        errors.append("VO covers %d dialogue beats, expected %d" % (len(lines), total_dialogue))
+                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE)
+                      + len(HB.DIALOGUE) + len(EP.DIALOGUE))
+    dialogue_beats = (set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE)
+                      | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE)
+                      | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE))
+    missing_vo = dialogue_beats - set(lines)
+    if missing_vo:
+        errors.append("VO missing dialogue beats %s" % sorted(missing_vo))
+    from .systems_deep import VO_DEEP
+    extra_vo = set(lines) - dialogue_beats
+    if extra_vo - set(VO_DEEP):
+        errors.append("VO has beats that are neither dialogue nor VO_DEEP: %s"
+                      % sorted(extra_vo - set(VO_DEEP)))
+    if len(lines) != total_dialogue + len(extra_vo):
+        errors.append("VO covers %d beats, expected %d dialogue + %d bark"
+                      % (len(lines), total_dialogue, len(extra_vo)))
     for bid, entries in lines.items():
         if not entries:
             errors.append("VO has no lines for %s" % bid)

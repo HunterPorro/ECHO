@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 370 beats total —
+Counts (Nov 21, 2026, all validated offline): 395 beats total —
 intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 75,
-anchors 24, historic 40, rescue 11. 31 quests (26 hub + 5 historic).
+anchors 33, historic 50, rescue 11, epilogue 6. 31 quests (26 hub + 5 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -101,7 +101,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
 | H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
 
-### Anchors (A2/A3/A4) — 24 beats, 3 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 33 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
@@ -110,7 +110,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
 | A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
 
-### Historic quests (H1–H5) — 40 beats, 5 maps
+### Historic quests (H1–H5) — 50 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
@@ -190,8 +190,8 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (71 subtitled, 62 VO) — only the historic five are
-   missing.
+   ARE covered (85 subtitled, 81 VO) — the 11 historic dialogue beats
+   are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** The 5
     `L_Historic_*` maps are not in `performance.py` `MAP_BUDGET`
     (23 rows cover the other maps). Add 5 rows + update the count

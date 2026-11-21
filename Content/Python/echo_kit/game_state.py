@@ -71,7 +71,32 @@ CHAPTER_MAP = {
     "E": ("L_Prologue_Gala", "S5"),
 }
 
-# The two handoffs this pass wires up for real.
+# Chapter entry states vs detour arrivals (audit N-13–N-17). CHAPTER_MAP
+# states are the NO-DETOUR entry states. A save that reached a chapter
+# via a Trials detour arrives in a different state, because the trial
+# itself moved the timeline: ch. 7 via Trials 2/3 arrives in S1b,
+# ch. 11b via Trial 4 in S2a, ch. 13c via Trial 6 in S3a, ch. 15 via
+# Trial 7 in S4. chapter_entry_state() below returns the detour state
+# when the save carries the trial's final beat, else the map state.
+# The T4 row is deliberately NOT here: the bare handoff chain enters
+# T4 in S1b only because the S1b -> S2 live ripple happens during
+# ch. 7–8 play, which the chain skips — chapter select for T4 keeps
+# the map's S2, and the save's timeline_sid is the arbiter at load.
+DETOUR_ARRIVALS = {"7": ("T3B.12", "S1b"), "11b": ("T4B.7", "S2a"),
+                   "13c": ("T6B.7", "S3a"), "15": ("T7B.7", "S4")}
+
+
+def chapter_entry_state(chapter, gs):
+    """The timeline state a chapter-select load of `chapter` should
+    start in for this save: the detour arrival state when the save
+    reached the chapter via a Trials detour, else the CHAPTER_MAP
+    entry state. The save's own timeline_sid is still the arbiter
+    for a Continue load — this is only for chapter select."""
+    if chapter in DETOUR_ARRIVALS:
+        beat, detour_sid = DETOUR_ARRIVALS[chapter]
+        if beat in gs.completed_beats:
+            return detour_sid
+    return CHAPTER_MAP[chapter][1]
 INTRO_TO_TRIAL1 = {"from_chapter": "5", "to_chapter": "6",
                    "from_beat": "S04", "to_map": "L_Trial1_Riverside2008"}
 TRIAL1_TO_S1 = {"from_beat": "B11", "to_chapter": "7",
@@ -97,7 +122,9 @@ TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
 # Save format version. Bump it if a future pass changes the shape of
 # to_dict(); from_dict() tolerates older and newer files (unknown
 # fields are ignored, missing fields get defaults).
-SAVE_VERSION = 2
+# v3 (Nov 21, 2026): New Game+ fields (ngplus, ngplus_cycles,
+# ngplus_chapters) — a v2 save loads fine, with NG+ off.
+SAVE_VERSION = 3
 
 
 class GameState:
@@ -113,6 +140,12 @@ class GameState:
         self.flags = set()
         self.headache = 0.0
         self.dialogue_log = []   # [{beat, tag, timed_out}] — the picks, in order
+        # New Game+ (epilogue.py): a NG+ run keeps found flags and the
+        # chapters reached in earlier cycles, and replays from the
+        # prologue. A fresh save has all three at their defaults.
+        self.ngplus = False
+        self.ngplus_cycles = 0
+        self.ngplus_chapters = set()
         self._world = TL.WorldState(timeline_sid)
 
     # -- beats / choices -------------------------------------------------
@@ -354,7 +387,9 @@ class GameState:
                 "quests_done": sorted(self.quests_done),
                 "erased_log": [list(e) for e in self.erased_log],
                 "flags": sorted(self.flags), "headache": self.headache,
-                "dialogue_log": [dict(e) for e in self.dialogue_log]}
+                "dialogue_log": [dict(e) for e in self.dialogue_log],
+                "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
+                "ngplus_chapters": sorted(self.ngplus_chapters)}
 
     @classmethod
     def from_dict(cls, d):
@@ -381,6 +416,13 @@ class GameState:
         except (TypeError, ValueError):
             gs.headache = 0.0
         gs.dialogue_log = [dict(e) for e in (d.get("dialogue_log", []) or [])]
+        gs.ngplus = bool(d.get("ngplus", False))
+        try:
+            gs.ngplus_cycles = int(d.get("ngplus_cycles", 0) or 0)
+        except (TypeError, ValueError):
+            gs.ngplus_cycles = 0
+        gs.ngplus_chapters = {c for c in (d.get("ngplus_chapters", []) or [])
+                              if c in CHAPTERS}
         return gs
 
     def save(self, path):
