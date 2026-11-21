@@ -191,6 +191,50 @@ Laptop step: build `BP_RiversCar` from the Chaos vehicle template,
 tag it `ECHO.Vehicle.A01` (blueprint path in vehicles.py), and A01
 becomes a drive with no director change.
 
+## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
+
+Full plan: `Docs/josh-arc-plan.md`. 61 beats (J07.1–JE.3) in
+`josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
+gated by map; `D.start() / D.status() / D.start_chapter() /
+D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
+D.breath() / D.pick_floor() / D.skip()`), and 5 greybox maps in
+`josh_levels.py` (`L_Josh_Riverside`, `L_Josh_Sewers`,
+`L_Josh_FAR`, `L_Josh_Campus`, `L_Miami1989` — 410 actors under the
+fake Unreal). The arc: Josh remembers the original timeline, the
+F.A.R. recruits him, the sewer infiltration of Rivers Industries,
+Ava's death (scripted fixed point, no save branch), the spider +
+glass elevator, Rivers' suicide (cutscene — the player does not kill
+him), and the 1989 Miami finale (J19.4 ends on black, UNRESOLVED —
+design doc Q1, Hunter's call).
+
+## Timeline states S1b–S5 as playable diffs
+
+`state_diffs.py`: per-district lighting/crowd/props per state, the
+built ladder S0→S1→S2 (ch. 7, live)→S2a (11b, live)→S3 (12)→S3a
+(13c, live)→S4 (15/16)→S5 (19, final). S1a/S1b are optional detours
+(Trials 2/3, ch. 6b/6c) — not built, need Hunter's sign-off; their
+diffs are kept as design. Quest expiry is derived from `quests.py`
+(the arbiter; a ripple erases whatever is no longer available in the
+new state, and the Erased log dedupes per quest). FAR trust is never
+reset by a ripple. Protest crowd: 2,000 + 1,500 (posters quest) +
+500 (convoy choice), cap 5,000.
+
+## Combat / stealth — pure logic, assets still needed
+
+`combat.py`: Detection (sight cone 2,000 cm / ±55°, suspicion
+45%/s, noise glass +40 / trip +25 / gunshot +100 — 100% resets the
+beat to its checkpoint, never a death), Cover (low/high points),
+Firefight (waves, ammo, shaky aim — Josh's crew is untrained, a
+squad operative is not), SpiderScan (laser sweep, hold your breath
+5 s), ElevatorShootout (duck the waves, pick a floor — Lab 5 only
+advances). `time_travel.py`: the field rig unlocks player time
+travel in ch. 13b (anchors A1–A7, +30 headache/jump, fixed points
+snap back +25). What still needs the laptop: a weapon Blueprint +
+firing animation, enemy perception AI (State Trees), the spider
+mesh + laser Niagara, the elevator car, `BP_Convoy` for ch. 10.
+The Python is the timing/state logic for those set pieces, not the
+art.
+
 ## How to test (Hunter's laptop)
 
 ```bash
@@ -199,6 +243,7 @@ python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs +
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
 python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (184 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (239 actors, 0 failures)
+python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (410 actors, 0 failures)
 
 # in the editor
 ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
@@ -208,6 +253,15 @@ import echo_kit.quest_runtime as D; D.quests(); D.start_quest("Q_FAR_POSTERS"); 
 # dialogue: when a choice prints, D.choose(1) or D.choose("ambush")
 # puzzles (intro maps): D.link("cctv_alley", "grey_coat") / D.place(1) / D.pick("cortaz") / D.hint()
 # drive (A01, once BP_RiversCar exists): D.drive(0.7) / D.brake()
+
+# josh arc
+ECHO_STAGES=josh python echo_build_all.py          # builds the 5 Josh maps (greybox v0.1)
+# then Play-In-Editor on L_Josh_Riverside; the josh director is armed on editor start.
+# In the Output Log Python console:
+import echo_kit.josh_runtime as D; D.start(); D.status()
+# puzzles (josh maps): D.link("chalk_bodega", "chalk_fire") / D.place(1) / D.pick("1992") / D.hint()
+# combat: D.fire(True) / D.fire(False) to shoot / take cover; D.duck() in the elevator; D.breath() under the spider
+# time travel (after ch. 13b): D.travel("A2") / D.travel("A5") — A5 stays locked until J17.4
 ```
 
 ## What is verified offline vs what still needs the laptop
@@ -216,7 +270,11 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal.
+(178 actors) under a fake Unreal. The Josh arc adds: 61 beats, 84
+triggers, 5 maps (410 actors, 0 failures), state diffs S1b–S5, combat/
+stealth/time-travel logic, and a pure-logic campaign simulation of the
+whole arc (all 61 beats, ripples erase the right quests, FAR trust
+holds at 3, Erased log has no duplicates).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
 by the directors are right in UE 5.8 (the mock accepts anything), that
@@ -224,6 +282,9 @@ by the directors are right in UE 5.8 (the mock accepts anything), that
 that the hub's stairs are actually climbable in play, that the wall roof
 reads as a roof, and how any of it feels to play. The directors only act
 in Play-In-Editor on their own maps, so testing one cannot break another.
+The Josh combat/stealth/spider/elevator timing is pure Python logic —
+its feel, and the assets it needs (weapon Blueprint, spider mesh,
+elevator car, BP_Convoy), are laptop steps.
 
 ## Known gaps (not hidden)
 

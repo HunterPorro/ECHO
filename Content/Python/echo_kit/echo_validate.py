@@ -32,8 +32,12 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 if os.path.dirname(_HERE) not in sys.path:
     sys.path.insert(0, os.path.dirname(_HERE))
 
+from echo_kit import combat as CB
 from echo_kit import dialogue as DLG
 from echo_kit import game_state as GS
+from echo_kit import josh_beats as JB
+from echo_kit import state_diffs as SD
+from echo_kit import time_travel as TT
 from echo_kit import intro_beats as IB
 from echo_kit import intro_validate as IV
 from echo_kit import lighting as LT
@@ -200,13 +204,18 @@ def _lights_from_source(path, name):
     against the intro_beats map names."""
     names = {"MAP_HOME": IB.MAP_HOME, "MAP_FUNERAL": IB.MAP_FUNERAL,
              "MAP_KILLERS": IB.MAP_KILLERS, "MAP_LAB": IB.MAP_LAB,
-             "MAP_HUB": QB.MAP_HUB}
+             "MAP_HUB": QB.MAP_HUB,
+             "MAP_RIVERSIDE": JB.MAP_RIVERSIDE, "MAP_SEWERS": JB.MAP_SEWERS,
+             "MAP_FAR": JB.MAP_FAR, "MAP_CAMPUS": JB.MAP_CAMPUS,
+             "MAP_MIAMI": JB.MAP_MIAMI}
 
     def ev(node):
         if isinstance(node, ast.Constant):
             return node.value
         if isinstance(node, ast.Name):
             return names[node.id]
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "JB":
+            return getattr(JB, node.attr)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -ev(node.operand)
         if isinstance(node, (ast.List, ast.Tuple)):
@@ -226,7 +235,7 @@ def _lights_from_source(path, name):
 
 def _dialogue():
     print("-- dialogue: real choices, timed auto-pick, effects --")
-    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE)
+    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE)
     FAILURES.extend(errors)
     # every dialogue beat in the beat data has a DIALOGUE entry
     for b in IB.BEATS:
@@ -304,7 +313,9 @@ def _lighting():
     print("-- lighting: plan, bounds, beat multipliers --")
     intro_lights = _lights_from_source("intro_levels.py", "LIGHTS")
     hub_lights = _lights_from_source("hub_levels.py", "LIGHTS")
-    FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS))
+    josh_lights = _lights_from_source("josh_levels.py", "LIGHTS")
+    FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
+                                         JB.BEATS, josh_lights))
     # every intro map has lights, and the plan counts match the data
     for map_name, lights in intro_lights.items():
         plan = LT.light_plan(map_name, lights)
@@ -396,6 +407,223 @@ def _hub_levels():
             check(all(s in TL.STATES for s in states), "prop %s names an unknown state" % label)
 
 
+
+def _josh():
+    print("-- josh arc: 61 beats, chapters 7-19 + E, triggers in bounds --")
+    check(len(JB.BEATS) == 61, "josh beats are %d, expected 61" % len(JB.BEATS))
+    ids = [b["id"] for b in JB.BEATS]
+    check(len(ids) == len(set(ids)), "duplicate josh beat ids")
+    for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
+        check(map_name in JB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
+        check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
+        check(len(JB.chapter_beats(chapter)) >= 2, "chapter %s has < 2 beats" % chapter)
+        check(JB.next_beat(chapter, set()) == JB.chapter_beats(chapter)[0],
+              "%s first beat mismatch" % chapter)
+    for b in JB.BEATS:
+        check(b["map"] == JB.CHAPTERS[b["chapter"]][0],
+              "%s map %s does not match chapter %s map" % (b["id"], b["map"], b["chapter"]))
+        trig = JB.TRIGGERS.get(b["trigger"])
+        check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
+        if trig:
+            check(trig[3] == b["id"], "%s trigger %s names beat %s" % (b["id"], b["trigger"], trig[3]))
+            inside2(trig[1], JB.MAP_BOUNDS[b["map"]][:4], "%s trigger %s" % (b["id"], b["trigger"]))
+        inside2(b["checkpoint"], JB.MAP_BOUNDS[b["map"]][:4], "%s checkpoint" % b["id"])
+        if b["id"] in JB.CHECKLIST:
+            for tid, _label in JB.CHECKLIST[b["id"]]:
+                check(tid in JB.TRIGGERS, "%s checklist entry %s missing" % (b["id"], tid))
+                check(JB.TRIGGERS[tid][3] == b["id"], "%s checklist entry %s names the wrong beat" % (b["id"], tid))
+        if b["mechanic"].startswith("dialogue"):
+            check(b["id"] in JB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % b["id"])
+        if b["mechanic"].startswith("puzzle"):
+            check(b["id"] in PZ.PUZZLES, "%s puzzle beat has no PUZZLES entry" % b["id"])
+    for tid, (kind, c, size, beat, _text, extra) in JB.TRIGGERS.items():
+        b = JB.beat(beat)
+        check(b is not None, "trigger %s names unknown beat %s" % (tid, beat))
+        if b is not None:
+            inside2(c, JB.MAP_BOUNDS[b["map"]][:4], "trigger %s" % tid)
+        if kind == "shift":
+            check("to" in extra, "shift trigger %s has no destination" % tid)
+            if b is not None:
+                inside2(extra["to"], JB.MAP_BOUNDS[b["map"]][:4], "shift %s destination" % tid)
+            if "ripple" in extra:
+                frm, to = extra["ripple"]
+                check(frm in TL.STATES and to in TL.STATES, "shift %s ripple names an unknown state" % tid)
+                check(TL.ORDER.index(to) > TL.ORDER.index(frm), "shift %s ripple goes backwards" % tid)
+        if kind == "collectible":
+            check(extra.get("mesh"), "collectible %s has no mesh" % tid)
+        if kind in ("hold", "sight"):
+            check(float(extra.get("hold", 0)) > 0, "%s %s has no hold time" % (kind, tid))
+        if kind == "combat":
+            check(extra.get("waves") and extra.get("shooter") in CB.SHOOTERS,
+                  "combat trigger %s has no waves / bad shooter" % tid)
+        if kind == "puzzle":
+            check(extra.get("puzzle") in PZ.PUZZLES, "puzzle trigger %s names an unknown puzzle" % tid)
+    for map_name, marks in JB.MARKS.items():
+        for name, (x, y, _z, _yaw) in marks.items():
+            inside2((x, y), JB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
+    # fixed points are stated, not resolved: Ava's death, Rivers' suicide,
+    # and the final library shot must say so in the beat data.
+    check("FIXED POINT" in JB.beat("J15.4")["objective"] or "FIXED POINT" in JB.beat("J15.4")["mechanic"]
+          or "fixed point" in JB.beat("J15.4")["on_done"].lower(),
+          "J15.4 does not say Ava's death is a fixed point")
+    check("UNRESOLVED" in JB.beat("J19.4")["mechanic"] or "UNRESOLVED" in JB.beat("J19.4")["on_done"],
+          "J19.4 does not say the final shot is unresolved")
+    check("1992" in JB.beat("J17.3")["objective"] or "1992" in JB.beat("J17.3")["name"],
+          "J17.3 does not use the script's 1992 portal date")
+    # the J19.2 choice is recorded only: dialogue.py must have NO effect for it
+    check(("J19.2", "kill_him") not in DLG.CHOICE_EFFECTS
+          and ("J19.2", "spare_him") not in DLG.CHOICE_EFFECTS,
+          "J19.2 has a choice effect — the final-shot outcome is not Hunter's to decide here")
+
+
+def _josh_handoffs():
+    print("-- josh handoffs: hub -> josh, campus -> miami, miami -> epilogue --")
+    gs = GS.GameState(chapter="7", timeline_sid="S1")
+    check(gs.handoff_hub_to_josh() == "L_Josh_Riverside", "hub->josh handoff map wrong")
+    check(gs.chapter == "7" and "josh_arc_start" in gs.flags, "hub->josh handoff state wrong")
+    gs2 = GS.GameState(chapter="17", timeline_sid="S4")
+    gs2.complete_beat("J17.4")
+    check(gs2.handoff_campus_to_miami() == "L_Miami1989", "campus->miami handoff map wrong")
+    check(gs2.chapter == "18" and gs2.timeline_sid == "S5", "campus->miami did not reach S5/ch. 18")
+    check("miami_unlocked" in gs2.flags, "campus->miami flag missing")
+    gs3 = GS.GameState(chapter="19", timeline_sid="S5")
+    check(gs3.handoff_miami_to_epilogue() == "L_Prologue_Gala", "miami->epilogue handoff map wrong")
+    check(gs3.chapter == "E" and "final_ripple_unresolved" in gs3.flags,
+          "miami->epilogue did not flag the unresolved final shot")
+    # chapter maps agree with the beat data
+    for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
+        check(GS.CHAPTER_MAP[chapter][0] == map_name,
+              "CHAPTER_MAP %s is %s, josh beats say %s" % (chapter, GS.CHAPTER_MAP[chapter][0], map_name))
+        check(GS.CHAPTER_MAP[chapter][1] == sid,
+              "CHAPTER_MAP %s state is %s, josh beats say %s" % (chapter, GS.CHAPTER_MAP[chapter][1], sid))
+
+
+def _state_diffs():
+    print("-- timeline states S1b-S5 as playable diffs --")
+    FAILURES.extend(SD.validate_state_diffs())
+    # every ripple in the josh beats is a ladder step
+    ladder = {(f, t) for f, t, _c, _w in SD.STATE_LADDER}
+    for tid, (kind, _c, _s, _b, _t, extra) in JB.TRIGGERS.items():
+        if kind == "shift" and "ripple" in extra:
+            check(tuple(extra["ripple"]) in ladder,
+                  "josh ripple %s (%s->%s) is not a ladder step" % (tid, extra["ripple"][0], extra["ripple"][1]))
+
+
+def _combat():
+    print("-- combat / stealth: detection, cover, firefights, spider, elevator --")
+    FAILURES.extend(CB.validate_combat())
+    # the josh combat beats use the Firefight the validator just ran
+    for b in JB.BEATS:
+        trig = JB.TRIGGERS.get(b["trigger"])
+        if trig and trig[0] == "combat":
+            f = CB.Firefight(trig[5]["shooter"], trig[5]["waves"])
+            check(f.ammo == CB.SHOOTERS[trig[5]["shooter"]]["ammo"],
+                  "%s firefight ammo wrong" % b["id"])
+            check(CB.hit_chance(trig[5]["shooter"], 500.0) > CB.hit_chance("josh", 500.0) or trig[5]["shooter"] == "josh",
+                  "%s: a squad shooter should out-shoot Josh at 500 cm" % b["id"])
+
+
+def _time_travel():
+    print("-- player time travel: field rig, anchors, fixed points --")
+    FAILURES.extend(TT.validate_time_travel())
+    # the J13B.2 beat is the rig unlock, and A5 stays locked until J17.4
+    check(JB.beat("J13B.2") is not None and "UNLOCK" in JB.beat("J13B.2")["mechanic"].upper()
+          or "unlock" in JB.beat("J13B.2")["on_done"].lower(),
+          "J13B.2 does not say time travel unlocks")
+    check(TT.ANCHORS["A5"]["unlocked_by"] == "17", "1989 Miami anchor unlock is not ch. 17")
+
+
+def _josh_dialogue():
+    print("-- josh dialogue: every dialogue beat has choices, J19.2 has no effect --")
+    # Validate the Josh dialogue entries on their own: validate_dialogue()
+    # checks every CHOICE_EFFECTS entry against the dicts passed, so it
+    # cannot be called with JB alone (it would flag the intro/quest
+    # effects as unknown). Check the JB entries and the JB effects here.
+    for bid, raw in JB.DIALOGUE.items():
+        try:
+            DLG.normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            FAILURES.append(str(exc))
+    for (bid, tag) in DLG.CHOICE_EFFECTS:
+        if bid not in JB.DIALOGUE:
+            continue
+        tags = [c["tag"] for c in DLG.normalize_choices(bid, JB.DIALOGUE[bid], "tag_text_response")]
+        check(tag in tags, "CHOICE_EFFECTS %s/%s has no such choice" % (bid, tag))
+    for bid, raw in JB.DIALOGUE.items():
+        try:
+            choices = DLG.normalize_choices(bid, raw, "tag_text_response")
+            check(len(choices) >= 2, "%s has < 2 dialogue choices" % bid)
+        except ValueError as exc:
+            FAILURES.append(str(exc))
+    # timed josh choices: the knife (10 s) and the epilogue speech (10 s)
+    for bid in ("J13.3", "JE.2"):
+        check(DLG.TIMED_SECONDS.get(bid) == 10.0, "%s timed seconds are not 10" % bid)
+
+
+def _josh_levels():
+    print("-- josh geometry (parsed from josh_levels.py) --")
+    src = open(os.path.join(_HERE, "josh_levels.py"), encoding="utf-8").read()
+    tree = ast.parse(src)
+    assign = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assign[node.targets[0].id] = node.value
+    def ev(node, ctx=None):
+        ctx = ctx or {}
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in ctx:
+                return ctx[node.id]
+            return {"GROUND": JB.GROUND, "ROOF": JB.ROOF, "CEIL": 340.0, "WALL": 20.0}.get(node.id, node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "JB":
+            return getattr(JB, node.attr)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return ev(node.left, ctx) + ev(node.right, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return ev(node.left, ctx) * ev(node.right, ctx)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e, ctx) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            out = {}
+            for k, v in zip(node.keys, node.values):
+                out[ev(k)] = ev(v)
+            return out
+        return None
+    districts = ev(assign["DISTRICTS"])
+    props = ev(assign["PROPS"])
+    lights = ev(assign["LIGHTS"])
+    npcs = ev(assign["NPCS"])
+    for map_name, dlist in districts.items():
+        bounds = JB.MAP_BOUNDS[map_name]
+        for label, mn, mx in dlist:
+            inside2(mn, bounds[:4], "district %s.%s min" % (map_name, label))
+            inside2(mx, bounds[:4], "district %s.%s max" % (map_name, label))
+        dmap = {label: (mn, mx) for label, mn, mx in dlist}
+        for label, centre, _size, district, states in props.get(map_name, []):
+            check(district in dmap, "prop %s names unknown district %s" % (label, district))
+            if district in dmap:
+                mn, mx = dmap[district]
+                check(mn[0] <= centre[0] <= mx[0] and mn[1] <= centre[1] <= mx[1],
+                      "prop %s is outside district %s" % (label, district))
+            if states:
+                check(all(s in TL.STATES for s in states), "prop %s names an unknown state" % label)
+        for name, loc, _yaw in npcs.get(map_name, []):
+            inside2(loc, bounds[:4], "npc %s.%s" % (map_name, name))
+        for label, loc, kelvin, cd, radius in lights.get(map_name, []):
+            inside2(loc, bounds[:4], "light %s.%s" % (map_name, label))
+            check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
+                  "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
+    # every josh map has districts, props, lights and NPCs
+    for map_name in (JB.MAP_RIVERSIDE, JB.MAP_SEWERS, JB.MAP_FAR, JB.MAP_CAMPUS, JB.MAP_MIAMI):
+        check(map_name in districts and districts[map_name], "%s has no districts" % map_name)
+        check(map_name in props and props[map_name], "%s has no props" % map_name)
+        check(map_name in lights and lights[map_name], "%s has no lights" % map_name)
+        check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
+
+
 def main():
     print("== echo_validate: full playable game ==")
     IV.main()
@@ -409,13 +637,20 @@ def main():
     _patrols()
     _lighting()
     _vehicles()
+    _josh()
+    _josh_handoffs()
+    _state_diffs()
+    _combat()
+    _time_travel()
+    _josh_dialogue()
+    _josh_levels()
     _hub_levels()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel")
     return 0
 
 

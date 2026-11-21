@@ -45,12 +45,23 @@ CHAPTER_MAP = {
     "4": ("L_Intro_RiversHome", "S0"),
     "5": ("L_Intro_Lab", "S0"),
     "6": ("L_Trial1_Riverside2008", "S0"),
-    "7": ("L_Hub_Lakemont", "S1"),
-    "9b": ("L_Hub_Lakemont", "S2"),
-    "12": ("L_Hub_Lakemont", "S3"),
-    "14": ("L_Hub_Lakemont", "S3"),
-    "18": ("L_Hub_Miami1989", "S5"),
-    "19": ("L_Hub_Miami1989", "S5"),
+    "7": ("L_Josh_Riverside", "S1"),
+    "8": ("L_Josh_Riverside", "S2"),
+    "9": ("L_Josh_Riverside", "S2"),
+    "9b": ("L_Josh_Riverside", "S2"),
+    "10": ("L_Josh_Riverside", "S2"),
+    "11": ("L_Josh_Sewers", "S2"),
+    "11b": ("L_Josh_Riverside", "S2"),
+    "12": ("L_Josh_FAR", "S3"),
+    "13": ("L_Josh_FAR", "S3"),
+    "13b": ("L_Josh_FAR", "S3"),
+    "13c": ("L_Josh_Riverside", "S3"),
+    "14": ("L_Josh_Sewers", "S3a"),
+    "15": ("L_Josh_Campus", "S3a"),
+    "16": ("L_Josh_Campus", "S4"),
+    "17": ("L_Josh_Campus", "S4"),
+    "18": ("L_Miami1989", "S5"),
+    "19": ("L_Miami1989", "S5"),
     "E": ("L_Prologue_Gala", "S5"),
 }
 
@@ -111,6 +122,29 @@ class GameState:
         self.flags.add("trial1_complete")
         return TRIAL1_TO_S1["to_map"]
 
+    def handoff_hub_to_josh(self):
+        """Hub ch. 7: Josh wakes in the ripple — the Josh arc starts."""
+        self.set_chapter("7")
+        self.flags.add("josh_arc_start")
+        return "L_Josh_Riverside"
+
+    def handoff_campus_to_miami(self):
+        """Ch. 17 J17.4: the portal jump — S4 -> S5, 1989 Miami."""
+        self.complete_beat("J17.4")
+        self.set_chapter("18")
+        self.advance_timeline("S5")
+        self.flags.add("miami_unlocked")
+        return "L_Miami1989"
+
+    def handoff_miami_to_epilogue(self):
+        """Ch. 19 J19.4: the final ripple — black, then the epilogue.
+        The final shot itself is UNRESOLVED (design doc Q1); this
+        handoff moves the chapter, it does not decide who fired."""
+        self.complete_beat("J19.4")
+        self.set_chapter("E")
+        self.flags.add("final_ripple_unresolved")
+        return "L_Prologue_Gala"
+
     # -- timeline ----------------------------------------------------------
     def advance_timeline(self, to_sid):
         """Move the world state; expire quests that don't survive the move.
@@ -120,8 +154,13 @@ class GameState:
         are removed from any in-progress list the caller tracks.
         """
         diff = self._world.advance(to_sid)
+        # Dedupe by quest id, not by (quest, from, to): timeline.py's
+        # per-state erased_quests lists overlap (a quest can be listed
+        # as erased by two states in a row), and the Erased log is a
+        # list of quests, not of moves. quests.py (available_in) is
+        # the arbiter of whether a quest survives a move.
         for qid, _frm, _to in self._world.erased_log:
-            if (qid, _frm, _to) not in self.erased_log:
+            if qid not in self.erased_quests():
                 self.erased_log.append((qid, _frm, _to))
         self.timeline_sid = to_sid
         return diff

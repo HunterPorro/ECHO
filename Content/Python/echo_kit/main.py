@@ -28,6 +28,13 @@
                         lights applied by lighting.py)
     hub_level         - L_Hub_Lakemont (districts, wall + roof, ghost lab, quest triggers;
                         the quest director runs in PIE, see quest_runtime.py)
+  Josh arc (chapters 7-19 + E, never part of 'all'):
+    josh              - = josh_level (greybox v0.1: the five Josh maps,
+                        lights applied by lighting.py)
+    josh_level        - L_Josh_Riverside, L_Josh_Sewers, L_Josh_FAR,
+                        L_Josh_Campus, L_Miami1989 (beats in josh_beats.py;
+                        the josh director runs in PIE, see josh_runtime.py)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
     Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
@@ -74,6 +81,8 @@ def run(stages=None, quit_editor=None):
         want |= {"intro_level"}
     if "hub" in want:
         want |= {"hub_level"}
+    if "josh" in want:
+        want |= {"josh_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -179,6 +188,12 @@ def run(stages=None, quit_editor=None):
         from . import hub_levels
         with U.step("hub level (greybox v0.1)"):
             hub_levels.build_all()
+
+    # ---------------------------------------------------------------- Josh arc (chapters 7-19 + E)
+    if "josh_level" in want:
+        from . import josh_levels
+        with U.step("josh levels (greybox v0.1)"):
+            josh_levels.build_all()
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)

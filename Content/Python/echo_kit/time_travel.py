@@ -1,0 +1,195 @@
+"""Player time travel — the field portal rig (design doc ch. 5, ch. 13b).
+
+Pure logic, no `unreal` import. Josh cannot travel at all until ch. 13b
+("The Tether"): the F.A.R. salvaged a Death Squad car from the ch. 10
+convoy, and inside it is a field portal rig. Before that he only SEES
+other timelines through Timeline Sight. After it, he can GO — to the
+anchor eras only, never to a free date.
+
+Rules (design doc ch. 5, kept exactly):
+    - Anchors are fixed, hand-built maps. No free choice of date.
+    - Micro-ripples: small acts in an anchor change FACTS in the present
+      state, not the whole state (warn a shopkeeper, leave a note, pick
+      up a keycard). Tracked as flags in the shared GameState.
+    - Fixed points are protected: Isabella's death, Cortaz's death, the
+      Capone / Khan erasures, Ava's death. Interfering triggers a
+      "paradox snap-back" and a headache spike. This keeps the story
+      intact. If Hunter wants a "save Ava" branch, this is where it
+      would go (design doc Q2) — it is NOT built here.
+    - No rollback: travel cannot restore a previous macro state.
+      Expired side quests stay lost.
+    - Cost: each jump fills the headache meter (+30). Overuse causes
+      blackouts (headache 100 = the director blocks travel until rest).
+
+The script's date mismatches are NOT resolved here (design doc Q10):
+Josh types "1992 Jan 1" and arrives "January 3rd 1989". The portal
+puzzle in ch. 17 uses the script's own numbers and the doc flags the
+mismatch as open. Do not invent a reconciled date.
+"""
+from . import game_state as GS
+
+JUMP_HEADACHE = 30.0
+BLACKOUT_HEADACHE = 100.0
+
+# Anchor eras (design doc ch. 5). `map` is the level the anchor plays on;
+# `unlocked_by` is the chapter that opens it (None = open from the start
+# of the Josh arc, i.e. the ones Rivers already visited).
+ANCHORS = {
+    "A1": {"name": "2008, the alley and the bodega block", "date": "Jan 22, 2008",
+           "map": "L_Trial1_Riverside2008", "chapter": "6",
+           "summary": "Revisit Rivers' first crime scene; watch Rivers, Tyler and John from hiding; meet Josh's dad, alive and younger.",
+           "unlocked_by": "6"},
+    "A2": {"name": "2010, the bodega robbery day", "date": "Jan 22, 2010",
+           "map": "L_Josh_Riverside", "chapter": "13b+",
+           "summary": "Witness the original robbery through Timeline Sight. Side content around the bodega.",
+           "unlocked_by": "13b"},
+    "A3": {"name": "The night of Isabella's robbery", "date": "year unstated",
+           "map": "L_Intro_RiversHome", "chapter": "13b+",
+           "summary": "A crowded night: the original robbers, Rivers' Death Squad ambush, and Josh, all present. Mostly observe, high risk.",
+           "unlocked_by": "13b"},
+    "A4": {"name": "Early-1900s Chicago", "date": "early 1900s",
+           "map": "L_Josh_Riverside", "chapter": "13b+",
+           "summary": "Death Squad raid aftermath: a young Capone's apartment. A real-world noir-era map.",
+           "unlocked_by": "13b"},
+    "A5": {"name": "1989 Miami", "date": "Jan 3, 1989",
+           "map": "L_Miami1989", "chapter": "18",
+           "summary": "The finale map; locked until chapter 18.",
+           "unlocked_by": "17"},
+    "A6": {"name": "1978 Riverside", "date": "1978",
+           "map": "L_Josh_Riverside", "chapter": "6b+",
+           "summary": "Rivers' Trial 2 (the tenement fire). Josh can revisit it after 13b to find Rivers' journal pages and Echoes.",
+           "unlocked_by": "13b"},
+    "A7": {"name": "1990s Midtown", "date": "1990s",
+           "map": "L_Josh_Riverside", "chapter": "6c+",
+           "summary": "Rivers' Trial 3 (the councilman). Josh can revisit it after 13b.",
+           "unlocked_by": "13b"},
+}
+
+# Fixed points (design doc ch. 5): interfering with one of these snaps
+# the player back. The list is the script's key events, nothing more.
+FIXED_POINTS = [
+    "isabella_death",      # Isabella is shot in the robbery (ch. 1, S0)
+    "cortaz_death",        # Cortaz is shot in Trial 1 (ch. 6)
+    "capone_erasure",      # the Death Squad kills young Capone (ch. 8)
+    "khan_erasure",        # the Death Squad kills Genghis Khan as a child (ch. 8)
+    "ava_death",           # Ava is killed on comms in the campus (ch. 15)
+    "rivers_suicide",      # Rivers shoots himself in the lab (ch. 17)
+]
+
+# Micro-ripples: small acts in an anchor that change a fact in the
+# present. (anchor, act) -> (flag, present-state effect).
+MICRO_RIPPLES = {
+    ("A2", "warn_shopkeeper"): ("warned_shopkeeper",
+                                "The shopkeeper's store is open in the present."),
+    ("A2", "leave_note"): ("note_in_wall",
+                           "A note you left in 2010 is still in the wall."),
+    ("A2", "take_keycard"): ("keycard_2010",
+                             "A 2010 keycard opens a door in S3."),
+    ("A1", "meet_dad"): ("met_dad_young",
+                         "Your dad half-remembers a stranger from 2008."),
+    ("A6", "save_child"): ("saved_child_1978",
+                           "A child from the 1978 fire is alive in the present."),
+}
+
+
+def travel_unlocked(gs):
+    """Has Josh got the field portal rig (ch. 13b)?"""
+    return "field_rig" in gs.flags or gs.chapter in (
+        "13b", "13c", "14", "15", "16", "17", "18", "19", "E")
+
+
+def anchors_available(gs):
+    """Anchor ids Josh can travel to right now."""
+    if not travel_unlocked(gs):
+        return []
+    out = []
+    for aid, a in ANCHORS.items():
+        # A5 (1989 Miami) is locked until ch. 17 is done; A1 is the
+        # Trial 1 map, always open as a revisit after 13b.
+        if aid == "A5" and not gs.did_beat("J17.4"):
+            continue
+        out.append(aid)
+    return out
+
+
+def jump(gs, anchor_id):
+    """Attempt a jump. Returns (ok, message). Pure: mutates gs (headache,
+    flags) on success, and on a paradox snap-back."""
+    if anchor_id not in ANCHORS:
+        raise ValueError("unknown anchor %r (try: %s)" % (anchor_id, ", ".join(ANCHORS)))
+    if not travel_unlocked(gs):
+        return False, "No field rig yet. The F.A.R. salvages it in ch. 13b — until then, you can only SEE other timelines."
+    if gs.headache >= BLACKOUT_HEADACHE:
+        return False, "Headache 100 — blackout. Rest before you travel again."
+    if anchor_id not in anchors_available(gs):
+        return False, "%s is locked until ch. 17 is done." % ANCHORS[anchor_id]["name"]
+    gs.add_headache(JUMP_HEADACHE)
+    gs.flags.add("travelled_" + anchor_id)
+    return True, "Jump: %s (%s). Headache +%.0f (now %.0f)." % (
+        ANCHORS[anchor_id]["name"], ANCHORS[anchor_id]["date"],
+        JUMP_HEADACHE, gs.headache)
+
+
+def touch_fixed_point(gs, point):
+    """Try to interfere with a fixed point. Always snaps back.
+    Returns (ok=False, message) and adds a headache spike."""
+    if point not in FIXED_POINTS:
+        raise ValueError("unknown fixed point %r" % point)
+    gs.add_headache(25.0)
+    return False, ("PARADOX SNAP-BACK: %s is a fixed point. The timeline "
+                   "throws you out. Headache +25 (now %.0f)." % (point, gs.headache))
+
+
+def micro_ripple(gs, anchor_id, act):
+    """Do a small act in an anchor. Returns (ok, message)."""
+    key = (anchor_id, act)
+    if key not in MICRO_RIPPLES:
+        raise ValueError("no micro-ripple %r in %s" % (act, anchor_id))
+    flag, effect = MICRO_RIPPLES[key]
+    if flag in gs.flags:
+        return True, "Already done: %s" % effect
+    gs.flags.add(flag)
+    return True, "Micro-ripple: %s" % effect
+
+
+def validate_time_travel():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    gs = GS.GameState()
+    if travel_unlocked(gs):
+        errors.append("time travel unlocked at chapter P (should need ch. 13b)")
+    if anchors_available(gs):
+        errors.append("anchors available before the field rig")
+    ok, _m = jump(gs, "A1")
+    if ok:
+        errors.append("jump succeeded before the field rig")
+    gs.flags.add("field_rig")
+    if not travel_unlocked(gs):
+        errors.append("time travel still locked with the field rig flag")
+    ok, _m = jump(gs, "A1")
+    if not ok or gs.headache != JUMP_HEADACHE:
+        errors.append("jump with the rig failed or cost the wrong headache: %s" % gs.headache)
+    ok, _m = jump(gs, "A5")
+    if ok:
+        errors.append("1989 Miami jump succeeded before ch. 17 is done")
+    gs.complete_beat("J17.4")
+    if "A5" not in anchors_available(gs):
+        errors.append("1989 Miami still locked after J17.4")
+    ok, _m = touch_fixed_point(gs, "ava_death")
+    if ok:
+        errors.append("touching a fixed point (Ava's death) did not snap back")
+    if gs.headache < JUMP_HEADACHE + 25.0:
+        errors.append("paradox snap-back did not add headache")
+    ok, _m = micro_ripple(gs, "A2", "warn_shopkeeper")
+    if not ok or "warned_shopkeeper" not in gs.flags:
+        errors.append("micro-ripple did not set its flag")
+    try:
+        micro_ripple(gs, "A2", "explode_bodega")
+        errors.append("micro-ripple accepted an unknown act")
+    except ValueError:
+        pass
+    for aid, a in ANCHORS.items():
+        if a["map"] not in ("L_Trial1_Riverside2008", "L_Josh_Riverside",
+                            "L_Intro_RiversHome", "L_Miami1989"):
+            errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
+    return errors

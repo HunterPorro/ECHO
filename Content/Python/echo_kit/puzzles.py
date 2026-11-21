@@ -56,6 +56,37 @@ TARGET_FILES = {
     "cole": ("Dana Cole — fraud, 2016. No violence. Wrong target.", False),
 }
 
+# J09.2: the chalkboard — Josh links 3 pieces of evidence to the cause.
+# (Script pp. 13-18: the bodega, the fire, Rivers.) The "suspects" here
+# are the causes Josh is testing; only one link per piece is right.
+CHALK_EVIDENCE = {
+    "chalk_bodega": ("Evidence 1 — the bodega: Dad alive in one timeline, dead in the other", "rivers"),
+    "chalk_fire": ("Evidence 2 — the fire: a tenement that burned, then did not", "rivers"),
+    "chalk_school": ("Evidence 3 — the school: a textbook that changed mid-lesson", "rivers"),
+}
+CHALK_CAUSES = {
+    "rivers": "Cause — Dr. Rivers, editing time",
+    "war": "Cause — the war itself (a decoy: the war is the effect, not the cause)",
+    "josh": "Cause — Josh himself (a decoy: he remembers it, he did not cause it)",
+    "chance": "Cause — chance (a decoy: nothing here is chance)",
+}
+
+# J11.1: the sewer plan — place the 3 steps in order (manhole, junction, door).
+SEWER_STEPS = [
+    ("step_manhole", "1. Down the manhole, behind the protest"),
+    ("step_junction", "2. The junction, under the plaza"),
+    ("step_door", "3. Up through the campus door, Dylan's foot in it"),
+]
+
+# J17.3: set the portal — pick the date. The script's own numbers
+# (screen: "1992 Jan 1", arrival: Jan 3, 1989) do not reconcile; the
+# puzzle uses the script's numbers and flags the mismatch (design Q10).
+PORTAL_DATES = {
+    "1992": ("1992 Jan 1 — the date on the lab screen. Correct, as written.", True),
+    "1989": ("1989 Jan 3 — where you actually arrive. The screen does not say this.", False),
+    "2008": ("2008 Jan 22 — Trial 1. Already done. Wrong portal.", False),
+}
+
 PUZZLES = {
     "R03": {"type": "link", "beat": "R03",
             "prompt": "Link each CCTV still to the suspect in it (3 links, any order)."},
@@ -63,7 +94,22 @@ PUZZLES = {
             "prompt": "Place the 3 equations on the whiteboard, in order."},
     "S03": {"type": "pick", "beat": "S03",
             "prompt": "Pick the test target. One file is the right one."},
+    "J09.2": {"type": "link", "beat": "J09.2",
+              "prompt": "Link each piece of evidence to the cause (3 links, any order)."},
+    "J11.1": {"type": "order", "beat": "J11.1",
+              "prompt": "Place the 3 sewer steps in order."},
+    "J17.3": {"type": "pick", "beat": "J17.3",
+              "prompt": "Pick the portal date. One date is the one on the screen."},
 }
+
+# Per-beat datasets, so link / place / pick work for every puzzle:
+# link: beat -> (items {id: (label, correct)}, options {id: label})
+LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
+                 "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES)}
+# order: beat -> [(id, label), ...] in the right order
+ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS}
+# pick: beat -> {id: (label, correct)}
+PICK_DATASETS = {"S03": TARGET_FILES, "J17.3": PORTAL_DATES}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -87,20 +133,21 @@ class PuzzleSession:
     def present_lines(self):
         lines = ["PUZZLE (%s): %s" % (self.beat_id, PUZZLES[self.beat_id]["prompt"])]
         if self.kind == "link":
-            for sid, (label, _correct) in BOARD_STILLS.items():
+            items, options = LINK_DATASETS[self.beat_id]
+            for sid, (label, _correct) in items.items():
                 got = self.links.get(sid)
-                lines.append("  %s — %s" % (sid, ("linked: " + BOARD_SUSPECTS[got].split(" — ")[0]) if got else label))
-            lines.append("  Suspects: " + ", ".join("%s (%s)" % (k, v.split(" — ")[0]) for k, v in BOARD_SUSPECTS.items()))
-            lines.append("  Answer with D.link(\"cctv_alley\", \"grey_coat\")")
+                lines.append("  %s — %s" % (sid, (("linked: " + options[got].split(" — ")[0]) if got else label)))
+            lines.append("  Options: " + ", ".join("%s (%s)" % (k, v.split(" — ")[0]) for k, v in options.items()))
+            lines.append("  Answer with D.link(\"%s\", \"%s\")" % (next(iter(items)), next(iter(options))))
         elif self.kind == "order":
-            for i, (eid, label) in enumerate(FORMULA_EQUATIONS, 1):
+            for i, (eid, label) in enumerate(ORDER_DATASETS[self.beat_id], 1):
                 placed = eid in self.placed
                 lines.append("  %d. %s %s" % (i, label, "(placed)" if placed else ""))
             lines.append("  Answer with D.place(1) / D.place(2) / D.place(3), in order.")
         else:
-            for fid, (label, _ok) in TARGET_FILES.items():
+            for fid, (label, _ok) in PICK_DATASETS[self.beat_id].items():
                 lines.append("  %s — %s" % (fid, label))
-            lines.append("  Answer with D.pick(\"cortaz\")")
+            lines.append("  Answer with D.pick(\"%s\")" % next(iter(PICK_DATASETS[self.beat_id])))
         if self.wrong:
             lines.append("  Wrong tries: %d" % self.wrong)
         return lines
@@ -110,12 +157,14 @@ class PuzzleSession:
         if self.wrong < HINT_AFTER_WRONG:
             return "Keep looking. (%d wrong so far — a hint unlocks at %d.)" % (self.wrong, HINT_AFTER_WRONG)
         if self.kind == "link":
-            missing = [s for s in BOARD_STILLS if s not in self.links]
-            return "Hint: start with %s — match the coat, not the time." % missing[0]
+            items, _options = LINK_DATASETS[self.beat_id]
+            missing = [s for s in items if s not in self.links]
+            return "Hint: start with %s — match the evidence, not the date." % missing[0]
         if self.kind == "order":
-            nxt = FORMULA_EQUATIONS[len(self.placed)][1]
-            return "Hint: the next equation is about %s." % nxt.split(" — ")[0]
-        return "Hint: the target killed someone. Read the files again."
+            items = ORDER_DATASETS[self.beat_id]
+            nxt = items[len(self.placed)][1]
+            return "Hint: the next one is about %s." % nxt.split(". ", 1)[-1]
+        return "Hint: the right one is the one the screen already says. Read it again."
 
     # -- answers -----------------------------------------------------------
     def link(self, still_id, suspect_id):
@@ -124,13 +173,14 @@ class PuzzleSession:
             raise ValueError("beat %s is not a link puzzle" % self.beat_id)
         if self.done:
             return True, "Already solved."
-        if still_id not in BOARD_STILLS:
-            raise ValueError("unknown still %r (try: %s)" % (still_id, ", ".join(BOARD_STILLS)))
-        if suspect_id not in BOARD_SUSPECTS:
+        items, options = LINK_DATASETS[self.beat_id]
+        if still_id not in items:
+            raise ValueError("unknown still %r (try: %s)" % (still_id, ", ".join(items)))
+        if suspect_id not in options:
             raise ValueError("unknown suspect %r" % suspect_id)
         if still_id in self.links:
             return True, "%s is already linked." % still_id
-        correct = BOARD_STILLS[still_id][1]
+        correct = items[still_id][1]
         if suspect_id != correct:
             self.wrong += 1
             msg = "No — that is not who is in %s." % still_id
@@ -138,9 +188,9 @@ class PuzzleSession:
                 msg += " (Shape: %s belongs to %s.)" % (still_id, correct)
             return False, msg
         self.links[still_id] = suspect_id
-        if len(self.links) == len(BOARD_STILLS):
+        if len(self.links) == len(items):
             self.done = True
-            return True, "All three linked. The algorithm has them. An address. Tonight."
+            return True, "All three linked."
         return True, "Linked (%d/3)." % len(self.links)
 
     def place(self, number):
@@ -149,14 +199,15 @@ class PuzzleSession:
             raise ValueError("beat %s is not an order puzzle" % self.beat_id)
         if self.done:
             return True, "Already solved."
+        items = ORDER_DATASETS[self.beat_id]
         try:
             idx = int(number) - 1
         except (TypeError, ValueError):
-            raise ValueError("place() needs an equation number, 1..%d" % len(FORMULA_EQUATIONS))
-        if not 0 <= idx < len(FORMULA_EQUATIONS):
-            raise ValueError("equation %r out of range (1..%d)" % (number, len(FORMULA_EQUATIONS)))
-        want = FORMULA_EQUATIONS[len(self.placed)][0]
-        got = FORMULA_EQUATIONS[idx][0]
+            raise ValueError("place() needs a number, 1..%d" % len(items))
+        if not 0 <= idx < len(items):
+            raise ValueError("item %r out of range (1..%d)" % (number, len(items)))
+        want = items[len(self.placed)][0]
+        got = items[idx][0]
         if got != want:
             self.wrong += 1
             msg = "No — %s does not go there yet." % got
@@ -164,9 +215,9 @@ class PuzzleSession:
                 msg += " (Shape: the next one is %s.)" % want
             return False, msg
         self.placed.append(got)
-        if len(self.placed) == len(FORMULA_EQUATIONS):
+        if len(self.placed) == len(items):
             self.done = True
-            return True, "The whiteboard is full. A theory. It needs one person to believe it."
+            return True, "Placed, all in order."
         return True, "Placed (%d/3)." % len(self.placed)
 
     def pick(self, file_id):
@@ -175,9 +226,10 @@ class PuzzleSession:
             raise ValueError("beat %s is not a pick puzzle" % self.beat_id)
         if self.done:
             return True, "Already solved."
-        if file_id not in TARGET_FILES:
-            raise ValueError("unknown file %r (try: %s)" % (file_id, ", ".join(TARGET_FILES)))
-        label, correct = TARGET_FILES[file_id]
+        items = PICK_DATASETS[self.beat_id]
+        if file_id not in items:
+            raise ValueError("unknown file %r (try: %s)" % (file_id, ", ".join(items)))
+        label, correct = items[file_id]
         if not correct:
             self.wrong += 1
             msg = "No — %s" % label.split(" — ", 1)[1] if " — " in label else "No — wrong file."
@@ -186,7 +238,7 @@ class PuzzleSession:
             return False, msg
         self.picked = file_id
         self.done = True
-        return True, "Rivers: \"Perfect. We shall initiate Trial 1 tomorrow.\""
+        return True, "Picked: %s" % label
 
 
 def open_session(beat_id):
@@ -196,8 +248,8 @@ def open_session(beat_id):
 def validate_puzzles():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
-    if set(PUZZLES) != {"R03", "T02", "S03"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03" % sorted(PUZZLES))
+    if set(PUZZLES) != {"R03", "T02", "S03", "J09.2", "J11.1", "J17.3"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/J09.2/J11.1/J17.3" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
@@ -208,6 +260,13 @@ def validate_puzzles():
     correct_files = [f for f, (_l, ok) in TARGET_FILES.items() if ok]
     if correct_files != ["cortaz"]:
         errors.append("target files have %s correct, expected only cortaz" % correct_files)
+    for bid, (items, _opts) in LINK_DATASETS.items():
+        if len({c for _l, c in items.values()}) != 1 and bid == "J09.2":
+            pass  # chalkboard: all three pieces point at Rivers, by design
+        if bid == "R03" and len({c for _l, c in items.values()}) != len(items):
+            errors.append("board stills do not map to distinct suspects")
+    if [f for f, (_l, ok) in PORTAL_DATES.items() if ok] != ["1992"]:
+        errors.append("portal dates have the wrong correct answer (expected 1992)")
     # solve each puzzle the right way and the wrong way, offline
     s = PuzzleSession("R03")
     ok, _m = s.link("cctv_alley", "dark_hood")
@@ -236,4 +295,32 @@ def validate_puzzles():
     ok, _m = s.pick("cortaz")
     if not ok or not s.done:
         errors.append("target puzzle did not complete on cortaz")
+    # the Josh puzzles, solved right and wrong
+    s = PuzzleSession("J09.2")
+    ok, _m = s.link("chalk_bodega", "war")
+    if ok or s.wrong != 1:
+        errors.append("chalkboard puzzle accepted a wrong link")
+    for sid, (_l, c) in CHALK_EVIDENCE.items():
+        ok, _m = s.link(sid, c)
+        if not ok:
+            errors.append("chalkboard puzzle rejected the right link for %s" % sid)
+    if not s.done:
+        errors.append("chalkboard puzzle did not complete after 3 right links")
+    s = PuzzleSession("J11.1")
+    ok, _m = s.place(3)
+    if ok or s.wrong != 1:
+        errors.append("sewer puzzle accepted an out-of-order step")
+    for n in (1, 2, 3):
+        ok, _m = s.place(n)
+        if not ok:
+            errors.append("sewer puzzle rejected step %d in order" % n)
+    if not s.done:
+        errors.append("sewer puzzle did not complete after 1,2,3")
+    s = PuzzleSession("J17.3")
+    ok, _m = s.pick("1989")
+    if ok or s.wrong != 1:
+        errors.append("portal puzzle accepted 1989 (the arrival date, not the screen date)")
+    ok, _m = s.pick("1992")
+    if not ok or not s.done:
+        errors.append("portal puzzle did not complete on 1992")
     return errors

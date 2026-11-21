@@ -295,3 +295,70 @@ in this order. Full detail in `Docs/game-systems.md` (updated).
 - Still not done: no Unreal Editor run (API names, sequence playback,
   play feel), no UMG dialogue widget (console picks only), no vehicle
   asset, Trial 1 look (night vs 11 AM) still open — T1_LOOK untouched.
+
+## §10 — Josh arc (ch. 7–19 + E), states S1b–S5, combat/stealth/time travel (Nov 20, late)
+
+- **Josh arc built** (`josh_beats.py`, new, pure data): 61 beats J07.1–JE.3,
+  84 triggers, 18 chapters (7, 8, 9, 9b, 10, 11, 11b, 12, 13, 13b, 13c,
+  14, 15, 16, 17, 18, 19, E). Josh remembers the original timeline,
+  the F.A.R. recruits him, sewer infiltration of Rivers Industries,
+  Ava's death (scripted fixed point — no save branch), spider + glass
+  elevator, Rivers' suicide (cutscene — the player does not kill him),
+  1989 Miami finale ending on black, UNRESOLVED (design doc Q1 — who
+  fires, is young Rivers killed). J19.2's choice is recorded only, no
+  effect, by design. The 1992/1989 date mismatch is used as written
+  and flagged, not reconciled.
+- **josh_runtime.py** (new): PIE director mirroring quest_runtime.py —
+  chapter walk gated by map, shift ripples, dialogue, puzzles, combat,
+  spider, elevator, vehicle fallback (J10.1 walks until BP_Convoy
+  exists). Armed by init_unreal.py (env ECHO_JOSH_DIRECTOR=0 disables).
+- **josh_levels.py** (new): 5 greybox maps — L_Josh_Riverside,
+  L_Josh_Sewers, L_Josh_FAR, L_Josh_Campus, L_Miami1989. Mock build:
+  410 actors, 0 failures. Stage: ECHO_STAGES=josh.
+- **combat.py** (new, pure): Detection (sight cone, suspicion 45%/s,
+  noise), Cover, Firefight (waves/ammo/shaky aim), SpiderScan (8 s
+  sweep, hold-breath 5 s), ElevatorShootout (duck the waves, pick a
+  floor). 100% detection resets the beat to its checkpoint — never a
+  death. Still needs the laptop: weapon Blueprint + firing animation,
+  enemy perception AI, spider mesh + laser Niagara, elevator car.
+- **time_travel.py** (new, pure): field rig unlock (ch. 13b), anchors
+  A1–A7 (A5 Miami locked until J17.4), +30 headache per jump, fixed
+  points snap back +25, micro-ripples change facts not states.
+- **state_diffs.py** (new, pure): S1b–S5 diffs per hub district,
+  built ladder S0→S1→S2→S2a→S3→S3a→S4→S5 (live ripples in ch. 7,
+  11b, 13c, 19; chapter-entry moves in 12, 15/16). S1a/S1b are
+  OPTIONAL detours (Trials 2/3, ch. 6b/6c) — not built, need Hunter's
+  sign-off; diffs kept as design. Quest expiry from quests.py
+  (arbiter); FAR trust never reset; protest crowd 2,000 + 1,500
+  posters + 500 convoy, cap 5,000.
+- **Wiring edits:** puzzles.py generalised (chalkboard J09.2, sewer
+  plan J11.1, portal date J17.3); dialogue.py timed J13.3/JE.2 (10 s)
+  + effects for J11.3/J13.3; patrols.py Josh companions + campus
+  guards + F.A.R. leader; lighting.py BEAT_LIGHTS for Josh beats and
+  DIRECTIONAL_LABELS +BridgeMoon/+MiamiSun (a validator run caught
+  them spawning as point lights); game_state.py CHAPTER_MAP 7–19+E
+  + 3 handoffs + Erased-log dedupe per quest id; timeline.py S2
+  erased list fixed (courier is available in S2 per quests.py);
+  main.py/echo_build_all.py/init_unreal.py josh stage + arming.
+- **Validator fixes found by running it (12 failures → 0):** ladder
+  S1→S2 direct (S1a/S1b are detours, not steps); CHAPTER_MAP 7/9b
+  are the Josh Riverside map (hub is the between-chapters space);
+  CameraWall is a prop, not a light; JE.3 needed a second option;
+  validate_dialogue now takes the Josh dict too.
+- **Validation:** echo_validate.py PASSES (7 new sections: josh, josh
+  handoffs, state diffs, combat, time travel, josh dialogue, josh
+  geometry); intro_validate.py passes; mock_run.py hub 184 / intro
+  239 / josh 410 actors, 0 failures each. A pure-logic campaign
+  simulation of the whole arc (all 61 beats, ripples, dialogue picks,
+  chalkboard puzzle, a firefight, a time jump) passes — and it caught
+  the Erased-log duplicate, fixed by the per-quest dedupe.
+- **Docs:** Docs/josh-arc-plan.md (new); Docs/game-systems.md gained
+  the Josh arc + state diffs + combat sections and the josh test
+  commands.
+- Nothing pushed (same auth blocker). Commit locally only; Hunter
+  pushes from his laptop.
+- Still not done: no Unreal Editor run (API names, play feel, lighting
+  judgment), no UMG dialogue widget (console picks only), no vehicle/
+  weapon/spider/elevator assets, Trials 2/3 not built, Trial 1 look
+  (night vs 11 AM) still open — T1_LOOK untouched. Q1/Q2/Q3/Q4/Q7/Q10
+  still open for Hunter.

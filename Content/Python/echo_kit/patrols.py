@@ -63,6 +63,23 @@ PATROLS = {
     # Lab assistant (L_Intro_Lab, S01): works the control desks.
     "lab_assistant": {"mode": "loop", "speed": 90.0, "pause": 2.0,
                       "waypoints": [(800, 900, 0), (500, 900, 0), (800, 700, 0)]},
+    # Josh arc companions (L_Josh_Riverside, ch. 9/9b): Dylan, Charlie
+    # and Ava walk with Josh around the ruined school.
+    "josh_dylan": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                   "waypoints": [(1400, 1400, 120), (1500, 1500, 120), (1600, 1400, 120)]},
+    "josh_charlie": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                     "waypoints": [(1600, 1400, 120), (1500, 1500, 120), (1400, 1400, 120)]},
+    "josh_ava": {"mode": "pingpong", "speed": 80.0, "pause": 3.0,
+                 "waypoints": [(1500, 1600, 120), (1500, 1500, 120)]},
+    # Death Squad patrol on the Riverside convoy road (ch. 10).
+    "josh_squad_riverside": {"mode": "pingpong", "speed": 120.0, "pause": 1.0,
+                             "waypoints": [(0, -2000, 120), (500, -2000, 120)]},
+    # Campus guards (L_Josh_Campus, ch. 15/16): the guard room + hall.
+    "josh_guard_campus": {"mode": "loop", "speed": 120.0, "pause": 1.0,
+                          "waypoints": [(-1000, 500, 120), (0, 0, 120), (1000, 0, 120)]},
+    # F.A.R. leader (L_Josh_FAR, ch. 12/13): the warehouse floor.
+    "josh_far_leader": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
+                        "waypoints": [(0, 0, 120), (500, 500, 120)]},
 }
 
 # Follow / escort routes, as waypoint lists the NPC walks in order.

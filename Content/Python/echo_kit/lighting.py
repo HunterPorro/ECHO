@@ -41,7 +41,7 @@ except ImportError:  # offline / validator
 
 # Directional (sky) lights, by label. Everything aimed is a spot, the
 # rest are point practicals.
-DIRECTIONAL_LABELS = {"Overcast", "StreetMoon"}
+DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun"}
 SPOT_LABELS = {"PortalCore", "WallFlood"}
 
 # Beat -> {light label: intensity multiplier}. Only beats that change
@@ -69,6 +69,17 @@ BEAT_LIGHTS = {
     "Q_FAR_RADIO.B3": {"WallFlood": 0.3},
     "Q_LAB_GHOST.B1": {"GhostLabGlow": 1.6},
     "Q_LAB_GHOST.B3": {"GhostLabGlow": 2.0},
+    # Josh arc: the school flickers in ch. 7, the lab glows in ch. 17,
+    # the portal ramps on the jump (J17.4), Miami is golden hour (J18/19).
+    "J07.1": {"SchoolFlicker": 1.5, "BodegaNeon": 0.6},
+    "J07.5": {"SchoolFlicker": 2.0, "BillboardGlow": 1.5},
+    "J15.3": {"GuardRoomLamp": 1.4},
+    "J16.1": {"SpiderLaser": 1.8, "LabGlow": 0.4},
+    "J16.2": {"ElevatorGlow": 1.6},
+    "J17.1": {"PortalCore": 1.5, "LabGlow": 1.2},
+    "J17.4": {"PortalCore": 2.0, "LabGlow": 1.5},
+    "J18.1": {"MiamiSun": 1.2, "StoreNeon": 1.0},
+    "J19.4": {"LibraryLamp": 0.5, "MiamiSun": 0.6},
 }
 
 
@@ -224,9 +235,26 @@ def apply_beat(w, map_name, beat_id, lights):
     return applied
 
 
-def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats):
+def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
+                      josh_beats=(), josh_lights=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
+    for map_name, lights in (josh_lights or {}).items():
+        try:
+            plan = light_plan(map_name, lights)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            from . import josh_beats as JB
+            bounds = JB.MAP_BOUNDS.get(map_name)
+        except Exception:
+            bounds = None
+        if bounds:
+            for spec in plan:
+                x, y, _z = spec["loc"]
+                if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                    errors.append("josh light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
     for map_name, lights in intro_lights.items():
         try:
             plan = light_plan(map_name, lights)
@@ -258,9 +286,9 @@ def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats):
                 errors.append("hub light %s is outside the hub bounds" % spec["label"])
     except Exception as exc:
         errors.append("hub light bounds check failed: %s" % exc)
-    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats}
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats}
     all_labels = set()
-    for lights in list(intro_lights.values()) + [hub_lights]:
+    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()):
         for entry in lights:
             all_labels.add(entry[0])
     for bid, mults in BEAT_LIGHTS.items():

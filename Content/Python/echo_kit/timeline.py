@@ -57,7 +57,7 @@ STATES = {
            "ripples": ["a street that exists in the morning is gone by night",
                        "people remember two versions of the same day"],
            "fixed_points": ["the Death Squad exists now"],
-           "requires": "Trial 3 (planned)", "erased_quests": ["Q_FAR_POSTERS", "Q_LAB_COURIER"]},
+           "requires": "Trial 3 (planned)", "erased_quests": ["Q_FAR_POSTERS"]},
     "S2a": {"name": "The Severed Line", "era": "2027",
             "summary": "Josh's family line is cut. He remembers a home that never was.",
             "districts": ["Riverside (Severed)"],

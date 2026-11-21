@@ -21,6 +21,9 @@ try:
     if os.environ.get("ECHO_QUEST_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
         from echo_kit import quest_runtime as _QD
         _QD.start()
+    if os.environ.get("ECHO_JOSH_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import josh_runtime as _JD
+        _JD.start()
 except Exception as _exc:     # never block the editor from starting
     try:
         unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)

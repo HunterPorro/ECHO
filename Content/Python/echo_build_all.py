@@ -46,6 +46,12 @@ import echo_kit.puzzles  # noqa: E402
 import echo_kit.patrols  # noqa: E402
 import echo_kit.lighting  # noqa: E402
 import echo_kit.vehicles  # noqa: E402
+import echo_kit.combat  # noqa: E402
+import echo_kit.time_travel  # noqa: E402
+import echo_kit.state_diffs  # noqa: E402
+import echo_kit.josh_beats  # noqa: E402
+import echo_kit.josh_runtime  # noqa: E402
+import echo_kit.josh_levels  # noqa: E402
 import echo_kit.main  # noqa: E402
 
 # reload so edits are picked up when re-running inside a live editor session
@@ -56,6 +62,8 @@ for _m in (echo_kit.settings, echo_kit.util, echo_kit.materials, echo_kit.gala, 
            echo_kit.timeline, echo_kit.quests, echo_kit.game_state, echo_kit.timeline_runtime,
            echo_kit.quest_beats, echo_kit.hub_levels, echo_kit.dialogue, echo_kit.puzzles,
            echo_kit.patrols, echo_kit.lighting, echo_kit.vehicles,
+           echo_kit.combat, echo_kit.time_travel, echo_kit.state_diffs,
+           echo_kit.josh_beats, echo_kit.josh_levels,
            echo_kit.main):     # (trial1_runtime, intro_runtime and quest_runtime are not reloaded:
     # a live director keeps its tick callback)
     importlib.reload(_m)

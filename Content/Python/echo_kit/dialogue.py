@@ -42,7 +42,7 @@ import time
 
 # Timed dialogue beats: beat id -> seconds to pick before the default fires.
 # P02 is a speech beat (the crowd is waiting); T03 is Witmore pressing him.
-TIMED_SECONDS = {"P02": 10.0, "T03": 15.0}
+TIMED_SECONDS = {"P02": 10.0, "T03": 15.0, "J13.3": 10.0, "JE.2": 10.0}
 DEFAULT_TIMED_SECONDS = 20.0
 
 # Effects a choice has beyond its response line. Tone-only intro choices
@@ -57,6 +57,30 @@ CHOICE_EFFECTS = {
     ("Q_FAR_CONVOY.B2", "sabotage"): {
         "flag": "convoy_sabotage",
         "followup": "FAR: the convoy never arrived. Nobody knows why. That is the point.",
+    },
+    # Josh arc: the distraction choice (J11.3) sets which plan the F.A.R.
+    # backs; the knife standoff (J13.3) is survived on any honest answer.
+    # J19.2 (the Miami argument) has NO entry on purpose: the pick is
+    # recorded only, and its outcome is Hunter's decision (design Q1).
+    ("J11.3", "protest_now"): {
+        "flag": "distraction_protest_now",
+        "followup": "The protest is the distraction. Small, but loud.",
+    },
+    ("J11.3", "far_first"): {
+        "flag": "distraction_far_first",
+        "followup": "The F.A.R. backs the march. The crowd will be thousands.",
+    },
+    ("J13.3", "the_truth"): {
+        "flag": "knife_standoff_survived",
+        "followup": "The knife lowers. He believes you — for now.",
+    },
+    ("J13.3", "the_plan"): {
+        "flag": "knife_standoff_survived",
+        "followup": "The knife lowers. The plan is on.",
+    },
+    ("J13.3", "dylan"): {
+        "flag": "knife_standoff_survived",
+        "followup": "Dylan vouches for you. The knife lowers.",
     },
 }
 
@@ -198,7 +222,7 @@ def record_choice(gs, beat_id, choice, timed_out=False):
     return effect
 
 
-def validate_dialogue(intro_dialogue, quest_dialogue):
+def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for bid, raw in intro_dialogue.items():
@@ -211,12 +235,18 @@ def validate_dialogue(intro_dialogue, quest_dialogue):
             normalize_choices(bid, raw, "tag_text_response")
         except ValueError as exc:
             errors.append(str(exc))
+    for bid, raw in (josh_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
     for (bid, tag) in CHOICE_EFFECTS:
-        raw = quest_dialogue.get(bid) or intro_dialogue.get(bid)
+        raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
+               or (josh_dialogue or {}).get(bid))
         if raw is None:
             errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
             continue
-        order = "tag_text_response" if bid in quest_dialogue else "text_response_tag"
+        order = "tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {}) else "text_response_tag"
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]
             if tag not in tags:
