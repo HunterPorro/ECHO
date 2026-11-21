@@ -43,7 +43,8 @@ VO_SPEAKERS = {
     "FAR Medic", "FAR Quartermaster", "Checkpoint Guard", "Chemist",
     "Survivor", "Tyler", "John", "Foreman", "Clerk", "Driver", "Aide",
     "Donor", "narrator", "Arsonist", "Tenant", "Waiter", "Watchman",
-    "Judge", "Postman", "Neighbour", "Protester",
+    "Judge", "Postman", "Neighbour", "Protester", "Sewer Guide",
+    "Marcher", "Cashier",
 }
 
 SCRIPTED = "scripted — no recording yet"
@@ -1599,6 +1600,117 @@ VO_SCRIPT.update({
         {"line_id": "J17.1b.2", "speaker": "Rivers",
          "text": "No. It does not. I know. Sorry does not bring anyone back, and I have known that for ten years.",
          "direction": "Rivers, accepting it. The refusal is honest, and he takes it.",
+         "status": SCRIPTED},
+    ],
+})
+
+
+# -- Josh deepening 3 (Sprint 6 of the second 10) ---------------------
+# One real choice per new Josh dialogue beat. Full spoken lines, in
+# character voice, no em dashes, status always "scripted — no
+# recording yet". The three new lens flags (guide_promised_medicine,
+# told_marcher_plan, dylan_doubt_answered) sit on the second option of
+# their beats, so neither the full-campaign walk nor the slice-3 cold
+# walk changes its ending.
+VO_SCRIPT.update({
+    "J07.3a": [
+        {"line_id": "J07.3a.1", "speaker": "Neighbour",
+         "text": "Alright, honey. You get some sleep too. This street has seen stranger nights than this one, and we are all still here.",
+         "direction": "Neighbour, unconvinced but kind. She goes back inside.",
+         "status": SCRIPTED},
+        {"line_id": "J07.3a.2", "speaker": "Neighbour",
+         "text": "Changed? The world changes every day, honey. You just noticed it tonight. Go home and sleep it off.",
+         "direction": "Neighbour, staring at the billboard, then back at him.",
+         "status": SCRIPTED},
+    ],
+    "J9B.2a": [
+        {"line_id": "J9B.2a.1", "speaker": "Sewer Guide",
+         "text": "Passage. I will hold you to that word, kid. Out of this city, and nobody asks how I got there.",
+         "direction": "Sewer Guide, studying him. The price is agreed, and he means it.",
+         "status": SCRIPTED},
+        {"line_id": "J9B.2a.2", "speaker": "Sewer Guide",
+         "text": "Medicine. Not promises, not words. You are the first person down here to offer something real.",
+         "direction": "Sewer Guide, shoulders dropping. The first real offer he has heard.",
+         "status": SCRIPTED},
+    ],
+    "J12.3a": [
+        {"line_id": "J12.3a.1", "speaker": "FAR Leader",
+         "text": "Then the war just changed shape, and we had better be ready for it. Keep that rig close, Josh.",
+         "direction": "FAR Leader, very still. The secret is big, and she knows it.",
+         "status": SCRIPTED},
+        {"line_id": "J12.3a.2", "speaker": "FAR Leader",
+         "text": "Secrets keep, kid. For now. But a secret this big will want telling, sooner or later.",
+         "direction": "FAR Leader, watching him, then letting it go. For now.",
+         "status": SCRIPTED},
+    ],
+    "J13B.1b": [
+        {"line_id": "J13B.1b.1", "speaker": "Charlie",
+         "text": "See? I told you. My wires never fail. Except that once, and we do not talk about that once.",
+         "direction": "Charlie, grinning. His wires hold, and he knows it.",
+         "status": SCRIPTED},
+        {"line_id": "J13B.1b.2", "speaker": "Charlie",
+         "text": "Fine. Her way, then. But when it works, remember who wired it first. That would be me.",
+         "direction": "Charlie, mock wounded. Ava rewired it, and he will not forget.",
+         "status": SCRIPTED},
+    ],
+    "J14.1a": [
+        {"line_id": "J14.1a.1", "speaker": "Marcher",
+         "text": "We will hold it. Go. The crowd is yours up here, and the lab is yours down there.",
+         "direction": "Marcher, turning back to the crowd. She holds the line.",
+         "status": SCRIPTED},
+        {"line_id": "J14.1a.2", "speaker": "Marcher",
+         "text": "Then go. We will carry it up here, and you carry it under. That is the whole plan now.",
+         "direction": "Marcher, quiet, then squeezing his arm. She carries the plan now.",
+         "status": SCRIPTED},
+    ],
+    "J15.2a": [
+        {"line_id": "J15.2a.1", "speaker": "Ava",
+         "text": "East it is. Walk when I say walk, stop when I say stop. Two guards, and I am watching both.",
+         "direction": "Ava, on comms. Calm, counting, watching both guards.",
+         "status": SCRIPTED},
+        {"line_id": "J15.2a.2", "speaker": "Ava",
+         "text": "West it is. One camera, and I own it. Walk like you belong here, because tonight you do.",
+         "direction": "Ava, on comms. One camera, and she owns it.",
+         "status": SCRIPTED},
+    ],
+    "J16.3a": [
+        {"line_id": "J16.3a.1", "speaker": "Charlie",
+         "text": "You are on. And I am buying nothing, because I am winning, and the lab is only one floor up.",
+         "direction": "Charlie, out of breath, laughing. The race is on.",
+         "status": SCRIPTED},
+        {"line_id": "J16.3a.2", "speaker": "Charlie",
+         "text": "Okay. Breathing. Saving it. The laugh waits for later, and later is coming, I promise.",
+         "direction": "Charlie, nodding, breathing hard. The laugh waits for later.",
+         "status": SCRIPTED},
+    ],
+    "J17.3a": [
+        {"line_id": "J17.3a.1", "speaker": "Charlie",
+         "text": "Okay. Okay. Let us go. I was never scared, I was just taking a moment. A long moment.",
+         "direction": "Charlie, at the edge of the portal. He steps forward on his own.",
+         "status": SCRIPTED},
+        {"line_id": "J17.3a.2", "speaker": "Charlie",
+         "text": "You pushed me! Alright, alright, I am through. You owe me a push back, on the other side.",
+         "direction": "Charlie, yelping, then laughing on the other side of the portal.",
+         "status": SCRIPTED},
+    ],
+    "J18.3a": [
+        {"line_id": "J18.3a.1", "speaker": "Cashier",
+         "text": "I told him three boys bought clothes. That is all I know, and that is all I am telling anyone.",
+         "direction": "Cashier, after a long look. She has already said all she will say.",
+         "status": SCRIPTED},
+        {"line_id": "J18.3a.2", "speaker": "Cashier",
+         "text": "Go on, then. I have a shop to run, and I have already seen enough for one day.",
+         "direction": "Cashier, watching him go. Her shop, her quiet.",
+         "status": SCRIPTED},
+    ],
+    "J19.2a": [
+        {"line_id": "J19.2a.1", "speaker": "Dylan",
+         "text": "Right. We decide in the library. The doubt can walk with me, but it does not get a vote.",
+         "direction": "Dylan, unsatisfied, following him down the hall. The doubt walks too.",
+         "status": SCRIPTED},
+        {"line_id": "J19.2a.2", "speaker": "Dylan",
+         "text": "Right. We are not them. We never were. That is the whole point, and I needed to hear it.",
+         "direction": "Dylan, exhaling. The doubt leaves him, and he goes into the library.",
          "status": SCRIPTED},
     ],
 })

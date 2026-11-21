@@ -47,15 +47,15 @@ MAP_BUDGET = {
     "L_Hub_Lakemont": {"actors": 672, "actor_budget": 750,
                        "note": "Mock hub: 672 actors, 0 failures (613 at d72d02b; +59 from lab / FAR deepening 2: 22 quest triggers + 18 beat notes + 18 checkpoint TargetPoints + 1 collectible box. Budget raised 650 -> 750 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650) — 672/650 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
-                         "note": "Part of the josh stage (578 actors across 5 maps)."},
+                         "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
-                      "note": "Part of the josh stage (578 actors across 5 maps)."},
+                      "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Josh_FAR": {"actors": None, "actor_budget": 200,
-                   "note": "Part of the josh stage (578 actors across 5 maps)."},
+                   "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Josh_Campus": {"actors": None, "actor_budget": 300,
-                      "note": "Part of the josh stage (578 actors across 5 maps)."},
+                      "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Miami1989": {"actors": None, "actor_budget": 300,
-                    "note": "Part of the josh stage (578 actors across 5 maps)."},
+                    "note": "Part of the josh stage (614 actors across 5 maps)."},
     "L_Trial2_Riverside1978": {"actors": None, "actor_budget": 200,
                                "note": "Part of the trials stage (425 actors across 6 maps)."},
     "L_Trial3_Midtown1990s": {"actors": None, "actor_budget": 200,
@@ -133,7 +133,7 @@ MAP_BUDGET = {
 # hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
 # audit6.MEASURED_MOCK must move with these — the two pins
 # drifted together once already, and the check passed while wrong.
-STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 578, "trials": 518,
+STAGE_ACTORS = {"intro": 288, "hub": 672, "josh": 614, "trials": 518,
                 "anchors": 333, "design": 137, "all": 492,
                 "historic": 1227, "trial1": 617, "rivers": 117}
 STAGE_BUDGETS = {"intro": 400, "hub": 750, "josh": 700, "trials": 550,

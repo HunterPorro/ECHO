@@ -116,6 +116,28 @@ BEAT_LIGHTS = {
     "J16.2a": {"ElevatorGlow": 1.4},
     "J17.1b": {"PortalCore": 1.4, "LabGlow": 1.2},
     "J17.2a": {"LabGlow": 1.6, "PortalCore": 0.8},
+    # Josh deepening 3 (Sprint 6 of the second 10): the street moon
+    # carries the neighbour and the guide's price (J07.3a / J9B.2a);
+    # the helicopter spot carries the gates (J10.7a); the warehouse
+    # lamp carries the warehouse after and the crossed wires
+    # (J12.3a / J13B.1b); the porch lamp carries the porch light
+    # (J13C.1a); the sewer lamp carries the crowd (J14.1a); the guard
+    # room lamp carries Ava's count (J15.2a); the lab glow carries the
+    # stairwell (J16.3a); the portal and lab glow carry Charlie's
+    # hesitation (J17.3a); the store neon carries the cashier
+    # (J18.3a); the library lamp carries Dylan's doubt (J19.2a).
+    "J07.3a": {"StreetMoon": 1.2, "SchoolFlicker": 0.8},
+    "J9B.2a": {"StreetMoon": 1.0},
+    "J10.7a": {"HelicopterSpot": 1.6, "ConvoyHeadlights": 0.8},
+    "J12.3a": {"WarehouseLamp": 1.4},
+    "J13B.1b": {"WarehouseLamp": 1.2},
+    "J13C.1a": {"HousePorchLamp": 1.2, "StreetMoon": 0.8},
+    "J14.1a": {"SewerLamp": 1.2},
+    "J15.2a": {"GuardRoomLamp": 1.4},
+    "J16.3a": {"LabGlow": 1.2},
+    "J17.3a": {"PortalCore": 1.6, "LabGlow": 1.0},
+    "J18.3a": {"StoreNeon": 1.2, "MiamiSun": 0.8},
+    "J19.2a": {"LibraryLamp": 1.2, "MiamiSun": 0.6},
     "J17.1": {"PortalCore": 1.5, "LabGlow": 1.2},
     "J17.4": {"PortalCore": 2.0, "LabGlow": 1.5},
     "J18.1": {"MiamiSun": 1.2, "StoreNeon": 1.0},

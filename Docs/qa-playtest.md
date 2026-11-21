@@ -15,8 +15,8 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 652 beats total —
-intro 33, Trial 1 20, Trials 2–7 105, Josh arc 107, hub quests 158,
+Counts (Nov 21, 2026, all validated offline): 664 beats total —
+intro 33, Trial 1 20, Trials 2–7 105, Josh arc 119, hub quests 158,
 anchors 40, historic 172, rescue 11, epilogue 6. 53 quests (33 hub + 20 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -122,6 +122,18 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL2-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
 | EL2-05 | Full-campaign walk ending is now The Witness (main path only) | The new Josh choices earn witness/named/echo on the main path, so the default ending changed from The Erased — witness outranks erased in LENS_ORDER; the erased lens is still earned | NOT RUN |
 | EL2-06 | Six josh2 walk-and-talks react to timeline state | Ava's two (sewers, roof) are offered before ch. 15 only; Dylan's smoke talk reads `sided_dylan_ch9` / `backed_charlie_ch9`; Charlie's elevator song and the FAR leader hatch read the flags the new beats set | NOT RUN |
+| JD3-01 | J07.3a / J9B.2a (ch. 7, 9b) | Lie to the neighbour vs tell her the truth; promise the guide passage vs medicine — each pick records its flag (`lied_neighbour` / `told_neighbour_truth`, `guide_promised_passage` / `guide_promised_medicine`) | NOT RUN |
+| JD3-02 | J12.3a / J13B.1b (ch. 12, 13b) | Tell the FAR leader about the rig vs keep it quiet; trust Charlie's wires vs Ava's rewire — each pick records its flag | NOT RUN |
+| JD3-03 | J14.1a / J15.2a (ch. 14, 15) | Tell the marcher to hold the line vs tell her the plan; Ava counts the guards — east hall vs west hall — each pick records its flag | NOT RUN |
+| JD3-04 | J16.3a / J17.3a (ch. 16, 17) | Joke with Charlie on the stairs vs stay quiet; wait for Charlie at the portal vs push him in — each pick records its flag | NOT RUN |
+| JD3-05 | J18.3a / J19.2a (ch. 18, 19) | Ask the cashier what she told the Commander vs leave her be; leave Dylan's doubt standing vs answer it — each pick records its flag | NOT RUN |
+| JD3-06 | J13C.1a the porch light (ch. 13c) | Shown, never played: a 3 s Timeline Sight hold, no input, no choice, no ripple, no fixed-point touch; the rewrite still plays unchanged | NOT RUN |
+| EL3-01 | Ending lens the_price | A save with `guide_promised_medicine` earns the price lens; a save with only `guide_promised_passage` does not | NOT RUN |
+| EL3-02 | Ending lens the_plan | A save with `told_marcher_plan` earns the plan lens; a save with only `told_marcher_hold` does not | NOT RUN |
+| EL3-03 | Ending lens the_doubt | A save with `dylan_doubt_answered` earns the doubt lens; a save with only `dylan_doubt_unanswered` does not | NOT RUN |
+| EL3-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
+| EL3-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
+| EL3-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
 ### Hub + side quests — 53 quests (33 hub + 20 historic), 158 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |

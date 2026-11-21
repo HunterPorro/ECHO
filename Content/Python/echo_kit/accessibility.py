@@ -79,6 +79,14 @@ SPEAKERS = {
     "J11.3b": "Charlie", "J13.1b": "Dylan", "J13.2a": "Dylan",
     "J13.3b": "FAR Leader", "J16.1b": "Charlie", "J16.2a": "Charlie",
     "J17.1b": "Rivers",
+    # Josh deepening 3 (Sprint 6 of the second 10): the new dialogue
+    # beats are spoken by the person Josh is talking to — the
+    # neighbour, the sewer guide, the FAR leader, Charlie, the marcher,
+    # Ava, the cashier, Dylan.
+    "J07.3a": "Neighbour", "J9B.2a": "Sewer Guide", "J12.3a": "FAR Leader",
+    "J13B.1b": "Charlie", "J14.1a": "Marcher", "J15.2a": "Ava",
+    "J16.3a": "Charlie", "J17.3a": "Charlie", "J18.3a": "Cashier",
+    "J19.2a": "Dylan",
     # Trials.
     "T2B.6": "Rivers", "T3B.12": "Rivers", "T3B.3": "Councilman",
     "T3B.7": "Rivers", "T4B.4": "Unit 14", "T5B.4": "Unit 14",
@@ -143,6 +151,8 @@ SUBTITLE_STYLE = {
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",
                         "Survivor": "#A0D8A0", "Charlie": "#E8C8A0",
+                        "Sewer Guide": "#B0C8D8", "Marcher": "#A0D8A0",
+                        "Cashier": "#D8D8A0", "Neighbour": "#D8C8A0",
                         "narrator": "#FFFFFF"},
     "note": "The speaker NAME is always printed. Colour is decoration, never information.",
 }

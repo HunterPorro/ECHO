@@ -186,6 +186,92 @@ CHOICE_EFFECTS = {
         "flag": "refused_rivers_apology",
         "followup": "He nods. Sorry does not bring anyone back, and he knows it.",
     },
+    # Sprint 6 of the second 10 (Josh deepening 3): ten more real
+    # choices — the neighbour, the guide's price, the rig, the wires,
+    # the marcher, Ava's count, the stairwell, the portal, the cashier,
+    # Dylan's doubt. Each sets a flag the present remembers; the
+    # guide's medicine promise, the marcher's plan, and Dylan's
+    # answered doubt are ending lenses (epilogue.py).
+    ("J07.3a", "lie_neighbour"): {
+        "flag": "lied_neighbour",
+        "followup": "The neighbour goes back inside. The street flickers behind her.",
+    },
+    ("J07.3a", "tell_neighbour"): {
+        "flag": "told_neighbour_truth",
+        "followup": "She thinks you need sleep. The world changed anyway.",
+    },
+    ("J9B.2a", "promise_passage"): {
+        "flag": "guide_promised_passage",
+        "followup": "Passage. The guide will hold you to it.",
+    },
+    ("J9B.2a", "promise_medicine"): {
+        "flag": "guide_promised_medicine",
+        "followup": "Medicine, not promises. The guide remembers what you offered.",
+    },
+    ("J12.3a", "tell_rig"): {
+        "flag": "told_leader_rig",
+        "followup": "The leader knows about the rig now. The war changed shape.",
+    },
+    ("J12.3a", "keep_quiet"): {
+        "flag": "kept_rig_quiet",
+        "followup": "The rig stays your secret. For now.",
+    },
+    ("J13B.1b", "trust_charlie"): {
+        "flag": "trusted_charlie_wires",
+        "followup": "Charlie's wires hold. Mostly.",
+    },
+    ("J13B.1b", "trust_ava"): {
+        "flag": "trusted_ava_wires",
+        "followup": "Ava rewired it in half the time. Now it holds.",
+    },
+    ("J14.1a", "hold_line"): {
+        "flag": "told_marcher_hold",
+        "followup": "The crowd holds the line. You go under.",
+    },
+    ("J14.1a", "tell_plan"): {
+        "flag": "told_marcher_plan",
+        "followup": "The marcher carries the plan up top. You carry it under.",
+    },
+    ("J15.2a", "east_hall"): {
+        "flag": "chose_east_hall",
+        "followup": "East hall. Two guards. Ava walks you through.",
+    },
+    ("J15.2a", "west_hall"): {
+        "flag": "chose_west_hall",
+        "followup": "West hall. One camera, and Ava owns it.",
+    },
+    ("J16.3a", "joke"): {
+        "flag": "charlie_stairs_joke",
+        "followup": "The laugh is saved for later. The stairs are climbed now.",
+    },
+    ("J16.3a", "quiet"): {
+        "flag": "charlie_stairs_quiet",
+        "followup": "Breathe. The lab is one floor up.",
+    },
+    ("J17.3a", "wait_for_him"): {
+        "flag": "waited_charlie_portal",
+        "followup": "Charlie steps through on his own. That matters.",
+    },
+    ("J17.3a", "push_him_in"): {
+        "flag": "pushed_charlie_portal",
+        "followup": "Charlie goes through laughing. You are right behind him.",
+    },
+    ("J18.3a", "ask_her"): {
+        "flag": "asked_cashier",
+        "followup": "Three boys bought clothes. That is all she knows.",
+    },
+    ("J18.3a", "leave_her"): {
+        "flag": "left_cashier",
+        "followup": "Her shop, her quiet. You leave both alone.",
+    },
+    ("J19.2a", "leave_doubt"): {
+        "flag": "dylan_doubt_unanswered",
+        "followup": "The doubt walks with him down the hall.",
+    },
+    ("J19.2a", "answer_doubt"): {
+        "flag": "dylan_doubt_answered",
+        "followup": "We are not them. Dylan goes into the library knowing why.",
+    },
     # Trials 2-3: the choices are flags the later chapters read, not
     # branches — the trial still ends the same way (the snap-back).
     # T2B.6 is the one Trial 2 dialogue beat (save the child or the

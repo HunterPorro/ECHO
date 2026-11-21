@@ -164,7 +164,13 @@ NGPLUS_CARRY_FLAGS_EXACT = frozenset(
     ("squad_knows_josh", "squad_blind",
      "caravan_took_supplies", "caravan_let_pass",
      "convoy_ambush", "convoy_sabotage",
-     "told_squad_flash", "soldier_named", "ava_echo_kept"))
+     "told_squad_flash", "soldier_named", "ava_echo_kept",
+     # Sprint 6 of the second 10 (Josh deepening 3): the three new
+     # lens flags — the guide's medicine promise, the marcher's plan,
+     # Dylan's answered doubt — are things the world remembers the
+     # player doing, so NG+ keeps them too.
+     "guide_promised_medicine", "told_marcher_plan",
+     "dylan_doubt_answered"))
 
 
 def ngplus_carry_flags(gs):

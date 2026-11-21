@@ -40,6 +40,10 @@ Rules, same as the slices:
     The "default" ending is no longer the Erased one — that changed
     in Sprint 8, and whether the new lenses should need side-quest
     flags instead of main-path dialogue picks is Hunter's call.
+    The Josh-deepening-3 lenses (price, plan, doubt) sit on the
+    SECOND option of their beats, so the walk — which takes the
+    first option at every dialogue beat — earns none of them, and
+    the ending is unchanged by this sprint.
 
 Gaps this walk found (see COOPER_BUILD_NOTES.md §27):
   GAP-6 (design note, not a code fix): on the direct path the
@@ -106,7 +110,7 @@ BUILD_STAGES = ["all"]
 
 # Sight beats in the middle leg: the director adds the hold seconds
 # as headache (josh_runtime._tick, kind "sight"), as in slice 2.
-_SIGHT_HOLDS = {"J14.4": 3.0}
+_SIGHT_HOLDS = {"J13C.1a": 3.0, "J14.4": 3.0}
 
 # Beats the walk stages rather than simulates (the director fights /
 # drives / traverses them in-editor): combat, spider, traversal,
@@ -145,7 +149,7 @@ def walk_middle(choices=None, gs=None):
         the first option, the timeout default).
       - shift beat (J13C.2): state_diffs.apply_diff() to S3a, +25
         headache (the ripple value).
-      - sight beat (J14.4): +3 headache, as the director adds.
+      - sight beats (J13C.1a, J14.4): +3 headache each, as the director adds.
       - J13B.2: the field rig flag, as the director sets it.
       - combat / spider / traversal / elevator beats: staged in
         the director; the walk completes them and records the kind.
@@ -337,13 +341,13 @@ def validate_campaign():
         return cond
 
     # 1. The campaign is exactly slice 1 + slice 2 + middle + slice 3,
-    #    in order: 166 beats, no duplicates.
+    #    in order: 178 beats, no duplicates.
     want = (list(VS1.SLICE_BEATS) + list(VS2.SLICE2_BEATS)
             + MIDDLE_BEATS + list(VS3.SLICE3_BEATS))
     check(CAMPAIGN_BEATS == want, "CAMPAIGN_BEATS is not slice1 + slice2 + middle + slice3, in order")
-    check(len(CAMPAIGN_BEATS) == 166, "campaign is %d beats, expected 166" % len(CAMPAIGN_BEATS))
+    check(len(CAMPAIGN_BEATS) == 178, "campaign is %d beats, expected 178" % len(CAMPAIGN_BEATS))
     check(len(set(CAMPAIGN_BEATS)) == len(CAMPAIGN_BEATS), "campaign has duplicate beat ids")
-    check(len(MIDDLE_BEATS) == 34, "middle leg is %d beats, expected 34" % len(MIDDLE_BEATS))
+    check(len(MIDDLE_BEATS) == 40, "middle leg is %d beats, expected 40" % len(MIDDLE_BEATS))
     check(MIDDLE_BEATS == [b["id"] for b in JB.BEATS if b["chapter"] in MIDDLE_CHAPTERS],
           "middle leg is not the Josh ch. 12-16 beats, in order")
     check(CAMPAIGN_CHAPTERS == ["P", "1", "2", "3", "4", "5", "6", "7", "8", "9",
@@ -435,16 +439,16 @@ def validate_campaign():
     except OSError as exc:
         errors.append("cannot read qa-playtest.md: %s" % exc)
 
-    # 9. The full walk: 166 beats, chapter E, S5, headache 100
-    #    (capped), 43 dialogue picks, 12 puzzles, 5 live ripples,
+    # 9. The full walk: 178 beats, chapter E, S5, headache 100
+    #    (capped), 53 dialogue picks, 12 puzzles, 5 live ripples,
     #    2 silent entry moves, ending The Witness (main path only —
     #    the new Josh choices earn witness/named/echo; the erased
     #    lens is still earned), 25 chapters in order, timeline never
     #    moving backwards across boundaries.
     try:
         summary = walk_campaign()
-        check(len(summary["beats"]) == 166,
-              "full walk finished %d beats, expected 166" % len(summary["beats"]))
+        check(len(summary["beats"]) == 178,
+              "full walk finished %d beats, expected 178" % len(summary["beats"]))
         check(summary["completed"] == sorted(CAMPAIGN_BEATS),
               "full walk completed beats do not match CAMPAIGN_BEATS")
         check(summary["chapter"] == "E",
@@ -453,8 +457,8 @@ def validate_campaign():
               "full walk ends at timeline %s, expected S5" % summary["timeline_sid"])
         check(summary["headache"] == 100.0,
               "full walk ends with headache %.0f, expected 100 (capped)" % summary["headache"])
-        check(len(summary["dialogue_picks"]) == 43,
-              "full walk made %d dialogue picks, expected 43" % len(summary["dialogue_picks"]))
+        check(len(summary["dialogue_picks"]) == 53,
+              "full walk made %d dialogue picks, expected 53" % len(summary["dialogue_picks"]))
         check(summary["dialogue_picks"].get("J13.3") == "the_truth",
               "full walk J13.3 pick is %s, expected the_truth (timed default)"
               % summary["dialogue_picks"].get("J13.3"))
@@ -487,7 +491,7 @@ def validate_campaign():
         check(all(order.index(seq[i]) <= order.index(seq[i + 1]) for i in range(len(seq) - 1)),
               "timeline moves backwards across boundaries: %s" % seq)
         check([b["beats_so_far"] for b in summary["boundaries"]] ==
-              [0, 53, 105, 109, 117, 120, 123, 128, 133, 139, 166],
+              [0, 53, 108, 113, 121, 125, 129, 135, 141, 148, 178],
               "boundary beat counts are %s"
               % [b["beats_so_far"] for b in summary["boundaries"]])
     except AssertionError as exc:
@@ -496,7 +500,7 @@ def validate_campaign():
 
 
 def main():
-    print("== full campaign walk: P -> E, 166 beats, one save ==")
+    print("== full campaign walk: P -> E, 178 beats, one save ==")
     errors = validate_campaign()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -506,7 +510,7 @@ def main():
     summary = walk_campaign()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 166 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Witness (main path only)")
+    print("PASSED: 178 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Witness (main path only)")
     return 0
 
 

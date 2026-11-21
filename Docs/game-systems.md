@@ -196,7 +196,7 @@ becomes a drive with no director change.
 
 ## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
 
-Full plan: `Docs/josh-arc-plan.md`. 107 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats + J07.1a/J18.1a + 12 Josh-deepening-2 beats) in
+Full plan: `Docs/josh-arc-plan.md`. 119 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats + J07.1a/J18.1a + 12 Josh-deepening-2 beats + 12 Josh-deepening-3 beats) in
 `josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
 gated by map; `D.start() / D.status() / D.start_chapter() /
 D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
@@ -381,8 +381,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 688 beats in the data (652 campaign + 36
-rivers interludes), 156 subtitled, 144 VO beats / 289 lines. Test
+never death). Counts: 700 beats in the data (664 campaign + 36
+rivers interludes), 166 subtitled, 154 VO beats / 309 lines. Test
 cases RV-01–RV-05 and RV2-01–RV2-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (156 subtitled / 144 VO total).
+  other dialogue beat (166 subtitled / 154 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -587,10 +587,10 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal. The Josh arc adds: 107 beats, 138
-triggers, 5 maps (578 actors, 0 failures), state diffs S1b–S5, combat/
+(178 actors) under a fake Unreal. The Josh arc adds: 119 beats, 150
+triggers, 5 maps (614 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
-whole arc (all 107 beats, ripples erase the right quests, FAR trust
+whole arc (all 119 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
 ch. 10 Code Red Convoy (9 beats, ConvoyChase state machine), ch. 11b
@@ -609,8 +609,8 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(51 Echoes / 10 Ledger pages / 40 journals / 48 conversations after
-the H16–H20 sprint, Nov 21, 2026), and 4 more hub
+(51 Echoes / 10 Ledger pages / 40 journals / 54 conversations after
+the Josh-deepening-3 sprint, Nov 21, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -685,10 +685,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   crowd_cheer; + 6 more in audio deepening 2: clock_tick,
   fireworks_burst, church_bells, storm_bed, waves_shore,
   rain_window), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 139 dialogue beats + 5 encounter barks (144
+  placeholders for all 149 dialogue beats + 5 encounter barks (154
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 144 beats (289 lines; scripted, no recording).
+  lines for all 154 beats (309 lines; scripted, no recording).
   **16 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -865,8 +865,8 @@ on the established precedent, since 499/500 left no headroom.
 
 Full-campaign walk (`Docs/campaign-walk.md`,
 `campaign_walk.py`): the whole story P → E on one fresh save —
-166 beats (slice 1's 53 + slice 2's 52 + the middle leg's 34 +
-slice 3's 27), 25 chapters, 11 maps, 43 dialogue picks, 12
+178 beats (slice 1's 53 + slice 2's 55 + the middle leg's 40 +
+slice 3's 30), 25 chapters, 11 maps, 53 dialogue picks, 12
 puzzles, 5 live ripples (S0→S1, S1→S2, S2→S2a, S3→S3a, S4→S5),
 ending at chapter E / S5 / headache 100 (capped), ending The
 Witness on the main path (sprint 8 changed the default from The
@@ -924,11 +924,11 @@ Echoes, 4 field notes, 4 walk-and-talks. Journal now shows 46
 Echoes / 10 Ledger / 35 journals / 48 conversations. VO script
 covers 134 beats / 269 lines.
 
-Campaign total is now **652 beats** (intro 33, Trial 1 20, Trials
-2–7 105, Josh 107, hub quests 158, anchors 40, historic 172, rescue
-11, epilogue 6; 688 in the data with the 36 Rivers interludes),
-**794 triggers**, **53 quests** (33 hub + 20 historic), **156
-subtitled, 144 VO beats / 289 lines**. Hub mock is 672 actors,
+Campaign total is now **664 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 119, hub quests 158, anchors 40, historic 172, rescue
+11, epilogue 6; 700 in the data with the 36 Rivers interludes),
+**806 triggers**, **53 quests** (33 hub + 20 historic), **166
+subtitled, 154 VO beats / 309 lines**. Hub mock is 672 actors,
 budget 750. QA cases LF2-01–LF2-06 in `Docs/qa-playtest.md`, all
 NOT RUN. Full plan: `Docs/side-deep-3-plan.md`.
 
@@ -955,10 +955,10 @@ second one, never the only one. Max FAR trust is 19. Every lab
 chain and every FAR chain is now 6 beats; the remaining 3-beat
 chains are World chains, short by design.
 
-Campaign total is now **652 beats** (intro 33, Trial 1 20, Trials
-2–7 105, Josh 107, hub quests 158, anchors 40, historic 172, rescue
-11, epilogue 6; 688 in the data with the 36 Rivers interludes),
-**794 triggers**, **53 quests** (33 hub + 20 historic), **156
-subtitled, 144 VO beats / 289 lines**. Hub mock is 672 actors,
+Campaign total is now **664 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 119, hub quests 158, anchors 40, historic 172, rescue
+11, epilogue 6; 700 in the data with the 36 Rivers interludes),
+**806 triggers**, **53 quests** (33 hub + 20 historic), **166
+subtitled, 154 VO beats / 309 lines**. Hub mock is 672 actors,
 budget 750. QA cases LF2-01–LF2-06 in `Docs/qa-playtest.md`, all
 NOT RUN. Full plan: `Docs/side-deep-3-plan.md`.

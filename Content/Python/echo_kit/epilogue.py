@@ -235,6 +235,21 @@ ENDING_LENSES = [
     {"id": "echo",
      "title": "The Echo",
      "summary": "You kept Ava's last words on the line, and the reset world still hears them."},
+    # Sprint 6 of the second 10 (Josh deepening 3): three more lenses,
+    # each from a second option of a new Josh dialogue beat — the
+    # guide's medicine promise, the marcher's plan, Dylan's answered
+    # doubt. They sit after "echo" and before "quiet_return" in
+    # LENS_ORDER, so neither the full-campaign walk (first options)
+    # nor the slice-3 cold walk changes its ending.
+    {"id": "price",
+     "title": "The Price",
+     "summary": "You paid the sewer guide's price in medicine, not in promises — and the reset world kept the receipt."},
+    {"id": "plan",
+     "title": "The Plan",
+     "summary": "You told the marcher the plan, and the crowd carried it up top while you carried it under."},
+    {"id": "doubt",
+     "title": "The Doubt",
+     "summary": "You answered Dylan's doubt in the library, and he went in knowing why."},
     {"id": "quiet_return",
      "title": "The Quiet Return",
      "summary": "You came home. The world is whole. That is the whole story."},
@@ -272,6 +287,15 @@ def ending_for(gs):
         earned.append("convoy")
     if "ava_echo_kept" in gs.flags:
         earned.append("echo")
+    # Sprint 6 of the second 10 (Josh deepening 3): the new lenses read
+    # the flags the new Josh dialogue choices set — the guide's
+    # medicine promise, the marcher's plan, Dylan's answered doubt.
+    if "guide_promised_medicine" in gs.flags:
+        earned.append("price")
+    if "told_marcher_plan" in gs.flags:
+        earned.append("plan")
+    if "dylan_doubt_answered" in gs.flags:
+        earned.append("doubt")
     earned.append("quiet_return")
     by_id = {lens["id"]: lens for lens in ENDING_LENSES}
     primary = by_id[earned[0]]
@@ -298,7 +322,12 @@ KEPT_FLAGS_EXACT = frozenset(
        "saved_child_1978", "saved_building_1978",
        # Sprint 8 (Josh deepening 2): the three lens flags are things
        # the world remembers the player doing, so NG+ keeps them.
-       "told_squad_flash", "soldier_named", "ava_echo_kept"))
+       "told_squad_flash", "soldier_named", "ava_echo_kept",
+       # Sprint 6 of the second 10 (Josh deepening 3): the three new
+       # lens flags are things the world remembers the player doing,
+       # so NG+ keeps them too.
+       "guide_promised_medicine", "told_marcher_plan",
+       "dylan_doubt_answered"))
 
 
 def kept_flags(gs):
@@ -456,8 +485,8 @@ def validate_epilogue():
         errors.append("known-face save missing family/erased lenses: %s" % e1["earned"])
     # Sprint 8 (Josh deepening 2): the three new lenses, each from its
     # own Josh choice flag — and NG+ keeps all three flags.
-    if len(ENDING_LENSES) != 12:
-        errors.append("ending lenses are %d, expected 12" % len(ENDING_LENSES))
+    if len(ENDING_LENSES) != 15:
+        errors.append("ending lenses are %d, expected 15" % len(ENDING_LENSES))
     gs1b = GS.GameState("E", "S5")
     gs1b.flags.update({"told_squad_flash", "soldier_named", "ava_echo_kept"})
     e1b = ending_for(gs1b)
@@ -470,6 +499,26 @@ def validate_epilogue():
     for f in ("told_squad_flash", "soldier_named", "ava_echo_kept"):
         if f not in ngs1b.flags:
             errors.append("NG+ dropped Sprint 8 lens flag %s" % f)
+    # Sprint 6 of the second 10 (Josh deepening 3): the three new
+    # lenses, each from its own Josh choice flag — and NG+ keeps all
+    # three flags. The three flags are the SECOND option of their
+    # beats, so a first-option walk does not earn them.
+    gs1c = GS.GameState("E", "S5")
+    gs1c.flags.update({"guide_promised_medicine", "told_marcher_plan",
+                       "dylan_doubt_answered"})
+    e1c = ending_for(gs1c)
+    for lens in ("price", "plan", "doubt"):
+        if lens not in e1c["earned"]:
+            errors.append("Sprint 16 save missing lens %s: %s" % (lens, e1c["earned"]))
+    if e1c["primary"]["id"] != "price":
+        errors.append("Sprint 16 save primary is %s, expected price" % e1c["primary"]["id"])
+    if e1c["earned"] != ["price", "plan", "doubt", "quiet_return"]:
+        errors.append("Sprint 16 save earned %s, expected [price, plan, doubt, quiet_return]"
+                      % e1c["earned"])
+    ngs1c = new_game_plus(gs1c)
+    for f in ("guide_promised_medicine", "told_marcher_plan", "dylan_doubt_answered"):
+        if f not in ngs1c.flags:
+            errors.append("NG+ dropped Sprint 16 lens flag %s" % f)
     # The walk: in order only, finishes, records the beats.
     w = EpilogueWalk(GS.GameState("E", "S5"))
     ok, _msg = w.advance("TRG_EP_Library")

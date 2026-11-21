@@ -3249,3 +3249,83 @@ Blueprints + firing animations for the squad pistol and
 flashlight, NPC perception AI, cover geometry for the 9
 encounters. Everything in "Still needs the laptop" from §48
 still stands.
+
+## §50 — Sprint 6 of the second 10: Josh arc deepening 3 + epilogue lenses (Nov 21, 2026)
+
+Twelve new Josh beats (107 → 119), 10 real dialogue choices, 3 new
+ending lenses (12 → 15), 6 new walk-and-talks. Full detail in
+`Docs/josh-epilogue-deep3-plan.md`.
+
+**Built:** 12 beats in `josh_beats.py` (J07.3a, J9B.2a, J10.7a, J12.3a,
+J13B.1b, J13C.1a, J14.1a, J15.2a, J16.3a, J17.3a, J18.3a, J19.2a), all
+inside existing chapters/states, no new maps/ripples/fixed-point
+touches; 20 `CHOICE_EFFECTS` in `dialogue.py`; 3 lenses in
+`epilogue.py` (the_price / `guide_promised_medicine`, the_plan /
+`told_marcher_plan`, the_doubt / `dylan_doubt_answered`), all kept by
+NG+; 6 `JOSH3_` walk-and-talks in `collectibles.py`; VO script +10
+beats / 20 lines (cast 44 names); subtitles +10 (166 total, 149
+dialogue + 21 narration − 4 both). J13C.1a is a 3 s sight hold only —
+the porch light is shown, never played.
+
+**The ending does NOT change in this sprint — deliberate.** All three
+new lens flags sit on the SECOND option of their beats, so the
+full-campaign walk (first options only) keeps primary The Witness with
+earned [witness, named, erased, echo, quiet_return], and the slice-3
+cold walk keeps The Quiet Return with [quiet_return] only. Sprint 8
+changed the default ending to The Witness; whether the sprint-8 lenses
+should be gated on side-quest flags instead of main-path dialogue
+picks is still Hunter's call — Cooper did not re-order or gate any
+lens.
+
+**Validators:** py_compile clean on all edited files.
+`echo_validate.py` PASSED (incl. the new `_josh_deep3` section).
+`intro_validate.py` OK. `deepen3_validate.py` PASSED after fixing a
+second chapter-pin set in `_josh()` (ch. 16: 6→7, 17: 7→8, 10: 9→10)
+that the first pass missed — the failure caught it. `campaign_walk.py`
+PASSED (178 beats, ending The Witness). `mock_run.py` all targets:
+0 failures (josh 614 actors). `audit6.py` PASSED with 0 FIX (18
+notes, all pre-existing).
+
+**Bugs caught while wiring:** the `echo_validate` `_performance`
+check still pinned josh at (578, 700) — updated to (614, 700, True)
+alongside `performance.py` / `audit6.py` (sprint-10 vacuous-pin
+lesson: the three pins must move together). The QA-case pin in
+`echo_validate` failed at 269 until the 12 JD3/EL3 cases were added
+to `Docs/qa-playtest.md` — that is the pin working as designed.
+
+**Counts after this tranche:** **664 campaign beats** (700 in the
+data with the 36 Rivers interludes), **806 triggers**, 53 quests,
+**166 subtitled, 154 VO beats / 309 lines**, **149 dialogue beats
+(302 options)**, 15 ending lenses, 54 conversations, Josh 119 beats,
+slice 2: 55 beats, slice 3: 30 beats, middle leg 40 beats,
+full-campaign walk 178 beats, josh mock 614 actors (budget 700),
+**281 QA cases, all NOT RUN**.
+
+**Live-doc fixes along the way:** `Docs/game-systems.md` (Josh arc
+119, counts 700/664/166/154/309, walk 178, VO 149+5), `Docs/campaign-walk.md`
+(178 beats, picks 43→53, boundaries), `Docs/vertical-slice-2.md`
+(55 beats, 13 picks, ~51 min), `Docs/vertical-slice-3.md` (30 beats,
+12 picks, ~34 min), `Docs/vo-script.md` (154/309, cast 44),
+`Docs/josh-arc-plan.md` (119 beats, 150 triggers), `Docs/audio-menus-accessibility.md`
+(subtitles 166, narration 21 with the 4-beats-both arithmetic),
+`Docs/UNREAL-BUILD-GUIDE.md` (45 commits, 664/700, walk 178, josh
+614 actors), `Docs/GROK-HANDOFF.md` (664/700, 806 triggers, 149
+dialogue / 302 options). Dated sections (e.g. the 634-beat block in
+game-systems.md, the Sprint 3 note in qa-playtest.md) keep their
+at-the-time totals per the sprint-10 rule.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. No traversal routes on
+intro-Lab or historic maps (only the Josh runtime opens
+`TraversalRun`s — known limitation, same as sprint 5).
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 45 after this commit — the Nov 21 bundle covers
+only through `80ef2d3`, and its part links expire Nov 23, 07:26
+UTC); build the 12 new Josh beats in PIE and run JD3-01–JD3-06 and
+EL3-01–EL3-06 (all NOT RUN); play the full-campaign walk in-engine
+to confirm the ending is still The Witness on the main path and
+The Quiet Return on the cold slice-3 walk; VO recording for the 10
+new beats. Everything in "Still needs the laptop" from §49
+still stands.
