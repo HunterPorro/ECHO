@@ -2330,3 +2330,83 @@ music ducked −12 dB on a choice); run VO2-01–VO2-06 and
 AC2-01–AC2-06 in PIE (all NOT RUN); build the Settings screen rows
 for the new modes. Everything in "Still needs the laptop" from §36
 still stands.
+
+## §38 — Gameplay deepening 3: combat + weapons + difficulty (Nov 21; this tranche)
+
+Hunter: "Run 10 more sprints" then "After 10 do another 10" — sprint 4 of
+the first 10.
+
+**9 new encounters, 36 total.** `combat_deep3.py` covers the chapters
+that were still thin on combat: ch. 2 (the intro had no combat at
+all — R01 home dark, R01a the call, both stealth), ch. 6b Trial 2
+(T2B.3 rooftop chase, stealth to firefight; T2B.6b second can,
+stealth), ch. 10 (J10.4 PIT flip firefight as squad; J10.7 helicopter
+cover stealth), ch. 13 (J13.3 knife talk, stealth overlay on the
+timed dialogue), ch. 15 (J15.2 keycard lift, J15.3a Ava's last call,
+both stealth overlays). Three of the nine are overlays on
+non-combat beats — the encounter is the patrol the player must not
+attract while the beat runs; being seen resets the beat, never a
+death. **Ch. 16 is not in this pass on purpose:** J16.1, J16.1a,
+J16.2 and J16.3 are all already covered, so there is no free beat
+left there. The ch. 2 encounters never stage Isabella's death (the
+fixed point, held off-screen by the R01 beat's own text), and
+J15.3a never touches J15.4.
+
+**Weapons registry (`weapons.py`, 7 total, 4 new).** 3 registry
+firearms the directors already hand out (Josh's pistol 34/6, squad
+rifle 50/30, Rivers' pistol 50/6 — damage and ammo unchanged from
+the shooter profiles) plus 4 new: FAR rifle (40 dmg, 2400 cm, 12
+rounds, unlock J13.1a), flare gun (tool, 0 dmg, 3 flares, unlock
+J09.4), crowbar (melee, 30 dmg, 150 cm, infinite, unlock J11.2),
+smoke canister (tool, 0 dmg, 2 canisters, unlock J13.2). Tools
+cannot kill; melee is arm's reach and never runs out. A firearm's
+damage matches its shooter profile where it has one, so no weapon
+silently re-tunes a profile. Difficulty changes what the player
+faces, not what the player carries — weapon damage never scales.
+
+**Difficulty module (`difficulty.py`, Story / Normal / Hard).**
+There was no difficulty.py before: the multipliers lived in
+`accessibility.DIFFICULTY` as story / standard / hard. "Normal"
+here is the same mode the rest of the code calls "standard"
+(`mode_for("standard") == "normal"`), and the shared multipliers
+are pinned equal to `accessibility.DIFFICULTY` by the validator.
+New modifiers: enemy HP 75 / 100 / 125, enemy damage 30 / 50 / 70.
+Timed beats never go below 5 s. Two of my own bugs caught while
+wiring: an extra closing brace in the table, and a `%`-format bug
+in the mode check.
+
+**New cover points in `combat.py`:** Rivers home (sofa, doorframe,
+kitchen counter) and Trial 2 tenement (chimney, water tank, parapet
+at z=600 roof height, stairwell, tenant door). Ch. 2 and ch. 6b had
+no cover points at all before this pass.
+
+**Validators (all green after this tranche):**
+- `python3 -m echo_kit.difficulty` — PASSED (3 modes, shared
+  multipliers pinned, ordering strict, timed floor 5 s).
+- `python3 -m echo_kit.weapons` — PASSED (7 weapons, tools 0,
+  melee infinite, unlocks real, ammo scales).
+- `python3 -m echo_kit.combat_deep3` — PASSED (9 encounters).
+- `echo_validate.py` — PASSED (new `_combat_deep3` section, pins
+  36 total encounters, 7 weapons, 4 new, 3 modes; "standard"
+  tunes identically to "normal").
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `Kit/tools/mock_run.py` — 0 failures on all targets.
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+**Counts after this tranche:** 522 campaign beats (unchanged — no
+beats added), 550 in the data with the 28 Rivers interludes; 644
+triggers, 41 quests, 120 subtitled, 108 VO beats / 217 lines
+(all scripted, no recording); **36 combat encounters**, 7 weapons
+(4 new), 3 difficulty modes, 10 traversal routes, 78 texture keys /
+18 models / 10 HDRIs. No new maps, chapters, or assets.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 33 after this commit); build the 9 encounters in PIE and run
+CD3-01–CD3-09, WP-01–WP-04 and DF-01–DF-03 (all NOT RUN); weapon
+Blueprints + firing animations for the 4 new weapons, NPC
+perception AI, and cover geometry for the 9 encounters (the
+Rivers-home sofa / doorframe / kitchen counter and the Trial 2
+chimney / water tank / parapet / stairwell / tenant door need real
+meshes at the cover coordinates for the cover to read as cover
+in-engine). Everything in "Still needs the laptop" from §37 still
+stands.

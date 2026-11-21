@@ -768,7 +768,14 @@ on J15.4 / J08.4 (fixed points). `combat_deep2.py` adds 9 more
 stand + smoke waypoints, ch. 14 manhole route + sewer water, ch. 17
 confrontation patrol, ch. 19 social stealth + hallway run — plus
 3 new traversal routes (FAR yard wall, Miami roof run, campus roof
-escape; 10 routes total) and 3 new Miami cover points. QA cases VS2-01–VS2-12 and
+escape; 10 routes total) and 3 new Miami cover points. `combat_deep3.py`
+adds 9 more (36 total): ch. 2 home dark + the call, ch. 6b rooftop
+chase + second can, ch. 10 PIT flip + helicopter cover, ch. 13 knife
+talk, ch. 15 keycard lift + last call — plus a weapons registry
+(7 weapons, 4 new: FAR rifle, flare gun, crowbar, smoke canister)
+and a difficulty module (Story / Normal / Hard, enemy HP 75 / 100 /
+125, enemy damage 30 / 50 / 70), and 8 new cover points (Rivers
+home, Trial 2 tenement). QA cases VS2-01–VS2-12 and
 CE-01–CE-08 in `Docs/qa-playtest.md`, all NOT RUN.
 
 Two gaps the slice found, both fixed here: (3) the Josh director

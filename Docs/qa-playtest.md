@@ -436,3 +436,20 @@ that caught it.
 | AC2-04 | Photosensitivity strict mode | In Settings, set photosensitivity to strict: play the portal surge and the S4 siren sequence — both play as fades, no flash, no camera shake; set it to off: the flashes play as staged | NOT RUN |
 | AC2-05 | Photosensitivity reduce mode | In Settings, set photosensitivity to reduce: the ripple wave plays its reduced fade, at most one flash per 3 s, camera shake at half strength | NOT RUN |
 | AC2-06 | New settings round-trip | In Settings, set photosensitivity mode to strict, TTS rate to 1.7, high contrast on; quit and reload: all three settings survive, and a rate of 9 in the settings file clamps to 2.0 on load | NOT RUN |
+
+| CD3-01 | CE3_ch2_home_dark (R01, stealth) | Play R01: slip room to room in the dark house while the burglars sweep it; being seen resets to the front door, never a death; Isabella's death is never staged | NOT RUN |
+| CD3-02 | CE3_ch2_the_call (R01a, stealth overlay on dialogue) | Play R01a: call Okafor while a burglar sweeps the hall below; being heard resets the call; on Story the hall is empty and the call is free | NOT RUN |
+| CD3-03 | CE3_ch6b_rooftop_chase (T2B.3, stealth to firefight) | Play T2B.3: cross the first two roofs unseen, then the third roof is a firefight with Rivers' pistol (6 rounds, 3 enemies on Hard); being seen early resets to the first roof | NOT RUN |
+| CD3-04 | CE3_ch6b_second_can (T2B.6b, stealth) | Play T2B.6b: take the second can from under the stairs while the arsonist crosses the hall in smoke; being seen resets to the hall door | NOT RUN |
+| CD3-05 | CE3_ch10_pit_flip (J10.4, firefight) | Play J10.4: clear the escort's gunner with the squad rifle, then PIT in slow motion; winnable on every difficulty (3 enemies on Hard, 30 rounds) | NOT RUN |
+| CD3-06 | CE3_ch10_heli_cover (J10.7, stealth) | Play J10.7: stay in the cover shadow as the helicopter spotlight sweeps the yard; being lit resets to the yard gate; on Hard the spotlight sweeps twice as fast | NOT RUN |
+| CD3-07 | CE3_ch13_knife_talk (J13.3, stealth overlay on timed dialogue) | Play J13.3: answer the FAR leader's timed question (10 s, 7.5 s on Hard) while a patrol closes in; being seen breaks the talk and resets the beat, never a death | NOT RUN |
+| CD3-08 | CE3_ch15_keycard_lift (J15.2, stealth) | Play J15.2: grab the keycard while the guard patrols the guard room, on Ava's "now"; being seen resets to the guard-room door | NOT RUN |
+| CD3-09 | CE3_ch15_last_call (J15.3a, stealth overlay on dialogue) | Play J15.3a: stay hidden while Ava talks on comms; being seen breaks the call and resets the beat; J15.4 is never touched | NOT RUN |
+| WP-01 | FAR rifle in PIE | After J13.1a, Josh carries the FAR rifle (40 dmg, 2400 cm, 12 rounds / 24 Story / 9 Hard); fire it in the next firefight — it sits between his pistol and a squad rifle | NOT RUN |
+| WP-02 | Flare gun distraction | At J09.4, fire a flare: the schoolyard patrol walks toward the light and away from Josh for one crossing; 3 flares total; the flare never damages anyone | NOT RUN |
+| WP-03 | Crowbar melee + grates | From J11.2, the crowbar is in Josh's hands (30 dmg, 150 cm, never runs out); three swings drop an operative, and it opens the sewer grates on the traversal routes | NOT RUN |
+| WP-04 | Smoke canister cover | At J13.2, pop a smoke canister: every sight line in the room drops to 800 cm for the crossing; 2 canisters total; the smoke never damages anyone | NOT RUN |
+| DF-01 | Difficulty select | In Settings, pick Story, Normal, Hard: the menu shows enemy HP 75 / 100 / 125 and enemy damage 30 / 50 / 70; the pick survives a quit and reload | NOT RUN |
+| DF-02 | Hard is measurably harder | On Hard, play CE3_ch10_pit_flip: enemies take 125 HP to drop, hit for 70, suspicion runs at 63 %/s, and the squad rifle carries 22 rounds (30 x 0.75, floored) | NOT RUN |
+| DF-03 | Story is measurably easier | On Story, play CE3_ch13_knife_talk: the 10 s timer gives 15 s, suspicion runs at 27 %/s, and the flare gun carries 6 flares (3 x 2.0) | NOT RUN |

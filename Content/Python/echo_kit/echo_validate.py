@@ -114,6 +114,9 @@ from echo_kit import vertical_slice_3 as VS3
 from echo_kit import campaign_walk as CW
 from echo_kit import combat_deep as CD
 from echo_kit import combat_deep2 as CD2
+from echo_kit import combat_deep3 as CD3
+from echo_kit import difficulty as DF
+from echo_kit import weapons as WP
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
@@ -2262,6 +2265,42 @@ def _combat_deep2():
               "%s standard detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
 
 
+def _combat_deep3():
+    print("-- combat deepening 3: 9 encounters, ch. 2 / 6b / 10 / 13 / 15 + weapons + difficulty --")
+    FAILURES.extend(CD3.validate_combat_deep3())
+    FAILURES.extend(DF.validate_difficulty())
+    FAILURES.extend(WP.validate_weapons())
+    check(len(CD3.ENCOUNTERS) == 9, "combat deep 3 encounters are %d, expected 9" % len(CD3.ENCOUNTERS))
+    check(len(WP.WEAPONS) == 7, "weapons registry is %d, expected 7" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 4, "new weapons are %d, expected 4" % len(WP.NEW_WEAPONS))
+    check(len(DF.DIFFICULTY_MODES) == 3, "difficulty modes are %d, expected 3" % len(DF.DIFFICULTY_MODES))
+    # Total encounters across the four modules: 10 systems-deep +
+    # 8 combat-deep + 9 combat-deep-2 + 9 combat-deep-3 = 36.
+    from echo_kit import systems_deep as SD5
+    check(len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS) == 36,
+          "total encounters are %d, expected 36"
+          % (len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS)))
+    # Every combat-deep-3 encounter's tuned Normal values match the
+    # combat.py base tunables (suspicion 45 %/s, detection 2000 cm,
+    # enemy HP 100, enemy damage 50), and "standard" tunes the same
+    # as "normal" — the legacy name is an alias, not a second mode.
+    for eid, enc in CD3.ENCOUNTERS.items():
+        t = CD3.tuned(eid, "normal")
+        check(t["suspicion_rate"] == 45.0,
+              "%s normal suspicion is %s, expected 45" % (eid, t["suspicion_rate"]))
+        check(t["detection_range_cm"] == 2000,
+              "%s normal detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
+        check(t["enemy_health"] == 100.0,
+              "%s normal enemy HP is %s, expected 100" % (eid, t["enemy_health"]))
+        check(t["enemy_damage"] == 50.0,
+              "%s normal enemy damage is %s, expected 50" % (eid, t["enemy_damage"]))
+        check(CD3.tuned(eid, "standard") == t,
+              "%s tunes differently under 'standard' than 'normal'" % eid)
+        check(CD3.tuned(eid, "hard")["enemy_health"] == 125.0,
+              "%s hard enemy HP is %s, expected 125"
+              % (eid, CD3.tuned(eid, "hard")["enemy_health"]))
+
+
 def _slice3():
     print("-- vertical slice 3: Miami 1989 finale + epilogue walk, 24 beats, walk ch. 17/S4 -> ch. E/S5 --")
     FAILURES.extend(VS3.validate_slice3())
@@ -2636,6 +2675,7 @@ def main():
     _campaign()
     _combat_deep()
     _combat_deep2()
+    _combat_deep3()
     _performance()
     _unreal_ready()
     if FAILURES:
@@ -2643,7 +2683,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
     return 0
 
 

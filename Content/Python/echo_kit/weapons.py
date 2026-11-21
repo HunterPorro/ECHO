@@ -1,0 +1,271 @@
+"""ECHO weapons + tools — the registry the combat modules draw from.
+
+There was no weapons.py before this sprint: combat.py had shooter
+profiles (aim + ammo + damage) but no weapon objects — no damage /
+range / ammo / unlock per weapon, and no tools at all. This module
+is the registry, in two halves:
+
+  Registry (existing profiles, made explicit): the three firearms
+  the directors already hand out — Josh's pistol, the squad rifle,
+  Rivers' pistol — with the same damage / ammo the shooter profiles
+  already use, so nothing already tuned moves.
+
+  New (4): the FAR rifle, the flare gun, the crowbar, and the smoke
+  canister. Two are firearms, two are tools — tools do 0 damage and
+  are for distraction and cover, not for killing. Every weapon names
+  its unlock: the beat where the player gets it, so the validator
+  can check the beat exists and chapter select can gate it.
+
+Rules:
+  - A firearm's damage matches its shooter's profile where it has
+    one (squad rifle 50 = squad, Rivers' pistol 50 = rivers,
+    Josh's pistol 34 = josh). A weapon never silently re-tunes a
+    profile the combat modules already balance on.
+  - Tools have damage 0 and kind "tool"; melee has range <= 300 cm.
+  - Ammo None means infinite (the crowbar never runs out).
+  - Unlock beats must exist in the intro / trials / Josh beat
+    tables, so a weapon can never be gated behind a beat that was
+    cut.
+  - Nothing here stages a kill the story forbids: the flare gun
+    and the smoke canister cannot kill, and no weapon is ever
+    offered on a fixed-point beat.
+
+    python3 -m echo_kit.weapons  # validate offline, print the table
+"""
+
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if os.path.dirname(_HERE) not in sys.path:
+    sys.path.insert(0, os.path.dirname(_HERE))
+
+from echo_kit import combat as CB
+from echo_kit import difficulty as DF
+from echo_kit import intro_beats as IB
+from echo_kit import josh_beats as JB
+from echo_kit import trials_beats as TB
+
+WEAPON_KINDS = ("firearm", "melee", "tool")
+
+# weapon: label, kind, damage, range_cm, ammo (None = infinite),
+# shooter (combat.SHOOTERS key, or None for a tool nobody aims),
+# unlock beat, unlock text, note.
+WEAPONS = {
+    # --- registry: firearms the directors already hand out -----------
+    "josh_pistol": {
+        "label": "Josh's pistol", "kind": "firearm", "damage": 34.0,
+        "range_cm": 1200, "ammo": 6, "shooter": "josh",
+        "unlock": "J08.1",
+        "unlock_text": "Ch. 8, the breach — Josh's sidearm, the "
+                       "6-round pistol the directors already give him.",
+        "note": "Registry, not new: damage 34 and ammo 6 are the "
+                "josh shooter profile, unchanged. Untrained aim, "
+                "scarce ammo — the fight is won by cover, not by "
+                "spraying.",
+    },
+    "squad_rifle": {
+        "label": "Death Squad rifle", "kind": "firearm", "damage": 50.0,
+        "range_cm": 2400, "ammo": 30, "shooter": "squad",
+        "unlock": "J08.1",
+        "unlock_text": "Ch. 8, the breach — carried by the squad; "
+                       "Josh fires it from the escort in ch. 10.",
+        "note": "Registry, not new: damage 50 and ammo 30 are the "
+                "squad shooter profile, unchanged. The escort "
+                "gunner in ch. 10 fires it; the PIT flip clears him.",
+    },
+    "rivers_pistol": {
+        "label": "Rivers' pistol", "kind": "firearm", "damage": 50.0,
+        "range_cm": 1200, "ammo": 6, "shooter": "rivers",
+        "unlock": "J08.7",
+        "unlock_text": "Ch. 8, the ambush — Rivers' own pistol, the "
+                       "one he carries through the altered timeline.",
+        "note": "Registry, not new: damage 50 and ammo 6 are the "
+                "rivers shooter profile, unchanged. In Trial 2 "
+                "(1978) Rivers carries it on the rooftop chase.",
+    },
+    # --- new: 4 weapons / tools --------------------------------------
+    "far_rifle": {
+        "label": "FAR rifle", "kind": "firearm", "damage": 40.0,
+        "range_cm": 2400, "ammo": 12, "shooter": "josh",
+        "unlock": "J13.1a",
+        "unlock_text": "Ch. 13, the last stand — the FAR Leader "
+                       "hands it over as the line falls back.",
+        "note": "NEW: the first rifle Josh owns outright. 40 damage "
+                "sits between his pistol (34) and a squad rifle "
+                "(50): a resistance weapon, not a military one. "
+                "12 rounds, so a Hard firefight with it is winnable "
+                "without ducking every wave.",
+    },
+    "flare_gun": {
+        "label": "Flare gun", "kind": "tool", "damage": 0.0,
+        "range_cm": 1500, "ammo": 3, "shooter": "josh",
+        "unlock": "J09.4",
+        "unlock_text": "Ch. 9, the textbook — found in the Riverside "
+                       "school caretaker's locker.",
+        "note": "NEW: a tool, not a weapon — it cannot kill. Firing "
+                "a flare pulls a patrol toward the light and away "
+                "from Josh, for one crossing. 3 flares; once they "
+                "are gone, stealth is the only way through.",
+    },
+    "crowbar": {
+        "label": "Crowbar", "kind": "melee", "damage": 30.0,
+        "range_cm": 150, "ammo": None, "shooter": "josh",
+        "unlock": "J11.2",
+        "unlock_text": "Ch. 11, the sewer rehearsal — pried from a "
+                       "junction crate on the route.",
+        "note": "NEW: melee, arm's reach only (150 cm), never runs "
+                "out. 30 damage — three swings to drop an operative, "
+                "so it is a last resort, not a loadout. It also "
+                "opens the sewer grates the traversal routes use.",
+    },
+    "smoke_canister": {
+        "label": "Smoke canister", "kind": "tool", "damage": 0.0,
+        "range_cm": 800, "ammo": 2, "shooter": "josh",
+        "unlock": "J13.2",
+        "unlock_text": "Ch. 13, the smoke escape — pocketed from a "
+                       "FAR crate on the way out.",
+        "note": "NEW: a tool, not a weapon — it cannot kill. Popping "
+                "one drops every sight line in the room to 800 cm "
+                "for the crossing, the same smoke the J13.2 beat "
+                "already plays with. 2 canisters.",
+    },
+}
+
+NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister")
+
+
+def weapon_for_beat(beat_id):
+    """Weapons unlocked on one beat (usually none, never more than one)."""
+    return [wid for wid, w in WEAPONS.items() if w["unlock"] == beat_id]
+
+
+def effective_damage(weapon_id, mode):
+    """Damage on a difficulty. Enemy damage scales with the mode;
+    the player's weapon damage does not — the mode changes what the
+    player faces, not what the player carries. Tools stay 0."""
+    if weapon_id not in WEAPONS:
+        raise ValueError("unknown weapon %s" % weapon_id)
+    return WEAPONS[weapon_id]["damage"]
+
+
+def effective_ammo(weapon_id, mode):
+    """Rounds carried on a difficulty (None = infinite, unchanged)."""
+    if weapon_id not in WEAPONS:
+        raise ValueError("unknown weapon %s" % weapon_id)
+    ammo = WEAPONS[weapon_id]["ammo"]
+    if ammo is None:
+        return None
+    return DF.effective_ammo(mode, ammo)
+
+
+def validate_weapons():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+
+    def check(cond, msg):
+        if not cond:
+            errors.append(msg)
+        return cond
+
+    beats = {}
+    for mod in (IB, TB, JB):
+        for b in mod.BEATS:
+            beats[b["id"]] = b
+    check(len(WEAPONS) == 7,
+          "weapons registry has %d entries, expected 7 (3 registry + 4 new)"
+          % len(WEAPONS))
+    check(set(NEW_WEAPONS) <= set(WEAPONS),
+          "new weapons %s are not all in the registry" % (NEW_WEAPONS,))
+    for wid, w in WEAPONS.items():
+        check(w["kind"] in WEAPON_KINDS,
+              "weapon %s has kind %r, not in %s"
+              % (wid, w["kind"], WEAPON_KINDS))
+        check(0.0 <= w["damage"] <= 60.0,
+              "weapon %s damage %s is outside 0-60" % (wid, w["damage"]))
+        check(100 <= w["range_cm"] <= 3000,
+              "weapon %s range %s is outside 100-3000 cm"
+              % (wid, w["range_cm"]))
+        check(w["ammo"] is None or w["ammo"] >= 1,
+              "weapon %s ammo %s is not None or >= 1" % (wid, w["ammo"]))
+        check(w["shooter"] is None or w["shooter"] in CB.SHOOTERS,
+              "weapon %s shooter %r is not a combat profile"
+              % (wid, w["shooter"]))
+        check(w["unlock"] in beats,
+              "weapon %s unlocks on beat %s, which does not exist"
+              % (wid, w["unlock"]))
+        check(w.get("unlock_text"),
+              "weapon %s has no unlock text" % wid)
+        check(w.get("note") and len(w["note"]) > 40,
+              "weapon %s has no usable note" % wid)
+        if w["kind"] == "tool":
+            check(w["damage"] == 0.0,
+                  "tool %s deals %s damage, expected 0" % (wid, w["damage"]))
+        if w["kind"] == "firearm":
+            check(w["damage"] > 0,
+                  "firearm %s deals no damage" % wid)
+        if w["kind"] == "melee":
+            check(w["range_cm"] <= 300,
+                  "melee %s reaches %s cm, expected <= 300"
+                  % (wid, w["range_cm"]))
+            check(w["ammo"] is None,
+                  "melee %s has finite ammo %s, expected infinite"
+                  % (wid, w["ammo"]))
+        # A firearm's damage matches its shooter profile where it
+        # has one: a weapon never silently re-tunes a profile.
+        if w["kind"] == "firearm" and w["shooter"] is not None:
+            check(w["damage"] == CB.SHOOTERS[w["shooter"]]["damage"]
+                  or wid in NEW_WEAPONS,
+                  "weapon %s damage %s does not match shooter %s (%s)"
+                  % (wid, w["damage"], w["shooter"],
+                     CB.SHOOTERS[w["shooter"]]["damage"]))
+    # New weapons only: each unlocks on a different beat.
+    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 4,
+          "new weapons share unlock beats: %s"
+          % [WEAPONS[w]["unlock"] for w in NEW_WEAPONS])
+    # No weapon unlocks on a forbidden beat.
+    for wid, w in WEAPONS.items():
+        check(w["unlock"] not in ("J15.4", "J08.4"),
+              "weapon %s unlocks on forbidden beat %s" % (wid, w["unlock"]))
+    # Difficulty wiring: ammo scales, damage does not, tools stay 0.
+    for wid in WEAPONS:
+        for mode in DF.MODES:
+            try:
+                effective_ammo(wid, mode)
+                effective_damage(wid, mode)
+            except Exception as exc:
+                errors.append("effective_* (%s, %s) failed: %s"
+                              % (wid, mode, exc))
+    check(effective_ammo("far_rifle", "story") == 24,
+          "far rifle story ammo is %s, expected 24"
+          % effective_ammo("far_rifle", "story"))
+    check(effective_ammo("far_rifle", "hard") == 9,
+          "far rifle hard ammo is %s, expected 9"
+          % effective_ammo("far_rifle", "hard"))
+    check(effective_ammo("crowbar", "hard") is None,
+          "crowbar hard ammo is not infinite")
+    check(effective_damage("flare_gun", "hard") == 0.0,
+          "flare gun deals damage on hard")
+    return errors
+
+
+def main():
+    print("== weapons: 3 registry firearms + 4 new ==")
+    errors = validate_weapons()
+    if errors:
+        print("FAILED (%d):" % len(errors))
+        for e in errors:
+            print("  - " + e)
+        return 1
+    for wid, w in WEAPONS.items():
+        tag = "NEW  " if wid in NEW_WEAPONS else "     "
+        print("  %s%-14s %-8s dmg %-5s range %-5s ammo %-4s unlock %s"
+              % (tag, wid, w["kind"], w["damage"], w["range_cm"],
+                 w["ammo"], w["unlock"]))
+    print("PASSED: 7 weapons, tools deal 0, melee infinite, unlocks real, "
+          "ammo scales with difficulty")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

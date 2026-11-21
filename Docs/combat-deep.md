@@ -121,7 +121,10 @@ on combat — ch. 9, 12, 13, 14, 17 and 19 — **27 encounters in total**
 across the three modules. Same shape, same rules, same validator
 (`combat_deep2.validate_combat_deep2()` + the `_combat_deep2` section
 of `echo_validate.py`, which also pins the 27 total). Nothing here
-has been played in Unreal.
+has been played in Unreal. The next pass, combat-deep-3
+(`Docs/gameplay-deep-3.md`), adds 9 more on ch. 2 / 6b / 10 / 13 /
+15 plus a weapons registry (7 weapons, 4 new) and a difficulty
+module (Story / Normal / Hard) — **36 encounters in total**.
 
 | # | Encounter | Beat | Map | Ch. | Kind | Shooter | Waves (Story / Std / Hard) | Ammo (Std) | Checkpoint |
 |---|---|---|---|---|---|---|---|---|---|

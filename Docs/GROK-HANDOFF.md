@@ -38,8 +38,9 @@ run has happened yet.
   epilogue, 24 beats). Specs in `Docs/vertical-slice*.md`.
 - **Systems**: timeline ripple S0→S5 (10 states, `FULL_LADDER`),
   save/load v3 (atomic, `.bak` fallback), dialogue choices with
-  real flags, puzzles, patrols, combat (27 encounters), traversal
-  (10 routes), set pieces, time-travel anchors + field rig, New
+  real flags, puzzles, patrols, combat (36 encounters), traversal
+  (10 routes), weapons (7, 4 new), difficulty (Story / Normal /
+  Hard), set pieces, time-travel anchors + field rig, New
   Game+ (9 ending lenses, deterministic `ending_for()`), original
   HUD (no GTA/RDR HUD, fictional brands only), accessibility
   (subtitles, 4 colour-blind modes, difficulty multipliers).

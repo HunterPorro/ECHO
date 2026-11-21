@@ -153,6 +153,28 @@ COVER_POINTS = {
         ("Cover_Bench", (1800, -300, 120), "low"),
         ("Cover_Column", (1500, 600, 120), "high"),
     ],
+    # Rivers home cover (combat deepening 3, Nov 21): the dark house
+    # in ch. 2 — the sofa, the doorframe and the kitchen counter,
+    # for the home-dark and the-call encounters (CE3_ch2_home_dark,
+    # CE3_ch2_the_call). Inside the RiversHome bounds
+    # (-400..2000, -1000..1000).
+    "L_Intro_RiversHome": [
+        ("Cover_Sofa", (200, 300, 120), "low"),
+        ("Cover_Doorframe", (1200, 0, 120), "high"),
+        ("Cover_KitchenCounter", (1600, -600, 120), "low"),
+    ],
+    # Trial 2 tenement cover (combat deepening 3, Nov 21): rooftop
+    # points at z=600 (roof height, inside the 0..900 bounds) for
+    # the rooftop chase (CE3_ch6b_rooftop_chase), and ground-hall
+    # points for the second can (CE3_ch6b_second_can). Inside the
+    # Trial 2 bounds (-2500..2500, -2000..2000).
+    "L_Trial2_Riverside1978": [
+        ("Cover_Chimney", (800, 400, 600), "low"),
+        ("Cover_WaterTank", (1500, -800, 600), "high"),
+        ("Cover_Parapet", (-1200, 600, 600), "low"),
+        ("Cover_Stairwell", (0, 0, 120), "high"),
+        ("Cover_TenantDoor", (-800, -400, 120), "low"),
+    ],
 }
 
 

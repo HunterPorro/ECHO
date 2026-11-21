@@ -1,0 +1,220 @@
+"""ECHO difficulty modes — Story / Normal / Hard, one table.
+
+There was no difficulty.py before this sprint: the multipliers lived
+in accessibility.DIFFICULTY as story / standard / hard, and each
+combat module re-derived its tuned values from them. This module is
+the single home for difficulty, in the names the menus show the
+player — Story, Normal, Hard — with concrete modifiers for every
+system that scales:
+
+  enemy_health_mult   enemy HP (base 100, combat.ENEMY_HEALTH)
+  enemy_damage_mult   enemy damage (base 50, the squad operative)
+  detection_range_mult  sight range (base 2000 cm)
+  detection_rate_mult   suspicion %/s (base 45)
+  ammo_mult             rounds carried (base: the shooter's ammo)
+  timed_seconds_mult    timed dialogue / puzzle seconds (floor 5 s)
+  spider_sweep_mult     spider laser sweep seconds (base 8 s)
+  grip_drain_mult       traversal grip drain
+
+"Normal" is the same mode the rest of the code calls "standard":
+mode_for() accepts both names, so no existing module moves. The
+shared multipliers are pinned equal to accessibility.DIFFICULTY —
+validate_difficulty() fails if they ever drift apart, so there is
+exactly one source of truth per tunable and two spellings of one
+mode name, not two tunables.
+
+    python3 -m echo_kit.difficulty  # validate offline, print the table
+"""
+
+import os
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if os.path.dirname(_HERE) not in sys.path:
+    sys.path.insert(0, os.path.dirname(_HERE))
+
+from echo_kit import accessibility as ACC
+from echo_kit import combat as CB
+
+# The names the menus show. "standard" is kept as an alias for
+# "normal" only — every new call site uses the menu names.
+MODES = ("story", "normal", "hard")
+ALIASES = {"standard": "normal"}
+
+DIFFICULTY_MODES = {
+    "story": {
+        "enemy_health_mult": 0.75, "enemy_damage_mult": 0.6,
+        "detection_range_mult": 0.8, "detection_rate_mult": 0.6,
+        "ammo_mult": 2.0, "timed_seconds_mult": 1.5,
+        "spider_sweep_mult": 1.5, "grip_drain_mult": 0.6,
+        "shake_mult": 0.5,
+        "note": "Story: the game is a story. Enemies are softer and "
+                "hit softer, stealth is forgiving, timers give you "
+                "half as long again, and you carry twice the ammo."},
+    "normal": {
+        "enemy_health_mult": 1.0, "enemy_damage_mult": 1.0,
+        "detection_range_mult": 1.0, "detection_rate_mult": 1.0,
+        "ammo_mult": 1.0, "timed_seconds_mult": 1.0,
+        "spider_sweep_mult": 1.0, "grip_drain_mult": 1.0,
+        "shake_mult": 1.0,
+        "note": "Normal: the base tunables, as the directors were "
+                "written. This is the mode the game is balanced for."},
+    "hard": {
+        "enemy_health_mult": 1.25, "enemy_damage_mult": 1.4,
+        "detection_range_mult": 1.1, "detection_rate_mult": 1.4,
+        "ammo_mult": 0.75, "timed_seconds_mult": 0.75,
+        "spider_sweep_mult": 0.75, "grip_drain_mult": 1.4,
+        "shake_mult": 1.0,
+        "note": "Hard: enemies take a quarter more damage to drop "
+                "and hit 40% harder, suspicion runs 40% faster, "
+                "timers run a quarter short, and ammo is scarce. "
+                "Timed beats never go below 5 s."},
+}
+
+# Keys this module shares with accessibility.DIFFICULTY, and the
+# accessibility key each one pins to. The validator checks equality,
+# so a tuning change in one place cannot silently diverge.
+SHARED_KEYS = {
+    "detection_rate_mult": "suspicion_rate_mult",
+    "ammo_mult": "ammo_mult",
+    "timed_seconds_mult": "timed_seconds_mult",
+    "spider_sweep_mult": "spider_sweep_mult",
+    "grip_drain_mult": "grip_drain_mult",
+    "detection_range_mult": "detection_range_mult",
+    "shake_mult": "shake_mult",
+}
+
+
+def mode_for(name):
+    """Canonical mode name for a menu name or a legacy name.
+
+    "standard" (the name the rest of the code uses) is "normal".
+    Anything else unknown raises — a typo must fail loudly, not
+    silently play Normal.
+    """
+    name = str(name).lower()
+    name = ALIASES.get(name, name)
+    if name not in DIFFICULTY_MODES:
+        raise ValueError("unknown difficulty %r (try: story, normal, hard)"
+                         % name)
+    return name
+
+
+def effective_enemy_health(mode, base=CB.ENEMY_HEALTH):
+    """Enemy HP on a mode. Story 75, Normal 100, Hard 125."""
+    return round(float(base) * DIFFICULTY_MODES[mode_for(mode)][
+        "enemy_health_mult"], 1)
+
+
+def effective_enemy_damage(mode, base=CB.SHOOTERS["squad"]["damage"]):
+    """Enemy damage per hit on a mode. Story 30, Normal 50, Hard 70."""
+    return round(float(base) * DIFFICULTY_MODES[mode_for(mode)][
+        "enemy_damage_mult"], 1)
+
+
+def effective_detection_range(mode, base=CB.DETECTION_RANGE):
+    """Sight range on a mode. Story 1600, Normal 2000, Hard 2200."""
+    return round(float(base) * DIFFICULTY_MODES[mode_for(mode)][
+        "detection_range_mult"])
+
+
+def effective_suspicion_rate(mode, base=CB.SUSPICION_RATE):
+    """Suspicion %/s on a mode. Story 27, Normal 45, Hard 63."""
+    return round(float(base) * DIFFICULTY_MODES[mode_for(mode)][
+        "detection_rate_mult"], 1)
+
+
+def effective_ammo(mode, base_ammo):
+    """Rounds carried on a mode, floored at 1. Story doubles, Hard
+    cuts to three quarters."""
+    return max(1, int(base_ammo * DIFFICULTY_MODES[mode_for(mode)][
+        "ammo_mult"]))
+
+
+def effective_timed_seconds(mode, base_seconds):
+    """Timed-beat seconds on a mode. Never below 5 s, so Hard never
+    makes a timed dialogue unanswerable."""
+    scaled = base_seconds * DIFFICULTY_MODES[mode_for(mode)][
+        "timed_seconds_mult"]
+    return max(ACC.MIN_TIMED_SECONDS, round(scaled, 1))
+
+
+def validate_difficulty():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+
+    def check(cond, msg):
+        if not cond:
+            errors.append(msg)
+        return cond
+
+    check(tuple(DIFFICULTY_MODES.keys()) == MODES,
+          "difficulty modes are %r, expected story / normal / hard"
+          % (tuple(DIFFICULTY_MODES.keys()),))
+    # Shared multipliers pin to accessibility.DIFFICULTY exactly:
+    # "normal" here is "standard" there, same values.
+    for mode in MODES:
+        acc_key = "standard" if mode == "normal" else mode
+        for mine, theirs in SHARED_KEYS.items():
+            check(DIFFICULTY_MODES[mode][mine] ==
+                  ACC.DIFFICULTY[acc_key][theirs],
+                  "difficulty %s %s is %s, accessibility %s is %s"
+                  % (mode, mine, DIFFICULTY_MODES[mode][mine],
+                     theirs, ACC.DIFFICULTY[acc_key][theirs]))
+    # Ordering: Story easiest, Hard hardest, on every scaling key.
+    for key in ("enemy_health_mult", "enemy_damage_mult",
+                "detection_range_mult", "detection_rate_mult",
+                "grip_drain_mult"):
+        vals = [DIFFICULTY_MODES[m][key] for m in MODES]
+        check(vals == sorted(vals) and len(set(vals)) == 3,
+              "difficulty %s is not strictly increasing: %s" % (key, vals))
+    for key in ("ammo_mult", "timed_seconds_mult", "spider_sweep_mult"):
+        vals = [DIFFICULTY_MODES[m][key] for m in MODES]
+        check(vals == sorted(vals, reverse=True) and len(set(vals)) == 3,
+              "difficulty %s is not strictly decreasing: %s" % (key, vals))
+    # Concrete numbers the menus and the QA cases quote.
+    check(effective_enemy_health("story") == 75.0, "story enemy HP is %s, expected 75" % effective_enemy_health("story"))
+    check(effective_enemy_health("hard") == 125.0, "hard enemy HP is %s, expected 125" % effective_enemy_health("hard"))
+    check(effective_enemy_damage("story") == 30.0, "story enemy damage is %s, expected 30" % effective_enemy_damage("story"))
+    check(effective_enemy_damage("hard") == 70.0, "hard enemy damage is %s, expected 70" % effective_enemy_damage("hard"))
+    check(effective_detection_range("story") == 1600, "story detection range is %s, expected 1600" % effective_detection_range("story"))
+    check(effective_suspicion_rate("hard") == 63.0, "hard suspicion is %s, expected 63" % effective_suspicion_rate("hard"))
+    check(effective_ammo("story", 6) == 12, "story ammo for 6 base is %s, expected 12" % effective_ammo("story", 6))
+    check(effective_ammo("hard", 6) == 4, "hard ammo for 6 base is %s, expected 4" % effective_ammo("hard", 6))
+    check(effective_timed_seconds("hard", 10.0) == 7.5, "hard timed 10 s is %s, expected 7.5" % effective_timed_seconds("hard", 10.0))
+    check(effective_timed_seconds("hard", 5.0) == 5.0, "hard timed 5 s is %s, expected 5 (floor)" % effective_timed_seconds("hard", 5.0))
+    check(mode_for("standard") == "normal", "mode_for('standard') is %r, expected 'normal'" % mode_for("standard"))
+    try:
+        mode_for("impossible")
+        errors.append("mode_for accepted an unknown difficulty")
+    except ValueError:
+        pass
+    for mode in MODES:
+        check(DIFFICULTY_MODES[mode].get("note"),
+              "difficulty %s has no menu note" % mode)
+    return errors
+
+
+def main():
+    print("== difficulty: Story / Normal / Hard ==")
+    errors = validate_difficulty()
+    if errors:
+        print("FAILED (%d):" % len(errors))
+        for e in errors:
+            print("  - " + e)
+        return 1
+    for mode in MODES:
+        print("  %-7s enemy HP %-6s dmg %-5s detect %-5s suspicion %-5s ammo x%s timed x%s"
+              % (mode, effective_enemy_health(mode),
+                 effective_enemy_damage(mode),
+                 effective_detection_range(mode),
+                 effective_suspicion_rate(mode),
+                 DIFFICULTY_MODES[mode]["ammo_mult"],
+                 DIFFICULTY_MODES[mode]["timed_seconds_mult"]))
+    print("PASSED: 3 modes, shared multipliers pinned to accessibility, "
+          "ordering strict, timed floor 5 s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
