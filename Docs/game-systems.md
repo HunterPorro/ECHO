@@ -373,8 +373,8 @@ the module. RV3B.6 reports the shot, never stages it. One new map,
 mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 474 beats in the data (446 campaign + 28
-rivers interludes), 97 subtitled, 92 VO beats / 185 lines. Test
+never death). Counts: 483 beats in the data (455 campaign + 28
+rivers interludes), 99 subtitled, 94 VO beats / 189 lines. Test
 cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
@@ -393,7 +393,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (97 subtitled / 92 VO total).
+  other dialogue beat (99 subtitled / 94 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -492,8 +492,8 @@ hub-life merge's 48: 22 district-change props + 26 ambient-NPC
 mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 288 (was 239). Josh mock 536 (was 481 — Sprint 3's 18 new beats and
 their triggers/notes). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 446 beats total
-(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 86,
+111 (88 dressing + 23 cameras), budget 100 → 120. 455 beats total
+(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 95,
 anchors 33, historic 90, rescue 11, epilogue 6) — the campaign total
 the audit pins; the 28 Rivers interludes sit outside it (474 beats
 in the data). Full test plan:
@@ -507,7 +507,7 @@ result: no chapter has run in Unreal yet.
 # offline first — must pass before any push
 python3 Content/Python/echo_kit/echo_validate.py   # intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles
 python3 Content/Python/echo_kit/intro_validate.py  # intro only
-python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (444 actors, 0 failures)
+python3 Kit/tools/mock_run.py hub                  # hub level builds under a fake Unreal (472 actors, 0 failures)
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (288 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (536 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (88 dressing actors + 23 cameras, 0 failures)
@@ -646,7 +646,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 87 dialogue beats + 5 encounter barks (92 beats total; no
+  −12 dB / −6 dB), VO placeholders for all 89 dialogue beats + 5 encounter barks (94 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -667,7 +667,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).
 - **Performance (`performance.py`):** budget rows for all 23 maps
-  (hub measured 444 actors, design 111 — corrected this pass from the
+  (hub measured 472 actors, design 111 — corrected this pass from the
   stale 226 / 91), FPS targets (1080p Medium 30 fps on the Radeon
   880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
   guidance for all 8 sourced models. The gala and Trial 1 maps are
@@ -716,3 +716,74 @@ Intentionally cut from the slice: hub + quests, Trials 2–7, Josh arc,
 anchors, historic, rescue, Rivers interludes, VO, driving (walk
 fallback), MetaHumans, real brands, GTA/RDR HUD. `T1_LOOK` stays
 `"night"` — the script's 11 AM is Hunter's call, not a slice fix.
+
+## §25 — Vertical slice 2: the Josh arc first hour + combat deepening (Nov 21)
+
+The path Hunter plays second: ch. 7–11b, 46 beats (Josh ch. 7–11b),
+2 maps, 7 segments, ~45 min brisk (`Docs/vertical-slice-2.md`,
+`vertical_slice_2.py`). One build: `ECHO_STAGES=slice2 python
+echo_build_all.py` (expands to `josh_level`). `walk_slice2()` walks
+the path in data from slice 1's end state (ch. 7 / S1 / headache 25)
+— 7 dialogue picks, 3 puzzles (J09.2, J11.1, J11.1a), ripples
+S1 → S2 then S2 → S2a, ending at chapter 12 / S2a / headache 100
+(the meter caps: 25 + 20 sight holds + 50 ripples + 25 collapse =
+120, clamped). Hitting 100 has no gameplay consequence today —
+Hunter's design call, not a bug (QA case VS2-11). `combat_deep.py`
+adds 8 encounters (18 total): ch. 8 breach + ambush, ch. 11 sewer
+guard + girder fire, ch. 15 tail guard + hall overwatch, ch. 16
+stairwell breach + spider nest — each with cover labels, a detection
+zone, and an own-beat checkpoint; the validator enforces shooter
+matches the beat's trigger, waves non-decreasing, and no encounter
+on J15.4 / J08.4 (fixed points). QA cases VS2-01–VS2-12 and
+CE-01–CE-08 in `Docs/qa-playtest.md`, all NOT RUN.
+
+Two gaps the slice found, both fixed here: (3) the Josh director
+stalled after every chapter — `_advance_chapter()` set
+`STATE["chapter"]` but never `gs.chapter`, so a reload re-activated
+the finished chapter; it now sets the save chapter and activates the
+next chapter at once. (4) J08.9's mechanic promises "+25, you
+collapse" but a plain hold beat added no headache; `_complete()` now
+adds the ripple value.
+
+## §26 — Vertical slice 3: the Miami 1989 finale + epilogue walk, and side deepening (Nov 21)
+
+The path Hunter plays third: ch. 17–19 + E, 24 beats (18 Josh beats
++ 6 epilogue-walk beats), 4 maps, 5 segments, ~30 min brisk
+(`Docs/vertical-slice-3.md`, `vertical_slice_3.py`). One build:
+`ECHO_STAGES=slice3 python echo_build_all.py` (expands to
+`josh_level`; the gala already exists). `walk_slice3()` walks the
+path in data from a cold chapter-select start (ch. 17 / S4 / headache
+0) — 8 dialogue picks (J19.2 defaults to "talk_to_him"), 1 puzzle
+(J17.3, pick '1992'), ripple S4 → S5 (+25 headache), J19.4 close,
+JE.1–JE.3 on the gala, JE.4–JE.9 through `EpilogueWalk` — ending at
+chapter E / S5 / headache 25 with the Quiet Return (cold save: 0
+saved, 0 library lines). A seeded walk in the validator (all ten
+historic saves + `squad_knows_josh` + the 1978 child + caravan +
+convoy) proves the epilogue reads the save: ten library lines,
+primary lens The Known Face. Q1 is NOT resolved: J19.4 carries no
+ripple and ends on black, and the validator asserts that. QA cases
+VS3-01–VS3-12 in `Docs/qa-playtest.md`, all NOT RUN.
+
+One gap the slice found, fixed here: (5) the epilogue walk JE.4–JE.9
+had no in-editor driver — the Josh director ends after JE.3 and
+nothing ever started the walk. New `epilogue_runtime.py` is a PIE
+Slate-tick director on `L_Josh_Riverside` that walks `EpilogueWalk`
+in order (JE.8 via `D.choose()`), armed by `init_unreal.py` (env
+`ECHO_EPILOGUE_DIRECTOR=0` to disable), and it refuses to start
+unless the save is at chapter E with JE.3 complete.
+
+Side deepening (`Docs/side-deep-plan.md`, `quest_beats.py`): three
+quests 3 → 6 beats each (+9 beats, 95 quest beats total) —
+Q_LAB_HARBOR (invented, S3/S3a: pier watch hold, dockworker dialogue,
+out in the dark), Q_LAB_CAMPUS (invented, S4: spider-sweep hold,
+archivist dialogue, out), Q_FAR_CONVOY (S3/S3a: road watch hold,
+manifest collectible, report — branch-safe after either B2 branch).
+Each close (B6) carries a hub consequence in
+`HUB_CONSEQUENCES` (7 total). The two new lab dialogues are
+tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
+Hub mock is now 472 actors (was 444), still within the 500 budget.
+Campaign total is now **455 beats** (intro 33, Trial 1 20, Trials
+2–7 74, Josh 93, hub quests 95, anchors 33, historic 90, rescue 11,
+epilogue 6; 483 in the data with the 28 Rivers interludes), **99
+subtitled, 94 VO beats / 189 lines**. `T1_LOOK` stays `"night"`.
+Q1–Q10 still open for Hunter. No 1939 Germany content.

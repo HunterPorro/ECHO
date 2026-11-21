@@ -112,14 +112,14 @@ invented / not Hunter-approved, same as before.
 
 ## Campaign totals after this sprint
 
-- **446 beats** (intro 33, Trial 1 20, Trials 2–7 74, Josh 93,
-  hub quests 86, anchors 33, historic 90, rescue 11, epilogue 6),
+- **455 beats** (intro 33, Trial 1 20, Trials 2–7 74, Josh 93,
+  hub quests 95, anchors 33, historic 90, rescue 11, epilogue 6),
   **558 triggers**, **36 quests** (26 hub + 10 historic).
-- **97 subtitled beats** (87 dialogue + 10 narration, JE.3 both),
-  **92 VO beats / 185 lines** (87 dialogue + 5 barks, placeholders
+- **99 subtitled beats** (89 dialogue + 10 narration, JE.3 both),
+  **94 VO beats / 189 lines** (89 dialogue + 5 barks, placeholders
   only — no recording exists).
 - Journal: **33 Echoes / 10 Ledger / 24 journals / 30 conversations**.
-- Mock: historic 631 actors (was 336), 0 failures; hub 409, intro
+- Mock: historic 631 actors (was 336), 0 failures; hub 472, intro
   288, josh 536, trials 425, anchors 312, design 111, trial1 617 —
   all 0 failures. Performance: 33 budget rows; historic stage
   631/700 within budget.

@@ -15,8 +15,8 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 446 beats total —
-intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 86,
+Counts (Nov 21, 2026, all validated offline): 455 beats total —
+intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 95,
 anchors 33, historic 90, rescue 11, epilogue 6. 36 quests (26 hub + 10 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -216,7 +216,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (97 subtitled, 92 VO) — the 16 historic dialogue beats
+   ARE covered (99 subtitled, 94 VO) — the 16 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -296,3 +296,26 @@ that caught it.
 | CE-06 | CE_ch15_hall_overwatch (J15.3): move only on Ava's call | Wait for "Clear", then move; moving early resets; on Hard a roaming squad member patrols the hall | NOT RUN |
 | CE-07 | CE_ch16_stairwell_breach (J16.3): 6 rounds vs 5 enemies on Hard | Play on Hard: the third wave cannot be shot through — check the director offers duck / run and the fight is finishable that way | NOT RUN |
 | CE-08 | CE_ch16_spider_nest (J16.1): hold breath through the sweep | `D.breath()` while the beam is on you; sweep 12 s Story / 8 s Standard / 6 s Hard; spotted resets to the desk; the scaffold route (J16.1a) is the way over it | NOT RUN |
+
+### Vertical slice 3 (ch. 17–19 + E) — 24 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)
+| # | Case | How | Status |
+|---|---|---|---|
+| VS3-01 | One build: `ECHO_STAGES=slice3` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice3`: 0 failures, >= 24 trigger volumes, >= 24 notes, 5 PlayerStarts | NOT RUN |
+| VS3-02 | Play the whole slice in order, ch. 17 → E, no console chapter jumps | PIE Campus → Miami → Gala in order; the director activates each next chapter itself (GAP-3 fix) — it must never stall with beat None after a chapter's last beat | NOT RUN |
+| VS3-03 | Cross-map chapter flow (17 Campus → 18 Miami, 19 Miami → E Gala, E Gala → walk Riverside) | Finish J17.4 / J19.4 / JE.3, load the next map, PIE: the next chapter starts from the save — no replay of the finished chapter, no stall | NOT RUN |
+| VS3-04 | J17.4 live ripple end to end: S4 → S5, 12 s, headache +25 | Check the headache vignette pulses, the save records S5, the ripple log prints, and J17.4 does not replay on reload | NOT RUN |
+| VS3-05 | J17.3 portal-date pick: 1992 Jan 1 | Pick 1992; wrong dates (1989, 2008) are rejected with feedback, never a fail (`D.hint()` after 2 wrong) | NOT RUN |
+| VS3-06 | J18.3 stealth: the Commander questions the cashier | Cross the shop unseen; being seen resets to the checkpoint, never a death | NOT RUN |
+| VS3-07 | J19.2 choice: kill him, spare him, or talk to him | Pick each option: all three are recorded, none changes the outcome yet (Q1 unresolved) — the walk continues to J19.3 either way | NOT RUN |
+| VS3-08 | J19.4 ends on black | Slow motion, one gunshot, black; no ripple plays, no timeline move, no who-fired reveal | NOT RUN |
+| VS3-09 | JE.2 timed speech: 10 s | Give the speech; on timeout the first option is picked; both options reach JE.3 | NOT RUN |
+| VS3-10 | Epilogue walk JE.4–JE.9 (GAP-5 fix) | After JE.3, load L_Josh_Riverside and arm the epilogue director: the walk starts itself; out-of-order triggers are refused; JE.8 opens its dialogue and the face variant matches the save (squad_knows_josh vs default) | NOT RUN |
+| VS3-11 | Cold-save ending: play the slice cold (no historic saves) | JE.5's library is empty and the ending screen is only The Quiet Return | NOT RUN |
+| VS3-12 | Slice 3 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice3` | Both must still pass with 24 beats before the next playtest counts | NOT RUN |
+
+### Side deepening (quest_beats.py) — Q_LAB_HARBOR, Q_LAB_CAMPUS, Q_FAR_CONVOY, 3 → 6 beats each
+| # | Case | How | Status |
+|---|---|---|---|
+| SC-01 | Q_LAB_HARBOR 6 beats: pier, lock, samples, pier watch, dockworker, out | Play the chain in S3/S3a: B4 holds 5 s while the patrol passes; B5 dialogue (pay / warn, tone-only); B6 walks out; hub consequence: the pier warehouse stays shut in S4 | NOT RUN |
+| SC-02 | Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out | Play the chain in S4: B4 holds 5 s while the spider sweeps; B5 dialogue (ask / plead, tone-only); B6 walks out; hub consequence: the archive shelf is empty in S5 | NOT RUN |
+| SC-03 | Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report | Play the chain in S3/S3a after EITHER B2 branch (ambush or sabotage): B4 holds 10 s watching the road, B5 is the manifest collectible, B6 reports to the safe house; hub consequence: the north road stays empty in S3a | NOT RUN |

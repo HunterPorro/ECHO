@@ -1273,3 +1273,152 @@ Blueprint + firing animation, NPC perception AI, spider mesh +
 laser, and cover geometry for the 8 encounters (see
 `Docs/combat-deep.md`). Everything in "Still needs the laptop"
 from §24 still stands.
+
+## §26 — Vertical slice 3 (Miami 1989 finale + epilogue walk) + side deepening, 1 more real gap fixed (Nov 21; this tranche)
+
+**Task:** Hunter said "next sprint" — build a third vertical slice
+(the Miami 1989 finale + epilogue walk, ch. 18–19 + E) plus side
+content (side labs + FAR missions deepened), same pattern as slices
+1–2.
+
+**Tree found:** clean at `310113e` (20 local commits), as briefed.
+No sibling tranches running; nothing to reconcile.
+
+**What I built (new):**
+- `Content/Python/echo_kit/vertical_slice_3.py` — `SLICE3_BEATS`
+  (24, Josh ch. 17–19 + E plus the epilogue walk JE.4–JE.9,
+  referenced never duplicated), 5 `SEGMENTS` with per-segment "what
+  to judge" + "cut" notes, `CUT` list, `walk_slice3()` (pure
+  simulation from a cold chapter-select start: ch. 17 / S4 / headache
+  0 — 8 dialogue picks via `dialogue.record_choice`, J17.3 puzzle
+  solved from its dataset, J17.4 ripple S4 → S5 +25 headache,
+  J19.4 close with no ripple, JE.1–JE.3 on the gala, JE.4–JE.9
+  through `EpilogueWalk`, ending via `epilogue.ending_for` — no disk
+  writes), `validate_slice3()` (9 checks, incl. the Q1 guard and the
+  GAP-5 regression guard), `main()` dry-run printer.
+- `Content/Python/echo_kit/epilogue_runtime.py` — the GAP-5 fix (below):
+  PIE Slate-tick director on `L_Josh_Riverside` driving
+  `EpilogueWalk` in order (objective beats on trigger entry, JE.8
+  via `D.choose()`), with `D.start()` / `stop()` / `status()` /
+  `choose()` / `skip()` and an offline `validate_epilogue_runtime()`
+  (runs in-editor only — the module imports `unreal`, like every
+  other director; the offline guard is the source check in
+  `validate_slice3()` step 7).
+- `Docs/vertical-slice-3.md` — the plan: build command, play order,
+  segment table, cut list, the cold-save note, the gap, what the
+  slice does NOT prove.
+- `Docs/side-deep-plan.md` — the three deepened quests, beat by beat.
+- `Docs/qa-playtest.md` — 15 new cases appended at the end of the
+  file (so the line numbers audit6 pins do not move): VS3-01–VS3-12
+  (slice 3) and SC-01–SC-03 (side deepening). All NOT RUN.
+
+**Side deepening — 9 new beats (95 quest beats total):**
+- `quest_beats.py`: Q_LAB_HARBOR 3 → 6 (B4 pier-watch stealth hold
+  5 s, B5 dockworker dialogue pay/warn, B6 walk out), Q_LAB_CAMPUS
+  3 → 6 (B4 spider-sweep stealth hold 5 s, B5 archivist dialogue
+  ask/plead, B6 walk out), Q_FAR_CONVOY 3 → 6 (B4 road-watch hold
+  10 s, B5 manifest collectible, B6 report walk). 9 new triggers, 2
+  new DIALOGUE entries (tone-only by design, like Q_LAB_GHOST.B5 —
+  no choice effects, validator-enforced), 3 new HUB_CONSEQUENCES
+  (7 total). The convoy deepening is branch-safe: B4–B6 name no
+  branch flag and read none, so the chain plays the same after
+  either B2 branch (ambush or sabotage). Both labs stay flagged
+  `"invented": True` — inventions, NOT Hunter-approved targets.
+
+**What I changed (existing files):**
+- `Content/Python/echo_kit/main.py` — `ECHO_STAGES=slice3` expands
+  to `josh_level` (all 5 Josh maps; the slice plays on 3 + the gala,
+  which already exists), plus the docstring entry.
+- `Content/Python/echo_kit/editor_tools.py` — `STAGES` gains a
+  `slice3` entry; checklist gains a "build slice3" step (now 21
+  steps — the validator's pinned count was updated 20 → 21); hub
+  count 444 → 472; VO covers 92 → 94 beats.
+- `Content/Python/echo_build_all.py` — imports `epilogue`,
+  `epilogue_runtime`, `vertical_slice_3` (runtime excluded from
+  reload, like the other directors).
+- `Content/Python/init_unreal.py` — arms the epilogue director (env
+  `ECHO_EPILOGUE_DIRECTOR=0` to disable).
+- `Kit/tools/mock_run.py` — `slice3` dispatch + `_slice3_checks()`
+  (24 beats, ≥ 24 trigger volumes, ≥ 24 notes, 5 PlayerStarts).
+- `Content/Python/echo_kit/echo_validate.py` — `_slice3()` and
+  `_side_deep()` sections, wired into `main()` and the PASSED line;
+  pins updated: quest beats 86 → 95, deepened-6 list +3 quests,
+  subtitled 97 → 99, hub stage (444, 500) → (472, 500), checklist
+  20 → 21.
+- `Content/Python/echo_kit/performance.py` — hub stage 444 → 472
+  (budget stays 500 — 472/500 leaves headroom); note updated with
+  the +28 breakdown (9 triggers + 9 notes + 9 checkpoints +
+  1 collectible).
+- `Content/Python/echo_kit/audit6.py` — campaign total 446 → 455
+  (hub quests 86 → 95), MEASURED_MOCK hub 444 → 472, all doc-count
+  claims re-pinned (99 subtitled / 94 VO, 89 dialogue beats,
+  449 pre-epilogue).
+- `Docs/game-systems.md` — counts re-pinned in place (483 beats in
+  the data, 455 campaign + 28 rivers; 99 subtitled / 94 VO /
+  189 lines; hub 472) + new §25–26 section (slice 2 + combat deep,
+  which had no game-systems section yet, and slice 3 + side deep).
+- `Docs/historic-h6-h10-plan.md` — totals block re-pinned (455 /
+  95 / 99 / 94 / 189; hub mock 472).
+- `Docs/audio-menus-accessibility.md` — subtitles 97 → 99, dialogue
+  87 → 89.
+- `Docs/qa-playtest.md` — counts line 455 / hub quests 95,
+  subtitles line 99 / 94 VO.
+
+**Gaps this slice found (fixed in this tranche):**
+- **GAP-5 — the epilogue walk JE.4–JE.9 had no in-editor driver.**
+  The Josh director ends after JE.3 ("THE END. The campaign is
+  complete — the epilogue is yours.") and nothing ever started the
+  walk, so the last segment of the game could not be played
+  in-editor at all — `EpilogueWalk` existed only as a pure class in
+  `epilogue.py`. Fixed: `epilogue_runtime.py` (above). It refuses to
+  start the walk unless the save is at chapter E with JE.3 complete
+  and says so plainly. Regression-guarded in `validate_slice3()`
+  step 7 (source check) and by QA case VS3-10.
+- **No other gap found:** the J17.4 ripple already adds its +25
+  headache through `timeline_runtime.begin_ripple()` (checked, not
+  assumed — the GAP-2 class of bug does not recur in the Josh
+  director's shift beats), and J19.4 correctly carries no ripple.
+
+**Walk result:** 24 beats, 8 dialogue picks (J17.1=the_bodega,
+J17.1a=the_cough, J18.2a=listen, J19.2=talk_to_him, J19.3a=laugh,
+JE.2=the_speech, JE.3=i_could_tell, JE.8=say_hello), 1 puzzle solved
+(J17.3, pick '1992'), ripple S4 → S5, end state chapter E / S5 /
+headache 25, ending The Quiet Return (cold save: 0 saved, 0 library
+lines). Seeded walk (all ten historic saves + squad_knows_josh +
+saved_child_1978 + caravan + convoy): saved 10, library lines 10,
+primary lens The Known Face, earned known_face / remembered /
+family / caravan / convoy.
+
+**Validators (all green after this tranche):**
+- `python3 -m echo_kit.vertical_slice_3` — PASSED (24 beats, 5
+  segments, walk ch. 17/S4 → ch. E/S5, headache 25, ending The
+  Quiet Return cold; seeded walk The Known Face).
+- `python3 -m echo_kit.vertical_slice_2` — PASSED (46 beats).
+- `python3 -m echo_kit.vertical_slice` — PASSED (53 beats).
+- `echo_validate.py` — PASSED (new `_slice3` + `_side_deep`
+  sections).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `audit6.py` — exit 0, 0 FIX, 18 notes (same shape as before).
+- `deepen4_validate.py` — PASSED. `epilogue_validate.py` — PASSED
+  (via `python3 -m`, which is how it must be run — as a script it
+  fails on a relative import, pre-existing, not this tranche).
+- `mock_run.py` — 0 failures on every target: all, slice, slice2,
+  slice3 (536 actors, 120 trigger volumes, 89 notes, 5 PlayerStarts),
+  hub 472, josh 536, trial1 617, trials 425, anchors 312, historic
+  631, rivers 92, design 111.
+
+**Counts after this tranche:** 455 campaign beats (483 in the data
+with the 28 Rivers interludes), 95 quest beats / 142 quest triggers,
+36 quests, 99 subtitled, 94 VO beats / 189 lines, 24 slice-3 beats,
+5 segments, 9 new side beats, 15 new QA cases (VS3-01–VS3-12,
+SC-01–SC-03). No new maps, assets, or chapters.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 21); `ECHO_STAGES=slice3` build in Unreal 5.8 + PIE
+playthrough of VS3-01–VS3-12 and SC-01–SC-03 (every case NOT RUN);
+the GAP-5 epilogue driver is fixed in data only — VS3-10 is the
+in-editor proof (walk starts itself after JE.3, JE.8 face variant
+matches the save). Q_LAB_COURIER / Q_LAB_MEDIC / Q_FAR_POSTERS are
+still 3-beat chains — the next deepening pass, if Hunter wants one,
+takes those three. Everything in "Still needs the laptop" from §25
+still stands.

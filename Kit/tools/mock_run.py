@@ -250,6 +250,8 @@ def main():
                 total_fail += _slice_checks()
             if target == "slice2":
                 total_fail += _slice2_checks()
+            if target == "slice3":
+                total_fail += _slice3_checks()
             if target == "trials":
                 total_fail += _trials_checks()
             if target == "anchors":
@@ -397,6 +399,50 @@ def _slice2_checks():
         print("   FAIL slice2:", b)
     print("    slice2: %d beats, %d trigger volumes, %d notes, %d PlayerStarts"
           % (len(VS2.SLICE2_BEATS), SPAWNED["unreal.TriggerBox"],
+             SPAWNED["unreal.Note"], SPAWNED["unreal.PlayerStart"]))
+    return len(bad)
+
+
+def _slice3_checks():
+    """Vertical slice 3 guards (vertical_slice_3.py): the Miami 1989
+    finale + epilogue walk — ch. 17-19 + E on L_Josh_Campus +
+    L_Miami1989 + L_Prologue_Gala + L_Josh_Riverside.
+    ECHO_STAGES=slice3 expands to josh_level, which builds all 5 Josh
+    maps (5 PlayerStarts), so the counts here are floors, not exact
+    matches: the build spawns a trigger volume and a note for every
+    one of the 93 Josh beats, and the slice needs 24 of each. The
+    epilogue walk beats (JE.4-JE.9) live in epilogue.py, not in the
+    Josh table — their 6 triggers are on L_Josh_Riverside, which the
+    josh build already spawns. The data-level check — every slice
+    beat has its trigger — is the exact one."""
+    import echo_kit.epilogue as EP
+    import echo_kit.josh_beats as JB
+    import echo_kit.vertical_slice_3 as VS3
+    bad = []
+    if len(VS3.SLICE3_BEATS) != 24:
+        bad.append("%d slice 3 beats (want 24)" % len(VS3.SLICE3_BEATS))
+    missing = [b["id"] for b in JB.BEATS if b["id"] in VS3.SLICE3_BEATS
+               and b["trigger"] not in JB.TRIGGERS]
+    if missing:
+        bad.append("slice 3 beats without a trigger volume: %s" % missing)
+    missing_ep = [b["id"] for b in EP.EPILOGUE_BEATS if b["id"] in VS3.SLICE3_BEATS
+                  and b["trigger"] not in EP.TRIGGERS]
+    if missing_ep:
+        bad.append("slice 3 epilogue beats without a trigger: %s" % missing_ep)
+    want_triggers = len(VS3.SLICE3_BEATS)  # one volume per slice beat, minimum
+    if SPAWNED["unreal.TriggerBox"] < want_triggers:
+        bad.append("%d trigger volumes spawned (want >= %d)"
+                   % (SPAWNED["unreal.TriggerBox"], want_triggers))
+    if SPAWNED["unreal.Note"] < want_triggers:
+        bad.append("%d beat notes spawned (want >= %d)"
+                   % (SPAWNED["unreal.Note"], want_triggers))
+    if SPAWNED["unreal.PlayerStart"] != 5:
+        bad.append("%d PlayerStarts (want 5: all Josh maps, slice 3 plays on 3 + gala)"
+                   % SPAWNED["unreal.PlayerStart"])
+    for b in bad:
+        print("   FAIL slice3:", b)
+    print("    slice3: %d beats, %d trigger volumes, %d notes, %d PlayerStarts"
+          % (len(VS3.SLICE3_BEATS), SPAWNED["unreal.TriggerBox"],
              SPAWNED["unreal.Note"], SPAWNED["unreal.PlayerStart"]))
     return len(bad)
 

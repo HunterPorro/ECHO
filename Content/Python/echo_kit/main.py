@@ -27,6 +27,15 @@
                         on L_Josh_Riverside + L_Josh_Sewers. Play it
                         second, after slice 1.)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Vertical slice 3 (the Miami 1989 finale + epilogue walk, never part of 'all'):
+    slice3            - = josh_level (the 5 Josh maps; this slice plays
+                        ch. 17-19 + E, the 24 beats of
+                        vertical_slice_3.py, on L_Josh_Campus +
+                        L_Miami1989 + L_Prologue_Gala (gala exists) +
+                        L_Josh_Riverside. Play it third, via chapter
+                        select from ch. 17 — ch. 12-16 are a separate
+                        playtest, not this slice.)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
   Intro (chapters P, 1-5, never part of 'all'):
     intro             - = intro_level (greybox v0.1: the four new intro maps,
                         lights applied by lighting.py; the intro director
@@ -134,6 +143,13 @@ def run(stages=None, quit_editor=None):
         # just josh_level, and the josh expansion below handles it.
         # (Unlike slice 1, there is no sub-stage ordering trap here:
         # josh_level is a single stage.)
+        want |= {"josh_level"}
+    if "slice3" in want:
+        # Vertical slice 3 (vertical_slice_3.py): the Miami 1989
+        # finale + epilogue walk, ch. 17-19 + E. It plays on
+        # L_Josh_Campus + L_Miami1989 + L_Josh_Riverside (all built
+        # by josh_level) and L_Prologue_Gala (already exists), so
+        # slice3 is just josh_level too.
         want |= {"josh_level"}
     if "slice" in want:
         # Vertical slice (vertical_slice.py): the gala already exists, so
