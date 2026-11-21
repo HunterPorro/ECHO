@@ -259,8 +259,8 @@ def validate_hub_life():
             "district change %s closure is not a bool" % cid)
         label, centre, size = chg["prop"]
         chk(bool(label), "district change %s has an empty prop label" % cid)
-        chk(label not in hl_props,
-            "district change %s prop %s already exists in hub_levels.PROPS" % (cid, label))
+        chk(label in hl_props,
+            "district change %s prop %s is NOT in hub_levels.PROPS (merge missing)" % (cid, label))
         chk(label not in sd_props,
             "district change %s prop %s already exists in state_diffs" % (cid, label))
         chk(all(isinstance(v, (int, float)) for v in size) and len(size) == 3,
@@ -328,9 +328,10 @@ def validate_hub_life():
         chk("save ava" not in joined and "save isabella" not in joined,
             "conversation %s promises a save-Ava/Isabella branch (Hunter's Q2)" % cid)
     if COLLECTIBLES is not None:
+        # merged (Nov 21): every hub conversation IS in collectibles now
         base_ids = {c[0] for c in COLLECTIBLES.CONVERSATIONS}
-        chk(not (seen & base_ids),
-            "hub conversation ids collide with collectibles: %s" % sorted(seen & base_ids))
+        chk(seen <= base_ids,
+            "hub conversations not merged into collectibles: %s" % sorted(seen - base_ids))
 
     # ---- collectibles ----
     seen = set()

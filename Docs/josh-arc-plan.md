@@ -12,9 +12,9 @@ greybox levels, an offline validator section.
 
 | File | What it is |
 |---|---|
-| `Content/Python/echo_kit/josh_beats.py` | Beat chart as DATA: 75 beats (J07.1–JE.3), 102 triggers, dialogue choices, checklists, `MAP_BOUNDS`, `MARKS`, `CHAPTERS`. No `unreal` import. Ch. 8 (9 beats), ch. 10 (8 beats) and ch. 11b (7 beats) expanded in the set-pieces pass — see `Docs/setpieces-plan.md`. |
+| `Content/Python/echo_kit/josh_beats.py` | Beat chart as DATA: 93 beats (J07.1–JE.3, Sprint 3 deepening), 124 triggers, dialogue choices, checklists, `MAP_BOUNDS`, `MARKS`, `CHAPTERS`. No `unreal` import. Ch. 8 (9 beats), ch. 10 (9 beats) and ch. 11b (7 beats) expanded in the set-pieces pass — see `Docs/setpieces-plan.md`. |
 | `Content/Python/echo_kit/josh_runtime.py` | PIE director, mirrors `quest_runtime.py`. Walks chapters in order, gated by map; objectives, holds, checklists, dialogue, puzzles, combat, stealth, spider, elevator, shift ripples, vehicle fallback, traversal, convoy, set pieces. `D.start() / D.status() / D.start_chapter() / D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() / D.breath() / D.pick_floor() / D.climb() / D.ram() / D.pit() / D.defib() / D.heli() / D.skip()`. Armed by `init_unreal.py` (env `ECHO_JOSH_DIRECTOR=0` to disable). |
-| `Content/Python/echo_kit/traversal.py` | Traversal routes (pure): 6 routes, TraversalRun (grip meter, slip resets to checkpoint), `D.climb()`. |
+| `Content/Python/echo_kit/traversal.py` | Traversal routes (pure): 7 routes (Sprint 3 added `spider_scaffold`, ch. 16), TraversalRun (grip meter, slip resets to checkpoint), `D.climb()`. |
 | `Content/Python/echo_kit/setpieces.py` | Set pieces (pure): 4 pieces, 4 camera rails, ConvoyChase state machine (`D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`). |
 | `Content/Python/echo_kit/packaging.py` | Packaging port plan (pure data): 21 runtime modules, 12 steps, 12 Blueprints. |
 | `Content/Python/echo_kit/josh_levels.py` | Greybox builders for the 5 new maps (see below). Floors/walls/props as boxes, PlayerStart, triggers, marks, checkpoints, NPC placeholders, Notes. Lights applied by `lighting.py`. Run: `ECHO_STAGES=josh` via `echo_build_all.py`, or `josh_levels.build_all()` in the editor console. |
@@ -39,26 +39,26 @@ Set-pieces pass (ch. 8 / 10 / 11b expansion, Nov 20 — see `Docs/setpieces-plan
 - `cinematics.py` — +2 sequences (`LS_Josh_Convoy` 480f, `LS_Severed_Line` 360f).
 - `editor_tools.py` — checklist 16 → 17 steps (packaging prep).
 
-## Beat map (75 beats)
+## Beat map (93 beats, Sprint 3 deepening — was 75)
 
-- **7 Two Worlds** — wake up (first-person, Timeline Sight), two photos, the billboard, run to the ruined school, LIVE ripple S1→S2.
+- **7 Two Worlds** — wake up (first-person, Timeline Sight), two photos, the billboard, run to the ruined school, LIVE ripple S1→S2. **Sprint 3: J07.2a Dad's Chair (Timeline Sight — Dad's chair, in both versions).**
 - **8 Interlude: The Squad** — Chicago breach-and-clear (Unit 14), Capone (staged, fixed point), the robbery night from the other side (Isabella lives), **the Khan flash (J08.4 — a Timeline Sight vision, shown never played; no kill input, no choice)**, the debrief, Rivers waiting, the ambush (Rivers, staged), Isabella lives (fixed point), the collapse.
-- **9 Strangers** — memory persuasion dialogue (Dylan's birthday, Ava's violet-and-mint ice cream), the chalkboard deduction puzzle, Ava half-remembers, the textbook flickers.
-- **9b Ruins of Riverside** — wide-linear S2 hub: cross Riverside, find the sewer guide, 3 echoes.
-- **10 Code Red Convoy** — take the wheel (vehicle, scaffolded), the PIT ram (slow motion), helicopter cover to the gates, **the PIT flip (J10.4), the defib (J10.5, Rivers' blurry first-person view), the second ram (J10.6), helicopter cover (J10.7), revived (J10.8)**.
-- **11 The Plan** — sewer-plan puzzle, the simulated rehearsal (ends "we forgot the guns"), choose the distraction.
+- **9 Strangers** — memory persuasion dialogue (Dylan's birthday, Ava's violet-and-mint ice cream), the chalkboard deduction puzzle, Ava half-remembers, the textbook flickers. **Sprint 3: J09.1a Charlie's Joke Falls Flat (dialogue — a REAL choice: side with Dylan, `sided_dylan_ch9`, or back Charlie's joke, `backed_charlie_ch9`; read by J11.2a); J09.3a Ava's Headache (Timeline Sight — hold her hand through the half-memory).**
+- **9b Ruins of Riverside** — wide-linear S2 hub: cross Riverside, find the sewer guide, 3 echoes. **Sprint 3: J9B.1a The Market Stall (stealth — a Death Squad foot patrol works the market, combat.py Detection).**
+- **10 Code Red Convoy** — take the wheel (vehicle, scaffolded), the PIT ram (slow motion), helicopter cover to the gates, **the PIT flip (J10.4), the defib (J10.5, Rivers' blurry first-person view), the second ram (J10.6), helicopter cover (J10.7), revived (J10.8)**. **Sprint 3: J10.3a Rivers' Hand (dialogue, tone-only — in the ambulance, Rivers grabs Josh's wrist: promise him the car, or promise him).**
+- **11 The Plan** — sewer-plan puzzle, the simulated rehearsal (ends "we forgot the guns"), choose the distraction. **Sprint 3: J11.1a The Second Map (link puzzle — each sewer landmark to its exit: the plan needs a way out, not just a way in); J11.2a The Rehearsal, Again (checklist — with the distraction in, reads the ch. 9 side-taking flags).**
 - **11b The Severed Line** — ride the Elevated, LIVE ripple S2→S2a (the track dissolves ahead of the train), jump cars, leap to the station, **climb outside the car (J11B.5, traversal), the girder walk under fire (J11B.6, traversal), the station collapse (J11B.7, set piece)**.
-- **12 Recruited** — snowy bridge stealth, bagged (scripted), the DNA test + Dylan's parents.
-- **13 Breach** — doors blow (firefight, 3 enemies), smoke escape, the knife standoff (TIMED dialogue, 10 s — wrong answer is a retry, not a death).
-- **13b The Tether** — steal the field portal rig from the scavenger yard; **player time travel unlocks**.
-- **13c No Place Like Home** — go home, LIVE ripple S3→S3a (your mom becomes a stranger), rooftop escape.
-- **14 March on Rivers** — hold the line with the crowd (2,000–5,000, by your quests/choices), down the manhole, sewer infiltration for real, the first-person peek.
-- **15 Eyes in the Sky** — tail the guard, the keycard, Ava on cameras (overwatch stealth), **Ava's death — SCRIPTED fixed point, no save branch**.
-- **16 The Spider + the glass elevator** — hide from the spider's lasers (hold your breath), the elevator under fire (duck the waves, pick Lab 5), stairwell breach.
-- **17 Remember** — confront Rivers (Timeline Sight), **Rivers' suicide — cutscene beat, the player does not kill him**, set the portal (1992 Jan 1, as written — the 1992/1989 mismatch is flagged, not fixed), push them in.
-- **18 Miami, 1989** — dirty Miami, shoplifting (Charlie distracts the cashier), the Commander arrives.
-- **19 Miami High** — blend in, the argument (choice recorded only), the storming / hallway escape, **the final library shot — UNRESOLVED (design doc Q1): one gunshot, black, Hunter has not decided who fires or whether young Rivers is killed**.
-- **E Echo** — wake up home, ten years later the Joshua Industries gala (the same speech), Ava revealed as his wife. THE END.
+- **12 Recruited** — snowy bridge stealth, bagged (scripted), the DNA test + Dylan's parents. **Sprint 3: J12.1a Dylan's Whisper (dialogue — a REAL choice: ask him to tell you now, `dylan_opened_up`, or tell him to save it for after, `dylan_saved_it`; read in Miami, J18.2a).**
+- **13 Breach** — doors blow (firefight, 3 enemies), smoke escape, the knife standoff (TIMED dialogue, 10 s — wrong answer is a retry, not a death). **Sprint 3: J13.1a The Last Stand (combat — a F.A.R. soldier holds the door, Josh gives covering fire, one wave); J13.3a The Knife Lowers (dialogue, tone-only — why should the leader trust a kid who remembers a world that never was).**
+- **13b The Tether** — steal the field portal rig from the scavenger yard; **player time travel unlocks**. **Sprint 3: J13B.1a Ava's Hands (hold — Ava's hands shake on the rig; Josh steadies them).**
+- **13c No Place Like Home** — go home, LIVE ripple S3→S3a (your mom becomes a stranger), rooftop escape. *(No Sprint 3 beats.)*
+- **14 March on Rivers** — hold the line with the crowd (2,000–5,000, by your quests/choices), down the manhole, sewer infiltration for real, the first-person peek. **Sprint 3: J14.2a The Guide's Story (dialogue, tone-only — why the guide stays under the city).**
+- **15 Eyes in the Sky** — tail the guard, the keycard, Ava on cameras (overwatch stealth), **Ava's death — SCRIPTED fixed point, no save branch**. **Sprint 3: J15.3a Ava's Last Call (dialogue, tone-only — what Josh says back before she goes quiet; NOT a save branch, no choice effect, J15.4 still takes her).**
+- **16 The Spider + the glass elevator** — hide from the spider's lasers (hold your breath), the elevator under fire (duck the waves, pick Lab 5), stairwell breach. **Sprint 3: J16.1a Above the Spider (traversal — climb the scaffold above the spider's sweep, new `spider_scaffold` route in `traversal.py`).**
+- **17 Remember** — confront Rivers (Timeline Sight), **Rivers' suicide — cutscene beat, the player does not kill him**, set the portal (1992 Jan 1, as written — the 1992/1989 mismatch is flagged, not fixed), push them in. **Sprint 3: J17.1a Rivers Remembers Isabella (dialogue, tone-only — the cough, and the speech she wrote).**
+- **18 Miami, 1989** — dirty Miami, shoplifting (Charlie distracts the cashier), the Commander arrives. **Sprint 3: J18.2a Dylan Tells It (dialogue — "after" finally arrives; reads `dylan_opened_up` / `dylan_saved_it`).**
+- **19 Miami High** — blend in, the argument (choice recorded only), the storming / hallway escape, **the final library shot — UNRESOLVED (design doc Q1): one gunshot, black, Hunter has not decided who fires or whether young Rivers is killed**. **Sprint 3: J19.3a Charlie's Last Joke (dialogue, tone-only — hope, not fear, in the hallway).**
+- **E Echo** — wake up home, ten years later the Joshua Industries gala (the same speech), Ava revealed as his wife. THE END. **Sprint 3: JE.1a Mom's Cooking (objective — mom cooks, the smell is the same as before the war).**
 
 ## Map grids (cm, floor z = 0, GROUND 120)
 
@@ -83,6 +83,42 @@ The built ladder is S0→S1 (ch. 6) →S2 (ch. 7, live) →S2a (ch. 11b, live) �
 ## Time travel (pure logic)
 
 Unlocked only in ch. 13b (the field rig). Anchors A1 (2008 alley), A2 (2010 robbery day), A3 (Isabella's robbery night), A4 (early-1900s Chicago), A6 (1978), A7 (1990s Midtown) open after 13b; A5 (1989 Miami) stays locked until J17.4. Each jump costs +30 headache; 100 = blackout, no travel until rest. Fixed points (Isabella, Cortaz, Capone, Khan, Ava, Rivers) snap back with +25 headache. Micro-ripples change facts, not states (warn a shopkeeper, leave a note, take a 2010 keycard).
+
+## Sprint 3 deepening (Nov 20, 2026 — Josh arc, 75 → 93 beats)
+
+18 new beats, all inside the existing chapters and states — no new
+chapters, no new ripples, no fixed-point touches. The new beats are
+`suffixed "a"` and slot in after the beat they deepen, so the chapter
+order, handoffs and the full ladder are unchanged. Ch. 10 is now
+9 beats (was 8); ch. 8 and ch. 11b are unchanged at 9 and 7.
+
+- **Emotional beats:** J07.2a Dad's Chair (grief, Timeline Sight);
+  J09.3a Ava's Headache (hold her hand through the half-memory);
+  J10.3a Rivers' Hand (Rivers grabs Josh's wrist in the ambulance);
+  J13B.1a Ava's Hands (steady her shaking hands on the rig);
+  J14.2a The Guide's Story (FAR / sewer life); J15.3a Ava's Last Call
+  (the goodbye before the fixed point — tone-only, NO choice effect,
+  J15.4 still takes her); J17.1a Rivers Remembers Isabella (grief,
+  before the gun); J18.2a Dylan Tells It (the "after" from ch. 12);
+  J19.3a Charlie's Last Joke (hope, not fear); JE.1a Mom's Cooking.
+- **Real choices (flags, read later):** J09.1a Charlie's Joke Falls
+  Flat (`sided_dylan_ch9` / `backed_charlie_ch9`, read by J11.2a);
+  J12.1a Dylan's Whisper (`dylan_opened_up` / `dylan_saved_it`, read
+  by J18.2a). The other new dialogue beats are tone-only, like J19.2.
+- **Combat / stealth variety (combat.py patterns):** J9B.1a The Market
+  Stall (stealth — Death Squad foot patrol, Detection); J13.1a The Last
+  Stand (combat — one-wave Josh firefight, covering the soldier).
+- **Traversal:** J16.1a Above the Spider (new `spider_scaffold` route
+  in `traversal.py` — climb above the spider's sweep; not under fire,
+  the spider cannot aim up).
+- **Puzzle:** J11.1a The Second Map (link — sewer landmarks to exits).
+- **Registrations** live in `deepen3.py` with the trial ones (8 choice
+  effects total, 3 puzzles, 7 patrols, 39 beat-light entries); the
+  directors call `deepen3.register()` at import time. Validator:
+  `deepen3_validate.py` — 93 beats in exact order, fixed points
+  intact, flags and `reads_flags` chains, puzzles solve right/wrong,
+  patrols in bounds, lighting boosts, combat/traversal systems, and
+  the mock_run trials build.
 
 ## What still needs Hunter's laptop / Unreal Editor
 

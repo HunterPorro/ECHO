@@ -37,7 +37,8 @@ Ch. 10 (Code Red Convoy) is 8 beats: the wheel, the ram, the gates,
 the PIT flip, the defib, the second ram, helicopter cover, revived.
 Ch. 11b (Severed Line) is 7 beats: the train, the track dissolving,
 jumping cars, the leap, climbing outside, the girder walk, the
-station collapse. 75 beats total across chapters 7-19 + E.
+station collapse. 93 beats total across chapters 7-19 + E (75 + 18
+Sprint 3 'a' beats).
 
 Maps (josh_levels.py builds them, greybox):
     L_Josh_Riverside   ch. 7, 8, 9, 9b, 11b, 13c — S2 Riverside, the

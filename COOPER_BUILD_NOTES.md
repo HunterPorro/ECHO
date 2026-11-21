@@ -641,3 +641,70 @@ coherent, the failures were stale validator pins and missing registrations.
   26 mannequins into `hub_levels.py`, journal-viewer counts) — that
   is the next sprint, below. No `.uasset` built, no Unreal run, no
   push (same auth blocker).
+
+## §19 — Hub-life merge (Sprint: deepen the hub, Nov 21)
+
+The pending item from §17/§18, done now that the tree is clean: the
+hub-life module (`hub_life.py`, 26 ambient NPCs, 22 district changes,
+12 conversations, 5 Echoes, 3 journals) is merged into the shared
+systems instead of sitting alongside them. `hub_life.py` itself is
+unchanged as data (only its MERGE docstring now says merged); the
+merge lives in the shared files.
+
+- **Collectibles (`collectibles.py`):** the 12 hub conversations are
+  appended to `CONVERSATIONS` (24 total); `HUB_ECHOES` (5) and
+  `HUB_JOURNALS` (3) are exposed from the same module. `find_echo`
+  and `journal()` search the hub lists too, so a hub Echo / field
+  note works through the shared layer (verified: `hl_echo_menu_2010`
+  findable in S0, `hl_journal_bodega` readable at ch. 7). The base
+  counts are untouched (12 Echoes / 8 Rivers journals / 10 Ledger
+  pages); the journal viewer shows 17 Echoes / 11 journals.
+- **Patrols (`patrols.py`):** 20 `hub_hl_*` routes, one per
+  multi-waypoint ambient NPC (2 waypoints → pingpong, 3 → loop,
+  80 cm/s, 2 s pause). `hub_hl_` prefix so they can never collide
+  with the ambient.py `hub_<name>` patrols. `validate_patrols()`
+  passes with no errors.
+- **Hub level (`hub_levels.py`):** all 22 district-change props in
+  `PROPS`, state-tagged with the states the change exists in
+  (BodegaShutters S0, RiversBillboard S1b, WallGraffiti S3 …); all 26
+  ambient-NPC mannequins in `NPCS` as `HL_<Name>` (e.g.
+  `HL_CornerVendor`), so they cannot collide with the existing
+  `FARContact` / `Protester1` labels.
+- **Erased log (`game_state.py`):** `advance_timeline()` now also
+  records hub conversations a ripple kills, via
+  `hub_life.hub_erased_on_ripple()` (lazy import — hub_life imports
+  game_state, so a top-level import would be circular). Verified:
+  S1 → S1a erases `hl_conv_dylan_seam` and `hl_conv_ava_bodega`
+  into the same Erased log the quests use, and the Journal's Erased
+  page shows them. The quest director exposes the same rule through
+  `quest_runtime.hub_conversations_for()` /
+  `hub_erased_on_ripple()`.
+- **Validator (`echo_validate.py`):** new `_hub_life` section —
+  runs `hub_life_validate.validate_hub_life()`, checks the 24
+  conversations / 5 hub Echoes / 3 hub journals, every hub patrol
+  and prop / mannequin present, the ripple-erasure live test, and
+  the hub echo / journal live tests. `hub_life_validate.py`'s
+  pre-merge collision guards were inverted, not deleted: props must
+  now BE in `hub_levels.PROPS`, hub conversation ids must now BE in
+  collectibles (they are the same lists after the merge); the
+  state_diffs no-collision rule is unchanged. `menus.py` journal
+  pins updated (17 Echoes, 11 journals).
+- **Performance (measured):** hub mock 361 → **409 actors**
+  (0 failures); budget raised 400 → 450. Josh 536 and trials 425
+  (Sprint 3 growth) are now pinned in `STAGE_ACTORS` too
+  (536/700, 425/500). Editor checklist hub count updated to 409.
+- **Validation (this pass, all passing):** `echo_validate.py`
+  PASSED (incl. the new hub-life section). `intro_validate.py`
+  PASSED (33 beats, 39 triggers, 31 quests). `deepen_validate.py`
+  PASSED. `hub_life_validate.py` PASSED. Mock runs, 0 failures
+  each: all, hub 409, intro 288, josh 536, trials 425, anchors
+  277, historic 297, design 23, trial1 617.
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+  open. No save-Ava/Isabella branch (hub conversations were
+  re-checked by the validator: none promises one). No new chapter,
+  target, or real person.
+- **Still needs the laptop:** in-editor verification of the hub
+  with 26 more mannequins and 22 state-tagged props (does the
+  district read as alive, not crowded?), the hub conversations in
+  play, the Erased page showing erased conversations, push +
+  playtest (all commits local only).

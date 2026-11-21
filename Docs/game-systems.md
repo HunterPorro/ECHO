@@ -392,8 +392,9 @@ packaging table marks `npc_ai` blocked on them.
   `"invented": True`, inventions, NOT Hunter-approved targets, in
   fictional Lakemont labs only), and a second echo hunt (6 more
   echoes). 5 new dialogue beats (Tip Caller, Witmore, Investor,
-  Survivor, FAR Commander) are subtitled and VO-covered (53
-  subtitled beats, 44 VO lines).
+  Survivor, FAR Commander) are subtitled and VO-covered (71
+  subtitled beats, 62 VO beats — the Sprint 3 deepening added 18
+  more dialogue beats, all covered the same way).
 - **Rescue quests R1/R2/R3 (`rescue_anchors.py`, 11 beats, 13
   triggers):** warn / hide / misdirect rescues in Tang-dynasty
   Chang'an (new map `L_Anchor_Changan`), Mongolia 1100s (new map
@@ -411,8 +412,8 @@ packaging table marks `npc_ai` blocked on them.
 spawns 361 actors (was 226 at `ba6118d` — the growth is the 13 new
 side quests' 37 beats plus the historic quests' 12 beats), so the
 hub budget went 300 → 400. Intro mock 288 (was 239). Design mock
-111 (88 dressing + 23 cameras), budget 100 → 120. 330 beats total
-(intro 33, Trial 1 20, Trials 2–7 52, Josh 75, hub quests 75,
+111 (88 dressing + 23 cameras), budget 100 → 120. 370 beats total
+(intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 75,
 anchors 24, historic 40, rescue 11). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
@@ -475,17 +476,17 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal. The Josh arc adds: 75 beats, 102
+(178 actors) under a fake Unreal. The Josh arc adds: 93 beats, 124
 triggers, 5 maps (481 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
 whole arc (all 93 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
-ch. 10 Code Red Convoy (8 beats, ConvoyChase state machine), ch. 11b
-Severed Line (7 beats, traversal + set-piece framework), 6 traversal
+ch. 10 Code Red Convoy (9 beats, ConvoyChase state machine), ch. 11b
+Severed Line (7 beats, traversal + set-piece framework), 7 traversal
 routes, 4 set pieces, 4 camera rails, 2 new sequences (LS_Josh_Convoy,
-LS_Severed_Line), and the packaging port plan (12 steps, 12 Blueprints,
-blocked on vehicles/combat/traversal assets — see `Docs/setpieces-plan.md`).
+LS_Severed_Line), and the packaging port plan (12 steps, 16 Blueprints,
+blocked on vehicles/combat/traversal/npc_ai assets — see `Docs/setpieces-plan.md`).
 The Trials 2–7 pass adds:
 74 beats, 6 maps (425 actors, 0 failures), the full
 campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 →
@@ -563,7 +564,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 44 dialogue beats (no
+  −12 dB / −6 dB), VO placeholders for all 62 dialogue beats (no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -578,8 +579,8 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   (torn-paper panel, one button per choice bound to `D.choose(n)`,
   timer bar for timed beats) and its pure-Python mirror
   `DialogueWidgetState`, which does not change what a pick does.
-- **Accessibility (`accessibility.py`):** subtitles for 53 beats (44
-  dialogue + 10 narration; JE.3 is both, so 53 not 54), 4 colour-blind HUD modes with a text twin
+- **Accessibility (`accessibility.py`):** subtitles for 71 beats (62
+  dialogue + 10 narration; JE.3 is both, so 71 not 72), 4 colour-blind HUD modes with a text twin
   for every colour, 7 flash events each with a reduced version, and
   Story / Standard / Hard difficulty as multipliers on the existing
   tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).

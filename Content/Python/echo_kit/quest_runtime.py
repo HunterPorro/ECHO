@@ -45,6 +45,7 @@ from . import lighting as LT
 from . import patrols as PT
 from . import quest_beats as QB
 from . import quests as Q
+from . import hub_life as HL
 from . import settings as S
 
 QUEST_DIRECTOR_AUTOSTART = os.environ.get("ECHO_QUEST_DIRECTOR", "1") != "0"
@@ -208,6 +209,20 @@ def _tick_patrols(w, pawn, dt):
 
 
 # ----------------------------------------------------------------------------------- quests
+def hub_conversations_for(gs):
+    """Hub walk-and-talks available right now (hub_life.py, merged Nov 21).
+    The quest director offers these alongside collectibles.conversations_for.
+    """
+    return HL.hub_conversations_for(gs)
+
+
+def hub_erased_on_ripple(from_sid, to_sid, talked=frozenset()):
+    """Hub conversations a ripple kills — the Erased-log hook. The shared
+    save records them via GameState.advance_timeline; this is the
+    director-side entry point for the same rule."""
+    return HL.hub_erased_on_ripple(from_sid, to_sid, talked)
+
+
 def available_quests():
     """Unfinished quests available in the current timeline state."""
     gs = GS.get_state()

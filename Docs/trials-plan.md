@@ -7,9 +7,9 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
 ## What was built
 
 - **Trials 2 and 3 — complete playable sequences** (`trials_beats.py`,
-  `trials_runtime.py`, `trials_levels.py`, 12 beats each, mirroring
-  Trial 1 / the Josh arc: beats as pure data, a PIE director, greybox
-  level builder, validator section).
+  `trials_runtime.py`, `trials_levels.py`, 17 beats each after the
+  Sprint 3 deepening, mirroring Trial 1 / the Josh arc: beats as pure
+  data, a PIE director, greybox level builder, validator section).
   - Trial 2, ch. 6b, "The Fire of '78" — 1978 Riverside, S1 → S1a.
     Rivers, Tyler and John stop the arson that burned a tenement and
     killed 30 people. Objectives, stealth (T2B.4), a link puzzle
@@ -26,8 +26,8 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
     scaffolded, see below), a snap-back shift (T3B.10) and an
     aftermath beat (T3B.12, tone-only dialogue — the cost, recorded
     not decided).
-- **Trials 4–7 — playable beat charts** (7 beats each, same pattern,
-  shorter than Trial 1). They are interludes, played as Death Squad
+- **Trials 4–7 — playable beat charts** (10 beats each after the
+  Sprint 3 deepening, same pattern, shorter than Trial 1). They are interludes, played as Death Squad
   operative Unit 14, unlocked when Josh reaches the chapter that
   experiences their ripple, and they hand back there:
   - T4, ch. T4 → 11b, S2 → S2a — erase the 1960s Elevated extension
@@ -105,10 +105,67 @@ and none of the design-doc open questions (Q1–Q10) are decided here.
 ```
 ECHO_STAGES=trials python echo_build_all.py     # build the six trial maps
 python3 Content/Python/echo_kit/echo_validate.py  # full validator, trials sections included
-python3 Kit/tools/mock_run.py trials            # 359 actors, 0 failures (fake Unreal)
+python3 Kit/tools/mock_run.py trials            # 425 actors, 81 triggers, 74 notes — 1 known failure: mock_run hardcodes 52 beats (fix: 52 -> 74)
 ```
 
 In PIE on a trial map: `import echo_kit.trials_runtime as D;
 D.start()` — `D.status()`, `D.choose(1)`, `D.link("clue_kerosene",
 "accelerant")`, `D.pick("donations")`, `D.drive(0.5)`, `D.brake()`,
 `D.hint()`, `D.skip()`.
+
+## Sprint 3 deepening (Nov 20, 2026 — Trials 2–7, 52 → 74 beats)
+
+22 new beats, all inside the existing chapters and ripples — no new
+targets, no new states, no fixed-point touches. The new beats are
+`suffixed "a"` and slot in after the beat they deepen, so the
+directors, handoffs (`RETURN_TO`) and the full ladder are unchanged.
+
+- **Trial 2 (6b, 12 → 17 beats).** T2B.3a The Tenant on the Roof
+  (dialogue — a REAL choice: ask about the man, `tenant_named_landlord`,
+  or warn her, `tenant_warned`); T2B.5a The Matchbook (pick puzzle —
+  the Golden Lantern matchbook proves who paid him); T2B.6a The Hall,
+  in Smoke (stealth — the arsonist is still inside with a second can);
+  T2B.10a The Arsonist's Plea (dialogue, tone-only — what to tell the
+  1978 police); T2B.12a The Boy on the Corner (Timeline Sight close —
+  reads `saved_child_1978` / `saved_building_1978` and both T2B.3a
+  flags: the block remembers what Rivers chose).
+- **Trial 3 (6c, 12 → 17 beats).** T3B.2a The Waiter (dialogue — a REAL
+  choice: pump him for the councilman's night, `waiter_schedule`, or
+  deflect, `waiter_deflected`); T3B.4a The Ledger's Second Page (link
+  puzzle — donor / amount / date to what each proves); T3B.5a The
+  Service Corridor (stealth — wait for eleven, reads the waiter flags);
+  T3B.7a The Assistant's Silence (dialogue, tone-only — apologise or
+  double down, after the timed doubt); T3B.9a The Garage Attendant
+  (dialogue, tone-only — talk him past the car).
+- **Trials 4–7 (7 → 10 beats each).** Each gains a dialogue beat with
+  a person the edit hurts (T4B.2a the night watchman, T5B.2a the judge
+  herself, T6B.2a the postman, T7B.2a the protester — all tone-only),
+  a second-sabotage stealth or Sight beat that makes the edit total
+  (T4B.3a The Fault Line — Timeline Sight of the extension as the
+  rebels' supply route; T5B.3a The Second Copy in the chambers;
+  T6B.4a The Van's Cargo — a crib, a lamp, a box marked "Josh's room";
+  T7B.4a The Aide's Copy in her bag), and a post-snap-back handoff
+  beat that names the Josh chapter that experiences the ripple
+  (T4B.6a The Report → ch. 11b; T5B.6a The Decree, Read Aloud → ch. 12;
+  T6B.6a The Stranger's Porch Light → ch. 13c; T7B.6a The Crowd, Boxed
+  In → ch. 15, where Ava dies on comms in the crackdown this edit caused).
+  No one new is killed in any of them; the cost is the point.
+- **Registrations** (`deepen3.py`, same pattern as Sprint 1's
+  `deepen.py` — the shared files are owned by the parallel tranches):
+  8 choice effects, 3 puzzles (T2B.5a pick, T3B.4a link, J11.1a link),
+  7 patrols, 39 beat-light entries. The directors call
+  `deepen3.register()` at import time. Once the sibling tranches land,
+  move these into `dialogue.py` / `puzzles.py` / `patrols.py` /
+  `lighting.py` proper and delete `deepen3.py` — `deepen3_validate.py`
+  checks every entry has a matching beat / puzzle / patrol / light.
+- **Validator** (`deepen3_validate.py`): trials 74 beats in exact
+  order, triggers / checkpoints / checklists in bounds, shift ripples
+  still FULL_LADDER steps, `RETURN_TO` unchanged, the 8 real picks set
+  their flags, `reads_flags` producers come before readers. A sibling
+  pass has since updated `echo_validate.py` to expect 74 / 93 and to
+  call `D3.register()` itself, so the whole-tree check passes clean.
+- **Still open (not fixed here):** `mock_run.py` `_trials_checks`
+  still hardcodes 52 trial beats — one-line fix, 52 → 74. The mock
+  build itself already handles the new beats: 425 actors spawned,
+  81 TriggerBoxes, 74 Notes, 6 PlayerStarts, 20 lights, 0 other
+  failures.

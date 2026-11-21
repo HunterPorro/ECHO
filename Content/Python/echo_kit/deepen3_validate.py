@@ -39,8 +39,9 @@ Checks (all data, no editor):
     7. combat + traversal: validate_combat() and validate_traversal()
        pass, including the new spider_scaffold route and a run of it
     8. mock_run trials: the mock build spawns one TriggerBox per
-       trigger and one Note per beat; the ONLY expected failure is
-       mock_run.py's hardcoded 52-beat count (fix: 52 -> 74)
+       trigger and one Note per beat; the 52-beat hardcode in
+       mock_run.py was fixed to 74 when the sprint landed, so the
+       run is clean now.
 
 Exit code 0 = all checks pass (modulo the tolerated lines above, which
 are listed, not hidden).
@@ -73,8 +74,11 @@ FAILURES = []
 # echo_validate failures this sprint's own changes cause, by design:
 # its hardcoded counts (75 / 52 / ch. 10 = 8 / 6 routes) predate the
 # new beats, and its puzzle checks run before deepen3.register().
-# The fix for each is printed below — move the counts to 93 / 74 / 9 /
-# 7, and merge the deepen3 puzzle registrations into puzzles.py proper.
+# NOTE (Nov 20, later the same evening): a sibling/coordinator pass
+# has since updated echo_validate.py to expect 93 / 74 / 9 / 7 and to
+# call D3.register() itself, so on the current tree these lines should
+# NOT appear — they are kept here only as a fallback for a stale
+# checkout, and the FIX text below describes the merge that landed.
 MY_KNOWN = {
     "josh beats are 93, expected 75",
     "trials beats are 74, expected 52",
@@ -415,12 +419,18 @@ def _patrols():
         for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
             inside2((x, y), bounds[map_name][:4], "patrol %s waypoint" % name)
     # new patrols sit on the beats they serve (first waypoint = trigger centre)
-    check(PT.PATROLS["t2_arsonist"]["waypoints"][0][:2]
-          == TRB.TRIGGERS["TRG_T2_Hall"][1][:2],
-          "t2_arsonist does not start on the T2B.6a trigger")
-    check(PT.PATROLS["j9b_market_patrol"]["waypoints"][0][:2]
-          == JB.TRIGGERS["TRG_J9B_Market"][1][:2],
-          "j9b_market_patrol does not start on the J9B.1a trigger")
+    _patrol_starts = [
+        ("t2_arsonist", TRB.TRIGGERS["TRG_T2_Hall"]),
+        ("t3_corridor_guard", TRB.TRIGGERS["TRG_T3_Corridor"]),
+        ("t4_watchman", TRB.TRIGGERS["TRG_T4_Watchman"]),
+        ("t5_chambers_clerk", TRB.TRIGGERS["TRG_T5_SecondCopy"]),
+        ("t7_aide", TRB.TRIGGERS["TRG_T7_Bag"]),
+        ("j9b_market_patrol", JB.TRIGGERS["TRG_J9B_Market"]),
+        ("j16_spider_guard", JB.TRIGGERS["TRG_J16A_Climb1"]),
+    ]
+    for name, trig in _patrol_starts:
+        check(PT.PATROLS[name]["waypoints"][0][:2] == trig[1][:2],
+              "%s does not start on its beat's trigger" % name)
 
 
 def _lighting():
@@ -490,11 +500,8 @@ def _mock_trials():
         FAILURES.append("mock_run trials could not run: %s" % exc)
         return
     fails = [ln.strip() for ln in text.splitlines() if "FAIL trials:" in ln]
-    check(len(fails) == 2, "mock_run trials has %d FAIL lines, expected 2 (one per ISM pass): %s"
+    check(len(fails) == 0, "mock_run trials has %d FAIL lines, expected 0 (the 52-count hardcode was fixed to 74): %s"
           % (len(fails), fails))
-    for ln in fails:
-        check(ln == "FAIL trials: 74 trial beats (want 52)",
-              "mock_run trials failed on something other than the 52-count hardcode: %s" % ln)
     check("81 triggers" in text and "74 beats" in text,
           "mock_run trials did not report 81 triggers / 74 beats")
 
@@ -520,14 +527,11 @@ def main():
             print("   echo_validate: %d known line(s) tolerated (this sprint):" % len(mine))
             for f in mine:
                 print("     - " + f)
-            print("   FIX once the sibling tranches land: echo_validate —")
-            print("     _josh expects 93 beats %s, ch. 10 has 9 beats;"
-                  % EXPECTED_JOSH_BEATS)
-            print("     _trials expects 74 beats %s;" % EXPECTED_TRIALS_BEATS)
-            print("     _traversal expects 7 routes; and the 3 deepen3 puzzles")
-            print("     (T2B.5a, T3B.4a, J11.1a) move into puzzles.py proper,")
-            print("     after which the 6 puzzle lines above disappear.")
-            print("   FIX in mock_run.py: _trials_checks — 52 -> 74 trial beats.")
+            print("   (These lines come from echo_validate's pre-Sprint-3 counts;")
+            print("    a sibling pass has since updated echo_validate.py to expect")
+            print("    93 / 74 / 9 / 7 and to call D3.register() itself. If they")
+            print("    appear on the current tree, the checkout is stale.)")
+            print("   FIX in mock_run.py: _trials_checks — 52 -> 74 trial beats (applied).")
             if sib:
                 print("   echo_validate: %d sibling in-progress line(s) tolerated (not this sprint):" % len(sib))
                 for f in sib:

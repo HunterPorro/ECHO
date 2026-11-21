@@ -832,7 +832,7 @@ def _editor_tools():
 
 
 def _trials():
-    print("-- trials 2-7: 52 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    print("-- trials 2-7: 74 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
     check(len(TRB.BEATS) == 74, "trials beats are %d, expected 74" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
@@ -1513,13 +1513,48 @@ def _historic_levels():
         check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
 
 
+def _hub_life():
+    print("-- hub life (merged): 26 ambient NPCs, 22 district changes, 12 hub conversations, 5 hub echoes, 3 hub journals --")
+    FAILURES.extend(HLV.validate_hub_life())
+    check(len(CX.CONVERSATIONS) == 24, "conversations are %d, expected 24 (12 + 12 hub)" % len(CX.CONVERSATIONS))
+    check(len(CX.HUB_ECHOES) == 5, "hub echoes are %d, expected 5" % len(CX.HUB_ECHOES))
+    check(len(CX.HUB_JOURNALS) == 3, "hub journals are %d, expected 3" % len(CX.HUB_JOURNALS))
+    # every hub patrol exists, every hub prop / mannequin is in the hub level
+    from echo_kit import hub_life as _HL
+    from echo_kit import patrols as _PT
+    for n in _HL.AMBIENT_NPCS:
+        if len(n["waypoints"]) > 1:
+            slug = "hub_hl_" + n["id"][len("HL_NPC_"):].lower()
+            check(slug in _PT.PATROLS, "hub patrol %s missing for %s" % (slug, n["id"]))
+    import ast as _ast, os as _os
+    _src = open(_os.path.join(_HERE, "hub_levels.py"), encoding="utf-8").read()
+    for c in _HL.DISTRICT_CHANGES:
+        check(("\"%s\"" % c["prop"][0]) in _src, "hub prop %s not in hub_levels.PROPS" % c["prop"][0])
+    for n in _HL.AMBIENT_NPCS:
+        check(("HL_" + n["name"].replace(" ", "")) in _src, "hub NPC %s not in hub_levels.NPCS" % n["id"])
+    # the ripple kills hub conversations and records them in the Erased log
+    _gs = GS.GameState()
+    _gs.timeline_sid = "S1"
+    _gs.advance_timeline("S1a")
+    check("hl_conv_dylan_seam" in _gs.erased_quests(),
+          "S1->S1a did not erase hl_conv_dylan_seam into the Erased log")
+    # a hub echo / journal is findable / readable through the shared layer
+    _gs2 = GS.GameState()
+    _gs2.timeline_sid = "S0"
+    _ok, _t = CX.find_echo(_gs2, "hl_echo_menu_2010")
+    check(_ok and "echo_hl_echo_menu_2010" in _gs2.flags, "hub echo not findable in S0")
+    _gs2.set_chapter("7")
+    _ok, _t = CX.read_journal(_gs2, "hl_journal_bodega")
+    check(_ok and "journal_hl_journal_bodega" in _gs2.flags, "hub journal not readable at ch. 7")
+
+
 def _collectibles():
     print("-- collectibles: Echoes, Ledger pages, journals, conversations --")
     FAILURES.extend(CX.validate_collectibles())
     check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
     check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
     check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
-    check(len(CX.CONVERSATIONS) == 12, "conversations are %d, expected 12" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 24, "conversations are %d, expected 24 (12 + 12 hub)" % len(CX.CONVERSATIONS))
     gs = GS.GameState()
     # an Echo is not visible in the wrong state, and is found once
     ok, _msg = CX.find_echo(gs, "echo_bodega_menu")
@@ -1552,7 +1587,8 @@ def _collectibles():
     check(CX.conversations_for(gs) == [], "conversations available in S0")
     gs.timeline_sid = "S1"
     avail = [c[0] for c in CX.conversations_for(gs)]
-    check(avail == ["dylan_bodega"], "S1 conversations are %s, expected [dylan_bodega]" % avail)
+    check(avail == ["dylan_bodega", "hl_conv_dylan_seam", "hl_conv_ava_bodega"],
+          "S1 conversations are %s, expected [dylan_bodega, hl_conv_dylan_seam, hl_conv_ava_bodega]" % avail)
     s = CX.open_conversation("dylan_bodega")
     lines = []
     while True:
@@ -1570,7 +1606,7 @@ def _collectibles():
 
 
 def _traversal():
-    print("-- traversal: 6 routes, grip/checkpoint rules, slip resets --")
+    print("-- traversal: 7 routes, grip/checkpoint rules, slip resets --")
     FAILURES.extend(TRV.validate_traversal())
     check(len(TRV.ROUTES) == 7, "traversal routes are %d, expected 7" % len(TRV.ROUTES))
     # every route is walkable end to end, and the girder drains grip
@@ -1669,8 +1705,8 @@ def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
     check(len(PF.MAP_BUDGET) == 23, "budget rows are %d, expected 23" % len(PF.MAP_BUDGET))
-    check(PF.stage_within_budget("hub") == (361, 400, True), "hub stage is not 361/400 within budget")
-    check(PF.stage_within_budget("josh") == (481, 700, True), "josh stage is not 481/700 within budget")
+    check(PF.stage_within_budget("hub") == (409, 450, True), "hub stage is not 409/450 within budget")
+    check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
 
@@ -1840,6 +1876,7 @@ def main():
     _side_content()
     _rescue()
     _collectibles()
+    _hub_life()
     _traversal()
     _setpieces()
     _packaging()
@@ -1852,7 +1889,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + npc ai + ambient + side content + rescue + collectibles + traversal + setpieces + packaging + audio + menus + accessibility + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + performance")
     return 0
 
 

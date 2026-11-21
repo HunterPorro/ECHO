@@ -336,15 +336,18 @@ def autosave(gs, directory):
 def journal_pages(gs):
     """The Journal's five tabs, each a list of {id, title, text, found}."""
     echoes = [{"id": e[0], "title": e[1], "text": e[5], "found": ("echo_%s" % e[0]) in gs.flags}
-              for e in CX.ECHOES]
+              for e in CX.ECHOES + CX.HUB_ECHOES]
     # A Ledger page is "found" when it has been read (flag ledger_<state>,
     # set by CX.read_ledger); the current state's page is always readable.
     ledger = [{"id": sid, "title": page[0], "text": page[1],
                "found": ("ledger_%s" % sid) in gs.flags or sid == gs.timeline_sid}
               for sid, page in sorted(CX.LEDGER_PAGES.items())]
-    journals = [{"id": j[0], "title": "Rivers' journal — %s" % j[1], "text": j[4],
+    journals = ([{"id": j[0], "title": "Rivers' journal — %s" % j[1], "text": j[4],
                  "found": ("journal_%s" % j[0]) in gs.flags}
                 for j in CX.JOURNALS]
+              + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
+                  "found": ("journal_%s" % j[0]) in gs.flags}
+                 for j in CX.HUB_JOURNALS])
     convs = [{"id": c[0], "title": "%s — %s" % (c[1], c[6]), "text": " / ".join(l[1] for l in c[7]),
               "found": ("talked_%s" % c[0]) in gs.flags}
              for c in CX.CONVERSATIONS]
@@ -557,12 +560,12 @@ def validate_menus():
     pages = journal_pages(GS.GameState())
     if set(pages) != {"echoes", "ledger", "rivers_journals", "conversations", "erased"}:
         errors.append("journal tabs are %s" % sorted(pages))
-    if len(pages["echoes"]) != len(CX.ECHOES):
-        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES)))
+    if len(pages["echoes"]) != len(CX.ECHOES) + len(CX.HUB_ECHOES):
+        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES)))
     if len(pages["ledger"]) != len(CX.LEDGER_PAGES):
         errors.append("journal ledger pages are %d, expected %d" % (len(pages["ledger"]), len(CX.LEDGER_PAGES)))
-    if len(pages["rivers_journals"]) != len(CX.JOURNALS):
-        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS)))
+    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS):
+        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS)))
     if len(pages["conversations"]) != len(CX.CONVERSATIONS):
         errors.append("journal conversations are %d, expected %d" % (len(pages["conversations"]), len(CX.CONVERSATIONS)))
     # Widgets: 7, including the dialogue widget and the HUD; the

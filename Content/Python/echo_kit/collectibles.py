@@ -317,9 +317,21 @@ def echo_at(map_name, state):
     return [e for e in ECHOES if e[2] == map_name and state in e[4]]
 
 
+# Hub life (hub_life.py), merged Nov 21: 12 more walk-and-talks, 5 hub
+# Echoes, 3 of Josh's field notes. HL_ ids, no collisions with the base
+# 12 Echoes / 8 journals / 12 conversations.
+try:
+    from .hub_life import HUB_CONVERSATIONS as _HUB_CONVERSATIONS
+    from .hub_life import HUB_ECHOES, HUB_JOURNALS
+except ImportError:  # top-level import
+    from hub_life import HUB_CONVERSATIONS as _HUB_CONVERSATIONS
+    from hub_life import HUB_ECHOES, HUB_JOURNALS
+CONVERSATIONS.extend(_HUB_CONVERSATIONS)
+
+
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
-    for eid, _name, _map, _c, states, text in ECHOES:
+    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES:
         if eid != echo_id:
             continue
         if "echo_%s" % echo_id in gs.flags:
@@ -349,7 +361,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS:
         if entry[0] == jid:
             return entry
     return None
@@ -439,7 +451,7 @@ def validate_collectibles():
     except Exception:
         banned = []
     seen = set()
-    for eid, name, map_name, centre, states, text in ECHOES:
+    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES:
         if eid in seen:
             errors.append("echo %s listed twice" % eid)
         seen.add(eid)
@@ -466,7 +478,7 @@ def validate_collectibles():
             if banned_brand.lower() in headline.lower() or banned_brand.lower() in text.lower():
                 errors.append("ledger %s uses banned brand %s" % (state, banned_brand))
     seen = set()
-    for jid, unlock, map_name, centre, text in JOURNALS:
+    for jid, unlock, map_name, centre, text in JOURNALS + HUB_JOURNALS:
         if jid in seen:
             errors.append("journal %s listed twice" % jid)
         seen.add(jid)

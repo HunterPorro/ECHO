@@ -370,3 +370,49 @@ def validate_patrols():
     if _dist(pos, (1000, 0, 0)) > 300.0 + 25.0:
         errors.append("follow stopped %.0f cm from its leader" % _dist(pos, (1000, 0, 0)))
     return errors
+
+# Hub-life patrols (hub_life.py, merged Nov 21): one route each for
+# the 20 multi-waypoint ambient NPCs. hub_hl_ prefix so they can
+# never collide with the ambient.py hub_<name> patrols.
+PATROLS.update({
+    "hub_hl_vendor": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-1500, 1300, 120.0), (-1400, 1400, 120.0)]},
+    "hub_hl_newsboy": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-1000, 2500, 120.0), (-900, 2400, 120.0)]},
+    "hub_hl_bodega_son": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-1450, 1100, 120.0), (-1500, 900, 120.0)]},
+    "hub_hl_curfew_mother": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-1200, 800, 120.0), (-1100, 900, 120.0)]},
+    "hub_hl_stray_dog": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(500, 1000, 120.0), (600, 1100, 120.0), (400, 900, 120.0)]},
+    "hub_hl_lab_driver": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-2200, 1500, 120.0), (-2100, 1400, 120.0)]},
+    "hub_hl_busker": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(1000, 2500, 120.0), (1100, 2400, 120.0)]},
+    "hub_hl_protester_old": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(2150, 450, 120.0), (2150, 550, 120.0)]},
+    "hub_hl_protester_young": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(2250, 550, 120.0), (2200, 650, 120.0)]},
+    "hub_hl_protester_mother": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(2200, 650, 120.0), (2200, 550, 120.0)]},
+    "hub_hl_checkpoint_guard": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(1600, 600, 120.0), (1500, 500, 120.0)]},
+    "hub_hl_squad_patrol": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(2000, 2000, 120.0), (2100, 2100, 120.0), (1900, 1900, 120.0)]},
+    "hub_hl_tired_guard": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(2000, 2500, 120.0), (2100, 2500, 120.0)]},
+    "hub_hl_far_contact": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-2000, -500, 120.0), (-2100, -600, 120.0)]},
+    "hub_hl_chaplain": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-1000, -2000, 120.0), (-900, -1900, 120.0)]},
+    "hub_hl_fisherman": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-500, -2500, 120.0), (-400, -2400, 120.0)]},
+    "hub_hl_harbor_guard": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(-200, -2500, 120.0), (-300, -2400, 120.0)]},
+    "hub_hl_convoy_driver": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(1500, -1500, 120.0), (1600, -1400, 120.0)]},
+    "hub_hl_triage_medic": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(1800, -1000, 120.0), (1700, -1100, 120.0)]},
+    "hub_hl_south_kid": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                      "waypoints": [(1000, -1500, 120.0), (1100, -1400, 120.0), (900, -1600, 120.0)]},
+})

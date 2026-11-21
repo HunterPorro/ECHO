@@ -309,6 +309,18 @@ class GameState:
         for qid, _frm, _to in self._world.erased_log:
             if qid not in self.erased_quests():
                 self.erased_log.append((qid, _frm, _to))
+        # Hub-life conversations expire the same way (hub_life.py, merged
+        # Nov 21): a ripple kills the walk-and-talks it leaves behind,
+        # and they land in the same Erased log. Lazy import: hub_life
+        # imports game_state, so a top-level import would be circular.
+        try:
+            from . import hub_life as _HL
+        except ImportError:
+            import hub_life as _HL
+        _talked = frozenset(f for f in self.flags if f.startswith("talked_"))
+        for cid in _HL.hub_erased_on_ripple(self.timeline_sid, to_sid, _talked):
+            if cid not in self.erased_quests():
+                self.erased_log.append((cid, self.timeline_sid, to_sid))
         self.timeline_sid = to_sid
         return diff
 

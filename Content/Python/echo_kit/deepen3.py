@@ -148,14 +148,16 @@ PICK_DATASETS = {"T2B.5a": MATCHBOOKS}
 # ---------------------------------------------------------------------------
 PATROLS = {
     # Trial 2: the arsonist's route through the tenement hall (T2B.6a).
+    # First waypoint is the T2B.6a trigger centre, so the patrol and
+    # the beat can never drift apart.
     "t2_arsonist": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
-                    "waypoints": [(-1500, -500, 120), (-1500, 500, 120)]},
+                    "waypoints": [(-1500, 0, 120), (-1500, 500, 120)]},
     # Trial 3: the corridor guard outside the service corridor (T3B.5a).
     "t3_corridor_guard": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
-                          "waypoints": [(1000, -500, 120), (1000, 500, 120)]},
+                          "waypoints": [(1000, 0, 120), (1000, 500, 120)]},
     # Trial 4: the night watchman on his round (T4B.2a).
     "t4_watchman": {"mode": "pingpong", "speed": 80.0, "pause": 3.0,
-                    "waypoints": [(1500, -500, 120), (1500, 500, 120)]},
+                    "waypoints": [(1500, 500, 120), (1500, -500, 120)]},
     # Trial 5: the chambers clerk, between the archive and the chambers (T5B.3a).
     "t5_chambers_clerk": {"mode": "loop", "speed": 90.0, "pause": 2.0,
                           "waypoints": [(1000, -1000, 120), (1250, -1000, 120),
@@ -165,10 +167,10 @@ PATROLS = {
                 "waypoints": [(0, 500, 120), (250, 500, 120), (0, 750, 120)]},
     # Josh ch. 9b: the Death Squad foot patrol working the market (J9B.1a).
     "j9b_market_patrol": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
-                          "waypoints": [(-1000, 800, 120), (-1000, 1200, 120)]},
+                          "waypoints": [(-1000, 1000, 120), (-1000, 1200, 120)]},
     # Josh ch. 16: a guard under the spider hall, below the scaffold (J16.1a).
     "j16_spider_guard": {"mode": "loop", "speed": 90.0, "pause": 2.0,
-                         "waypoints": [(0, -500, 120), (500, -500, 120),
+                         "waypoints": [(500, -200, 120), (0, -500, 120),
                                        (500, 500, 120)]},
 }
 

@@ -68,14 +68,14 @@ Use from the editor console (Hunter's laptop):
     HL.hub_erased_on_ripple("S3", "S3a")    # what the ripple erases
     HL.register()                            # the merge payload (see below)
 
-MERGE (not performed here — see Docs/hub-life-plan.md):
-    register() returns the payload and prints the exact steps. It does
-    NOT mutate any shared module. The merge, when the tree is clean,
-    is: conversations -> collectibles.CONVERSATIONS, echoes/journals ->
-    collectibles (new HUB_ lists or appended with HL_ ids), NPC
-    waypoints -> patrols.py, district-change props -> hub_levels.PROPS
-    (state-tagged), and a section in echo_validate.py. Until then this
-    file is self-contained and validated by hub_life_validate.py alone.
+MERGE (performed Nov 21, §19 of COOPER_BUILD_NOTES.md — see
+    Docs/hub-life-plan.md for the before/after): conversations are in
+    collectibles.CONVERSATIONS, HUB_ECHOES / HUB_JOURNALS are in
+    collectibles.py, the 20 multi-waypoint NPC routes are hub_hl_*
+    patrols in patrols.py, the 22 district-change props and 26 NPC
+    mannequins are in hub_levels.PROPS / NPCS, the ripple hook is
+    GameState.advance_timeline, and echo_validate.py has a _hub_life
+    section. register() still returns the payload, for reference.
 
 Nothing here decides a design-doc question: T1_LOOK stays "night",
 Q1–Q10 are open, the Miami High name is untouched, and no new
@@ -718,11 +718,9 @@ def hub_life_summary():
 
 # ------------------------------------------------------------------ Merge payload
 def register():
-    """Return the merge payload for the later clean-tree merge.
-
-    Does NOT mutate any shared module — it returns fresh data plus the
-    exact steps, which are documented in Docs/hub-life-plan.md. The
-    merge (parent agent / Hunter, once the sibling tranches land):
+    """Return the merge payload. The merge itself was performed Nov 21
+    (§19); this still returns fresh data plus the exact steps, which
+    are documented in Docs/hub-life-plan.md. The merged steps were:
       1. collectibles.py: HUB_CONVERSATIONS -> CONVERSATIONS (append,
          ids are HL_-prefixed, no collision); HUB_ECHOES -> a new
          HUB_ECHOES list or appended to ECHOES (base count 12 is
