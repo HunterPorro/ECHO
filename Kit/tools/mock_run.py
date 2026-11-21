@@ -248,6 +248,8 @@ def main():
                 total_fail += _trial1_checks()
             if target == "trials":
                 total_fail += _trials_checks()
+            if target == "anchors":
+                total_fail += _anchors_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -340,6 +342,33 @@ def _trials_checks():
     print("    trials: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
         len(TB.BEATS), len(TB.TRIGGERS), len(TB.BEATS),
         sum(len(v) for v in TLv.LIGHTS.values()), len(TLv.DISTRICTS)))
+    return len(bad)
+
+
+def _anchors_checks():
+    """Anchor slice guards: every beat has its trigger volume and a
+    Note, one PlayerStart per map, lights applied per map."""
+    import echo_kit.anchors_beats as AB
+    import echo_kit.anchors_levels as ALv
+    import echo_kit.lighting as LT
+    bad = []
+    if len(AB.BEATS) != 24:
+        bad.append("%d anchor beats (want 24)" % len(AB.BEATS))
+    if SPAWNED["unreal.TriggerBox"] != len(AB.TRIGGERS):
+        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(AB.TRIGGERS)))
+    if SPAWNED["unreal.Note"] != len(AB.BEATS):
+        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(AB.BEATS)))
+    if SPAWNED["unreal.PlayerStart"] != 3:
+        bad.append("%d PlayerStarts (want 3, one per anchor map)" % SPAWNED["unreal.PlayerStart"])
+    point_lights = sum(1 for v in ALv.LIGHTS.values() for e in v if LT.kind_for(e[0]) == "point")
+    if SPAWNED["unreal.PointLight"] != point_lights:
+        bad.append("%d point lights spawned (want %d; StreetMoon is directional)" % (
+            SPAWNED["unreal.PointLight"], point_lights))
+    for b in bad:
+        print("   FAIL anchors:", b)
+    print("    anchors: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
+        len(AB.BEATS), len(AB.TRIGGERS), len(AB.BEATS),
+        sum(len(v) for v in ALv.LIGHTS.values()), len(ALv.DISTRICTS)))
     return len(bad)
 
 

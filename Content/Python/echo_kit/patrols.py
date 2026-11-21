@@ -90,6 +90,23 @@ PATROLS = {
                          "waypoints": [(-1500, -1000, 120), (-1500, -500, 120)]},
     "trials_aide": {"mode": "pingpong", "speed": 100.0, "pause": 1.0,
                     "waypoints": [(0, 500, 120), (500, 500, 120)]},
+    # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /
+    # L_Anchor_Chicago1900s): the people Josh watches, moving through
+    # the moments he is not supposed to touch.
+    "anchors_dad": {"mode": "loop", "speed": 70.0, "pause": 3.0,
+                    "waypoints": [(-800, 100, 120), (-600, 400, 120), (-800, -100, 120)]},
+    "anchors_young_josh": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
+                           "waypoints": [(-600, -200, 120), (-600, 200, 120)]},
+    "anchors_robber1": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                        "waypoints": [(-1200, 100, 120), (-1200, -100, 120)]},
+    "anchors_robber2": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                        "waypoints": [(-1200, -100, 120), (-1200, 100, 120)]},
+    "anchors_squad": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                      "waypoints": [(-600, -400, 120), (-600, -200, 120), (-800, -400, 120)]},
+    "anchors_boy": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                    "waypoints": [(0, 100, 120), (0, -100, 120)]},
+    "anchors_agent": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                      "waypoints": [(800, -300, 120), (1000, 300, 120), (800, 0, 120)]},
 }
 
 # Follow / escort routes, as waypoint lists the NPC walks in order.

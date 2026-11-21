@@ -112,6 +112,29 @@ COUNCILMAN_FILES = {
     "guestlist": ("Guest list — who was at the fundraiser. Names, no money.", False),
 }
 
+# A2B.4: the robbery moments — link 3 flickers to what they prove.
+# (Anchor A2: the 2010 robbery was planned, not random. The flickers
+# are the robbery leaking backwards through Timeline Sight.)
+ROBBERY_MOMENTS = {
+    "flicker_door": ("Moment 1 — the door, propped open that afternoon", "cased"),
+    "flicker_shelf": ("Moment 2 — the shelf, emptied of the good stock first", "cased"),
+    "flicker_counter": ("Moment 3 — the counter, where your dad stood alone at closing", "timed"),
+}
+ROBBERY_PROOFS = {
+    "cased": "Proof — the shop was cased that afternoon",
+    "timed": "Proof — the robbery was timed for closing, when he was alone",
+    "random": "Proof — a crime of opportunity (a decoy: nothing here was random)",
+}
+
+# A4B.5: the Capone file — pick the right file from the desk.
+# Only the names ledger proves what the squad was after; the other
+# files are period decoys.
+CAPONE_FILES = {
+    "names": ("Names ledger — the names Rivers was collecting. Correct.", True),
+    "money": ("Cash book — the money. The squad left the money.", False),
+    "letters": ("Personal letters — a family, not a conspiracy. Wrong file.", False),
+}
+
 PUZZLES = {
     "R03": {"type": "link", "beat": "R03",
             "prompt": "Link each CCTV still to the suspect in it (3 links, any order)."},
@@ -129,17 +152,23 @@ PUZZLES = {
               "prompt": "Place the 3 sewer steps in order."},
     "J17.3": {"type": "pick", "beat": "J17.3",
               "prompt": "Pick the portal date. One date is the one on the screen."},
+    "A2B.4": {"type": "link", "beat": "A2B.4",
+              "prompt": "Link each flicker to what it proves (3 links, any order)."},
+    "A4B.5": {"type": "pick", "beat": "A4B.5",
+              "prompt": "Pick the file the squad was after. One file is the right one."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
 # link: beat -> (items {id: (label, correct)}, options {id: label})
 LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "T2B.5": (ARSON_CLUES, ARSON_PROOFS),
-                 "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES)}
+                 "J09.2": (CHALK_EVIDENCE, CHALK_CAUSES),
+                 "A2B.4": (ROBBERY_MOMENTS, ROBBERY_PROOFS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS}
 # pick: beat -> {id: (label, correct)}
-PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES}
+PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
+                 "A4B.5": CAPONE_FILES}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -278,8 +307,9 @@ def open_session(beat_id):
 def validate_puzzles():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
-    if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3" % sorted(PUZZLES))
+    if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3",
+                       "A2B.4", "A4B.5"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

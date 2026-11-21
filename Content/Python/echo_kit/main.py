@@ -52,6 +52,14 @@
                         (beats in trials_beats.py; the trials director
                         runs in PIE, see trials_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Anchors (A2, A3, A4, never part of 'all'):
+    anchors           - = anchors_level (greybox v0.1: the three anchor maps,
+                        lights applied by lighting.py)
+    anchors_level     - L_Anchor_Bodega2010, L_Anchor_RobberyNight,
+                        L_Anchor_Chicago1900s
+                        (beats in anchors_beats.py; the anchors director
+                        runs in PIE, see anchors_runtime.py)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -103,6 +111,8 @@ def run(stages=None, quit_editor=None):
         want |= {"design_dress", "design_cine"}
     if "trials" in want:
         want |= {"trials_level"}
+    if "anchors" in want:
+        want |= {"anchors_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -220,6 +230,11 @@ def run(stages=None, quit_editor=None):
         from . import trials_levels
         with U.step("trials levels (greybox v0.1)"):
             trials_levels.build_all()
+
+    if "anchors_level" in want:
+        from . import anchors_levels
+        with U.step("anchors levels (greybox v0.1)"):
+            anchors_levels.build_all()
 
     # ---------------------------------------------------------------- Visual design (never part of 'all')
     # Dressing + cinematics only. This stage never rebuilds a level, so

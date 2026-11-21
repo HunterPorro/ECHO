@@ -103,6 +103,45 @@ QUESTS = [
      "objectives": ["Find 10 echoes across Lakemont (Timeline Sight)"],
      "reward": "Story. Each echo is a scene from the timeline that was.",
      "expires_note": "Never erased."},
+    # ---- The design doc's seeded side content (ch. 5 / ch. 8) ----
+    # These were lists in the design doc; this pass makes them playable
+    # beats in the quest system. None of them rewrites the timeline.
+    {"id": "Q_HUB_TWODADS", "chain": "World", "name": "Two Dads",
+     "giver": "Josh's dad, the bodega (S1)", "available_in": ["S1", "S1a"],
+     "summary": "In S1 your dad is alive again - the bodega is open, and he does not "
+                "know you. Spend an afternoon with him before the timeline takes him back.",
+     "objectives": ["Sit with Dad at the counter",
+                    "Help him restock two shelves",
+                    "Take a photo together at the door"],
+     "reward": "Story. A photo of two dads - the one who raised you, and the one you saved.",
+     "expires_note": "Erased when the world hits S1b - the bodega becomes a Rivers storefront."},
+    {"id": "Q_HUB_SURVIVORS", "chain": "World", "name": "Survivors",
+     "giver": "FAR contact, Riverside basement", "available_in": ["S2", "S2a"],
+     "summary": "After the Fracture, people are hiding in the ruins. Find three survivors, "
+                "and learn what happened to Dylan's parents.",
+     "objectives": ["Find 3 survivors in the ruins",
+                    "Ask about Dylan's parents",
+                    "Bring supplies back to the basement"],
+     "reward": "Story. Dylan's parents, and the names of the living.",
+     "expires_note": "Erased when the world hits S3 - martial law empties the ruins."},
+    {"id": "Q_HUB_RECRUIT", "chain": "FAR", "name": "Recruit the March",
+     "giver": "FAR commander, Riverside basement", "available_in": ["S3", "S3a"],
+     "summary": "The protest needs bodies. Recruit three marchers from the streets, "
+                "give the speech, and meet at the wall.",
+     "objectives": ["Recruit 3 marchers",
+                    "Give the speech at the plaza",
+                    "Meet the crowd at the wall"],
+     "reward": "FAR trust +1, the protest crowd at the wall (S3) is bigger",
+     "expires_note": "Erased when the world hits S4 - lockdown ends the march."},
+    {"id": "Q_HUB_RESCUE", "chain": "FAR", "name": "The Boxed-In",
+     "giver": "FAR leader, Riverside basement", "available_in": ["S4"],
+     "summary": "Protesters are boxed in by the Death Squad at the plaza. Get them out - "
+                "two at a time, quiet - and hold the line.",
+     "objectives": ["Reach the boxed-in protesters",
+                    "Get 2 injured protesters out",
+                    "Hold the line at the plaza"],
+     "reward": "FAR trust +1, the rescue is remembered in S5",
+     "expires_note": "Erased when the world hits S5 - the rescue is over, and the city remembers it."},
 ]
 
 

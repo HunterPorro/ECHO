@@ -97,6 +97,17 @@ BEAT_LIGHTS = {
     "T6B.7": {"HouseLamp": 1.2, "StreetLamp": 0.8},
     "T7B.5": {"CityHallLamp": 0.3, "PlazaLamp": 1.5},
     "T7B.7": {"GarageLamp": 0.6, "CityHallLamp": 0.8},
+    # Anchors: the bodega glows in 2010 (A2B.2), the house dims for the
+    # shot (A3B.6) and the fixed point pushes back (A3B.7), the Chicago
+    # apartment is gaslight-dark for the raid (A4B.3) and the desk lamp
+    # is the only light for the ledger (A4B.7).
+    "A2B.2": {"BodegaLamp": 1.5},
+    "A2B.3": {"ShelfLamp": 1.4},
+    "A3B.3": {"HouseLamp": 0.6, "StreetMoon": 1.2},
+    "A3B.6": {"HouseLamp": 0.4},
+    "A3B.7": {"HouseLamp": 0.3, "StreetMoon": 1.5},
+    "A4B.3": {"ApartmentLamp": 0.5, "StreetLamp1900": 1.2},
+    "A4B.7": {"ApartmentLamp": 1.6},
 }
 
 
@@ -253,7 +264,8 @@ def apply_beat(w, map_name, beat_id, lights):
 
 
 def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
-                      josh_beats=(), josh_lights=None, trials_beats=(), trials_lights=None):
+                      josh_beats=(), josh_lights=None, trials_beats=(), trials_lights=None,
+                      anchors_beats=(), anchors_lights=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for map_name, lights in (josh_lights or {}).items():
@@ -319,9 +331,25 @@ def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                 x, y, _z = spec["loc"]
                 if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
                     errors.append("trials light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
-    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats}
+    for map_name, lights in (anchors_lights or {}).items():
+        try:
+            plan = light_plan(map_name, lights)
+        except ValueError as exc:
+            errors.append(str(exc))
+            continue
+        try:
+            from . import anchors_beats as AB
+            bounds = AB.MAP_BOUNDS.get(map_name)
+        except Exception:
+            bounds = None
+        if bounds:
+            for spec in plan:
+                x, y, _z = spec["loc"]
+                if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
+                    errors.append("anchors light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats} | {b["id"] for b in anchors_beats}
     all_labels = set()
-    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()):
+    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()) + list((anchors_lights or {}).values()):
         for entry in lights:
             all_labels.add(entry[0])
     for bid, mults in BEAT_LIGHTS.items():

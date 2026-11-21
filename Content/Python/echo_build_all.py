@@ -55,6 +55,10 @@ import echo_kit.josh_levels  # noqa: E402
 import echo_kit.trials_beats  # noqa: E402
 import echo_kit.trials_runtime  # noqa: E402
 import echo_kit.trials_levels  # noqa: E402
+import echo_kit.anchors_beats  # noqa: E402
+import echo_kit.anchors_runtime  # noqa: E402
+import echo_kit.anchors_levels  # noqa: E402
+import echo_kit.collectibles  # noqa: E402
 import echo_kit.hud  # noqa: E402
 import echo_kit.visual_design  # noqa: E402
 import echo_kit.cinematics  # noqa: E402
@@ -72,6 +76,8 @@ for _m in (echo_kit.settings, echo_kit.util, echo_kit.materials, echo_kit.gala, 
            echo_kit.combat, echo_kit.time_travel, echo_kit.state_diffs,
            echo_kit.josh_beats, echo_kit.josh_levels,
            echo_kit.trials_beats, echo_kit.trials_levels, echo_kit.hud,
+           echo_kit.anchors_beats, echo_kit.anchors_levels,
+           echo_kit.collectibles,
            echo_kit.visual_design, echo_kit.cinematics, echo_kit.editor_tools,
            echo_kit.main):     # (trial1_runtime, intro_runtime and quest_runtime are not reloaded:
     # a live director keeps its tick callback)

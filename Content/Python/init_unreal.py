@@ -7,7 +7,8 @@ Turn them off with settings.T1_DIRECTOR_AUTOSTART = False (or env ECHO_T1_DIRECT
 and intro_runtime.INTRO_DIRECTOR_AUTOSTART = False (or env ECHO_INTRO_DIRECTOR=0)
 and quest_runtime.QUEST_DIRECTOR_AUTOSTART = False (or env ECHO_QUEST_DIRECTOR=0)
 and josh_runtime.JOSH_DIRECTOR_AUTOSTART = False (or env ECHO_JOSH_DIRECTOR=0)
-and trials_runtime.TRIALS_DIRECTOR_AUTOSTART = False (or env ECHO_TRIALS_DIRECTOR=0)."""
+and trials_runtime.TRIALS_DIRECTOR_AUTOSTART = False (or env ECHO_TRIALS_DIRECTOR=0)
+and anchors_runtime.ANCHORS_DIRECTOR_AUTOSTART = False (or env ECHO_ANCHORS_DIRECTOR=0)."""
 import os
 
 try:
@@ -29,6 +30,9 @@ try:
     if os.environ.get("ECHO_TRIALS_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
         from echo_kit import trials_runtime as _TD
         _TD.start()
+    if os.environ.get("ECHO_ANCHORS_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import anchors_runtime as _AD
+        _AD.start()
 except Exception as _exc:     # never block the editor from starting
     try:
         unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)

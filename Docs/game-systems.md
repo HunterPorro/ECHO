@@ -239,16 +239,16 @@ art.
 ## Visual design + Unreal Editor tools — palettes, dressing, cinematics
 
 Full plan: `Docs/visual-design.md`. `visual_design.py` is the look as
-data: 13 palettes (S0–S5 + anchors 2008 / 1989 Miami / early-1900s
-Chicago — bright states warm gold, torn states desaturated ash with
+data: 14 palettes (S0–S5 + anchors 2008 / 1989 Miami / early-1900s
+Chicago / 2010 — bright states warm gold, torn states desaturated ash with
 orange fire / smoke / snow), 24 Fab / Megascans materials from
 `Kit/ASSETS.md` (each with its Fab search, `MATERIAL_OVERRIDES` hook,
-licence and priority), 56 dressing items across all 12 maps, and the
+licence and priority), 68 dressing items across all 15 maps, and the
 "paper-tear" ripple look (values cited from `settings.py`).
 `cinematics.py` adds three shot lists that build real LevelSequences:
 `LS_Intro_Funeral` (360 frames, 4 shots), `LS_Josh_Elevator` (480, 5),
 `LS_Miami_Finale` (600, 5, ends on black — Q1 unresolved).
-`editor_tools.py` is the one-click editor side: a 15-step checklist,
+`editor_tools.py` is the one-click editor side: a 16-step checklist,
 `ET.verify()` / `ET.dress_all()` / `ET.apply_palette(map, state)` /
 `ET.build_cinematics()` / `ET.render_shot(name)` / `ET.build_all()`,
 and a `design` stage in `main.py` (never part of `all`, never rebuilds
@@ -261,6 +261,32 @@ and judging any of it in play. Banned from shipping, enforced by the
 validator: the GTA / RDR-style HUD and real brands from Hunter's
 mockups (Budweiser, Chicago Tribune, Dolphins) — fictional brands only.
 
+## The anchor chapters + exploration layer — observation only
+
+Full plan: `Docs/anchors-plan.md`. A2 The Robbery Day (2010 bodega),
+A3 The Crowded Night (Isabella's robbery night), A4 Capone's Chicago
+(early-1900s raid aftermath) — 24 beats, 3 greybox maps, one director
+(`anchors_runtime.py`, armed on editor start). They are unlocked by
+the field rig in ch. 13b and return to ch. 13b on `L_Josh_FAR`. They
+never ripple, never move the S-ladder, never set `gs.chapter` —
+Josh stays on 13b. A3B.7 is the exception that proves it: trying to
+warn Isabella touches the `isabella_death` fixed point and snaps him
+back with +25 headache, by design. Mongolia 1100s and Germany 1939
+are visions only — not built.
+
+`collectibles.py` is the exploration layer: 12 Echoes (Timeline
+Sight only), 10 Lakemont Ledger front pages (one per state), 8 Rivers
+journal pages (one per era, locked until its anchor / chapter opens),
+12 companion walk-and-talks (Dylan, Charlie, Ava, FAR leader — they
+react to place and state and expire when their state passes).
+Console use: `CX.find_echo(gs, id)` / `CX.read_ledger(gs, state)` /
+`CX.read_journal(gs, id)` / `CX.conversations_for(gs)`.
+
+Four more hub quests from the design doc's seeds, playable beats in
+the existing quest system: Q_HUB_TWODADS "Two Dads" (S1/S1a),
+Q_HUB_SURVIVORS "Survivors" (S2/S2a), Q_HUB_RECRUIT "Recruit the
+March" (S3/S3a, FAR +1), Q_HUB_RESCUE "The Boxed-In" (S4, FAR +1).
+
 ## How to test (Hunter's laptop)
 
 ```bash
@@ -271,6 +297,7 @@ python3 Kit/tools/mock_run.py hub                  # hub level builds under a fa
 python3 Kit/tools/mock_run.py intro                # intro levels build under a fake Unreal (239 actors, 0 failures)
 python3 Kit/tools/mock_run.py josh                 # josh levels build under a fake Unreal (410 actors, 0 failures)
 python3 Kit/tools/mock_run.py design               # design stage: dressing + cinematics (56 dressing actors + 14 cameras, 0 failures)
+python3 Kit/tools/mock_run.py anchors             # anchor levels build under a fake Unreal (183 actors, 0 failures)
 
 # in the editor
 ECHO_STAGES=hub python echo_build_all.py           # builds L_Hub_Lakemont (lights included)
@@ -289,6 +316,15 @@ import echo_kit.josh_runtime as D; D.start(); D.status()
 # puzzles (josh maps): D.link("chalk_bodega", "chalk_fire") / D.place(1) / D.pick("1992") / D.hint()
 # combat: D.fire(True) / D.fire(False) to shoot / take cover; D.duck() in the elevator; D.breath() under the spider
 # time travel (after ch. 13b): D.travel("A2") / D.travel("A5") — A5 stays locked until J17.4
+
+# anchors
+ECHO_STAGES=anchors python echo_build_all.py       # builds the 3 anchor maps (greybox v0.1)
+# then Play-In-Editor on L_Anchor_Bodega2010; the anchors director is armed on editor start.
+# In the Output Log Python console:
+import echo_kit.anchors_runtime as D; D.start(); D.status(); D.start_chapter("A2")
+# dialogue: D.choose("warn") / D.choose("stay_silent")
+# puzzles (anchor maps): D.link("flicker_door", "cased") / D.pick("names") / D.hint()
+# collectibles: from echo_kit import collectibles as CX; CX.find_echo(gs, "echo_bodega_menu")
 ```
 
 ## What is verified offline vs what still needs the laptop
@@ -307,7 +343,12 @@ campaign handoff walk P → Trial 1 → 6b → 6c → 7 → T4 → 11b → T5 �
 12 → T6 → 13c → T7 → 15 in the shared save, atomic save + .bak
 fallback + tolerant load, and the original HUD (torn-paper objectives,
 headache as a vignette, sparse map redraw, fictional brands only —
-see `Docs/trials-plan.md`).
+see `Docs/trials-plan.md`). The Anchors pass adds: 24 beats, 26
+triggers, 3 maps (183 actors, 0 failures), the observation-only rule
+(no ripple, no chapter set, no timeline move — enforced by the
+validator), the A3B.7 fixed-point snap-back (+25 headache), 12 Echoes
+/ 10 Ledger pages / 8 journals / 12 conversations, and 4 more hub
+quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
 by the directors are right in UE 5.8 (the mock accepts anything), that

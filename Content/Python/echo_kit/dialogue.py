@@ -97,6 +97,17 @@ CHOICE_EFFECTS = {
         "flag": "saved_building_1978",
         "followup": "The can is stopped. The child is carried out after — the fire is partial either way.",
     },
+    # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
+    # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
+    # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are
+    # tone-only too — their outcome is recorded, not decided here.
+    ("A2B.5", "warn"): {
+        "flag": "warned_shopkeeper",
+        "followup": "In the present, the shopkeeper's store is open. Something stuck.",
+    },
+    ("A2B.5", "stay_silent"): {
+        "followup": "Some things you only get to watch.",
+    },
 }
 
 
@@ -237,7 +248,8 @@ def record_choice(gs, beat_id, choice, timed_out=False):
     return effect
 
 
-def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials_dialogue=None):
+def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials_dialogue=None,
+                      anchors_dialogue=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for bid, raw in intro_dialogue.items():
@@ -260,14 +272,21 @@ def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials
             normalize_choices(bid, raw, "tag_text_response")
         except ValueError as exc:
             errors.append(str(exc))
+    for bid, raw in (anchors_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
     for (bid, tag) in CHOICE_EFFECTS:
         raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
-               or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid))
+               or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid)
+               or (anchors_dialogue or {}).get(bid))
         if raw is None:
             errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
             continue
         order = ("tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {})
-                 or bid in (trials_dialogue or {}) else "text_response_tag")
+                 or bid in (trials_dialogue or {}) or bid in (anchors_dialogue or {})
+                 else "text_response_tag")
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]
             if tag not in tags:

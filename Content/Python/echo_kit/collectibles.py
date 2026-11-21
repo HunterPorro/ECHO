@@ -1,0 +1,409 @@
+"""Exploration / collectibles / companion layer for the hub and the
+anchor / Josh maps (design doc ch. 5, ch. 8, ch. 10.2).
+
+Pure data + pure sessions, no `unreal` import. Four layers, all
+optional, all found by playing rather than by following the main
+objective line:
+
+    Echoes        objects from erased timelines, visible only with
+                  Timeline Sight (hold 3 s). 12 of them: two per
+                  anchor map, three on L_Josh_Riverside, three in
+                  1989 Miami. Finding one records flag echo_<id>.
+                  (The hub's own echoes are the Q_WORLD_ECHO quest —
+                  this layer is the rest of the world, not a duplicate.)
+    Ledger pages  the Lakemont Ledger front page for each timeline
+                  state — ten states, ten front pages. The paper
+                  rewrites itself when the timeline does, and the old
+                  front page stays in your bag. Reading one records
+                  flag ledger_<state>.
+    Journals      eight pages of Rivers' journals, hidden one per era
+                  (A1 2008, A2 2010, A3 the night, A4 Chicago, A6 1978,
+                  A7 1990s, the hub, 1989 Miami). Each is locked until
+                  its anchor / chapter is open. Reading one records
+                  flag journal_<n>.
+    Conversations companion walk-and-talks (Dylan, Charlie, Ava, FAR
+                  leader), 12 of them, that react to place and state:
+                  the same companion says different things in S1 and
+                  in S4, and a conversation expires when its state
+                  passes — talk to them before the ripple, or the line
+                  is gone. A finished conversation records flag
+                  talked_<id> and goes in the Erased log if its state
+                  is later erased.
+
+Use from the editor console (Hunter's laptop):
+    from echo_kit import collectibles as CX
+    CX.find_echo(gs, "echo_bodega_menu")     # (True, text) or (False, reason)
+    CX.read_ledger(gs, "S1a")
+    CX.read_journal(gs, "rivers_journal_2")
+    CX.conversations_for(gs)                 # what is available right now
+    s = CX.open_conversation("dylan_bodega")
+    s.next_line()                            # ("Dylan", "...")
+    s.finish(gs)                             # records talked_dylan_bodega
+
+Nothing here decides a design-doc question: the journals are Rivers'
+own words as the design doc seeds them (he was collecting names, he
+was trying to undo one night), and no conversation offers a branch
+that saves Ava or Isabella — that is still Hunter's Q2.
+"""
+from . import anchors_beats as AB
+from . import josh_beats as JB
+from . import quest_beats as QB
+from . import timeline as TL
+from . import trials_beats as TRB
+
+GROUND = 120.0
+
+# Map -> bounds, for the validator. Trial 1 has no MAP_BOUNDS of its
+# own; the gala/ripple bounds in visual_design.py are the source.
+MAP_BOUNDS = {}
+MAP_BOUNDS.update(AB.MAP_BOUNDS)
+MAP_BOUNDS.update(JB.MAP_BOUNDS)
+MAP_BOUNDS.update(QB.MAP_BOUNDS)
+MAP_BOUNDS.update(TRB.MAP_BOUNDS)
+MAP_BOUNDS["L_Trial1_Riverside2008"] = (-2850.0, 2350.0, -1500.0, 4200.0, 0.0, 900.0)
+
+COMPANIONS = ("Dylan", "Charlie", "Ava", "FAR leader")
+
+# ------------------------------------------------------------------ Echoes
+# id, name, map, centre, states visible in, text.
+ECHOES = [
+    ("echo_bodega_menu", "A menu from the bodega, 2010", AB.MAP_A2, (-600, 400, GROUND),
+     ["S1"], "A laminated menu. The prices are in pencil. Your dad's handwriting."),
+    ("echo_counter_bell", "The counter bell", AB.MAP_A2, (-800, 0, GROUND),
+     ["S1"], "The bell your dad rang when a regular came in. It rings in no timeline now."),
+    ("echo_house_key", "A house key, still warm", AB.MAP_A3, (800, 400, GROUND),
+     ["S0"], "Isabella's key. Warm, as if someone just held it. No one has, in years."),
+    ("echo_garden_rose", "A rose, cut that morning", AB.MAP_A3, (-1500, -600, GROUND),
+     ["S0"], "A rose from the garden, cut the morning of the night. It has not wilted."),
+    ("echo_train_ticket", "A train ticket, Chicago 1907", AB.MAP_A4, (-1500, 0, GROUND),
+     ["S1"], "A third-class ticket, Chicago to Lakemont. One way. The name is smudged out."),
+    ("echo_raid_glove", "A black glove, left behind", AB.MAP_A4, (800, 0, GROUND),
+     ["S1"], "A Death Squad glove, dropped in the raid. The squad never leaves things behind — except here."),
+    ("echo_school_note", "A note, passed in class", JB.MAP_RIVERSIDE, (1500, 1500, GROUND),
+     ["S2", "S2a"], "A folded note in Ava's handwriting: 'meet me after school'. The school is a ruin now."),
+    ("echo_bodega_sign", "The Lucky Star sign, unbroken", JB.MAP_RIVERSIDE, (-500, 2000, GROUND),
+     ["S2"], "The bodega sign, whole and lit. In this state the shop is rubble — the sign remembers."),
+    ("echo_far_band", "A FAR armband, clean", JB.MAP_RIVERSIDE, (0, 1500, GROUND),
+     ["S3", "S3a"], "A red armband, clean and new. The one Dylan wore the day he joined."),
+    ("echo_miami_ticket", "A bus ticket, Miami 1989", JB.MAP_MIAMI, (-2000, 500, GROUND),
+     ["S5"], "A bus ticket to Miami High, January 1989. The date is the day everything reset."),
+    ("echo_library_card", "A library card, young Rivers", JB.MAP_MIAMI, (2500, -500, GROUND),
+     ["S5"], "A library card in a young man's handwriting. The name is Rivers. He has not met her yet."),
+    ("echo_aviator", "Aviator sunglasses, 1989", JB.MAP_MIAMI, (-1000, -1000, GROUND),
+     ["S5"], "Aviators, left on a bench outside the school. Somebody's whole summer, in one object."),
+]
+
+# ------------------------------------------------------------------ Ledger pages
+# state -> (headline, text, map, centre). Ten states, ten front pages.
+LEDGER_PAGES = {
+    "S0": ("RIVERS UNVEILS ECHO: 'THE CAR THAT THINKS'", "The Lakemont Ledger, front page. Dr. Rivers unveils the Echo at the gala. The city celebrates. Nobody knows what happens that night.", QB.MAP_HUB, (-1500, 1000, GROUND)),
+    "S1": ("BODEGA OWNER SAVED — 'A MIRACLE ON DELANCEY'", "The Ledger, front page. The bodega owner who should have died in 2010 is alive. The city calls it a miracle. Josh knows what it cost.", QB.MAP_HUB, (-1500, 1000, GROUND)),
+    "S1a": ("SAVED BLOCK: RIVERSIDE REOPENS", "The Ledger, front page. The block that burned in 1978 stands, and the city does not know why. A photograph shows a tenement that should be ash.", QB.MAP_HUB, (-1500, 1000, GROUND)),
+    "S1b": ("RIVERS INDUSTRIES TO REBUILD RIVERSIDE", "The Ledger, front page. Rivers Industries announces a rebuild of Riverside. The logo is everywhere now. The city likes it.", QB.MAP_HUB, (-1500, 1000, GROUND)),
+    "S2": ("WAR COMES TO LAKEMONT: THE FRACTURE", "The Ledger, front page. The city is split. The Death Squad patrols Delancey. The paper prints the casualty list in small type.", JB.MAP_RIVERSIDE, (1500, 1500, GROUND)),
+    "S2a": ("THE ELEVATED IS GONE", "The Ledger, front page. The Elevated extension was never built. The paper runs a photograph of an empty skyline and calls it progress.", JB.MAP_RIVERSIDE, (1500, 1500, GROUND)),
+    "S3": ("MARTIAL LAW DECLARED", "The Ledger, front page. Martial law. The paper prints the decree in full and the protest photographs in none.", JB.MAP_RIVERSIDE, (0, 1500, GROUND)),
+    "S3a": ("NO HOME: THE FAMILIES WHO NEVER CAME", "The Ledger, front page. Families who never moved to Lakemont. An empty house on every street. The paper does not ask why.", JB.MAP_RIVERSIDE, (0, 1500, GROUND)),
+    "S4": ("LOCKDOWN: THE CITY HOLDS ITS BREATH", "The Ledger, front page. Lockdown. The last free paper in Lakemont prints one line: 'We are still here.'", JB.MAP_RIVERSIDE, (-500, 2000, GROUND)),
+    "S5": ("A NEW MORNING IN LAKEMONT", "The Ledger, front page. The city wakes up whole. Nobody remembers the war. Somebody, somewhere, remembers everything.", JB.MAP_MIAMI, (-2000, 500, GROUND)),
+}
+
+# ------------------------------------------------------------------ Journals
+# id, anchor/chapter that unlocks it, map, centre, text.
+JOURNALS = [
+    ("rivers_journal_1", "A1", "L_Trial1_Riverside2008", (1000, 800, GROUND),
+     "Rivers, 2008: 'The machine works. I went back and I saved him. One life. That is all I wanted. Why does it feel like a debt?'"),
+    ("rivers_journal_2", "A2", AB.MAP_A2, (-700, -400, GROUND),
+     "Rivers, 2010: 'I watched the bodega today. Not to change it — to remember it. The boy at the counter. He has his father's hands.'"),
+    ("rivers_journal_3", "A3", AB.MAP_A3, (800, 0, GROUND),
+     "Rivers, the night: 'I was there. I stood in the garden while it happened and I did nothing. The machine was not ready. That is the only excuse I have, and it is not one.'"),
+    ("rivers_journal_4", "A4", AB.MAP_A4, (1000, 300, GROUND),
+     "Rivers, Chicago: 'Capone kept names. I keep names. A ledger is a kind of memory — the kind that survives the people in it.'"),
+    ("rivers_journal_5", "A6", TRB.MAP_T2, (-1500, 0, GROUND),
+     "Rivers, 1978: 'We saved thirty people and the fire still happened. The machine gives you a smaller tragedy and calls it a victory.'"),
+    ("rivers_journal_6", "A7", TRB.MAP_T3, (1500, 0, GROUND),
+     "Rivers, 1990s: 'The councilman blocked my funding for three years. I erased him in an afternoon. That is when I should have stopped.'"),
+    ("rivers_journal_7", "13b", QB.MAP_HUB, (-2800, -2500, GROUND),
+     "Rivers, the ghost lab: 'The assistant asked me what the machine is for. I said: to undo one night. She did not ask which night. She knew.'"),
+    ("rivers_journal_8", "E", JB.MAP_MIAMI, (2500, -500, GROUND),
+     "Rivers, 1989: 'I am seventeen again and I do not know her yet. That is the gift and the punishment. Start over. Do it right this time.'"),
+]
+
+# ------------------------------------------------------------------ Conversations
+# id, companion, map, centre, states available in, expires after state,
+# prompt, lines [(speaker, text)].
+CONVERSATIONS = [
+    ("dylan_bodega", "Dylan", QB.MAP_HUB, (-1500, 900, GROUND), ["S1"], "S1a",
+     "Walk with Dylan past the bodega.",
+     [("Dylan", "My dad used to buy cigarettes here. Before the night. Before all of it."),
+      ("Josh", "He is still in there, you know. In 2010. Stacking shelves."),
+      ("Dylan", "Then let's make sure 2010 stays a good year for somebody.")]),
+    ("dylan_sewers", "Dylan", JB.MAP_SEWERS, (-1500, 0, GROUND), ["S3"], "S3a",
+     "Walk with Dylan through the sewers.",
+     [("Dylan", "You ever think about how we got here? Sewers. Again."),
+      ("Josh", "Every plan we have starts in a sewer. That cannot be a coincidence."),
+      ("Dylan", "Next time, I pick the plan. It starts on a beach.")]),
+    ("dylan_miami", "Dylan", JB.MAP_MIAMI, (-2000, 500, GROUND), ["S5"], "S5",
+     "Walk with Dylan outside Miami High.",
+     [("Dylan", "1989. Palm trees. No Death Squad. I could get used to this."),
+      ("Josh", "Do not get used to it. That is how you lose it."),
+      ("Dylan", "Relax. I am just saying — the weather is better here.")]),
+    ("charlie_wall", "Charlie", QB.MAP_HUB, (2470, 300, GROUND), ["S3"], "S3a",
+     "Walk with Charlie along the wall.",
+     [("Charlie", "They put the wall up in a week. A week. That is how fast a city can change."),
+      ("Josh", "And how fast can it change back?"),
+      ("Charlie", "That is the question, isn't it. Ask me again after the march.")]),
+    ("charlie_far", "Charlie", JB.MAP_FAR, (0, 0, GROUND), ["S3"], "S3a",
+     "Walk with Charlie in the FAR warehouse.",
+     [("Charlie", "The warehouse was a furniture depot. Now it is a revolution. Same shelves."),
+      ("Josh", "You make it sound easy."),
+      ("Charlie", "It is not easy. It is just necessary. There is a difference.")]),
+    ("charlie_campus", "Charlie", JB.MAP_CAMPUS, (2500, 0, GROUND), ["S4"], "S4",
+     "Walk with Charlie through the campus lab.",
+     [("Charlie", "The spider is in there. I can hear it."),
+      ("Josh", "Then we do this fast, and we do it together."),
+      ("Charlie", "Together. That is the whole plan, Josh. It always was.")]),
+    ("ava_riverside", "Ava", JB.MAP_RIVERSIDE, (1500, 1500, GROUND), ["S2"], "S2a",
+     "Walk with Ava through Riverside.",
+     [("Ava", "I used to walk this street to school. It looks the same. It is not the same."),
+      ("Josh", "What do you remember?"),
+      ("Ava", "Everything. That is the problem with remembering — you cannot un-remember.")]),
+    ("ava_far", "Ava", JB.MAP_FAR, (0, -1400, GROUND), ["S3"], "S3a",
+     "Walk with Ava in the FAR warehouse.",
+     [("Ava", "If this goes wrong, I want you to know — I chose this. Nobody made me."),
+      ("Josh", "It is not going wrong."),
+      ("Ava", "Say that again when we are on the other side of the wall.")]),
+    ("ava_miami", "Ava", JB.MAP_MIAMI, (2500, -500, GROUND), ["S5"], "S5",
+     "Walk with Ava outside the library.",
+     [("Ava", "1989. He is in there, and he does not know me yet."),
+      ("Josh", "He will. That is the whole point."),
+      ("Ava", "Then let's go introduce ourselves. Properly, this time.")]),
+    ("far_intro", "FAR leader", JB.MAP_FAR, (0, 0, GROUND), ["S2"], "S2a",
+     "Walk with the FAR leader in the warehouse.",
+     [("FAR leader", "You are the boy who remembers. We have been waiting for you."),
+      ("Josh", "Waiting for what?"),
+      ("FAR leader", "For somebody who knows what the city used to be. That is rarer than a gun.")]),
+    ("far_bridge", "FAR leader", JB.MAP_FAR, (-1500, -1000, GROUND), ["S3"], "S3a",
+     "Walk with the FAR leader on the bridge.",
+     [("FAR leader", "The bridge is the only way across. They know it. We know it. That is the whole war."),
+      ("Josh", "Then we take the bridge."),
+      ("FAR leader", "We take it together, or we do not take it at all.")]),
+    ("far_final", "FAR leader", JB.MAP_FAR, (0, 0, GROUND), ["S4"], "S4",
+     "Walk with the FAR leader before the rescue.",
+     [("FAR leader", "The boxed-in protesters have twelve hours. Maybe less."),
+      ("Josh", "Then we have twelve hours."),
+      ("FAR leader", "No. We have one boy who remembers, and twelve hours. That is more than we had yesterday.")]),
+]
+
+
+def _in_bounds(map_name, centre):
+    b = MAP_BOUNDS.get(map_name)
+    if b is None:
+        return False
+    return b[0] <= centre[0] <= b[1] and b[2] <= centre[1] <= b[3]
+
+
+def echo_at(map_name, state):
+    """Echoes visible on `map_name` in `state` (Timeline Sight only)."""
+    return [e for e in ECHOES if e[2] == map_name and state in e[4]]
+
+
+def find_echo(gs, echo_id):
+    """Record an Echo as found. Returns (ok, text or reason)."""
+    for eid, _name, _map, _c, states, text in ECHOES:
+        if eid != echo_id:
+            continue
+        if "echo_%s" % echo_id in gs.flags:
+            return False, "Already found: %s" % echo_id
+        if gs.timeline_sid not in states:
+            return False, "That Echo is not visible in %s." % gs.timeline_sid
+        gs.flags.add("echo_%s" % echo_id)
+        return True, text
+    return False, "No Echo called %s." % echo_id
+
+
+def ledger_for(state):
+    """The Lakemont Ledger front page for a timeline state, or None."""
+    return LEDGER_PAGES.get(state)
+
+
+def read_ledger(gs, state):
+    """Record a Ledger front page as read. Returns (ok, text or reason)."""
+    page = LEDGER_PAGES.get(state)
+    if page is None:
+        return False, "No Ledger front page for %s." % state
+    if "ledger_%s" % state in gs.flags:
+        return False, "Already read: the %s front page." % state
+    gs.flags.add("ledger_%s" % state)
+    return True, "%s\n%s" % (page[0], page[1])
+
+
+def journal(jid):
+    """A Rivers journal page by id, or None."""
+    for entry in JOURNALS:
+        if entry[0] == jid:
+            return entry
+    return None
+
+
+def read_journal(gs, jid):
+    """Record a journal page as read. Locked until its anchor / chapter
+    is open (flag anchor_<a>_open or anchor_<a>_complete for A2-A4,
+    trial1_complete for A1, chapter reached for 13b / E)."""
+    from . import game_state as GS
+    entry = journal(jid)
+    if entry is None:
+        return False, "No journal page called %s." % jid
+    _jid, unlock, _map, _c, text = entry
+    locked = False
+    if unlock == "A1":
+        locked = "trial1_complete" not in gs.flags
+    elif unlock.startswith("A"):
+        locked = ("anchor_%s_complete" % unlock.lower() not in gs.flags and
+                  "anchor_%s_open" % unlock.lower() not in gs.flags)
+    else:
+        try:
+            locked = GS.CHAPTERS.index(gs.chapter) < GS.CHAPTERS.index(unlock)
+        except ValueError:
+            locked = True
+    if locked:
+        return False, "That journal is locked — visit %s first." % unlock
+    if "journal_%s" % jid in gs.flags:
+        return False, "Already read: %s." % jid
+    gs.flags.add("journal_%s" % jid)
+    return True, text
+
+
+class ConversationSession:
+    """A walk-and-talk: lines in order, then finish() records it."""
+
+    def __init__(self, conv):
+        self.conv = conv
+        self.idx = 0
+
+    def next_line(self):
+        lines = self.conv[7]
+        if self.idx >= len(lines):
+            return None
+        line = lines[self.idx]
+        self.idx += 1
+        return line
+
+    def done(self):
+        return self.idx >= len(self.conv[7])
+
+    def finish(self, gs):
+        gs.flags.add("talked_%s" % self.conv[0])
+        return True
+
+
+def open_conversation(cid):
+    """Open a conversation by id. Returns a session, or None."""
+    for conv in CONVERSATIONS:
+        if conv[0] == cid:
+            return ConversationSession(conv)
+    return None
+
+
+def conversations_for(gs):
+    """Conversations available right now: state matches, not yet talked,
+    and the state has not passed the expiry."""
+    out = []
+    for conv in CONVERSATIONS:
+        cid, _comp, _map, _c, states, expires, _prompt, _lines = conv
+        if "talked_%s" % cid in gs.flags:
+            continue
+        if gs.timeline_sid not in states:
+            continue
+        if TL.ORDER.index(gs.timeline_sid) > TL.ORDER.index(expires):
+            continue
+        out.append(conv)
+    return out
+
+
+def validate_collectibles():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for eid, name, map_name, centre, states, text in ECHOES:
+        if eid in seen:
+            errors.append("echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("echo %s centre %s outside %s" % (eid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("echo %s names unknown state %s" % (eid, s))
+        for banned_brand in banned:
+            if banned_brand.lower() in text.lower() or banned_brand.lower() in name.lower():
+                errors.append("echo %s uses banned brand %s" % (eid, banned_brand))
+    if set(LEDGER_PAGES) != set(TL.STATES):
+        errors.append("ledger pages do not cover all 10 timeline states: %s" % sorted(set(TL.STATES) - set(LEDGER_PAGES)))
+    for state, (headline, text, map_name, centre) in LEDGER_PAGES.items():
+        if map_name not in MAP_BOUNDS:
+            errors.append("ledger %s names unknown map %s" % (state, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("ledger %s centre %s outside %s" % (state, centre, map_name))
+        if not headline or not text:
+            errors.append("ledger %s has empty headline/text" % state)
+        for banned_brand in banned:
+            if banned_brand.lower() in headline.lower() or banned_brand.lower() in text.lower():
+                errors.append("ledger %s uses banned brand %s" % (state, banned_brand))
+    seen = set()
+    for jid, unlock, map_name, centre, text in JOURNALS:
+        if jid in seen:
+            errors.append("journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("journal %s centre %s outside %s" % (jid, centre, map_name))
+        if unlock.startswith("A") and unlock not in TT_ANCHORS():
+            errors.append("journal %s unlocks on unknown anchor %s" % (jid, unlock))
+        if not text:
+            errors.append("journal %s has empty text" % jid)
+    seen = set()
+    for conv in CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("conversation %s line from unknown speaker %s" % (cid, speaker))
+            for banned_brand in banned:
+                if banned_brand.lower() in text.lower():
+                    errors.append("conversation %s uses banned brand %s" % (cid, banned_brand))
+    return errors
+
+
+def TT_ANCHORS():
+    """Anchor ids from time_travel, without importing it at module load
+    (collectibles is imported by the validator before time_travel)."""
+    try:
+        from . import time_travel as TT
+        return set(TT.ANCHORS)
+    except Exception:
+        return set()

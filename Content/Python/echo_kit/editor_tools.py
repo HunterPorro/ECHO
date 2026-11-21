@@ -55,6 +55,9 @@ STAGES = [
      "python3 Content/Python/echo_kit/echo_validate.py",
      "Trials 2-7 (separate tranche, trials_beats.py) — listed here, "
      "built by that tranche's stage, not by this module."),
+    ("anchors", ["L_Anchor_Bodega2010", "L_Anchor_RobberyNight", "L_Anchor_Chicago1900s"],
+     "python3 Content/Python/echo_kit/echo_validate.py",
+     "Optional anchor chapters A2/A3/A4 (anchors_beats.py) — observation only, no ripple."),
     ("design", list(VD.DRESSING.keys()),
      "python3 Content/Python/echo_kit/echo_validate.py",
      "Visual-design dressing + palette notes on every existing map."),
@@ -97,6 +100,8 @@ def checklist():
          "5 Josh maps, 410 actors"),
         ("build trials", "ECHO_STAGES=trials python echo_build_all.py",
          "Trials 2-7 maps (separate tranche)"),
+        ("build anchors", "ECHO_STAGES=anchors python echo_build_all.py",
+         "3 anchor maps, 24 beats, lights applied"),
         ("dress + grade", "from echo_kit import editor_tools as ET; ET.dress_all()",
          "dressing on every existing map, palette notes written"),
         ("cinematics", "ET.build_cinematics()",

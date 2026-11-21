@@ -230,6 +230,31 @@ class GameState:
         self.flags.add("trial7_complete")
         return TRIAL7_TO_15["to_map"]
 
+    def handoff_to_anchor(self, aid):
+        """Ch. 13b: Josh walks an optional anchor (A2, A3 or A4) with the
+        field rig. Anchors are observation, not edits: the chapter stays
+        13b and the timeline state does not move. Returns the anchor map.
+        Raises ValueError on an unknown anchor, or if the field rig is
+        not built yet (ch. 13b not reached)."""
+        if aid not in ("A2", "A3", "A4"):
+            raise ValueError("unknown anchor %s" % aid)
+        if self.chapter not in ("13b", "13c", "14", "15", "16", "17", "18", "19", "E") and \
+           "field_rig" not in self.flags:
+            raise ValueError("anchors need the field rig (ch. 13b)")
+        self.flags.add("anchor_%s_open" % aid.lower())
+        return {"A2": "L_Anchor_Bodega2010",
+                "A3": "L_Anchor_RobberyNight",
+                "A4": "L_Anchor_Chicago1900s"}[aid]
+
+    def handoff_anchor_to_present(self, aid):
+        """An anchor's return shift: back to ch. 13b on L_Josh_FAR.
+        No timeline move — the anchor changed nothing. Returns the map."""
+        if aid not in ("A2", "A3", "A4"):
+            raise ValueError("unknown anchor %s" % aid)
+        self.flags.add("anchor_%s_complete" % aid.lower())
+        self.set_chapter("13b")
+        return "L_Josh_FAR"
+
     def handoff_hub_to_josh(self):
         """Hub ch. 7: Josh wakes in the ripple — the Josh arc starts."""
         self.set_chapter("7")

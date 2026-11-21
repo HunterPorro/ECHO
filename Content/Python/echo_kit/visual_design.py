@@ -165,6 +165,14 @@ PALETTES = {
               "ev": (4.5, 6.0), "accents": ["#8C6A3F", "#3B2F2F", "#D9C7A7"],
               "weather": "sepia noir, coal smoke", "mood": "noir, gaslight",
               "mockup": None},
+    "A2010": {"name": "Anchor 2010", "era": "Jan 22, 2010",
+              "sky": {"Horizon": (0.55, 0.45, 0.30), "Mid": (0.20, 0.18, 0.25),
+                      "Zenith": (0.05, 0.08, 0.16), "Strength": 8.0},
+              "fog": ((0.10, 0.10, 0.12), 0.008), "sun": (200.0, 4200.0, -25.0, 160.0),
+              "practical_kelvin": 3000.0, "saturation": 1.0, "grain": 0.08,
+              "ev": (5.0, 7.0), "accents": ["#E8B84B", "#2E86AB", "#8C5A2B"],
+              "weather": "clear afternoon, 2010", "mood": "alive, ordinary, before",
+              "mockup": None},
 }
 
 
@@ -369,6 +377,24 @@ DRESSING = {
         ("StoreAwning", (-500, 500, 300), (400, 200, 20), "MI_ArtDeco_Tile", "#FF6B9D", "ClothingStore", None),
         ("LibraryWood", (2500, -500, 120), (320, 120, 240), "MI_Wood_Floor", "#6B4A2F", "Library", None),
     ],
+    "L_Anchor_Bodega2010": [
+        ("BodegaCounter", (-800, 0, 100), (300, 80, 200), "MI_Wood_Floor", "#6B4A2F", "Bodega", None),
+        ("ShelfStock", (-600, 400, 100), (400, 60, 200), "MI_Paper_Ledger", "#E8DCC8", "Bodega", None),
+        ("LedgerMenu", (-600, 400, 210), (60, 40, 10), "MI_Paper_Ledger", "#E8DCC8", "Bodega", None),
+        ("WetStreet2010", (-1800, 0, 2), (400, 3000, 4), "MI_Asphalt_Wet", "#1A1D24", "Street", None),
+    ],
+    "L_Anchor_RobberyNight": [
+        ("WoodFloorHouse", (800, 0, 2), (600, 600, 4), "MI_Wood_Floor", "#5C4033", "House", None),
+        ("RugHouse", (800, -150, 8), (300, 200, 16), "MI_RedCarpet", "#5B1F1F", "House", None),
+        ("GardenRoseBed", (-1500, -600, 30), (200, 200, 60), "MI_Stone_Cemetery", "#8A8F98", "Garden", None),
+        ("LedgerOnTable", (800, 0, 185), (60, 40, 10), "MI_Paper_Ledger", "#E8DCC8", "House", None),
+    ],
+    "L_Anchor_Chicago1900s": [
+        ("DeskWood", (1000, 300, 100), (200, 120, 160), "MI_Wood_Floor", "#3B2F2F", "Apartment", None),
+        ("BrickChicago", (800, 0, 200), (600, 40, 400), "MI_Brick_Red", "#7A3B2E", "Apartment", None),
+        ("LedgerFile", (1000, 300, 185), (80, 60, 10), "MI_Paper_Ledger", "#D9C7A7", "Apartment", None),
+        ("CoalSmoke", (-2200, 0, 150), (400, 400, 300), "MI_Concrete_Rough", "#4B5563", "Street", None),
+    ],
 }
 
 # Map -> palette id the level is lit / graded in by default.
@@ -379,6 +405,8 @@ MAP_PALETTE = {
     "L_Hub_Lakemont": "S1", "L_Josh_Riverside": "S2",
     "L_Josh_Sewers": "S3", "L_Josh_FAR": "S3",
     "L_Josh_Campus": "S4", "L_Miami1989": "A1989",
+    "L_Anchor_Bodega2010": "A2010", "L_Anchor_RobberyNight": "S0",
+    "L_Anchor_Chicago1900s": "A1900",
 }
 
 
@@ -482,11 +510,13 @@ def validate_visual_design():
         from . import intro_beats as IB
         from . import quest_beats as QB
         from . import josh_beats as JB
+        from . import anchors_beats as AB
         from . import timeline as TL
         bounds = {}
         bounds.update(IB.MAP_BOUNDS)
         bounds.update(QB.MAP_BOUNDS)
         bounds.update(JB.MAP_BOUNDS)
+        bounds.update(AB.MAP_BOUNDS)
         bounds["L_Prologue_Gala"] = (0.0, 6000.0, -2000.0, 2000.0, 0.0, 1400.0)
         bounds["L_Trial1_Riverside2008"] = (-2850.0, 2350.0, -1500.0, 4200.0, 0.0, 900.0)
     except Exception as exc:

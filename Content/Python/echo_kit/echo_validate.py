@@ -62,6 +62,8 @@ from echo_kit import trial1_beats as TB
 from echo_kit import trials_beats as TRB
 from echo_kit import vehicles as VH
 from echo_kit import visual_design as VD
+from echo_kit import anchors_beats as AB
+from echo_kit import collectibles as CX
 
 FAILURES = []
 
@@ -222,7 +224,8 @@ def _lights_from_source(path, name):
              "MAP_FAR": JB.MAP_FAR, "MAP_CAMPUS": JB.MAP_CAMPUS,
              "MAP_MIAMI": JB.MAP_MIAMI,
              "MAP_T2": TRB.MAP_T2, "MAP_T3": TRB.MAP_T3, "MAP_T4": TRB.MAP_T4,
-             "MAP_T5": TRB.MAP_T5, "MAP_T6": TRB.MAP_T6, "MAP_T7": TRB.MAP_T7}
+             "MAP_T5": TRB.MAP_T5, "MAP_T6": TRB.MAP_T6, "MAP_T7": TRB.MAP_T7,
+             "MAP_A2": AB.MAP_A2, "MAP_A3": AB.MAP_A3, "MAP_A4": AB.MAP_A4}
 
     def ev(node):
         if isinstance(node, ast.Constant):
@@ -233,6 +236,8 @@ def _lights_from_source(path, name):
             return getattr(JB, node.attr)
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "TB":
             return getattr(TRB, node.attr)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "AB":
+            return getattr(AB, node.attr)
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
             return -ev(node.operand)
         if isinstance(node, (ast.List, ast.Tuple)):
@@ -252,13 +257,23 @@ def _lights_from_source(path, name):
 
 def _dialogue():
     print("-- dialogue: real choices, timed auto-pick, effects --")
-    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE)
+    errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE)
     FAILURES.extend(errors)
     # every dialogue beat in the beat data has a DIALOGUE entry
     for b in IB.BEATS:
         trig = IB.TRIGGERS.get(b["trigger"])
         if trig and trig[0] == "dialogue":
             check(b["id"] in IB.DIALOGUE, "intro dialogue beat %s has no DIALOGUE entry" % b["id"])
+    for b in AB.BEATS:
+        trig = AB.TRIGGERS.get(b["trigger"])
+        if trig and trig[0] == "dialogue":
+            check(b["id"] in AB.DIALOGUE, "anchor dialogue beat %s has no DIALOGUE entry" % b["id"])
+    # the A2B.5 warn pick sets the warned_shopkeeper micro-ripple flag
+    gs = GS.GameState()
+    s = DLG.open_session("A2B.5", AB.DIALOGUE["A2B.5"], "tag_text_response")
+    effect = DLG.record_choice(gs, "A2B.5", s.pick("warn"))
+    check(effect.get("flag") == "warned_shopkeeper", "A2B.5 warn set no flag")
+    check("warned_shopkeeper" in gs.flags, "warned_shopkeeper flag not in game state")
     # a real pick: P05, option 2, recorded with its tone tag
     s = DLG.open_session("P05", IB.DIALOGUE["P05"], "text_response_tag")
     check(s.timed_seconds is None, "P05 should not be timed")
@@ -324,6 +339,13 @@ def _patrols():
     for name in ("home_robber1", "home_robber2"):
         for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
             inside2((x, y), IB.MAP_BOUNDS[IB.MAP_HOME][:4], "patrol %s waypoint" % name)
+    # anchor patrols stay inside their maps
+    for name, map_name in (("anchors_dad", AB.MAP_A2), ("anchors_young_josh", AB.MAP_A2),
+                           ("anchors_robber1", AB.MAP_A3), ("anchors_robber2", AB.MAP_A3),
+                           ("anchors_squad", AB.MAP_A3), ("anchors_boy", AB.MAP_A4),
+                           ("anchors_agent", AB.MAP_A4)):
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), AB.MAP_BOUNDS[map_name][:4], "patrol %s waypoint" % name)
 
 
 def _lighting():
@@ -332,8 +354,18 @@ def _lighting():
     hub_lights = _lights_from_source("hub_levels.py", "LIGHTS")
     josh_lights = _lights_from_source("josh_levels.py", "LIGHTS")
     trials_lights = _lights_from_source("trials_levels.py", "LIGHTS")
+    anchors_lights = _lights_from_source("anchors_levels.py", "LIGHTS")
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
-                                         JB.BEATS, josh_lights, TRB.BEATS, trials_lights))
+                                         JB.BEATS, josh_lights, TRB.BEATS, trials_lights,
+                                         AB.BEATS, anchors_lights))
+    # every anchor map has lights, and the plan counts match the data
+    for map_name, lights in anchors_lights.items():
+        plan = LT.light_plan(map_name, lights)
+        check(len(plan) == len(lights), "%s light plan lost entries" % map_name)
+    # beat plan: A2B.2 makes the bodega lamp the brightest thing in 2010
+    plan = dict((label, new) for label, _base, _m, new in
+                LT.beat_light_plan(AB.MAP_A2, "A2B.2", anchors_lights[AB.MAP_A2]))
+    check(plan["BodegaLamp"] > plan["ShelfLamp"], "A2B.2 did not boost the bodega lamp over the shelf lamp")
     # every intro map has lights, and the plan counts match the data
     for map_name, lights in intro_lights.items():
         plan = LT.light_plan(map_name, lights)
@@ -652,9 +684,9 @@ def _visual_design():
               "dressing plan for %s lost entries" % map_name)
         check(VD.MAP_PALETTE.get(map_name) in VD.PALETTES,
               "%s has no palette" % map_name)
-    # palettes cover every timeline state + the three anchors
+    # palettes cover every timeline state + the four anchors
     for sid in ("S0", "S1", "S1a", "S1b", "S2", "S2a", "S3", "S3a", "S4", "S5",
-                "A2008", "A1989", "A1900"):
+                "A2008", "A1989", "A1900", "A2010"):
         check(sid in VD.PALETTES, "palette %s missing" % sid)
     # the ripple look matches the settings values it cites
     check(VD.RIPPLE_LOOK["edge_width_cm"] == 110.0, "ripple edge width is not 110 cm")
@@ -696,7 +728,7 @@ def _editor_tools():
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 15, "editor checklist is not 15 steps")
+    check(len(ET.checklist()) == 16, "editor checklist is not 16 steps")
 
 
 def _trials():
@@ -1003,6 +1035,225 @@ def _trials_levels():
             check(ok, "trial mark %s.%s is outside every district" % (map_name, name))
 
 
+def _anchors():
+    print("-- anchors A2/A3/A4: 24 beats, observation only, no ripple --")
+    check(len(AB.BEATS) == 24, "anchor beats are %d, expected 24" % len(AB.BEATS))
+    ids = [b["id"] for b in AB.BEATS]
+    check(len(ids) == len(set(ids)), "duplicate anchor beat ids")
+    for chapter, (map_name, sid, _who) in AB.CHAPTERS.items():
+        check(map_name in AB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
+        check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
+        check(len(AB.beats_for(chapter)) == 8, "chapter %s has %d beats, expected 8" % (chapter, len(AB.beats_for(chapter))))
+        check(AB.next_beat(chapter, set()) == AB.beats_for(chapter)[0],
+              "%s first beat mismatch" % chapter)
+        # anchors are NOT in CHAPTER_MAP on purpose: they never set
+        # gs.chapter (Josh stays on 13b) and never move the timeline.
+        check(chapter not in GS.CHAPTER_MAP, "anchor %s leaked into CHAPTER_MAP" % chapter)
+    for b in AB.BEATS:
+        check(b["map"] == AB.CHAPTERS[b["chapter"]][0],
+              "%s map %s does not match chapter %s map" % (b["id"], b["map"], b["chapter"]))
+        trig = AB.TRIGGERS.get(b["trigger"])
+        check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
+        if trig:
+            check(trig[3] == b["id"], "%s trigger %s names beat %s" % (b["id"], b["trigger"], trig[3]))
+            inside2(trig[1], AB.MAP_BOUNDS[b["map"]][:4], "%s trigger %s" % (b["id"], b["trigger"]))
+        inside2(b["checkpoint"], AB.MAP_BOUNDS[b["map"]][:4], "%s checkpoint" % b["id"])
+        if b["id"] in AB.CHECKLIST:
+            for tid, _label in AB.CHECKLIST[b["id"]]:
+                check(tid in AB.TRIGGERS, "%s checklist entry %s missing" % (b["id"], tid))
+                check(AB.TRIGGERS[tid][3] == b["id"], "%s checklist entry %s names the wrong beat" % (b["id"], tid))
+        if b["mechanic"].startswith("dialogue"):
+            check(b["id"] in AB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % b["id"])
+        if b["mechanic"].startswith("puzzle"):
+            check(b["id"] in PZ.PUZZLES, "%s puzzle beat has no PUZZLES entry" % b["id"])
+    for tid, (kind, c, size, beat, _text, extra) in AB.TRIGGERS.items():
+        b = AB.beat(beat)
+        check(b is not None, "trigger %s names unknown beat %s" % (tid, beat))
+        if b is not None:
+            inside2(c, AB.MAP_BOUNDS[b["map"]][:4], "trigger %s" % tid)
+        if kind == "shift":
+            check("to" in extra, "shift trigger %s has no destination" % tid)
+            check(extra.get("return") is True, "anchor shift %s is not a return (no ripple allowed)" % tid)
+            check("ripple" not in extra, "anchor shift %s has a ripple — anchors never ripple" % tid)
+            if b is not None:
+                inside2(extra["to"], AB.MAP_BOUNDS[b["map"]][:4], "shift %s destination" % tid)
+        if kind == "collectible":
+            check(extra.get("mesh"), "collectible %s has no mesh" % tid)
+        if kind in ("hold", "sight"):
+            check(float(extra.get("hold", 0)) > 0, "%s %s has no hold time" % (kind, tid))
+        if kind == "puzzle":
+            check(extra.get("puzzle") in PZ.PUZZLES, "puzzle trigger %s names an unknown puzzle" % tid)
+    for map_name, marks in AB.MARKS.items():
+        for name, (x, y, _z, _yaw) in marks.items():
+            inside2((x, y), AB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
+    for chapter, target in AB.RETURN_TO.items():
+        check(target in GS.CHAPTERS, "RETURN_TO %s -> unknown chapter %s" % (chapter, target))
+    # the two anchor puzzles are playable: datasets exist and solve
+    s = PZ.PuzzleSession("A2B.4")
+    for item, (_label, correct) in PZ.ROBBERY_MOMENTS.items():
+        s.link(item, correct)
+    check(s.done, "A2B.4 robbery puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("A4B.5")
+    s.pick("names")
+    check(s.done, "A4B.5 Capone puzzle does not solve with the names ledger")
+    # A3B.7 is the fixed point, by design: touching it snaps back
+    check(AB.BEAT_EFFECTS.get("A3B.7", {}).get("fixed_point") == "isabella_death",
+          "A3B.7 does not touch the isabella_death fixed point")
+    check("isabella_death" in TT.FIXED_POINTS, "isabella_death missing from FIXED_POINTS")
+    gs = GS.GameState()
+    before = gs.headache
+    ok, msg = TT.touch_fixed_point(gs, "isabella_death")
+    check(ok is False, "fixed point did not snap back")
+    check(gs.headache == before + 25.0, "fixed point did not add +25 headache")
+    check("isabella_death" in msg, "fixed point message names the wrong point")
+    # anchor micro-ripples are real MICRO_RIPPLES
+    for bid, (aid, action) in (("A2B.6", ("A2", "leave_note")),
+                               ("A2B.7", ("A2", "take_keycard")),
+                               ("A4B.7", ("A4", "copy_ledger"))):
+        check(AB.BEAT_EFFECTS.get(bid, {}).get("micro_ripple") == (aid, action),
+              "%s micro-ripple mismatch" % bid)
+        check((aid, action) in TT.MICRO_RIPPLES, "%s micro-ripple not in time_travel.py" % bid)
+    # anchor handoffs: chapter stays 13b, timeline does not move
+    gs = GS.GameState()
+    try:
+        gs.handoff_to_anchor("A2")
+        check(False, "handoff_to_anchor did not raise before ch. 13b")
+    except ValueError:
+        pass
+    gs.set_chapter("13b")
+    sid_before = gs.timeline_sid
+    check(gs.handoff_to_anchor("A2") == "L_Anchor_Bodega2010", "handoff to A2 wrong map")
+    check(gs.chapter == "13b" and "anchor_a2_open" in gs.flags, "handoff to A2 changed chapter/flags")
+    check(gs.timeline_sid == sid_before, "handoff to A2 moved the timeline")
+    check(gs.handoff_anchor_to_present("A2") == "L_Josh_FAR", "anchor return wrong map")
+    check(gs.chapter == "13b" and "anchor_a2_complete" in gs.flags, "anchor return state wrong")
+    check(gs.timeline_sid == sid_before, "anchor return moved the timeline")
+    # no anchor is Mongolia or Germany 1939 (visions only, design doc)
+    for aid, a in TT.ANCHORS.items():
+        if aid in ("A2", "A3", "A4"):
+            check(a["map"] in AB.MAP_BOUNDS, "anchor %s map %s is not an anchor map" % (aid, a["map"]))
+
+
+def _anchors_levels():
+    print("-- anchor geometry (parsed from anchors_levels.py) --")
+    src = open(os.path.join(_HERE, "anchors_levels.py"), encoding="utf-8").read()
+    tree = ast.parse(src)
+    assign = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assign[node.targets[0].id] = node.value
+    def ev(node, ctx=None):
+        ctx = ctx or {}
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in ctx:
+                return ctx[node.id]
+            return {"GROUND": AB.GROUND, "CEIL": 340.0, "WALL": 20.0}.get(node.id, node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "AB":
+            return getattr(AB, node.attr)
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return ev(node.left, ctx) + ev(node.right, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return ev(node.left, ctx) * ev(node.right, ctx)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e, ctx) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            out = {}
+            for k, v in zip(node.keys, node.values):
+                out[ev(k)] = ev(v)
+            return out
+        return None
+    districts = ev(assign["DISTRICTS"])
+    props = ev(assign["PROPS"])
+    lights = ev(assign["LIGHTS"])
+    npcs = ev(assign["NPCS"])
+    for map_name, dlist in districts.items():
+        bounds = AB.MAP_BOUNDS[map_name]
+        for label, mn, mx in dlist:
+            inside2(mn, bounds[:4], "district %s.%s min" % (map_name, label))
+            inside2(mx, bounds[:4], "district %s.%s max" % (map_name, label))
+        dmap = {label: (mn, mx) for label, mn, mx in dlist}
+        for label, centre, _size, district, states in props.get(map_name, []):
+            check(district in dmap, "prop %s names unknown district %s" % (label, district))
+            if district in dmap:
+                mn, mx = dmap[district]
+                check(mn[0] <= centre[0] <= mx[0] and mn[1] <= centre[1] <= mx[1],
+                      "prop %s is outside district %s" % (label, district))
+            if states:
+                check(all(s in TL.STATES for s in states), "prop %s names an unknown state" % label)
+        for name, loc, _yaw in npcs.get(map_name, []):
+            inside2(loc, bounds[:4], "npc %s.%s" % (map_name, name))
+        for label, loc, kelvin, cd, radius in lights.get(map_name, []):
+            inside2(loc, bounds[:4], "light %s.%s" % (map_name, label))
+            check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
+                  "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
+    # every anchor map has districts, props, lights and NPCs
+    for map_name in (AB.MAP_A2, AB.MAP_A3, AB.MAP_A4):
+        check(map_name in districts and districts[map_name], "%s has no districts" % map_name)
+        check(map_name in props and props[map_name], "%s has no props" % map_name)
+        check(map_name in lights and lights[map_name], "%s has no lights" % map_name)
+        check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
+
+
+def _collectibles():
+    print("-- collectibles: Echoes, Ledger pages, journals, conversations --")
+    FAILURES.extend(CX.validate_collectibles())
+    check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
+    check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
+    check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
+    check(len(CX.CONVERSATIONS) == 12, "conversations are %d, expected 12" % len(CX.CONVERSATIONS))
+    gs = GS.GameState()
+    # an Echo is not visible in the wrong state, and is found once
+    ok, _msg = CX.find_echo(gs, "echo_bodega_menu")
+    check(ok is False, "echo_bodega_menu was findable in S0")
+    gs.timeline_sid = "S1"
+    ok, text = CX.find_echo(gs, "echo_bodega_menu")
+    check(ok and "echo_echo_bodega_menu" in gs.flags, "echo_bodega_menu not found in S1")
+    check(text, "echo_bodega_menu has no text")
+    ok, _msg = CX.find_echo(gs, "echo_bodega_menu")
+    check(ok is False, "echo_bodega_menu was findable twice")
+    # the Ledger rewrites itself per state, and the old page stays
+    ok, text = CX.read_ledger(gs, "S1")
+    check(ok and "ledger_S1" in gs.flags, "S1 ledger page not read")
+    check("BODEGA OWNER SAVED" in text, "S1 ledger headline wrong")
+    ok, _msg = CX.read_ledger(gs, "S1")
+    check(ok is False, "S1 ledger page was readable twice")
+    check(CX.ledger_for("S9") is None, "ledger_for did not return None for an unknown state")
+    # journals are locked until their anchor / chapter opens
+    ok, _msg = CX.read_journal(gs, "rivers_journal_1")
+    check(ok is False, "journal 1 was readable before Trial 1")
+    gs.flags.add("trial1_complete")
+    ok, text = CX.read_journal(gs, "rivers_journal_1")
+    check(ok and "journal_rivers_journal_1" in gs.flags, "journal 1 not readable after Trial 1")
+    check(text, "journal 1 has no text")
+    gs.flags.add("anchor_a2_open")
+    ok, _msg = CX.read_journal(gs, "rivers_journal_2")
+    check(ok, "journal 2 not readable with anchor A2 open")
+    # conversations react to state and expire with it
+    gs = GS.GameState()
+    check(CX.conversations_for(gs) == [], "conversations available in S0")
+    gs.timeline_sid = "S1"
+    avail = [c[0] for c in CX.conversations_for(gs)]
+    check(avail == ["dylan_bodega"], "S1 conversations are %s, expected [dylan_bodega]" % avail)
+    s = CX.open_conversation("dylan_bodega")
+    lines = []
+    while True:
+        line = s.next_line()
+        if line is None:
+            break
+        lines.append(line)
+    check(len(lines) == 3 and s.done(), "dylan_bodega did not play 3 lines")
+    check(lines[0][0] == "Dylan", "dylan_bodega first line is not Dylan")
+    s.finish(gs)
+    check("talked_dylan_bodega" in gs.flags, "dylan_bodega did not record its flag")
+    check("dylan_bodega" not in [c[0] for c in CX.conversations_for(gs)],
+          "dylan_bodega still offered after finishing")
+    check(CX.open_conversation("no_such_talk") is None, "open_conversation did not return None for unknown id")
+
+
 def main():
     print("== echo_validate: full playable game ==")
     IV.main()
@@ -1033,12 +1284,15 @@ def main():
     _hud()
     _full_ladder()
     _trials_levels()
+    _anchors()
+    _anchors_levels()
+    _collectibles()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles")
     return 0
 
 

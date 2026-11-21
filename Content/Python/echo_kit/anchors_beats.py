@@ -1,0 +1,395 @@
+"""Optional anchor chapters — A2 The Robbery Day (2010), A3 The Crowded
+Night (Isabella's robbery night), A4 Capone's Chicago (early-1900s, raid
+aftermath). Design doc ch. 5 / ch. 8: these are the visitable anchors.
+Mongolia 1100s and Germany 1939 are VISIONS ONLY in the design doc and
+are deliberately NOT built here — no maps, no beats for them.
+
+Pure data, no `unreal` import, in the same shape as trials_beats.py so
+anchors_runtime.py can run them with the same trigger kinds:
+
+    objective / hold / checklist / dialogue / sight / collectible
+    shift        return to the present: the director teleports the
+                 player back to L_Josh_FAR (ch. 13b) and advances the
+                 shared state. No timeline ripple — anchors are
+                 observation, not edits. (A2B.8 / A3B.8 / A4B.8.)
+    stealth      a Detection zone (combat.py)
+    puzzle       a PuzzleSession (puzzles.py): D.link / D.pick
+
+Who plays them: Josh, as the observer. These are optional chapters
+unlocked when Josh builds the field rig in ch. 13b — he walks the
+moments that made him, to understand what Rivers was trying to undo.
+That is why they are observation, not edits: the machine lets him
+watch, and the fixed points (time_travel.FIXED_POINTS) still bite —
+A3B.7 is the proof: trying to warn Isabella snaps him back with
++25 headache, the same as touching any fixed point.
+
+Micro-ripples (time_travel.MICRO_RIPPLES), one per anchor:
+    A2  warn_shopkeeper / leave_note / take_keycard
+        — the note and the keycard are already in MICRO_RIPPLES;
+        A2B.5 (warn) is a dialogue choice with a CHOICE_EFFECTS flag.
+    A3  none — the night is a fixed point, and the chapter is built
+        to teach that. Nothing Josh does here sticks.
+    A4  copy_ledger — a ledger page from 1900s Chicago ends up in
+        his bag in the present (flag ledger_1900s).
+
+Treasures / Timeline Sight moments, one per anchor:
+    A2  the 2010 keycard (A2B.7, collectible) — a keycard from a
+        shop that no longer exists.
+    A3  the sight of the squad arriving the same night (A3B.3) —
+        Rivers was there, too. Josh finally sees it.
+    A4  the Capone photograph (A4B.4, collectible, echo flag
+        echo_chicago_photo) — an Echo, an object from an erased
+        timeline, kept in the collectibles layer.
+
+What these are NOT: they do not change the timeline (no S-ladder
+step), they do not decide any design-doc question (Q2 save
+Ava/Isabella branching is still Hunter's), and they do not touch a
+fixed point except A3B.7, which is designed to fail.
+"""
+
+GROUND = 120.0
+
+MAP_A2 = "L_Anchor_Bodega2010"
+MAP_A3 = "L_Anchor_RobberyNight"
+MAP_A4 = "L_Anchor_Chicago1900s"
+
+MAP_BOUNDS = {
+    MAP_A2: (-2000.0, 2000.0, -1500.0, 1500.0, 0.0, 900.0),
+    MAP_A3: (-2000.0, 2000.0, -1500.0, 1500.0, 0.0, 900.0),
+    MAP_A4: (-2500.0, 2500.0, -2000.0, 2000.0, 0.0, 900.0),
+}
+
+# chapter -> (map, timeline state on entry, play as, unlock)
+CHAPTERS = {
+    "A2": (MAP_A2, "S1", "Josh (observer)"),
+    "A3": (MAP_A3, "S0", "Josh (observer)"),
+    "A4": (MAP_A4, "S1", "Josh (observer)"),
+}
+
+# chapter -> Josh chapter the anchor returns to (all three return to
+# ch. 13b, the field-rig chapter that unlocks them).
+RETURN_TO = {"A2": "13b", "A3": "13b", "A4": "13b"}
+
+# The present-day map the return shift teleports to.
+RETURN_MAP = "L_Josh_FAR"
+
+MARKS = {
+    MAP_A2: {
+        "PlayerStart": (-1800, 0, GROUND, 0),
+        "Bodega": (-1000, 0, GROUND, 0),
+        "Counter": (-800, 0, GROUND, 0),
+        "ShelfRow": (-600, 400, GROUND, 0),
+        "Wall": (-700, -400, GROUND, 0),
+        "Door": (-1400, 0, GROUND, 0),
+    },
+    MAP_A3: {
+        "PlayerStart": (-1800, 600, GROUND, 0),
+        "Street": (-1200, 0, GROUND, 0),
+        "House": (800, 0, GROUND, 0),
+        "Door": (500, 0, GROUND, 0),
+        "Window": (800, 400, GROUND, 0),
+        "Squad": (-600, -400, GROUND, 0),
+        "Garden": (-1500, -600, GROUND, 0),
+    },
+    MAP_A4: {
+        "PlayerStart": (-2200, 0, GROUND, 0),
+        "Street": (-1500, 0, GROUND, 0),
+        "Apartment": (800, 0, GROUND, 0),
+        "Desk": (1000, 300, GROUND, 0),
+        "Window": (1200, -300, GROUND, 0),
+        "Hallway": (0, 0, GROUND, 0),
+        "Alley": (-1800, -800, GROUND, 0),
+    },
+}
+
+
+def _b(bid, chapter, name, objective, trigger, mechanic, on_start, on_done, checkpoint):
+    return {"id": bid, "chapter": chapter, "map": CHAPTERS[chapter][0],
+            "name": name, "objective": objective, "trigger": trigger,
+            "mechanic": mechanic, "on_start": on_start, "on_done": on_done,
+            "checkpoint": checkpoint}
+
+
+BEATS = [
+    # ------------------------------------------------ A2: The Robbery Day (2010)
+    _b("A2B.1", "A2", "Arrival, 2010",
+       "2010. The bodega, alive. Walk to the shop.",
+       "TRG_A2_Arrival", "objective",
+       "2010. Delancey Street. The bodega is open — your dad is behind the counter.",
+       "You are standing where you stood as a kid. He cannot see you.",
+       (-1800, 0, GROUND, 0)),
+    _b("A2B.2", "A2", "The Bodega, Alive",
+       "Watch your dad open the shop. Do not be seen by your younger self.",
+       "TRG_A2_Shop", "sight",
+       "Timeline Sight. The shop, before the night it ends.",
+       "He stacks the shelves the same way he always did.",
+       (-1000, 0, GROUND, 0)),
+    _b("A2B.3", "A2", "Three Flickers",
+       "Timeline Sight shows three flickers — the robbery, later tonight. Find all three.",
+       "TRG_A2_Flicker1", "checklist",
+       "Three flickers, in the corners of the shop. The night, leaking backwards.",
+       "Three moments. A door, a shelf, a counter. The robbery, in pieces.",
+       (-1000, 0, GROUND, 0)),
+    _b("A2B.4", "A2", "The Moments",
+       "Work out what the flickers prove. Link the moments.",
+       "TRG_A2_Moments", "puzzle",
+       "Link 3 moments to what they prove (D.link).",
+       "The robbery was planned. Someone cased the shop that afternoon.",
+       (-800, 0, GROUND, 0)),
+    _b("A2B.5", "A2", "Warn the Shopkeeper",
+       "Your dad is right there. Warn him, or say nothing.",
+       "TRG_A2_Warn", "dialogue",
+       "He looks up — straight through you. Say something, or don't.",
+       "The words are out. Whether they stick is another question.",
+       (-800, 0, GROUND, 0)),
+    _b("A2B.6", "A2", "Leave a Note",
+       "Leave a note in the wall. Something only you would find.",
+       "TRG_A2_Note", "hold",
+       "Hold (3 s): the note, in the wall behind the counter.",
+       "The note is in the wall. In the present, the wall is still standing.",
+       (-700, -400, GROUND, 0)),
+    _b("A2B.7", "A2", "The Keycard",
+       "Take the 2010 keycard from the counter. A shop that no longer exists.",
+       "TRG_A2_Keycard", "collectible",
+       "The keycard, on the counter. Take it — it is a treasure now.",
+       "Keycard in your pocket. It should not exist in the present.",
+       (-800, 0, GROUND, 0)),
+    _b("A2B.8", "A2", "Return",
+       "The portal pulls you home. No ripple — this was only watching.",
+       "TRG_A2_Return", "shift",
+       "The portal opens. Back to the present.",
+       "Back in the present. The bodega is a ruin again — but you saw it alive.",
+       (-1800, 0, GROUND, 0)),
+    # ------------------------------------------------ A3: The Crowded Night
+    _b("A3B.1", "A3", "Arrival, the Night",
+       "The night Isabella died. Walk to the house.",
+       "TRG_A3_Arrival", "objective",
+       "The night. The house, lit. Two robbers, and a squad that should not be here.",
+       "You know how this ends. Walk in anyway.",
+       (-1800, 600, GROUND, 0)),
+    _b("A3B.2", "A3", "Two Robbers",
+       "Do not be seen. Watch where the robbers go.",
+       "TRG_A3_Robbers", "stealth",
+       "The robbers check the street — stay out of sight.",
+       "They go in the back door. You already knew that.",
+       (-1200, 0, GROUND, 0)),
+    _b("A3B.3", "A3", "The Death Squad",
+       "Timeline Sight: Rivers' squad arrives the same night.",
+       "TRG_A3_Squad", "sight",
+       "Timeline Sight. The squad, arriving while the robbery is still happening.",
+       "Rivers was here. That night. Watching his own wife die.",
+       (-600, -400, GROUND, 0)),
+    _b("A3B.4", "A3", "Three Timelines",
+       "You, the robbers, the squad — three timelines in one garden.",
+       "TRG_A3_Garden", "dialogue",
+       "Say it out loud, to no one. What did he see that night?",
+       "Three timelines, one garden. None of them can touch the others.",
+       (-1500, -600, GROUND, 0)),
+    _b("A3B.5", "A3", "The Door",
+       "The robbers are at the door. Hold, and watch.",
+       "TRG_A3_Door", "hold",
+       "Hold (3 s): the door — the moment before it opens.",
+       "The door opens. You have seen this in the script a hundred times.",
+       (500, 0, GROUND, 0)),
+    _b("A3B.6", "A3", "The Shot",
+       "Timeline Sight: the shot. Do not look away.",
+       "TRG_A3_Window", "sight",
+       "Timeline Sight. The window, the shot. Do not look away.",
+       "You saw it. Now you know why he built the machine.",
+       (800, 400, GROUND, 0)),
+    _b("A3B.7", "A3", "Try to Warn Her",
+       "Try to warn her anyway. The machine will not let you.",
+       "TRG_A3_Warn", "sight",
+       "Timeline Sight. Reach for her — the fixed point pushes back.",
+       "SNAP-BACK. The fixed point threw you out. +25 headache. Some moments cannot be edited.",
+       (800, 0, GROUND, 0)),
+    _b("A3B.8", "A3", "Return",
+       "The portal pulls you home. Nothing here sticks — it never could.",
+       "TRG_A3_Return", "shift",
+       "The portal opens. Back to the present.",
+       "Back in the present. The night is still the night. That is the point.",
+       (-1800, 600, GROUND, 0)),
+    # ------------------------------------------------ A4: Capone's Chicago
+    _b("A4B.1", "A4", "Arrival, 1900s Chicago",
+       "Early-1900s Chicago. The raid is over. Walk to the apartment.",
+       "TRG_A4_Arrival", "objective",
+       "Chicago, early 1900s. Coal smoke, gaslight. The Death Squad has already been here.",
+       "The street is quiet after the raid. Too quiet.",
+       (-2200, 0, GROUND, 0)),
+    _b("A4B.2", "A4", "The Apartment",
+       "Do not be seen by the neighbours. Slip in through the hallway.",
+       "TRG_A4_Hallway", "stealth",
+       "The neighbours are watching the street — stay out of sight.",
+       "Inside. The apartment is wrecked, but no one is dead here. This time.",
+       (0, 0, GROUND, 0)),
+    _b("A4B.3", "A4", "The Raid, After",
+       "Timeline Sight: the raid, as it happened an hour ago.",
+       "TRG_A4_Raid", "sight",
+       "Timeline Sight. The raid — the squad, the door, the shouting.",
+       "The squad took the ledger and left the apartment standing. They were careful.",
+       (800, 0, GROUND, 0)),
+    _b("A4B.4", "A4", "The Photograph",
+       "Take the photograph from the desk. An Echo — an object from an erased timeline.",
+       "TRG_A4_Photo", "collectible",
+       "The photograph, on the desk. Take it — it is an Echo now.",
+       "Photograph in your pocket. A family that the timeline forgot.",
+       (1000, 300, GROUND, 0)),
+    _b("A4B.5", "A4", "The File",
+       "Work out which file the squad was after. Pick it.",
+       "TRG_A4_File", "puzzle",
+       "Pick the right file (D.pick).",
+       "The Capone file. Not the money — the names. Rivers was collecting names even then.",
+       (1000, 300, GROUND, 0)),
+    _b("A4B.6", "A4", "The Boy",
+       "A neighbour boy asks what happened. Answer him, or don't.",
+       "TRG_A4_Boy", "dialogue",
+       "The boy is ten. He wants to know what the men in black took.",
+       "He nods, like that explains it. It doesn't.",
+       (0, 0, GROUND, 0)),
+    _b("A4B.7", "A4", "The Ledger",
+       "Copy the ledger page before you leave. It ends up in your bag, in the present.",
+       "TRG_A4_Ledger", "hold",
+       "Hold (3 s): the ledger page — copy it, fast.",
+       "Ledger page copied. In the present, it is in your bag. A micro-ripple.",
+       (1000, 300, GROUND, 0)),
+    _b("A4B.8", "A4", "Return",
+       "The portal pulls you home. No ripple — this was only watching.",
+       "TRG_A4_Return", "shift",
+       "The portal opens. Back to the present.",
+       "Back in the present. Chicago is a hundred years gone — the page is still in your bag.",
+       (-2200, 0, GROUND, 0)),
+]
+
+# chapter -> districts (level builder). Each district is a box volume the
+# greybox builder fills with floor / walls / props, in the same shape as
+# trials_levels.DISTRICTS.
+DISTRICTS = {
+    MAP_A2: [
+        ("Bodega", (-1400.0, -700.0, 0.0), (-400.0, 700.0, 400.0), "store"),
+        ("Street", (-2000.0, -1500.0, 0.0), (-1400.0, 1500.0, 400.0), "street"),
+        ("BackRoom", (-1400.0, -1500.0, 0.0), (-400.0, -700.0, 400.0), "room"),
+    ],
+    MAP_A3: [
+        ("House", (200.0, -700.0, 0.0), (1400.0, 700.0, 400.0), "room"),
+        ("Garden", (-1800.0, -900.0, 0.0), (-600.0, 900.0, 300.0), "garden"),
+        ("Street", (-1800.0, -1500.0, 0.0), (200.0, -900.0, 400.0), "street"),
+    ],
+    MAP_A4: [
+        ("Apartment", (200.0, -700.0, 0.0), (1400.0, 700.0, 400.0), "room"),
+        ("Hallway", (-600.0, -500.0, 0.0), (200.0, 500.0, 400.0), "room"),
+        ("Street", (-2500.0, -2000.0, 0.0), (-600.0, 2000.0, 400.0), "street"),
+        ("Alley", (-2500.0, -2000.0, 0.0), (-600.0, -1200.0, 400.0), "street"),
+    ],
+}
+
+# trigger id -> (kind, centre, size, beat id, prompt, extra)
+TRIGGERS = {
+    "TRG_A2_Arrival": ("objective", (-1000, 0, GROUND), (300, 300, 240), "A2B.1", "", {}),
+    "TRG_A2_Shop": ("sight", (-1000, 0, GROUND), (400, 400, 240), "A2B.2",
+                    "Timeline Sight — the bodega, alive", {"hold": 3.0}),
+    "TRG_A2_Flicker1": ("objective", (-1000, 300, GROUND), (240, 240, 240), "A2B.3", "", {}),
+    "TRG_A2_Flicker2": ("objective", (-800, -300, GROUND), (240, 240, 240), "A2B.3", "", {}),
+    "TRG_A2_Flicker3": ("objective", (-500, 0, GROUND), (240, 240, 240), "A2B.3", "", {}),
+    "TRG_A2_Moments": ("puzzle", (-800, 0, GROUND), (300, 300, 240), "A2B.4", "", {"puzzle": "A2B.4"}),
+    "TRG_A2_Warn": ("dialogue", (-800, 0, GROUND), (300, 300, 240), "A2B.5", "", {}),
+    "TRG_A2_Note": ("hold", (-700, -400, GROUND), (300, 300, 240), "A2B.6",
+                    "Leaving the note", {"hold": 3.0}),
+    "TRG_A2_Keycard": ("collectible", (-800, 0, GROUND), (300, 300, 240), "A2B.7", "",
+                      {"mesh": "Keycard2010"}),
+    "TRG_A2_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "A2B.8", "",
+                      {"to": (0, 0, GROUND), "return": True}),
+    "TRG_A3_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A3B.1", "", {}),
+    "TRG_A3_Robbers": ("stealth", (-1200, 0, GROUND), (400, 400, 240), "A3B.2",
+                       "The robbers check the street", {}),
+    "TRG_A3_Squad": ("sight", (-600, -400, GROUND), (400, 400, 240), "A3B.3",
+                     "Timeline Sight — the squad, arriving", {"hold": 3.0}),
+    "TRG_A3_Garden": ("dialogue", (-1500, -600, GROUND), (300, 300, 240), "A3B.4", "", {}),
+    "TRG_A3_Door": ("hold", (500, 0, GROUND), (300, 300, 240), "A3B.5",
+                    "The door — the moment before it opens", {"hold": 3.0}),
+    "TRG_A3_Window": ("sight", (800, 400, GROUND), (400, 400, 240), "A3B.6",
+                      "Timeline Sight — the window, the shot", {"hold": 3.0}),
+    "TRG_A3_Warn": ("sight", (800, 0, GROUND), (400, 400, 240), "A3B.7",
+                    "Timeline Sight — reach for her", {"hold": 2.0}),
+    "TRG_A3_Return": ("shift", (-1800, 600, GROUND), (300, 300, 240), "A3B.8", "",
+                      {"to": (0, 0, GROUND), "return": True}),
+    "TRG_A4_Arrival": ("objective", (800, 0, GROUND), (300, 300, 240), "A4B.1", "", {}),
+    "TRG_A4_Hallway": ("stealth", (0, 0, GROUND), (400, 400, 240), "A4B.2",
+                        "The neighbours watch the street", {}),
+    "TRG_A4_Raid": ("sight", (800, 0, GROUND), (400, 400, 240), "A4B.3",
+                    "Timeline Sight — the raid, an hour ago", {"hold": 3.0}),
+    "TRG_A4_Photo": ("collectible", (1000, 300, GROUND), (300, 300, 240), "A4B.4", "",
+                    {"mesh": "PhotoChicago"}),
+    "TRG_A4_File": ("puzzle", (1000, 300, GROUND), (300, 300, 240), "A4B.5", "", {"puzzle": "A4B.5"}),
+    "TRG_A4_Boy": ("dialogue", (0, 0, GROUND), (300, 300, 240), "A4B.6", "", {}),
+    "TRG_A4_Ledger": ("hold", (1000, 300, GROUND), (300, 300, 240), "A4B.7",
+                      "Copying the ledger page", {"hold": 3.0}),
+    "TRG_A4_Return": ("shift", (-2200, 0, GROUND), (300, 300, 240), "A4B.8", "",
+                      {"to": (0, 0, GROUND), "return": True}),
+}
+
+# beat id -> [(trigger id, label)] for checklist beats.
+CHECKLIST = {
+    "A2B.3": [("TRG_A2_Flicker1", "The door, later tonight"),
+              ("TRG_A2_Flicker2", "The shelf, emptied"),
+              ("TRG_A2_Flicker3", "The counter, where he stood")],
+}
+
+# beat id -> [(tag, text, response), ...] — the same flat shape as
+# trials_beats.DIALOGUE / quest_beats.DIALOGUE, order tag_text_response.
+# The speaker / scene line lives in the beat's on_start, not here.
+DIALOGUE = {
+    "A2B.5": [
+        ("warn", "Warn him — tell him about tonight.",
+         "You say it. He looks up, straight through you — and keeps stacking shelves."),
+        ("stay_silent", "Say nothing. Watch him work.",
+         "You say nothing. He hums, the same tune he always hummed."),
+    ],
+    "A3B.4": [
+        ("watch", "Just watch. Nothing here can be changed.",
+         "You watch. The squad does not enter. Rivers is waiting — for what?"),
+        ("leave", "Step back. There is nothing for you here.",
+         "You step back into the garden. The night goes on without you."),
+    ],
+    "A4B.6": [
+        ("truth", "Tell him the truth — they took the ledger.",
+         "He nods, like that explains it. It doesn't. He goes back inside."),
+        ("comfort", "Tell him it will be all right.",
+         "He does not believe you. But he goes back inside anyway."),
+    ],
+}
+
+
+# beat id -> effects the director applies on completion.
+#   micro_ripple: (anchor, action) in time_travel.MICRO_RIPPLES —
+#                 the small thing that sticks in the present.
+#   flag:         a plain shared-state flag to set.
+#   fixed_point:  a time_travel.FIXED_POINTS id — touching it snaps
+#                 Josh back with +25 headache (A3B.7, by design).
+BEAT_EFFECTS = {
+    "A2B.6": {"micro_ripple": ("A2", "leave_note")},
+    "A2B.7": {"micro_ripple": ("A2", "take_keycard"), "flag": "keycard_2010"},
+    "A3B.7": {"fixed_point": "isabella_death"},
+    "A4B.4": {"flag": "echo_chicago_photo"},
+    "A4B.7": {"micro_ripple": ("A4", "copy_ledger")},
+}
+
+
+def beat(bid):
+    """Beat dict by id, or None."""
+    for b in BEATS:
+        if b["id"] == bid:
+            return b
+    return None
+
+
+def beats_for(chapter):
+    """Beats of one chapter, in order."""
+    return [b for b in BEATS if b["chapter"] == chapter]
+
+
+def next_beat(chapter, completed):
+    """First beat of `chapter` not in `completed` (a set of beat ids)."""
+    for b in beats_for(chapter):
+        if b["id"] not in completed:
+            return b
+    return None
