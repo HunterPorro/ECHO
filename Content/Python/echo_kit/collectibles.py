@@ -757,6 +757,89 @@ HUB2_CONVERSATIONS = [
 CONVERSATIONS.extend(HUB2_CONVERSATIONS)
 
 
+# Josh deepening 2 (Sprint 8 of 10): 6 more walk-and-talks, one per
+# new dialogue beat, reacting to what the choice put in the present.
+# Same shapes as the hub2 lists above; JOSH2_ ids, no collisions.
+# Ava's two are before ch. 15 (she is gone after the fixed point);
+# Charlie's and Dylan's carry the crew through the lab.
+JOSH2_CONVERSATIONS = [
+    ("josh2_conv_ava_sewers", "Ava", JB.MAP_SEWERS, (-1500, 0, GROUND), ["S2"], "S3",
+     "Walk with Ava past the planning room.",
+     [("Ava", "My marks are on the plan now. If this goes wrong, it goes wrong with my name on it."),
+      ("Josh", "It will not go wrong."),
+      ("Ava", "Then say that again when we are on the other side of the wall.")]),
+    ("josh2_conv_charlie_roof", "Charlie", JB.MAP_SEWERS, (0, 0, GROUND), ["S2"], "S3",
+     "Walk with Charlie past the sewer junction.",
+     [("Charlie", "The roofs. I am just saying — the roofs do not flood."),
+      ("Josh", "The sewers are the plan."),
+      ("Charlie", "Fine. But when it floods, I get to say I told you so. In writing.")]),
+    ("josh2_conv_dylan_smoke", "Dylan", JB.MAP_FAR, (0, 0, GROUND), ["S3"], "S3a",
+     "Walk with Dylan in the FAR warehouse.",
+     [("Dylan", "What you said in the smoke — I am still carrying it."),
+      ("Josh", "Then carry it with me. It is lighter that way."),
+      ("Dylan", "After. We are getting to after, Josh. I can feel it.")]),
+    ("josh2_conv_far_leader", "FAR leader", JB.MAP_FAR, (500, 500, GROUND), ["S3"], "S3a",
+     "Walk with the FAR leader by the hatch.",
+     [("FAR leader", "You gave me your name. That is not nothing, in a war where nobody has one."),
+      ("Josh", "Then use it. I am not hiding anymore."),
+      ("FAR leader", "Good. The plan needs a name on it. It has one now.")]),
+    ("josh2_conv_charlie_elevator", "Charlie", JB.MAP_CAMPUS, (1000, 0, GROUND), ["S4"], "S4",
+     "Walk with Charlie by the glass elevator.",
+     [("Charlie", "The elevator music. It is terrible, and I am going to miss it."),
+      ("Josh", "Hum it, then. One more time, before the doors open."),
+      ("Charlie", "See? Even the elevator cannot stop us now.")]),
+    ("josh2_conv_dylan_lab", "Dylan", JB.MAP_CAMPUS, (2500, 0, GROUND), ["S4"], "S4",
+     "Walk with Dylan outside the lab.",
+     [("Dylan", "He apologised. A man like that, apologising — I did not expect it."),
+      ("Josh", "Neither did I. That is why I said what I said."),
+      ("Dylan", "Then whatever happens in there — we heard him. That counts for something.")]),
+]
+CONVERSATIONS.extend(JOSH2_CONVERSATIONS)
+
+
+def validate_josh2_collectibles():
+    """Offline checks for the Josh-deepening-2 walk-and-talks. Mirrors
+    validate_hub2_collectibles for conversations: unique ids, known
+    companions / maps / states, in-bounds centres, expiry after
+    availability, no banned brands."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for conv in JOSH2_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("josh2 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("josh2 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("josh2 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("josh2 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("josh2 conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("josh2 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("josh2 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("josh2 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("josh2 conversation %s line from unknown speaker %s" % (cid, speaker))
+            for brand in banned:
+                if brand.lower() in text.lower():
+                    errors.append("josh2 conversation %s uses banned brand %s" % (cid, brand))
+    if len(JOSH2_CONVERSATIONS) != 6:
+        errors.append("josh2 conversations are %d, expected 6" % len(JOSH2_CONVERSATIONS))
+    return errors
+
+
 def validate_hub2_collectibles():
     """Offline checks for the hub-deepening-2 collectibles. Returns a
     list of error strings (empty = ok). Mirrors the deepen4 / detail4

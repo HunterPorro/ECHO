@@ -32,10 +32,10 @@ run has happened yet.
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (93) →
   Josh arc (95) → hub quests (104) → anchors (34) → historic
   H1–H10 (92) → rescue anchors (11) → epilogue (6). Full-campaign
-  walk: 154 beats, P → E, one save (`Docs/campaign-walk.md`).
+  walk: 166 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
-  slice 2 (Josh first hour, 47 beats), slice 3 (Miami finale +
-  epilogue, 25 beats). Specs in `Docs/vertical-slice*.md`.
+  slice 2 (Josh first hour, 52 beats), slice 3 (Miami finale +
+  epilogue, 27 beats). Specs in `Docs/vertical-slice*.md`.
 - **Systems**: timeline ripple S0→S5 (10 states, `FULL_LADDER`),
   save/load v3 (atomic, `.bak` fallback), dialogue choices with
   real flags, puzzles, patrols, combat (36 encounters), traversal

@@ -96,6 +96,25 @@ BEAT_LIGHTS = {
     "J15.3": {"GuardRoomLamp": 1.4},
     "J16.1": {"SpiderLaser": 1.8, "LabGlow": 0.4},
     "J16.2": {"ElevatorGlow": 1.6},
+    # Josh deepening 2 (Sprint 8 of 10): the flat lamp stays low for
+    # the second debrief (J08.5a) and the school flickers for the
+    # other-timeline sight (J08.9a); the planning lamp carries the
+    # map beats (J11.2b/3a/3b); the warehouse lamp carries the ch. 13
+    # talks (J13.1b/2a/3b); the spider laser and elevator glow carry
+    # the ch. 16 beats (J16.1b/2a); the portal and lab glow carry the
+    # apology and the lab after (J17.1b/2a).
+    "J08.5a": {"ChicagoFlatLamp": 1.2, "StreetMoon": 0.8},
+    "J08.9a": {"SchoolFlicker": 1.6, "StreetMoon": 0.8},
+    "J11.2b": {"PlanningLamp": 1.4, "SewerLamp": 0.8},
+    "J11.3a": {"PlanningLamp": 1.2, "ManholeLight": 0.8},
+    "J11.3b": {"PlanningLamp": 1.2, "SewerLamp": 0.9},
+    "J13.1b": {"WarehouseLamp": 1.4},
+    "J13.2a": {"WarehouseLamp": 1.2, "BridgeMoon": 0.8},
+    "J13.3b": {"WarehouseLamp": 1.6},
+    "J16.1b": {"SpiderLaser": 1.2, "LabGlow": 0.6},
+    "J16.2a": {"ElevatorGlow": 1.4},
+    "J17.1b": {"PortalCore": 1.4, "LabGlow": 1.2},
+    "J17.2a": {"LabGlow": 1.6, "PortalCore": 0.8},
     "J17.1": {"PortalCore": 1.5, "LabGlow": 1.2},
     "J17.4": {"PortalCore": 2.0, "LabGlow": 1.5},
     "J18.1": {"MiamiSun": 1.2, "StoreNeon": 1.0},

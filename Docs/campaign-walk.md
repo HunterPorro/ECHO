@@ -3,7 +3,7 @@
 The walk Hunter's laptop playtest follows once the slices pass. It
 chains the three vertical slices and the middle of the Josh arc that
 no slice covers (ch. 12–16), in order, on one shared save, from a
-fresh start to the ending screen. 154 beats, 25 chapters, 11 maps.
+fresh start to the ending screen. 166 beats, 25 chapters, 11 maps.
 
     python3 -m echo_kit.campaign_walk   # dry-run the walk, print the summary
 
@@ -12,9 +12,9 @@ fresh start to the ending screen. 154 beats, 25 chapters, 11 maps.
 | Leg | Beats | Chapters | Start → end |
 |---|---|---|---|
 | Slice 1 (gala → Trial 1) | 53 | P, 1–6 | P/S0 → ch. 7/S1, headache 25 |
-| Slice 2 (Josh ch. 7–11b) | 46 | 7–11b | ch. 7/S1 → ch. 12/S2a, headache 100 (capped) |
-| Middle leg (ch. 12–16) | 29 | 12, 13, 13b, 13c, 14, 15, 16 | ch. 12/S2a → ch. 17/S4, headache 100 |
-| Slice 3 (Miami + epilogue) | 24 | 17, 18, 19, E | ch. 17/S4 → ch. E/S5, headache 100 |
+| Slice 2 (Josh ch. 7–11b) | 52 | 7–11b | ch. 7/S1 → ch. 12/S2a, headache 100 (capped) |
+| Middle leg (ch. 12–16) | 34 | 12, 13, 13b, 13c, 14, 15, 16 | ch. 12/S2a → ch. 17/S4, headache 100 |
+| Slice 3 (Miami + epilogue) | 27 | 17, 18, 19, E | ch. 17/S4 → ch. E/S5, headache 100 |
 
 Build order on the laptop: everything.
 
@@ -29,32 +29,38 @@ directors activate each next chapter themselves (GAP-3 fix).
 |---|---|---|---|---|
 | Fresh save | P | S0 | 0 | 0 |
 | Slice 1 end | 7 | S1 | 25 | 53 |
-| Slice 2 end | 12 | S2a | 100 | 99 |
-| Middle: ch. 12 done | 13 | S3 | 100 | 103 |
-| Middle: ch. 13 done | 13b | S3 | 100 | 108 |
-| Middle: ch. 13b done | 13c | S3 | 100 | 111 |
-| Middle: ch. 13c done | 14 | S3a | 100 | 114 |
-| Middle: ch. 14 done | 15 | S3a | 100 | 119 |
-| Middle: ch. 15 done | 16 | S4 | 100 | 124 |
-| Middle: ch. 16 done | 17 | S4 | 100 | 128 |
-| Slice 3 end | E | S5 | 100 | 152 |
+| Slice 2 end | 12 | S2a | 100 | 105 |
+| Middle: ch. 12 done | 13 | S3 | 100 | 109 |
+| Middle: ch. 13 done | 13b | S3 | 100 | 117 |
+| Middle: ch. 13b done | 13c | S3 | 100 | 120 |
+| Middle: ch. 13c done | 14 | S3a | 100 | 123 |
+| Middle: ch. 14 done | 15 | S3a | 100 | 128 |
+| Middle: ch. 15 done | 16 | S4 | 100 | 133 |
+| Middle: ch. 16 done | 17 | S4 | 100 | 139 |
+| Slice 3 end | E | S5 | 100 | 166 |
 
 Live ripples (5): S0→S1 (B11), S1→S2 (J07.5), S2→S2a (J11B.2),
-S3→S3a (J13C.2), S4→S5 (J17.4). Dialogue picks: 33. Puzzles: 10.
+S3→S3a (J13C.2), S4→S5 (J17.4). Dialogue picks: 43. Puzzles: 12.
 Staged beats (fights / spider / traversal / elevator / convoy):
 played in-editor, not simulated by the walk.
 
 ## What the walk found
 
-**The ending a main-path-only run earns is The Erased, not The
-Quiet Return.** The five live ripples erase the side quests the
-player never did (erased_log >= 5), so the erased lens outranks
-the quiet return in `epilogue.ending_for`. A cold chapter-select
-slice-3 run earns only The Quiet Return, because it plays no
-ripples and erases nothing. That difference is the system working
-as designed — but it means the "default" ending for a player who
-skips every side quest is the Erased one, which is a design fact
-Hunter should know before he judges the ending.
+**The ending a main-path-only run earns is The Witness, not The
+Erased.** The Josh-deepening-2 dialogue choices give the main-path
+player a witness, a name and an echo even without side quests
+(`told_squad_flash` at J08.5a, `soldier_named` at J13.1b,
+`ava_echo_kept` at J16.1b), and witness outranks erased in
+`epilogue.ending_for`. The erased lens is still earned — the five
+live ripples erase the side quests the player never did — so a
+main-path run earns witness + named + erased + echo + quiet_return.
+A cold chapter-select slice-3 run earns only The Quiet Return,
+because it plays no ripples and erases nothing. That difference is
+the system working as designed — but it means the "default" ending
+changed in Sprint 8, from The Erased to The Witness, which is a
+design fact Hunter should know before he judges the ending, and
+whether the new lenses should need side-quest flags instead of
+main-path dialogue picks is his call.
 
 **GAP-6 (design note, not a code fix): the S2a→S3 and S3a→S4
 transitions are silent on the direct path.** Chapter activation

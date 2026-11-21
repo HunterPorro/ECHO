@@ -2603,3 +2603,79 @@ No 1939 Germany content. No VO recorded.
 trial/anchor maps in PIE and run TD2-01–TD2-06 / AD2-01–AD2-06
 (all NOT RUN); mannequins for patrol NPCs on the T2/T7 maps.
 Everything in "Still needs the laptop" from §40 still stands.
+
+## §42 — Sprint 8 of 10: Josh arc deepening 2 — dialogue + epilogue + ending lenses (Nov 21, 2026)
+
+12 new Josh beats (ch. 8: 9→11, ch. 11: 5→8, ch. 13: 5→8, ch. 16:
+4→6, ch. 17: 5→7), 10 of them real dialogue choices (20 picks, 20
+CHOICE_EFFECTS) that change what the present remembers — J08.5a
+tell him / stay cold as Unit 14, J11.2b Ava's map, J11.3a the
+protesters' names, J11.3b sewer or roof, J13.1b the soldier's name
+(Marek, fictional), J13.2a smoke talk (reads ch. 9 side flags),
+J13.3b the leader's name (no invented name), J16.1b Ava's echo,
+J16.2a the elevator song, J17.1b Rivers' apology, J17.2a the lab
+after, plus J08.9a the other timeline held on screen 3 s, shown
+never played. 3 new ending lenses (9→12): the_witness
+(told_squad_flash), the_named (soldier_named), the_echo
+(ava_echo_kept), wired into epilogue.py with NG+ keeping all three
+flags. 6 new walk-and-talks (JOSH2_CONVERSATIONS; Ava's two before
+ch. 15 only). VO script +10 beats / 20 lines (133 beats / 267
+lines), subtitles 145, Charlie subtitle colour #E8C8A0 (passes
+both contrast bars), lighting +12 entries, josh2 collectible
+validator added.
+
+**The default ending changed in this sprint — flag for Hunter:**
+the full-campaign walk (first option at every dialogue beat) used
+to end on The Erased; it now ends on The Witness, because the new
+Josh choices earn witness/named/echo on the main path and witness
+outranks erased in LENS_ORDER. The erased lens is still earned
+(main-path run: witness + named + erased + echo + quiet_return).
+A cold slice-3 run still earns only The Quiet Return. Whether the
+new lenses should need side-quest flags instead of main-path picks
+is Hunter's call — do not re-order lenses or gate them without him.
+Recorded in `Docs/josh-epilogue-deep2-plan.md`, `Docs/campaign-walk.md`,
+and QA cases CW-10 / EL2-05.
+
+Slices grew because their beat lists are dynamic (Josh chapters):
+slice 2: 47→52 beats, 7→11 dialogue picks (segments squad 11,
+sewers 8); slice 3: 25→27 beats, 8→9 picks (segment confront 7);
+middle leg 29→34; campaign walk 154→166 beats, 33→43 picks,
+boundaries [0, 53, 105, 109, 117, 120, 123, 128, 133, 139, 166].
+Josh mock 536→578 actors (4 gala-map JE beats don't spawn in the
+Josh stage — consistent, not a bug). New `_josh_deep2()` section in
+`echo_validate.py` plays all 20 picks end to end and guards J19.2
+(no effect) and J15.3a (no save-Ava option).
+
+Validators (all offline, no Unreal):
+- `echo_validate.py` — PASSED (incl. new `_josh_deep2` section).
+- `intro_validate.py` — PASSED. `deepen3_validate.py` — PASSED.
+- `audit6.py` — 0 FIX (notes only, pre-existing).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+- `vertical_slice_2.py` — PASSED (52 beats, 11 picks).
+- `vertical_slice_3.py` — PASSED (27 beats, 9 picks).
+- `Kit/tools/mock_run.py all` — 0 failures (josh 578 actors).
+- `py_compile` on every touched module — clean.
+
+QA cases JD2-01–JD2-06 / EL2-01–EL2-06 added to
+`Docs/qa-playtest.md`, all NOT RUN.
+
+**Counts after this tranche:** 594 campaign beats (622 in the data
+with the 28 Rivers interludes), 722 triggers, 47 quests (32 hub +
+15 historic), 145 subtitled, 133 VO beats / 267 lines, 128 dialogue
+beats, 12 ending lenses, 48 conversations; 16 traversal routes,
+41 puzzles, 36 combat encounters, 7 weapons, 3 difficulty modes,
+78 texture keys / 18 models / 10 HDRIs. No new maps, chapters,
+ripples, or assets. Playtime: +~10–15 min optional dialogue
+(inside the existing completionist estimate).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 37 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); build the
+Josh maps in PIE and run JD2-01–JD2-06 / EL2-01–EL2-06 (all NOT
+RUN) plus VS2/VS3/CW cases; MetaHumans, Echo car, Material
+Instances, lighting bake, first real screenshot. Everything in
+"Still needs the laptop" from §41 still stands.

@@ -27,15 +27,19 @@ Rules, same as the slices:
     J13C.2's S3->S3a ripple.
   - Q1 is NOT resolved here. J19.4 ends on black exactly as the
     design doc leaves it (see vertical_slice_3).
-  - The ending a main-path-only run earns is The Erased, not The
-    Quiet Return: the five live ripples erase the side quests the
-    player never did (erased_log >= 5), so the erased lens
-    outranks the quiet return in epilogue.ending_for. A cold
-    chapter-select slice-3 run earns only The Quiet Return, because
-    it plays no ripples and erases nothing. That difference is the
-    system working as designed, not a walk bug — but it means the
-    "default" ending for a player who skips every side quest is
-    the Erased one, which is a design fact Hunter should know.
+  - The ending a main-path-only run earns is The Witness, not The
+    Erased: the Josh-deepening-2 dialogue choices give the main-path
+    player a witness, a name and an echo even without side quests
+    (told_squad_flash at J08.5a, soldier_named at J13.1b,
+    ava_echo_kept at J16.1b), and witness outranks erased in
+    epilogue.ending_for. The erased lens is still earned (the five
+    live ripples erase the side quests the player never did), so a
+    main-path run earns witness + named + erased + echo +
+    quiet_return. A cold chapter-select slice-3 run earns only The
+    Quiet Return, because it plays no ripples and erases nothing.
+    The "default" ending is no longer the Erased one — that changed
+    in Sprint 8, and whether the new lenses should need side-quest
+    flags instead of main-path dialogue picks is Hunter's call.
 
 Gaps this walk found (see COOPER_BUILD_NOTES.md §27):
   GAP-6 (design note, not a code fix): on the direct path the
@@ -333,13 +337,13 @@ def validate_campaign():
         return cond
 
     # 1. The campaign is exactly slice 1 + slice 2 + middle + slice 3,
-    #    in order: 154 beats, no duplicates.
+    #    in order: 166 beats, no duplicates.
     want = (list(VS1.SLICE_BEATS) + list(VS2.SLICE2_BEATS)
             + MIDDLE_BEATS + list(VS3.SLICE3_BEATS))
     check(CAMPAIGN_BEATS == want, "CAMPAIGN_BEATS is not slice1 + slice2 + middle + slice3, in order")
-    check(len(CAMPAIGN_BEATS) == 154, "campaign is %d beats, expected 154" % len(CAMPAIGN_BEATS))
+    check(len(CAMPAIGN_BEATS) == 166, "campaign is %d beats, expected 166" % len(CAMPAIGN_BEATS))
     check(len(set(CAMPAIGN_BEATS)) == len(CAMPAIGN_BEATS), "campaign has duplicate beat ids")
-    check(len(MIDDLE_BEATS) == 29, "middle leg is %d beats, expected 29" % len(MIDDLE_BEATS))
+    check(len(MIDDLE_BEATS) == 34, "middle leg is %d beats, expected 34" % len(MIDDLE_BEATS))
     check(MIDDLE_BEATS == [b["id"] for b in JB.BEATS if b["chapter"] in MIDDLE_CHAPTERS],
           "middle leg is not the Josh ch. 12-16 beats, in order")
     check(CAMPAIGN_CHAPTERS == ["P", "1", "2", "3", "4", "5", "6", "7", "8", "9",
@@ -431,16 +435,16 @@ def validate_campaign():
     except OSError as exc:
         errors.append("cannot read qa-playtest.md: %s" % exc)
 
-    # 9. The full walk: 154 beats, chapter E, S5, headache 100
-    #    (capped), 33 dialogue picks, 12 puzzles, 5 live ripples,
-    #    2 silent entry moves, ending The Erased (main path only —
-    #    the five live ripples erase the side quests the player
-    #    never did), 25 chapters in order, timeline never moving
-    #    backwards across boundaries.
+    # 9. The full walk: 166 beats, chapter E, S5, headache 100
+    #    (capped), 43 dialogue picks, 12 puzzles, 5 live ripples,
+    #    2 silent entry moves, ending The Witness (main path only —
+    #    the new Josh choices earn witness/named/echo; the erased
+    #    lens is still earned), 25 chapters in order, timeline never
+    #    moving backwards across boundaries.
     try:
         summary = walk_campaign()
-        check(len(summary["beats"]) == 154,
-              "full walk finished %d beats, expected 154" % len(summary["beats"]))
+        check(len(summary["beats"]) == 166,
+              "full walk finished %d beats, expected 166" % len(summary["beats"]))
         check(summary["completed"] == sorted(CAMPAIGN_BEATS),
               "full walk completed beats do not match CAMPAIGN_BEATS")
         check(summary["chapter"] == "E",
@@ -449,8 +453,8 @@ def validate_campaign():
               "full walk ends at timeline %s, expected S5" % summary["timeline_sid"])
         check(summary["headache"] == 100.0,
               "full walk ends with headache %.0f, expected 100 (capped)" % summary["headache"])
-        check(len(summary["dialogue_picks"]) == 33,
-              "full walk made %d dialogue picks, expected 33" % len(summary["dialogue_picks"]))
+        check(len(summary["dialogue_picks"]) == 43,
+              "full walk made %d dialogue picks, expected 43" % len(summary["dialogue_picks"]))
         check(summary["dialogue_picks"].get("J13.3") == "the_truth",
               "full walk J13.3 pick is %s, expected the_truth (timed default)"
               % summary["dialogue_picks"].get("J13.3"))
@@ -463,13 +467,13 @@ def validate_campaign():
         check(summary["entry_moves"] == ["S2a->S3 (ch. 12 activation)",
                                          "S3a->S4 (ch. 16 activation)"],
               "full walk entry moves are %s" % summary["entry_moves"])
-        check(summary["ending_primary"] == "The Erased",
-              "full walk ending is %s, expected The Erased (main path only: "
-              "the five live ripples erase the side quests the player "
-              "never did, so the erased lens outranks the quiet return)"
+        check(summary["ending_primary"] == "The Witness",
+              "full walk ending is %s, expected The Witness (main path only: "
+              "the new Josh choices earn witness/named/echo, and witness "
+              "outranks erased in LENS_ORDER)"
               % summary["ending_primary"])
-        check(summary["ending_earned"] == ["erased", "quiet_return"],
-              "full walk earned %s, expected erased + quiet_return" % summary["ending_earned"])
+        check(summary["ending_earned"] == ["witness", "named", "erased", "echo", "quiet_return"],
+              "full walk earned %s, expected witness + named + erased + echo + quiet_return" % summary["ending_earned"])
         check(summary["saved_count"] == 0 and summary["library_lines"] == 0,
               "full walk saved %d / library %d, expected 0 / 0 (main path only)"
               % (summary["saved_count"], summary["library_lines"]))
@@ -483,7 +487,7 @@ def validate_campaign():
         check(all(order.index(seq[i]) <= order.index(seq[i + 1]) for i in range(len(seq) - 1)),
               "timeline moves backwards across boundaries: %s" % seq)
         check([b["beats_so_far"] for b in summary["boundaries"]] ==
-              [0, 53, 100, 104, 109, 112, 115, 120, 125, 129, 154],
+              [0, 53, 105, 109, 117, 120, 123, 128, 133, 139, 166],
               "boundary beat counts are %s"
               % [b["beats_so_far"] for b in summary["boundaries"]])
     except AssertionError as exc:
@@ -492,7 +496,7 @@ def validate_campaign():
 
 
 def main():
-    print("== full campaign walk: P -> E, 154 beats, one save ==")
+    print("== full campaign walk: P -> E, 166 beats, one save ==")
     errors = validate_campaign()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -502,7 +506,7 @@ def main():
     summary = walk_campaign()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 154 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Erased (main path only)")
+    print("PASSED: 166 beats, 25 chapters, walk P/S0 -> ch. E/S5, headache 100 (capped), ending The Witness (main path only)")
     return 0
 
 

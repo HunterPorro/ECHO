@@ -64,6 +64,13 @@ SPEAKERS = {
     "J12.1a": "Dylan",
     "J13.3": "FAR Leader", "J13.3a": "Squad Leader", "J17.1": "Rivers", "J19.2": "Josh",
     "JE.2": "Josh", "JE.3": "Ava",
+    # Josh deepening 2 (Sprint 8 of 10): the new dialogue beats are
+    # spoken by the person Josh is talking to — the leader, Ava,
+    # Dylan, Charlie, the FAR leader, Rivers.
+    "J08.5a": "Squad Leader", "J11.2b": "Ava", "J11.3a": "Dylan",
+    "J11.3b": "Charlie", "J13.1b": "Dylan", "J13.2a": "Dylan",
+    "J13.3b": "FAR Leader", "J16.1b": "Charlie", "J16.2a": "Charlie",
+    "J17.1b": "Rivers",
     # Trials.
     "T2B.6": "Rivers", "T3B.12": "Rivers", "T3B.3": "Councilman",
     "T3B.7": "Rivers", "T4B.4": "Unit 14", "T5B.4": "Unit 14",
@@ -125,7 +132,7 @@ SUBTITLE_STYLE = {
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",
-                        "Survivor": "#A0D8A0",
+                        "Survivor": "#A0D8A0", "Charlie": "#E8C8A0",
                         "narrator": "#FFFFFF"},
     "note": "The speaker NAME is always printed. Colour is decoration, never information.",
 }

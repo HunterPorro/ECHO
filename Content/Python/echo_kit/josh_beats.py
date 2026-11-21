@@ -260,6 +260,15 @@ BEATS = [
        "The leader watches you. 'You went pale. What did you see?'",
        "You answer. The squad moves on. The war does not wait for what you saw.",
        (2500, -2500, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): the leader presses again, alone.
+    # A real choice — tell him about the child in the flash, or stay
+    # cold. The present remembers it (ending lens "the_witness").
+    _b("J08.5a", "8", "What You Saw, Again",
+       "Alone with the leader: he asks again what the flash showed.",
+       "TRG_J08A_Saw", "dialogue: the leader presses again — tell him about the child, or stay cold",
+       "The leader waits until the others are gone. 'Tell me what you saw. The real version.'",
+       "You answer. He does not argue. He just files it away, the way soldiers file things.",
+       (2500, -2500, GROUND, 0)),
     _b("J08.6", "8", "Rivers Waits",
        "Rivers is in the dark of his own house, waiting for the burglars.",
        "TRG_J08_RiversWaits", "hold: Rivers waits in the dark (4 s)",
@@ -283,6 +292,15 @@ BEATS = [
        "TRG_J08_Collapse", "hold: crossing back costs you — headache +25, you collapse (3 s)",
        "The flat is gone. The house is gone. Your head is splitting.",
        "You wake up in the school. The interlude is over. The war is still real.",
+       (-2500, -1500, GROUND, 90)),
+    # Sprint 8 (Josh deepening 2): as the vision ends, one last sight —
+    # the other version of the night, where Dad is alive and the house
+    # is whole. Shown, never playable; the timeline does not move.
+    _b("J08.9a", "8", "The Other Timeline",
+       "One last sight as the vision ends: the house, whole, Dad alive.",
+       "TRG_J08A_Other", "sight: hold (3 s) — the other version of the night, shown not played",
+       "The house, whole. Dad, alive, reading in the chair. The other version of the night.",
+       "Then it is gone. The school is a ruin again. You remember both versions, and that is the cost.",
        (-2500, -1500, GROUND, 90)),
     # ---- ch. 9 Strangers ----
     _b("J09.1", "9", "Strangers",
@@ -437,10 +455,38 @@ BEATS = [
        "It works, this time. Mostly. The plan has a distraction, a route, and three people who trust each other — mostly.",
        (0, 0, GROUND, 0),
        reads_flags=("sided_dylan_ch9", "backed_charlie_ch9")),
+    # Sprint 8 (Josh deepening 2): Ava marks the plan herself — the
+    # map is hers now, not just Josh's. A real choice: let her mark
+    # it, or mark it yourself. The present remembers whose hand held
+    # the pencil (read by J16.1b, in the lab).
+    _b("J11.2b", "11", "Ava's Map",
+       "Ava takes the pencil. The plan is hers to mark now.",
+       "TRG_J11A_Map", "dialogue: Ava marks the map — let her, or mark it yourself",
+       "Ava takes the pencil from you. 'Move. I know this building better than you do.'",
+       "The map is marked. Whose hand held the pencil, the plan remembers.",
+       (-1250, 0, GROUND, 0)),
     _b("J11.3", "11", "The Distraction",
        "Choose the distraction. A protest needs the F.A.R.",
        "TRG_J11_Choose", "dialogue: protest now, or go to the F.A.R. first",
        "", "Choice made. The F.A.R. is the way in.",
+       (-1500, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): the march needs a list — every
+    # name on it is a person the Squad could take. Who carries it?
+    # A real choice; the present remembers whose pocket it was in.
+    _b("J11.3a", "11", "The Protesters' Names",
+       "The march needs a list of names. Who carries it into the crowd?",
+       "TRG_J11A_Names", "dialogue: who carries the list — Ava, or Charlie",
+       "A list of names. Every name on it is a person the Squad could take.",
+       "The list is in someone's pocket now. The march has its names, and its keeper.",
+       (-1500, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): Charlie has a second route — over
+    # the roofs, not through the sewers. A real choice; the present
+    # remembers which way the crew went in.
+    _b("J11.3b", "11", "Charlie's Route",
+       "Charlie has a second way in: over the roofs, not through the sewers.",
+       "TRG_J11A_Route", "dialogue: Charlie's roof route, or the sewer plan",
+       "Charlie: 'The sewers flood. The roofs do not. Just saying.'",
+       "The route is chosen. The plan has a way in, and a second way it did not take.",
        (-1500, 0, GROUND, 0)),
     # ---- ch. 11b The Severed Line (S2 -> S2a, live) ----
     _b("J11B.1", "11b", "The Elevated",
@@ -529,12 +575,33 @@ BEATS += [
        "A soldier, behind a crate, holding the door. 'Go. I will hold them.'",
        "He holds them. You go. The hatch is ahead — and you do not look back.",
        (250, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): a wounded FAR soldier, behind the
+    # same crate. Dylan asks his name — because a name is what the
+    # memorial will need. A real choice; the present remembers it
+    # (ending lens "the_named").
+    _b("J13.1b", "13", "The Soldier's Name",
+       "A wounded soldier, behind the crate. Dylan asks his name.",
+       "TRG_J13A_Name", "dialogue: ask the wounded soldier his name, or tell him to save his breath",
+       "A soldier, behind a crate, bleeding. Dylan kneels beside him. 'What is your name?'",
+       "He tells you, or he does not. Either way, somebody in this warehouse knows he was here.",
+       (250, 0, GROUND, 0)),
     _b("J13.2", "13", "Smoke Escape",
        "Follow the leader through the smoke to the hatch.",
        "TRG_J13_Smoke1", "checklist: 3 waypoints through the smoke, patrols moving",
        "A soldier makes a last stand behind you. Keep moving.",
        "The hatch. The leader is waiting.",
        (500, 500, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): in the smoke, Dylan walks beside
+    # you — and remembers what you said on the roof in ch. 9 (reads
+    # sided_dylan_ch9 / backed_charlie_ch9, like J11.2a). A real
+    # choice: confide in him, or keep it for after.
+    _b("J13.2a", "13", "Smoke Talk",
+       "In the smoke, Dylan walks beside you. What do you tell him?",
+       "TRG_J13A_Smoke", "dialogue: in the smoke with Dylan — confide, or keep it for after",
+       "Smoke, and Dylan beside you. He remembers what you said on the roof.",
+       "The hatch is ahead. Whatever you said in the smoke, he carries it.",
+       (500, 500, GROUND, 0),
+       reads_flags=("sided_dylan_ch9", "backed_charlie_ch9")),
     _b("J13.3", "13", "The Knife",
        "The F.A.R. leader holds a knife to your throat. Talk.",
        "TRG_J13_Knife", "dialogue: TIMED 10 s — a wrong answer means failure (retry, not death)",
@@ -549,6 +616,15 @@ BEATS += [
        "TRG_J13A_Trust", "dialogue: the leader — proof, or the crew's trust",
        "The knife is away. The leader watches you. 'Why should I trust a kid who remembers a world that never was?'",
        "The knife is away. The plan is on — and the leader is watching you like a question he has not answered yet.",
+       (500, 500, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): the leader gives his name — and
+    # asks for yours. A real choice: give yours first, or take his.
+    # The present remembers who named themselves first.
+    _b("J13.3b", "13", "The Leader's Name",
+       "The leader gives his name. He asks for yours.",
+       "TRG_J13A_Leader", "dialogue: the leader's name — give yours first, or take his",
+       "The leader: 'You know my name now. Fair is fair. What is yours?'",
+       "Names, exchanged. The plan has two people in it now, not a kid and a knife.",
        (500, 500, GROUND, 0)),
     # ---- ch. 13b The Tether (player time travel unlocks) ----
     _b("J13B.1", "13b", "Steal the Rig",
@@ -667,11 +743,30 @@ BEATS += [
        "The spider sweeps the floor. Above it, the scaffold. Climb.",
        "Above the sweep. The spider passes under you, blind to the ceiling.",
        (500, -200, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): above the spider, Charlie plays
+    # Ava's last call back on the comms — her voice, in the dark, one
+    # more time. A real choice: keep the echo, or let it go. The
+    # present remembers it (ending lens "the_echo").
+    _b("J16.1b", "16", "Ava on Comms",
+       "Above the spider, Charlie plays Ava's last call back.",
+       "TRG_J16A_Echo", "dialogue: Ava's last call, played back — keep the echo, or let it go",
+       "Charlie, quiet: 'I saved it. Her last call. Do you want to hear it again?'",
+       "Her voice, in the dark, one more time. Then the spider passes, and the hall is quiet.",
+       (500, -200, GROUND, 0)),
     _b("J16.2", "16", "The Glass Elevator",
        "Ride the glass elevator under fire. Elevator music. Hit the deck.",
        "TRG_J16_Elevator", "elevator: duck the waves (D.duck), then pick a floor",
        "Under fire, in silence, except for the elevator music.",
        "The car stops. The doors open. The lab is one floor up.",
+       (1000, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): in the elevator, between waves,
+    # Charlie hums the elevator music — the joke that keeps the crew
+    # breathing. A real choice: hum along, or stay quiet.
+    _b("J16.2a", "16", "The Elevator Song",
+       "Between waves, Charlie hums the elevator music.",
+       "TRG_J16A_Song", "dialogue: Charlie hums the elevator music — hum along, or stay quiet",
+       "Charlie, humming, between the waves. The music is terrible. That is the point.",
+       "The car stops. The doors open. The lab is one floor up, and the crew is still laughing.",
        (1000, 0, GROUND, 0)),
     _b("J16.3", "16", "Stairwell Breach",
        "Take the stairs. Flank the guards. Breach the lab.",
@@ -693,10 +788,28 @@ BEATS += [
        "He remembers. Not the war, not the machine. Her.",
        "He is crying. The man who broke the world is crying, in his own lab, about a cough.",
        (2500, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): Rivers apologises — to Josh, to
+    # the crew, to the world he broke. A real choice: accept it, or
+    # refuse it. The present remembers what Josh said back.
+    _b("J17.1b", "17", "Rivers' Apology",
+       "Rivers apologises. To you, to the crew, to the world he broke.",
+       "TRG_J17A_Apology", "dialogue: Rivers apologises — accept it, or refuse it",
+       "Rivers: 'I am sorry. I know it does not fix anything. I am sorry anyway.'",
+       "He waits for your answer. The lab is quiet. The guards are coming.",
+       (2500, 0, GROUND, 0)),
     _b("J17.2", "17", "Rivers' Choice",
        "Rivers shoots himself. A cutscene beat — the player does not kill him.",
        "TRG_J17_Suicide", "objective: watch — scripted, no player action, no branch",
        "", "A gunshot. Rivers falls. The lab is quiet, and the guards are coming.",
+       (2500, 0, GROUND, 0)),
+    # Sprint 8 (Josh deepening 2): after the shot, the lab — what
+    # stays in it, and what Josh takes with him. Shown, not a choice;
+    # the fixed point stands, and nothing here touches it.
+    _b("J17.2a", "17", "The Lab, After",
+       "After the shot: the lab, and what stays in it.",
+       "TRG_J17A_Lab", "objective: look at the lab after the shot — what stays, what you take",
+       "The lab, after. The portal, still humming. His coat, on the chair.",
+       "You take nothing but the date. The guards are coming. The portal is the way out.",
        (2500, 0, GROUND, 0)),
     _b("J17.3", "17", "Set the Portal",
        "Set the portal. The screen says 1992 Jan 1. (The script's dates do not reconcile — flagged, not fixed.)",
@@ -814,6 +927,14 @@ DIALOGUE = {
         ("say_what_you_saw", "Say what you saw: a child, in the flash. It was wrong.",
          "The leader looks at you for a long time. 'It is war. Remember that.'"),
     ],
+    # Sprint 8 (Josh deepening 2): the leader presses again, alone.
+    # A real choice — the present remembers what Josh told him.
+    "J08.5a": [
+        ("tell_him", "Tell him: a child, in the flash. It was wrong.",
+         "The leader listens, then nods once. 'Then we carry it. Together, or not at all.' (Flag: told_squad_flash)"),
+        ("stay_cold", "Stay cold. 'I saw what I needed to see. Nothing more.'",
+         "The leader nods. 'Good. Stay cold. That is the job.' (Flag: stayed_cold_squad)"),
+    ],
     "J09.1": [
         ("dylan_birthday", "Dylan — your birthday is the day the bodega burned in the other timeline.",
          "Dylan: 'How do you know that? Nobody knows that.'"),
@@ -852,6 +973,27 @@ DIALOGUE = {
         ("far_first", "Go to the F.A.R. first. We need the protest to be thousands.",
          "Charlie: 'The F.A.R. it is. They have the numbers.'"),
     ],
+    # Sprint 8 (Josh deepening 2): Ava marks the plan, the list needs
+    # a keeper, Charlie has a second route. Three real choices — the
+    # present remembers whose hand, whose pocket, whose route.
+    "J11.2b": [
+        ("let_ava_mark", "Let Ava mark it. 'Your map. Your pencil.'",
+         "Ava: 'Good. Now it is a plan, not a guess.' (Flag: ava_marked_map)"),
+        ("mark_it_yourself", "Mark it yourself. 'I have stared at this building for years.'",
+         "Ava: 'Fine. But my mark was better.' (Flag: josh_marked_map)"),
+    ],
+    "J11.3a": [
+        ("ava_carries", "Ava carries the list. 'She does not lose things.'",
+         "Dylan: 'She never loses anything. That is why it is hers.' (Flag: carried_list_ava)"),
+        ("charlie_carries", "Charlie carries the list. 'He will make it a joke, and keep it safe anyway.'",
+         "Dylan: 'He will keep it safe. Jokes are how he carries things.' (Flag: carried_list_charlie)"),
+    ],
+    "J11.3b": [
+        ("sewer_route", "Keep the sewer plan. 'The roofs are exposed. The sewers are ours.'",
+         "Charlie: 'Fine. But when it floods, I get to say I told you so.' (Flag: chose_sewer_route)"),
+        ("roof_route", "Take Charlie's roof route. 'He is right. The sewers flood.'",
+         "Charlie: 'Yes! Roofs. I knew you would come around.' (Flag: chose_roof_route)"),
+    ],
     "J12.3": [
         ("dylan_parents", "Ask about Dylan's parents.",
          "F.A.R. leader: 'The war took them. Dylan does not talk about it. Now you know why he fights.'"),
@@ -878,6 +1020,27 @@ DIALOGUE = {
         ("the_crew", "Point at the crew: 'They trust me. That is the proof.'",
          "The leader looks at Dylan, at Charlie, at Ava. 'They do. That is strange.' The knife is away."),
     ],
+    # Sprint 8 (Josh deepening 2): the soldier's name, the smoke talk
+    # with Dylan, the leader's name. Three real choices — the present
+    # remembers the name, the confidence, and who named themselves.
+    "J13.1b": [
+        ("ask_name", "Ask his name. 'Tell us. So somebody remembers.'",
+         "Dylan: 'His name is Marek. Remember it. The memorial will need it.' (Flag: soldier_named)"),
+        ("save_breath", "Tell him to save his breath. 'Rest. We will do the remembering.'",
+         "Dylan: 'He nods. Somebody will remember anyway. That is what we are for.' (Flag: soldier_unnamed)"),
+    ],
+    "J13.2a": [
+        ("confide", "Confide in him. 'I am scared. There. I said it.'",
+         "Dylan: 'Good. Scared is honest. Now we go.' (Flag: dylan_smoke_confided)"),
+        ("stay_quiet", "Keep it for after. 'After. Tell me after, when we are out.'",
+         "Dylan: 'After. He holds onto that word like a rope.' (Flag: dylan_smoke_silent)"),
+    ],
+    "J13.3b": [
+        ("give_yours", "Give yours first. 'Josh. My name is Josh.'",
+         "FAR Leader: 'Josh. Good. A name is a start.' (Flag: josh_named_first)"),
+        ("hold_back", "Hold yours back. 'Names are earned here. I will keep mine for now.'",
+         "FAR Leader: 'Fair. Names are earned here. Keep yours until you have earned mine.' (Flag: josh_held_name)"),
+    ],
     "J14.2a": [
         ("the_wall", "Ask about the wall. Who did he lose to it?",
          "The guide: 'My brother. He climbed it, in S2. The wall was not there then. It is now.'"),
@@ -895,6 +1058,28 @@ DIALOGUE = {
          "Rivers: 'She coughed. I told her it was nothing. It was never nothing.'"),
         ("the_speech", "Show him the speech. 'I could tell' — she wrote it herself.",
          "Rivers: 'She wrote it. I just said it. I never told her it was hers.'"),
+    ],
+    # Sprint 8 (Josh deepening 2): Ava's last call played back above
+    # the spider, Charlie humming in the elevator, Rivers' apology.
+    # Three real choices — the present remembers the echo, the song,
+    # and what Josh said back to the apology.
+    "J16.1b": [
+        ("keep_echo", "Keep the echo. 'Play it again. Once more.'",
+         "Charlie: 'She says she loves you. Every time. She says it every time.' (Flag: ava_echo_kept)"),
+        ("let_go", "Let it go. 'Once was enough. She said it. That is enough.'",
+         "Charlie: 'He stops the playback. The hall is quiet, and that is the answer.' (Flag: ava_echo_let_go)"),
+    ],
+    "J16.2a": [
+        ("hum_along", "Hum along. 'It is terrible music. Hum it anyway.'",
+         "Charlie: 'See? Even the elevator cannot stop us now.' (Flag: charlie_hummed)"),
+        ("stay_quiet", "Stay quiet. 'Save it. We will need the laugh later.'",
+         "Charlie: 'He keeps humming, quietly, for both of you.' (Flag: charlie_silent)"),
+    ],
+    "J17.1b": [
+        ("accept", "Accept it. 'I hear you. That is all I can give you.'",
+         "Rivers: 'Thank you. I did not expect that, and I needed it.' (Flag: accepted_rivers_apology)"),
+        ("refuse", "Refuse it. 'Sorry does not bring anyone back.'",
+         "Rivers: 'No. It does not. I know.' (Flag: refused_rivers_apology)"),
     ],
     "J15.3a": [
         ("love_you_too", "'I love you too.'",
@@ -1008,10 +1193,12 @@ TRIGGERS = {
     "TRG_J08_RobberyNight": ("stealth", (-2500, -1500, GROUND), (400, 400, 240), "J08.3", "Watch from the side of the house", {}),
     "TRG_J08_Khan": ("sight", (2500, -2500, GROUND), (300, 300, 240), "J08.4", "Timeline Sight: the Khan flash — shown, not played", {"hold": 3.0}),
     "TRG_J08_Debrief": ("dialogue", (2500, -2500, GROUND), (300, 300, 240), "J08.5", "", {}),
+    "TRG_J08A_Saw": ("dialogue", (2500, -2500, GROUND), (300, 300, 240), "J08.5a", "", {}),
     "TRG_J08_RiversWaits": ("hold", (-2500, -1500, GROUND), (400, 400, 240), "J08.6", "Rivers waits in the dark", {"hold": 4.0}),
     "TRG_J08_Ambush": ("combat", (-2500, -1500, GROUND), (400, 400, 240), "J08.7", "", {"waves": [2], "shooter": "rivers"}),
     "TRG_J08_IsabellaLives": ("objective", (-2500, -1500, GROUND), (300, 300, 240), "J08.8", "", {}),
     "TRG_J08_Collapse": ("hold", (-2500, -1500, GROUND), (300, 300, 240), "J08.9", "Crossing back", {"hold": 3.0}),
+    "TRG_J08A_Other": ("sight", (-2500, -1500, GROUND), (300, 300, 240), "J08.9a", "Timeline Sight: the other version of the night", {"hold": 3.0}),
     "TRG_J09_Persuade": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.1", "", {}),
     "TRG_J09A_Joke": ("dialogue", (1250, 1500, GROUND), (300, 300, 240), "J09.1a", "", {}),
     "TRG_J09_Chalk": ("puzzle", (1500, 1500, GROUND), (300, 300, 240), "J09.2", "", {"puzzle": "J09.2"}),
@@ -1044,6 +1231,9 @@ TRIGGERS = {
     "TRG_J11A_Rehearse2": ("objective", (0, 0, GROUND), (240, 240, 240), "J11.2a", "", {}),
     "TRG_J11A_Rehearse3": ("objective", (1500, 0, GROUND), (240, 240, 240), "J11.2a", "", {}),
     "TRG_J11_Choose": ("dialogue", (-1500, 0, GROUND), (300, 300, 240), "J11.3", "", {}),
+    "TRG_J11A_Map": ("dialogue", (-1250, 0, GROUND), (300, 300, 240), "J11.2b", "", {}),
+    "TRG_J11A_Names": ("dialogue", (-1500, 0, GROUND), (300, 300, 240), "J11.3a", "", {}),
+    "TRG_J11A_Route": ("dialogue", (-1500, 0, GROUND), (300, 300, 240), "J11.3b", "", {}),
     "TRG_J11B_Train": ("objective", (0, -2000, GROUND), (300, 300, 240), "J11B.1", "", {}),
     "TRG_J11B_Ripple": ("shift", (0, -2000, GROUND), (300, 300, 240), "J11B.2", "", {"to": (0, -2000, GROUND), "ripple": ("S2", "S2a")}),
     "TRG_J11B_Jump1": ("objective", (250, -2000, GROUND), (200, 200, 240), "J11B.3", "", {}),
@@ -1063,11 +1253,14 @@ TRIGGERS = {
     "TRG_J12_DNA": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3", "", {}),
     "TRG_J13_Breach": ("combat", (0, 0, GROUND), (500, 500, 240), "J13.1", "", {"waves": [3], "shooter": "josh"}),
     "TRG_J13A_Stand": ("combat", (250, 0, GROUND), (400, 400, 240), "J13.1a", "", {"waves": [1], "shooter": "josh"}),
+    "TRG_J13A_Name": ("dialogue", (250, 0, GROUND), (300, 300, 240), "J13.1b", "", {}),
     "TRG_J13_Smoke1": ("objective", (0, 0, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Smoke2": ("objective", (250, 250, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Smoke3": ("objective", (500, 500, GROUND), (240, 240, 240), "J13.2", "", {}),
     "TRG_J13_Knife": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3", "", {"timed": 10.0}),
     "TRG_J13A_Trust": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3a", "", {}),
+    "TRG_J13A_Smoke": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.2a", "", {}),
+    "TRG_J13A_Leader": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3b", "", {}),
     "TRG_J13B_Yard1": ("objective", (1000, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
     "TRG_J13B_Yard2": ("objective", (1250, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
     "TRG_J13B_Yard3": ("objective", (1500, -1000, GROUND), (240, 240, 240), "J13B.1", "", {}),
@@ -1093,13 +1286,17 @@ TRIGGERS = {
     "TRG_J15_Ava": ("objective", (-1000, -1000, GROUND), (300, 300, 240), "J15.4", "", {}),
     "TRG_J16_Spider": ("spider", (0, 0, GROUND), (600, 600, 240), "J16.1", "", {"hold": 5.0}),
     "TRG_J16A_Climb1": ("objective", (500, -200, GROUND), (200, 200, 240), "J16.1a", "", {}),
+    "TRG_J16A_Echo": ("dialogue", (500, -200, GROUND), (300, 300, 240), "J16.1b", "", {}),
     "TRG_J16A_Climb2": ("objective", (750, -200, GROUND), (200, 200, 240), "J16.1a", "", {}),
     "TRG_J16A_Climb3": ("objective", (1000, 0, GROUND), (200, 200, 240), "J16.1a", "", {}),
     "TRG_J16_Elevator": ("elevator", (1000, 0, GROUND), (400, 400, 240), "J16.2", "", {}),
+    "TRG_J16A_Song": ("dialogue", (1000, 0, GROUND), (300, 300, 240), "J16.2a", "", {}),
     "TRG_J16_Stairs1": ("objective", (1500, 0, GROUND), (240, 240, 240), "J16.3", "", {}),
     "TRG_J16_Stairs2": ("objective", (2000, 0, GROUND), (240, 240, 240), "J16.3", "", {}),
     "TRG_J17_Confront": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.1", "", {}),
     "TRG_J17A_Isabella": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.1a", "", {}),
+    "TRG_J17A_Apology": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.1b", "", {}),
+    "TRG_J17A_Lab": ("objective", (2500, 0, GROUND), (300, 300, 240), "J17.2a", "", {}),
     "TRG_J17_Suicide": ("objective", (2500, 0, GROUND), (300, 300, 240), "J17.2", "", {}),
     "TRG_J17_Portal": ("puzzle", (2500, 0, GROUND), (300, 300, 240), "J17.3", "", {"puzzle": "J17.3"}),
     "TRG_J17_Jump": ("shift", (2500, 0, GROUND), (300, 300, 240), "J17.4", "", {"to": (-2000, 0, GROUND), "ripple": ("S4", "S5")}),

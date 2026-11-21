@@ -193,12 +193,18 @@ ENDING_LENSES = [
     {"id": "known_face",
      "title": "The Known Face",
      "summary": "The Death Squad saw your face in the past, and the past remembers you."},
+    {"id": "witness",
+     "title": "The Witness",
+     "summary": "You told the squad leader what the flash showed — a child — and the war never let you take it back."},
     {"id": "remembered",
      "title": "The Remembered",
      "summary": "You saved three or more of history's dead — and history kept the receipt."},
     {"id": "family",
      "title": "The Family Saved",
      "summary": "A child lived in 1978 because you chose the child over the building."},
+    {"id": "named",
+     "title": "The Named",
+     "summary": "You learned a dying soldier's name in the warehouse, and the memorial lists it first."},
     {"id": "trusted",
      "title": "The Trusted",
      "summary": "The FAR trusted you with everything — and you were worth it."},
@@ -214,6 +220,9 @@ ENDING_LENSES = [
     {"id": "convoy",
      "title": "The Ambush",
      "summary": "The convoy went your way — ambush or sabotage, the Squad never saw it coming."},
+    {"id": "echo",
+     "title": "The Echo",
+     "summary": "You kept Ava's last words on the line, and the reset world still hears them."},
     {"id": "quiet_return",
      "title": "The Quiet Return",
      "summary": "You came home. The world is whole. That is the whole story."},
@@ -226,11 +235,18 @@ def ending_for(gs):
     earned = []
     if "squad_knows_josh" in gs.flags:
         earned.append("known_face")
+    # Sprint 8 (Josh deepening 2): the new lenses read the flags the
+    # new Josh dialogue choices set — telling the leader about the
+    # flash, learning the soldier's name, keeping Ava's last call.
+    if "told_squad_flash" in gs.flags:
+        earned.append("witness")
     saved_count = len([f for f in HISTORIC_SAVE_FLAGS if f in gs.flags])
     if saved_count >= 3:
         earned.append("remembered")
     if "saved_child_1978" in gs.flags:
         earned.append("family")
+    if "soldier_named" in gs.flags:
+        earned.append("named")
     trust = gs.far_trust
     if trust >= 6:
         earned.append("trusted")
@@ -242,6 +258,8 @@ def ending_for(gs):
         earned.append("caravan")
     if "convoy_ambush" in gs.flags or "convoy_sabotage" in gs.flags:
         earned.append("convoy")
+    if "ava_echo_kept" in gs.flags:
+        earned.append("echo")
     earned.append("quiet_return")
     by_id = {lens["id"]: lens for lens in ENDING_LENSES}
     primary = by_id[earned[0]]
@@ -265,7 +283,10 @@ KEPT_FLAGS_EXACT = frozenset(
     + ("squad_knows_josh", "squad_blind",
        "caravan_took_supplies", "caravan_let_pass",
        "convoy_ambush", "convoy_sabotage",
-       "saved_child_1978", "saved_building_1978"))
+       "saved_child_1978", "saved_building_1978",
+       # Sprint 8 (Josh deepening 2): the three lens flags are things
+       # the world remembers the player doing, so NG+ keeps them.
+       "told_squad_flash", "soldier_named", "ava_echo_kept"))
 
 
 def kept_flags(gs):
@@ -427,6 +448,22 @@ def validate_epilogue():
         errors.append("3-save ending missing 'remembered': %s" % e1["earned"])
     if "family" not in e1["earned"] or "erased" not in e1["earned"]:
         errors.append("known-face save missing family/erased lenses: %s" % e1["earned"])
+    # Sprint 8 (Josh deepening 2): the three new lenses, each from its
+    # own Josh choice flag — and NG+ keeps all three flags.
+    if len(ENDING_LENSES) != 12:
+        errors.append("ending lenses are %d, expected 12" % len(ENDING_LENSES))
+    gs1b = GS.GameState("E", "S5")
+    gs1b.flags.update({"told_squad_flash", "soldier_named", "ava_echo_kept"})
+    e1b = ending_for(gs1b)
+    for lens in ("witness", "named", "echo"):
+        if lens not in e1b["earned"]:
+            errors.append("Sprint 8 save missing lens %s: %s" % (lens, e1b["earned"]))
+    if e1b["primary"]["id"] != "witness":
+        errors.append("Sprint 8 save primary is %s, expected witness" % e1b["primary"]["id"])
+    ngs1b = new_game_plus(gs1b)
+    for f in ("told_squad_flash", "soldier_named", "ava_echo_kept"):
+        if f not in ngs1b.flags:
+            errors.append("NG+ dropped Sprint 8 lens flag %s" % f)
     # The walk: in order only, finishes, records the beats.
     w = EpilogueWalk(GS.GameState("E", "S5"))
     ok, _msg = w.advance("TRG_EP_Library")

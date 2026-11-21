@@ -27,15 +27,17 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 114 beats, 229 lines (complete)
+## Coverage — 133 beats, 267 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|
 | Intro (gala, night, board, lab) | P02, P02a, P04, P05, I01a, R01a, R02, R02a, S01a, S02, T03 | 22 |
 | Trial 1 | B03a | 2 |
-| Josh arc + epilogue | J08.5, J09.1, J09.1a, J09.3, J10.3a, J10.8, J11.3, J12.1a, J12.3, J13.1, J13.3, J13.3a, J14.2a, J15.3, J15.3a, J16.1a, J17.1, J17.1a, J18.2a, J19.2, J19.3a, J9B.1a, JE.2, JE.3, JE.8 | 51 |
-| Trials 2–7 | T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.3a, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T4B.2a, T4B.4, T4B.4a, T5B.2a, T5B.4, T5B.5a, T6B.2a, T6B.4, T6B.4b, T7B.2a, T7B.3, T7B.5a | 48 |
-| Anchors | A2B.5, A2B.7c, A3B.4, A4B.6, A4B.7b | 10 |
+| Josh arc + epilogue | J08.5, J08.5a, J09.1, J09.1a, J09.3, J10.3a, J10.8, J11.2b, J11.3, J11.3a, J11.3b, J12.1a, J12.3, J13.1, J13.1b, J13.2a, J13.3, J13.3a, J13.3b, J14.2a, J15.3, J15.3a, J16.1a, J16.1b, J16.2a, J17.1, J17.1a, J17.1b, J18.2a, J19.2, J19.3a, J9B.1a, JE.2, JE.3, JE.8 | 71 |
+| Trials 2–7 | T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.3a, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T4B.2a, T4B.4, T4B.4a, T5B.2a, T5B.4, T5B.5a, T6B.2a, T6B.4, T6B.4b, T7B.2a, T7B.3, T7B.5a | 60 |
+| Anchors | A2B.5, A2B.7c, A3B.4, A4B.6, A4B.7b | 16 |
+| Rescue anchors | R1B.2, R2B.2 | 4 |
+| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3 | 8 |
 | Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S2_SHELTER.B5, Q_S3_CARAVAN.B2, Q_S3_PRINT.B5, Q_S4_WINDOW.B5, Q_S5_LIBRARY.B5 | 42 |
 | Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5 | 42 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |

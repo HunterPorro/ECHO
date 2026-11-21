@@ -5,8 +5,8 @@ ends (chapter 7, timeline S1, headache +25 from the B11 snap-back)
 and runs ch. 7–11b — Josh wakes up remembering the original timeline,
 the Death Squad interludes, recruiting his friends, the Code Red
 Convoy, the sewer rehearsal, and the Severed Line — ending with
-chapter 12 (FAR recruitment) unlocked, not played. **47 beats, 2
-maps, 7 segments, ~45 minutes at a brisk pace (~55–60 if you read
+chapter 12 (FAR recruitment) unlocked, not played. **52 beats, 2
+maps, 7 segments, ~48 minutes at a brisk pace (~55–60 if you read
 everything and explore).** Everything in this doc is
 validator-checked: `vertical_slice_2.py` walks the whole path in data
 (dialogue, puzzles, both live ripples, the close) and
@@ -54,7 +54,7 @@ the stealth beats reset to their checkpoint on detection, never a death.
 | 6 | The Sewer Rehearsal (ch. 11) | J11.1, J11.1a, J11.2, J11.2a, J11.3 (5) | L_Josh_Sewers | 7 | The plan: place the 3 sewer steps (J11.1), link the 3 landmarks to their exits (J11.1a), rehearse the run twice, then the choice — protest now or FAR first. Are the two puzzles solvable from the map alone? |
 | 7 | Severed Line (ch. 11b) | J11B.1–J11B.7 (7) | L_Josh_Riverside | 6 | The train, the second live ripple (S2 → S2a, the paper-tear wave running ahead of the train), the outside climb, the girder under fire, the station erasing behind you. The slice ends here — does the player want chapter 12, or is the hour enough? |
 
-Walked in data (`vertical_slice_2.walk_slice2()`): 47 beats, 7
+Walked in data (`vertical_slice_2.walk_slice2()`): 52 beats, 11
 dialogue picks, 3 puzzles solved (J09.2, J11.1, J11.1a), ripples
 S1 → S2 then S2 → S2a, slice 1's end state (ch. 7 / S1 / headache
 25) → chapter 12, timeline S2a, headache 100 (the meter caps: 25

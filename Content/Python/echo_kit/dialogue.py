@@ -102,6 +102,90 @@ CHOICE_EFFECTS = {
         "flag": "knife_standoff_survived",
         "followup": "Dylan vouches for you. The knife lowers.",
     },
+    # Josh deepening 2 (Sprint 8 of 10): one real choice per new
+    # dialogue beat — the flag is what the present remembers, not a
+    # branch. The beat still ends the same way; the epilogue lenses
+    # (the_witness / the_named / the_echo) read three of these flags.
+    ("J08.5a", "tell_him"): {
+        "flag": "told_squad_flash",
+        "followup": "The leader carries it. The Squad never forgets what one of its own said.",
+    },
+    ("J08.5a", "stay_cold"): {
+        "flag": "stayed_cold_squad",
+        "followup": "Silence. The leader files it away, and the flash stays yours alone.",
+    },
+    ("J11.2b", "let_ava_mark"): {
+        "flag": "ava_marked_map",
+        "followup": "Ava's marks are on the plan now. The map remembers her hand.",
+    },
+    ("J11.2b", "mark_it_yourself"): {
+        "flag": "josh_marked_map",
+        "followup": "Your marks are on the plan. Ava lets you have this one.",
+    },
+    ("J11.3a", "ava_carries"): {
+        "flag": "carried_list_ava",
+        "followup": "The list is in Ava's pocket. She never loses anything.",
+    },
+    ("J11.3a", "charlie_carries"): {
+        "flag": "carried_list_charlie",
+        "followup": "The list is in Charlie's pocket. Jokes are how he carries things.",
+    },
+    ("J11.3b", "sewer_route"): {
+        "flag": "chose_sewer_route",
+        "followup": "The sewers it is. Charlie notes, for the record, that he warned you.",
+    },
+    ("J11.3b", "roof_route"): {
+        "flag": "chose_roof_route",
+        "followup": "The roofs it is. Charlie grins. The plan goes over, not under.",
+    },
+    ("J13.1b", "ask_name"): {
+        "flag": "soldier_named",
+        "followup": "Marek. The memorial will need it, and now it has it.",
+    },
+    ("J13.1b", "save_breath"): {
+        "flag": "soldier_unnamed",
+        "followup": "He rests. Somebody will remember anyway — that is what the crew is for.",
+    },
+    ("J13.2a", "confide"): {
+        "flag": "dylan_smoke_confided",
+        "followup": "Dylan carries what you said in the smoke. It is his now too.",
+    },
+    ("J13.2a", "stay_quiet"): {
+        "flag": "dylan_smoke_silent",
+        "followup": "After. Dylan holds onto the word, and the smoke, and the plan.",
+    },
+    ("J13.3b", "give_yours"): {
+        "flag": "josh_named_first",
+        "followup": "Josh. The leader has your name now, and the plan has two people in it.",
+    },
+    ("J13.3b", "hold_back"): {
+        "flag": "josh_held_name",
+        "followup": "Names are earned here. Yours stays yours, for now.",
+    },
+    ("J16.1b", "keep_echo"): {
+        "flag": "ava_echo_kept",
+        "followup": "Her voice, kept. The reset world still hears it.",
+    },
+    ("J16.1b", "let_go"): {
+        "flag": "ava_echo_let_go",
+        "followup": "Once was enough. The hall is quiet, and that is the answer.",
+    },
+    ("J16.2a", "hum_along"): {
+        "flag": "charlie_hummed",
+        "followup": "The elevator music, hummed by two. The crew is still laughing.",
+    },
+    ("J16.2a", "stay_quiet"): {
+        "flag": "charlie_silent",
+        "followup": "Charlie hums for both of you. Quietly. That counts.",
+    },
+    ("J17.1b", "accept"): {
+        "flag": "accepted_rivers_apology",
+        "followup": "He heard you. The apology landed, and the lab is quieter for it.",
+    },
+    ("J17.1b", "refuse"): {
+        "flag": "refused_rivers_apology",
+        "followup": "He nods. Sorry does not bring anyone back, and he knows it.",
+    },
     # Trials 2-3: the choices are flags the later chapters read, not
     # branches — the trial still ends the same way (the snap-back).
     # T2B.6 is the one Trial 2 dialogue beat (save the child or the

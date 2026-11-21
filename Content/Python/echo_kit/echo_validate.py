@@ -563,8 +563,8 @@ def _hub_levels():
 
 
 def _josh():
-    print("-- josh arc: 95 beats, chapters 7-19 + E, triggers in bounds --")
-    check(len(JB.BEATS) == 95, "josh beats are %d, expected 95" % len(JB.BEATS))
+    print("-- josh arc: 107 beats, chapters 7-19 + E, triggers in bounds --")
+    check(len(JB.BEATS) == 107, "josh beats are %d, expected 107" % len(JB.BEATS))
     ids = [b["id"] for b in JB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate josh beat ids")
     for chapter, (map_name, sid, _who) in JB.CHAPTERS.items():
@@ -630,7 +630,14 @@ def _josh():
           "J19.2 has a choice effect — the final-shot outcome is not Hunter's to decide here")
     # Death Squad interludes (ch. 8, 9 beats), Code Red Convoy (ch. 10,
     # 8 beats), Severed Line (ch. 11b, 7 beats) — the expanded chapters
-    check(len(JB.chapter_beats("8")) == 9, "ch. 8 has %d beats, expected 9" % len(JB.chapter_beats("8")))
+    check(len(JB.chapter_beats("8")) == 11, "ch. 8 has %d beats, expected 11" % len(JB.chapter_beats("8")))
+    # Josh deepening 2 (Sprint 8 of 10): the new beats are dialogue
+    # choices that change what the present remembers — ch. 11, 13,
+    # 16 and 17 each gained 2-3, all with real choice effects.
+    check(len(JB.chapter_beats("11")) == 8, "ch. 11 has %d beats, expected 8" % len(JB.chapter_beats("11")))
+    check(len(JB.chapter_beats("13")) == 8, "ch. 13 has %d beats, expected 8" % len(JB.chapter_beats("13")))
+    check(len(JB.chapter_beats("16")) == 6, "ch. 16 has %d beats, expected 6" % len(JB.chapter_beats("16")))
+    check(len(JB.chapter_beats("17")) == 7, "ch. 17 has %d beats, expected 7" % len(JB.chapter_beats("17")))
     check(len(JB.chapter_beats("10")) == 9, "ch. 10 has %d beats, expected 9" % len(JB.chapter_beats("10")))
     check(len(JB.chapter_beats("11b")) == 7, "ch. 11b has %d beats, expected 7" % len(JB.chapter_beats("11b")))
     # the Khan scene is a non-playable flash: sight hold, no combat
@@ -2040,7 +2047,7 @@ def _trials_anchors_deep2():
 def _hub_life():
     print("-- hub life (merged): 26 ambient NPCs, 22 district changes, 12 hub conversations, 5 hub echoes, 3 hub journals --")
     FAILURES.extend(HLV.validate_hub_life())
-    check(len(CX.CONVERSATIONS) == 42, "conversations are %d, expected 42 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 48, "conversations are %d, expected 48 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2 + 6 josh2)" % len(CX.CONVERSATIONS))
     check(len(CX.HUB_ECHOES) == 5, "hub echoes are %d, expected 5" % len(CX.HUB_ECHOES))
     check(len(CX.HUB_JOURNALS) == 3, "hub journals are %d, expected 3" % len(CX.HUB_JOURNALS))
     # every hub patrol exists, every hub prop / mannequin is in the hub level
@@ -2077,13 +2084,15 @@ def _collectibles():
     FAILURES.extend(CX.validate_collectibles())
     FAILURES.extend(CX.validate_detail4_collectibles())
     FAILURES.extend(CX.validate_hub2_collectibles())
+    FAILURES.extend(CX.validate_josh2_collectibles())
+    check(len(CX.JOSH2_CONVERSATIONS) == 6, "josh2 conversations are %d, expected 6" % len(CX.JOSH2_CONVERSATIONS))
     check(len(CX.HUB2_ECHOES) == 4, "hub2 echoes are %d, expected 4" % len(CX.HUB2_ECHOES))
     check(len(CX.HUB2_JOURNALS) == 4, "hub2 journals are %d, expected 4" % len(CX.HUB2_JOURNALS))
     check(len(CX.HUB2_CONVERSATIONS) == 4, "hub2 conversations are %d, expected 4" % len(CX.HUB2_CONVERSATIONS))
     check(len(CX.ECHOES) == 12, "echoes are %d, expected 12" % len(CX.ECHOES))
     check(len(CX.LEDGER_PAGES) == 10, "ledger pages are %d, expected 10" % len(CX.LEDGER_PAGES))
     check(len(CX.JOURNALS) == 8, "journals are %d, expected 8" % len(CX.JOURNALS))
-    check(len(CX.CONVERSATIONS) == 42, "conversations are %d, expected 42 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2)" % len(CX.CONVERSATIONS))
+    check(len(CX.CONVERSATIONS) == 48, "conversations are %d, expected 48 (12 + 12 hub + 6 deepen4 + 8 detail4 + 4 hub2 + 6 josh2)" % len(CX.CONVERSATIONS))
     check(len(CX.DETAIL4_ECHOES) == 4, "detail4 echoes are %d, expected 4" % len(CX.DETAIL4_ECHOES))
     check(len(CX.DETAIL4_JOURNALS) == 2, "detail4 journals are %d, expected 2" % len(CX.DETAIL4_JOURNALS))
     gs = GS.GameState()
@@ -2224,10 +2233,10 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 123 beats / 247 lines, speakers agree with the registry --")
+    print("-- vo script: 133 beats / 267 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 123, "VO script covers %d beats, expected 123" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 247, "VO script has %d lines, expected 247" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 133, "VO script covers %d beats, expected 133" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 267, "VO script has %d lines, expected 267" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2254,7 +2263,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 135, "subtitled beats are %d, expected 135" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 145, "subtitled beats are %d, expected 145" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -2286,7 +2295,7 @@ def _epilogue():
     print("-- epilogue: the walk, ending lenses, New Game+ --")
     FAILURES.extend(EP.validate_epilogue())
     check(len(EP.EPILOGUE_BEATS) == 6, "epilogue beats are %d, expected 6" % len(EP.EPILOGUE_BEATS))
-    check(len(EP.ENDING_LENSES) == 9, "ending lenses are %d, expected 9" % len(EP.ENDING_LENSES))
+    check(len(EP.ENDING_LENSES) == 12, "ending lenses are %d, expected 12" % len(EP.ENDING_LENSES))
     # JE.8 is subtitled and VO-covered through the shared tables.
     check("JE.8" in AC.all_subtitled_beats(), "epilogue dialogue JE.8 has no subtitles")
     check("JE.8" in AU.vo_lines(), "epilogue dialogue JE.8 has no VO placeholder")
@@ -2312,9 +2321,9 @@ def _slice():
 
 
 def _slice2():
-    print("-- vertical slice 2: Josh arc first hour, 47 beats, walk ch. 7/S1 -> ch. 12/S2a --")
+    print("-- vertical slice 2: Josh arc first hour, 52 beats, walk ch. 7/S1 -> ch. 12/S2a --")
     FAILURES.extend(VS2.validate_slice2())
-    check(len(VS2.SLICE2_BEATS) == 47, "slice 2 beats are %d, expected 47" % len(VS2.SLICE2_BEATS))
+    check(len(VS2.SLICE2_BEATS) == 52, "slice 2 beats are %d, expected 52" % len(VS2.SLICE2_BEATS))
     check(len(VS2.SEGMENTS) == 7, "slice 2 segments are %d, expected 7" % len(VS2.SEGMENTS))
     check(len(VS2.PLAY_MAPS) == 2, "slice 2 plays on %d maps, expected 2" % len(VS2.PLAY_MAPS))
 
@@ -2432,9 +2441,9 @@ def _combat_deep3():
 
 
 def _slice3():
-    print("-- vertical slice 3: Miami 1989 finale + epilogue walk, 25 beats, walk ch. 17/S4 -> ch. E/S5 --")
+    print("-- vertical slice 3: Miami 1989 finale + epilogue walk, 27 beats, walk ch. 17/S4 -> ch. E/S5 --")
     FAILURES.extend(VS3.validate_slice3())
-    check(len(VS3.SLICE3_BEATS) == 25, "slice 3 beats are %d, expected 25" % len(VS3.SLICE3_BEATS))
+    check(len(VS3.SLICE3_BEATS) == 27, "slice 3 beats are %d, expected 27" % len(VS3.SLICE3_BEATS))
     check(len(VS3.SEGMENTS) == 5, "slice 3 segments are %d, expected 5" % len(VS3.SEGMENTS))
     check(len(VS3.PLAY_MAPS) == 4, "slice 3 plays on %d maps, expected 4" % len(VS3.PLAY_MAPS))
 
@@ -2564,10 +2573,10 @@ def _hub_deep2():
 
 
 def _campaign():
-    print("-- full-campaign walk: P -> E, 154 beats, one save --")
+    print("-- full-campaign walk: P -> E, 166 beats, one save --")
     FAILURES.extend(CW.validate_campaign())
-    check(len(CW.CAMPAIGN_BEATS) == 154, "campaign beats are %d, expected 154" % len(CW.CAMPAIGN_BEATS))
-    check(len(CW.MIDDLE_BEATS) == 29, "campaign middle leg is %d beats, expected 29" % len(CW.MIDDLE_BEATS))
+    check(len(CW.CAMPAIGN_BEATS) == 166, "campaign beats are %d, expected 166" % len(CW.CAMPAIGN_BEATS))
+    check(len(CW.MIDDLE_BEATS) == 34, "campaign middle leg is %d beats, expected 34" % len(CW.MIDDLE_BEATS))
     check(len(CW.CAMPAIGN_CHAPTERS) == 25, "campaign chapters are %d, expected 25" % len(CW.CAMPAIGN_CHAPTERS))
     check(len(CW.PLAY_MAPS) == 11, "campaign plays on %d maps, expected 11" % len(CW.PLAY_MAPS))
 
@@ -2625,7 +2634,7 @@ def _performance():
     check(len(PF.MAP_BUDGET) == 39, "budget rows are %d, expected 39" % len(PF.MAP_BUDGET))
     check(PF.stage_within_budget("hub") == (613, 650, True), "hub stage is not 613/650 within budget")
     check(PF.stage_within_budget("historic") == (926, 1000, True), "historic stage is not 926/1000 within budget")
-    check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
+    check(PF.stage_within_budget("josh") == (578, 700, True), "josh stage is not 578/700 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
 
@@ -2817,6 +2826,67 @@ def _unreal_ready():
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
     check(UR.stage_readiness("trials")["beats"] == 105, "trials readiness is not 105 beats")
 
+
+def _josh_deep2():
+    print("-- josh deepening 2: 12 new Josh beats, 10 real choices, 3 ending lenses, 6 walk-and-talks --")
+    new_beats = ("J08.5a", "J08.9a", "J11.2b", "J11.3a", "J11.3b", "J13.1b",
+                 "J13.2a", "J13.3b", "J16.1b", "J16.2a", "J17.1b", "J17.2a")
+    check(len(JB.BEATS) == 107, "josh beats are %d, expected 107" % len(JB.BEATS))
+    for bid in new_beats:
+        b = JB.beat(bid)
+        check(b is not None, "new Josh beat %s is missing" % bid)
+        if b is not None:
+            check(b["trigger"] in JB.TRIGGERS and JB.TRIGGERS[b["trigger"]][3] == bid,
+                  "new Josh beat %s trigger does not resolve to it" % bid)
+    # Every new dialogue beat plays its pick and lands its flag in the
+    # shared save — the present remembers, never a branch.
+    picks = (("J08.5a", "tell_him", "told_squad_flash"),
+             ("J08.5a", "stay_cold", "stayed_cold_squad"),
+             ("J11.2b", "let_ava_mark", "ava_marked_map"),
+             ("J11.2b", "mark_it_yourself", "josh_marked_map"),
+             ("J11.3a", "ava_carries", "carried_list_ava"),
+             ("J11.3a", "charlie_carries", "carried_list_charlie"),
+             ("J11.3b", "sewer_route", "chose_sewer_route"),
+             ("J11.3b", "roof_route", "chose_roof_route"),
+             ("J13.1b", "ask_name", "soldier_named"),
+             ("J13.1b", "save_breath", "soldier_unnamed"),
+             ("J13.2a", "confide", "dylan_smoke_confided"),
+             ("J13.2a", "stay_quiet", "dylan_smoke_silent"),
+             ("J13.3b", "give_yours", "josh_named_first"),
+             ("J13.3b", "hold_back", "josh_held_name"),
+             ("J16.1b", "keep_echo", "ava_echo_kept"),
+             ("J16.1b", "let_go", "ava_echo_let_go"),
+             ("J16.2a", "hum_along", "charlie_hummed"),
+             ("J16.2a", "stay_quiet", "charlie_silent"),
+             ("J17.1b", "accept", "accepted_rivers_apology"),
+             ("J17.1b", "refuse", "refused_rivers_apology"))
+    for bid, tag, flag in picks:
+        gs = GS.GameState()
+        s = DLG.open_session(bid, JB.DIALOGUE[bid], "tag_text_response")
+        effect = DLG.record_choice(gs, bid, s.pick(tag))
+        check(effect.get("flag") == flag, "%s/%s set flag %s, expected %s"
+              % (bid, tag, effect.get("flag"), flag))
+        check(flag in gs.flags, "%s flag %s not in game state" % (bid, flag))
+    # The three new lenses are earned by exactly those flags, and the
+    # walk-and-talks react to the new beats in the right states.
+    gs = GS.GameState("E", "S5")
+    gs.flags.update({"told_squad_flash", "soldier_named", "ava_echo_kept"})
+    earned = EP.ending_for(gs)["earned"]
+    for lens in ("witness", "named", "echo"):
+        check(lens in earned, "Sprint 8 save did not earn lens %s: %s" % (lens, earned))
+    check(len(CX.JOSH2_CONVERSATIONS) == 6, "josh2 conversations are %d, expected 6"
+          % len(CX.JOSH2_CONVERSATIONS))
+    # No new beat touches a fixed point, resolves Q1, or changes a
+    # trial outcome — the choices change what the present remembers.
+    check("J19.2" not in [b["id"] for b in JB.BEATS if b["id"] in new_beats],
+          "deepening 2 rewrote the J19.2 argument")
+    check(("J19.2", "kill_him") not in DLG.CHOICE_EFFECTS
+          and ("J19.2", "spare_him") not in DLG.CHOICE_EFFECTS,
+          "J19.2 gained a choice effect — the final-shot outcome is Hunter's call")
+    check(("J15.3a", "love_you_too") not in DLG.CHOICE_EFFECTS,
+          "J15.3a gained a choice effect — Ava's death is a fixed point")
+
+
 def main():
     print("== echo_validate: full playable game ==")
     DP.register()
@@ -2890,12 +2960,13 @@ def main():
     _traversal_puzzles_deep3()
     _performance()
     _unreal_ready()
+    _josh_deep2()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2")
     return 0
 
 

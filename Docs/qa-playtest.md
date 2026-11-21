@@ -15,8 +15,8 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 582 beats total —
-intro 33, Trial 1 20, Trials 2–7 105, Josh arc 95, hub quests 140,
+Counts (Nov 21, 2026, all validated offline): 594 beats total —
+intro 33, Trial 1 20, Trials 2–7 105, Josh arc 107, hub quests 140,
 anchors 40, historic 132, rescue 11, epilogue 6. 47 quests (32 hub + 15 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -91,11 +91,11 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TD2-05 | Deepening 2: new patrols `trials_saved_block` (T2 map) and `trials_plaza_guard` (T7 map) | Walk the block / the plaza; the patrol loops its waypoints and stays inside the map | NOT RUN |
 | TD2-06 | Deepening 2: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
 
-### Josh arc (ch. 7–19 + E) — 95 beats, 5 maps
+### Josh arc (ch. 7–19 + E) — 107 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | J-01 | Ch. 7: Josh remembers the original timeline | Check the opening beats land the premise (his dad alive) | NOT RUN |
-| J-02 | Ch. 8 Death Squad interludes (9 beats) | Khan flash is Timeline Sight only — no input, no combat, no choice | NOT RUN |
+| J-02 | Ch. 8 Death Squad interludes (11 beats) | Khan flash is Timeline Sight only — no input, no combat, no choice; J08.5a is the first real choice in the squad's skin, J08.9a is the other timeline held on screen | NOT RUN |
 | J-03 | Ch. 10 Code Red Convoy (9 beats): ram / PIT / defib / helicopter | `D.ram()` / `D.pit()` / `D.defib()` / `D.heli()`; check the convoy state machine reaches the gates | NOT RUN |
 | J-04 | Ch. 11b Severed Line (7 beats) | Check the set-piece camera rails + slow motion | NOT RUN |
 | J-05 | Ch. 13b field rig unlock: no time travel before it | `D.travel("A2")` before 13b: refused, "No field rig yet" | NOT RUN |
@@ -106,6 +106,22 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-10 | Ch. 18–19 + Epilogue: 1989 Miami, the finale | Check the Miami palette (golden-hour pastels) + the finale ends on black (Q1 open — the final library shot is Hunter's call) | NOT RUN |
 | J-11 | Traversal: 16 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops, FAR yard wall, Miami roof run, campus roof escape, school fire escape, hub alley climb, campus lab ducts, FAR barn loft, Miami bleacher run, gala catwalk) | `D.climb()`; `D.open_route("<id>")` opens any route from the console; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
+
+### Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks
+| # | Case | How | Status |
+|---|---|---|---|
+| JD2-01 | J08.5a tell him vs stay cold (ch. 8, as Unit 14) | Pick each option: `told_squad_flash` / `stayed_cold_squad` lands in the shared save and the present remembers it; the ambush and the collapse still play unchanged | NOT RUN |
+| JD2-02 | J11.2b / J11.3a / J11.3b sewer choices (ch. 11) | Ava marks the map vs Josh marks it; Ava carries the protesters' names vs Charlie carries them; sewer route vs roof route — each pick records its flag and the rehearsal still funnels to ch. 12 | NOT RUN |
+| JD2-03 | J13.1b / J13.2a / J13.3b (ch. 13) | Ask the soldier's name (Marek) vs save your breath; confide in Dylan in the smoke vs stay quiet; give your name to the FAR leader vs hold it back — each pick records its flag | NOT RUN |
+| JD2-04 | J16.1b / J16.2a (ch. 16) | Keep Ava's echo on comms vs let it go; hum along with Charlie in the elevator vs stay quiet — each pick records its flag | NOT RUN |
+| JD2-05 | J17.1b / J17.2a (ch. 17) | Accept Rivers' apology vs refuse it; the lab after plays quiet either way and the portal-date puzzle still follows | NOT RUN |
+| JD2-06 | J08.9a the other timeline (ch. 8) | Shown, never played: a 3 s Timeline Sight hold, no input, no choice, no ripple, no fixed-point touch | NOT RUN |
+| EL2-01 | Ending lens the_witness | A save with `told_squad_flash` earns the witness lens; without it, it does not | NOT RUN |
+| EL2-02 | Ending lens the_named | A save with `soldier_named` earns the named lens; the memorial reads the name | NOT RUN |
+| EL2-03 | Ending lens the_echo | A save with `ava_echo_kept` earns the echo lens; without it, it does not | NOT RUN |
+| EL2-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
+| EL2-05 | Full-campaign walk ending is now The Witness (main path only) | The new Josh choices earn witness/named/echo on the main path, so the default ending changed from The Erased — witness outranks erased in LENS_ORDER; the erased lens is still earned | NOT RUN |
+| EL2-06 | Six josh2 walk-and-talks react to timeline state | Ava's two (sewers, roof) are offered before ch. 15 only; Dylan's smoke talk reads `sided_dylan_ch9` / `backed_charlie_ch9`; Charlie's elevator song and the FAR leader hatch read the flags the new beats set | NOT RUN |
 
 ### Hub + side quests — 47 quests (32 hub + 15 historic), 140 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
@@ -126,7 +142,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD2-02 | Hub deepening 2 closes change the present | Complete Q_S0_GALA in S0, move to S1, check the plaza still carries the Echo banners; complete Q_S4_WINDOW in S4, move to S5, check the lamp burns in the Riverside window | NOT RUN |
 | HD2-03 | Hub deepening 2 dialogues are tone-only | Pick either option on each new B5 dialogue; check no flag is set and no choice effect fires | NOT RUN |
 | HD2-04 | Hub deepening 2 encounters: 8 new (baker, fisher, sweeper, doctor, pressman, elder, gardener, driver) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD2-05 | Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hb2_gala_ticket` in S0 (Timeline Sight), read `hb2_journal_library` at ch. E, open `hb2_conv_ava_window` in S4; check the Journal shows 46 Echoes / 35 journals / 42 conversations | NOT RUN |
+| HD2-05 | Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hb2_gala_ticket` in S0 (Timeline Sight), read `hb2_journal_library` at ch. E, open `hb2_conv_ava_window` in S4; check the Journal shows 46 Echoes / 35 journals / 48 conversations | NOT RUN |
 | HD2-06 | Hub deepening 2 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 40 beats, 5 maps
@@ -236,7 +252,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (135 subtitled, 123 VO) — the 21 historic dialogue beats
+   ARE covered (145 subtitled, 133 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -289,13 +305,13 @@ offline validator can see is a data bug: fix the data, re-run the
 validator, record the fix in `COOPER_BUILD_NOTES.md` with the section
 that caught it.
 
-### Vertical slice 2 (ch. 7–11b) — 46 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)
+### Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)
 | # | Case | How | Status |
 |---|---|---|---|
-| VS2-01 | One build: `ECHO_STAGES=slice2` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice2`: 0 failures, >= 46 trigger volumes, >= 46 notes, 5 PlayerStarts | NOT RUN |
+| VS2-01 | One build: `ECHO_STAGES=slice2` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice2`: 0 failures, >= 52 trigger volumes, >= 52 notes, 5 PlayerStarts | NOT RUN |
 | VS2-02 | Play the whole slice in order, ch. 7 → 11b, no console chapter jumps | PIE Riverside → Sewers → Riverside in order; the director activates each next chapter itself (GAP-3 fix) — it must never stall with beat None after a chapter's last beat | NOT RUN |
 | VS2-03 | Same-map chapter flow (7 → 8 → 9 → 9b → 10 on Riverside) | Finish each chapter's last beat; the next chapter's first beat starts immediately, no `D.start_chapter()` typed | NOT RUN |
-| VS2-04 | Cross-map chapter flow (10 → 11 Sewers, 11 → 11b Riverside) | Finish J10.8 / J11.3, load the other map, PIE: the next chapter starts from the save (GAP-3 fix) — no replay of the finished chapter, no stall | NOT RUN |
+| VS2-04 | Cross-map chapter flow (10 → 11 Sewers, 11 → 11b Riverside) | Finish J10.8 / J11.3b, load the other map, PIE: the next chapter starts from the save (GAP-3 fix) — no replay of the finished chapter, no stall | NOT RUN |
 | VS2-05 | J07.5 live ripple end to end: S1 → S2, 12 s, headache +25 | Check the headache vignette pulses, the save records S2, the ripple log prints, and J07.5 does not replay on reload | NOT RUN |
 | VS2-06 | J11B.2 live ripple end to end: S2 → S2a, paper-tear wave ahead of the train | Same as VS2-05 for the second ripple; check the S2a state diff lands (wall / posters / convoy per state_diffs) | NOT RUN |
 | VS2-07 | J08.9 collapse costs +25 headache (GAP-4 fix) | Play J08.9: headache rises 25 on the collapse, not 0 — check the meter before and after | NOT RUN |
@@ -303,7 +319,7 @@ that caught it.
 | VS2-09 | Sewer puzzles: J11.1 (place 3 steps) and J11.1a (link 3 landmarks) | Solve both from the map alone, no hint; wrong links teach rather than punish (`D.hint()` after 2 wrong) | NOT RUN |
 | VS2-10 | J11.3 choice: protest now vs FAR first | Pick each option: both funnel to chapter 12 (protest now gets Dylan's redirect, "We need the F.A.R.") — neither strands the player | NOT RUN |
 | VS2-11 | Headache meter hits 100 by J11B.7 | Play the slice straight through: the meter caps at 100 before the close. Note whether that feels like a cost or like nothing — no gameplay consequence exists at 100 today (Hunter's design call, not a bug) | NOT RUN |
-| VS2-12 | Slice 2 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice2` | Both must still pass with 46 beats before the next playtest counts | NOT RUN |
+| VS2-12 | Slice 2 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice2` | Both must still pass with 52 beats before the next playtest counts | NOT RUN |
 
 ### Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16
 | # | Case | How | Status |
@@ -317,10 +333,10 @@ that caught it.
 | CE-07 | CE_ch16_stairwell_breach (J16.3): 6 rounds vs 5 enemies on Hard | Play on Hard: the third wave cannot be shot through — check the director offers duck / run and the fight is finishable that way | NOT RUN |
 | CE-08 | CE_ch16_spider_nest (J16.1): hold breath through the sweep | `D.breath()` while the beam is on you; sweep 12 s Story / 8 s Standard / 6 s Hard; spotted resets to the desk; the scaffold route (J16.1a) is the way over it | NOT RUN |
 
-### Vertical slice 3 (ch. 17–19 + E) — 24 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)
+### Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)
 | # | Case | How | Status |
 |---|---|---|---|
-| VS3-01 | One build: `ECHO_STAGES=slice3` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice3`: 0 failures, >= 24 trigger volumes, >= 24 notes, 5 PlayerStarts | NOT RUN |
+| VS3-01 | One build: `ECHO_STAGES=slice3` builds all 5 Josh maps | Run the build, then `python3 Kit/tools/mock_run.py slice3`: 0 failures, >= 27 trigger volumes, >= 27 notes, 5 PlayerStarts | NOT RUN |
 | VS3-02 | Play the whole slice in order, ch. 17 → E, no console chapter jumps | PIE Campus → Miami → Gala in order; the director activates each next chapter itself (GAP-3 fix) — it must never stall with beat None after a chapter's last beat | NOT RUN |
 | VS3-03 | Cross-map chapter flow (17 Campus → 18 Miami, 19 Miami → E Gala, E Gala → walk Riverside) | Finish J17.4 / J19.4 / JE.3, load the next map, PIE: the next chapter starts from the save — no replay of the finished chapter, no stall | NOT RUN |
 | VS3-04 | J17.4 live ripple end to end: S4 → S5, 12 s, headache +25 | Check the headache vignette pulses, the save records S5, the ripple log prints, and J17.4 does not replay on reload | NOT RUN |
@@ -331,7 +347,7 @@ that caught it.
 | VS3-09 | JE.2 timed speech: 10 s | Give the speech; on timeout the first option is picked; both options reach JE.3 | NOT RUN |
 | VS3-10 | Epilogue walk JE.4–JE.9 (GAP-5 fix) | After JE.3, load L_Josh_Riverside and arm the epilogue director: the walk starts itself; out-of-order triggers are refused; JE.8 opens its dialogue and the face variant matches the save (squad_knows_josh vs default) | NOT RUN |
 | VS3-11 | Cold-save ending: play the slice cold (no historic saves) | JE.5's library is empty and the ending screen is only The Quiet Return | NOT RUN |
-| VS3-12 | Slice 3 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice3` | Both must still pass with 24 beats before the next playtest counts | NOT RUN |
+| VS3-12 | Slice 3 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice3` | Both must still pass with 27 beats before the next playtest counts | NOT RUN |
 
 ### Side deepening (quest_beats.py) — Q_LAB_HARBOR, Q_LAB_CAMPUS, Q_FAR_CONVOY, 3 → 6 beats each
 | # | Case | How | Status |
@@ -340,7 +356,7 @@ that caught it.
 | SC-02 | Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out | Play the chain in S4: B4 holds 5 s while the spider sweeps; B5 dialogue (ask / plead, tone-only); B6 walks out; hub consequence: the archive shelf is empty in S5 | NOT RUN |
 | SC-03 | Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report | Play the chain in S3/S3a after EITHER B2 branch (ambush or sabotage): B4 holds 10 s watching the road, B5 is the manifest collectible, B6 reports to the safe house; hub consequence: the north road stays empty in S3a | NOT RUN |
 
-### Full-campaign walk (campaign_walk.py) — P → E, one save, 152 beats
+### Full-campaign walk (campaign_walk.py) — P → E, one save, 166 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | CW-01 | One build: `ECHO_STAGES=all` builds everything | Run the build, then `python3 Kit/tools/mock_run.py all`: 0 failures | NOT RUN |
@@ -352,9 +368,9 @@ that caught it.
 | CW-07 | J13.3 timed knife dialogue: 10 s | A wrong answer retries, never a death; on timeout the first option is picked; both paths reach J13.3a | NOT RUN |
 | CW-08 | J14.4 sight hold, J15.3a Ava's last call, J15.4 fixed point | J14.4 adds +3 headache; J15.3a's pick is recorded; J15.4 has no save branch — Ava's death stands | NOT RUN |
 | CW-09 | GAP-7: detour via T6 to S3a, then J13C.2 | No second ripple wave, no second +25 headache; the beat completes and the player teleports | NOT RUN |
-| CW-10 | Ending: main-path-only run ends on The Erased | Earned erased + quiet_return, library empty; compare with a cold slice-3 run, which earns only The Quiet Return | NOT RUN |
+| CW-10 | Ending: main-path-only run ends on The Witness | Earned witness + named + erased + echo + quiet_return, library empty; compare with a cold slice-3 run, which earns only The Quiet Return | NOT RUN |
 | CW-11 | Headache cap: headache hits 100 by ch. 11b and stays there to E | Confirm nothing breaks (no blackout, no forced rest — the cap has no consequence today) | NOT RUN |
-| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 152 beats before the next playtest counts | NOT RUN |
+| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 166 beats before the next playtest counts | NOT RUN |
 
 ### Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each
 | # | Case | How | Status |
@@ -374,7 +390,7 @@ that caught it.
 | D4-06 | Model placements: 13 placements for the 4 new models (plant 4, bookshelf 3, radio 2, clock 4) | In PIE: plants in gala / home / office / Miami, bookshelves in home / office / Miami library, radios on the FAR and lab benches, clocks in home hallway / office / Miami / hub bodega — all sit on surfaces, none float | NOT RUN |
 | D4-07 | Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5) | Collect each in PIE in its state: the journal shows 46 Echoes total; the blue tile text calls out that the gala pattern tile was never this blue | NOT RUN |
 | D4-08 | Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18 | Before ch. 7 the deli journal is locked; at ch. 7 it reads; before ch. 18 the dance journal is locked; at ch. 18 it reads; journal shows 26 journals total | NOT RUN |
-| D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 42 conversations total | NOT RUN |
+| D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 48 conversations total | NOT RUN |
 | D4-10 | Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub) | In PIE: gala plaza has a real night sky with the hall key staying warm; Chicago reads as overcast daylight; Miami sun stays the key with a cool fill off the blue floor; hub lawn reads in daylight | NOT RUN |
 | D5-01 | Walnut is pale, not dark: gala stage trim / home desk (`MI_Walnut_Black`, #AB947E) | In PIE, gala stage edge and Rivers home desk: the wood reads pale tan, not dark walnut — if it reads dark, the wrong material was applied; the dark-wood need is still open, do not fake it by darkening the instance | NOT RUN |
 | D5-02 | Leather reads as leather: gala seats / home armchairs and sofa (`MI_Leather_Brown`, #502D0F) | In PIE, gala seat row and home armchairs: dark brown leather with a soft sheen, not cloth or flat brown — sit the camera at seat height and check the roughness response under the warm key | NOT RUN |

@@ -6,7 +6,7 @@ snap-back) and runs ch. 7-11b — Josh wakes up remembering the
 original timeline, the Death Squad interludes, recruiting his
 friends, the Code Red Convoy, the sewer rehearsal, and the Severed
 Line — ending with chapter 12 (FAR recruitment) unlocked, not
-played. It is 47 beats across 2 maps, and it is the only part of the
+played. It is 52 beats across 2 maps, and it is the only part of the
 Josh arc that is meant to be judged as a demo before anything else
 in the arc is built.
 
@@ -96,14 +96,17 @@ SEGMENTS = [
               "like the world breaking, or like a lighting change?",
      "cut": "No hub free-roam before the ripple; the hub is a separate playtest."},
     {"id": "squad", "title": "Death Squad Interludes (ch. 8)", "map": "L_Josh_Riverside",
-     "beats": ["J08.1", "J08.2", "J08.3", "J08.4", "J08.5", "J08.6",
-               "J08.7", "J08.8", "J08.9"],
-     "est_minutes": 8,
+     "beats": ["J08.1", "J08.2", "J08.3", "J08.4", "J08.5", "J08.5a", "J08.6",
+               "J08.7", "J08.8", "J08.9", "J08.9a"],
+     "est_minutes": 9,
      "judge": "Played as Unit 14: the breach, the Khan flash (shown, "
               "never played — no input exists), Rivers waiting in the "
               "dark, the ambush that saves Isabella, the collapse back. "
               "Does playing the other side land as dread, or does it "
-              "feel like a cutscene with a gun in it?",
+              "feel like a cutscene with a gun in it? J08.5a is the first "
+              "real choice in the squad's skin (tell him what you saw, or stay "
+              "cold) and J08.9a is the other timeline held on screen for 3 s, "
+              "shown, never played - the present remembers the pick.",
      "cut": "J08.4 is a Timeline Sight vision only — no choice, no combat, no kill input, ever."},
     {"id": "friends", "title": "Recruiting Friends (ch. 9)", "map": "L_Josh_Riverside",
      "beats": ["J09.1", "J09.1a", "J09.2", "J09.3", "J09.3a", "J09.4"],
@@ -130,12 +133,16 @@ SEGMENTS = [
               "feel like a chase, or like a corridor with sirens?",
      "cut": "No BP_Convoy: J10.1 is a walk fallback and the director says so in game."},
     {"id": "sewers", "title": "The Sewer Rehearsal (ch. 11)", "map": "L_Josh_Sewers",
-     "beats": ["J11.1", "J11.1a", "J11.2", "J11.2a", "J11.3"],
-     "est_minutes": 7,
+     "beats": ["J11.1", "J11.1a", "J11.2", "J11.2a", "J11.2b", "J11.3",
+               "J11.3a", "J11.3b"],
+     "est_minutes": 9,
      "judge": "The plan: place the 3 sewer steps (J11.1), link the 3 "
               "landmarks to their exits (J11.1a), rehearse the run "
               "twice, then the choice — protest now or FAR first. Are "
-              "the two puzzles solvable from the map alone?",
+              "the two puzzles solvable from the map alone? J11.2b is whose "
+              "marks go on the map (Ava's, or Josh's), J11.3a is who carries "
+              "the protesters' names, J11.3b is sewer or roof - three small "
+              "choices the present will remember when the march happens.",
      "cut": "The rehearsal is simulated, not the real infiltration: the real sewer run is ch. 14."},
     {"id": "severed", "title": "Severed Line (ch. 11b)", "map": "L_Josh_Riverside",
      "beats": ["J11B.1", "J11B.2", "J11B.3", "J11B.4", "J11B.5",
@@ -181,7 +188,7 @@ def walk_slice2(choices=None, gs=None):
     """Walk the whole slice in data, in order, from slice 1's end state.
 
     `choices`: optional {beat_id: tag or 1-based index} — the picks to
-    make at the 7 dialogue beats. Default is the first option at every
+    make at the 11 dialogue beats. Default is the first option at every
     beat (the same default the timed beats fall back to).
 
     Mirrors what the Josh director does, beat for beat:
@@ -319,7 +326,7 @@ def validate_slice2():
     # 1. The slice is exactly the Josh ch. 7-11b beats, in order.
     want = [b["id"] for b in JB.BEATS if b["chapter"] in SLICE_CHAPTERS]
     check(SLICE2_BEATS == want, "SLICE2_BEATS is not josh ch. 7-11b in order")
-    check(len(SLICE2_BEATS) == 47, "slice 2 is %d beats, expected 47" % len(SLICE2_BEATS))
+    check(len(SLICE2_BEATS) == 52, "slice 2 is %d beats, expected 52" % len(SLICE2_BEATS))
     check(len(set(SLICE2_BEATS)) == len(SLICE2_BEATS), "slice 2 has duplicate beat ids")
 
     # 2. Every slice beat has a trigger, a map on the play path, and its
@@ -423,14 +430,14 @@ def validate_slice2():
     except OSError as exc:
         errors.append("cannot read josh_runtime.py: %s" % exc)
 
-    # 9. The walk itself: slice 1's end state -> 47 beats -> chapter
+    # 9. The walk itself: slice 1's end state -> 52 beats -> chapter
     #    12, S2a, headache 100 (the meter caps: 25 start + 20 sight
     #    holds + 25 + 25 ripples + 25 collapse = 120, clamped to 100),
     #    7 dialogue picks, 4 puzzles, both ripples played.
     try:
         summary = walk_slice2()
-        check(len(summary["beats"]) == 47,
-              "walk finished %d beats, expected 47" % len(summary["beats"]))
+        check(len(summary["beats"]) == 52,
+              "walk finished %d beats, expected 52" % len(summary["beats"]))
         check(summary["chapter"] == "12",
               "walk ends at chapter %s, expected 12" % summary["chapter"])
         check(summary["timeline_sid"] == "S2a",
@@ -441,8 +448,8 @@ def validate_slice2():
               "walk ripples are %s, expected S1->S2 then S2->S2a" % summary["ripples"])
         check("intro_complete" in summary["flags"] and "trial1_complete" in summary["flags"],
               "walk lost the slice 1 handoff flags")
-        check(len(summary["dialogue_picks"]) == 7,
-              "walk made %d dialogue picks, expected 7" % len(summary["dialogue_picks"]))
+        check(len(summary["dialogue_picks"]) == 11,
+              "walk made %d dialogue picks, expected 11" % len(summary["dialogue_picks"]))
         check(summary["puzzles_solved"] == ["J07.1a", "J09.2", "J11.1", "J11.1a"],
               "walk solved puzzles %s, expected J07.1a/J09.2/J11.1/J11.1a"
               % summary["puzzles_solved"])
@@ -464,7 +471,7 @@ def main():
     summary = walk_slice2()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 47 beats, 7 segments, walk ch. 7/S1 -> ch. 12/S2a, headache 100 (capped)")
+    print("PASSED: 52 beats, 7 segments, walk ch. 7/S1 -> ch. 12/S2a, headache 100 (capped)")
     return 0
 
 

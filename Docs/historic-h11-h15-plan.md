@@ -88,11 +88,11 @@ objective, the dialogue, and the field note (historic_note_14).
 
 ## Campaign totals after this sprint
 
-- **582 beats** (intro 33, Trial 1 20, Trials 2–7 105, Josh 95,
+- **594 beats** (intro 33, Trial 1 20, Trials 2–7 105, Josh 107,
   hub quests 140, anchors 40, historic 132, rescue 11, epilogue 6),
-  **710 triggers**, **47 quests** (32 hub + 15 historic).
-- **135 subtitled beats** (118 dialogue + 21 narration, 4 beats both),
-  **108 VO beats / 217 lines** (103 dialogue + 5 barks, placeholders
+  **722 triggers**, **47 quests** (32 hub + 15 historic).
+- **145 subtitled beats** (128 dialogue + 21 narration, 4 beats both),
+  **133 VO beats / 267 lines** (128 dialogue + 5 barks, placeholders
   only — no recording exists).
 - Journal: **42 Echoes / 10 Ledger / 31 journals / 38 conversations**.
 - Mock: historic 926 actors (was 631), 0 failures; hub 499, intro

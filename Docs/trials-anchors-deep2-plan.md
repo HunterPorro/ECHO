@@ -4,6 +4,9 @@ Nov 21, 2026. Trials 93 → 105 beats, anchors 34 → 40. Campaign
 582 beats (610 in the data with the 28 Rivers interludes),
 710 triggers, 135 subtitled, 123 VO beats / 247 lines.
 
+(Note: superseded by the Josh deepening 2 sprint, same day — 594
+beats, 722 triggers, 145 subtitled, 133 VO beats / 267 lines.)
+
 ## What was built
 
 Every trial and anchor gains a post-close reflection: a real-choice

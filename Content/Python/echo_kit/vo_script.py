@@ -1384,6 +1384,114 @@ def _response_speaker(beat_id, line_id, response):
     return head.split()[-1]
 
 
+# -- Josh deepening 2 (Sprint 8 of 10) --------------------------------
+# One real choice per new Josh dialogue beat. Full spoken lines, in
+# character voice, no em dashes, status always "scripted — no
+# recording yet".
+VO_SCRIPT.update({
+    "J08.5a": [
+        {"line_id": "J08.5a.1", "speaker": "Squad Leader",
+         "text": "Then we carry it. Together, or not at all. That is what a unit is for, and you are one of us now.",
+         "direction": "Squad Leader, quiet. He has already decided to carry it too.",
+         "status": SCRIPTED},
+        {"line_id": "J08.5a.2", "speaker": "Squad Leader",
+         "text": "Good. Stay cold. That is the job, and the only way anyone here gets home tonight.",
+         "direction": "Squad Leader, flat, approving. He has already moved on.",
+         "status": SCRIPTED},
+    ],
+    "J11.2b": [
+        {"line_id": "J11.2b.1", "speaker": "Ava",
+         "text": "Good. Now it is a plan, not a guess. My marks, my building, and we are going in together.",
+         "direction": "Ava, pencil in hand. Certain, and a little proud of it.",
+         "status": SCRIPTED},
+        {"line_id": "J11.2b.2", "speaker": "Ava",
+         "text": "Fine. But my mark was better, and when it matters, you will wish you had let me hold the pencil.",
+         "direction": "Ava, teasing, not angry. She lets him have the pencil.",
+         "status": SCRIPTED},
+    ],
+    "J11.3a": [
+        {"line_id": "J11.3a.1", "speaker": "Dylan",
+         "text": "She never loses anything. That is why it is hers, and that is why the march trusts her with the names.",
+         "direction": "Dylan, matter of fact. Ava is the safe pair of hands.",
+         "status": SCRIPTED},
+        {"line_id": "J11.3a.2", "speaker": "Dylan",
+         "text": "He will keep it safe. Jokes are how he carries things, and he has never dropped one yet.",
+         "direction": "Dylan, half smiling. Charlie is chaos, but reliable chaos.",
+         "status": SCRIPTED},
+    ],
+    "J11.3b": [
+        {"line_id": "J11.3b.1", "speaker": "Charlie",
+         "text": "Fine. But when it floods, I get to say I told you so, and I will say it in writing, so nobody forgets.",
+         "direction": "Charlie, mock wounded. He will say it, and they know it.",
+         "status": SCRIPTED},
+        {"line_id": "J11.3b.2", "speaker": "Charlie",
+         "text": "Yes! Roofs. I knew you would come around. The sewers flood, the roofs do not, and I am a genius.",
+         "direction": "Charlie, triumphant. The roof route is his, and he knows it.",
+         "status": SCRIPTED},
+    ],
+    "J13.1b": [
+        {"line_id": "J13.1b.1", "speaker": "Dylan",
+         "text": "His name is Marek. Remember it. The memorial will need it, and now it has it, because you asked.",
+         "direction": "Dylan, kneeling. A name is the whole of it.",
+         "status": SCRIPTED},
+        {"line_id": "J13.1b.2", "speaker": "Dylan",
+         "text": "He nods. Somebody will remember anyway. That is what we are for, and that is why we are here.",
+         "direction": "Dylan, quiet. The remembering is the job now.",
+         "status": SCRIPTED},
+    ],
+    "J13.2a": [
+        {"line_id": "J13.2a.1", "speaker": "Dylan",
+         "text": "Good. Scared is honest. Now we go, and we go together, and that is the whole plan, Josh.",
+         "direction": "Dylan, in the smoke. Honest, and steady.",
+         "status": SCRIPTED},
+        {"line_id": "J13.2a.2", "speaker": "Dylan",
+         "text": "After. He holds onto that word like a rope, and the smoke, and the plan, and the hatch ahead.",
+         "direction": "Dylan, holding the word. After is the promise.",
+         "status": SCRIPTED},
+    ],
+    "J13.3b": [
+        {"line_id": "J13.3b.1", "speaker": "FAR Leader",
+         "text": "Josh. Good. A name is a start, and a start is all this plan has ever needed.",
+         "direction": "FAR Leader, the knife going away. A name is trust, of a kind.",
+         "status": SCRIPTED},
+        {"line_id": "J13.3b.2", "speaker": "FAR Leader",
+         "text": "Fair. Names are earned here. Keep yours until you have earned mine, and I will keep mine until then.",
+         "direction": "FAR Leader, respecting it. Names are earned, and he means it.",
+         "status": SCRIPTED},
+    ],
+    "J16.1b": [
+        {"line_id": "J16.1b.1", "speaker": "Charlie",
+         "text": "She says she loves you. Every time. She says it every time, and I keep it safe, because it matters.",
+         "direction": "Charlie, quiet, holding the comms. The joke is gone, for once.",
+         "status": SCRIPTED},
+        {"line_id": "J16.1b.2", "speaker": "Charlie",
+         "text": "He stops the playback. The hall is quiet, and that is the answer, and it is enough.",
+         "direction": "Charlie, stopping it gently. Once was enough.",
+         "status": SCRIPTED},
+    ],
+    "J16.2a": [
+        {"line_id": "J16.2a.1", "speaker": "Charlie",
+         "text": "See? Even the elevator cannot stop us now. The music is terrible, and we are still here, and that is the point.",
+         "direction": "Charlie, humming between waves. The joke is the brave part.",
+         "status": SCRIPTED},
+        {"line_id": "J16.2a.2", "speaker": "Charlie",
+         "text": "He keeps humming, quietly, for both of you. The waves pass, the car holds, and the song holds too.",
+         "direction": "Charlie, humming low. Quiet, and steady, for both of them.",
+         "status": SCRIPTED},
+    ],
+    "J17.1b": [
+        {"line_id": "J17.1b.1", "speaker": "Rivers",
+         "text": "Thank you. I did not expect that, and I needed it, and I will carry it with me, whatever comes next.",
+         "direction": "Rivers, breaking, grateful. The apology landed.",
+         "status": SCRIPTED},
+        {"line_id": "J17.1b.2", "speaker": "Rivers",
+         "text": "No. It does not. I know. Sorry does not bring anyone back, and I have known that for ten years.",
+         "direction": "Rivers, accepting it. The refusal is honest, and he takes it.",
+         "status": SCRIPTED},
+    ],
+})
+
+
 def scripted_lines():
     """Total scripted lines across all beats."""
     return sum(len(v) for v in VO_SCRIPT.values())
