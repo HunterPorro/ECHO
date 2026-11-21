@@ -505,10 +505,10 @@ def validate_slice3():
     #    save: fifteen library lines, primary lens The Known Face.
     try:
         seeded = walk_slice3(seed=SEED_FLAGS)
-        check(seeded["saved_count"] == 15,
-              "seeded walk saved %d, expected 15" % seeded["saved_count"])
-        check(seeded["library_lines"] == 15,
-              "seeded walk library lines are %d, expected 15" % seeded["library_lines"])
+        check(seeded["saved_count"] == 20,
+              "seeded walk saved %d, expected 20" % seeded["saved_count"])
+        check(seeded["library_lines"] == 20,
+              "seeded walk library lines are %d, expected 20" % seeded["library_lines"])
         check(seeded["ending_primary"] == "The Known Face",
               "seeded walk ending is %s, expected The Known Face" % seeded["ending_primary"])
         for lens in ("known_face", "remembered", "family", "caravan", "convoy"):

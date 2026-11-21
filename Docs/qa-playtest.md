@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 594 beats total —
+Counts (Nov 21, 2026, all validated offline): 634 beats total —
 intro 33, Trial 1 20, Trials 2–7 105, Josh arc 107, hub quests 140,
-anchors 40, historic 132, rescue 11, epilogue 6. 47 quests (32 hub + 15 historic).
+anchors 40, historic 172, rescue 11, epilogue 6. 52 quests (32 hub + 20 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -123,7 +123,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL2-05 | Full-campaign walk ending is now The Witness (main path only) | The new Josh choices earn witness/named/echo on the main path, so the default ending changed from The Erased — witness outranks erased in LENS_ORDER; the erased lens is still earned | NOT RUN |
 | EL2-06 | Six josh2 walk-and-talks react to timeline state | Ava's two (sewers, roof) are offered before ch. 15 only; Dylan's smoke talk reads `sided_dylan_ch9` / `backed_charlie_ch9`; Charlie's elevator song and the FAR leader hatch read the flags the new beats set | NOT RUN |
 
-### Hub + side quests — 47 quests (32 hub + 15 historic), 140 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 52 quests (32 hub + 20 historic), 140 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -160,14 +160,15 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD2-05 | Deepening 2: A4B.7d the boy learns his father's name | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
 | AD2-06 | Deepening 2: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep2`); re-check after any beat edit | NOT RUN |
 
-### Historic quests (H1–H15) — 132 beats, 15 maps
+### Historic quests (H1–H20) — 172 beats, 20 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
 | HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
-| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet) | NOT RUN |
+| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet, Kepler Astronomia Nova, Anning plesiosaur, Darwin Origin, Newton Principia, Tubman lantern) | NOT RUN |
 | HS-06 | H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch | NOT RUN |
 | HS-07 | H11–H15: Gutenberg (1455), Galileo (1633), Nightingale (1854), Parks (1955), Johnson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; H14's refusal is Parks', not Josh's | NOT RUN |
+| HS-08 | H16–H20: Kepler (1609), Anning (1823), Darwin (1859), Newton (1687), Tubman (1863) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Anning is 24); H20's raid is Tubman's, never led by Josh | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
@@ -266,7 +267,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (146 subtitled, 134 VO) — the 21 historic dialogue beats
+   ARE covered (151 subtitled, 139 VO) — the 26 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

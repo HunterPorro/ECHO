@@ -166,6 +166,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A transfer, punched. The seat it came with is empty no longer."),
     ("echo_johnson_sheet", "A trajectory sheet, Langley", "L_Historic_Langley1962", (1000, 300, GROUND),
      ["S3"], "A sheet, of numbers in pencil. Checked by hand. Flown, around the Earth."),
+    ("echo_kepler_ellipse", "An ellipse, drawn in chalk", "L_Historic_Prague1609", (1000, 300, GROUND),
+     ["S3"], "An ellipse, in chalk. Mars moves on it, and the heavens are not perfect circles."),
+    ("echo_anning_fossil", "A fossil, from the cliff", "L_Historic_Lyme1823", (1000, 300, GROUND),
+     ["S3"], "A fossil, from the cliff — a long neck, four flippers, the first complete one."),
+    ("echo_darwin_finch", "A finch, stuffed", "L_Historic_Downe1859", (1000, 300, GROUND),
+     ["S3"], "A finch, stuffed. Its beak is the whole argument, in miniature."),
+    ("echo_newton_prism", "A prism, from the sill", "L_Historic_Cambridge1687", (1000, 300, GROUND),
+     ["S3"], "A prism, from the sill. White light goes in, and colour comes out."),
+    ("echo_tubman_lantern", "A lantern, shuttered", "L_Historic_Combahee1863", (1000, 300, GROUND),
+     ["S3"], "A lantern, shuttered. It signalled the boats, and the river carried them out."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -200,6 +210,16 @@ HISTORIC_NOTES = [
      "Josh, Montgomery: 'She stayed in her seat. That was her choice, not mine. I only stopped the man who wanted to stop her.'"),
     ("historic_note_15", "H15", "L_Historic_Langley1962", (800, 0, GROUND),
      "Josh, Langley: 'She checked the numbers by hand, and a man flew on them. The machine agreed with her. It always did.'"),
+    ("historic_note_16", "H16", "L_Historic_Prague1609", (800, 0, GROUND),
+     "Josh, Prague: 'He spent years on Mars, and the answer was an ellipse. The heavens are not perfect circles, and the book says so.'"),
+    ("historic_note_17", "H17", "L_Historic_Lyme1823", (800, 0, GROUND),
+     "Josh, Lyme Regis: 'She reads stone like a book, and the cliff gave her a sea dragon. Twenty-four years old, and she found what the men missed.'"),
+    ("historic_note_18", "H18", "L_Historic_Downe1859", (800, 0, GROUND),
+     "Josh, Down House: 'Twenty years he waited to publish, and the first printing sold out in a day. The finches were right all along.'"),
+    ("historic_note_19", "H19", "L_Historic_Cambridge1687", (800, 0, GROUND),
+     "Josh, Cambridge: 'One law, for the apple and the Moon. Halley had to talk him into printing it, and the world has run on it ever since.'"),
+    ("historic_note_20", "H20", "L_Historic_Combahee1863", (800, 0, GROUND),
+     "Josh, Combahee: 'She scouted the river herself, and the boats came in on her lantern. The raid was hers. I only stopped the man who wanted to stop her.'"),
 ]
 
 
@@ -258,8 +278,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 15:
-        errors.append("historic echoes are %d, expected 15" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 20:
+        errors.append("historic echoes are %d, expected 20" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -273,8 +293,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 15:
-        errors.append("historic notes are %d, expected 15" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 20:
+        errors.append("historic notes are %d, expected 20" % len(HISTORIC_NOTES))
     return errors
 
 

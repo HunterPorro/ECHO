@@ -2872,3 +2872,57 @@ unchanged (The Witness, per §42 — no lenses re-ordered or gated).
 and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §43 still stands.
+
+## §45 — Sprint 1 of the second 10: historic quests H16–H20 (Nov 21, 2026)
+
+Kepler (Prague 1609), Anning (Lyme Regis 1823), Darwin (Down House
+1859), Newton (Cambridge 1687), Tubman (Combahee River 1863) — same
+shape as H1–H15: field rig ch. 13b, Josh, 8 beats each, intervene
+`squad_knows_josh` vs distract `squad_blind`, micro-ripple on the
+`.8` Return beat, never macro/fixed point, no child target (Anning
+is 24 in 1823), no 1939 Germany. H20: Josh stops the Squad's agent
+only; the raid is Tubman's. Dates/facts verified by web search Nov 21
+before use (see `Docs/historic-h16-h20-plan.md`).
+
+**Built:** 40 beats, 50 triggers, 5 maps/quests, 5 puzzles (Kepler
+link, Anning pick, Darwin order, Newton link, Tubman pick), 5 Echoes
++ 5 field notes, 5 epilogue save flags/library lines, 5 lighting rigs
++ 5 establishing shots, 8 hub encounters (26 → 34), 5 VO beats / 10
+lines, 5 time-travel anchors + micro-ripples, game-state handoffs,
+dialogue effects. 5 new directional labels in `lighting.py`
+(PragueSun, LymeMoon, DowneSun, CambridgeSun1687, CombaheeMoon) —
+without them the new suns/moons would have counted as point lights
+in the mock. Two real bugs caught by validation while wiring: the
+H18 PigeonCote prop sat outside its Garden district bounds and the
+SandwalkBench named a "Sandwalk" district that does not exist —
+both fixed in `historic_levels.py` (bench re-districted to Garden).
+
+**Validators:** `echo_validate.py` PASSED (all sections);
+`intro_validate.py` OK; `mock_run.py` 0 failures on all + ripple,
+and `mock_run.py historic` 0 failures (1227 actors, 172 beats, 212
+triggers, 20 PlayerStarts, 20 DirectionalLights); `audit6.py` exit 0,
+0 FIX (18 NOTE findings, same as before); `py_compile` clean on every
+touched module.
+
+**Counts after this tranche:** 634 campaign beats (670 in the data
+with the 36 Rivers interludes), 772 triggers, 52 quests (32 hub +
+20 historic), 134 dialogue beats, 151 subtitled, 139 VO beats / 279
+lines, 47 puzzles, 16 traversal routes, 36 combat encounters,
+7 weapons, 3 difficulty modes, 78 texture keys / 18 models / 10
+HDRIs. Journal now shows 51 Echoes / 10 Ledger / 40 journals /
+48 conversations. Historic stage mock is 1227 actors (budget 1300).
+**236 distinct QA cases, all NOT RUN** — no PASS / FAIL result has
+ever been recorded. Top 10 in-engine risks are in `Docs/qa-audit-10.md` §7.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 40 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); import the
+78 assets, create the 78 Material Instances, build slice 1 first
+and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §43 still stands.

@@ -1,4 +1,4 @@
-"""Historic time-travel side quests Play-In-Editor director — H1-H15.
+"""Historic time-travel side quests Play-In-Editor director — H1-H20.
 
 Runs as an editor Slate tick callback while you Play-In-Editor on any
 Historic map (L_Historic_China105 / L_Historic_Florence1478 /
@@ -47,6 +47,11 @@ Chapter order and returns (historic_beats.RETURN_TO):
     H13 Nightingale, 1854 -> 13b
     H14 Parks, 1955 -> 13b
     H15 Johnson, 1962 -> 13b
+    H16 Kepler, 1609 -> 13b
+    H17 Anning, 1823 -> 13b
+    H18 Darwin, 1859 -> 13b
+    H19 Newton, 1687 -> 13b
+    H20 Tubman, 1863 -> 13b
 All fifteen are optional, unlocked when Josh builds the field rig in
 ch. 13b. They do not set gs.chapter — Josh stays on 13b — and they
 never change the timeline state: the entry state in
@@ -81,10 +86,12 @@ D4.register()
 HISTORIC_DIRECTOR_AUTOSTART = os.environ.get("ECHO_HISTORIC_DIRECTOR", "1") != "0"
 
 CHAPTER_ORDER = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10",
-                 "H11", "H12", "H13", "H14", "H15"]
+                 "H11", "H12", "H13", "H14", "H15",
+                 "H16", "H17", "H18", "H19", "H20"]
 HISTORIC_MAPS = (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
                  HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10,
-                 HB.MAP_H11, HB.MAP_H12, HB.MAP_H13, HB.MAP_H14, HB.MAP_H15)
+                 HB.MAP_H11, HB.MAP_H12, HB.MAP_H13, HB.MAP_H14, HB.MAP_H15,
+                 HB.MAP_H16, HB.MAP_H17, HB.MAP_H18, HB.MAP_H19, HB.MAP_H20)
 
 AMBIENT_PATROLS = {
     HB.MAP_H1: {"CaiLun": "historic_h1_cailun", "SquadAgent": "historic_h1_agent",
@@ -105,6 +112,11 @@ AMBIENT_PATROLS = {
     HB.MAP_H13: {"Nightingale": "historic_h13_nightingale", "SquadAgent": "historic_h13_agent"},
     HB.MAP_H14: {"Rosa": "historic_h14_rosa", "SquadAgent": "historic_h14_agent"},
     HB.MAP_H15: {"Katherine": "historic_h15_katherine", "SquadAgent": "historic_h15_agent"},
+    HB.MAP_H16: {"Kepler": "historic_h16_kepler", "SquadAgent": "historic_h16_agent"},
+    HB.MAP_H17: {"Mary": "historic_h17_anning", "SquadAgent": "historic_h17_agent"},
+    HB.MAP_H18: {"Darwin": "historic_h18_darwin", "SquadAgent": "historic_h18_agent"},
+    HB.MAP_H19: {"Newton": "historic_h19_newton", "SquadAgent": "historic_h19_agent"},
+    HB.MAP_H20: {"Harriet": "historic_h20_tubman", "SquadAgent": "historic_h20_agent"},
 }
 
 # Guards the stealth beats watch for, in order — first one found wins.

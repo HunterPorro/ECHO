@@ -275,6 +275,65 @@ TRAJECTORY_STEPS = [
     ("step_go", "3. Go — Glenn flies on the numbers you checked"),
 ]
 
+# H16B.4: Kepler's laws — link each observation of Mars to what it
+# proves. The observations are real (Tycho's Mars tables, the ellipse,
+# equal areas, the period-distance relation from Astronomia Nova, 1609,
+# and Harmonices Mundi, 1619); the link is the puzzle.
+KEPLER_OBSERVATIONS = {
+    "mars_ellipse": ("Observation 1 — Mars, in Tycho's tables: the orbit is an ellipse, not a circle", "ellipses"),
+    "equal_areas": ("Observation 2 — Mars, moving: it sweeps equal areas in equal times", "equal_areas"),
+    "periods": ("Observation 3 — the planets: the square of the period goes with the cube of the distance", "period_distance"),
+}
+KEPLER_PROOFS = {
+    "ellipses": "Proof — the planets move in ellipses, with the Sun at one focus",
+    "equal_areas": "Proof — a planet sweeps equal areas in equal times: it hurries near the Sun",
+    "period_distance": "Proof — the farther a planet, the longer its year, by the square and the cube",
+    "perfect_circles": "Proof — the heavens are perfect circles (a decoy: Mars says otherwise)",
+}
+
+# H17B.4: Anning's fossils — pick the fossil the Squad wants to smash.
+# Only the plesiosaur, the first complete one (December 1823), is what
+# they came for; the ichthyosaur skull is from 1811, already found and
+# sold, and the ammonites are in every pocket on the beach.
+ANNING_FOSSILS = {
+    "plesiosaur": ("Plesiosaur — a long neck, four flippers, the first complete one. Correct.", True),
+    "ichthyosaur": ("Ichthyosaur skull — found in 1811, already sold. Wrong fossil.", False),
+    "ammonite": ("Ammonite — coiled, common, in every pocket. Wrong fossil.", False),
+}
+
+# H18B.4: Darwin's theory — place the 3 steps in order (observe on the
+# Beagle, select by breeding, publish the Origin). The steps are the
+# real shape of the book: twenty years of work, published 24 November 1859.
+DARWIN_STEPS = [
+    ("step_observe", "1. Observe — the Beagle, the finches, the living things that vary"),
+    ("step_select", "2. Select — the pigeons, the fittest breed true"),
+    ("step_publish", "3. Publish — the Origin, 24 November 1859"),
+]
+
+# H19B.4: Newton's one law — link each thing he watched to what it
+# proves. The observations are real (the apple, the Moon, the comet);
+# the link is the puzzle: one law of gravitation, for Earth and sky.
+NEWTON_OBSERVATIONS = {
+    "apple": ("Observation 1 — the apple: it falls, straight down, to the Earth", "earth_and_sky_same"),
+    "moon": ("Observation 2 — the Moon: it stays up, falling around the Earth, never away", "moon_falls_too"),
+    "comet": ("Observation 3 — the comet: it comes back, on time, on the same path", "comets_obey"),
+}
+NEWTON_PROOFS = {
+    "earth_and_sky_same": "Proof — the Earth pulls the apple, and the apple pulls back: one law",
+    "moon_falls_too": "Proof — the Moon is falling, too: it falls around the Earth, forever",
+    "comets_obey": "Proof — the comet obeys the same law, and returns on schedule",
+    "separate_heavens": "Proof — the heavens run on different rules (a decoy: Newton proved they do not)",
+}
+
+# H20B.4: Tubman's landings — pick the landing the boats can use. Only
+# the north bend, deep water out of sight of the guns, is what she
+# scouted; the south bend is exposed and the ferry dock is watched.
+TUBMAN_LANDINGS = {
+    "north_bend": ("North bend — deep water, out of sight of the guns. Correct.", True),
+    "south_bend": ("South bend — shallow, and the guns can see it. Wrong landing.", False),
+    "ferry_dock": ("Ferry dock — watched, every night. Wrong landing.", False),
+}
+
 # H2B.4a: the conspiracy, in pieces — link each flicker from H2B.3
 # (a dagger, a letter, a bell) to what it proves. The flickers are
 # H2B.3's own text; the links are the puzzle. The conspiracy is real
@@ -461,6 +520,16 @@ PUZZLES = {
                "prompt": "Link each part of December 1 to what it leads to (3 links, any order)."},
     "H15B.4": {"type": "order", "beat": "H15B.4",
                "prompt": "Place the 3 trajectory steps in order."},
+    "H16B.4": {"type": "link", "beat": "H16B.4",
+              "prompt": "Link each observation of Mars to what it proves (3 links, any order)."},
+    "H17B.4": {"type": "pick", "beat": "H17B.4",
+              "prompt": "Pick the fossil the Squad wants to smash. One fossil is the right one."},
+    "H18B.4": {"type": "order", "beat": "H18B.4",
+              "prompt": "Place the 3 steps of the theory in order."},
+    "H19B.4": {"type": "link", "beat": "H19B.4",
+              "prompt": "Link each observation to what it proves (3 links, any order)."},
+    "H20B.4": {"type": "pick", "beat": "H20B.4",
+              "prompt": "Pick the landing the boats can use. One landing is the right one."},
     "H2B.4a": {"type": "link", "beat": "H2B.4a",
                "prompt": "Link each piece of the conspiracy to what it proves (3 links, any order)."},
     "H5B.4a": {"type": "link", "beat": "H5B.4a",
@@ -500,6 +569,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H9B.4": (CURIE_ORES, CURIE_ELEMENTS),
                  "H12B.4": (GALILEO_OBSERVATIONS, GALILEO_PROOFS),
                  "H14B.4": (BOYCOTT_ROLES, BOYCOTT_OUTCOMES),
+                 "H16B.4": (KEPLER_OBSERVATIONS, KEPLER_PROOFS),
+                 "H19B.4": (NEWTON_OBSERVATIONS, NEWTON_PROOFS),
                  "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
@@ -508,12 +579,14 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
                   "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
                   "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS,
+                  "H18B.4": DARWIN_STEPS,
                   "A3B.4a": NIGHT_SOUNDS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
                  "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS,
                  "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
+                 "H17B.4": ANNING_FOSSILS, "H20B.4": TUBMAN_LANDINGS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS}
@@ -659,10 +732,11 @@ def validate_puzzles():
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
                        "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
+                       "H16B.4", "H17B.4", "H18B.4", "H19B.4", "H20B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

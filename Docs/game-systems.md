@@ -381,8 +381,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 630 beats in the data (594 campaign + 36
-rivers interludes), 146 subtitled, 134 VO beats / 269 lines. Test
+never death). Counts: 670 beats in the data (634 campaign + 36
+rivers interludes), 151 subtitled, 139 VO beats / 279 lines. Test
 cases RV-01–RV-05 and RV2-01–RV2-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (146 subtitled / 134 VO total).
+  other dialogue beat (151 subtitled / 139 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -415,7 +415,7 @@ all that hold.
 **New Game+** (`epilogue.new_game_plus(gs)`): a fresh save at P /
 S0, `ngplus=True`, cycles +1, `ngplus_chapters` = chapters reached
 in this save ∪ previous cycles, flag `new_game_plus_cycle_<n>`.
-Kept: collectible flags and the exact choice flags (15 historic
+Kept: collectible flags and the exact choice flags (20 historic
 saves, `squad_knows_josh` / `squad_blind`, caravan/convoy flags,
 `saved_child_1978` / `saved_building_1978`, all `rivers_*` flags —
 Rivers' orders, rulings, crackdown and recordings). Reset: beats,
@@ -572,7 +572,7 @@ import echo_kit.anchors_runtime as D; D.start(); D.status(); D.start_chapter("A2
 # collectibles: from echo_kit import collectibles as CX; CX.find_echo(gs, "echo_bodega_menu")
 
 # historic quests
-ECHO_STAGES=historic python echo_build_all.py      # builds the 15 historic maps (greybox v0.1)
+ECHO_STAGES=historic python echo_build_all.py      # builds the 20 historic maps (greybox v0.1)
 # then Play-In-Editor on L_Historic_China105; the historic director is armed on editor start.
 # In the Output Log Python console:
 import echo_kit.historic_runtime as D; D.start(); D.status(); D.start_chapter("H1")
@@ -609,8 +609,8 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(46 Echoes / 10 Ledger pages / 35 journals / 48 conversations after
-the Josh deepening 2 sprint, Nov 21, 2026), and 4 more hub
+(51 Echoes / 10 Ledger pages / 40 journals / 48 conversations after
+the H16–H20 sprint, Nov 21, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -682,10 +682,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
   crowd_cheer), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 129 dialogue beats + 5 encounter barks (134
+  placeholders for all 134 dialogue beats + 5 encounter barks (139
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 134 beats (269 lines; scripted, no recording).
+  lines for all 139 beats (279 lines; scripted, no recording).
   **10 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -836,10 +836,10 @@ Each close (B6) carries a hub consequence in
 tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
 Hub mock is now 613 actors (was 499), within the 650 budget (raised
 from 550 — 613/650 leaves headroom).
-Campaign total is now **594 beats** (intro 33, Trial 1 20, Trials
-2–7 105, Josh 107, hub quests 140, anchors 40, historic 132, rescue 11,
-epilogue 6; 630 in the data with the 36 Rivers interludes), **146
-subtitled, 134 VO beats / 269 lines**. `T1_LOOK` stays `"night"`.
+Campaign total is now **634 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 107, hub quests 140, anchors 40, historic 172, rescue 11,
+epilogue 6; 670 in the data with the 36 Rivers interludes), **151
+subtitled, 139 VO beats / 279 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 
 ## §27 — Side deepening 2 + full-campaign walk (Nov 21)
@@ -919,10 +919,10 @@ Echoes, 4 field notes, 4 walk-and-talks. Journal now shows 46
 Echoes / 10 Ledger / 35 journals / 48 conversations. VO script
 covers 134 beats / 269 lines.
 
-Campaign total is now **594 beats** (intro 33, Trial 1 20, Trials
-2–7 105, Josh 107, hub quests 140, anchors 40, historic 132, rescue
-11, epilogue 6; 630 in the data with the 36 Rivers interludes),
-**722 triggers**, **47 quests** (32 hub + 15 historic), **146
-subtitled, 134 VO beats / 269 lines**. Hub mock is 613 actors,
+Campaign total is now **634 beats** (intro 33, Trial 1 20, Trials
+2–7 105, Josh 107, hub quests 140, anchors 40, historic 172, rescue
+11, epilogue 6; 670 in the data with the 36 Rivers interludes),
+**772 triggers**, **52 quests** (32 hub + 20 historic), **151
+subtitled, 139 VO beats / 279 lines**. Hub mock is 613 actors,
 budget 650. QA cases HD2-01–HD2-06 in `Docs/qa-playtest.md`, all
 NOT RUN. Full plan: `Docs/hub-deep-2-plan.md`.

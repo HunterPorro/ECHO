@@ -161,6 +161,26 @@ ANCHORS = {
             "map": "L_Historic_Langley1962", "chapter": "13b+",
             "summary": "Save Katherine Johnson and her trajectory figures at Langley.",
             "unlocked_by": "13b"},
+    "H16": {"name": "1609, Prague — Johannes Kepler", "date": "1609",
+            "map": "L_Historic_Prague1609", "chapter": "13b+",
+            "summary": "Save Kepler and his Astronomia Nova manuscript in the study.",
+            "unlocked_by": "13b"},
+    "H17": {"name": "1823, Lyme Regis — Mary Anning", "date": "1823",
+            "map": "L_Historic_Lyme1823", "chapter": "13b+",
+            "summary": "Save Mary Anning and her first complete plesiosaur on the shore.",
+            "unlocked_by": "13b"},
+    "H18": {"name": "1859, Down House — Charles Darwin", "date": "1859",
+            "map": "L_Historic_Downe1859", "chapter": "13b+",
+            "summary": "Save Darwin and his Origin manuscript at Down House.",
+            "unlocked_by": "13b"},
+    "H19": {"name": "1687, Cambridge — Isaac Newton", "date": "1687",
+            "map": "L_Historic_Cambridge1687", "chapter": "13b+",
+            "summary": "Save Newton and his Principia manuscript at the college.",
+            "unlocked_by": "13b"},
+    "H20": {"name": "1863, Combahee River — Harriet Tubman", "date": "1863",
+            "map": "L_Historic_Combahee1863", "chapter": "13b+",
+            "summary": "Save Harriet Tubman and the Combahee landing. The raid is hers.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -237,6 +257,16 @@ MICRO_RIPPLES = {
                             "In the present, the Lakemont museum keeps a bus seat, roped off — the seat she would not give up."),
     ("H15", "save_johnson"): ("saved_johnson",
                               "In the present, the Lakemont library holds Katherine Johnson's trajectory sheet — checked by hand, flown by Glenn."),
+    ("H16", "save_kepler"): ("saved_kepler",
+                             "In the present, the Lakemont library holds Kepler's Astronomia Nova — Mars moves in an ellipse, and the book says so."),
+    ("H17", "save_anning"): ("saved_anning",
+                             "In the present, the Lakemont museum holds a plesiosaur skeleton — long neck, four flippers, dug out of a cliff."),
+    ("H18", "save_darwin"): ("saved_darwin",
+                             "In the present, the Lakemont library holds Darwin's Origin — first printing, 1,250 copies, sold out on the day."),
+    ("H19", "save_newton"): ("saved_newton",
+                             "In the present, the Lakemont library holds Newton's Principia — one law, for the apple and the Moon alike."),
+    ("H20", "save_tubman"): ("saved_tubman",
+                             "In the present, the Lakemont museum keeps a lantern from the Combahee — the night the river carried more than seven hundred people to freedom."),
 }
 
 
@@ -352,6 +382,8 @@ def validate_time_travel():
                             "L_Historic_Paris1898", "L_Historic_Cambridge1936",
                             "L_Historic_Mainz1455", "L_Historic_Rome1633",
                             "L_Historic_Scutari1854", "L_Historic_Montgomery1955",
-                            "L_Historic_Langley1962"):
+                            "L_Historic_Langley1962", "L_Historic_Prague1609",
+                            "L_Historic_Lyme1823", "L_Historic_Downe1859",
+                            "L_Historic_Cambridge1687", "L_Historic_Combahee1863"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

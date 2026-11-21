@@ -42,7 +42,9 @@ HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_imhotep", "saved_archimedes", "saved_hypatia",
                        "saved_leonardo", "saved_ada", "saved_curie",
                        "saved_turing", "saved_gutenberg", "saved_galileo",
-                       "saved_nightingale", "saved_parks", "saved_johnson")
+                       "saved_nightingale", "saved_parks", "saved_johnson",
+                       "saved_kepler", "saved_anning", "saved_darwin",
+                       "saved_newton", "saved_tubman")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -57,7 +59,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_galileo": "Galileo Galilei (Rome, 1633)",
                       "saved_nightingale": "Florence Nightingale (Scutari, 1854)",
                       "saved_parks": "Rosa Parks (Montgomery, 1955)",
-                      "saved_johnson": "Katherine Johnson (Langley, 1962)"}
+                      "saved_johnson": "Katherine Johnson (Langley, 1962)",
+                      "saved_kepler": "Johannes Kepler (Prague, 1609)",
+                      "saved_anning": "Mary Anning (Lyme Regis, 1823)",
+                      "saved_darwin": "Charles Darwin (Down House, 1859)",
+                      "saved_newton": "Isaac Newton (Cambridge, 1687)",
+                      "saved_tubman": "Harriet Tubman (Combahee River, 1863)"}
 
 
 # ---------------------------------------------------------------------------
@@ -165,6 +172,11 @@ LIBRARY_LINES = {
     "saved_nightingale": "A rose diagram hangs by the door — the deaths, counted honestly.",
     "saved_parks": "A bus seat stands in the corner, roped off — the seat she would not give up.",
     "saved_johnson": "A trajectory sheet is on the shelf — checked by hand, flown around the Earth.",
+    "saved_kepler": "The Astronomia Nova is on the shelf — Mars moves in an ellipse, and the book says so.",
+    "saved_anning": "A plesiosaur skeleton stands in the museum — long neck, four flippers, dug out of a cliff.",
+    "saved_darwin": "The Origin is on the shelf — first printing, 1,250 copies, sold out on the day.",
+    "saved_newton": "The Principia is on the shelf — one law, for the apple and the Moon alike.",
+    "saved_tubman": "A lantern from the Combahee hangs by the door — the night the river carried more than seven hundred people to freedom.",
 }
 
 

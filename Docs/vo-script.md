@@ -27,7 +27,7 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 134 beats, 269 lines (complete)
+## Coverage — 139 beats, 279 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|
@@ -39,7 +39,7 @@ claims a recording exists, and the validator enforces that.
 | Rescue anchors | R1B.2, R2B.2 | 4 |
 | Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3 | 10 |
 | Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S2_SHELTER.B5, Q_S3_CARAVAN.B2, Q_S3_PRINT.B5, Q_S4_WINDOW.B5, Q_S5_LIBRARY.B5 | 42 |
-| Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5 | 42 |
+| Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5, H16B.5, H17B.5, H18B.5, H19B.5, H20B.5 | 52 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
 | Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3 | 10 |
 

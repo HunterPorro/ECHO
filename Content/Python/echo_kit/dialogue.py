@@ -482,6 +482,49 @@ CHOICE_EFFECTS = {
         "flag": "squad_blind",
         "followup": "Numbers everywhere. The agent never sees you.",
     },
+    # Historic quests H16-H20: the same save choice — intervene (the Squad
+    # sees your face) or distract (the Squad never sees you). Both save
+    # the figure; the micro-ripple is applied by the final beat.
+    ("H16B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H16B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Ink everywhere. The agent never sees you.",
+    },
+    ("H17B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H17B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Sand everywhere. The agent never sees you.",
+    },
+    ("H18B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H18B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Wings everywhere. The agent never sees you.",
+    },
+    ("H19B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H19B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Darkness everywhere. The agent never sees you.",
+    },
+    ("H20B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H20B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Water everywhere. The agent never sees you.",
+    },
     # Rivers interludes (rivers_beats.py): the five real choices, each
     # setting the flag the later interlude (or the epilogue) reads.
     # RV1B.3 gives the order that founds the Death Squad; RV2B.2
