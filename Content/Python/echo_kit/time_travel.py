@@ -141,6 +141,26 @@ ANCHORS = {
             "map": "L_Historic_Cambridge1936", "chapter": "13b+",
             "summary": "Save Alan Turing and his 1936 paper at the college.",
             "unlocked_by": "13b"},
+    "H11": {"name": "1455, Mainz — Johannes Gutenberg", "date": "1455",
+            "map": "L_Historic_Mainz1455", "chapter": "13b+",
+            "summary": "Save Gutenberg and his movable type in the press room.",
+            "unlocked_by": "13b"},
+    "H12": {"name": "1633, Rome — Galileo Galilei", "date": "1633",
+            "map": "L_Historic_Rome1633", "chapter": "13b+",
+            "summary": "Save Galileo from the Squad's man in the corridor, during the trial.",
+            "unlocked_by": "13b"},
+    "H13": {"name": "1854, Scutari — Florence Nightingale", "date": "1854",
+            "map": "L_Historic_Scutari1854", "chapter": "13b+",
+            "summary": "Save Florence Nightingale and her lamp in the ward.",
+            "unlocked_by": "13b"},
+    "H14": {"name": "1955, Montgomery — Rosa Parks", "date": "1955",
+            "map": "L_Historic_Montgomery1955", "chapter": "13b+",
+            "summary": "Save Rosa Parks from the Squad's man on the bus. Her refusal is hers.",
+            "unlocked_by": "13b"},
+    "H15": {"name": "1962, Langley — Katherine Johnson", "date": "1962",
+            "map": "L_Historic_Langley1962", "chapter": "13b+",
+            "summary": "Save Katherine Johnson and her trajectory figures at Langley.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -207,6 +227,16 @@ MICRO_RIPPLES = {
                            "In the present, the Lakemont museum has a copy of a Curie notebook page — the originals are sealed away, and always were."),
     ("H10", "save_turing"): ("saved_turing",
                              "In the present, the Lakemont library holds Turing's 1936 paper — the machine that can be any machine."),
+    ("H11", "save_gutenberg"): ("saved_gutenberg",
+                                "In the present, the Lakemont library holds a Gutenberg page — printed, not copied by hand."),
+    ("H12", "save_galileo"): ("saved_galileo",
+                              "In the present, the Lakemont library holds Galileo's Dialogue — banned, and shelved anyway."),
+    ("H13", "save_nightingale"): ("saved_nightingale",
+                                  "In the present, the Lakemont library holds Nightingale's rose diagram — the deaths, counted, and counted honestly."),
+    ("H14", "save_parks"): ("saved_parks",
+                            "In the present, the Lakemont museum keeps a bus seat, roped off — the seat she would not give up."),
+    ("H15", "save_johnson"): ("saved_johnson",
+                              "In the present, the Lakemont library holds Katherine Johnson's trajectory sheet — checked by hand, flown by Glenn."),
 }
 
 
@@ -319,6 +349,9 @@ def validate_time_travel():
                             "L_Historic_Kyoto1867", "L_Historic_Egypt2650",
                             "L_Historic_Syracuse212", "L_Historic_Alexandria415",
                             "L_Historic_Florence1503", "L_Historic_London1843",
-                            "L_Historic_Paris1898", "L_Historic_Cambridge1936"):
+                            "L_Historic_Paris1898", "L_Historic_Cambridge1936",
+                            "L_Historic_Mainz1455", "L_Historic_Rome1633",
+                            "L_Historic_Scutari1854", "L_Historic_Montgomery1955",
+                            "L_Historic_Langley1962"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

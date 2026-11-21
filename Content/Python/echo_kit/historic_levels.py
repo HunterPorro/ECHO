@@ -17,6 +17,11 @@ Maps:
     L_Historic_London1843     H8 — the study, London 1843
     L_Historic_Paris1898      H9 — the shed, Paris 1898
     L_Historic_Cambridge1936  H10 — the college, Cambridge 1936
+    L_Historic_Mainz1455      H11 — the press room, Mainz 1455
+    L_Historic_Rome1633       H12 — the court, Rome 1633
+    L_Historic_Scutari1854    H13 — the ward, Scutari 1854
+    L_Historic_Montgomery1955 H14 — the bus, Montgomery 1955
+    L_Historic_Langley1962    H15 — the office, Langley 1962
 
 LIGHTS are applied by lighting.py at the end of build_map(), tagged
 ECHO.Light.<map>.<label>, retuned per beat by historic_runtime.py.
@@ -88,6 +93,31 @@ DISTRICTS = {
         ("College", (200, -700, 0), (1400, 700, CEIL)),
         ("Court", (-600, -900, 0), (200, 900, 300)),
         ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H11: [
+        ("Press", (200, -700, 0), (1400, 700, CEIL)),
+        ("Workshop", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H12: [
+        ("Court", (200, -700, 0), (1400, 700, CEIL)),
+        ("Corridor", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H13: [
+        ("Ward", (200, -700, 0), (1400, 700, CEIL)),
+        ("Corridor", (-600, -900, 0), (200, 900, 300)),
+        ("Yard", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H14: [
+        ("Bus", (200, -700, 0), (1400, 700, CEIL)),
+        ("Street", (-600, -900, 0), (200, 900, 300)),
+        ("Depot", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H15: [
+        ("Office", (200, -700, 0), (1400, 700, CEIL)),
+        ("Corridor", (-600, -900, 0), (200, 900, 300)),
+        ("Hangar", (-2500, -2000, 0), (-600, 2000, CEIL)),
     ],
 }
 
@@ -162,6 +192,36 @@ PROPS = {
         ("CourtBench", (-200, 0, 100), (200, 60, 100), "Court", None),
         ("RiverGate", (-1800, 800, 150), (60, 200, 300), "Street", None),
     ],
+    HB.MAP_H11: [
+        ("PressBox", (1000, 300, 100), (300, 200, 160), "Press", None),
+        ("TypeCase", (600, -300, 100), (200, 120, 120), "Press", None),
+        ("WorkshopWell", (-200, 0, 80), (120, 120, 160), "Workshop", None),
+        ("StreetBench", (-1800, 800, 100), (200, 60, 100), "Street", None),
+    ],
+    HB.MAP_H12: [
+        ("CourtBench", (1000, 300, 100), (300, 200, 160), "Court", None),
+        ("TelescopeBox", (600, -300, 100), (200, 120, 120), "Court", None),
+        ("CorridorArch", (-200, 0, 80), (150, 150, 160), "Corridor", None),
+        ("StreetLamp1633", (-1800, -800, 150), (40, 40, 200), "Street", None),
+    ],
+    HB.MAP_H13: [
+        ("WardBed", (1000, 300, 100), (300, 200, 160), "Ward", None),
+        ("LampTable", (600, -300, 100), (200, 120, 120), "Ward", None),
+        ("CorridorWell", (-200, 0, 80), (120, 120, 160), "Corridor", None),
+        ("YardBench", (-1800, 800, 100), (200, 60, 100), "Yard", None),
+    ],
+    HB.MAP_H14: [
+        ("BusSeat", (1000, 300, 100), (300, 200, 160), "Bus", None),
+        ("FareBox", (600, -300, 100), (200, 120, 120), "Bus", None),
+        ("StreetSign", (-200, 0, 80), (120, 120, 160), "Street", None),
+        ("DepotBench", (-1800, -800, 100), (200, 60, 100), "Depot", None),
+    ],
+    HB.MAP_H15: [
+        ("DeskBox", (1000, 300, 100), (300, 200, 160), "Office", None),
+        ("SlideRule", (600, -300, 100), (200, 120, 120), "Office", None),
+        ("CorridorGate", (-200, 0, 80), (150, 150, 160), "Corridor", None),
+        ("HangarBoard", (-1800, 800, 150), (200, 20, 160), "Hangar", None),
+    ],
 }
 
 NPCS = {
@@ -223,6 +283,31 @@ NPCS = {
         ("SquadAgent", (-200, 100, GROUND), 180),
         ("Fellow", (600, -200, GROUND), 0),
     ],
+    HB.MAP_H11: [
+        ("Gutenberg", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Printer", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H12: [
+        ("Galileo", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Clerk", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H13: [
+        ("Nightingale", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Nurse", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H14: [
+        ("Rosa", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Passenger", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H15: [
+        ("Katherine", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Engineer", (1200, -200, GROUND), 0),
+    ],
 }
 
 LIGHTS = {
@@ -275,6 +360,31 @@ LIGHTS = {
         ("CollegeLamp", (800, 0, 300), 2700, 500, 1500),
         ("CollegeSun", (-200, 0, 3000), 5600, 700, 4000),
         ("RiverLamp", (-1800, 800, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H11: [
+        ("PressLamp", (800, 0, 300), 2700, 500, 1500),
+        ("MainzSun", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1455", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H12: [
+        ("CourtLamp", (800, 0, 300), 2700, 500, 1500),
+        ("RomeSun", (-200, 0, 3000), 5600, 700, 4000),
+        ("CorridorLamp", (-1800, -800, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H13: [
+        ("WardLamp", (800, 0, 300), 2400, 500, 1500),
+        ("ScutariMoon", (-200, 0, 3000), 6500, 700, 4000),
+        ("YardLamp", (-1800, 800, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H14: [
+        ("BusLamp", (800, 0, 300), 2700, 500, 1500),
+        ("MontgomerySun", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1955", (-1800, -800, 300), 2700, 300, 1000),
+    ],
+    HB.MAP_H15: [
+        ("OfficeLamp", (800, 0, 300), 2700, 500, 1500),
+        ("LangleySun", (-200, 0, 3000), 5600, 700, 4000),
+        ("HangarLamp", (-1800, 800, 300), 2700, 300, 1000),
     ],
 }
 
@@ -430,10 +540,12 @@ def build_map(map_name):
 
 def build_all():
     for map_name in (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
-                     HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10):
+                     HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10,
+                     HB.MAP_H11, HB.MAP_H12, HB.MAP_H13, HB.MAP_H14, HB.MAP_H15):
         build_map(map_name)
     log("historic levels done: %s" % ", ".join((HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
-                                                HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10)))
+                                                HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10,
+                                                HB.MAP_H11, HB.MAP_H12, HB.MAP_H13, HB.MAP_H14, HB.MAP_H15)))
 
 
 def export_layout():

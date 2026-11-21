@@ -149,7 +149,7 @@ HDRI_TO_PULL_3 = {
 }
 
 # ------------------------------------------------------------------ lighting rigs
-# Rigs the pass-2 module did not cover: the 10 historic maps + the
+# Rigs the pass-2 module did not cover: the 15 historic maps + the
 # Rivers office. Same shape as graphics_detail.LIGHTING_RIGS.
 LIGHTING_RIGS_3 = {
     "L_Historic_China105": {"key": (220.0, 3800.0, -20.0, 150.0), "fill": (60.0, 5500.0, -5.0, 330.0),
@@ -182,6 +182,21 @@ LIGHTING_RIGS_3 = {
     "L_Historic_Cambridge1936": {"key": (150.0, 6000.0, -28.0, 190.0), "fill": (50.0, 6500.0, -5.0, 10.0),
         "practicals": (8, 3000.0, 0.9), "fog": 0.012, "rain": 0.2, "snow": 0.0,
         "note": "Cambridge overcast: soft grey daylight, desk-lamp warm (Turing's rooms)."},
+    "L_Historic_Mainz1455": {"key": (220.0, 3800.0, -20.0, 150.0), "fill": (60.0, 5500.0, -5.0, 330.0),
+        "practicals": (10, 2800.0, 0.9), "fog": 0.008, "rain": 0.0, "snow": 0.0,
+        "note": "Mainz press room: warm lamp + daylight through workshop windows; ink is the dark."},
+    "L_Historic_Rome1633": {"key": (280.0, 4000.0, -18.0, 150.0), "fill": (70.0, 5500.0, -5.0, 330.0),
+        "practicals": (8, 3000.0, 0.9), "fog": 0.006, "rain": 0.0, "snow": 0.0,
+        "note": "Roman court at dusk: warm stone, candle practicals, cold corridor."},
+    "L_Historic_Scutari1854": {"key": (180.0, 4200.0, -25.0, 160.0), "fill": (50.0, 5500.0, -5.0, 340.0),
+        "practicals": (10, 2800.0, 1.0), "fog": 0.010, "rain": 0.0, "snow": 0.0,
+        "note": "Scutari ward at night: lamp warm against blue dark; the lamp is the key."},
+    "L_Historic_Montgomery1955": {"key": (300.0, 4000.0, -15.0, 150.0), "fill": (80.0, 5500.0, -5.0, 330.0),
+        "practicals": (8, 3000.0, 0.9), "fog": 0.006, "rain": 0.0, "snow": 0.0,
+        "note": "Montgomery bus at dusk: warm interior, cold street, window light."},
+    "L_Historic_Langley1962": {"key": (320.0, 3800.0, -15.0, 150.0), "fill": (90.0, 5500.0, -5.0, 330.0),
+        "practicals": (8, 3000.0, 0.9), "fog": 0.006, "rain": 0.0, "snow": 0.0,
+        "note": "Langley office: fluorescent cool + desk-lamp warm; the paper is the bright object."},
     "L_Rivers_Office": {"key": (180.0, 3200.0, -25.0, 170.0), "fill": (50.0, 4500.0, -10.0, 350.0),
         "practicals": (10, 2700.0, 1.0), "fog": 0.004, "rain": 0.0, "snow": 0.0,
         "note": "Rivers' office: warm desk lamps, city night through the window; the wall goes cold in S3."},
@@ -245,6 +260,16 @@ ESTABLISHING_SHOTS = {
         "note": "Bench-level; the ore samples glow, Marie in silhouette."},
     "L_Historic_Cambridge1936": {"focal_mm": 50, "aperture": "f/2.0", "dof": "shallow on Turing, deep on blackboard",
         "note": "Desk lamp key; the universal-machine table on the blackboard behind him."},
+    "L_Historic_Mainz1455": {"focal_mm": 35, "aperture": "f/4.0", "dof": "deep on press, shallow on type",
+        "note": "Low wide through the press room; Gutenberg's type case is the warm centre."},
+    "L_Historic_Rome1633": {"focal_mm": 50, "aperture": "f/2.8", "dof": "shallow on Galileo, deep on court",
+        "note": "Through the corridor doorway; candlelight frames Galileo, court cold behind him."},
+    "L_Historic_Scutari1854": {"focal_mm": 35, "aperture": "f/2.8", "dof": "shallow on Nightingale, deep on ward",
+        "note": "Down the ward aisle; Nightingale lit by her lamp, the ward dark around her."},
+    "L_Historic_Montgomery1955": {"focal_mm": 50, "aperture": "f/2.8", "dof": "shallow on Rosa, deep on bus",
+        "note": "Through the bus door; Rosa centre-frame by the window, street cold behind."},
+    "L_Historic_Langley1962": {"focal_mm": 50, "aperture": "f/2.0", "dof": "shallow on Katherine, deep on office",
+        "note": "Desk lamp key; the trajectory sheet on the desk behind her."},
 }
 
 # ------------------------------------------------------------------ dressing (extra, pass 3)

@@ -215,6 +215,66 @@ TURING_TABLES = {
     "cipher": ("Cipher table — a machine that scrambles. Wrong table.", False),
 }
 
+# H11B.4: Gutenberg's press — place the 3 printing steps in order
+# (set the type, ink it, pull the press). The steps are the real shape
+# of movable-type printing: type, ink, impression.
+PRINT_STEPS = [
+    ("step_type", "1. Set the type — the letters, in the frame, backwards"),
+    ("step_ink", "2. Ink the type — the balls, rolled even"),
+    ("step_press", "3. Pull the press — the sheet, pressed to the type"),
+]
+
+# H12B.4: Galileo's observations — link each observation to what it
+# proves. The observations are real (the Moon's mountains, Venus'
+# phases, the Sun's spots, as the Sidereus Nuncius and the Dialogue
+# describe them); the link is the puzzle.
+GALILEO_OBSERVATIONS = {
+    "moon": ("Observation 1 — the Moon, through the telescope: mountains, not a perfect sphere", "not_everything_orbits_earth"),
+    "venus": ("Observation 2 — Venus, through the telescope: phases, like the Moon", "venus_orbits_sun"),
+    "sunspots": ("Observation 3 — the Sun, through the telescope: spots that move", "heavens_change"),
+}
+GALILEO_PROOFS = {
+    "not_everything_orbits_earth": "Proof — not everything orbits the Earth: the Moon has mountains of its own",
+    "venus_orbits_sun": "Proof — Venus orbits the Sun: its phases only work that way",
+    "heavens_change": "Proof — the heavens change: the Sun itself has spots",
+    "earth_is_centre": "Proof — the Earth is the centre (a decoy: the observations say otherwise)",
+}
+
+# H13B.4: Nightingale's diagrams — pick the diagram the Squad wants to
+# destroy. Only the rose (coxcomb) diagram, deaths by cause, is what
+# they came for; the temperature chart and the duty roster are real
+# ward paperwork, and wrong answers here.
+NIGHTINGALE_DIAGRAMS = {
+    "rose": ("Rose diagram — deaths by cause, drawn in colour. Correct.", True),
+    "temperature": ("Temperature chart — fevers, by the week. Wrong diagram.", False),
+    "roster": ("Duty roster — who is on watch. Wrong diagram.", False),
+}
+
+# H14B.4: Montgomery, December 1 — link each part to what it leads to.
+# The parts are real (the refusal, the boycott, the court case); the
+# link is the puzzle. The refusal is Parks', not Josh's — the puzzle
+# is about what followed, not about him.
+BOYCOTT_ROLES = {
+    "parks": ("Part 1 — the refusal: one woman stays in her seat", "refusal"),
+    "king": ("Part 2 — the boycott: 381 days, the buses empty", "boycott"),
+    "naacp": ("Part 3 — the court: the law, challenged", "court"),
+}
+BOYCOTT_OUTCOMES = {
+    "refusal": "Outcome — the refusal: one woman stays in her seat",
+    "boycott": "Outcome — the boycott: 381 days, the buses empty",
+    "court": "Outcome — the court: the law, struck down",
+    "fare": "Outcome — the fare (a decoy: the money was never the point)",
+}
+
+# H15B.4: Katherine Johnson's trajectory — place the 3 steps in order
+# (compute by hand, verify against the machine, go). The steps are the
+# real shape of Friendship 7: Glenn flew on numbers she checked.
+TRAJECTORY_STEPS = [
+    ("step_compute", "1. Compute the trajectory — by hand, the long way"),
+    ("step_verify", "2. Verify it against the machine — the numbers must agree"),
+    ("step_go", "3. Go — Glenn flies on the numbers you checked"),
+]
+
 # RV1B.4: the first briefing — link each Death Squad unit to its task.
 # (Rivers interludes, ch. RV1: the founding is a board-room decision,
 # not a playable killing. The units and tasks are invented for the
@@ -292,6 +352,16 @@ PUZZLES = {
               "prompt": "Link each ore to the element it hides (3 links, any order)."},
     "H10B.4": {"type": "pick", "beat": "H10B.4",
                "prompt": "Pick the table the squad wants to destroy. One table is the right one."},
+    "H11B.4": {"type": "order", "beat": "H11B.4",
+               "prompt": "Place the 3 printing steps in order."},
+    "H12B.4": {"type": "link", "beat": "H12B.4",
+               "prompt": "Link each observation to what it proves (3 links, any order)."},
+    "H13B.4": {"type": "pick", "beat": "H13B.4",
+               "prompt": "Pick the diagram the Squad wants to destroy. One diagram is the right one."},
+    "H14B.4": {"type": "link", "beat": "H14B.4",
+               "prompt": "Link each part of December 1 to what it leads to (3 links, any order)."},
+    "H15B.4": {"type": "order", "beat": "H15B.4",
+               "prompt": "Place the 3 trajectory steps in order."},
     "RV1B.4": {"type": "link", "beat": "RV1B.4",
                "prompt": "Link each unit to its task (3 links, any order)."},
     "RV3B.5": {"type": "pick", "beat": "RV3B.5",
@@ -309,14 +379,18 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H1B.4": (PAPER_STEPS, PAPER_PROOFS),
                  "H6B.4": (HYPATIA_WORKS, HYPATIA_SUBJECTS),
                  "H9B.4": (CURIE_ORES, CURIE_ELEMENTS),
+                 "H12B.4": (GALILEO_OBSERVATIONS, GALILEO_PROOFS),
+                 "H14B.4": (BOYCOTT_ROLES, BOYCOTT_OUTCOMES),
                  "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
-                  "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS}
+                  "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
+                  "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
                  "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS,
                  "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
+                 "H13B.4": NIGHTINGALE_DIAGRAMS,
                  "RV3B.5": RIVERS_SIGNALS}
 
 HINT_AFTER_WRONG = 2
@@ -459,9 +533,10 @@ def validate_puzzles():
     if set(PUZZLES) != {"R03", "T02", "S03", "T2B.5", "T3B.4", "J09.2", "J11.1", "J17.3",
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
                        "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
+                       "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

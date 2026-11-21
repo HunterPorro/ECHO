@@ -44,7 +44,8 @@ except ImportError:  # offline / validator
 DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun",
                       "CourtyardSun", "SiteSun", "PiazzaSun", "AlleyMoon", "SteppeMoon",
                       "LibrarySun", "WorkshopSun", "StudySun", "ShedSun", "CollegeSun",
-                      "TerraceMoon"}
+                      "TerraceMoon", "MainzSun", "RomeSun", "ScutariMoon",
+                      "MontgomerySun", "LangleySun"}
 SPOT_LABELS = {"PortalCore", "WallFlood"}
 
 # Beat -> {light label: intensity multiplier}. Only beats that change

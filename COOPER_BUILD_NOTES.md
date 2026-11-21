@@ -1884,3 +1884,63 @@ firing animation, NPC perception AI, spider mesh / laser, and cover
 geometry for the 9 encounters (the Miami locker / bench / column
 need real meshes at the cover coordinates). Everything in "Still
 needs the laptop" from §30 still stands.
+
+## §32 — Historic quests H11–H15 + ambient life (Nov 21; this tranche)
+
+Hunter: "Next sprint." Same shape as H1–H10, per his Nov 20 voice
+call approval to keep expanding the historic quests. Five new quests,
+8 beats each, field rig ch. 13b, Josh, intervene `squad_knows_josh`
+vs distract `squad_blind`, micro-ripple on the `.8` Return beat, never
+a macro state move, never a fixed point, no child target, no 1939
+Germany (not built, per his rule).
+
+**The five:** H11 Gutenberg, Mainz 1455 (print order puzzle);
+H12 Galileo, Rome 1633 (observations link puzzle); H13 Nightingale,
+Scutari 1854 (rose diagram pick); H14 Rosa Parks, Montgomery 1955
+(boycott link puzzle — the refusal is Parks', written into the
+objective, dialogue, and field note, never Josh's); H15 Katherine
+Johnson, Langley 1962 (trajectory order puzzle). Dates/facts checked
+Nov 21: Gutenberg Bible ~1455; Dialogue 1632, trial + conviction
+June 22, 1633; Nightingale arrived Scutari Nov 1854 with 38 nurses;
+Parks Dec 1, 1955, 42, seamstress, 381-day boycott; Johnson's
+hand-checked figures for Glenn's Friendship 7, Feb 20, 1962.
+
+**Built:** 40 beats / 50 triggers / 5 maps / 5 quests
+(Q_HIST_MAINZ / ROME / SCUTARI / MONTGOMERY / LANGLEY) / 10 patrols;
+5 puzzles + datasets; 5 Echoes + 5 field notes; 5 epilogue save
+flags / names / JE.5 library lines; 5 lighting rigs + 5 establishing
+shots; 5 directional light labels. Ambient: 8 new hub encounters
+(Librarian, Archivist, Ferryman, Student, Nurse, Smith, Teacher,
+Radio Listener), each reacting to a historic save in the present —
+18 encounters total. Wired into time_travel anchors + micro-ripples,
+game_state handoffs, dialogue CHOICE_EFFECTS, epilogue, and the
+quest registry (41 quests: 26 hub + 15 historic).
+
+**Counts after this tranche:** 522 campaign beats (550 in the data
+with the 28 Rivers interludes), 644 triggers, 41 quests, 113
+subtitled, 108 VO beats / 217 lines (placeholders only), journal
+42 Echoes / 10 Ledger / 31 journals / 38 conversations. Mock
+historic 926 actors (5 maps × 59); historic stage budget raised
+700 → 1000 (926/1000). New QA cases HS-07 + H-10 update (NOT RUN).
+
+**Validators after this pass:** `py_compile` OK;
+`echo_validate.py` **PASSED**; `intro_validate.py` PASSED (33
+beats, 39 triggers); `Kit/tools/mock_run.py` all targets —
+**0 failures**; `audit6.py` — **18 findings, 0 FIX, 18 notes**
+(same 18 pre-existing notes as before).
+
+**Found, not fixed:** `historic_runtime.AMBIENT_PATROLS`
+references three patrol specs that do not exist in
+`historic_beats.HISTORIC_PATROLS` (`historic_h1_courtier`,
+`historic_h3_search`, `historic_h5_guard`) — a latent in-editor
+KeyError if those NPC actors ever exist; offline nothing checks it.
+H11–H15 patrols deliberately only reference specs that exist.
+Fix = add the three missing specs or drop the entries; see
+`Docs/historic-h11-h15-plan.md`.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 27 after this commit); build the 5 new maps in PIE and run
+HS-07 + the H-10 ambient cases (all NOT RUN); MetaHuman/mannequin
+NPCs for the five figures + Squad agents; VO recording for the 5 new
+dialogue beats. Everything in "Still needs the laptop" from §31
+still stands.

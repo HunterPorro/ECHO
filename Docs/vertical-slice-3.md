@@ -60,9 +60,9 @@ Walked in data (`vertical_slice_3.walk_slice3()`): 24 beats, 8
 dialogue picks, 1 puzzle solved (J17.3, pick '1992'), ripple
 S4 → S5 (+25 headache), slice start (ch. 17 / S4 / headache 0) →
 chapter E, timeline S5, headache 25, ending The Quiet Return (cold
-save, 0 saved, 0 library lines). A seeded walk (all ten historic
+save, 0 saved, 0 library lines). A seeded walk (all fifteen historic
 saves + squad_knows_josh + the 1978 child + caravan + convoy) ends
-with ten library lines and primary lens The Known Face.
+with fifteen library lines and primary lens The Known Face.
 
 ## The cold save, and what it proves
 

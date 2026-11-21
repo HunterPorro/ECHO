@@ -3,7 +3,7 @@
 
 The design doc says the hub is wide-linear, not a GTA sandbox: no
 map full of icons, no repeatable activities, no filler. So the hub's
-ambient life is small and story-first: ten encounters, each a short
+ambient life is small and story-first: eighteen encounters, each a short
 conversation or moment that tells a piece of what a ripple changed,
 each tied to the timeline states it exists in, each firing at most
 once per state (a repeat visit in the same state has nothing new to
@@ -102,6 +102,66 @@ ENCOUNTERS = [
                "Chaplain: \"I bury the dead in every timeline. The names change. The work does not.\""],
      "outcome": "chaplain_met", "once_per_state": True,
      "note": "Fracture, from the shelter. He is the only person in Lakemont who is not surprised."},
+    # H11-H15 sprint: eight more encounters, each reacting to what the
+    # historic saves put in the present — a Gutenberg page, a 1936 paper,
+    # a rose diagram, a bus seat, a trajectory sheet. Same rules as the
+    # first ten: once per state, no quest, no timeline move.
+    {"id": "ENC_LIBRARIAN", "name": "The Librarian", "district": "Riverside",
+     "states": ["S3", "S3a", "S4", "S5"],
+     "npc": "Librarian", "centre": (-1200, 1800, 120),
+     "lines": ["The librarian does not look up. \"We have a Gutenberg page now. It arrived a hundred years late, and nobody can explain it.\"",
+               "\"And a paper from 1936, about a machine that can be any machine. The shelves keep growing backwards.\""],
+     "outcome": "librarian_met", "once_per_state": True,
+     "note": "The library keeps the historic saves. She files them, and does not ask where they came from."},
+    {"id": "ENC_ARCHIVIST", "name": "The Archivist", "district": "Downtown",
+     "states": ["S1", "S1a", "S1b"],
+     "npc": "Archivist", "centre": (800, 1200, 120),
+     "lines": ["The archivist taps a folder. \"Every time the world changes, the paper changes with it. I just file it.\"",
+               "\"If you see a letter that was never written, bring it here. I have a drawer for those.\""],
+     "outcome": "archivist_met", "once_per_state": True,
+     "note": "The archive is where the micro-ripples land on paper."},
+    {"id": "ENC_FERRYMAN", "name": "The Ferryman", "district": "Harbor",
+     "states": ["S0", "S1", "S5"],
+     "npc": "Ferryman", "centre": (-1500, -1500, 120),
+     "lines": ["The ferryman counts the tide. \"The river remembers every boat, even the ones that never sailed.\"",
+               "\"You look like a man who has been somewhere. The river charges the same either way.\""],
+     "outcome": "ferryman_met", "once_per_state": True,
+     "note": "The river is the one road the timeline cannot move."},
+    {"id": "ENC_STUDENT", "name": "The Student", "district": "Downtown",
+     "states": ["S0", "S1", "S5"],
+     "npc": "Student", "centre": (1200, 1800, 120),
+     "lines": ["The student is reading a paper about a machine that can be any machine. \"It was written in 1936,\" she says. \"Before the machine existed.\"",
+               "\"My professor says it is impossible. My professor has not read it.\""],
+     "outcome": "student_met", "once_per_state": True,
+     "note": "She is reading Turing's paper, a hundred years early, and she knows it."},
+    {"id": "ENC_NURSE", "name": "The Ward Nurse", "district": "Harbor",
+     "states": ["S2", "S2a"],
+     "npc": "Nurse", "centre": (-1800, -1200, 120),
+     "lines": ["The nurse is washing her hands for the third time. \"The ward is quiet tonight. Quiet is good. Quiet means nobody died.\"",
+               "\"There is a lamp in the window now, in the old ward. Nobody put it there. It burns anyway.\""],
+     "outcome": "nurse_met", "once_per_state": True,
+     "note": "Fracture, from the ward. The lamp is Nightingale's, and nobody in Lakemont knows why."},
+    {"id": "ENC_SMITH", "name": "The Smith", "district": "South",
+     "states": ["S0", "S1"],
+     "npc": "Smith", "centre": (1800, -1800, 120),
+     "lines": ["The smith wipes his hands on his apron. \"Type, they say. Little metal letters. The press will put us all out of work, or save us.\"",
+               "\"Bring me a broken letter and I will cast you a new one. Metal remembers its shape.\""],
+     "outcome": "smith_met", "once_per_state": True,
+     "note": "He casts type, and he has heard about Mainz, and he does not believe it yet."},
+    {"id": "ENC_TEACHER", "name": "The Teacher", "district": "Riverside",
+     "states": ["S4", "S5"],
+     "npc": "Teacher", "centre": (-800, 2200, 120),
+     "lines": ["The teacher is writing on the board in careful chalk. \"A woman stayed in her seat, in Montgomery, in 1955. That is the whole lesson.\"",
+               "\"And a woman counted the dead in Scutari, honestly, and the numbers changed the world. Write that down.\""],
+     "outcome": "teacher_met", "once_per_state": True,
+     "note": "She teaches the historic saves as history, because in her timeline they are."},
+    {"id": "ENC_LISTENER", "name": "The Radio Listener", "district": "South",
+     "states": ["S3", "S3a"],
+     "npc": "Listener", "centre": (2200, -2200, 120),
+     "lines": ["The listener has his ear to the radio, volume low. \"They say a man flew around the Earth today. The numbers were checked by hand.\"",
+               "\"By a woman, they say. By hand. I like that. Machines are fine, but a hand that checks is better.\""],
+     "outcome": "radio_listener_met", "once_per_state": True,
+     "note": "Friendship 7, heard on the radio in the torn states — the numbers were Katherine Johnson's."},
 ]
 
 # Ambient NPC roster: who stands where, which patrol they walk, which

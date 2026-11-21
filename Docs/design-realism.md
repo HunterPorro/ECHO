@@ -34,12 +34,12 @@ made from scratch like chrome/gold in pass 2. This takes the base
 key left is `MI_Ripple_Paper`, a torn-paper edge effect, not a
 surface — no texture can cover it, and that is by design, not a gap.
 
-**Lighting:** rigs for the 10 historic maps + the Rivers office
+**Lighting:** rigs for the 15 historic maps + the Rivers office
 (the two map groups pass 2 never covered), and time-of-day rigs
 (dawn/day/dusk/night) for the hub, Riverside, and Miami — the three
 outdoor maps now change across the day instead of holding one look.
 3 more volumetric specs (steppe dust, S3a drizzle, Saqqara night
-dust). Establishing shots (focal/aperture/DoF) for all 10 historic
+dust). Establishing shots (focal/aperture/DoF) for all 15 historic
 maps — the one wide shot that sells each era.
 
 **Dressing:** 44 more items across 18 maps, including the historic

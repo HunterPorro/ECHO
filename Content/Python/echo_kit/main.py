@@ -81,7 +81,7 @@
                         runs in PIE, see anchors_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
   Historic quests (H1-H5, never part of 'all'):
-    historic          - = historic_level (greybox v0.1: the ten historic maps,
+    historic          - = historic_level (greybox v0.1: the fifteen historic maps,
                         lights applied by lighting.py)
     historic_level    - L_Historic_China105, L_Historic_Florence1478,
                         L_Historic_Kyoto1867, L_Historic_Egypt2650,

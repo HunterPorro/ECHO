@@ -100,6 +100,16 @@ MAP_BUDGET = {
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
     "L_Historic_Cambridge1936": {"actors": 59, "actor_budget": 100,
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H6-H10 sprint)."},
+    "L_Historic_Mainz1455": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H11-H15 sprint)."},
+    "L_Historic_Rome1633": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H11-H15 sprint)."},
+    "L_Historic_Scutari1854": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H11-H15 sprint)."},
+    "L_Historic_Montgomery1955": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H11-H15 sprint)."},
+    "L_Historic_Langley1962": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 21, 2026, H11-H15 sprint)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
@@ -108,10 +118,10 @@ MAP_BUDGET = {
 # cameras only — the mock spawns 111).
 STAGE_ACTORS = {"intro": 288, "hub": 499, "josh": 536, "trials": 479,
                 "anchors": 312, "design": 111, "all": 492,
-                "historic": 631, "trial1": 617, "rivers": 92}
+                "historic": 926, "trial1": 617, "rivers": 92}
 STAGE_BUDGETS = {"intro": 400, "hub": 550, "josh": 700, "trials": 500,
                  "anchors": 350, "design": 120, "all": 600,
-                 "historic": 700, "trial1": 700, "rivers": 150}
+                 "historic": 1000, "trial1": 700, "rivers": 150}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {

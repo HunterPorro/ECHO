@@ -156,6 +156,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A notebook page, in her hand. It is a copy — the originals are too dangerous to touch."),
     ("echo_turing_paper", "A paper, On Computable Numbers", "L_Historic_Cambridge1936", (1000, 300, GROUND),
      ["S3"], "A paper, on a machine that can be any machine. The ink is still fresh."),
+    ("echo_gutenberg_page", "A printed page, Mainz", "L_Historic_Mainz1455", (1000, 300, GROUND),
+     ["S3"], "A page, printed — the letters are even, the ink is black, and no hand wrote it."),
+    ("echo_galileo_dialogue", "A book, the Dialogue", "L_Historic_Rome1633", (1000, 300, GROUND),
+     ["S3"], "A book, banned and read anyway. The Earth moves, in print."),
+    ("echo_nightingale_rose", "A rose diagram, Scutari", "L_Historic_Scutari1854", (1000, 300, GROUND),
+     ["S3"], "A rose, drawn in colour — the deaths, counted by cause, honestly."),
+    ("echo_parks_transfer", "A bus transfer, Montgomery", "L_Historic_Montgomery1955", (1000, 300, GROUND),
+     ["S3"], "A transfer, punched. The seat it came with is empty no longer."),
+    ("echo_johnson_sheet", "A trajectory sheet, Langley", "L_Historic_Langley1962", (1000, 300, GROUND),
+     ["S3"], "A sheet, of numbers in pencil. Checked by hand. Flown, around the Earth."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -180,6 +190,16 @@ HISTORIC_NOTES = [
      "Josh, Paris: 'She stirs pitchblende in a shed and finds a new element. The Squad wanted the glow gone. The glow stayed.'"),
     ("historic_note_10", "H10", "L_Historic_Cambridge1936", (800, 0, GROUND),
      "Josh, Cambridge: 'A machine that can be any machine. He wrote it down in 1936, and the Squad wanted the paper. The paper won.'"),
+    ("historic_note_11", "H11", "L_Historic_Mainz1455", (800, 0, GROUND),
+     "Josh, Mainz: 'He set the type backwards, and the words came out forwards. The Squad wanted the press. The press won.'"),
+    ("historic_note_12", "H12", "L_Historic_Rome1633", (800, 0, GROUND),
+     "Josh, Rome: 'An old man, on trial for saying the Earth moves. It moves. The trial could not stop it.'"),
+    ("historic_note_13", "H13", "L_Historic_Scutari1854", (800, 0, GROUND),
+     "Josh, Scutari: 'She counted the dead honestly, and the counting changed everything. The lamp never went out.'"),
+    ("historic_note_14", "H14", "L_Historic_Montgomery1955", (800, 0, GROUND),
+     "Josh, Montgomery: 'She stayed in her seat. That was her choice, not mine. I only stopped the man who wanted to stop her.'"),
+    ("historic_note_15", "H15", "L_Historic_Langley1962", (800, 0, GROUND),
+     "Josh, Langley: 'She checked the numbers by hand, and a man flew on them. The machine agreed with her. It always did.'"),
 ]
 
 
@@ -238,8 +258,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 10:
-        errors.append("historic echoes are %d, expected 10" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 15:
+        errors.append("historic echoes are %d, expected 15" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -253,8 +273,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 10:
-        errors.append("historic notes are %d, expected 10" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 15:
+        errors.append("historic notes are %d, expected 15" % len(HISTORIC_NOTES))
     return errors
 
 

@@ -13,7 +13,7 @@ ending; it only shows it.
 | Beat | Moment | Reads |
 | --- | --- | --- |
 | JE.4 | The Bodega, Restored | — |
-| JE.5 | The Library Remembers | the 10 historic save flags; one line per figure saved |
+| JE.5 | The Library Remembers | the 15 historic save flags; one line per figure saved |
 | JE.6 | The Wall Comes Down | — |
 | JE.7 | The Memorial | the Erased log |
 | JE.8 | The Known Face | `squad_knows_josh` vs default — dialogue, 2 tone-only options |
@@ -50,7 +50,7 @@ previous cycles, flag `new_game_plus_cycle_<n>`.
 
 Kept across the cycle: collectible flags (`echo_`, `journal_`,
 `ledger_`, `note_`, `fieldnote_`, `talked_`) and the exact choice
-flags (10 historic saves, `squad_knows_josh` / `squad_blind`,
+flags (15 historic saves, `squad_knows_josh` / `squad_blind`,
 caravan/convoy flags, `saved_child_1978` / `saved_building_1978`).
 Reset: beats, quests, Erased log, headache.
 

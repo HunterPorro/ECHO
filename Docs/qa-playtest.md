@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 482 beats total —
+Counts (Nov 21, 2026, all validated offline): 522 beats total —
 intro 33, Trial 1 20, Trials 2–7 92, Josh arc 93, hub quests 104,
-anchors 33, historic 90, rescue 11, epilogue 6. 36 quests (26 hub + 10 historic).
+anchors 33, historic 130, rescue 11, epilogue 6. 41 quests (26 hub + 15 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -101,7 +101,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | J-11 | Traversal: 6 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops) | `D.climb()`; slip resets to checkpoint, never death; grip meter drains | NOT RUN |
 | J-12 | Companion follow/wait/cover (Dylan, Charlie, Ava, FAR) | Check the companion keeps up, waits when told, and the context actions fire (Dylan's foot in the door 10 s, Charlie's distraction 15 s) | NOT RUN |
 
-### Hub + side quests — 36 quests (26 hub + 10 historic), 86 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 41 quests (26 hub + 15 historic), 86 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 31 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -113,7 +113,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | H-07 | The Last Train (Q_S2A_LASTTRAIN): timed rescue off the Elevated | Check the hold-5-s train beat | NOT RUN |
 | H-08 | The Boxed-In (Q_HUB_RESCUE): hold the line 5 s | Check the hold completes and the rescue is recorded | NOT RUN |
 | H-09 | Echo hunt (Q_WORLD_ECHO2): 6 echoes via Timeline Sight | Check all 6 register | NOT RUN |
-| H-10 | Ambient encounters: 10 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
+| H-10 | Ambient encounters: 18 encounters, once per state, the dog in every state | Trigger the vendor in S1, ripple to S2, check the vendor encounter resets and the dog is still there | NOT RUN |
 | H-11 | Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker) | **BLOCKED until Hunter builds the 4 mannequins in `hub_levels.NPCS`** — the runtime skips missing actors, so this case cannot pass yet | BLOCKED — 4 mannequins |
 | H-12 | Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab) | Check both are flagged as inventions (not Hunter-approved targets) in the quest data | NOT RUN |
 
@@ -126,13 +126,14 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | A-04 | A4: copy the ledger page | Check `ledger_1900s` is in the bag in the present | NOT RUN |
 | A-05 | Anchors never set the chapter or move the timeline | After any anchor, `gs.chapter` is still 13b | NOT RUN |
 
-### Historic quests (H1–H10) — 90 beats, 10 maps
+### Historic quests (H1–H15) — 130 beats, 15 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
 | HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
-| HS-03 | Each quest's final beat applies its micro-ripple (`.8` for H1–H5, `.7` for H6–H10) | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper) | NOT RUN |
+| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet) | NOT RUN |
 | HS-06 | H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch | NOT RUN |
+| HS-07 | H11–H15: Gutenberg (1455), Galileo (1633), Nightingale (1854), Parks (1955), Johnson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; H14's refusal is Parks', not Josh's | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
@@ -216,7 +217,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (108 subtitled, 103 VO) — the 16 historic dialogue beats
+   ARE covered (113 subtitled, 108 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -352,7 +353,7 @@ that caught it.
 | D4-04 | HDRI skies: gala plaza (`st_peters_square_night`), campus/lab (`zwinger_night`), Chicago 1900s (`cobblestone_parish_road`) | In PIE on each map at night / daytime: the sky reads as a real place, not a flat dark backdrop; Chicago 1900s reads as overcast daylight, not a night map | NOT RUN |
 | D4-05 | Dressing present: 30 items across 10 maps (gala 4, home 4, lab 3, hub 6, sewers 3, Miami 4, Riverside 2, office 2, FAR 1, campus 1) | Walk each map in PIE: every dressing item in `graphics_detail4.DRESSING_EXTRA_4` is placed and readable; no item floats, clips, or uses a real brand | NOT RUN |
 | D4-06 | Model placements: 13 placements for the 4 new models (plant 4, bookshelf 3, radio 2, clock 4) | In PIE: plants in gala / home / office / Miami, bookshelves in home / office / Miami library, radios on the FAR and lab benches, clocks in home hallway / office / Miami / hub bodega — all sit on surfaces, none float | NOT RUN |
-| D4-07 | Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5) | Collect each in PIE in its state: the journal shows 37 Echoes total; the blue tile text calls out that the gala pattern tile was never this blue | NOT RUN |
+| D4-07 | Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5) | Collect each in PIE in its state: the journal shows 42 Echoes total; the blue tile text calls out that the gala pattern tile was never this blue | NOT RUN |
 | D4-08 | Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18 | Before ch. 7 the deli journal is locked; at ch. 7 it reads; before ch. 18 the dance journal is locked; at ch. 18 it reads; journal shows 26 journals total | NOT RUN |
 | D4-09 | Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth) | Trigger each in its state window (S1→S1a, S2→S2a, S3→S3a, S5): all 3 lines play, the flag records, the conversation is not offered again; journal shows 38 conversations total | NOT RUN |
 | D4-10 | Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub) | In PIE: gala plaza has a real night sky with the hall key staying warm; Chicago reads as overcast daylight; Miami sun stays the key with a cool fill off the blue floor; hub lawn reads in daylight | NOT RUN |

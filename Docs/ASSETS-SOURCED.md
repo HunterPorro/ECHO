@@ -326,10 +326,10 @@ Do this once, in order. Nothing below was done on this VM.
   against 24).
 - `graphics_detail3.py` (new, third pass): the extended 13-key
   catalogue + 2 derived glass records, 2 more HDRIs (6 total, 3
-  still to pull), lighting rigs for the 10 historic maps + the
+  still to pull), lighting rigs for the 15 historic maps + the
   Rivers office, time-of-day rigs (dawn/day/dusk/night) for the
   hub / Riverside / Miami, 3 more volumetric specs, establishing
-  shots for all 10 historic maps, 44 extra dressing items across
+  shots for all 15 historic maps, 44 extra dressing items across
   18 maps (including the historic maps and the office, which had
   no dressing before), and model placements for Barrel_01 +
   SchoolDesk_01. `validate_graphics_detail3()` passes (0 errors).

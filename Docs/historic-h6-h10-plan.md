@@ -112,17 +112,19 @@ invented / not Hunter-approved, same as before.
 
 ## Campaign totals after this sprint
 
-- **482 beats** (intro 33, Trial 1 20, Trials 2–7 92, Josh 93,
-  hub quests 104, anchors 33, historic 90, rescue 11, epilogue 6),
-  **594 triggers**, **36 quests** (26 hub + 10 historic).
-- **108 subtitled beats** (98 dialogue + 10 narration, JE.3 both),
-  **103 VO beats / 207 lines** (98 dialogue + 5 barks, placeholders
+- **522 beats** (intro 33, Trial 1 20, Trials 2–7 92, Josh 93,
+  hub quests 104, anchors 33, historic 130, rescue 11, epilogue 6),
+  **644 triggers**, **41 quests** (26 hub + 15 historic).
+- **113 subtitled beats** (103 dialogue + 10 narration, JE.3 both),
+  **108 VO beats / 217 lines** (103 dialogue + 5 barks, placeholders
   only — no recording exists).
-- Journal: **33 Echoes / 10 Ledger / 24 journals / 30 conversations**.
-- Mock: historic 631 actors (was 336), 0 failures; hub 499, intro
+- Journal: **42 Echoes / 10 Ledger / 31 journals / 38 conversations**.
+- Mock: historic 926 actors (was 631), 0 failures; hub 499, intro
   288, josh 536, trials 425, anchors 312, design 111, trial1 617 —
-  all 0 failures. Performance: 33 budget rows; historic stage
-  631/700 within budget.
+  all 0 failures. Performance: 39 budget rows; historic stage
+  926/1000 within budget (budget raised 700 → 1000, Nov 21, H11–H15).
+  (Updated Nov 21, 2026 by the H11–H15 sprint; the H6–H10 numbers
+  above are the totals after that sprint's own work, now superseded.)
 - Playtime estimate (beat-count reasoning, not playtest): main
   story ~12–15 h, completionist ~20–25 h (was ~18–22 h — the ten
   historic quests and the deepened labs/FAR missions add ~2–3 h).

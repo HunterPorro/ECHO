@@ -41,7 +41,8 @@ GROUND = JB.GROUND
 HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_imhotep", "saved_archimedes", "saved_hypatia",
                        "saved_leonardo", "saved_ada", "saved_curie",
-                       "saved_turing")
+                       "saved_turing", "saved_gutenberg", "saved_galileo",
+                       "saved_nightingale", "saved_parks", "saved_johnson")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -51,7 +52,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_leonardo": "Leonardo da Vinci (Florence, 1503)",
                       "saved_ada": "Ada Lovelace (London, 1843)",
                       "saved_curie": "Marie Curie (Paris, 1898)",
-                      "saved_turing": "Alan Turing (Cambridge, 1936)"}
+                      "saved_turing": "Alan Turing (Cambridge, 1936)",
+                      "saved_gutenberg": "Johannes Gutenberg (Mainz, 1455)",
+                      "saved_galileo": "Galileo Galilei (Rome, 1633)",
+                      "saved_nightingale": "Florence Nightingale (Scutari, 1854)",
+                      "saved_parks": "Rosa Parks (Montgomery, 1955)",
+                      "saved_johnson": "Katherine Johnson (Langley, 1962)"}
 
 
 # ---------------------------------------------------------------------------
@@ -154,6 +160,11 @@ LIBRARY_LINES = {
     "saved_ada": "The Notes are on the shelf — the first algorithm, printed and shelved, a hundred years early.",
     "saved_curie": "A copy of a notebook page is in the museum. The originals are sealed away, and always were.",
     "saved_turing": "The 1936 paper is on the shelf — the machine that can be any machine.",
+    "saved_gutenberg": "A Gutenberg page is on the shelf — printed, not copied by hand.",
+    "saved_galileo": "The Dialogue is on the shelf — banned, and read anyway.",
+    "saved_nightingale": "A rose diagram hangs by the door — the deaths, counted honestly.",
+    "saved_parks": "A bus seat stands in the corner, roped off — the seat she would not give up.",
+    "saved_johnson": "A trajectory sheet is on the shelf — checked by hand, flown around the Earth.",
 }
 
 

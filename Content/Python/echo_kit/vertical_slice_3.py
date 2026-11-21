@@ -33,7 +33,7 @@ Rules, same as slices 1-2:
     skipped the historic quests. validate_slice3() also runs a
     SEEDED walk (all ten historic saves + squad_knows_josh + the
     1978 child + caravan + convoy) to prove JE.5 / JE.8 / ending_for
-    read the save: ten library lines, primary lens The Known Face.
+    read the save: fifteen library lines, primary lens The Known Face.
 
 Gaps this slice found and fixed (see COOPER_BUILD_NOTES.md §26):
   GAP-5: the epilogue walk JE.4-JE.9 had NO in-editor driver. The
@@ -499,13 +499,13 @@ def validate_slice3():
 
     # 9. The seeded walk: every historic save + the Squad knowing Josh
     #    + the 1978 child + caravan + convoy — the epilogue reads the
-    #    save: ten library lines, primary lens The Known Face.
+    #    save: fifteen library lines, primary lens The Known Face.
     try:
         seeded = walk_slice3(seed=SEED_FLAGS)
-        check(seeded["saved_count"] == 10,
-              "seeded walk saved %d, expected 10" % seeded["saved_count"])
-        check(seeded["library_lines"] == 10,
-              "seeded walk library lines are %d, expected 10" % seeded["library_lines"])
+        check(seeded["saved_count"] == 15,
+              "seeded walk saved %d, expected 15" % seeded["saved_count"])
+        check(seeded["library_lines"] == 15,
+              "seeded walk library lines are %d, expected 15" % seeded["library_lines"])
         check(seeded["ending_primary"] == "The Known Face",
               "seeded walk ending is %s, expected The Known Face" % seeded["ending_primary"])
         for lens in ("known_face", "remembered", "family", "caravan", "convoy"):

@@ -26,9 +26,9 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **482 campaign beats** (510 in the data with 28 Rivers
-  interludes), 594 triggers, 36 quests (26 hub + 10 historic),
-  108 subtitled, 103 VO beats / 207 lines (placeholders only).
+- **522 campaign beats** (550 in the data with 28 Rivers
+  interludes), 644 triggers, 41 quests (26 hub + 15 historic),
+  113 subtitled, 108 VO beats / 217 lines (placeholders only).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (92) →
   Josh arc (93) → hub quests (104) → anchors (33) → historic
   H1–H10 (90) → rescue anchors (11) → epilogue (6). Full-campaign
