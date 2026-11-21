@@ -109,6 +109,8 @@ def checklist():
          "PASSED, exit 0"),
         ("validate intro", "python3 Content/Python/echo_kit/intro_validate.py",
          "PASSED"),
+        ("unreal ready", "from echo_kit import unreal_ready as UR; UR.report()",
+         "70 MIs to create, 23/24 coverage, stages slice/slice2/slice3/trials"),
         ("build gala", "ECHO_STAGES=all python echo_build_all.py",
          "L_Prologue_Gala + LS_Prologue_Unveiling + MRQ presets"),
         ("build intro", "ECHO_STAGES=intro python echo_build_all.py",
@@ -144,7 +146,7 @@ def checklist():
         ("playtest josh", "PIE on L_Josh_Riverside",
          "josh director: D.start() / D.status()"),
         ("menus + audio", "from echo_kit import menus as MN, audio as AU; MN.validate_menus(); AU.validate_audio()",
-         "7 widgets spec'd, 8 screens, 3 audio files on disk, VO covers 97 beats"),
+         "7 widgets spec'd, 8 screens, 3 audio files on disk, VO covers 103 beats"),
         ("render draft", "ET.render_shot('LS_Intro_Funeral')",
          "MRQ Draft frames in Saved/MovieRenders/"),
     ]
@@ -248,6 +250,15 @@ def render_shot(seq_name):
             "-MoviePipelineConfig=/Game/ECHO/Cinematics/MRQ_%s_1080p_Draft.MRQ_%s_1080p_Draft "
             "-windowed -resx=1280 -resy=720 -log -unattended -nosplash"
             % (seq_name, seq_name, seq_name, seq_name, seq_name, seq_name))
+
+
+def unreal_ready():
+    """Unreal-ready report (Docs/UNREAL-BUILD-GUIDE.md §1): what is
+    sourced, which Material Instances exist yet, and the stage order.
+    Offline it is the plan (70 MIs to create); in the editor it is the
+    measured state. Returns the unreal_ready.verify_unreal_ready dict."""
+    from . import unreal_ready as UR
+    return UR.verify_unreal_ready()
 
 
 def verify():

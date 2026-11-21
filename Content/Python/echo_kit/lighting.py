@@ -132,6 +132,27 @@ BEAT_LIGHTS = {
     "T6B.7": {"HouseLamp": 1.2, "StreetLamp": 0.8},
     "T7B.5": {"CityHallLamp": 0.3, "PlazaLamp": 1.5},
     "T7B.7": {"GarageLamp": 0.6, "CityHallLamp": 0.8},
+    # Trials deepening (Nov 21): +3 beats per trial. Every entry reuses
+    # a light that already exists on that trial's map (trials_levels
+    # LIGHTS) — no new light actors, so the mock actor counts do not move.
+    "T2B.6b": {"FireGlow": 1.2, "TenementLamp": 0.5},
+    "T2B.10b": {"FireGlow": 0.6, "TenementLamp": 1.0},
+    "T2B.12b": {"SavedBlockLamp": 1.0, "FireGlow": 0.2},
+    "T3B.5b": {"HallChandelier": 0.8, "StreetLamp1990s": 1.0},
+    "T3B.7b": {"GarageLamp": 1.0, "HallChandelier": 0.5},
+    "T3B.12b": {"PlazaGlow": 1.2, "HallChandelier": 0.6},
+    "T4B.4a": {"SiteFlood": 1.0, "OfficeLamp": 1.2},
+    "T4B.5a": {"TrackMoon": 1.4, "SiteFlood": 0.4},
+    "T4B.7a": {"TrackMoon": 1.0, "SiteFlood": 0.4},
+    "T5B.4a": {"ArchiveLamp": 1.2, "CourthouseLamp": 0.6},
+    "T5B.5a": {"ChambersLamp": 1.2, "ArchiveLamp": 0.6},
+    "T5B.7a": {"CourthouseLamp": 1.0, "ChambersLamp": 0.6},
+    "T6B.4b": {"StreetLamp": 1.0, "HouseLamp": 0.8},
+    "T6B.5a": {"HouseLamp": 1.4, "StreetLamp": 0.6},
+    "T6B.7a": {"HouseLamp": 1.0, "StreetLamp": 0.8},
+    "T7B.4b": {"CityHallLamp": 0.8, "PlazaLamp": 1.2},
+    "T7B.5a": {"GarageLamp": 1.2, "CityHallLamp": 0.6},
+    "T7B.7a": {"PlazaLamp": 1.0, "CityHallLamp": 0.8},
     # Anchors: the bodega glows in 2010 (A2B.2), the house dims for the
     # shot (A3B.6) and the fixed point pushes back (A3B.7), the Chicago
     # apartment is gaslight-dark for the raid (A4B.3) and the desk lamp

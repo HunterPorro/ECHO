@@ -15,8 +15,8 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 21, 2026, all validated offline): 464 beats total —
-intro 33, Trial 1 20, Trials 2–7 74, Josh arc 93, hub quests 104,
+Counts (Nov 21, 2026, all validated offline): 482 beats total —
+intro 33, Trial 1 20, Trials 2–7 92, Josh arc 93, hub quests 104,
 anchors 33, historic 90, rescue 11, epilogue 6. 36 quests (26 hub + 10 historic).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -216,7 +216,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (102 subtitled, 97 VO) — the 16 historic dialogue beats
+   ARE covered (108 subtitled, 103 VO) — the 16 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

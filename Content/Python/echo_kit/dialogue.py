@@ -117,6 +117,57 @@ CHOICE_EFFECTS = {
         "flag": "saved_building_1978",
         "followup": "The can is stopped. The child is carried out after — the fire is partial either way.",
     },
+    # Trials deepening (Nov 21): one real choice per trial — the flag
+    # is read by the trial's post-ripple consequence beat, not by a
+    # branch. The trial still ends the same way (the snap-back).
+    ("T2B.10b", "press_him"): {
+        "flag": "t2_pressed_name",
+        "followup": "The landlord's name, in your pocket. In S1a, someone on that block remembers a stranger who asked.",
+    },
+    ("T2B.10b", "let_him_go"): {
+        "flag": "t2_let_quiet",
+        "followup": "Silence. The landlord will hire another man, and the block will never know his name.",
+    },
+    ("T3B.7b", "fund_research"): {
+        "flag": "t3_fund_research",
+        "followup": "The money funds the research. In S1b, the lab remembers where its funding came from.",
+    },
+    ("T3B.7b", "keep_city"): {
+        "flag": "t3_keep_city",
+        "followup": "The money buys the city. In S1b, the plaza carries your name in brass.",
+    },
+    ("T4B.4a", "warn_him"): {
+        "flag": "t4_warned_operator",
+        "followup": "The operator climbs down. In S2a, a man on that site remembers being warned.",
+    },
+    ("T4B.4a", "say_nothing"): {
+        "flag": "t4_silent_operator",
+        "followup": "Silence. In S2a, the crane stands empty — and nobody knows why.",
+    },
+    ("T5B.5a", "take_it"): {
+        "flag": "t5_took_note",
+        "followup": "The note, in your pocket. In S3, the judge's words are the only thing that says what she meant.",
+    },
+    ("T5B.5a", "leave_it"): {
+        "flag": "t5_left_note",
+        "followup": "The note stays on her desk. In S3, she finds it and wonders who read it.",
+    },
+    ("T6B.4b", "tell_her"): {
+        "flag": "t6_told_neighbour",
+        "followup": "The neighbour knows. In S3a, a pie goes back inside, uneaten.",
+    },
+    ("T6B.4b", "say_nothing"): {
+        "flag": "t6_silent_neighbour",
+        "followup": "Silence. In S3a, a neighbour waits with a pie for people who never arrive.",
+    },
+    ("T7B.5a", "comfort_her"): {
+        "flag": "t7_comforted_aide",
+        "followup": "She believes someone saw the deal. In S4, one person in City Hall knows it was real.",
+    },
+    ("T7B.5a", "walk_past"): {
+        "flag": "t7_walked_past",
+        "followup": "You walk past. In S4, the aide cries alone — and the deal is forgotten by everyone but her.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

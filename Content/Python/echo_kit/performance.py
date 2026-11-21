@@ -106,7 +106,7 @@ MAP_BUDGET = {
 # checks against the stage modules, not per-map). "design" is spawned
 # actors: 88 dressing items + 23 cameras = 111 (the audit's 23 was
 # cameras only — the mock spawns 111).
-STAGE_ACTORS = {"intro": 288, "hub": 499, "josh": 536, "trials": 425,
+STAGE_ACTORS = {"intro": 288, "hub": 499, "josh": 536, "trials": 479,
                 "anchors": 312, "design": 111, "all": 492,
                 "historic": 631, "trial1": 617, "rivers": 92}
 STAGE_BUDGETS = {"intro": 400, "hub": 550, "josh": 700, "trials": 500,

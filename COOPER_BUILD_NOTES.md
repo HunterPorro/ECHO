@@ -1711,3 +1711,105 @@ blue tile reads blue under the gala chandeliers, whether the grass
 reads lush under the Riverside sun, and whether the deli sign
 backlight works at night are all laptop questions. Everything in
 "Still needs the laptop" from §28 still stands.
+
+## §30 — Unreal-ready pack + Trials 2–7 deepening (Nov 21; this tranche)
+
+Hunter (Nov 21, 02:26 ET): "not yet your job is to do everything to
+get it to make it easy as possible to make the game in unreal so keep
+building and coding" — no Grok handoff yet. This tranche does both
+halves: the pack that makes the laptop work a list instead of a hunt,
+then more game.
+
+**Unreal-ready pack**
+
+- `Docs/UNREAL-BUILD-GUIDE.md` — single step-by-step laptop guide:
+  clone/pull, open in UE 5.8, import the 70 assets per
+  ASSETS-SOURCED §4, create the 70 Material Instances + uncomment
+  MATERIAL_OVERRIDES, build each slice stage (slice/slice2/slice3),
+  bake lighting, PIE playthrough checklists, and what to do when
+  each validator / QA case fails. States the honest position up
+  front: nothing has run in Unreal, every QA case is NOT RUN.
+- `Content/Python/echo_kit/unreal_ready.py` — editor automation:
+  `UR.report()` (assets, coverage, MI progress, per-stage beats/maps),
+  `UR.missing_material_instances()` (exact MI paths to create),
+  `UR.stage_readiness(stage)`, `UR.write_checklist(path)`.
+  Pure Unreal Python via the `unreal` module, guarded so importing
+  offline does not crash (offline it prints the plan; in the editor
+  it prints the measured state). `validate_unreal_ready()` is
+  enforced by a new `_unreal_ready` section in `echo_validate.py`.
+- `Docs/GROK-HANDOFF.md` — the exact handoff for a local Grok/Claude
+  agent later: what the repo is, what is done, what is NOT done, task
+  order (slice 1 first), decisions only Hunter can make (Q1–Q10,
+  T1_LOOK night, Trials 2–7 targets unapproved, Miami High name,
+  1939 Germany, GAP-6, Erased default ending), hard rules (no child
+  killing playable, fictional brands only, original HUD only), files
+  to read first. Marked NOT YET IN EFFECT — Hunter has not said go.
+- `editor_tools.py`: new `unreal_ready()` function + a 22nd checklist
+  step ("unreal ready"); `echo_validate.py` pins the checklist at 22.
+
+**Gap found by the pack:** only 51 of the 70 sourced keys had a
+commented override line in `settings.py` SOURCED_MATERIAL_OVERRIDES
+— the doc claim that the list covered all 70 was wrong. The 19
+missing lines (pass 3/4 keys) were added in this commit, and
+`validate_unreal_ready()` now enforces override-lines ==
+sourced-keys (70/70), so the list cannot silently go incomplete
+again. (The regex in `commented_override_keys()` first had a stray
+space after the quote and matched 0 keys — fixed, now matches 70.)
+
+**Trials 2–7 deepening (+3 beats each, 74 → 92)**
+
+- 18 new beats, 18 triggers, 6 new DIALOGUE entries, 12 new choice
+  flags: one real choice per trial (T2B.10b, T3B.7b, T4B.4a, T5B.5a,
+  T6B.4b, T7B.5a) in `dialogue.CHOICE_EFFECTS`, each read by a
+  post-ripple consequence beat (T2B.12b, T3B.12b, T4B.7a, T5B.7a,
+  T6B.7a, T7B.7a). The choice changes what the present remembers,
+  never the trial's outcome — the snap-back still happens. Full
+  table in `Docs/trials-deep-plan.md`.
+- 18 new BEAT_LIGHTS entries, all reusing lights already on the
+  trial's map (no new light actors). No new maps. No trial touches
+  a fixed point; no real-person target.
+- Subtitles/VO move with the dialogue tables: subtitled 102 → 108,
+  VO beats 97 → 103, VO lines 195 → 207, dialogue beats 92 → 98.
+
+**Pins updated (validators were failing until these moved):**
+`echo_validate.py` (trials 92, subtitled 108, checklist 22);
+`mock_run.py` (trials condition was still `!= 74` while the message
+already said 92 — fixed the condition, not the message);
+`deepen3_validate.py` (expected beat lists, chapter counts
+17/17/10/10/10/10 → 20/20/13/13/13/13, end beats T2B.12b/T3B.12b,
+mock text 81/74 → 99/92); `performance.py` (STAGE_ACTORS trials
+425 → 479 — measured, not 461: the mock spawns +18 notes, +18
+trigger boxes, +18 target points); `audit6.py` (campaign total
+464 → 482, MEASURED_MOCK trials 425 → 479, all doc-count claims);
+`settings.py` (19 override lines); docs counts in game-systems.md,
+qa-playtest.md, audio-menus-accessibility.md,
+historic-h6-h10-plan.md (triggers 567 → 594).
+`deepen3_validate.py`'s lighting check also never looked up Rivers
+beats/lights — 13 BEAT_LIGHTS entries (RV1B.2 etc.) failed as
+"unknown beat" until the lookup was extended to `rivers_beats` /
+`rivers_levels` and the Rivers args were passed to
+`validate_lighting()`. Pre-existing gap from the Rivers tranche,
+not caused by this one.
+
+**Validators after this pass:** `py_compile` OK;
+`echo_validate.py` **PASSED**; `intro_validate.py` OK (33 beats, 39
+triggers, 36 quests, 10 timeline states);
+`deepen3_validate.py` **PASSED** (92 beats);
+`Kit/tools/mock_run.py` all targets — **0 failures** (trials:
+92 beats, 99 triggers, 92 notes, 20 lights, 6 maps; spawned 479);
+`audit6.py` — **18 findings, 0 FIX, 18 notes** (back to the HEAD
+baseline after the count pins moved).
+
+**Counts after this tranche:** 482 campaign beats (510 in the data
+with the 28 Rivers interludes), 594 triggers, 36 quests,
+108 subtitled, 103 VO beats / 207 lines (placeholders). Trials
+92 beats (20/20/13/13/13/13). 70 sourced asset keys / 15 models /
+9 HDRIs; base catalogue 23/24.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 25 after this commit); follow `Docs/UNREAL-BUILD-GUIDE.md`
+§1–§4 (import, 70 Material Instances, uncomment overrides); build
+slice 1 first and run VS-01–VS-12 in PIE — the first real
+screenshot. Everything in "Still needs the laptop" from §28/§29
+still stands. Do NOT hand off to Grok until Hunter says go
+(`Docs/GROK-HANDOFF.md` is written for later, not in effect).

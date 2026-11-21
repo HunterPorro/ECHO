@@ -373,8 +373,8 @@ the module. RV3B.6 reports the shot, never stages it. One new map,
 mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 492 beats in the data (464 campaign + 28
-rivers interludes), 102 subtitled, 97 VO beats / 195 lines. Test
+never death). Counts: 510 beats in the data (482 campaign + 28
+rivers interludes), 108 subtitled, 103 VO beats / 207 lines. Test
 cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
@@ -393,7 +393,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (102 subtitled / 97 VO total).
+  other dialogue beat (108 subtitled / 103 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -648,7 +648,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 92 dialogue beats + 5 encounter barks (97 beats total; no
+  −12 dB / −6 dB), VO placeholders for all 98 dialogue beats + 5 encounter barks (103 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -785,10 +785,10 @@ Each close (B6) carries a hub consequence in
 tone-only by design, like Q_LAB_GHOST.B5 — no choice effects.
 Hub mock is now 499 actors (was 472), within the 550 budget (raised
 from 500 — 499/500 left no headroom).
-Campaign total is now **464 beats** (intro 33, Trial 1 20, Trials
-2–7 74, Josh 93, hub quests 104, anchors 33, historic 90, rescue 11,
-epilogue 6; 492 in the data with the 28 Rivers interludes), **102
-subtitled, 97 VO beats / 195 lines**. `T1_LOOK` stays `"night"`.
+Campaign total is now **482 beats** (intro 33, Trial 1 20, Trials
+2–7 92, Josh 93, hub quests 104, anchors 33, historic 90, rescue 11,
+epilogue 6; 510 in the data with the 28 Rivers interludes), **108
+subtitled, 103 VO beats / 207 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 
 ## §27 — Side deepening 2 + full-campaign walk (Nov 21)

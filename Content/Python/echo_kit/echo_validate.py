@@ -18,7 +18,7 @@ Checks (all data, no editor):
        trigger exists, every trigger / checkpoint / mark sits inside the
        hub bounds, checklist entries and dialogue keys exist, shift
        triggers have an in-bounds destination
-    7. Trials 2-7: 74 beats across ch. 6b, 6c, T4-T7, triggers in bounds,
+    7. Trials 2-7: 92 beats across ch. 6b, 6c, T4-T7, triggers in bounds,
        shift ripples are FULL_LADDER steps, puzzles T2B.5/T3B.4 exist
     8. the full campaign handoffs: Trial 1 -> 6b -> 6c -> 7 -> T4 -> 11b
        -> T5 -> 12 -> T6 -> 13c -> T7 -> 15, end to end in the shared save
@@ -919,12 +919,12 @@ def _editor_tools():
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 21, "editor checklist is not 21 steps")
+    check(len(ET.checklist()) == 22, "editor checklist is not 22 steps")
 
 
 def _trials():
-    print("-- trials 2-7: 74 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
-    check(len(TRB.BEATS) == 74, "trials beats are %d, expected 74" % len(TRB.BEATS))
+    print("-- trials 2-7: 92 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    check(len(TRB.BEATS) == 92, "trials beats are %d, expected 92" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
     for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
@@ -2010,7 +2010,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 102, "subtitled beats are %d, expected 102" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 108, "subtitled beats are %d, expected 108" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -2320,6 +2320,20 @@ def _packaging():
     check(len(PK.port_plan()) == len(PK.PORT_STEPS) + 3, "port plan line count wrong")
 
 
+
+def _unreal_ready():
+    print("-- unreal ready: 70 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
+    from echo_kit import unreal_ready as UR
+    FAILURES.extend(UR.validate_unreal_ready())
+    rep = UR.verify_unreal_ready()
+    check(rep["assets"]["coverage"] == (23, 24),
+          "unreal-ready coverage is %s, expected (23, 24)" % (rep["assets"]["coverage"],))
+    check(len(rep["missing_material_instances"]) == 70,
+          "unreal-ready missing MIs are %d offline, expected 70 (none created yet)"
+          % len(rep["missing_material_instances"]))
+    check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
+    check(UR.stage_readiness("trials")["beats"] == 92, "trials readiness is not 92 beats")
+
 def main():
     print("== echo_validate: full playable game ==")
     DP.register()
@@ -2384,12 +2398,13 @@ def main():
     _campaign()
     _combat_deep()
     _performance()
+    _unreal_ready()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3 + graphics detail 4")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
     return 0
 
 

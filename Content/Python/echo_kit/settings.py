@@ -341,6 +341,27 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
 #     "MI_Wood_Cabinet": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Cabinet",
 #     "MI_Wood_Floor_02": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor_02",
 #     "MI_Wood_Floor_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor_Old",
+#     # Pass 3/4 additions (Nov 21, Unreal-ready pack): these 19 sourced
+#     # keys had no override line — the list is now complete (70/70).
+#     "MI_Brick_Painted": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Painted",
+#     "MI_Brick_Painted_Cream": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Painted_Cream",
+#     "MI_CarGlass_Dark": "/Game/ECHO/Imported/PolyHaven/Materials/MI_CarGlass_Dark",
+#     "MI_Carpet_Dirty": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Carpet_Dirty",
+#     "MI_Concrete_Block": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Concrete_Block",
+#     "MI_Floor_Herringbone": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Floor_Herringbone",
+#     "MI_Glass_Frosted": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Glass_Frosted",
+#     "MI_Grass": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Grass",
+#     "MI_Grass_Lush": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Grass_Lush",
+#     "MI_Gravel": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Gravel",
+#     "MI_Metal_Grate": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Metal_Grate",
+#     "MI_Mosaic_Marble": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Mosaic_Marble",
+#     "MI_Plaster_Blue": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Plaster_Blue",
+#     "MI_Roof_Clay": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Roof_Clay",
+#     "MI_Sandstone_Blocks": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Sandstone_Blocks",
+#     "MI_Stone_Wall_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Stone_Wall_Old",
+#     "MI_Tile_Blue": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_Blue",
+#     "MI_Tile_Blue_Ceramic": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_Blue_Ceramic",
+#     "MI_Wallpaper": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wallpaper",
 # }
 # Replace the primitive Echo with a real car mesh (StaticMesh or SkeletalMesh path). Empty = primitives.
 ECHO_CAR_MESH = ""
