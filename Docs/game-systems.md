@@ -673,7 +673,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   placeholders for all 103 dialogue beats + 5 encounter barks (108
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for 40 of the 108 beats (84 lines; scripted, no recording).
+  lines for all 108 beats (217 lines; scripted, no recording).
   **10 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow

@@ -400,7 +400,7 @@ that caught it.
 ### VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours
 | # | Case | How | Status |
 |---|---|---|---|
-| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 40 beats, 84 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded | NOT RUN |
+| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 108 beats, 217 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded; a dialogue beat added later fails until scripted | NOT RUN |
 | VO-02 | Survivor speaker fix | In PIE on the hub, play Q_HUB_SURVIVORS.B2: the subtitle speaker is the Survivor, not Dylan; the VO line speaks as the Survivor | NOT RUN |
 | VO-03 | Unit 14 narration fix | In PIE on the Trial 4 map, play T4B.4.1 / T4B.4.2: the lines read as Unit 14 narrating ("He takes it. He forgets your face."), not the foreman speaking | NOT RUN |
 | VO-04 | J19.2 lines are recorded, outcome not decided | In PIE on `L_Miami1989`, play J19.2 and pick each option: the line plays, the choice is recorded, and nothing in the scene changes — no direction in the script says what happens next | NOT RUN |
@@ -423,3 +423,16 @@ that caught it.
 | SP2-01 | Lab portal set piece in PIE | Play S01: the ring charges, the paper tears, slow motion on the opening, portal core light to 2.0; force an overload: the piece resets to the S01 checkpoint, never a death | NOT RUN |
 | SP2-02 | Bridge van set piece in PIE | Play J12.1: headlights in the snow, the van stops, slow motion on the doors, Dylan's line; get spotted: the piece resets to the J12.1 checkpoint, back under the bridge | NOT RUN |
 | SP2-03 | Campus siege set piece in PIE | Play J17.1: the door comes down, slow motion on the breach, lab glow to 1.6, Rivers' line; get caught in the open: the run resets to the J17.1 checkpoint, back behind the bench | NOT RUN |
+
+| VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 108 beats / 217 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
+| VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |
+| VO2-03 | One-line NPC parts speak | In PIE, play T2B.10b.1 (Arsonist), T2B.3a.1 (Tenant), T3B.2a.1 (Waiter), T5B.2a.1 (Judge), T6B.2a.1 (Postman), T7B.2a.1 (Protester): each line plays in that character's voice with the right subtitle speaker | NOT RUN |
+| VO2-04 | FAR and Witmore attributions | In PIE, play Q_S3_CARAVAN.B2 (FAR Commander speaks for the F.A.R.) and Q_LAB_GHOST.B5.1 (Witmore speaks, not "quiet"): subtitle speaker and VO speaker agree | NOT RUN |
+| VO2-05 | New beat speakers | In PIE, play J12.1a.2 (Dylan says "After.") and J13.3a.2 (Squad Leader: "They do. That is strange."): subtitle speaker is Dylan / Squad Leader, not Josh | NOT RUN |
+| VO2-06 | Bark lines scripted | In PIE, play the J13.1 holdout, J15.3 hall clear, J16.1a spider sweep, J9B.1a market crossing and T2B.10 smoke hall: the bark lines play as Josh, in order, with no em dash in any spoken line | NOT RUN |
+| AC2-01 | High-contrast mode | In Settings, turn high contrast on: subtitles show on a fully opaque black backing with a 2 px outline and filled icons with words; turn it off: the 60% backing returns, colours unchanged | NOT RUN |
+| AC2-02 | Palette colour-blind report | Offline: `palette_colourblind_report()` covers all 16 palettes and every accent pair stays at least 0.10 apart under protan / deutan / tritan simulation; in the editor, the S4 and S2a accent sets are distinguishable in protanopia preview | NOT RUN |
+| AC2-03 | TTS narration hook | With TTS on, play P02: the queue reads "Rivers: Lead with the lives saved" then the response, in order, with no em dash spoken and no "(Flag: ...)" read aloud; play J08.4: the narration caption reads first | NOT RUN |
+| AC2-04 | Photosensitivity strict mode | In Settings, set photosensitivity to strict: play the portal surge and the S4 siren sequence — both play as fades, no flash, no camera shake; set it to off: the flashes play as staged | NOT RUN |
+| AC2-05 | Photosensitivity reduce mode | In Settings, set photosensitivity to reduce: the ripple wave plays its reduced fade, at most one flash per 3 s, camera shake at half strength | NOT RUN |
+| AC2-06 | New settings round-trip | In Settings, set photosensitivity mode to strict, TTS rate to 1.7, high contrast on; quit and reload: all three settings survive, and a rate of 9 in the settings file clamps to 2.0 on load | NOT RUN |

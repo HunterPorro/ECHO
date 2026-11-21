@@ -32,8 +32,10 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   dialogue tables, so the VO list can never drift from the script.
   Status on every line: "placeholder — no recording yet". No
   recording exists. The VO *script* (`Docs/vo-script.md`,
-  `vo_script.py`) writes full spoken lines for 40 of those beats
-  (84 lines); the other 68 beats still have only the placeholders.
+  `vo_script.py`) writes full spoken lines for all 108 of those beats
+  (217 lines, scripted, no recording) — complete since the sprint-3
+  VO completion pass, which also fixed the speaker parser for
+  `(Flag: ...)` suffixes and bare "FAR:" responses.
 - **Audio Blueprints (laptop):** 6 — `MS_ECHO_Ambience`,
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
@@ -129,10 +131,15 @@ licence and its status: "to-pull".
   state indicator). Every colour has a text twin: suspicion is a
   number AND a word (calm / suspicious / alerted / hunting), the state
   indicator is a name + era, the objective is a torn-paper note.
-- **Photosensitivity — 7 flash events** (ripple wave, portal launch,
-  snap-back, muzzle flash, defib shock, sight flicker, slow-mo entry),
-  each with a reduced version (fade instead of flash, max 1–3 flashes
-  per 3 s). Nothing in the game strobes by design.
+- **Photosensitivity — 9 flash events** (ripple wave, portal launch,
+  snap-back, muzzle flash, defib shock, sight flicker, slow-mo entry,
+  portal surge, siren wail), each with a reduced version (fade
+  instead of flash, max 1–3 flashes per 3 s). Nothing in the game
+  strobes by design. Three modes: off (as staged), reduce (every
+  event reduced, max 1 flash per 3 s, half shake), strict (no flashes
+  at all, no camera shake — portal and siren sequences play as fades).
+  The old boolean setting maps to reduce; strict is chosen explicitly
+  in Settings (`PlayerSettings.photosensitivity_mode`).
 - **Difficulty — Story / Standard / Hard** as multipliers on the
   tunables the other systems own: suspicion rate 27 / 45 / 63 %/s,
   grip drain 0.6x / 1x / 1.4x, timed dialogue 1.5x / 1x / 0.75x
@@ -141,6 +148,45 @@ licence and its status: "to-pull".
   `combat.py` / `traversal.py` / `dialogue.py`; this module only
   returns the effective value, so a difficulty change never edits a
   tunable.
+
+## 3a. Accessibility deepening — sprint 3 of 10 (VO completion)
+
+- **VO script complete: 108 beats / 217 lines.** Every dialogue beat
+  in the game is scripted now (was 40 beats / 84 lines). The
+  validator enforces coverage — a dialogue beat added later fails
+  validation until its lines are scripted. The completion pass fixed
+  three real parser/attribution bugs (see `Docs/vo-script.md`):
+  `(Flag: ...)` suffixes misread as speakers, "Witmore, quiet:" and
+  bare "FAR:" unresolvable, and two beats with no speaker entry
+  (`J12.1a` is Dylan, `J13.3a` is the Squad Leader). Cast is now
+  41 names.
+- **High-contrast mode** (`accessibility.high_contrast_style`):
+  opaque black subtitle backing (60% → 100%), 2 px outline, filled
+  icons with words. Speaker colours are unchanged — every one
+  measures at least 7.8:1 against the dark backing (the darkest,
+  #C9A227 Investor/Marlow, is 7.81:1 vs #111111), so they already
+  pass the 7:1 high-contrast bar; the mode changes the backing and
+  the outline, not the colours. `PlayerSettings.high_contrast`.
+- **Colour-blind-safe palette checks** (`palette_colourblind_report`):
+  all 16 visual-design palettes (the older "13 palettes" count was
+  stale — rescue anchors added three), three accent swatches each,
+  simulated under protan / deutan / tritan (Machado 2009 matrices).
+  Measured minimum accent-pair distance is 0.151 (tritan); the
+  validator pins 0.10, so a later palette edit that collapses two
+  accents is caught. The HUD's three information colours stay at
+  least 0.20 apart under every simulation (measured minimum 0.266,
+  deutan objective/state) — and every colour still has its text twin,
+  so colour is never information on its own.
+- **Text-to-speech narration hook** (`tts_queue`, `tts_say`): reads
+  what the captions show, in play order — narration caption first,
+  then each subtitle line as "Speaker: line", then the response.
+  Em dashes are spoken as pauses, `(Flag: ...)` metadata is stripped
+  and never spoken. Rate 0.5–2.0 (`PlayerSettings.tts_rate`,
+  clamped on load), voice is the system default. Objectives and
+  journal entries call `tts_say` on their own text.
+- **Settings wiring:** `PlayerSettings` gains `photosensitivity_mode`
+  (off / reduce / strict), `high_contrast`, `tts_enabled`, `tts_rate`,
+  all round-tripped through `to_dict` / `from_dict` with clamping.
 
 ## 4. Performance (`performance.py`)
 

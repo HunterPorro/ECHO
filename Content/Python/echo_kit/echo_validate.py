@@ -2131,10 +2131,12 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 40 beats / 84 lines, speakers agree with the registry --")
+    print("-- vo script: 108 beats / 217 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 40, "VO script covers %d beats, expected 40" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 84, "VO script has %d lines, expected 84" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 108, "VO script covers %d beats, expected 108" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 217, "VO script has %d lines, expected 217" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
+          "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
     check(VOS.VO_SCRIPT["Q_S0_WITMORE.B3"][1]["text"].startswith("Time is like paper"),
           "the paper line is not Witmore's second line")
@@ -2160,7 +2162,28 @@ def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
     check(len(AC.all_subtitled_beats()) == 120, "subtitled beats are %d, expected 120" % len(AC.all_subtitled_beats()))
-    check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
+    check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
+    # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
+    # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
+    report = AC.palette_colourblind_report()
+    check(len(report) == 16, "palette report covers %d palettes, expected 16" % len(report))
+    check(min(min(v.values()) for v in report.values()) >= 0.10,
+          "a palette accent pair collapses under a colour-blind mode")
+    check(AC.high_contrast_style(True)["outline_px"] == 2, "high contrast has no 2 px outline")
+    check(AC.contrast_ratio("#C9A227", "#111111") >= 4.5, "darkest speaker colour is below 4.5:1")
+    check(len(AC.tts_queue("P02")) == 4, "TTS queue for P02 is not 4 entries")
+    check(AC.tts_queue("J08.4")[0]["kind"] == "narration", "TTS narration did not come first")
+    check(AC.photosafe_profile("strict")["max_flashes_per_3s"] == 0, "strict mode still allows flashes")
+    check(AC.photosafe_profile("strict")["events"]["siren_wail"] == "reduced",
+          "strict mode did not reduce the siren")
+    s2 = MN.PlayerSettings()
+    s2.photosensitivity_mode = "strict"; s2.tts_rate = 1.7; s2.high_contrast = True
+    check(MN.PlayerSettings.from_dict(s2.to_dict()).photosensitivity_mode == "strict",
+          "settings round-trip lost the photosensitivity mode")
+    check(MN.PlayerSettings.from_dict(s2.to_dict()).tts_rate == 1.7,
+          "settings round-trip lost the TTS rate")
+    check(MN.PlayerSettings.from_dict({"tts_rate": 9}).tts_rate == 2.0,
+          "TTS rate did not clamp to 2.0")
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
     check(AC.subtitle_for("J07.1") == [], "an untimed non-dialogue beat got subtitles")

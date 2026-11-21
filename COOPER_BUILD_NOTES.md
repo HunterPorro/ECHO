@@ -2248,3 +2248,85 @@ and uncomment the 78 override lines, then run the D5 QA cases
 in PIE — the hero maps are more dressed in data, not more proven
 in the editor. Everything in "Still needs the laptop" from §35
 still stands.
+
+## §37 — VO script completion + accessibility deepening (Nov 21; this tranche)
+
+Hunter: "Run 10 more sprints" then "After 10 do another 10" — sprint 3 of
+the first 10.
+
+**VO script complete: 108 beats / 217 lines.** The 68 beats that still
+had only registry placeholders are scripted now (133 lines), in the
+same shape as the first 40: full spoken lines, in character voice, no
+em dashes, one direction line per line, status always "scripted — no
+recording yet". Groups: intro 22, Trial 1 2, Josh arc + epilogue 51,
+Trials 2–7 48, anchors 10, side quests 30, historic 42, rescue 4,
+Rivers interludes 8. The validator now enforces coverage — any beat
+`audio.vo_lines()` knows that `VO_SCRIPT` does not is an error, so a
+dialogue beat added later fails validation until its lines are
+scripted. Cast is 41 names (8 one-line parts added: Arsonist, Tenant,
+Waiter, Watchman, Judge, Postman, Neighbour, Protester).
+
+**Three real bugs fixed while scripting (not hidden):**
+1. `_response_speaker` misread `(Flag: ...)` suffixes: the first colon
+   it saw was inside the flag metadata, so J09.1a.1 ("Dylan exhales.
+   ... (Flag: sided_dylan_ch9)") was read as Dylan speaking a Josh
+   line. The parser now strips the flag suffix before parsing.
+2. "Witmore, quiet: ..." (Q_LAB_GHOST.B5.1) resolved to the speaker
+   "quiet", and bare "FAR: ..." (Q_S3_CARAVAN.B2) to "FAR" — neither
+   is in the cast. The parser now strips a trailing comma from the
+   first word and maps a bare "FAR" to the FAR Commander.
+3. Two beats had no speaker entry, so their true speakers were not
+   allowed: `J12.1a` is Dylan (he says "After."), `J13.3a` is the
+   Squad Leader — both added to `accessibility.SPEAKERS` (which also
+   corrects their subtitle speakers).
+
+**Accessibility deepening (4 features, `accessibility.py`):**
+1. **High-contrast mode** (`high_contrast_style`): opaque black
+   subtitle backing (60% → 100%), 2 px outline, filled icons with
+   words. Speaker colours unchanged — every one measures at least
+   7.8:1 against the dark backing (darkest #C9A227, 7.81:1 vs
+   #111111), so they already pass the 7:1 bar; the mode changes the
+   backing and outline, not the colours.
+2. **Colour-blind-safe palette checks** (`palette_colourblind_report`):
+   all 16 visual-design palettes (the older "13 palettes" count was
+   stale — rescue anchors added three), three accents each, simulated
+   under protan / deutan / tritan (Machado 2009). Measured minimum
+   accent-pair distance 0.151 (tritan); validator pins 0.10. HUD
+   information colours stay at least 0.20 apart under every simulation
+   (measured minimum 0.266, deutan objective/state) and keep their
+   text twins.
+3. **Text-to-speech narration hook** (`tts_queue`, `tts_say`): reads
+   captions in play order (narration first, then "Speaker: line",
+   then the response). Em dashes are spoken as pauses, `(Flag: ...)`
+   metadata is stripped and never spoken. Rate 0.5–2.0, system voice.
+4. **Photosensitivity modes** (off / reduce / strict): two new flash
+   events (portal_surge, siren_wail — 9 total); strict has a 0 flash
+   cap and no camera shake, so portal and siren sequences play as
+   fades. The old boolean maps to reduce; strict is chosen explicitly.
+   `PlayerSettings` gains `photosensitivity_mode`, `high_contrast`,
+   `tts_enabled`, `tts_rate`, all round-tripped with clamping.
+
+**Validators (all green after this tranche):**
+- `py_compile` on the whole kit — OK.
+- `echo_validate.py` — PASSED (pins: VO script 108 beats / 217 lines
+  with full registry coverage; flash events 9; palette report 16;
+  min accent pair ≥ 0.10; high-contrast 2 px outline; TTS queue
+  P02 = 4 entries, J08.4 narration first; strict cap 0; settings
+  round-trip incl. TTS rate clamp to 2.0).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `Kit/tools/mock_run.py` — 0 failures (all 492, historic 926).
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+**Counts after this tranche:** 522 campaign beats (unchanged — no
+beats added), 550 in the data with the 28 Rivers interludes; 644
+triggers, 41 quests, 120 subtitled, 108 VO beats / 217 lines (all
+scripted, no recording); 9 flash events, 16 palettes in the
+colour-blind report. No new maps, chapters, or assets.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 32 after this commit); record VO from `Docs/vo-script.md`
+(one take per line plus a safety, file named by line_id, VO bus 90,
+music ducked −12 dB on a choice); run VO2-01–VO2-06 and
+AC2-01–AC2-06 in PIE (all NOT RUN); build the Settings screen rows
+for the new modes. Everything in "Still needs the laptop" from §36
+still stands.

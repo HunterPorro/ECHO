@@ -1,8 +1,9 @@
 # VO Script — ECHO
 
 Full spoken lines for the dialogue beats, scripted not recorded.
-Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 40 beats,
-84 lines). Validator: `vo_script.validate_vo_script()`, wired into
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 108 beats,
+217 lines — every VO beat in the game, scripted). Validator:
+`vo_script.validate_vo_script()`, wired into
 `echo_validate.py` as `_vo_script`.
 
 ## What the script is
@@ -26,23 +27,26 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 40 beats, 84 lines
+## Coverage — 108 beats, 217 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|
 | Intro (gala, night, board, lab) | P02, P02a, P04, P05, I01a, R01a, R02, R02a, S01a, S02, T03 | 22 |
 | Trial 1 | B03a | 2 |
-| Josh arc + epilogue | J08.5, J09.1, J09.3, J10.8, J11.3, J12.3, J13.3, J17.1, J19.2, JE.2, JE.3 | 27 |
-| Trials 2–7 | T2B.6, T3B.3, T3B.7, T3B.12, T4B.4, T5B.4, T6B.4, T7B.3 | 17 |
-| Anchors | A2B.5, A3B.4, A4B.6 | 6 |
-| Side quests | Q_FAR_CONVOY.B2, Q_HUB_SURVIVORS.B2, Q_S0_WITMORE.B3 | 6 |
-| Historic quests | H1B.5, H2B.5, H5B.5 | 6 |
+| Josh arc + epilogue | J08.5, J09.1, J09.1a, J09.3, J10.3a, J10.8, J11.3, J12.1a, J12.3, J13.1, J13.3, J13.3a, J14.2a, J15.3, J15.3a, J16.1a, J17.1, J17.1a, J18.2a, J19.2, J19.3a, J9B.1a, JE.2, JE.3, JE.8 | 51 |
+| Trials 2–7 | T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.3a, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T4B.2a, T4B.4, T4B.4a, T5B.2a, T5B.4, T5B.5a, T6B.2a, T6B.4, T6B.4b, T7B.2a, T7B.3, T7B.5a | 48 |
+| Anchors | A2B.5, A2B.7c, A3B.4, A4B.6, A4B.7b | 10 |
+| Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S3_CARAVAN.B2 | 30 |
+| Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5 | 42 |
+| Rescue anchors | R1B.2, R2B.2 | 4 |
+| Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3 | 8 |
 
-The remaining 68 dialogue beats (108 VO beats total) still have only
-the registry placeholders. This script covers the beats a recording
-session would start with: the whole intro, the Josh arc's load-bearing
-choices, one line per trial, and the anchor / historic save choices.
-The next VO pass scripts the rest in the same shape.
+Every dialogue beat in the game is scripted now — the 68 beats that
+still had only registry placeholders are done (133 lines), in the
+same shape as the first 40. The validator enforces coverage: any
+beat `audio.vo_lines()` knows that `VO_SCRIPT` does not is an error,
+so a dialogue beat added later fails validation until its lines are
+scripted.
 
 ## Rules the script follows
 
@@ -56,7 +60,9 @@ The next VO pass scripts the rest in the same shape.
    foreman, the clerk); the beat's speaker from
    `accessibility.SPEAKERS` otherwise; Josh narrating for the lines
    that are narration ("You step in..."). The cast is
-   `vo_script.VO_SPEAKERS` (32 names, including the one-line parts).
+   `vo_script.VO_SPEAKERS` (41 names, including the one-line parts
+   added in the completion pass: Arsonist, Tenant, Waiter, Watchman,
+   Judge, Postman, Neighbour, Protester).
 3. **Lines are speakable.** 5 to 70 words, plain sentences, no em
    dashes, no banned brands, ending with sentence punctuation.
    Directions are one staging line (max 140 characters) and never
@@ -65,7 +71,7 @@ The next VO pass scripts the rest in the same shape.
 4. **Scripted, not recorded.** Status is always
    `scripted — no recording yet`.
 
-## Two things the script fixed
+## Three things the completion pass fixed
 
 - **Q_HUB_SURVIVORS.B2's subtitle speaker was Dylan.** The survivor
   answers the question about Dylan's parents; Dylan is the subject,
@@ -75,6 +81,17 @@ The next VO pass scripts the rest in the same shape.
 - **T4B.4.1 / T4B.4.2 are Unit 14 narrating,** not the foreman
   speaking. The registry responses are narration ("He takes it. He
   forgets your face."), so the scripted speaker is Unit 14.
+- **The speaker parser misread two things.** A response ending in
+  `(Flag: ...)` put a colon inside the flag metadata, so
+  `J09.1a.1` ("Dylan exhales. ... (Flag: sided_dylan_ch9)") was
+  read as Dylan speaking a Josh line; `_response_speaker` now
+  strips the flag suffix before parsing. And `Q_LAB_GHOST.B5.1`
+  ("Witmore, quiet: ...") and `Q_S3_CARAVAN.B2` ("FAR: ...") named
+  speakers the parser could not resolve ("quiet", "FAR"); it now
+  strips a trailing comma from the first word and maps a bare
+  "FAR" to the FAR Commander. Two beats also gained their true
+  speaker in `accessibility.SPEAKERS`: `J12.1a` is Dylan (he says
+  "After."), `J13.3a` is the Squad Leader.
 
 ## Recording (laptop)
 

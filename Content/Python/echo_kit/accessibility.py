@@ -61,7 +61,8 @@ SPEAKERS = {
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
-    "J13.3": "FAR Leader", "J17.1": "Rivers", "J19.2": "Josh",
+    "J12.1a": "Dylan",
+    "J13.3": "FAR Leader", "J13.3a": "Squad Leader", "J17.1": "Rivers", "J19.2": "Josh",
     "JE.2": "Josh", "JE.3": "Ava",
     # Trials.
     "T2B.6": "Rivers", "T3B.12": "Rivers", "T3B.3": "Councilman",
@@ -155,6 +156,108 @@ def hud_colours(mode):
 
 
 # ---------------------------------------------------------------------------
+# Contrast + colour-blind-safe palettes. The HUD never carries
+# information by colour alone (see HUD_TEXT_TWINS), and the same rule
+# holds for the 16 visual-design palettes: their three accent swatches
+# are decoration (practicals, signage, emissives), never the only way
+# to tell two things apart — so the check below measures, per palette
+# and per colour-blind mode, how far apart the accents stay after the
+# simulation, and the validator pins the measured minimum.
+# Machado et al. (2009) simulation matrices, RGB 0..1.
+# ---------------------------------------------------------------------------
+CVD_MATRICES = {
+    "protan": [[0.567, 0.433, 0.0], [0.558, 0.442, 0.0], [0.0, 0.242, 0.758]],
+    "deutan": [[0.625, 0.375, 0.0], [0.7, 0.3, 0.0], [0.0, 0.3, 0.7]],
+    "tritan": [[0.95, 0.05, 0.0], [0.0, 0.433, 0.567], [0.0, 0.475, 0.525]],
+}
+
+
+def _hex_rgb(hexcol):
+    """'#E8C86A' -> (0.91, 0.78, 0.42), RGB 0..1."""
+    return tuple(int(hexcol[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+
+
+def _relative_luminance(rgb):
+    """WCAG relative luminance for an RGB 0..1 tuple."""
+    def f(v):
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = [f(v) for v in rgb]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(hex_a, hex_b):
+    """WCAG contrast ratio between two hex colours (1..21)."""
+    la, lb = _relative_luminance(_hex_rgb(hex_a)), _relative_luminance(_hex_rgb(hex_b))
+    hi, lo = max(la, lb), min(la, lb)
+    return round((hi + 0.05) / (lo + 0.05), 2)
+
+
+def _simulate_cvd(rgb, mode):
+    """The colour as a viewer with protan/deutan/tritanopia sees it."""
+    m = CVD_MATRICES[mode]
+    return tuple(sum(m[i][j] * rgb[j] for j in range(3)) for i in range(3))
+
+
+def _rgb_distance(a, b):
+    """Euclidean distance between two RGB 0..1 colours (0..1.73)."""
+    return (sum((x - y) ** 2 for x, y in zip(a, b))) ** 0.5
+
+
+def palette_colourblind_report():
+    """Per palette, per colour-blind mode: the smallest distance between
+    any two accent swatches after the simulation. Returns
+    {palette_id: {mode: min_distance}}. Measured minimum across all 16
+    palettes and all four modes is 0.151 (tritan); the validator pins
+    0.10, so a later palette edit that collapses two accents is caught.
+    Lazy import: visual_design is data-only, but the import stays local
+    to match the other table builders in this module."""
+    from . import visual_design as VD
+    report = {}
+    for sid, p in sorted(VD.PALETTES.items()):
+        accents = [_hex_rgb(h) for h in p["accents"]]
+        per_mode = {}
+        for mode in ("none", "protan", "deutan", "tritan"):
+            ds = []
+            for i in range(3):
+                for j in range(i + 1, 3):
+                    a = accents[i] if mode == "none" else _simulate_cvd(accents[i], mode)
+                    b = accents[j] if mode == "none" else _simulate_cvd(accents[j], mode)
+                    ds.append(_rgb_distance(a, b))
+            per_mode[mode] = round(min(ds), 3)
+        report[sid] = per_mode
+    return report
+
+
+# ---------------------------------------------------------------------------
+# High-contrast mode. Same speaker colours as the subtitle style — every
+# one measures at least 7.8:1 against the dark background, so they pass
+# the 7:1 high-contrast bar already — what the mode changes is the
+# backing (60% -> 100% opaque), a 2 px outline, and filled icons with
+# words, so nothing is carried by colour or by a thin line alone.
+# ---------------------------------------------------------------------------
+HIGH_CONTRAST = {
+    "subtitle_background": "black, 100% opacity",
+    "subtitle_outline_px": 2,
+    "objective_icon": "filled diamond + the word OBJECTIVE",
+    "suspicion_icon": "filled triangle + the number",
+    "state_icon": "filled circle + the state name",
+    "note": "High contrast: opaque backing, 2 px outline, filled icons with words. Speaker colours unchanged — all already 7:1+.",
+}
+
+
+def high_contrast_style(enabled):
+    """The subtitle style for a high-contrast setting. Off returns the
+    base style (60% backing, no outline); on returns the opaque,
+    outlined style. The speaker colours are the same either way."""
+    if not enabled:
+        return {"background": SUBTITLE_STYLE["background"], "outline_px": 0,
+                "speaker_colours": dict(SUBTITLE_STYLE["speaker_colours"])}
+    return {"background": HIGH_CONTRAST["subtitle_background"],
+            "outline_px": HIGH_CONTRAST["subtitle_outline_px"],
+            "speaker_colours": dict(SUBTITLE_STYLE["speaker_colours"])}
+
+
+# ---------------------------------------------------------------------------
 # Photosensitivity — every flash event, and its reduced version.
 # Nothing in the game strobes by design; the reduced version is a fade.
 # ---------------------------------------------------------------------------
@@ -180,7 +283,50 @@ FLASH_EVENTS = {
     "slowmo_flash": {"flash": "slow-motion entry: a brief white edge",
                      "reduced": "no edge; the slow motion starts with a fade",
                      "max_per_3s": 1},
+    "portal_surge": {"flash": "portal surge: white flash as the portal peaks",
+                     "reduced": "portal brightens over 2 s, no flash",
+                     "max_per_3s": 1},
+    "siren_wail": {"flash": "lockdown siren light: red strobe with the wail (S4)",
+                   "reduced": "steady red light, no strobe, no flash",
+                   "max_per_3s": 1},
 }
+
+
+# Photosensitivity modes. The old boolean setting maps to "reduce"
+# (see photosensitivity_mode_for); "strict" is the stronger mode for
+# players who need no flashes at all — it also kills camera shake,
+# so the portal and siren sequences play as fades.
+PHOTOSENSITIVITY_MODES = {
+    "off": {"shake_mult": 1.0, "flash_policy": "flash", "max_flashes_per_3s": 3,
+            "note": "Off: the game as staged. Nothing strobes by design, but flashes play."},
+    "reduce": {"shake_mult": 0.5, "flash_policy": "reduced", "max_flashes_per_3s": 1,
+               "note": "Reduce: every flash event plays its reduced version, at most one flash per 3 s, half shake."},
+    "strict": {"shake_mult": 0.0, "flash_policy": "reduced", "max_flashes_per_3s": 0,
+               "note": "Strict: no flashes at all, no camera shake. Portal and siren sequences play as fades."},
+}
+
+
+def photosafe_profile(mode):
+    """The effective flash/shake profile for a photosensitivity mode.
+    Returns {mode, shake_mult, events: {event: 'flash'|'reduced'},
+    max_flashes_per_3s}. Strict is the only mode with a 0 cap."""
+    if mode not in PHOTOSENSITIVITY_MODES:
+        raise ValueError("unknown photosensitivity mode %s" % mode)
+    m = PHOTOSENSITIVITY_MODES[mode]
+    reduced = m["flash_policy"] == "reduced"
+    return {"mode": mode, "shake_mult": m["shake_mult"],
+            "events": {e: photosafe_event(e, reduced)[0] for e in FLASH_EVENTS},
+            "max_flashes_per_3s": m["max_flashes_per_3s"]}
+
+
+def photosensitivity_mode_for(photosensitivity_on, mode="reduce"):
+    """The old boolean setting plus a mode choice. Off stays off;
+    on defaults to reduce; strict is chosen explicitly in Settings."""
+    if not photosensitivity_on:
+        return "off"
+    if mode not in PHOTOSENSITIVITY_MODES:
+        raise ValueError("unknown photosensitivity mode %s" % mode)
+    return mode
 
 
 def photosafe_event(event, photosensitivity_on):
@@ -293,6 +439,46 @@ def subtitle_for(beat_id):
     return []
 
 
+# ---------------------------------------------------------------------------
+# Text-to-speech narration hook. Reads what the captions show, in play
+# order: the narration caption first (for beats with no dialogue), then
+# each subtitle line as "Speaker: line", then the response the game
+# shows back. Em dashes are spoken as pauses, and the "(Flag: ...)"
+# metadata suffixes in the dialogue tables are stripped — they are
+# never spoken. The voice itself is the system default; the game only
+# supplies the text, the rate (0.5..2.0) and the pitch.
+# ---------------------------------------------------------------------------
+TTS = {"enabled": False, "rate": 1.0, "rate_range": (0.5, 2.0), "pitch": 1.0,
+       "reads": ("narration", "subtitles", "objectives", "journal"),
+       "voice": "system default",
+       "note": "Reads captions aloud. Objectives and journal entries call tts_say on their own text."}
+
+
+def tts_say(text):
+    """The speakable form of a caption: em dashes become pauses, flag
+    metadata is stripped, and the text is trimmed. Never empty in,
+    never empty out for a real caption."""
+    if not text:
+        return ""
+    return text.split(" (Flag:", 1)[0].replace(" \u2014 ", ", ").replace("\u2014", ", ").replace("  ", " ").strip()
+
+
+def tts_queue(beat_id):
+    """The ordered lines TTS reads for a beat: [{kind, text}]. Empty
+    for a beat with no captions at all (use tts_say for objectives /
+    journal text instead)."""
+    out = []
+    n = narration_for(beat_id)
+    if n:
+        out.append({"kind": "narration", "text": tts_say(n.strip("[]"))})
+    for c in subtitle_for(beat_id):
+        out.append({"kind": "subtitle",
+                    "text": tts_say("%s: %s" % (c["speaker"], c["text"]))})
+        if c["response"]:
+            out.append({"kind": "subtitle", "text": tts_say(c["response"])})
+    return out
+
+
 def narration_for(beat_id):
     """The narration caption for a non-dialogue beat, or None."""
     return NARRATION.get(beat_id)
@@ -398,6 +584,81 @@ def validate_accessibility():
     try:
         photosafe_event("no_such_flash", True)
         errors.append("photosafe_event accepted an unknown event")
+    except ValueError:
+        pass
+    # High contrast: on, the backing is opaque with a 2 px outline;
+    # off, it is the base 60% backing with no outline. Every speaker
+    # colour measures at least 7:1 against black in both modes.
+    off_style = high_contrast_style(False)
+    on_style = high_contrast_style(True)
+    if off_style["outline_px"] != 0 or "60%" not in off_style["background"]:
+        errors.append("high contrast off is not the base subtitle style")
+    if on_style["outline_px"] < 2 or "100%" not in on_style["background"]:
+        errors.append("high contrast on lacks the opaque backing / 2 px outline")
+    for sp, col in on_style["speaker_colours"].items():
+        if contrast_ratio(col, "#000000") < 7.0:
+            errors.append("high-contrast speaker %s (%s) is below 7:1 vs black" % (sp, col))
+    # Subtitle colours in normal mode: every speaker colour at least
+    # 4.5:1 against the dark subtitle backing (#111111).
+    for sp, col in SUBTITLE_STYLE["speaker_colours"].items():
+        if contrast_ratio(col, "#111111") < 4.5:
+            errors.append("subtitle speaker %s (%s) is below 4.5:1 vs the dark backing" % (sp, col))
+    # Palette colour-blind report: all 16 palettes, all four modes, and
+    # no two accents collapse (min pair distance 0.151 measured, pin 0.10).
+    report = palette_colourblind_report()
+    from . import visual_design as VD
+    if set(report) != set(VD.PALETTES):
+        errors.append("palette colour-blind report does not cover every palette")
+    for sid, per_mode in report.items():
+        for mode, d in per_mode.items():
+            if d < 0.10:
+                errors.append("palette %s accents collapse under %s (min distance %s)" % (sid, mode, d))
+    # HUD colours: the three information colours stay distinguishable
+    # under every colour-blind simulation (min 0.266 measured, pin 0.20).
+    for mode in ("none", "protan", "deutan", "tritan"):
+        cols = {k: _hex_rgb(v) for k, v in HUD_COLOURS[mode].items()
+                if k in ("objective", "suspicion", "state")}
+        keys = sorted(cols)
+        for i in range(len(keys)):
+            for j in range(i + 1, len(keys)):
+                a = cols[keys[i]] if mode == "none" else _simulate_cvd(cols[keys[i]], mode)
+                b = cols[keys[j]] if mode == "none" else _simulate_cvd(cols[keys[j]], mode)
+                if _rgb_distance(a, b) < 0.20:
+                    errors.append("HUD colours %s / %s collapse under %s" % (keys[i], keys[j], mode))
+    # TTS: every subtitled beat has a non-empty queue, nothing in the
+    # queue carries an em dash or a flag suffix, and the rate is in range.
+    if not (TTS["rate_range"][0] <= TTS["rate"] <= TTS["rate_range"][1]):
+        errors.append("TTS rate %s is outside %s" % (TTS["rate"], TTS["rate_range"]))
+    for bid in all_subtitled_beats():
+        q = tts_queue(bid)
+        if not q:
+            errors.append("TTS queue is empty for subtitled beat %s" % bid)
+        for entry in q:
+            if "\u2014" in entry["text"] or "(Flag:" in entry["text"]:
+                errors.append("TTS queue for %s still carries an em dash or flag" % bid)
+    if tts_say("Hello \u2014 world (Flag: x)") != "Hello, world":
+        errors.append("tts_say did not sanitise an em dash / flag suffix")
+    # Photosensitivity modes: off plays flashes, reduce and strict play
+    # reduced, strict has a 0 flash cap and no shake; the new portal /
+    # siren events are in the profile too.
+    for mode, want_kind, want_cap, want_shake in (("off", "flash", 3, 1.0),
+                                                  ("reduce", "reduced", 1, 0.5),
+                                                  ("strict", "reduced", 0, 0.0)):
+        prof = photosafe_profile(mode)
+        if prof["max_flashes_per_3s"] != want_cap or prof["shake_mult"] != want_shake:
+            errors.append("photosensitivity %s has the wrong cap / shake" % mode)
+        for event, kind in prof["events"].items():
+            if kind != want_kind:
+                errors.append("photosensitivity %s plays %s as %s" % (mode, event, kind))
+    if "portal_surge" not in FLASH_EVENTS or "siren_wail" not in FLASH_EVENTS:
+        errors.append("portal surge / siren wail flash events are missing")
+    if photosensitivity_mode_for(False) != "off" or photosensitivity_mode_for(True) != "reduce":
+        errors.append("photosensitivity boolean did not map to off / reduce")
+    if photosensitivity_mode_for(True, "strict") != "strict":
+        errors.append("photosensitivity strict mode did not map")
+    try:
+        photosafe_profile("no_such_mode")
+        errors.append("photosafe_profile accepted an unknown mode")
     except ValueError:
         pass
     # Difficulty: Story < Standard < Hard on every rate that matters,

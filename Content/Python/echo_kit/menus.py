@@ -133,6 +133,10 @@ class PlayerSettings:
         self.difficulty = "standard"
         self.colourblind_mode = "none"
         self.photosensitivity = False     # reduce flashes (accessibility.py)
+        self.photosensitivity_mode = "reduce"  # off / reduce / strict (accessibility.PHOTOSENSITIVITY_MODES)
+        self.high_contrast = False        # opaque subtitles, 2 px outline, filled icons
+        self.tts_enabled = False          # read captions aloud (accessibility.tts_queue)
+        self.tts_rate = 1.0               # 0.5..2.0
         self.camera_shake = 100           # percent, 0..100
         self.head_bob = True
         self.headache_vignette = 100      # percent of the vignette strength
@@ -147,6 +151,9 @@ class PlayerSettings:
                 "subtitle_background": self.subtitle_background,
                 "difficulty": self.difficulty, "colourblind_mode": self.colourblind_mode,
                 "photosensitivity": self.photosensitivity, "camera_shake": self.camera_shake,
+                "photosensitivity_mode": self.photosensitivity_mode,
+                "high_contrast": self.high_contrast, "tts_enabled": self.tts_enabled,
+                "tts_rate": self.tts_rate,
                 "head_bob": self.head_bob, "headache_vignette": self.headache_vignette,
                 "reduce_motion": self.reduce_motion}
 
@@ -172,6 +179,14 @@ class PlayerSettings:
         if d.get("colourblind_mode") in COLOURBLIND_MODES:
             s.colourblind_mode = d["colourblind_mode"]
         s.photosensitivity = bool(d.get("photosensitivity", s.photosensitivity))
+        if d.get("photosensitivity_mode") in ("off", "reduce", "strict"):
+            s.photosensitivity_mode = d["photosensitivity_mode"]
+        s.high_contrast = bool(d.get("high_contrast", s.high_contrast))
+        s.tts_enabled = bool(d.get("tts_enabled", s.tts_enabled))
+        try:
+            s.tts_rate = max(0.5, min(2.0, float(d.get("tts_rate", s.tts_rate))))
+        except (TypeError, ValueError):
+            pass
         try:
             s.camera_shake = max(0, min(100, int(d.get("camera_shake", s.camera_shake))))
         except (TypeError, ValueError):
