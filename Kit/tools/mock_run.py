@@ -373,14 +373,14 @@ def _slice2_checks():
     ECHO_STAGES=slice2 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 95 Josh beats, and the slice needs 47 of each. The
+    one of the 107 Josh beats, and the slice needs 52 of each. The
     data-level check — every slice beat has its trigger — is the
     exact one."""
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_2 as VS2
     bad = []
-    if len(VS2.SLICE2_BEATS) != 47:
-        bad.append("%d slice 2 beats (want 47)" % len(VS2.SLICE2_BEATS))
+    if len(VS2.SLICE2_BEATS) != 52:
+        bad.append("%d slice 2 beats (want 52)" % len(VS2.SLICE2_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS2.SLICE2_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:
@@ -410,7 +410,7 @@ def _slice3_checks():
     ECHO_STAGES=slice3 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 95 Josh beats, and the slice needs 25 of each. The
+    one of the 107 Josh beats, and the slice needs 27 of each. The
     epilogue walk beats (JE.4-JE.9) live in epilogue.py, not in the
     Josh table — their 6 triggers are on L_Josh_Riverside, which the
     josh build already spawns. The data-level check — every slice
@@ -419,8 +419,8 @@ def _slice3_checks():
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_3 as VS3
     bad = []
-    if len(VS3.SLICE3_BEATS) != 25:
-        bad.append("%d slice 3 beats (want 25)" % len(VS3.SLICE3_BEATS))
+    if len(VS3.SLICE3_BEATS) != 27:
+        bad.append("%d slice 3 beats (want 27)" % len(VS3.SLICE3_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS3.SLICE3_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:
@@ -538,7 +538,7 @@ def _rivers_checks():
     """Rivers slice guards: the office map only (RV3/RV4 reuse the
     robbery-night and lab maps, built by their own stages). Every
     office beat has its trigger volume and a Note, one PlayerStart,
-    lights applied. 14 office beats (RV1 + RV2), 3 of the 4 office
+    lights applied. 22 office beats (RV1 + RV2 + RV5), 3 of the 4 office
     lights are point lights (TerraceMoon is directional)."""
     import echo_kit.rivers_beats as RB
     import echo_kit.rivers_levels as RLv
@@ -547,10 +547,10 @@ def _rivers_checks():
     office_beats = [b for b in RB.BEATS if b["map"] == RB.MAP_OFFICE]
     office_triggers = [t for t, trig in RB.TRIGGERS.items()
                        if RB.beat(trig[3])["map"] == RB.MAP_OFFICE]
-    if len(RB.BEATS) != 28:
-        bad.append("%d rivers beats (want 28)" % len(RB.BEATS))
-    if len(office_beats) != 14:
-        bad.append("%d office beats (want 14, RV1 + RV2)" % len(office_beats))
+    if len(RB.BEATS) != 36:
+        bad.append("%d rivers beats (want 36)" % len(RB.BEATS))
+    if len(office_beats) != 22:
+        bad.append("%d office beats (want 22, RV1 + RV2 + RV5)" % len(office_beats))
     if SPAWNED["unreal.TriggerBox"] != len(office_triggers):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(office_triggers)))
     if SPAWNED["unreal.Note"] != len(office_beats):

@@ -1085,6 +1085,16 @@ VO_SCRIPT.update({
          "direction": "Rivers, burning it. The letter was never for anyone else.",
          "status": SCRIPTED},
     ],
+    "RV5B.3": [
+        {"line_id": "RV5B.3.1", "speaker": "Rivers",
+         "text": "Sign the crackdown. The curfew becomes a sweep, and the sweep starts at dawn, and you tell yourself it is order, and you almost believe it.",
+         "direction": "Rivers, signing. The pen is heavier than it looks.",
+         "status": SCRIPTED},
+        {"line_id": "RV5B.3.2", "speaker": "Rivers",
+         "text": "Delay the crackdown. Hold the orders for one more night, while the city gets one more quiet night, and the desk keeps what you would not sign.",
+         "direction": "Rivers, delaying it. One more quiet night, bought with a signature withheld.",
+         "status": SCRIPTED},
+    ],
 })
 
 VO_SCRIPT.update({

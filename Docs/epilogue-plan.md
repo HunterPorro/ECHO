@@ -80,7 +80,7 @@ chain artefact, because the S1b→S2 live ripple happens during ch.
 
 ## Save version
 
-`SAVE_VERSION` is 3. v2 saves load fine; NG+ fields default off.
+`SAVE_VERSION` is 4. v3 saves load fine (a missing checksum means legacy, never corrupt); NG+ fields default off, and NG+ now keeps all `rivers_*` flags too.
 A v2 save that already finished ch. E can start NG+ — the
 `ngplus_chapters` are derived from its chapter on the first
 `new_game_plus()` call.

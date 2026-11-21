@@ -171,13 +171,27 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
-### Rivers interludes (RV1–RV4) — 28 beats, 1 new map (office)
+### Rivers interludes (RV1–RV5) — 36 beats, 1 new map (office)
 | # | Case | How | Status |
 |---|---|---|---|
 | RV-01 | RV1: give the order → `rivers_order_given`; hold it → `rivers_order_held` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
 | RV-02 | RV2: RV2B.2 reads `rivers_order_given`; sign vs refuse the ruling | Check the ruling flag matches the pick; check the office lamp is brightest on RV1B.2 | NOT RUN |
 | RV-03 | RV3: the shot is heard, never shown; no fixed-point touch | Play RV3B.6; confirm no combat prompt, no `isabella_death` flag, no snap-back | NOT RUN |
-| RV-04 | All four return to their Josh chapter; `gs.chapter` never moves | After each interlude, check the chapter + map (8/Riverside, 12/FAR, 15/Campus, 19/Miami) | NOT RUN |
+| RV-04 | All five return to their Josh chapter; `gs.chapter` never moves | After each interlude, check the chapter + map (8/Riverside, 12/FAR, 15/Campus, 19/Miami, 16/Campus) | NOT RUN |
+| RV2-01 | RV5: sign the crackdown → `rivers_signed_crackdown`; delay it → `rivers_delayed_crackdown` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
+| RV2-02 | RV5: the crackdown-order puzzle | Pick the sweep (rejected, a war not an order), then the curfew (completes) | NOT RUN |
+| RV2-03 | RV5: Recording Four | Take it on the desk; check `rivers_recording_4` + the journal text | NOT RUN |
+| RV2-04 | RV5: RV5B.6 reads `rivers_signed_ruling` | Play RV5B.6 after signing the ruling, then after refusing it; the sight text names the ruling either way | NOT RUN |
+| RV2-05 | RV5: unlock gate — locked before Josh ch. 16 and before the field rig (13b) | Try `D.start_chapter("RV5")` on a ch. 15 save and on a ch. 16 save without the rig; check the lock message | NOT RUN |
+| RV2-06 | RV5: the sweep is never staged, only the signature | Play the whole interlude; confirm no combat prompt, no squad-on-street beat, no fixed-point touch | NOT RUN |
+
+### Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 4
+| # | Case | How | Status |
+|---|---|---|---|
+| SV-01 | Checksum guard: tamper → .bak fallback | Save, edit a flag in the save file, reload: the tampered file is rejected and the .bak loads instead | NOT RUN |
+| SV-02 | Chapter select: locked chapters refuse, detour states apply | On a ch. 12 save, load ch. 19 (refuses); load ch. 7 (S1); on a save with T3B.12 done, load ch. 7 (S1b) | NOT RUN |
+| SV-03 | NG+ carry-over: Rivers + historic flags kept, progress flags dropped | Finish ch. E with `rivers_order_given` + `saved_cai_lun` + `trial2_complete` set; start NG+: the first two carry, the third does not | NOT RUN |
+| SV-04 | Autosave checkpoints: one per handoff | Play through B12, T2B.12, J17.4: an autosave fires at each; quit mid-chapter and reload from the autosave slot | NOT RUN |
 | RV-05 | Unlock gate: RV1 locked before Josh ch. 8; all locked before the field rig (13b) | Try `D.start_chapter("RV1")` on a ch. 7 save and on a ch. 8 save without the rig; check the lock message | NOT RUN |
 
 ### Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)
@@ -252,7 +266,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (145 subtitled, 133 VO) — the 21 historic dialogue beats
+   ARE covered (146 subtitled, 134 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

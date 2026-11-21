@@ -24,6 +24,7 @@ the caller supplies. In the editor the directors pass
 `unreal.Paths.project_saved_dir() + "ECHO_game_state.json"`. Offline the
 file is simply never written — nothing crashes.
 """
+import hashlib
 import json
 import os
 
@@ -107,6 +108,173 @@ def chapter_entry_state(chapter, gs):
         if beat in gs.completed_beats:
             return detour_sid
     return CHAPTER_MAP[chapter][1]
+
+
+# ---------------------------------------------------------------------------
+# Save system deepening (Nov 21, 2026, sprint 9 of 10): chapter select,
+# New Game+ carry-over, autosave checkpoints, and a checksum guard.
+# These are the rules the menus mirror (menus.chapter_unlocked /
+# chapter_select_entries / ngplus_display read the same state); this
+# module is the arbiter, and echo_validate._save_deep checks the two
+# agree instead of trusting either one alone.
+# ---------------------------------------------------------------------------
+
+def chapter_unlocked(chapter, gs):
+    """A chapter is unlocked for chapter select when the player has
+    reached it: its index in CHAPTERS is <= the current chapter's
+    index, or it was reached in an earlier New Game+ cycle
+    (gs.ngplus_chapters). The prologue is always unlocked. Rivers
+    interludes, anchors and historic quests are not campaign chapters
+    and are never unlocked here — they unlock in their own directors."""
+    if chapter == "P":
+        return True
+    if chapter in getattr(gs, "ngplus_chapters", set()):
+        return True
+    if chapter not in CHAPTERS or gs.chapter not in CHAPTERS:
+        return False
+    return CHAPTERS.index(chapter) <= CHAPTERS.index(gs.chapter)
+
+
+def chapter_select_load(gs, chapter):
+    """Load a chapter from chapter select: set the chapter and the
+    timeline state it should start in (chapter_entry_state, so a
+    Trials detour still arrives in its detour state). Returns the
+    map. Raises ValueError on an unknown or locked chapter — the menu
+    never silently loads a chapter the save has not reached."""
+    if chapter not in CHAPTERS:
+        raise ValueError("unknown chapter %s" % chapter)
+    if not chapter_unlocked(chapter, gs):
+        raise ValueError("chapter %s is locked — finish the story to there first" % chapter)
+    gs.set_chapter(chapter)
+    gs.timeline_sid = chapter_entry_state(chapter, gs)
+    return CHAPTER_MAP[chapter][0]
+
+
+# New Game+ carry-over: the flags a NG+ run keeps. Everything the
+# player FOUND (collectibles) and everything the world remembers the
+# player DOING (historic saves, Rivers' orders and rulings, the
+# Squad knowing Josh, the caravan / convoy choices, the 1978 choice,
+# the three lens flags). Everything else resets. This is the same
+# list epilogue.kept_flags() uses (prefix match + exact list) —
+# epilogue.new_game_plus() delegates to start_new_game_plus() below,
+# so the two can never drift.
+NGPLUS_CARRY_PREFIXES = ("echo_", "journal_", "ledger_", "note_",
+                         "fieldnote_", "talked_", "rivers_", "saved_")
+NGPLUS_CARRY_FLAGS_EXACT = frozenset(
+    ("squad_knows_josh", "squad_blind",
+     "caravan_took_supplies", "caravan_let_pass",
+     "convoy_ambush", "convoy_sabotage",
+     "told_squad_flash", "soldier_named", "ava_echo_kept"))
+
+
+def ngplus_carry_flags(gs):
+    """The flags a New Game+ run carries over from this save."""
+    return {f for f in gs.flags
+            if f.startswith(NGPLUS_CARRY_PREFIXES) or f in NGPLUS_CARRY_FLAGS_EXACT}
+
+
+def start_new_game_plus(gs):
+    """Start a New Game+ run from a finished save. Returns a fresh
+    GameState at the prologue, S0, with the carried flags, the
+    chapters this save reached still unlocked in chapter select, and
+    the cycle count +1. The old save is not modified."""
+    ngs = GameState("P", "S0")
+    ngs.ngplus = True
+    ngs.ngplus_cycles = gs.ngplus_cycles + 1
+    reached = {ch for ch in CHAPTERS
+               if CHAPTERS.index(ch) <= CHAPTERS.index(gs.chapter)}
+    ngs.ngplus_chapters = set(gs.ngplus_chapters) | reached
+    ngs.flags = ngplus_carry_flags(gs)
+    ngs.flags.add("new_game_plus_cycle_%d" % ngs.ngplus_cycles)
+    return ngs
+
+
+# Autosave checkpoints: one per handoff, keyed by the chapter the
+# beat completes. The directors autosave when the beat completes;
+# autosave_points() lists the checkpoints a save has already passed,
+# autosave_due() is the per-beat check. A checkpoint is a beat id, so
+# a renamed beat fails validation instead of silently never firing.
+AUTOSAVE_CHECKPOINTS = {
+    "5": ("S04", "intro complete — portal crossed"),
+    "6": ("B12", "Trial 1 aftermath"),
+    "6b": ("T2B.12", "Trial 2 snap-back"),
+    "6c": ("T3B.12", "Trial 3 snap-back"),
+    "T4": ("T4B.7", "Trial 4 snap-back"),
+    "T5": ("T5B.7", "Trial 5 snap-back"),
+    "T6": ("T6B.7", "Trial 6 snap-back"),
+    "T7": ("T7B.7", "Trial 7 snap-back"),
+    "17": ("J17.4", "portal jump to Miami"),
+    "19": ("J19.4", "final ripple"),
+}
+
+
+def autosave_points(gs):
+    """[(chapter, beat, label)] for the autosave checkpoints this save
+    has already passed, in campaign order."""
+    return [(ch, beat, label)
+            for ch, (beat, label) in AUTOSAVE_CHECKPOINTS.items()
+            if beat in gs.completed_beats]
+
+
+def autosave_due(gs, beat_id):
+    """Is `beat_id` an autosave checkpoint (whether or not this save
+    has reached it yet)? The directors call this on beat completion."""
+    return beat_id in {beat for beat, _label in AUTOSAVE_CHECKPOINTS.values()}
+
+
+def _save_checksum(payload):
+    """Short checksum of a save payload (without its own checksum
+    field): the canonical JSON of the payload, SHA-256, first 16 hex
+    chars. A tampered or half-written file fails the check."""
+    canon = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()[:16]
+
+
+def validate_save_dict(d):
+    """Validate a parsed save dict without loading it. Returns a list
+    of error strings (empty = the save is well-formed). A missing
+    checksum means a legacy (pre-v4) save, not a corrupt one; a
+    present-but-wrong checksum is an error. A newer save_version is
+    an error here — from_dict() still loads it tolerantly, so the
+    game never refuses to start, it just says so."""
+    errors = []
+    if not isinstance(d, dict):
+        return ["save is not a JSON object"]
+    if "save_version" not in d:
+        errors.append("save has no save_version")
+    elif not isinstance(d["save_version"], int):
+        errors.append("save_version %r is not an integer" % (d["save_version"],))
+    elif d["save_version"] > SAVE_VERSION:
+        errors.append("save_version %s is newer than this build (%s)"
+                      % (d["save_version"], SAVE_VERSION))
+    chapter = d.get("chapter", "P")
+    if chapter not in CHAPTERS:
+        errors.append("unknown chapter %s" % (chapter,))
+    sid = d.get("timeline_sid", "S0")
+    if sid not in TL.STATES:
+        errors.append("unknown timeline state %s" % (sid,))
+    try:
+        headache = float(d.get("headache", 0.0))
+    except (TypeError, ValueError):
+        errors.append("headache %r is not a number" % (d.get("headache"),))
+    else:
+        if not 0.0 <= headache <= 100.0:
+            errors.append("headache %s is out of range 0..100" % (headache,))
+    if not isinstance(d.get("completed_beats", []), list):
+        errors.append("completed_beats is not a list")
+    if not isinstance(d.get("flags", []), list):
+        errors.append("flags is not a list")
+    if not isinstance(d.get("quests_done", []), list):
+        errors.append("quests_done is not a list")
+    for entry in (d.get("dialogue_log", []) or []):
+        if not isinstance(entry, dict) or "beat" not in entry or "tag" not in entry:
+            errors.append("dialogue_log entry %r is missing beat/tag" % (entry,))
+            break
+    if "checksum" in d:
+        expect = _save_checksum({k: v for k, v in d.items() if k != "checksum"})
+        if d["checksum"] != expect:
+            errors.append("checksum mismatch — file may be corrupt or tampered with")
+    return errors
 INTRO_TO_TRIAL1 = {"from_chapter": "5", "to_chapter": "6",
                    "from_beat": "S04", "to_map": "L_Trial1_Riverside2008"}
 TRIAL1_TO_S1 = {"from_beat": "B11", "to_chapter": "7",
@@ -134,7 +302,12 @@ TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
 # fields are ignored, missing fields get defaults).
 # v3 (Nov 21, 2026): New Game+ fields (ngplus, ngplus_cycles,
 # ngplus_chapters) — a v2 save loads fine, with NG+ off.
-SAVE_VERSION = 3
+# v4 (Nov 21, 2026): a checksum guard on every save (a tampered or
+# half-written file fails validation and load() falls back to the
+# .bak, like a corrupt file); the chapter-select and NG+ carry-over
+# rules below are code now, not menu-only. A v3 save loads fine —
+# a missing checksum means "legacy", never "corrupt".
+SAVE_VERSION = 4
 
 
 class GameState:
@@ -404,25 +577,35 @@ class GameState:
 
     # -- serialisation ---------------------------------------------------------
     def to_dict(self):
-        return {"save_version": SAVE_VERSION,
-                "chapter": self.chapter, "timeline_sid": self.timeline_sid,
-                "completed_beats": sorted(self.completed_beats),
-                "choices": dict(self.choices),
-                "quests_done": sorted(self.quests_done),
-                "erased_log": [list(e) for e in self.erased_log],
-                "flags": sorted(self.flags), "headache": self.headache,
-                "dialogue_log": [dict(e) for e in self.dialogue_log],
-                "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
-                "ngplus_chapters": sorted(self.ngplus_chapters)}
+        payload = {"save_version": SAVE_VERSION,
+                   "chapter": self.chapter, "timeline_sid": self.timeline_sid,
+                   "completed_beats": sorted(self.completed_beats),
+                   "choices": dict(self.choices),
+                   "quests_done": sorted(self.quests_done),
+                   "erased_log": [list(e) for e in self.erased_log],
+                   "flags": sorted(self.flags), "headache": self.headache,
+                   "dialogue_log": [dict(e) for e in self.dialogue_log],
+                   "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
+                   "ngplus_chapters": sorted(self.ngplus_chapters)}
+        payload["checksum"] = _save_checksum(payload)
+        return payload
 
     @classmethod
     def from_dict(cls, d):
         """Tolerant load: unknown fields are ignored (a newer save can
         be read by an older build), missing fields get defaults, an
         unknown chapter / state falls back to the prologue instead of
-        crashing, and the headache meter is clamped to 0..100."""
+        crashing, and the headache meter is clamped to 0..100. The
+        one hard failure is a present-but-wrong checksum: the file
+        was tampered with or half-written, so load() falls back to
+        the .bak instead of trusting it. A missing checksum is a
+        legacy (pre-v4) save and loads fine."""
         if not isinstance(d, dict):
             return cls()
+        if "checksum" in d:
+            expect = _save_checksum({k: v for k, v in d.items() if k != "checksum"})
+            if d["checksum"] != expect:
+                raise ValueError("save checksum mismatch — file may be corrupt")
         chapter = d.get("chapter", "P")
         if chapter not in CHAPTERS:
             chapter = "P"

@@ -1163,6 +1163,133 @@ def _trials_save():
     check(gs6.headache == 0.0, "tolerant load did not clamp a negative headache")
 
 
+def _save_deep():
+    print("-- save deepening: chapter select, NG+ carry-over, autosave points, checksum guard --")
+    # --- checksum guard: a clean round trip verifies, a tampered file does not
+    gs = GS.GameState(chapter="12", timeline_sid="S3")
+    gs.complete_beat("J12.1")
+    gs.flags.update({"rivers_order_given", "saved_cai_lun", "trial2_complete"})
+    d = gs.to_dict()
+    check(d["save_version"] == GS.SAVE_VERSION, "save has no version")
+    check(GS.validate_save_dict(d) == [], "a clean save failed validation: %s" % GS.validate_save_dict(d))
+    check(GS.GameState.from_dict(d).did_beat("J12.1"), "checksum round trip lost the beat")
+    tampered = dict(d)
+    tampered["flags"] = ["rivers_order_given"]
+    check("checksum mismatch" in " ".join(GS.validate_save_dict(tampered)),
+          "validate_save_dict missed a tampered save")
+    try:
+        GS.GameState.from_dict(tampered)
+        check(False, "from_dict trusted a tampered save")
+    except ValueError:
+        pass
+    legacy = {k: v for k, v in d.items() if k != "checksum"}
+    check(GS.validate_save_dict(legacy) == [],
+          "a legacy (pre-v4, no checksum) save failed validation: %s" % GS.validate_save_dict(legacy))
+    check(GS.GameState.from_dict(legacy).did_beat("J12.1"),
+          "a legacy save did not load")
+    # --- validate_save_dict catches the bad shapes
+    bad_version = dict(d)
+    bad_version["save_version"] = 99
+    bad_version.pop("checksum")
+    check(any("newer" in e for e in GS.validate_save_dict(bad_version)),
+          "validate_save_dict missed a newer save_version")
+    bad_chapter = dict(d)
+    bad_chapter["chapter"] = "ZZ"
+    bad_chapter.pop("checksum")
+    check(any("unknown chapter" in e for e in GS.validate_save_dict(bad_chapter)),
+          "validate_save_dict missed an unknown chapter")
+    bad_headache = dict(d)
+    bad_headache["headache"] = 250.0
+    bad_headache.pop("checksum")
+    check(any("out of range" in e for e in GS.validate_save_dict(bad_headache)),
+          "validate_save_dict missed a headache out of range")
+    bad_log = dict(d)
+    bad_log["dialogue_log"] = [{"beat": "P02"}]
+    bad_log.pop("checksum")
+    check(any("dialogue_log" in e for e in GS.validate_save_dict(bad_log)),
+          "validate_save_dict missed a dialogue_log entry without a tag")
+    check(GS.validate_save_dict("not a dict") == ["save is not a JSON object"],
+          "validate_save_dict accepted a non-dict save")
+    # --- chapter select: unlock rules, and agreement with the menus
+    mid = GS.GameState(chapter="12", timeline_sid="S3")
+    for ch in GS.CHAPTERS:
+        check(GS.chapter_unlocked(ch, mid) == MN.chapter_unlocked(ch, mid),
+              "game_state and menus disagree on chapter %s being unlocked" % ch)
+    check(not GS.chapter_unlocked("RV5", mid),
+          "chapter select unlocked a Rivers interlude (RV5 is not a campaign chapter)")
+    check(not GS.chapter_unlocked("19", mid), "chapter select unlocked ch. 19 from ch. 12")
+    check(GS.chapter_unlocked("P", GS.GameState()), "prologue is not always unlocked")
+    try:
+        GS.chapter_select_load(mid, "19")
+        check(False, "chapter_select_load loaded a locked chapter")
+    except ValueError:
+        pass
+    try:
+        GS.chapter_select_load(mid, "ZZ")
+        check(False, "chapter_select_load loaded an unknown chapter")
+    except ValueError:
+        pass
+    loaded = GS.GameState(chapter="12", timeline_sid="S3")
+    check(GS.chapter_select_load(loaded, "7") == "L_Josh_Riverside",
+          "chapter select for ch. 7 loaded the wrong map")
+    check(loaded.chapter == "7" and loaded.timeline_sid == "S1",
+          "chapter select for ch. 7 did not set chapter/state")
+    detour = GS.GameState(chapter="12", timeline_sid="S3")
+    detour.complete_beat("T3B.12")
+    check(GS.chapter_select_load(detour, "7") == "L_Josh_Riverside",
+          "chapter select for ch. 7 (detour) loaded the wrong map")
+    check(detour.timeline_sid == "S1b",
+          "chapter select for ch. 7 via Trials 2/3 did not use the detour state S1b")
+    # --- NG+ carry-over: the list lives in game_state, epilogue agrees
+    finished = GS.GameState(chapter="E", timeline_sid="S5")
+    finished.ngplus_cycles = 1
+    finished.flags.update({"rivers_order_given", "rivers_recording_4",
+                           "rivers_signed_crackdown", "saved_cai_lun",
+                           "echo_gala_note", "trial2_complete", "intro_complete",
+                           "squad_knows_josh", "told_squad_flash"})
+    carried = GS.ngplus_carry_flags(finished)
+    check("rivers_order_given" in carried and "rivers_recording_4" in carried
+          and "rivers_signed_crackdown" in carried,
+          "NG+ carry-over dropped a Rivers flag")
+    check("saved_cai_lun" in carried and "squad_knows_josh" in carried
+          and "told_squad_flash" in carried,
+          "NG+ carry-over dropped a historic-save / lens flag")
+    check("trial2_complete" not in carried and "intro_complete" not in carried,
+          "NG+ carry-over kept a progress flag it should drop")
+    check(EP.kept_flags(finished) == carried,
+          "epilogue.kept_flags and game_state.ngplus_carry_flags disagree")
+    ngs = GS.start_new_game_plus(finished)
+    check(ngs.chapter == "P" and ngs.timeline_sid == "S0" and ngs.ngplus
+          and ngs.ngplus_cycles == 2 and "7" in ngs.ngplus_chapters
+          and "E" in ngs.ngplus_chapters,
+          "start_new_game_plus did not reset to the prologue with cycles +1 and chapters kept")
+    check(ngs.flags == carried | {"new_game_plus_cycle_2"},
+          "start_new_game_plus kept the wrong flags")
+    check(finished.chapter == "E" and finished.ngplus_cycles == 1,
+          "start_new_game_plus modified the old save")
+    ep_ngs = EP.new_game_plus(finished)
+    check(ep_ngs.flags == ngs.flags and ep_ngs.ngplus_chapters == ngs.ngplus_chapters
+          and ep_ngs.ngplus_cycles == ngs.ngplus_cycles,
+          "epilogue.new_game_plus drifted from game_state.start_new_game_plus")
+    # --- autosave checkpoints: one per handoff, each a real beat
+    known_beats = set()
+    for mod in (IB, TB, TRB, JB):
+        known_beats |= {b["id"] for b in mod.BEATS}
+    for ch, (beat, _label) in GS.AUTOSAVE_CHECKPOINTS.items():
+        check(ch in GS.CHAPTERS, "autosave checkpoint names unknown chapter %s" % ch)
+        check(beat in known_beats, "autosave checkpoint %s names unknown beat %s" % (ch, beat))
+    check(GS.autosave_due(gs, "B12") and GS.autosave_due(gs, "J17.4"),
+          "autosave_due missed a handoff beat")
+    check(not GS.autosave_due(gs, "J12.1"), "autosave_due fired on a non-checkpoint beat")
+    done = GS.GameState(chapter="7", timeline_sid="S1")
+    done.complete_beat("S04")
+    done.complete_beat("B12")
+    check([p[0] for p in GS.autosave_points(done)] == ["5", "6"],
+          "autosave_points listed the wrong checkpoints: %s" % GS.autosave_points(done))
+    check(GS.autosave_points(GS.GameState()) == [],
+          "a fresh save already passed an autosave checkpoint")
+
+
 def _hud():
     print("-- original HUD: torn-paper objectives, vignette headache, sparse map --")
     FAILURES.extend(HUD.validate_hud())
@@ -1447,14 +1574,16 @@ def _anchors_levels():
 
 
 def _rivers():
-    print("-- rivers interludes RV1-RV4: 28 beats, memories, no ripple --")
-    check(len(RVB.BEATS) == 28, "rivers beats are %d, expected 28" % len(RVB.BEATS))
+    print("-- rivers interludes RV1-RV5: 36 beats, memories, no ripple --")
+    check(len(RVB.BEATS) == 36, "rivers beats are %d, expected 36" % len(RVB.BEATS))
     ids = [b["id"] for b in RVB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate rivers beat ids")
     for chapter, (map_name, sid, _who) in RVB.CHAPTERS.items():
         check(map_name in RVB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(RVB.beats_for(chapter)) == 7, "chapter %s has %d beats, expected 7" % (chapter, len(RVB.beats_for(chapter))))
+        check(len(RVB.beats_for(chapter)) == (8 if chapter == "RV5" else 7),
+              "chapter %s has %d beats, expected %d" % (chapter, len(RVB.beats_for(chapter)),
+                                                        8 if chapter == "RV5" else 7))
         check(RVB.next_beat(chapter, set()) == RVB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # rivers interludes are NOT in CHAPTER_MAP on purpose: they never
@@ -1503,8 +1632,9 @@ def _rivers():
         check("fixed_point" not in fx, "rivers beat %s touches a fixed point" % bid)
         check("micro_ripple" not in fx, "rivers beat %s has a micro-ripple" % bid)
     check("isabella_death" not in str(RVB.BEAT_EFFECTS), "rivers effects mention isabella_death")
-    # the three recordings are real flags
-    for flag in ("rivers_recording_1", "rivers_recording_2", "rivers_recording_3"):
+    # the four recordings are real flags
+    for flag in ("rivers_recording_1", "rivers_recording_2", "rivers_recording_3",
+                 "rivers_recording_4"):
         check(flag in [fx.get("flag") for fx in RVB.BEAT_EFFECTS.values()],
               "recording flag %s not produced" % flag)
     # every dialogue option has a CHOICE_EFFECTS entry, and the RV2B.2
@@ -1517,7 +1647,13 @@ def _rivers():
           "RV2B.2 does not read rivers_order_given")
     check(DLG.CHOICE_EFFECTS[("RV1B.3", "give_order")].get("flag") == "rivers_order_given",
           "RV1B.3 give_order does not produce rivers_order_given")
-    # the three puzzles solve
+    check(RVB.beat("RV5B.6").get("reads_flags") == ["rivers_signed_ruling"],
+          "RV5B.6 does not read rivers_signed_ruling")
+    check(DLG.CHOICE_EFFECTS[("RV5B.3", "sign_crackdown")].get("flag") == "rivers_signed_crackdown",
+          "RV5B.3 sign_crackdown does not produce rivers_signed_crackdown")
+    check(DLG.CHOICE_EFFECTS[("RV5B.3", "delay_crackdown")].get("flag") == "rivers_delayed_crackdown",
+          "RV5B.3 delay_crackdown does not produce rivers_delayed_crackdown")
+    # the four puzzles solve
     s = PZ.PuzzleSession("RV1B.4")
     for item, (_label, correct) in PZ.RIVERS_UNITS.items():
         s.link(item, correct)
@@ -1529,11 +1665,16 @@ def _rivers():
     for n in (1, 2, 3):
         s.place(n)
     check(s.done, "RV4B.4 lab-steps puzzle does not solve with 1,2,3")
+    s = PZ.PuzzleSession("RV5B.4")
+    s.pick("curfew_order")
+    check(s.done, "RV5B.4 crackdown puzzle does not solve on the curfew order")
     # chapter_reached helper behaves at the unlock boundaries
     check(GS.chapter_reached("8", "8") and not GS.chapter_reached("7", "8"),
           "chapter_reached is wrong at the RV1 boundary")
     check(GS.chapter_reached("E", "19") and not GS.chapter_reached("P", "19"),
           "chapter_reached is wrong at the RV4 boundary")
+    check(GS.chapter_reached("16", "16") and not GS.chapter_reached("15", "16"),
+          "chapter_reached is wrong at the RV5 boundary")
     check(not GS.chapter_reached("RV1", "8"),
           "chapter_reached accepts an interlude as a campaign chapter")
 
@@ -2233,10 +2374,10 @@ def _audio():
 
 
 def _vo_script():
-    print("-- vo script: 133 beats / 267 lines, speakers agree with the registry --")
+    print("-- vo script: 134 beats / 269 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 133, "VO script covers %d beats, expected 133" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 267, "VO script has %d lines, expected 267" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 134, "VO script covers %d beats, expected 134" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 269, "VO script has %d lines, expected 269" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2263,7 +2404,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 145, "subtitled beats are %d, expected 145" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 146, "subtitled beats are %d, expected 146" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -2385,8 +2526,8 @@ def _traversal_puzzles_deep3():
     for rid in new_routes:
         run = TRV.TraversalRun(rid)
         check(run.grip == TRV.MAX_GRIP and run.node == 0, "new route %s does not start clean" % rid)
-    # puzzles: 26 canonical + 3 deepen + 3 deepen3 + 1 deepen4 + 6 new = 39
-    check(len(PZ.PUZZLES) == 41, "puzzles are %d, expected 41" % len(PZ.PUZZLES))
+    # puzzles: 26 canonical + 3 deepen + 3 deepen3 + 1 deepen4 + 6 new + 1 rivers (RV5B.4) = 42
+    check(len(PZ.PUZZLES) == 42, "puzzles are %d, expected 42" % len(PZ.PUZZLES))
     new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
     for bid in new_puzzles:
         check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
@@ -2921,6 +3062,7 @@ def main():
     _trials()
     _trials_handoffs()
     _trials_save()
+    _save_deep()
     _hud()
     _full_ladder()
     _trials_levels()
@@ -2966,7 +3108,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2")
     return 0
 
 

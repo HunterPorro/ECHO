@@ -15,6 +15,9 @@ decisions Josh only ever sees the consequences of:
     RV4  "The Letter"    — after Josh ch. 19, S5: the lab, before the
          finale — the final recording, the letter to Isabella, the
          field-rig notes Josh will later find.
+    RV5  "The Crackdown" — after Josh ch. 16, S4: Rivers reviews the
+         crackdown orders in the office — sign them, or hold them one
+         more night. The wall, the broadcast, the fourth recording.
 
 What these are: memory interludes. Josh walks them from the lab
 archive (the field rig, ch. 13b) once he has lived the Josh chapter
@@ -45,7 +48,10 @@ The choices are real, and they are read later:
              rivers_went_in
     RV4B.3  record the message / burn the letter ->
              rivers_recorded_message / rivers_burned_letter
-The three recordings (RV1B.6 / RV2B.6 / RV4B.6) are collectibles
+    RV5B.3  sign the crackdown / delay it -> rivers_signed_crackdown /
+             rivers_delayed_crackdown (RV5B.6 reads
+             rivers_signed_ruling, the ruling RV2B.2 signed or refused)
+The four recordings (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7) are collectibles
 in this module (RECORDINGS), not in collectibles.py — they are
 Rivers' own words, and the journal already has 8 of his pages.
 
@@ -78,15 +84,17 @@ CHAPTERS = {
     "RV2": (MAP_OFFICE, "S3", "Rivers"),
     "RV3": (MAP_RV3, "S0", "Rivers"),
     "RV4": (MAP_RV4, "S5", "Rivers"),
+    "RV5": (MAP_OFFICE, "S4", "Rivers"),
 }
 
 # chapter -> Josh chapter that unlocks it (and that it returns to).
-UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19"}
+UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19", "RV5": "16"}
 RETURN_TO = dict(UNLOCKS)
 
 # chapter -> map the return shift teleports to (the unlock chapter's map).
 RETURN_MAP = {"RV1": "L_Josh_Riverside", "RV2": "L_Josh_FAR",
-              "RV3": "L_Josh_Campus", "RV4": "L_Miami1989"}
+              "RV3": "L_Josh_Campus", "RV4": "L_Miami1989",
+              "RV5": "L_Josh_Campus"}
 
 MARKS = {
     MAP_OFFICE: {
@@ -302,6 +310,61 @@ BEATS = [
        "The memory ends here. Back to Josh, chapter 19.",
        "RV4 complete. Back to chapter 19 on L_Miami1989.",
        (0, 0, GROUND, 0)),
+    # ------------------------------------------------ RV5: The Crackdown (S4, office)
+    # After Josh ch. 16: Rivers reviews the crackdown orders — sign
+    # them, or hold them one more night. Same rules as RV1/RV2: a
+    # board-room decision, never a playable killing; the sweep itself
+    # is never staged, only the signature. RV5B.6 reads the ruling
+    # RV2B.2 signed or refused; it never touches a fixed point.
+    _b("RV5B.1", "RV5", "The Office, Under Curfew",
+       "The office, in S4. Walk to the desk.",
+       "TRG_RV5_Arrival", "objective",
+       "S4. The curfew is in force. The city is quiet in the wrong way.",
+       "The desk. The crackdown orders, waiting to be signed.",
+       (-1800, 0, GROUND, 0)),
+    _b("RV5B.2", "RV5", "The Wall Map, Again",
+       "Timeline Sight: the wall map of Lakemont, marked up again.",
+       "TRG_RV5_Wall", "sight",
+       "Timeline Sight. The wall map, marked up again — the crackdown districts, circled in red.",
+       "The map is a list of what you are about to do. It does not argue with you.",
+       (1200, 400, GROUND, 0)),
+    _b("RV5B.3", "RV5", "Sign the Crackdown",
+       "Sign the crackdown orders — or delay them one more night.",
+       "TRG_RV5_Crackdown", "dialogue",
+       "The crackdown orders. One signature, and the curfew becomes a sweep.",
+       "Signed, or delayed. The orders are still on the desk — but you know which one you did.",
+       (800, 0, GROUND, 0)),
+    _b("RV5B.4", "RV5", "The Order It Needs",
+       "Pick the order the crackdown runs on.",
+       "TRG_RV5_Order", "puzzle",
+       "Pick the order (D.pick). One of them is the one the crackdown runs on.",
+       "The order is set. The units know it. The city does not.",
+       (800, 0, GROUND, 0)),
+    _b("RV5B.5", "RV5", "The Broadcast, Again",
+       "Hold the broadcast in the boardroom. Three seconds of quiet first.",
+       "TRG_RV5_Broadcast", "hold",
+       "The broadcast. Three seconds of quiet first.",
+       "Curfew, sweep, silence. You said it like a weather report.",
+       (-1700, 0, GROUND, 0)),
+    _b("RV5B.6", "RV5", "The Orders, On the Wall",
+       "Timeline Sight: the ruling, on the wall — signed, or refused.",
+       "TRG_RV5_Ruling", "sight",
+       "Timeline Sight. The ruling, on the wall — the one you signed, or refused to sign.",
+       "Signed or not, it is up there now. The wall remembers what you did with it.",
+       (1200, 400, GROUND, 0),
+       reads_flags=["rivers_signed_ruling"]),
+    _b("RV5B.7", "RV5", "Recording Four",
+       "A recording, left on the desk. Take it.",
+       "TRG_RV5_Recording", "collectible",
+       "A recording, left on the desk. Your voice, flat — the flattest it has ever been.",
+       "Recording four is in your pocket. In the present, Josh will find it.",
+       (1200, 400, GROUND, 0)),
+    _b("RV5B.8", "RV5", "Back to Josh",
+       "Return to the present — chapter 16.",
+       "TRG_RV5_Return", "shift",
+       "The memory ends here. Back to Josh, chapter 16.",
+       "RV5 complete. Back to chapter 16 on L_Josh_Campus.",
+       (-1800, 0, GROUND, 0)),
 ]
 
 # No checklist beats in this module (objective / hold / sight /
@@ -354,6 +417,19 @@ TRIGGERS = {
                           {"mesh": "Recording3"}),
     "TRG_RV4_Return": ("shift", (0, 0, GROUND), (300, 300, 240), "RV4B.7", "",
                        {"to": (0, 0, GROUND), "return": True}),
+    "TRG_RV5_Arrival": ("objective", (-1800, 0, GROUND), (300, 300, 240), "RV5B.1", "", {}),
+    "TRG_RV5_Wall": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV5B.2",
+                     "Timeline Sight — the wall map, marked up again", {"hold": 3.0}),
+    "TRG_RV5_Crackdown": ("dialogue", (800, 0, GROUND), (300, 300, 240), "RV5B.3", "", {}),
+    "TRG_RV5_Order": ("puzzle", (800, 0, GROUND), (300, 300, 240), "RV5B.4", "", {"puzzle": "RV5B.4"}),
+    "TRG_RV5_Broadcast": ("hold", (-1700, 0, GROUND), (300, 300, 240), "RV5B.5",
+                          "The broadcast, again", {"hold": 3.0}),
+    "TRG_RV5_Ruling": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV5B.6",
+                       "Timeline Sight — the ruling, on the wall", {"hold": 3.0}),
+    "TRG_RV5_Recording": ("collectible", (1200, 400, GROUND), (300, 300, 240), "RV5B.7", "",
+                          {"mesh": "Recording4"}),
+    "TRG_RV5_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "RV5B.8", "",
+                       {"to": (0, 0, GROUND), "return": True}),
 }
 
 DIALOGUE = {
@@ -381,6 +457,12 @@ DIALOGUE = {
         ("burn", "Burn the letter — let no one read it.",
          "You burn it. The paper curls, and the words are gone. Some things are only for her."),
     ],
+    "RV5B.3": [
+        ("sign_crackdown", "Sign the crackdown — the curfew becomes a sweep.",
+         "You sign it. The sweep starts at dawn. You tell yourself it is order."),
+        ("delay_crackdown", "Delay the crackdown — hold the orders for one more night.",
+         "You delay it. The orders wait on the desk, unsigned. The city gets one more quiet night."),
+    ],
 }
 
 # beat id -> effects the director applies on completion.
@@ -391,9 +473,10 @@ BEAT_EFFECTS = {
     "RV1B.6": {"flag": "rivers_recording_1"},
     "RV2B.6": {"flag": "rivers_recording_2"},
     "RV4B.6": {"flag": "rivers_recording_3"},
+    "RV5B.7": {"flag": "rivers_recording_4"},
 }
 
-# The three recordings — Rivers' own words, kept in this module (see
+# The four recordings — Rivers' own words, kept in this module (see
 # the module docstring: the journal already has 8 of his pages).
 RECORDINGS = {
     "rivers_recording_1": ("Recording 1 — the night the Squad was founded",
@@ -402,6 +485,8 @@ RECORDINGS = {
                            "The wall is up. From this side it looks like protection. I have not been to the other side. I should go to the other side."),
     "rivers_recording_3": ("Recording 3 — the last one",
                            "Isabella. I tried to fix it. I broke it worse. If Josh finds this — son, I am sorry. The machine is yours now. Do better than I did."),
+    "rivers_recording_4": ("Recording 4 — the crackdown",
+                           "The curfew is in force. If Josh finds this — son, I signed things I should not have signed. Do not sign them twice."),
 }
 
 

@@ -91,11 +91,11 @@
                         (beats in historic_beats.py; the historic director
                         runs in PIE, see historic_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
-  Rivers interludes (RV1-RV4, never part of 'all'):
+  Rivers interludes (RV1-RV5, never part of 'all'):
     rivers            - = rivers_level (greybox v0.1: the one new map,
                         lights applied by lighting.py)
     rivers_level      - L_Rivers_Office (RV3 reuses L_Anchor_RobberyNight,
-                        RV4 reuses L_Intro_Lab)
+                        RV4 reuses L_Intro_Lab, RV5 reuses the office)
                         (beats in rivers_beats.py; the rivers director
                         runs in PIE, see rivers_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py

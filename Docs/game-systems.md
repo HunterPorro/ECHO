@@ -354,7 +354,7 @@ QUESTS.extend(HISTORIC_QUESTS)`. The quests are playable through
 the historic director today without the append; the append only
 puts them in the hub quest list.
 
-## Rivers interludes RV1–RV4 — play as Rivers, memories only
+## Rivers interludes RV1–RV5 — play as Rivers, memories only
 
 Full plan: `Docs/rivers-plan.md`. Built Nov 21, 2026. The one
 perspective the game never plays is Rivers' own: RV1 "The Founder"
@@ -362,7 +362,9 @@ perspective the game never plays is Rivers' own: RV1 "The Founder"
 City" (after ch. 12, S3, office — the wall becomes law), RV3 "The
 Ambush" (after ch. 15, S0, robbery-night map — the night from his
 side), RV4 "The Letter" (after ch. 19, S5, lab — the final
-recording). 28 beats, 28 triggers, 7 each. Unlocks need the Josh
+recording), RV5 "The Crackdown" (after ch. 16, S4, office — sign the
+crackdown orders, or hold them one more night). 36 beats, 36 triggers,
+7 each (RV5 has 8). Unlocks need the Josh
 chapter (`game_state.chapter_reached`) AND the field rig (ch. 13b) —
 the archive is where Josh watches them. Return shifts hand back to
 the unlock chapter on its map. Memories, not edits: no timeline
@@ -370,16 +372,19 @@ move, no micro-ripple, no fixed-point touch, no `gs.chapter` set
 (validator-enforced). The choices are real: RV1B.3 give/hold the
 order → `rivers_order_given` (read by RV2B.2) / `rivers_order_held`;
 RV2B.2 sign/refuse → `rivers_signed_ruling` / `rivers_refused_ruling`;
-RV3B.4 wait/go in; RV4B.3 record/burn. Three puzzles (units link,
-signal pick, lab-steps order), three recordings as collectibles in
-the module. RV3B.6 reports the shot, never stages it. One new map,
+RV3B.4 wait/go in; RV4B.3 record/burn; RV5B.3 sign/delay the
+crackdown → `rivers_signed_crackdown` / `rivers_delayed_crackdown`
+(RV5B.6 reads `rivers_signed_ruling`). Four puzzles (units link,
+signal pick, lab-steps order, crackdown-order pick), four recordings
+as collectibles in the module. RV3B.6 reports the shot, never stages it. One new map,
 `L_Rivers_Office` (4 districts, 10 props, 3 mannequins, 4 lights;
-mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
+mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 622 beats in the data (594 campaign + 28
-rivers interludes), 145 subtitled, 133 VO beats / 267 lines. Test
-cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
+never death). Counts: 630 beats in the data (594 campaign + 36
+rivers interludes), 146 subtitled, 134 VO beats / 269 lines. Test
+cases RV-01–RV-05 and RV2-01–RV2-06 in `Docs/qa-playtest.md`, all
+NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
 
@@ -397,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (145 subtitled / 133 VO total).
+  other dialogue beat (146 subtitled / 134 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -412,11 +417,16 @@ S0, `ngplus=True`, cycles +1, `ngplus_chapters` = chapters reached
 in this save ∪ previous cycles, flag `new_game_plus_cycle_<n>`.
 Kept: collectible flags and the exact choice flags (15 historic
 saves, `squad_knows_josh` / `squad_blind`, caravan/convoy flags,
-`saved_child_1978` / `saved_building_1978`). Reset: beats, quests,
-Erased log, headache. Main menu gains a New Game+ entry, greyed
-until a save has finished ch. E; chapter select unlocks
-`gs.ngplus_chapters`. **Save version is 3** — v2 saves load fine,
-NG+ fields default off.
+`saved_child_1978` / `saved_building_1978`, all `rivers_*` flags —
+Rivers' orders, rulings, crackdown and recordings). Reset: beats,
+quests, Erased log, headache. Main menu gains a New Game+ entry,
+greyed until a save has finished ch. E; chapter select unlocks
+`gs.ngplus_chapters`. **Save version is 4** — v3 saves load fine
+(a missing checksum means legacy, never corrupt); a present-but-wrong
+checksum fails validation and `load()` falls back to the .bak.
+Chapter select (`game_state.chapter_select_load`) and the autosave
+checkpoints (one per handoff, `AUTOSAVE_CHECKPOINTS`) are code now,
+not menu-only — see `echo_validate._save_deep`.
 
 **Detour entry states** (`chapter_entry_state(ch, gs)`): chapter
 select shows the state a chapter *starts in* when the player
@@ -514,7 +524,7 @@ their triggers/notes). Design mock
 111 (88 dressing + 23 cameras), budget 100 → 120. 464 beats total
 (intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 104,
 anchors 33, historic 90, rescue 11, epilogue 6) — the campaign total
-the audit pins; the 28 Rivers interludes sit outside it (492 beats
+the audit pins; the 36 Rivers interludes sit outside it (492 beats
 in the data). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
@@ -672,10 +682,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
   crowd_cheer), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 128 dialogue beats + 5 encounter barks (133
+  placeholders for all 129 dialogue beats + 5 encounter barks (134
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 133 beats (267 lines; scripted, no recording).
+  lines for all 134 beats (269 lines; scripted, no recording).
   **10 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
@@ -828,8 +838,8 @@ Hub mock is now 613 actors (was 499), within the 650 budget (raised
 from 550 — 613/650 leaves headroom).
 Campaign total is now **594 beats** (intro 33, Trial 1 20, Trials
 2–7 105, Josh 107, hub quests 140, anchors 40, historic 132, rescue 11,
-epilogue 6; 622 in the data with the 28 Rivers interludes), **145
-subtitled, 133 VO beats / 267 lines**. `T1_LOOK` stays `"night"`.
+epilogue 6; 630 in the data with the 36 Rivers interludes), **146
+subtitled, 134 VO beats / 269 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 
 ## §27 — Side deepening 2 + full-campaign walk (Nov 21)
@@ -905,12 +915,12 @@ quest, no timeline move, no FAR trust; mannequins are a laptop
 step. Twelve new collectibles (`HUB2_` in `collectibles.py`): 4
 Echoes, 4 field notes, 4 walk-and-talks. Journal now shows 46
 Echoes / 10 Ledger / 35 journals / 48 conversations. VO script
-covers 133 beats / 267 lines.
+covers 134 beats / 269 lines.
 
 Campaign total is now **594 beats** (intro 33, Trial 1 20, Trials
 2–7 105, Josh 107, hub quests 140, anchors 40, historic 132, rescue
-11, epilogue 6; 622 in the data with the 28 Rivers interludes),
-**722 triggers**, **47 quests** (32 hub + 15 historic), **145
-subtitled, 133 VO beats / 267 lines**. Hub mock is 613 actors,
+11, epilogue 6; 630 in the data with the 36 Rivers interludes),
+**722 triggers**, **47 quests** (32 hub + 15 historic), **146
+subtitled, 134 VO beats / 269 lines**. Hub mock is 613 actors,
 budget 650. QA cases HD2-01–HD2-06 in `Docs/qa-playtest.md`, all
 NOT RUN. Full plan: `Docs/hub-deep-2-plan.md`.

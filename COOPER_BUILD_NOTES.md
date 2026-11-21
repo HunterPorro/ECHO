@@ -2679,3 +2679,106 @@ Josh maps in PIE and run JD2-01–JD2-06 / EL2-01–EL2-06 (all NOT
 RUN) plus VS2/VS3/CW cases; MetaHumans, Echo car, Material
 Instances, lighting bake, first real screenshot. Everything in
 "Still needs the laptop" from §41 still stands.
+
+## §43 — Sprint 9 of 10: Rivers interlude RV5 "The Crackdown" + save system deepening (Nov 21, 2026)
+
+**RV5 "The Crackdown" — 8 new Rivers beats (28 → 36 total).** After Josh
+ch. 16, S4, on `L_Rivers_Office` (no new map): Rivers reviews the
+crackdown orders. RV5B.1 arrival, RV5B.2 wall-map Sight, RV5B.3 dialogue
+(sign the crackdown / delay it → `rivers_signed_crackdown` /
+`rivers_delayed_crackdown`), RV5B.4 pick puzzle (the curfew order; the
+sweep is a war, not an order), RV5B.5 broadcast hold, RV5B.6 Sight
+reading `rivers_signed_ruling` (the ruling RV2B.2 signed or refused),
+RV5B.7 Recording Four (`rivers_recording_4`), RV5B.8 return shift to
+ch. 16 / `L_Josh_Campus`. Same rules as RV1–RV4: a board-room decision,
+never a playable killing; the sweep itself is never staged, only the
+signature; no timeline move, no micro-ripple, no fixed-point touch
+(validator-enforced, incl. `isabella_death` absence). Wiring: dialogue
+CHOICE_EFFECTS +2, puzzles +1 (42 total), lighting BEAT_LIGHTS +3,
+VO script +1 beat / 2 lines (134 beats / 269 lines), subtitles 146,
+dialogue beats 129. Mock rivers 92 → 117 actors (22 TriggerBoxes,
+22 Notes, 1 PlayerStart, 3 point + 1 directional light), still within
+the 120 per-map budget and the 150 stage budget. New validator checks
+in `_rivers` (RV5 8 beats, RV5B.6 read, RV5B.3 effects, RV5B.4 solve,
+chapter_reached at the ch. 16 boundary). QA cases RV2-01–RV2-06 in
+`Docs/qa-playtest.md`, all NOT RUN.
+
+**Save system deepening — 4 features, all in `game_state.py`**
+(the save system lives there; there is no separate `save_system.py`):
+1. **Chapter-select unlock rules** (`chapter_unlocked` /
+   `chapter_select_load`): unlocked when reached, or reached in an
+   earlier NG+ cycle; the prologue is always unlocked; Rivers
+   interludes / anchors / historic quests are never unlocked here.
+   `chapter_select_load` sets the chapter and the detour entry state
+   (`chapter_entry_state`) and raises on a locked/unknown chapter.
+   The menus mirror these rules — `_save_deep` checks the two agree
+   for every chapter on a mid-game save.
+2. **NG+ carry-over list** (`NGPLUS_CARRY_PREFIXES` /
+   `NGPLUS_CARRY_FLAGS_EXACT` / `ngplus_carry_flags` /
+   `start_new_game_plus`): everything found (collectibles) and
+   everything the world remembers doing — historic saves, Rivers'
+   orders/rulings/crackdown/recordings (`rivers_*`, `saved_*`), the
+   Squad knowing Josh, caravan/convoy choices, the 1978 choice, the
+   three lens flags. Progress flags (`trial2_complete`,
+   `intro_complete`) drop. `epilogue.new_game_plus()` now delegates
+   to `start_new_game_plus()` so the two can never drift; the
+   validator checks `epilogue.kept_flags` equals the new list, and
+   that NG+ keeps `rivers_*` (previously dropped — a behaviour
+   change, documented in `Docs/epilogue-plan.md`).
+3. **Autosave checkpoints** (`AUTOSAVE_CHECKPOINTS`, one per handoff:
+   S04, B12, T2B.12, T3B.12, T4B.7, T5B.7, T6B.7, T7B.7, J17.4,
+   J19.4) with `autosave_points(gs)` and `autosave_due(gs, beat)`; a
+   checkpoint is a beat id, so a renamed beat fails validation
+   instead of silently never firing.
+4. **Save-slot validation / corruption guard**: every save now
+   carries a checksum (`SAVE_VERSION` 3 → 4; a missing checksum
+   means a legacy save, never corrupt). `validate_save_dict()` flags
+   a newer version, unknown chapter/state, out-of-range headache,
+   malformed dialogue log, and a present-but-wrong checksum.
+   `from_dict()` raises on a bad checksum, so `load()` falls back to
+   the .bak exactly like a corrupt file. QA cases SV-01–SV-04, all
+   NOT RUN.
+
+**Side fix (pre-existing, found while running the full mock suite):**
+`mock_run.py` slice 2/3 checks still pinned the pre-sprint-8 counts
+(47/25 beats, 95 Josh beats) while the slices themselves grew to
+52/27 in sprint 8 — both targets failed on the clean tree. Pins
+updated to 52/27 and 107 Josh beats; no slice data changed.
+
+**Validators (all offline, no Unreal):**
+- `echo_validate.py` — PASSED (incl. new `_save_deep` section).
+- `intro_validate.py` — PASSED. `deepen_validate.py` / `deepen3_validate.py` /
+  `deepen4_validate.py` — PASSED. `epilogue_validate.py` /
+  `systems_deep_validate.py` / `hub_life_validate.py` — PASSED as
+  modules (running them as scripts fails on a relative import, a
+  pre-existing invocation quirk, not a regression).
+- `Kit/tools/mock_run.py` — 0 failures on all targets (all, rivers,
+  slice, slice2, slice3, historic, josh, trials, anchors, hub, intro,
+  design, ripple, trial1).
+- `audit6.py` — exit 0, **18 findings, 0 FIX, 18 notes** (same shape
+  as before).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+  Slices 1/2/3 — PASSED (53 / 52 / 27 beats).
+- `py_compile` on every touched module — clean.
+
+**Counts after this tranche:** 594 campaign beats (unchanged — the
+Rivers interludes sit outside it), **630 in the data with the 36
+Rivers interludes**, 722 triggers, 47 quests, 129 dialogue beats,
+**146 subtitled, 134 VO beats / 269 lines**, 42 puzzles, 16
+traversal routes, 36 combat encounters, 7 weapons, 3 difficulty
+modes, 78 texture keys / 18 models / 10 HDRIs. No new maps,
+chapters, ripples, or assets. Playtime: +~5–10 min optional (inside
+the existing completionist estimate).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 38 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); build the
+office map in PIE and run RV2-01–RV2-06 / SV-01–SV-04 (all NOT RUN);
+MetaHumans, Echo car, Material Instances, lighting bake, first real
+screenshot. Everything in "Still needs the laptop" from §42 still
+stands.

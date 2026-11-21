@@ -78,8 +78,8 @@ MAP_BUDGET = {
                          "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
                         "note": "Part of the anchors stage (312 actors across 5 maps)."},
-    "L_Rivers_Office": {"actors": 92, "actor_budget": 120,
-                        "note": "Mock rivers: 92 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Rivers_Office": {"actors": 117, "actor_budget": 120,
+                        "note": "Mock rivers: 117 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_China105": {"actors": 66, "actor_budget": 100,
                             "note": "Mock historic per-map build: 66 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_Florence1478": {"actors": 68, "actor_budget": 100,
@@ -118,7 +118,7 @@ MAP_BUDGET = {
 # cameras only — the mock spawns 111).
 STAGE_ACTORS = {"intro": 288, "hub": 613, "josh": 578, "trials": 479,
                 "anchors": 312, "design": 111, "all": 492,
-                "historic": 926, "trial1": 617, "rivers": 92}
+                "historic": 926, "trial1": 617, "rivers": 117}
 STAGE_BUDGETS = {"intro": 400, "hub": 650, "josh": 700, "trials": 500,
                  "anchors": 350, "design": 120, "all": 600,
                  "historic": 1000, "trial1": 700, "rivers": 150}

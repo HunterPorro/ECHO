@@ -277,7 +277,7 @@ def ending_for(gs):
 # choice). Everything else resets. The kept flags are a prefix match
 # (collectibles) plus an exact list (choices the world remembers).
 KEPT_FLAG_PREFIXES = ("echo_", "journal_", "ledger_", "note_",
-                      "fieldnote_", "talked_")
+                      "fieldnote_", "talked_", "rivers_", "saved_")
 KEPT_FLAGS_EXACT = frozenset(
     HISTORIC_SAVE_FLAGS
     + ("squad_knows_josh", "squad_blind",
@@ -299,16 +299,10 @@ def new_game_plus(gs):
     """Start a New Game+ run from a finished save. Returns a fresh
     GameState at the prologue, S0, with the kept flags, the chapters
     this save reached still unlocked in chapter select, and the cycle
-    count +1. The old save is not modified."""
-    ngs = GS.GameState("P", "S0")
-    ngs.ngplus = True
-    ngs.ngplus_cycles = gs.ngplus_cycles + 1
-    reached = {ch for ch in GS.CHAPTERS
-               if GS.CHAPTERS.index(ch) <= GS.CHAPTERS.index(gs.chapter)}
-    ngs.ngplus_chapters = set(gs.ngplus_chapters) | reached
-    ngs.flags = kept_flags(gs)
-    ngs.flags.add("new_game_plus_cycle_%d" % ngs.ngplus_cycles)
-    return ngs
+    count +1. The old save is not modified. Delegates to
+    game_state.start_new_game_plus() — the carry-over list lives
+    there, so the two can never drift."""
+    return GS.start_new_game_plus(gs)
 
 
 def ngplus_summary(gs):

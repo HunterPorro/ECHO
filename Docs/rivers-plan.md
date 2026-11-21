@@ -1,4 +1,4 @@
-# Rivers interludes RV1–RV4 — play as Rivers, memories only (Nov 21, 2026)
+# Rivers interludes RV1–RV5 — play as Rivers, memories only (Nov 21, 2026)
 
 Full plan: `Docs/rivers-plan.md` (this file). Built Nov 21, 2026.
 Hunter keeps asking to go deeper on the current sections, and the one
@@ -7,7 +7,7 @@ is Rivers, but it is a straight line: gala, robbery, funeral, lab,
 Trial 1. These four interludes are the other side of the story — the
 decisions Josh only ever sees the consequences of.
 
-## The four interludes (28 beats, 28 triggers, 7 beats each)
+## The five interludes (36 beats, 36 triggers, 7 beats each — RV5 has 8)
 
 | # | Name | Unlock (Josh ch.) | Map / state | What happens |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ decisions Josh only ever sees the consequences of.
 | RV2 | The City | 12 | L_Rivers_Office / S3 | Rivers rules Rivers' City — the wall, the ruling, the protest outside it |
 | RV3 | The Ambush | 15 | L_Anchor_RobberyNight / S0 | The robbery night, from Rivers' side — staging the ambush in the garden, waiting |
 | RV4 | The Letter | 19 | L_Intro_Lab / S5 | The lab, before the finale — the final recording, the letter to Isabella |
+| RV5 | The Crackdown | 16 | L_Rivers_Office / S4 | Rivers reviews the crackdown orders — sign them, or hold them one more night |
 
 Unlocks: an interlude unlocks once Josh has reached its unlock chapter
 (`rivers_beats.UNLOCKS`, gated by `game_state.chapter_reached`) AND the
@@ -36,11 +37,14 @@ L_Josh_Campus, RV4 → 19 / L_Miami1989).
   (RV2B.2 reads `rivers_order_given`); RV2B.2 sign / refuse the
   ruling → `rivers_signed_ruling` / `rivers_refused_ruling`; RV3B.4
   wait / go in → `rivers_waited` / `rivers_went_in`; RV4B.3 record /
-  burn → `rivers_recorded_message` / `rivers_burned_letter`. The
-  other flags (`rivers_order_held`, the ruling flags, the RV3/RV4
-  flags, the three recording flags) are produced but not yet read —
-  recorded for the epilogue lenses / save flavour, per the audit's
-  "flags produced but never read" note.
+  burn → `rivers_recorded_message` / `rivers_burned_letter`; RV5B.3
+  sign / delay the crackdown → `rivers_signed_crackdown` /
+  `rivers_delayed_crackdown` (RV5B.6 reads `rivers_signed_ruling`).
+  The other flags (`rivers_order_held`, the ruling flags, the RV3/RV4
+  flags, the RV5 flags, the four recording flags) are produced but not
+  yet read — recorded for the epilogue lenses / save flavour, per the
+  audit's "flags produced but never read" note. New Game+ keeps every
+  `rivers_*` flag (`game_state.NGPLUS_CARRY_PREFIXES`).
 - **RV3 does not stage the shot.** The shot is heard through the
   window and reported in the beat text (RV3B.6, hold 3 s), like
   Giuliano's death in H2 — never played, never a mechanic. Nothing
@@ -52,8 +56,8 @@ L_Josh_Campus, RV4 → 19 / L_Miami1989).
 - **They do not decide any design-doc question.** RV4 ends before the
   suicide — the suicide is J19's cutscene, untouched here. Q1–Q10
   still open. Save-Ava/Isabella branching untouched.
-- **The three recordings** (RV1B.6 / RV2B.6 / RV4B.6, flags
-  `rivers_recording_1/2/3`, text in `rivers_beats.RECORDINGS`) are
+- **The four recordings** (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7, flags
+  `rivers_recording_1/2/3/4`, text in `rivers_beats.RECORDINGS`) are
   collectibles in this module, not in `collectibles.py` — they are
   Rivers' own words, and the journal already has 8 of his pages.
 
@@ -65,6 +69,9 @@ L_Josh_Campus, RV4 → 19 / L_Miami1989).
 - RV3B.5 pick: the signal the squad is waiting for (the window
   light; the horn is too loud, a shout warns the robbers).
 - RV4B.4 order: the three lab steps, portal → anchor → return.
+- RV5B.4 pick: the order the crackdown runs on (the curfew order;
+  the sweep is a war, not an order, and a broadcast warns the
+  targets first).
 
 ## Maps and geometry
 
@@ -72,38 +79,52 @@ L_Josh_Campus, RV4 → 19 / L_Miami1989).
   4 districts (Office / Boardroom / Terrace / Hallway), 10 props
   (desk, wall map, boardroom table, terrace rail…), 3 NPC mannequins
   (Aide, Guard, Assistant), 4 lights (OfficeLamp, BoardLamp,
-  TerraceMoon — directional — HallLamp). Mock rivers: **92 actors**,
-  0 failures (14 TriggerBoxes, 14 Notes, 1 PlayerStart, 3 point
+  TerraceMoon — directional — HallLamp). Mock rivers: **117 actors**,
+  0 failures (22 TriggerBoxes, 22 Notes, 1 PlayerStart, 3 point
   lights, 1 directional). Stage budget 150.
 - **RV3 reuses `L_Anchor_RobberyNight`** and **RV4 reuses
   `L_Intro_Lab`** — their geometry belongs to their own stages;
   the Rivers director reads trigger volumes from `rivers_beats.py`.
+  **RV5 reuses the office** (`L_Rivers_Office`) — no new map.
 
 ## Systems touched (same pattern as the rescue beats)
 
-`rivers_beats.py` (28 beats, 28 triggers, 4 dialogue, 3 puzzles),
+`rivers_beats.py` (36 beats, 36 triggers, 5 dialogue, 4 puzzles),
 `rivers_levels.py` (office greybox), `rivers_runtime.py` (PIE
 director, Slate tick — same shape as `anchors_runtime.py`),
 `game_state.chapter_reached()` (new helper), `dialogue.py`
-(8 CHOICE_EFFECTS entries), `puzzles.py` (3 datasets + solve
+(10 CHOICE_EFFECTS entries), `puzzles.py` (4 datasets + solve
 checks), `patrols.py` (3 office patrols), `lighting.py`
-(10 BEAT_LIGHTS entries + `TerraceMoon` directional),
-`audio.py` (VO for the 4 dialogue beats + `L_Rivers_Office`
-footstep surface), `accessibility.py` (subtitles for the 4 dialogue
+(13 BEAT_LIGHTS entries + `TerraceMoon` directional),
+`audio.py` (VO for the 5 dialogue beats + `L_Rivers_Office`
+footstep surface), `accessibility.py` (subtitles for the 5 dialogue
 beats + RV3B.6 narration), `performance.py` (office budget row +
-rivers stage 92/150), `main.py` / `echo_build_all.py` /
+rivers stage 117/150), `main.py` / `echo_build_all.py` /
 `init_unreal.py` (`rivers` stage + director arming),
 `mock_run.py` (`rivers` target), `echo_validate.py` (`_rivers` +
-`_rivers_levels`), `audit6.py` (rivers in ALL_BEATS / ALL_DIALOGUE,
-RV1–RV4 in NON_CHAPTER_MAP_CHAPTERS, rivers NOTE count check).
+`_rivers_levels` + `_save_deep`), `audit6.py` (rivers in ALL_BEATS /
+ALL_DIALOGUE, RV1–RV5 in NON_CHAPTER_MAP_CHAPTERS, rivers NOTE count
+check). Sprint 9 of 10 also deepened the save system in
+`game_state.py`: chapter select (`chapter_unlocked` /
+`chapter_select_load`), NG+ carry-over (`NGPLUS_CARRY_PREFIXES`,
+now including `rivers_*` and `saved_*`), autosave checkpoints
+(`AUTOSAVE_CHECKPOINTS`, one per handoff), and a checksum guard
+(`SAVE_VERSION` 4, `validate_save_dict`).
 
-Counts after this tranche: **474 beats in the data**
-(446 campaign + 28 rivers interludes — the audit's pinned 446 is
-the campaign total without the interludes, same as before);
+Counts after this tranche (the original Rivers tranche; the
+current totals are in `Docs/game-systems.md`): **474 beats in the
+data** (446 campaign + 28 rivers interludes — the audit's pinned 446
+is the campaign total without the interludes, same as before);
 **97 subtitled** (87 dialogue + 10 narration, JE.3 both),
 **92 VO beats / 185 lines** (87 dialogue + 5 barks, placeholders
 only). Mock: rivers 92, all other stages unchanged (trial1 617,
 trials 425, anchors 312, historic 631, hub 444, all 492, ripple 729).
+
+Counts after sprint 9 of 10 (RV5 + save deepening): **630 beats in
+the data** (594 campaign + 36 rivers interludes), **146 subtitled**
+(129 dialogue + 21 narration, 4 beats both), **134 VO beats / 269
+lines** (129 dialogue + 5 barks, scripted, no recording). Mock:
+rivers 117 actors, 0 failures.
 
 ## How to play it (Hunter's laptop)
 

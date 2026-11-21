@@ -482,7 +482,7 @@ CHOICE_EFFECTS = {
         "flag": "squad_blind",
         "followup": "Numbers everywhere. The agent never sees you.",
     },
-    # Rivers interludes (rivers_beats.py): the four real choices, each
+    # Rivers interludes (rivers_beats.py): the five real choices, each
     # setting the flag the later interlude (or the epilogue) reads.
     # RV1B.3 gives the order that founds the Death Squad; RV2B.2
     # reads rivers_order_given on its beat and signs (or refuses)
@@ -518,6 +518,14 @@ CHOICE_EFFECTS = {
     ("RV4B.3", "burn"): {
         "flag": "rivers_burned_letter",
         "followup": "The paper curls, and the words are gone. Some things are only for her.",
+    },
+    ("RV5B.3", "sign_crackdown"): {
+        "flag": "rivers_signed_crackdown",
+        "followup": "The crackdown is signed. In the epilogue, the city will remember who signed it.",
+    },
+    ("RV5B.3", "delay_crackdown"): {
+        "flag": "rivers_delayed_crackdown",
+        "followup": "The crackdown waits one more night. The orders stay on the desk, unsigned.",
     },
 }
 

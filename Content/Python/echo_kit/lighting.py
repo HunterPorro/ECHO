@@ -135,6 +135,12 @@ BEAT_LIGHTS = {
     "RV3B.6": {"HouseLamp": 0.5, "StreetMoon": 1.1},
     "RV4B.2": {"PortalCore": 1.2, "LabHaze": 0.8},
     "RV4B.5": {"ControlRoom": 1.3, "PortalCore": 0.8},
+    # RV5 (the crackdown, S4 office): the wall map again (RV5B.2), the
+    # boardroom lamp carries the second broadcast (RV5B.5), the ruling
+    # on the wall (RV5B.6) is lit like the ruling itself (RV2B.2).
+    "RV5B.2": {"OfficeLamp": 1.4},
+    "RV5B.5": {"BoardLamp": 1.5},
+    "RV5B.6": {"OfficeLamp": 1.3},
     # Trials 2-7: the fire glows in the tenement (T2B.6), the hall dims
     # for the fundraiser (T3B.4), the site floods go dark on the swap
     # (T4B.5), the archive lamp is the only light (T5B.4), the street

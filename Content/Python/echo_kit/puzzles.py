@@ -389,6 +389,15 @@ RIVERS_SIGNALS = {
     "signal_shout": ("A shout — the robbers would hear it first. Wrong.", False),
 }
 
+# RV5B.4: the order the crackdown runs on — a curfew is an order the
+# city can hear; a sweep is a war, and a broadcast warns the people
+# the crackdown is meant to catch.
+RIVERS_CRACKDOWN_ORDERS = {
+    "curfew_order": ("Curfew order — the city stays inside after dark. Correct.", True),
+    "sweep_order": ("House-to-house sweep — a war, not an order. Wrong.", False),
+    "broadcast_order": ("Broadcast the warning — the targets would hear it first. Wrong.", False),
+}
+
 # RV4B.4: the lab steps, one last time — portal, anchor, return.
 RIVERS_LAB_STEPS = [
     ("step_portal", "1. Open the portal — hold the tear"),
@@ -470,6 +479,8 @@ PUZZLES = {
                "prompt": "Pick the signal the squad is waiting for. One signal is the one they know."},
     "RV4B.4": {"type": "order", "beat": "RV4B.4",
                "prompt": "Place the 3 lab steps in order."},
+    "RV5B.4": {"type": "pick", "beat": "RV5B.4",
+               "prompt": "Pick the order the crackdown runs on. One order is the one it runs on."},
     # Trials / anchors deepening 2 (Nov 21): two pick puzzles, one per
     # trial that did not already have a post-snap-back puzzle.
     "T3B.12d": {"type": "pick", "beat": "T3B.12d",
@@ -505,7 +516,7 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
-                 "T5B.7c": DOCKET_CASES}
+                 "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -650,8 +661,8 @@ def validate_puzzles():
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
-                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "T3B.12d", "T5B.7c"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
+                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
@@ -753,6 +764,13 @@ def validate_puzzles():
             errors.append("lab-steps puzzle rejected step %d in order" % n)
     if not s.done:
         errors.append("lab-steps puzzle did not complete after 1,2,3")
+    s = PuzzleSession("RV5B.4")
+    ok, _m = s.pick("sweep_order")
+    if ok or s.wrong != 1:
+        errors.append("crackdown puzzle accepted the sweep (a war, not an order)")
+    ok, _m = s.pick("curfew_order")
+    if not ok or not s.done:
+        errors.append("crackdown puzzle did not complete on the curfew order")
     # the Sprint 5 (traversal + puzzles deepening) puzzles, solved right and wrong
     s = PuzzleSession("H2B.4a")
     ok, _m = s.link("dagger", "signal")
