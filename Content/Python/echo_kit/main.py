@@ -16,6 +16,11 @@
     trial1_level      - L_Trial1_Riverside2008 (route, Lucky Star, Cortaz building A + B, triggers, cast)
     trial1_sequence   - LS_Trial1_Flythrough (render target) + LS_Trial1_Shift (the history edit)
     trial1_render     - MRQ_Trial1_1080p_Draft / _Final presets
+  Vertical slice (the first ~30 minutes, never part of 'all'):
+    slice             - = intro_level,trial1 (the gala already exists; this
+                        builds the 4 intro maps + Trial 1, the 53 beats of
+                        vertical_slice.py, in play order. Play it first.)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
   Intro (chapters P, 1-5, never part of 'all'):
     intro             - = intro_level (greybox v0.1: the four new intro maps,
                         lights applied by lighting.py; the intro director
@@ -116,6 +121,13 @@ def run(stages=None, quit_editor=None):
     stages = (stages or os.environ.get("ECHO_STAGES", "all")).lower()
     want = set(s.strip() for s in stages.split(",")) if stages != "all" else {
         "perf", "materials", "level", "sequence", "render"}
+    if "slice" in want:
+        # Vertical slice (vertical_slice.py): the gala already exists, so
+        # this builds the 4 intro maps + the whole Trial 1 set. This
+        # expansion MUST come before the "trial1" expansion below, or
+        # "trial1" never expands into its four sub-stages (caught by
+        # `mock_run.py slice`, which built intro only until this moved).
+        want |= {"intro_level", "trial1"}
     if "ripple" in want:
         want |= {"ripple_materials", "ripple_level", "ripple_sequence", "ripple_render"}
     if "trial1" in want:

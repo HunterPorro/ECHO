@@ -340,6 +340,10 @@ def _tick_shift(w, pawn):
         gs = GS.get_state()
         gs.complete_beat("B11")
         plan = gs.advance_timeline("S1")
+        # GAP-2 (vertical slice): the snap-back is a ripple, and the
+        # ripple contract is headache +25 (timeline_runtime.RIPPLE_HEADACHE,
+        # QA case T1-11). The shift never added it — now it does.
+        gs.add_headache(TR.RIPPLE_HEADACHE)
         for line in TR.ripple_log_lines(plan):
             unreal.log("[ECHO T1] " + line)
         _say(w, TB.beat("B11")["on_done"], 6.0, (1.0, 0.9, 0.7))

@@ -65,6 +65,12 @@ STAGES = [
      "Visual-design dressing + palette notes on every existing map."),
     ("design_cine", [], "python3 Content/Python/echo_kit/echo_validate.py",
      "The three new cinematics (funeral / elevator / Miami finale)."),
+    ("slice", ["L_Prologue_Gala", "L_Intro_RiversHome", "L_Intro_Funeral",
+               "L_Intro_KillersHouse", "L_Intro_Lab", "L_Trial1_Riverside2008"],
+     "python3 Content/Python/echo_kit/echo_validate.py",
+     "Vertical slice: the first ~30 minutes, 53 beats (gala + intro + "
+     "Trial 1, vertical_slice.py) — the path Hunter plays first. "
+     "One build: ECHO_STAGES=slice python echo_build_all.py."),
 ]
 
 # MRQ presets that exist today (render.py targets). The new cinematics
@@ -96,6 +102,8 @@ def checklist():
          "4 intro maps, lights applied"),
         ("build trial1", "ECHO_STAGES=trial1 python echo_build_all.py",
          "L_Trial1_Riverside2008 + flythrough + shift"),
+        ("build slice", "ECHO_STAGES=slice python echo_build_all.py",
+         "gala + 4 intro maps + Trial 1, 53 beats in play order (vertical_slice.py)"),
         ("build hub", "ECHO_STAGES=hub python echo_build_all.py",
          "L_Hub_Lakemont, 444 actors"),
         ("build josh", "ECHO_STAGES=josh python echo_build_all.py",

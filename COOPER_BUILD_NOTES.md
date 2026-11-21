@@ -1038,3 +1038,99 @@ playable beats each. Full plan: `Docs/historic-h6-h10-plan.md`.
   elevator / `BP_RiversCar` / `BP_GetawayCar` / `BP_Convoy` assets;
   MRQ presets for `LS_Intro_Funeral` / `LS_Josh_Elevator` /
   `LS_Miami_Finale`; UMG dialogue widget.
+
+## §24 — Vertical slice: first ~30 minutes, playable path + 2 real gaps fixed (Nov 21; this tranche)
+
+**Task:** Hunter said "continue" — build the vertical-slice sprint: a
+documented, validator-checked first-30-minutes path he can play first
+on his laptop (gala → robbery → funeral → lab → Trial 1 start).
+
+**Tree found:** clean at `419b461` (18 local commits), as briefed.
+No sibling tranches were running; nothing to reconcile.
+
+**What I built (new):**
+- `Content/Python/echo_kit/vertical_slice.py` — `SLICE_BEATS` (53,
+  intro + Trial 1 in order, referenced never duplicated), 9 `SEGMENTS`
+  with per-segment "what to judge" + "cut" notes, `CUT` list,
+  `walk_slice()` (pure simulation: 12 dialogue picks via
+  `dialogue.record_choice`, 6 puzzles solved from their datasets,
+  S04 handoff, B11 snap-back + headache, B12a close — no disk writes),
+  `validate_slice()` (7 checks), `main()` dry-run printer.
+- `Docs/vertical-slice.md` — the plan: build command, play order,
+  segment table, cut list, the two gaps, what the slice does NOT prove.
+- `Docs/qa-playtest.md` — 12 new slice cases VS-01–VS-12, all NOT RUN.
+
+**Gaps the slice found (both fixed in this tranche, both real):**
+- GAP-1, `intro_runtime.py`: the intro director ENDED the whole intro
+  at the end of the gala. `_complete()` skipped every beat whose map
+  was not the current map, so after P05 it walked past all 26 home /
+  funeral / killers / lab beats and printed INTRO COMPLETE. The slice
+  could not be played past the gala without re-arming the director by
+  hand on each map. Fix: `_complete()` now sets `STATE["waiting"]` to
+  the next beat's map and returns; `_tick()` resumes on that map
+  (`_start_beat`) and idles on any other map; `start()` resets the
+  flag; `status()` reports "waiting for <map>". Verified by reading
+  the code path — no editor run exists to play it on.
+- GAP-2, `trial1_runtime.py`: B11's snap-back advanced S0 → S1 but
+  never added the +25 headache the ripple contract (and QA case T1-11)
+  promises. Fix: `_tick_shift` now calls
+  `gs.add_headache(TR.RIPPLE_HEADACHE)` after `advance_timeline("S1")`,
+  mirroring `timeline_runtime.begin_ripple()`.
+
+**Wiring (edited):**
+- `main.py` — new `slice` stage (expands to `intro_level` + `trial1`;
+  gala already exists) + docstring entry.
+- `editor_tools.py` — `STAGES` gains a `slice` entry; `checklist()`
+  gains a "build slice" step.
+- `echo_validate.py` — new `_slice()` section (calls
+  `VS.validate_slice()` + count checks), wired into `main()`, PASSED
+  string updated.
+- `Kit/tools/mock_run.py` — new `_slice_checks()` (≥ 53 trigger
+  volumes, ≥ 53 notes, exactly 5 PlayerStarts) + hook for target
+  `slice`.
+
+**Estimates corrected during the tranche:** the 9 segment estimates
+first summed to 43 minutes, not ~30. Trimmed to 4/4/5/4/4/4/3/3/2 =
+33 minutes brisk (first play with reading/exploring will be longer;
+VS-10 times a real playthrough). The validator's 25–45 minute band
+still holds.
+
+**Validators (all run Nov 21, all green):**
+- `python3 -m echo_kit.vertical_slice` — PASSED: 53 beats, 9 segments,
+  walk P/S0 → ch. 7/S1, headache +25, 12 dialogue picks, 6 puzzles solved.
+- `python3 Content/Python/echo_kit/echo_validate.py` — PASSED (full
+  suite, incl. the new `_slice` section).
+- `python3 Content/Python/echo_kit/intro_validate.py` — OK (33 beats,
+  39 triggers).
+- `python3 Kit/tools/mock_run.py slice` — 0 failures both runs: 905
+  actors, 78 TriggerBox, 46 Notes, 5 PlayerStarts.
+- `python3 Kit/tools/mock_run.py all` — 0 failures, 492 actors, gala
+  checks ok (39 Echo parts, animated roots scale-1).
+
+**Bugs the validators caught while building this tranche:**
+- The slice walk first failed on Trial 1 beats having no `"map"` key
+  (single-map chapter) — fixed with a `_beat_map()` helper.
+- The walk first solved 3 puzzles, not 6: R03a / T02a / B08a only
+  exist after `deepen.register()` — `walk_slice()` and
+  `validate_slice()` now register first (idempotent).
+- `mock_run.py slice` built intro only (288 actors): the `slice`
+  expansion in `main.run()` came AFTER the `trial1` expansion, so
+  `"trial1"` never expanded into its four sub-stages. Moved the slice
+  expansion before it, and `validate_slice()` now asserts the source
+  order so it cannot silently regress.
+- The same mock run then failed on Notes (46 vs 53): not a bug — the
+  7 gala beats live on `L_Prologue_Gala`, built by the `all` stage,
+  so a slice build spawns 53 − 7 = 46 notes. `_slice_checks()` now
+  computes that instead of assuming 53.
+
+**Counts after this tranche:** 474 beats in data (unchanged — the
+slice references beats, it adds none), 53 slice beats, 9 segments,
+12 slice dialogue picks, 6 slice puzzles, 12 new QA cases (VS-01–VS-12).
+No new maps, assets, or beats.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 19); `ECHO_STAGES=slice` build in Unreal 5.8 + PIE playthrough
+of VS-01–VS-12 (every case NOT RUN); the cross-map wait (GAP-1) and
+the B11 headache (GAP-2) are both fixed in data only — VS-02/VS-03/
+VS-04 and VS-08 are the in-editor proof. Everything in "Still needs
+the laptop" from §23 still stands.

@@ -57,6 +57,22 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | T1-12 | B12 Aftermath + B12a Ledger: walk to the Lucky Star, read the changed front page | Check the Ledger front page is the S1 version; check the handoff to ch. 7 | NOT RUN |
 | T1-13 | Night vs 11 AM: T1_LOOK is "night" — the script says 11 AM | **Open decision for Hunter (Q, design doc). Do not "fix" in a playtest.** | BLOCKED — Hunter's call |
 
+### Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)
+| # | Case | How | Status |
+|---|---|---|---|
+| VS-01 | One build: `ECHO_STAGES=slice` builds gala (already exists) + 4 intro maps + Trial 1 | Run the build, then `python3 Kit/tools/mock_run.py slice`: 0 failures, >= 53 trigger volumes, 46 notes (53 beats minus the 7 gala beats, whose map the `all` stage builds), 5 PlayerStarts | NOT RUN |
+| VS-02 | Play the whole slice in order, gala → home → funeral → killers → home → lab → Trial 1, no re-arming | PIE each map in order; the intro director waits between maps (`D.status()` reports "waiting for …") and resumes on load — it must never print INTRO COMPLETE before S04 | NOT RUN |
+| VS-03 | Gala → home handoff (P05 → I01): the director waits, the save survives the map load | Finish P05, load L_Intro_RiversHome, PIE: I01 starts, choices from the gala are still in the save | NOT RUN |
+| VS-04 | Cross-map waits at every segment boundary (home → funeral, funeral → killers, killers → home, home → lab) | Same as VS-03 at each boundary; no beat is skipped, no beat repeats | NOT RUN |
+| VS-05 | Timed choices: P02 (10 s) and T03 (15 s) | Let each timer expire: the default pick fires, `timed_out=True` in the dialogue log, the beat still completes | NOT RUN |
+| VS-06 | S04 → Trial 1 save round-trip: quit the editor after S04, relaunch, load Trial 1 | The shared save (`Saved/ECHO_game_state.json`, SAVE_VERSION 3) loads with chapter 6, `intro_complete`, all 33 intro beats | NOT RUN |
+| VS-07 | A01 night drive with no vehicle asset | Walk the route; the director prints the walk fallback note and the beat completes on foot — no error, no stall | NOT RUN |
+| VS-08 | B11 snap-back end to end: shift plays, S0 → S1, ripple log prints, headache +25 | Check the headache vignette pulses, the save records S1, and B12 starts (not a restart of B01) | NOT RUN |
+| VS-09 | B12a closes the slice: chapter 7, `trial1_complete`, next is the hub | Check the save, then load L_Hub_Lakemont: chapter 7 starts, no Trial 1 beat replays | NOT RUN |
+| VS-10 | Slice playtime: time a first playthrough, brisk pace, no skipping | Record the real minutes per segment vs the doc's 4/4/5/4/4/4/3/3/2 estimate (~33 min total); the doc estimate is a guess until this runs | NOT RUN |
+| VS-11 | Slice judgement pass: the three "does it feel real" questions | Gala (segment 1), the street (segment 7), the snap-back (segment 9): note what reads as greybox vs what reads as a game, per Docs/vertical-slice.md | NOT RUN |
+| VS-12 | Slice regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice` | Both must still pass with 53 beats before the next playtest counts | NOT RUN |
+
 ### Trials 2–7 (ch. 6b, 6c, T4–T7) — 74 beats
 | # | Case | How | Status |
 |---|---|---|---|

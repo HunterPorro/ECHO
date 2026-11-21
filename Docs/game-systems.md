@@ -689,3 +689,30 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   "11 AM" morning. The HUD exists as data (`hud.py`) and the save/load
   UI + pause menu exist as specs (`menus.py` — 3 slots + autosave,
   WBP_PauseMenu); the UMG widgets themselves are still a laptop step.
+
+## §24 — Vertical slice: the first ~30 minutes (Nov 21)
+
+The path Hunter plays first: gala → robbery → funeral → lab → Trial 1,
+53 beats (33 intro + 20 Trial 1), 6 maps, 9 segments, ~33 min brisk
+(`Docs/vertical-slice.md`, `vertical_slice.py`). One build:
+`ECHO_STAGES=slice python echo_build_all.py` (gala already exists;
+slice builds the 4 intro maps + Trial 1). `vertical_slice.walk_slice()`
+walks the path in data — 12 dialogue picks, 6 puzzles (R03, R03a, T02, T02a, S03,
+B08a), S04 handoff, B11 snap-back, B12a close — fresh save P/S0 →
+chapter 7, S1, headache 25, flags `intro_complete` + `trial1_complete`.
+`echo_validate.py` has a `_slice` section; `mock_run.py slice` checks
+≥ 53 trigger volumes, 46 notes (53 beats minus the 7 gala beats, whose
+map the `all` stage builds), 5 PlayerStarts. QA cases VS-01–VS-12
+in `Docs/qa-playtest.md`, all NOT RUN.
+
+Two gaps the slice found, both fixed here: (1) the intro director
+ended the whole intro at the end of the gala — `_complete()` skipped
+every beat on the next map. It now waits (`STATE["waiting"]`) and
+resumes when the player loads the next map. (2) Trial 1's B11 snap-back
+advanced S0 → S1 but never added the +25 headache the ripple contract
+promises; `_tick_shift` now calls `gs.add_headache(TR.RIPPLE_HEADACHE)`.
+
+Intentionally cut from the slice: hub + quests, Trials 2–7, Josh arc,
+anchors, historic, rescue, Rivers interludes, VO, driving (walk
+fallback), MetaHumans, real brands, GTA/RDR HUD. `T1_LOOK` stays
+`"night"` — the script's 11 AM is Hunter's call, not a slice fix.

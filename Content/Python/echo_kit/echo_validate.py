@@ -102,6 +102,7 @@ from echo_kit import npc_ai as AI
 from echo_kit import ambient as AMB
 from echo_kit import rescue_anchors as RB
 from echo_kit import rivers_beats as RVB
+from echo_kit import vertical_slice as VS
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
@@ -860,7 +861,7 @@ def _editor_tools():
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 18, "editor checklist is not 18 steps")
+    check(len(ET.checklist()) == 19, "editor checklist is not 19 steps")
 
 
 def _trials():
@@ -1961,6 +1962,13 @@ def _epilogue():
     check(not MN.chapter_unlocked("12", ngs), "NG+ chapters unlocked 12 too early")
 
 
+def _slice():
+    print("-- vertical slice: first ~30 minutes, 53 beats, walk P/S0 -> ch. 7/S1 --")
+    FAILURES.extend(VS.validate_slice())
+    check(len(VS.SLICE_BEATS) == 53, "slice beats are %d, expected 53" % len(VS.SLICE_BEATS))
+    check(len(VS.SEGMENTS) == 9, "slice segments are %d, expected 9" % len(VS.SEGMENTS))
+
+
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
@@ -2154,13 +2162,14 @@ def main():
     _menus()
     _accessibility()
     _epilogue()
+    _slice()
     _performance()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + performance")
     return 0
 
 

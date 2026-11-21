@@ -246,6 +246,8 @@ def main():
                 total_fail += _gala_checks()
             if target == "trial1":
                 total_fail += _trial1_checks()
+            if target == "slice":
+                total_fail += _slice_checks()
             if target == "trials":
                 total_fail += _trials_checks()
             if target == "anchors":
@@ -321,6 +323,43 @@ def _trial1_checks():
               len(T.SOLIDS), len(T.GROUPS["A"]), len(T.GROUPS["B"]), len(T.LIGHTS["A"]), len(T.LIGHTS["B"]),
               len(T.LIGHTS["base"]), len(T.LIGHTS["blast"]), len(T.TRIGGERS), len(T.MARKERS["cover"]),
               len(T.MARKERS["climb"]), TS.INFO["shift_mode"], TS.INFO["groups"], TS.INFO["lights"], TS.INFO["fly"]))
+    return len(bad)
+
+
+def _slice_checks():
+    """Vertical slice guards (vertical_slice.py): the one build Hunter
+    plays first — gala already exists, so ECHO_STAGES=slice builds the
+    4 intro maps + Trial 1. Every one of the 53 slice beats needs its
+    trigger volume; Notes are 46, not 53, because the 7 gala beats live
+    on L_Prologue_Gala (built by the `all` stage). One PlayerStart per
+    slice map (4 intro + 1 Trial 1)."""
+    import echo_kit.vertical_slice as VS
+    bad = []
+    if len(VS.SLICE_BEATS) != 53:
+        bad.append("%d slice beats (want 53)" % len(VS.SLICE_BEATS))
+    # Free lore / collectible triggers spawn on top of the beat triggers,
+    # so the volume count is a floor, not an exact match. Notes are exact
+    # minus the gala: the 7 gala beats live on L_Prologue_Gala, which the
+    # `all` stage builds, not `slice` — so a slice build spawns 53 - 7
+    # = 46 beat notes, not 53.
+    want_triggers = len(VS.SLICE_BEATS)  # one volume per slice beat, minimum
+    if SPAWNED["unreal.TriggerBox"] < want_triggers:
+        bad.append("%d trigger volumes spawned (want >= %d)"
+                   % (SPAWNED["unreal.TriggerBox"], want_triggers))
+    gala_beats = sum(1 for b in VS.SLICE_BEATS
+                     if VS._beat_map(*VS._beat_source(b)) == "L_Prologue_Gala")
+    want_notes = len(VS.SLICE_BEATS) - gala_beats
+    if SPAWNED["unreal.Note"] != want_notes:
+        bad.append("%d beat notes spawned (want %d: %d slice beats minus %d gala beats)"
+                   % (SPAWNED["unreal.Note"], want_notes, len(VS.SLICE_BEATS), gala_beats))
+    if SPAWNED["unreal.PlayerStart"] != 5:
+        bad.append("%d PlayerStarts (want 5: 4 intro maps + Trial 1)"
+                   % SPAWNED["unreal.PlayerStart"])
+    for b in bad:
+        print("   FAIL slice:", b)
+    print("    slice: %d beats, %d trigger volumes, %d notes, %d PlayerStarts"
+          % (len(VS.SLICE_BEATS), SPAWNED["unreal.TriggerBox"],
+             SPAWNED["unreal.Note"], SPAWNED["unreal.PlayerStart"]))
     return len(bad)
 
 

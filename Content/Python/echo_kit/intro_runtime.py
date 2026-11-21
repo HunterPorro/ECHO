@@ -100,7 +100,12 @@ STATE = {"cb": None, "idx": 0, "map": None, "hold_t": 0.0, "checklist": [],
          "last_beat": None, "stealth_t": 0.0, "announced_missing": set(),
          "seen_free": set(), "collected": set(), "was_inside": False,
          "choice": None, "puzzle": None, "npc_targets": {}, "patrols": {},
-         "drive": None, "drive_throttle": 0.7, "drive_noted": False}
+         "drive": None, "drive_throttle": 0.7, "drive_noted": False,
+         # GAP-1 (vertical slice): the map the next beat lives on, while the
+         # director waits for the player to load it. Before this, _complete()
+         # skipped every beat on the next map and ended the whole intro at
+         # the end of the gala (P05) — INTRO COMPLETE with 26 beats unplayed.
+         "waiting": None}
 
 
 def _world():
@@ -274,17 +279,22 @@ def _complete(w, b):
         stop()
         return
     STATE["idx"] += 1
-    while True:
-        nb = _beat()
-        if nb is None:
-            STATE["done"] = True
-            _say(w, "INTRO COMPLETE.", 8.0, color=(0.65, 0.95, 0.65))
-            stop()
-            return
-        if nb["map"] == STATE["map"]:
-            break
-        unreal.log("[ECHO INTRO] skipping %s (%s not loaded)" % (nb["id"], nb["map"]))
-        STATE["idx"] += 1
+    nb = _beat()
+    if nb is None:
+        STATE["done"] = True
+        _say(w, "INTRO COMPLETE.", 8.0, color=(0.65, 0.95, 0.65))
+        stop()
+        return
+    if nb["map"] != STATE["map"]:
+        # GAP-1 (vertical slice): the next beat lives on another map.
+        # WAIT for the player to load it instead of skipping past it —
+        # the old loop walked past every beat on the next map and ended
+        # the intro at the end of the gala. _tick() resumes when the
+        # waited-for map loads.
+        STATE["waiting"] = nb["map"]
+        _say(w, "Load %s to continue the intro." % nb["map"], 8.0,
+             color=(0.65, 0.95, 0.65))
+        return
     _start_beat(w)
 
 
@@ -394,8 +404,20 @@ def _tick(dt):
         return
     if STATE["done"]:
         return
+    if STATE.get("waiting"):
+        # GAP-1 (vertical slice): the next beat lives on another map.
+        # Resume when the player loads it; idle on any other map.
+        if m == STATE["waiting"]:
+            STATE["map"] = m
+            STATE["waiting"] = None
+            _say(w, "ECHO - Intro: %s" % m, 5.0)
+            _start_beat(w)
+        return
     b = _beat()
     if b is None:
+        return
+    if b["map"] != m:
+        # Safety: never test a beat's trigger on the wrong map.
         return
     pawn = _pawn(w)
     if pawn is None:
@@ -507,6 +529,7 @@ def start():
         STATE["announced_missing"] = set()
         STATE["seen_free"] = set()
         STATE["collected"] = set()
+        STATE["waiting"] = None
         unreal.log("[ECHO INTRO] Intro director armed (Play-In-Editor on %s)" % ", ".join(INTRO_MAPS))
     except Exception as exc:
         unreal.log_warning("[ECHO INTRO] could not arm the director: %s" % exc)
@@ -527,7 +550,9 @@ def stop():
 def status():
     b = _beat()
     s = "INTRO director: %s, beat %s (%s), choices %s, puzzle %s, drive %s" % (
-        "done" if STATE["done"] else ("armed" if STATE["cb"] is not None else "off"),
+        "done" if STATE["done"] else ("waiting for %s" % STATE["waiting"]
+                                      if STATE.get("waiting")
+                                      else ("armed" if STATE["cb"] is not None else "off")),
         b["id"] if b else "-", b["name"] if b else "-",
         STATE["choices"],
         STATE["puzzle"].beat_id if STATE["puzzle"] else "-",
