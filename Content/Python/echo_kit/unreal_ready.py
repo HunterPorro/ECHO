@@ -10,7 +10,7 @@ What it gives, in the editor Output Log Python console:
 
     from echo_kit import unreal_ready as UR
     UR.report()                  # one printed report: assets, materials, maps, stages
-    UR.missing_material_instances()   # the 78 MI paths, and which exist yet
+    UR.missing_material_instances()   # the 84 MI paths, and which exist yet
     UR.stage_readiness("slice")  # beats / maps / mock actors for one stage
     UR.write_checklist("Saved/ECHO_unreal_checklist.txt")
 
@@ -19,7 +19,7 @@ editor function that returns the plan offline and only touches the
 project when `unreal` is really there. Nothing here claims an editor
 run happened on this VM — it did not, and cannot.
 
-The honest state it reports today: all 78 sourced textures/models/
+The honest state it reports today: all 84 sourced textures/models/
 HDRIs are on disk, coverage is 23/24 (only MI_Ripple_Paper is left,
 a torn-paper edge effect, not a surface), and ZERO Material Instances
 exist yet — they are created on the laptop, one per key, at the path
@@ -92,7 +92,7 @@ def commented_override_keys():
 
 def missing_material_instances():
     """Editor: the MI paths that do not exist in the project yet.
-    Offline: the full plan (all 78 are "to create" — nothing here has
+    Offline: the full plan (all 84 are "to create" — nothing here has
     ever been imported, so that is the honest answer, not a guess)."""
     if unreal is None:
         return [mi_path(k) for k in sorted(S.SOURCED_TEXTURES)]
@@ -161,7 +161,7 @@ def asset_readiness():
 
 def verify_unreal_ready():
     """Editor + offline: the readiness report. Offline it is the plan
-    (78 MIs to create, maps per the stage data); in the editor it is
+    (84 MIs to create, maps per the stage data); in the editor it is
     the measured state (which MIs / maps actually exist). Returns a
     dict — the report text is written by report() / write_checklist()."""
     readiness = asset_readiness()
@@ -236,8 +236,8 @@ def validate_unreal_ready():
     errors.extend(a["on_disk_errors"])
     if a["coverage"] != (23, 24):
         errors.append("catalogue coverage is %s, expected (23, 24)" % (a["coverage"],))
-    if a["sourced_texture_keys"] != 78:
-        errors.append("sourced texture keys are %d, expected 78" % a["sourced_texture_keys"])
+    if a["sourced_texture_keys"] != 84:
+        errors.append("sourced texture keys are %d, expected 84" % a["sourced_texture_keys"])
     if a["override_lines"] != a["sourced_texture_keys"]:
         errors.append("commented override lines are %d, sourced keys are %d — the laptop list is incomplete"
                       % (a["override_lines"], a["sourced_texture_keys"]))
@@ -245,8 +245,8 @@ def validate_unreal_ready():
     if missing:
         errors.append("sourced keys with no override line: %s" % sorted(missing))
     plan = material_instance_plan()
-    if len(plan) != 78 or len({p["mi_path"] for p in plan}) != 78:
-        errors.append("material instance plan is %d entries, expected 78 unique" % len(plan))
+    if len(plan) != 84 or len({p["mi_path"] for p in plan}) != 84:
+        errors.append("material instance plan is %d entries, expected 84 unique" % len(plan))
     if any(not p["on_disk"] for p in plan):
         errors.append("material plan has keys whose source files are not on disk: %s"
                       % [p["key"] for p in plan if not p["on_disk"]])

@@ -162,6 +162,19 @@
  },
  "downloaded_by": "download_assets.py (/tmp/download_assets.py, kept outside the repo) for the first pass; /tmp/download_graphics2.py for the second pass (30 textures, 4 HDRIs, 1 model); Derived/_generate.py for the 6 in-repo derived textures; /tmp/download_graphics3.py for the third pass (13 textures, 2 HDRIs, 2 models); /tmp/download_graphics4.py for the detail pass (3 textures, 3 HDRIs, 4 models)",
  "hdris": {
+  "approaching_storm": {
+   "files": {
+    "hdr": {
+     "bytes": 1602599,
+     "file": "approaching_storm_1k.hdr",
+     "md5": "c14623ac2d16651c80546f8e77dd8917",
+     "sha256": "916c1e15b924af1bd83e4ba359f163034759ee2f87bb1aa2702963bea7f64fef",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/approaching_storm_1k.hdr"
+    }
+   },
+   "use": "Storm sky - L_Josh_FAR camp, Trial maps at night"
+  },
   "cloudy_vondelpark": {
    "files": {
     "hdr": {
@@ -385,6 +398,18 @@
     }
    }
   },
+  "Lantern_01": {
+   "files": {
+    "fbx": {
+     "bytes": 974236,
+     "file": "Lantern_01_1k.fbx",
+     "md5": "07502b4a20ddeb4266d3f022a3c61a6e",
+     "sha256": "7e851055e6f13c1a9f1ec89ef50e6fb8912c12e99498419a19d31a36be0ff1b4",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Lantern_01/Lantern_01_1k.fbx"
+    }
+   }
+  },
   "SchoolChair_01": {
    "files": {
     "fbx": {
@@ -520,6 +545,34 @@
     }
    }
   },
+  "WoodenChair_01": {
+   "files": {
+    "fbx": {
+     "bytes": 744092,
+     "file": "WoodenChair_01_1k.fbx",
+     "md5": "f5f647a35aabf496ad509bf129b5d1f4",
+     "sha256": "68b9c75503cf8b86dc4cb8b30a13549088113addd02b047dfb9de23ee80f6184",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/WoodenChair_01/WoodenChair_01_1k.fbx"
+    },
+    "textures/WoodenChair_01_diff_1k.jpg": {
+     "bytes": 147990,
+     "file": "WoodenChair_01_diff_1k.jpg",
+     "md5": "7de73aa8fef4c04d1e0d91acd3a8547d",
+     "sha256": "4deb2125ad6e7dc17597db40be4f01c09a4d7c3b991ea0c269836f864aa67301",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/WoodenChair_01/WoodenChair_01_diff_1k.jpg"
+    },
+    "textures/WoodenChair_01_roughness_1k.jpg": {
+     "bytes": 142210,
+     "file": "WoodenChair_01_roughness_1k.jpg",
+     "md5": "ddc1d5b3064168f935ce6d11ac523c00",
+     "sha256": "81f9959d3fcce03cef5aa2ab63fe336d8644bf9cfe039ae74c4cb7fbe0254bd6",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/WoodenChair_01/WoodenChair_01_roughness_1k.jpg"
+    }
+   }
+  },
   "WoodenTable_01": {
    "files": {
     "fbx": {
@@ -584,6 +637,26 @@
     }
    },
    "use": "FAR warehouse / sewers / moving boxes \u2014 Rivers home, lab"
+  },
+  "concrete_road_barrier": {
+   "files": {
+    "fbx": {
+     "bytes": 2887676,
+     "file": "concrete_road_barrier_1k.fbx",
+     "md5": "224210dc96ab0c8953cd5290b66f9cc1",
+     "sha256": "dbc8bf56e85ccffc813625d948b01a5b38e9592eb0d3a1b4711ce24103be87f2",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/concrete_road_barrier/concrete_road_barrier_1k.fbx"
+    },
+    "textures/concrete_road_barrier_diff_1k.jpg": {
+     "bytes": 792641,
+     "file": "concrete_road_barrier_diff_1k.jpg",
+     "md5": "0fc11541996e1ddbdb1875dff35bc1c9",
+     "sha256": "88b2d79829ffec7b11ac4d9c8554328f30b665d2c17f634197fde4f1ca8696fe",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_road_barrier/concrete_road_barrier_diff_1k.jpg"
+    }
+   }
   },
   "fire_hydrant": {
    "files": {
@@ -1962,6 +2035,36 @@
    },
    "use": "Worn concrete floor \u2014 FAR warehouse, sewers"
   },
+  "concrete_moss": {
+   "catalogue_key": "MI_Concrete_Moss",
+   "files": {
+    "diff": {
+     "bytes": 697265,
+     "file": "concrete_moss_diff_1k.jpg",
+     "md5": "7a867685b1d14b65020884573ae43dc4",
+     "sha256": "7a3f88bcdf20c2b6b1851549594611c0c24677d4f42c669a21d4367b8f5aeacc",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_moss/concrete_moss_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 898818,
+     "file": "concrete_moss_normal_1k.jpg",
+     "md5": "c5e7941cb7472c93d5d898ce06e91be8",
+     "sha256": "16f2d9c04c49aa863f6a7f17706146a47204735b72d8a71203046e84b128a579",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_moss/concrete_moss_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 320901,
+     "file": "concrete_moss_rough_1k.jpg",
+     "md5": "722b21ece04935905b94aa1fbc245bed",
+     "sha256": "ca41216de508cf2afd619e2e617bbb620082b22f20e75dd80c6c415ce1e6d95c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_moss/concrete_moss_rough_1k.jpg"
+    }
+   },
+   "use": "Moss-covered concrete - sewer walls and floor"
+  },
   "concrete_pavement_02": {
    "catalogue_key": "MI_Concrete_Wet",
    "files": {
@@ -2315,6 +2418,36 @@
     }
    },
    "use": "Hub alleys / sewer ground"
+  },
+  "green_metal_rust": {
+   "catalogue_key": "MI_Metal_Rust_Green",
+   "files": {
+    "diff": {
+     "bytes": 212088,
+     "file": "green_metal_rust_diff_1k.jpg",
+     "md5": "f69d8c507961f0629019652162090917",
+     "sha256": "4509ab0cb1cf6bf9b9f970450a41f83ebd9bff178006deae568ff34b404856fc",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 126577,
+     "file": "green_metal_rust_normal_1k.jpg",
+     "md5": "3b87d730e991f800ebbb906244380d9d",
+     "sha256": "b182f962f2c08263f38ecfe20a400ce0bb27702bbb4d2b7c50dfb6e89d230e80",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 124360,
+     "file": "green_metal_rust_rough_1k.jpg",
+     "md5": "22cb8ebbd84cd90667a2734114fc4732",
+     "sha256": "f214f22608dd75aa3e7b4da8bffac97c344cbacbc50f49ba0beb0236701a622c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_rough_1k.jpg"
+    }
+   },
+   "use": "Green rusted metal - sewer pipes, FAR camp fittings"
   },
   "grey_plaster_02": {
    "catalogue_key": "MI_Plaster_Grey",
@@ -2674,6 +2807,96 @@
     }
    },
    "use": "Brushed metal plate - lab benches, portal rig"
+  },
+  "mossy_brick": {
+   "catalogue_key": "MI_Brick_Mossy",
+   "files": {
+    "diff": {
+     "bytes": 2967928,
+     "file": "mossy_brick_diff_2k.jpg",
+     "md5": "93f8747265b75eab7493afac08bbd1a9",
+     "sha256": "5cf1149de73df7d8c7fe9f4287dae8788c408954859ecaefa0a8492a006e17bb",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_brick/mossy_brick_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 4195180,
+     "file": "mossy_brick_normal_2k.jpg",
+     "md5": "473cfbbc2d67a516d102df1f74d29faa",
+     "sha256": "8f861cbce5a20c90018adf943a33ff0ad8dd4997b98e29a98ccf274b8c373512",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_brick/mossy_brick_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1073350,
+     "file": "mossy_brick_rough_2k.jpg",
+     "md5": "512680a639e51be7172bc189939dffc0",
+     "sha256": "01675387cf62d125b740b2fae46d670331d5f11a54a517afe9d57610da554263",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_brick/mossy_brick_rough_2k.jpg"
+    }
+   },
+   "use": "Mossy brick - sewer walls, Trial 2 tenement"
+  },
+  "mossy_stone_wall": {
+   "catalogue_key": "MI_Stone_Wall_Mossy",
+   "files": {
+    "diff": {
+     "bytes": 939649,
+     "file": "mossy_stone_wall_diff_1k.jpg",
+     "md5": "ae70425d2aec4b8f454dc1762c1ec881",
+     "sha256": "7240e55cfc662ea403600fc7d5143f72983fbe8098d55fc6ccae75d21421dce4",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1282867,
+     "file": "mossy_stone_wall_normal_1k.jpg",
+     "md5": "8acc874f7d3a1d1e6511e59e223063aa",
+     "sha256": "e897f6bd67078af3e094eca4766fc7663555cff9ab0086d6cbd0dc9221e4b09f",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 476684,
+     "file": "mossy_stone_wall_rough_1k.jpg",
+     "md5": "eb4161cf6559120bbcd02a24c799c02c",
+     "sha256": "06b19bedb07c6f81acdd8a461e73e7c3d5bfa0afedba8b4e9bda9cb50fb0b1fb",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_stone_wall/mossy_stone_wall_rough_1k.jpg"
+    }
+   },
+   "use": "Mossy stone wall - Florence 1478, Trial 7 city hall"
+  },
+  "old_sandstone_02": {
+   "catalogue_key": "MI_Sandstone_Old",
+   "files": {
+    "diff": {
+     "bytes": 747284,
+     "file": "old_sandstone_02_diff_1k.jpg",
+     "md5": "45235f7669057df7cdbb24cac89beede",
+     "sha256": "a58111224570bb33eba3c348bc7e3207255b5efb07f9cf274209c56b71d6825c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_sandstone_02/old_sandstone_02_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1036958,
+     "file": "old_sandstone_02_normal_1k.jpg",
+     "md5": "650647b52a13df5d35d425aceec83638",
+     "sha256": "8471d90f59f59903cd3ce777aa1efd7e712f0317ede195db7b7800ff5ae689c7",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_sandstone_02/old_sandstone_02_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 546307,
+     "file": "old_sandstone_02_rough_1k.jpg",
+     "md5": "4c01a032f589b5dbe1156bb1968f35ef",
+     "sha256": "5473aa8e1c244f8e191f4e6616b75062af98fc04594c2c28f66c44aa078c0ebe",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_sandstone_02/old_sandstone_02_rough_1k.jpg"
+    }
+   },
+   "use": "Old sandstone - Egypt 2650 BCE pyramid site, Trial 7 city hall steps"
   },
   "old_stone_wall": {
    "catalogue_key": "MI_Stone_Wall_Old",
@@ -3180,6 +3403,36 @@
      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_01/snow_01_rough_1k.jpg"
     }
    }
+  },
+  "snow_02": {
+   "catalogue_key": "MI_Snow_Fresh",
+   "files": {
+    "diff": {
+     "bytes": 325497,
+     "file": "snow_02_diff_1k.jpg",
+     "md5": "fc54766c6b36ff298699115a619d440b",
+     "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1111679,
+     "file": "snow_02_normal_1k.jpg",
+     "md5": "a0125d726a545e689015a50d3c3acdd8",
+     "sha256": "75fb1288130c35126a2ecb0f22e8a22ebef8dbe03805827d5d37c32c7027793c",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 146089,
+     "file": "snow_02_rough_1k.jpg",
+     "md5": "1dbae0269e53dbf80d4fd1c4335f25a2",
+     "sha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg"
+    }
+   },
+   "use": "Fresh snow - FAR camp ground, snowy bridge"
   },
   "stone_tiles_03": {
    "catalogue_key": "MI_Stone_Tiles",

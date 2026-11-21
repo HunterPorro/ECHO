@@ -47,8 +47,8 @@ run has happened yet.
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
   only), accessibility (subtitles, 4 colour-blind modes, difficulty
   multipliers, high contrast, photosensitivity strict mode).
-- **Assets**: 78 sourced Poly Haven CC0 assets on disk (18 models,
-  10 HDRIs, ~273 MB in `Content/ECHO/Imported/`), catalogue 23/24,
+- **Assets**: 84 sourced Poly Haven CC0 assets on disk (21 models,
+  11 HDRIs, ~297 MB in `Content/ECHO/Imported/`), catalogue 23/24,
   lighting rigs across the maps (`graphics_detail` 1/3/4/5),
   10 public-domain OGG files, 48 SFX events. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
@@ -69,9 +69,9 @@ run has happened yet.
    in-engine screenshot, no `.uasset` edits. The greybox maps,
    directors, and dressing exist as Python data and greybox level
    builders only.
-2. **78 Material Instances do not exist yet.** Create them per
+2. **84 Material Instances do not exist yet.** Create them per
    `Docs/UNREAL-BUILD-GUIDE.md` §4, then uncomment the matching
-   lines in `settings.py` `SOURCED_MATERIAL_OVERRIDES` (all 78
+   lines in `settings.py` `SOURCED_MATERIAL_OVERRIDES` (all 84
    lines are present now).
 3. **UMG widgets** (7 checklists in `menus.py`), **NPC Blueprints**
    (6 specs in `npc_ai.py`), **weapon Blueprint + anim, spider mesh
@@ -86,7 +86,7 @@ run has happened yet.
 ## Task order (slice 1 first — do not start anywhere else)
 
 1. `Docs/UNREAL-BUILD-GUIDE.md` §1–§4: clone/pull, open in UE 5.8,
-   import the 78 assets, create the 78 Material Instances.
+   import the 84 assets, create the 84 Material Instances.
 2. `ECHO_STAGES=slice python echo_build_all.py`, bake lighting,
    PIE through VS-01–VS-12. Fix failures, take the first real
    screenshots into `Docs/screenshots/`.
@@ -144,7 +144,7 @@ run has happened yet.
    first, it is the state of record.
 2. `Docs/UNREAL-BUILD-GUIDE.md` — the laptop steps.
 3. `Docs/game-systems.md` — systems, counts, and the current totals.
-4. `Docs/ASSETS-SOURCED.md` (§4 import checklist, §5 the 78 keys).
+4. `Docs/ASSETS-SOURCED.md` (§4 import checklist, §5 the 84 keys).
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.

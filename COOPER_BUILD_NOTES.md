@@ -2990,3 +2990,90 @@ unchanged (The Witness, per §42 — no lenses re-ordered or gated).
 and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §45 still stands.
+
+## §47 — Sprint 3 of the second 10: graphics pass 6, remaining maps (Nov 21, 2026)
+
+Pass 5 dressed the five hero maps; this pass dresses the maps it
+never touched — Trial 2, Trial 3, Trial 4, Trial 7, historic China
+105 CE and Egypt c. 2650 BCE, and the FAR camp, sewers, and campus
+— with 6 new textures, 2 reused materials, 3 real prop models, a
+storm HDRI, and 30 more dressing items. Full detail in
+`Docs/design-realism-6.md`.
+
+**Built:** 6 new texture keys (mossy brick 2k; moss concrete,
+green rusted metal, old sandstone, fresh snow, mossy stone wall
+1k), 3 models (Lantern_01, WoodenChair_01,
+concrete_road_barrier), 1 HDRI (approaching_storm, FAR camp),
+9 lighting-polish entries, 30 dressing items across 9 maps,
+8 model placements. Totals now: **84 texture keys, 21 models,
+11 HDRIs** on disk in `Content/ECHO/Imported/` — 398 files,
+~297 MB. `settings.SOURCED_TEXTURES` has 84 keys and the
+commented `MATERIAL_OVERRIDES` lines cover all 84 — the laptop
+step is now 84 Material Instances to create (was 78). LOD
+guidance added for the 3 new models (lantern 2, chair 2,
+barrier 1).
+
+**The duplicate-slug find (real, fixed before commit).** Two of
+the eight slugs this pass picked were already on disk since the
+first assets pass (commit a975ad4) — `corrugated_iron`
+(`MI_Metal_Corrugated`) and `dark_wooden_planks`
+(`MI_Wood_Floor`), both base-catalogue keys. The re-downloaded
+bytes were md5-identical to the tracked files, so nothing on
+disk changed for those slugs; the manifest entries were restored
+to their pass-1 records and the duplicate keys
+(`MI_Metal_Corrugated_Iron`, `MI_Planks_Dark`) were deleted
+before they ever reached a commit. They are recorded as
+`graphics_detail6.REUSED_KEYS_6` instead, with measured colours
+(#A9B2AE, #53493E) pinned. The validator now has a one-slug-
+one-key check in `echo_validate._sourced` so this fails loudly
+if it ever recurs, and `validate_graphics_detail6()` checks each
+reused key is a real base-catalogue key whose assets record names
+the same slug.
+
+**Honest measurements:** mossy brick #261F0C (near-black brown,
+NOT green — the moss is in the normal/rough variation);
+dark planks #53493E (mid grey-brown, not very dark); old
+sandstone #88683E (genuinely warm brown — fills the
+warm-sandstone need pass 5 left open; the pass-3 blocks are
+grey #55534A). Trial 5 and Trial 6 maps have no pass-6 dressing
+of their own — they reuse the same Trial material story; a later
+pass can dress them from the same catalogue.
+
+**Validators (all offline, no Unreal):**
+- `graphics_detail6.py` — 0 errors (6 keys + 2 reused, 1 HDRI,
+  9 polish, 30 dressing, 8 placements).
+- `echo_validate.py` — PASSED (incl. new `_graphics_detail6`
+  section; `_sourced` pins 84 / 21 / 11 + unique slugs;
+  `_unreal_ready` pins 84 MIs).
+- `intro_validate.py` — PASSED. `assets_sourced.py` /
+  `unreal_ready.py` — PASSED (84 keys, 84 missing MIs, coverage
+  23/24 unchanged).
+- `Kit/tools/mock_run.py` — 0 failures on all targets (all,
+  intro 288, hub 672, josh 578, trials 518, anchors 333,
+  historic 1227, rivers 117, design 137, slice 905, slice2 578,
+  slice3 578, trial1 617, ripple).
+- `audit6.py` — exit 0, **18 findings, 0 FIX, 18 notes** (same shape).
+- `campaign_walk.py` — PASSED (166 beats, ending The Witness).
+- `py_compile` on every touched module — clean.
+
+**Counts after this tranche:** unchanged — 652 campaign beats
+(688 in the data with the 36 Rivers interludes), 794 triggers,
+53 quests, 156 subtitled, 144 VO beats / 289 lines, 47 puzzles,
+16 traversal routes, 36 combat encounters, 7 weapons, 3
+difficulty modes, **84 texture keys / 21 models / 11 HDRIs**.
+No new beats, maps, chapters, ripples, or gameplay. **250
+distinct QA cases, all NOT RUN** (242 + D6-01–D6-08) — no PASS /
+FAIL result has ever been recorded.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 42 after this commit — the Nov 21 bundle covers
+only through 80ef2d3, and its part links expire Nov 23, 07:26
+UTC); import the 84 assets, create the 84 Material Instances,
+build the Trial / historic / FAR / sewer / campus maps in PIE
+and run D6-01–D6-08 (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §46 still stands.

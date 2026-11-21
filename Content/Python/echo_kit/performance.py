@@ -212,6 +212,12 @@ MODEL_LOD = {
                 "note": "Rivers home living room, two instances; cushions drop at LOD 1, frame at LOD 2 (fifth graphics pass model)."},
     "WoodenTable_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
                        "note": "Home, Miami library, hub kiosk; LOD 1 is the slab (fifth graphics pass model)."},
+    "Lantern_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                   "note": "Sewer and FAR camp lanterns, three instances; glass drops at LOD 1, frame at LOD 2 (sixth graphics pass model)."},
+    "WoodenChair_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                       "note": "Trial 3 fundraiser chairs and campus lecture chairs; LOD 1 is the seat and back (sixth graphics pass model)."},
+    "concrete_road_barrier": {"lod_count": 1, "screen_size": [1.0],
+                             "note": "FAR checkpoint and Trial 7 city hall barrier; a concrete block, no LODs needed (sixth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

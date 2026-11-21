@@ -1,8 +1,8 @@
 """Sourced assets — what is actually on disk in Content/ECHO/Imported/.
 
 Generated from Content/ECHO/Imported/MANIFEST.json (Nov 21, 2026):
-78 Poly Haven CC0 texture keys + 18 Poly Haven CC0 FBX models + 10 Poly Haven
-CC0 HDRIs + in-repo derived textures (graphics passes 2-5). This module is the wiring record: every sourced
+84 Poly Haven CC0 texture keys + 21 Poly Haven CC0 FBX models + 11 Poly Haven
+CC0 HDRIs + in-repo derived textures (graphics passes 2-6). This module is the wiring record: every sourced
 file, the catalogue key it fills, its licence, and the /Game/... path
 it will have once Hunter imports it in Unreal Editor.
 
@@ -697,7 +697,61 @@ SOURCED_ASSETS = {'MI_ArtDeco_Tile': {'files': {'diff': 'Content/ECHO/Imported/P
                      'source': 'Poly Haven',
                      'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Diff',
                                       'normal': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Normal',
-                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Rough'}}}
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/clay_plaster/T_clay_plaster_Rough'}},
+ 'MI_Brick_Mossy': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_brick/mossy_brick_diff_2k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_brick/mossy_brick_normal_2k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_brick/mossy_brick_rough_2k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'mossy_brick',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_brick/T_mossy_brick_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_brick/T_mossy_brick_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_brick/T_mossy_brick_Rough'}},
+ 'MI_Concrete_Moss': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_moss/concrete_moss_diff_1k.jpg',
+                                 'normal': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_moss/concrete_moss_normal_1k.jpg',
+                                 'rough': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_moss/concrete_moss_rough_1k.jpg'},
+                      'licence': 'CC0',
+                      'slug': 'concrete_moss',
+                      'source': 'Poly Haven',
+                      'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_moss/T_concrete_moss_Diff',
+                                       'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_moss/T_concrete_moss_Normal',
+                                       'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_moss/T_concrete_moss_Rough'}},
+ 'MI_Metal_Rust_Green': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/green_metal_rust/green_metal_rust_diff_1k.jpg',
+                                    'normal': 'Content/ECHO/Imported/PolyHaven/Textures/green_metal_rust/green_metal_rust_normal_1k.jpg',
+                                    'rough': 'Content/ECHO/Imported/PolyHaven/Textures/green_metal_rust/green_metal_rust_rough_1k.jpg'},
+                         'licence': 'CC0',
+                         'slug': 'green_metal_rust',
+                         'source': 'Poly Haven',
+                         'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Diff',
+                                          'normal': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Normal',
+                                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Rough'}},
+ 'MI_Sandstone_Old': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/old_sandstone_02_diff_1k.jpg',
+                                 'normal': 'Content/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/old_sandstone_02_normal_1k.jpg',
+                                 'rough': 'Content/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/old_sandstone_02_rough_1k.jpg'},
+                      'licence': 'CC0',
+                      'slug': 'old_sandstone_02',
+                      'source': 'Poly Haven',
+                      'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Diff',
+                                       'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Normal',
+                                       'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Rough'}},
+ 'MI_Snow_Fresh': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/snow_02/snow_02_diff_1k.jpg',
+                              'normal': 'Content/ECHO/Imported/PolyHaven/Textures/snow_02/snow_02_normal_1k.jpg',
+                              'rough': 'Content/ECHO/Imported/PolyHaven/Textures/snow_02/snow_02_rough_1k.jpg'},
+                   'licence': 'CC0',
+                   'slug': 'snow_02',
+                   'source': 'Poly Haven',
+                   'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Diff',
+                                    'normal': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Normal',
+                                    'rough': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Rough'}},
+ 'MI_Stone_Wall_Mossy': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/mossy_stone_wall_diff_1k.jpg',
+                                    'normal': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/mossy_stone_wall_normal_1k.jpg',
+                                    'rough': 'Content/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/mossy_stone_wall_rough_1k.jpg'},
+                         'licence': 'CC0',
+                         'slug': 'mossy_stone_wall',
+                         'source': 'Poly Haven',
+                         'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Diff',
+                                          'normal': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Normal',
+                                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Rough'}}}
 
 
 SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/SchoolChair_01/SchoolChair_01_1k.fbx',
@@ -905,7 +959,25 @@ SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Mod
             'Content/ECHO/Imported/PolyHaven/Models/WoodenTable_01/textures/WoodenTable_01_roughness_1k.jpg'],
   'licence': 'CC0',
   'source': 'Poly Haven',
-  'use': 'Rivers home dining table, Miami library table, hub kiosk table (pass 5)'}}
+  'use': 'Rivers home dining table, Miami library table, hub kiosk table (pass 5)'},
+ 'Lantern_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/Lantern_01/Lantern_01_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/Lantern_01/Lantern_01_1k.fbx'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Sewer and FAR camp lanterns (pass 6)'},
+ 'WoodenChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/WoodenChair_01/WoodenChair_01_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/WoodenChair_01/WoodenChair_01_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/WoodenChair_01/textures/WoodenChair_01_diff_1k.jpg',
+            'Content/ECHO/Imported/PolyHaven/Models/WoodenChair_01/textures/WoodenChair_01_roughness_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Trial 3 fundraiser chairs, campus lecture chairs (pass 6)'},
+ 'concrete_road_barrier': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/concrete_road_barrier/concrete_road_barrier_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/concrete_road_barrier/concrete_road_barrier_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/concrete_road_barrier/textures/concrete_road_barrier_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'FAR checkpoint barrier, Trial 7 city hall barrier (pass 6)'}}
 
 
 SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/cloudy_vondelpark/cloudy_vondelpark_1k.hdr',
@@ -955,7 +1027,12 @@ SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/
   'licence': 'CC0',
   'source': 'Poly Haven',
   'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/venice_sunset/T_venice_sunset',
-  'use': 'Golden-hour sunset - Miami 1989 sky (pass 5)'}}
+  'use': 'Golden-hour sunset - Miami 1989 sky (pass 5)'},
+ 'approaching_storm': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/approaching_storm/approaching_storm_1k.hdr',
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/approaching_storm/T_approaching_storm',
+  'use': 'Storm sky - FAR camp, Trial maps at night (pass 6)'}}
 
 
 def validate_sourced_assets():

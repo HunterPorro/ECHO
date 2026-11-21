@@ -1,4 +1,4 @@
-# ECHO — Assets actually sourced (Nov 21, 2026 — fourth graphics pass, same day)
+# ECHO — Assets actually sourced (Nov 21, 2026 — sixth graphics pass, same day)
 
 **What this is:** real source files now on disk in this repo — not a
 catalogue, not a plan. **What it is not:** an Unreal import. Nothing
@@ -142,6 +142,30 @@ averages so a later pass cannot silently re-tint them in the docs.
 | `MI_Metal_Plate_2` | `metal_plate_02` | 1k | Warm dark metal (#54483D), not bright steel. Lab benches, portal base. `MI_Chrome` is the chrome. |
 | `MI_Plaster_Clay` | `clay_plaster` | 1k | Warm clay plaster (#72593B). Rivers home hallway, lab wall, Miami classrooms — the home stops being all white stucco. |
 
+### Textures — sixth pass (remaining maps), 6 new slugs, 18 files, 1 at 2k (Nov 21, 2026)
+
+Downloaded with `/tmp/download_graphics6.py` (kept outside the repo;
+the old-sandstone replacement came from `/tmp/download_old_sandstone.py`).
+Poly Haven's API was up for this pass, so slugs and md5s came from
+`https://api.polyhaven.com/files/<slug>` directly; every file was
+still md5/sha256-checked on download. No login was needed or used.
+Two of the eight materials this pass picked were already on disk
+since the first pass — `corrugated_iron` (`MI_Metal_Corrugated`) and
+`dark_wooden_planks` (`MI_Wood_Floor`) — so they are reused under
+their base-catalogue keys, not re-keyed (see
+`Docs/design-realism-6.md` §1). Two of the six new keys' names lie
+about their colour — the validator pins the measured averages so a
+later pass cannot silently re-tint them in the docs.
+
+| Catalogue key | Poly Haven slug | Res | Notes |
+|---|---|---|---|
+| `MI_Brick_Mossy` | `mossy_brick` | 2k | **Name lies: averages near-black brown (#261F0C), NOT green.** Dark sewer / tenement brick only — the moss reads in the normal/rough variation, never as a green wall. |
+| `MI_Concrete_Moss` | `concrete_moss` | 1k | Moss-covered concrete (#57571D, genuinely olive-green). Sewer walls and floor — the sewer floor finally reads as damp and overgrown. |
+| `MI_Metal_Rust_Green` | `green_metal_rust` | 1k | Green rusted metal (#3E4C33). Sewer pipes, FAR stove pipe, Trial 4 girders. |
+| `MI_Sandstone_Old` | `old_sandstone_02` | 1k | Old sandstone (#88683E, genuinely warm brown). Egypt pyramid site, Trial 7 city hall steps — fills the warm-sandstone need pass 5 left open; the pass-3 blocks are grey. |
+| `MI_Snow_Fresh` | `snow_02` | 1k | Fresh snow (#A5A5A7). FAR camp ground, snowy bridge, campus steps — the FAR camp finally has snow underfoot. |
+| `MI_Stone_Wall_Mossy` | `mossy_stone_wall` | 1k | Mossy stone wall (#4E4430, brown-olive). Florence 1478, Trial 7 city hall, Trial 2 stairwell, campus. |
+
 ### HDRIs — 4 environment maps, 1k `.hdr` (second pass, Nov 21, 2026)
 
 | HDRI | Use |
@@ -176,12 +200,13 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 | `zwinger_night` | Night courtyard — campus / lab exteriors. |
 | `cobblestone_parish_road` | Overcast old-town street — Chicago 1900s daytime. |
 | `venice_sunset` | Golden-hour sunset — Miami 1989 sky (fifth pass). |
+| `approaching_storm` | Storm sky — FAR camp, Trial maps at night (sixth pass). |
 
-Nothing left to pull: the HDRI to-pull list is now empty (10 HDRIs
-on disk, the 10th `venice_sunset` recorded in
-`graphics_detail5.HDRI_ENVIRONMENTS_5`).
+Nothing left to pull: the HDRI to-pull list is now empty (11 HDRIs
+on disk, the 11th `approaching_storm` recorded in
+`graphics_detail6.HDRI_ENVIRONMENTS_6`).
 
-### 3D models — 18 FBX (FBX + its 1k textures)
+### 3D models — 21 FBX (FBX + its 1k textures)
 
 | Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
 |---|---|---|
@@ -203,6 +228,9 @@ on disk, the 10th `venice_sunset` recorded in
 | `Chandelier_01` | `Chandelier_01_1k.fbx` + 2 textures | Gala hall chandeliers, 2 placements (fifth pass, hero prop). |
 | `Sofa_01` | `Sofa_01_1k.fbx` + 2 textures | Rivers home living room sofa, 2 placements (fifth pass, hero prop). |
 | `WoodenTable_01` | `WoodenTable_01_1k.fbx` + 2 textures | Rivers home dining table, Miami library table, hub kiosk table — 3 placements (fifth pass). |
+| `Lantern_01` | `Lantern_01_1k.fbx` (no JPG textures shipped) | Sewer lanterns (2) and FAR camp lantern (1) — 3 placements (sixth pass). |
+| `WoodenChair_01` | `WoodenChair_01_1k.fbx` + 2 textures | Trial 3 fundraiser chairs (2), campus lecture chair (1) — 3 placements (sixth pass). |
+| `concrete_road_barrier` | `concrete_road_barrier_1k.fbx` + 1 texture | FAR checkpoint barrier, Trial 7 city hall barrier — 2 placements (sixth pass). |
 | `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library. |
 | `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR warehouse radio bench, lab bench. |
 | `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega. |
@@ -227,7 +255,15 @@ pass: **~223 MB, 332 files** (183 texture + 117 model + 9 HDRI + 18
 derived incl. `_generate.py` + 3 audio + 2 manifests). The fourth
 pass alone added **63 files** (61 downloaded, ~35.3 MB: 9 texture +
 3 HDRI + 49 model files; plus 2 derived blue-ceramic files),
-all md5/sha256-verified.
+all md5/sha256-verified. Total import folder after the fifth
+pass: **~273 MB, 373 files**. The sixth pass alone added
+**25 files, ~26 MB kept on disk** (18 texture + 6 model + 1 HDRI
+files; two slugs it first downloaded turned out to be already on
+disk since pass 1, so their bytes were md5-identical and added
+nothing — see `Docs/design-realism-6.md` §1). Total import folder
+after the sixth pass: **~297 MB, 398 files** (225 texture + 132
+model + 11 HDRI + 18 derived incl. `_generate.py` + 11 audio +
+`MANIFEST.json`).
 
 ## 2. Derived in-repo textures (made here, not downloaded)
 
@@ -255,9 +291,10 @@ ceramic tile. The extended catalogues in
 `graphics_detail.EXTENDED_CATALOGUE` (35 keys),
 `graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys),
 `graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) and
-`graphics_detail5.EXTENDED_CATALOGUE_5` (8 keys) plus the derived
-textures mean **78 material keys have source files on disk in total**
-(70 was the pass-4 count).
+`graphics_detail5.EXTENDED_CATALOGUE_5` (8 keys) and
+`graphics_detail6.EXTENDED_CATALOGUE_6` (6 keys) plus the derived
+textures mean **84 material keys have source files on disk in total**
+(78 was the pass-5 count, 70 the pass-4 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -330,8 +367,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **78 keys** (was 70)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 78, to
+- `settings.py`: `SOURCED_TEXTURES` now has **84 keys** (was 78)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 84, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -401,6 +438,29 @@ Do this once, in order. Nothing below was done on this VM.
   pass-5 validator and pins 8 keys / 5 at 2k / 1 HDRI / 5 polish /
   30 dressing / 7 placements; the `_unreal_ready` section now pins
   78 Material Instances to create (was 70).
+- `graphics_detail6.py` (new, sixth pass, remaining maps): the
+  extended 6-key catalogue (1 key at 2k for the sewer mossy brick,
+  5 at 1k) plus `REUSED_KEYS_6` — `corrugated_iron` and
+  `dark_wooden_planks` were already on disk since pass 1 as
+  `MI_Metal_Corrugated` / `MI_Wood_Floor`, so they are reused, not
+  re-keyed; 1 more HDRI (`approaching_storm`, FAR camp storm sky —
+  the HDRI to-pull list stays empty, 11 on disk), 9
+  lighting-polish entries for the 9 dressed maps, 30 extra dressing
+  items across those 9 maps, and model placements for the 3 new
+  models (8 placements: 3 lanterns, 3 chairs, 2 barriers).
+  `validate_graphics_detail6()` passes (0 errors) and pins the
+  three honest measurements — mossy brick #261F0C (near-black
+  brown, not green), dark planks #53493E (mid grey-brown, not very
+  dark, via the reused key), old sandstone #88683E (genuinely warm,
+  filling the warm-sandstone need pass 5 left open).
+- `performance.py`: LOD guidance added for the 3 sixth-pass models
+  (lantern 2 LODs, chair 2, barrier 1).
+- `echo_validate.py`: new `_graphics_detail6()` section runs the
+  pass-6 validator and pins 6 new keys / 2 reused keys / 1 at 2k /
+  1 HDRI / 9 polish / 30 dressing / 8 placements; the `_sourced`
+  section now pins 84 / 21 / 11 and fails if two keys ever share
+  one Poly Haven slug; the `_unreal_ready` section now pins 84
+  Material Instances to create (was 78).
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

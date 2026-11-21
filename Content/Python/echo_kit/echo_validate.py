@@ -96,6 +96,7 @@ from echo_kit import graphics_detail as G2
 from echo_kit import graphics_detail3 as G3
 from echo_kit import graphics_detail4 as G4
 from echo_kit import graphics_detail5 as G5
+from echo_kit import graphics_detail6 as G6
 from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
@@ -871,9 +872,16 @@ def _graphics_detail3():
     # edge effect, not a surface) has no texture, by design.
     got, total = AS.coverage()
     check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
-    check(len(AS.SOURCED_ASSETS) == 78, "sourced asset keys are not 78")
-    check(len(AS.SOURCED_MODELS) == 18, "sourced models are not 18")
-    check(len(AS.SOURCED_HDRIS) == 10, "sourced HDRIs are not 10")
+    check(len(AS.SOURCED_ASSETS) == 84, "sourced asset keys are not 84")
+    check(len(AS.SOURCED_MODELS) == 21, "sourced models are not 21")
+    check(len(AS.SOURCED_HDRIS) == 11, "sourced HDRIs are not 11")
+    # One slug, one key: pass 6 re-downloaded corrugated_iron and
+    # dark_wooden_planks under new keys before noticing pass 1 had
+    # already sourced them (MI_Metal_Corrugated / MI_Wood_Floor).
+    # Two keys from the same files would mean two Material Instances
+    # from one source — this check fails loudly if it ever recurs.
+    check(len({rec.get("slug") for rec in AS.SOURCED_ASSETS.values()}) == len(AS.SOURCED_ASSETS),
+          "two sourced asset keys share one Poly Haven slug")
 
 
 def _graphics_detail4():
@@ -921,6 +929,37 @@ def _graphics_detail5():
     # Miami's golden hour is the sunset HDRI, not a key light alone.
     check(G5.LIGHTING_POLISH_5["L_Miami1989"]["hdri"] == "venice_sunset",
           "Miami lighting polish does not use the venice_sunset HDRI")
+
+
+def _graphics_detail6():
+    print("-- graphics detail pass 6: 6 new remaining-map keys + 2 reused keys (1 at 2k), 1 storm HDRI, 3 models, 30 dressing, 8 placements --")
+    FAILURES.extend(G6.validate_graphics_detail6())
+    check(len(G6.EXTENDED_CATALOGUE_6) == 6, "graphics pass 6 catalogue is not 6 keys")
+    check(len([k for k, v in G6.EXTENDED_CATALOGUE_6.items() if v["res"] == "2k"]) == 1,
+          "graphics pass 6 does not have 1 key at 2k")
+    check(len(G6.HDRI_ENVIRONMENTS_6) == 1, "graphics pass 6 HDRIs are not 1")
+    check(len(G6.HDRI_TO_PULL_6) == 0, "graphics pass 6 still has HDRIs to pull")
+    check(len(G6.LIGHTING_POLISH_6) == 9, "graphics pass 6 lighting polish is not 9 entries")
+    check(sum(len(v) for v in G6.DRESSING_EXTRA_6.values()) == 30,
+          "graphics pass 6 dressing is not 30 items")
+    check(sum(len(v) for v in G6.MODEL_PLACEMENTS_6.values()) == 8,
+          "graphics pass 6 model placements are not 8")
+    # the two keys whose names lie about their colour keep their measured
+    # averages — mossy brick is near-black brown, dark planks are mid
+    # grey-brown. Old sandstone is genuinely warm, which is the point:
+    # it fills the warm-sandstone need pass 5 left open.
+    check(G6.EXTENDED_CATALOGUE_6["MI_Brick_Mossy"]["tuning"]["base_colour"] == "#261F0C",
+          "mossy brick is not the measured #261F0C")
+    check(len(G6.REUSED_KEYS_6) == 2, "graphics pass 6 reused keys are not 2")
+    check(G6.REUSED_KEYS_6["MI_Wood_Floor"]["tuning"]["base_colour"] == "#53493E",
+          "reused wood floor is not the measured #53493E")
+    check(G6.REUSED_KEYS_6["MI_Metal_Corrugated"]["tuning"]["base_colour"] == "#A9B2AE",
+          "reused corrugated iron is not the measured #A9B2AE")
+    check(G6.EXTENDED_CATALOGUE_6["MI_Sandstone_Old"]["tuning"]["base_colour"] == "#88683E",
+          "old sandstone is not the measured #88683E")
+    # The FAR camp's storm light comes from the approaching-storm HDRI.
+    check(G6.LIGHTING_POLISH_6["L_Josh_FAR"]["hdri"] == "approaching_storm",
+          "FAR lighting polish does not use the approaching_storm HDRI")
 
 
 def _cinematics():
@@ -2955,8 +2994,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 242,
-              "qa-playtest.md has %d distinct case ids, expected 242 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 250,
+              "qa-playtest.md has %d distinct case ids, expected 250 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -3139,14 +3178,14 @@ def _packaging():
 
 
 def _unreal_ready():
-    print("-- unreal ready: 78 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
+    print("-- unreal ready: 84 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
     from echo_kit import unreal_ready as UR
     FAILURES.extend(UR.validate_unreal_ready())
     rep = UR.verify_unreal_ready()
     check(rep["assets"]["coverage"] == (23, 24),
           "unreal-ready coverage is %s, expected (23, 24)" % (rep["assets"]["coverage"],))
-    check(len(rep["missing_material_instances"]) == 78,
-          "unreal-ready missing MIs are %d offline, expected 78 (none created yet)"
+    check(len(rep["missing_material_instances"]) == 84,
+          "unreal-ready missing MIs are %d offline, expected 84 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
     check(UR.stage_readiness("trials")["beats"] == 105, "trials readiness is not 105 beats")
@@ -3241,6 +3280,7 @@ def main():
     _graphics_detail3()
     _graphics_detail4()
     _graphics_detail5()
+    _graphics_detail6()
     _cinematics()
     _editor_tools()
     _trials()
@@ -3294,7 +3334,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + qa audit 10")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + trials anchors deepening 2 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + qa audit 10")
     return 0
 
 
