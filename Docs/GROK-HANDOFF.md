@@ -26,9 +26,9 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **718 campaign beats** (754 in the data with 36 Rivers
-  interludes), 866 triggers, 59 quests (39 hub + 20 historic),
-  181 subtitled, 169 VO beats / 339 lines (scripted, no recording).
+- **718 campaign beats** (762 in the data with 44 Rivers
+  interludes), 874 triggers, 59 quests (39 hub + 20 historic),
+  183 subtitled, 171 VO beats / 343 lines (scripted, no recording).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (117) →
   Josh arc (119) → hub quests (194) → anchors (46) → historic
   H1–H20 (172) → rescue anchors (11) → epilogue (6). Full-campaign
@@ -37,30 +37,31 @@ run has happened yet.
   slice 2 (Josh first hour, 55 beats), slice 3 (Miami finale +
   epilogue, 30 beats). Specs in `Docs/vertical-slice*.md`.
 - **Systems**: timeline ripple S0→S5 (10 states, `FULL_LADDER`),
-  save/load v4 (atomic, `.bak` fallback, checksum guard, chapter
-  select, NG+ carry-over, autosave checkpoints), dialogue choices
-  with real flags (164 dialogue beats, 332 options), puzzles (49),
-  patrols (71), combat (45 encounters), traversal (16 routes),
+  save/load v5 (atomic, `.bak` fallback, checksum guard, chapter
+  select, NG+ carry-over, autosave checkpoints, named save slots,
+  backup rotation, playtime tracking, Rivers autosave checkpoints), dialogue choices
+  with real flags (166 dialogue beats, 336 options), puzzles (50),
+  patrols (86), combat (45 encounters), traversal (16 routes),
   weapons (9), difficulty (Story / Normal / Hard), set pieces (7),
   cinematics (11 sequences, MRQ specs for all 11), time-travel
-  anchors + field rig, New Game+ (12 ending lenses, deterministic
+  anchors + field rig, New Game+ (15 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
   only), accessibility (subtitles, 4 colour-blind modes, difficulty
   multipliers, high contrast, photosensitivity strict mode).
 - **Assets**: 84 sourced Poly Haven CC0 assets on disk (21 models,
-  11 HDRIs, ~297 MB in `Content/ECHO/Imported/`), catalogue 23/24,
-  lighting rigs across the maps (`graphics_detail` 1/3/4/5),
-  10 public-domain OGG files, 48 SFX events. Import checklist:
+  11 HDRIs, ~322 MB in `Content/ECHO/Imported/`), catalogue 23/24,
+  lighting rigs across the maps (`graphics_detail` 1/3/4/5/6),
+  16 public-domain OGG files, 54 SFX events, 23 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), `Docs/qa-audit-10.md` (the QA audit:
+  `UR.write_checklist()`), `Docs/qa-audit-11.md` (the QA audit:
   what was checked, what is NOT RUN, top 10 in-engine risks),
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (237 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (309 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)
@@ -148,7 +149,7 @@ run has happened yet.
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.
-8. `Docs/qa-audit-10.md` — the QA audit: what was checked, what
+8. `Docs/qa-audit-11.md` — the QA audit: what was checked, what
    is NOT RUN, and the top 10 in-engine risks.
 9. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
    visual bar (lighting, dressing, HDRI, measured stand-ins).

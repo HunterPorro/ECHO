@@ -165,7 +165,7 @@ for _bid, _raw in RVB.DIALOGUE.items():
 # instead of passing quietly.
 MEASURED_MOCK = {"intro": 288, "hub": 786, "josh": 614, "trials": 554,
                  "anchors": 351, "historic": 1227, "design": 137,
-                 "trial1": 617, "all": 492, "rivers": 133}
+                 "trial1": 617, "all": 492, "rivers": 142}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
 KNOWN_MAPS |= {a["map"] for a in TT.ANCHORS.values() if "map" in a}
@@ -179,7 +179,7 @@ NON_CHAPTER_MAP_CHAPTERS = {"A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
                             "H6", "H7", "H8", "H9", "H10",
                             "H11", "H12", "H13", "H14", "H15",
                             "H16", "H17", "H18", "H19", "H20",
-                            "RV1", "RV2", "RV3", "RV4", "RV5"}
+                            "RV1", "RV2", "RV3", "RV4", "RV5", "RV6"}
 
 
 def normalized_options(beat_id):
@@ -1074,7 +1074,7 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     finding("NOTE", "doc-counts",
             "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
             "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
-            "its latest section is §52 (718 beats, sprint 8 of the second 10). The "
+            "its latest section is §54 (718 beats, sprint 10 of the second 10). The "
             "notes file is a dated log, so older sections keep their "
             "at-the-time totals — only the latest section is current.")
 

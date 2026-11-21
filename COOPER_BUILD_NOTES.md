@@ -3623,3 +3623,113 @@ call `record_playtime()` on save and the slot screens are not
 built as UMG widgets yet (the slot contract is code); VO
 recording for the 2 new beats. Everything in "Still needs the
 laptop" from §52 still stands.
+
+## §54 — Sprint 10 of the second 10: QA audit + Unreal-ready pack refresh (Nov 21, 2026)
+
+Full audit in `Docs/qa-audit-11.md`. No new beats, maps, chapters,
+ripples, or assets — this sprint fixes drift and re-pins the pack,
+same shape as sprint 10 of the first 10 (§44).
+
+**Two real findings on the first run of this audit, both from
+sprint 9 (RV6 + save deepening 2) moving numbers without moving
+every pin that names them:**
+1. **Rivers stage mock drift — the vacuous-pin pattern again.**
+   Live `mock_run.py rivers` measured **142 actors**, but
+   `performance.STAGE_ACTORS["rivers"]` and
+   `audit6.MEASURED_MOCK["rivers"]` both said **133**, so every
+   check passed while the live count disagreed. The 133 was the
+   office-*map* row in `performance.MAP_BUDGET`, not the stage
+   count — sprint 9 pinned the wrong number. Verified against the
+   sprint-8 tree in a throwaway worktree (`git worktree add
+   /tmp/echo-sprint8 1015d1d`, removed after): rivers stage mock
+   was 117 at `1015d1d`, matching the then-pin; RV6 added 25 stage
+   actors (117 → 142: 8 notes + 8 triggers + 8 checkpoint
+   TargetPoints + 1 mesh). Fixed: `STAGE_ACTORS["rivers"]`,
+   `MEASURED_MOCK["rivers"]`, and the `L_Rivers_Office` budget row
+   all re-pinned to **142** (budget 150 still holds; rivers is now
+   the closest call in the pack at 142/150). Lesson recorded in the
+   audit doc §8: the rivers stage builds exactly one map
+   (`L_Rivers_Office`), so its stage count and its map row must
+   agree; sprint 9 pinned the map row to a number that was
+   neither.
+2. **audit6 reported 1 FIX** (19 findings, 1 fix-needed, 18
+   notes): `NON_CHAPTER_MAP_CHAPTERS` listed RV1–RV5 but not
+   **RV6**, so the handoffs check flagged every anchor / historic
+   / rivers chapter as "outside CHAPTER_MAP". Fixed: RV6 added to
+   the set. Audit6 is back to **18 findings, 0 FIX, 18 notes**.
+
+**Guard added:** `echo_validate._qa_audit_11` re-runs
+`Kit/tools/mock_run.py` live for **every** stage in
+`performance.STAGE_ACTORS` (intro, hub, josh, trials, anchors,
+design, all, historic, trial1, rivers) and compares the
+assets-existing spawned-actor count against the pin, plus a
+within-budget check per stage. Audit 10's guard covered only the
+four stages that had drifted then — rivers drifted in a stage it
+did not cover, so the guard is now all-stages. Skips with a
+printed note (not a failure) when `mock_run.py` cannot be found.
+
+**Stale current-state claims fixed:** `Docs/UNREAL-BUILD-GUIDE.md`
+(header / §0 / §6 / §7 / §8: 47 commits → 48, 754 with 36 Rivers
+→ 762 with 44 Rivers, 181/169/339 → 183/171/343, 49 puzzles →
+50, 269 QA cases → 309, hub 672/750 → 786/850, trials 518 →
+554, anchors 333 → 351, rivers 117 → 142, hub "heaviest map
+(499 actors, budget 550)" → 786/850, rivers row RV1–RV5 36 beats
+→ RV1–RV6 44 beats, hub row 32 → 39 hub quests, anchors row 40
+→ 46 beats, audit reference qa-audit-10 → qa-audit-11);
+`Docs/GROK-HANDOFF.md` "What is done" (866 triggers → 874, save
+v4 → v5 with named slots / backup rotation / playtime / Rivers
+autosaves, 164 dialogue / 332 options → 166/336, 49 puzzles →
+50, 71 patrols → 86, 12 lenses → 15, 10 OGG / 48 SFX → 16 files
+/ 54 SFX / 23 music cues, 237 QA cases → 309, qa-audit-10 →
+qa-audit-11); `editor_tools.py` checklist strings (anchors step
+"44 beats" → **57 beats**: 46 anchor + 11 rescue beats on the 5
+anchor/rescue maps — the 44 was 33 + 11 from before the
+deepening passes; menus+audio step "3 audio files on disk" →
+**16 audio files on disk**); `audit6.py` doc-counts note
+(latest section §52 → §54). QA-case pin verified, not moved:
+the validator's regex count of `Docs/qa-playtest.md` is **309
+distinct case ids**, matching the pin.
+
+**Deliberately NOT fixed:** dated plan docs still carry their
+at-the-time totals (see audit doc §3c for the list). They are
+dated logs, not the state of record; the audit doc says so
+explicitly so a future audit does not "fix" them by rewriting
+history.
+
+**Validators (all offline, no Unreal):**
+- `echo_validate.py` — PASSED (incl. new `_qa_audit_11` section).
+- `intro_validate.py` — PASSED. `deepen_validate.py` /
+  `deepen3_validate.py` / `deepen4_validate.py` — PASSED.
+  `hub_life_validate.py` / `systems_deep_validate.py` — PASSED.
+- `audit6.py` — exit 0, **18 findings, 0 FIX, 18 notes** (same shape as before, after the RV6 fix).
+- `Kit/tools/mock_run.py` — 0 failures on every target (all 492,
+  intro 288, hub 786, josh 614, trials 554, anchors 351, historic
+  1227, rivers 142, design 137, slice 905, slice2 614, slice3 614,
+  trial1 617, ripple 729/728).
+- `campaign_walk.py` — PASSED (178 beats, 53 picks, 12 puzzles, ending The Witness).
+  Slices 1/2/3 — PASSED (53 / 55 / 30 beats).
+- `py_compile` on every touched module — clean.
+- `unreal_ready.validate_unreal_ready()` — `[]` (no errors).
+
+**Counts after this tranche:** unchanged — 718 campaign beats
+(762 in the data with the 44 Rivers interludes), 874 triggers,
+59 quests, 166 dialogue beats / 336 options, 183 subtitled, 171
+VO beats / 343 lines, 50 puzzles, 16 traversal routes, 45 combat
+encounters, 9 weapons, 3 difficulty modes, 84 texture keys / 21
+models / 11 HDRIs. No new maps, chapters, ripples, or assets.
+**309 distinct QA cases, all NOT RUN** — no PASS / FAIL result
+has ever been recorded. Top 10 in-engine risks are in
+`Docs/qa-audit-11.md` §7.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 49 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC); import the
+84 assets, create the 84 Material Instances, build slice 1 first
+and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §53 still stands.

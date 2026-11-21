@@ -6,15 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 21, 2026, after sprint 8 of the second 10):**
-47 local commits, nothing pushed via git. 718 campaign beats (754 in
-the data with the 36 Rivers interludes), 59 quests, 181 subtitled,
-169 VO beats / 339 lines (scripted only — no recording exists).
+**Current state (Nov 21, 2026, after sprint 9 of the second 10):**
+48 local commits, nothing pushed via git. 718 campaign beats (762 in
+the data with the 44 Rivers interludes), 59 quests, 183 subtitled,
+171 VO beats / 343 lines (scripted only — no recording exists).
 84 sourced assets / 21 models / 11 HDRIs on disk under
 `Content/ECHO/Imported/` (~322 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (178 beats), 45 combat encounters,
-16 traversal routes, 49 puzzles, 11 cinematics, 7 set pieces.
-All offline validators pass; every QA case (269) is NOT RUN.
+16 traversal routes, 50 puzzles, 11 cinematics, 7 set pieces.
+All offline validators pass; every QA case (309) is NOT RUN.
 
 ---
 
@@ -23,9 +23,9 @@ All offline validators pass; every QA case (269) is NOT RUN.
 - **Unreal Engine 5.8** (the `.uproject` targets 5.8; do not open it
   in 5.9+ and convert — the Python directors and the sequencer work
   were written against 5.8).
-- A Windows or Mac laptop with a GPU. The project is ~297 MB of
+- A Windows or Mac laptop with a GPU. The project is ~322 MB of
   imported assets plus the repo; a full lighting bake of the hub
-  (`L_Hub_Lakemont`, 672 mock actors, budget 750) is the heaviest
+  (`L_Hub_Lakemont`, 786 mock actors, budget 850) is the heaviest
   single step.
 - Git. Python 3 (for the offline validators only — the editor runs
   its own Python).
@@ -189,10 +189,10 @@ one unblocks the next:
 | slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 55 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
 | slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 30 beats, 4 maps | VS3-01–VS3-12 |
 | trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 117 beats, 6 maps | deepen3_validate pins + mock_run trials |
-| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 32 hub quests | SC-01–SC-06 (side chains) |
-| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 40 beats | AD2-01–AD2-06 |
+| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 39 hub quests | SC-01–SC-06 (side chains) |
+| anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 46 beats | AD2-01–AD2-06 |
 | historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H20, 172 beats | HS-01–HS-08 |
-| rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV5, 36 beats | RV-01–RV-05, RV2-01–RV2-06 |
+| rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV6, 44 beats | RV-01–RV-05, RV2-01–RV2-06 |
 | all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 178 beats) |
 
 Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
@@ -203,7 +203,7 @@ Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 dressing items). Dressing placement:
 `visual_design.py` catalogue (23/24 materials) and the
 `ECHO.Dress.<map>.<label>` tags. QA audit for this pack:
-`Docs/qa-audit-10.md` (top 10 in-engine risks, what was checked,
+`Docs/qa-audit-11.md` (top 10 in-engine risks, what was checked,
 what is NOT RUN).
 
 ## 7. What is NOT built yet (do not expect these to work)
@@ -231,7 +231,7 @@ what is NOT RUN).
   (`LS_Prologue_Unveiling`, `LS_Trial1_Flythrough`,
   `LS_Trial1_Shift`) already have MRQ presets from the original
   build.)
-- **VO recording** — all 169 VO beats / 339 lines are scripted,
+- **VO recording** — all 171 VO beats / 343 lines are scripted,
   none recorded.
 - **Trial 1 look**: `T1_LOOK` is `"night"` in the data; the script
   says 11 AM. That is Hunter's call, not yours (see
@@ -250,7 +250,7 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 59 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 117 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
 | `audit6.py` | Counts vs docs (campaign 718, subtitled 181, VO 169), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 518, hub 786, josh 614, intro 288, design 137, trial1 617, all 492, anchors 333, historic 1227, rivers 117) |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 554, hub 786, josh 614, intro 288, design 137, trial1 617, all 492, anchors 351, historic 1227, rivers 142) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat
@@ -272,7 +272,7 @@ to the generated material and warns. Find the key in
 uncomment its override line before the instance exists.
 
 **The build is slow** — bake lighting per map, not all maps at
-once; the hub is the heaviest map (499 actors, budget 550).
+once; the hub is the heaviest map (786 actors, budget 850).
 
 ## 9. First real screenshot
 

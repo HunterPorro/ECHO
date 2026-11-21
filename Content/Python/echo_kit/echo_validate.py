@@ -3422,6 +3422,64 @@ def _qa_audit_10():
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
 
+def _qa_audit_11():
+    """QA audit (sprint 10 of the second 10): the mock-actor pins are
+    checked LIVE for every stage, not just the four that drifted in
+    audit 10.
+
+    The bug this guards, found again by this audit: sprint 9 of the
+    second 10 re-pinned rivers to 133 (the office-map row in
+    performance.MAP_BUDGET) while the live rivers stage mock was
+    142 — RV6 added 25 stage actors (117 -> 142: 8 notes + 8
+    triggers + 8 checkpoint TargetPoints + 1 mesh). STAGE_ACTORS
+    and audit6.MEASURED_MOCK both said 133, so every check passed
+    while the live count disagreed — the same vacuous-pin pattern
+    as audit 10, in a stage the audit-10 guard did not cover. This
+    section re-runs Kit/tools/mock_run.py for every stage in
+    performance.STAGE_ACTORS and compares the spawned-actor count
+    from the assets-existing run against the pin. Skipped (with a
+    printed note, not a failure) when mock_run.py cannot be found.
+    """
+    import re
+    import subprocess
+    print("-- qa audit 11: live mock_run counts vs STAGE_ACTORS, all stages --")
+    repo = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
+    mock = os.path.join(repo, "Kit", "tools", "mock_run.py")
+    if not os.path.exists(mock):
+        print("   (skipped: mock_run.py not found at %s)" % mock)
+        return
+    for stage in sorted(PF.STAGE_ACTORS):
+        try:
+            out = subprocess.run(
+                [sys.executable, mock, stage],
+                cwd=repo, capture_output=True, text=True, timeout=120)
+        except Exception as exc:  # offline tool: report and move on
+            check(False, "mock_run %s could not run: %s" % (stage, exc))
+            continue
+        lines = out.stdout.splitlines()
+        live = None
+        for i, line in enumerate(lines):
+            if "assets existing, ISM on" in line and "0 failures" in line:
+                for follow in lines[i + 1:i + 3]:
+                    m = re.search(r"spawned actors: (\d+)", follow)
+                    if m:
+                        live = int(m.group(1))
+                        break
+                break
+        check(out.returncode == 0, "mock_run %s exited %d" % (stage, out.returncode))
+        check(live is not None, "mock_run %s printed no assets-existing actor count" % stage)
+        if live is not None:
+            pinned = PF.STAGE_ACTORS.get(stage)
+            check(live == pinned,
+                  "STAGE_ACTORS[%r] is %s, mock_run measured %d live — update the pin and audit6.MEASURED_MOCK together"
+                  % (stage, pinned, live))
+        # The stage must also be inside its budget (rivers 142/150 is
+        # the closest call in the pack after this audit).
+        measured, budget, within = PF.stage_within_budget(stage)
+        check(within is not False,
+              "stage %s measured %d actors, over budget %d" % (stage, measured, budget))
+
+
 def _npc_ai():
     print("-- NPC AI: perception, suspicion, patrol/investigate/search, companions, crowd, squad --")
     FAILURES.extend(AI.validate_npc_ai())
@@ -3834,12 +3892,13 @@ def main():
     _josh_deep2()
     _josh_deep3()
     _qa_audit_10()
+    _qa_audit_11()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + qa audit 10 + qa audit 11")
     return 0
 
 
