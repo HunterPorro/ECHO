@@ -1,0 +1,626 @@
+"""Menus / UI layer — pure data + state machine, no `unreal` import.
+
+What this is: every screen in the game as data a UMG widget (built on
+the laptop — see WIDGETS) reads, plus a pure-Python state machine that
+mirrors the widget flow exactly, so the flow can be tested offline
+before any Blueprint exists. The directors never touch menus directly;
+the PlayerController (packaging.py: BP_ECHO_PlayerController) owns the
+menu stack, pauses the director (time dilation 0), and resumes it.
+
+Screens:
+    main_menu     Continue / New Game / Chapter Select / Settings /
+                  Journal / How to Play / Quit
+    pause         Resume / Settings / Save & Quit to Main Menu
+    chapter_select  every chapter in game_state.CHAPTERS; a chapter is
+                  unlocked once the player has reached it (its index
+                  <= the current chapter's index). Locked chapters show
+                  their number only — no name, no spoiler.
+    settings      audio buses, subtitles, difficulty, colour-blind
+                  mode, photosensitivity, camera shake, head bob
+                  (PlayerSettings — saved separately from the campaign
+                  save, so a settings change never touches a save file)
+    journal       Echoes found / Ledger pages / Rivers journals /
+                  companion conversations / the Erased page, all read
+                  from the shared GameState via collectibles.py and
+                  hud.erased_page
+    save_slots    3 slots + autosave (at every handoff)
+    how_to_play   the controls, Timeline Sight, headache, ripples
+    credits       the team, the script credit, the open-font + CC0
+                  attributions (audio catalogue, Poly Haven assets)
+
+The dialogue widget: game-systems.md named WBP_DialogueChoice as a
+laptop step with a one-paragraph spec. WIDGETS below turns that into a
+concrete build checklist — canvas, every element, its anchor, its
+binding to the director's D.choose(n) — and DialogueWidgetState is
+the pure-Python mirror of it: it opens on a ChoiceSession, prints the
+same lines the console path prints, and closes on pick / timeout.
+Until the widget exists, the console path (dialogue.py) is the usable
+PIE path; the widget must not change what a pick does, only how the
+player makes it.
+"""
+import json
+import os
+
+from . import collectibles as CX
+from . import dialogue as DLG
+from . import game_state as GS
+from . import hud as HUD
+
+# ---------------------------------------------------------------------------
+# Screens and navigation.
+# ---------------------------------------------------------------------------
+SCREENS = {
+    "main_menu": {"title": "ECHO", "subtitle": "A story about time, and what it costs.",
+                  "entries": ["continue", "new_game", "chapter_select", "settings",
+                              "journal", "how_to_play", "credits", "quit"],
+                  "note": "Continue is greyed out when no save exists."},
+    "pause": {"title": "Paused", "subtitle": "",
+              "entries": ["resume", "settings", "save_and_quit"],
+              "note": "Pausing sets time dilation 0; the director's tick stops."},
+    "chapter_select": {"title": "Chapters", "subtitle": "Locked chapters show their number only.",
+                       "entries": ["chapter_list", "back"],
+                       "note": "Unlocked = reached. A chapter unlocks when the player arrives there."},
+    "settings": {"title": "Settings", "subtitle": "",
+                 "entries": ["audio", "subtitles", "difficulty", "accessibility",
+                             "controls", "back"],
+                 "note": "Settings save to ECHO_settings.json, never into the campaign save."},
+    "journal": {"title": "Journal", "subtitle": "What Josh remembers. Only he can.",
+                "entries": ["echoes", "ledger", "rivers_journals", "conversations",
+                            "erased", "back"],
+                "note": "The Erased page is the only place lost quests are remembered."},
+    "save_slots": {"title": "Save", "subtitle": "",
+                   "entries": ["slot_1", "slot_2", "slot_3", "autosave", "back"],
+                   "note": "3 slots + autosave. Autosave fires at every handoff."},
+    "how_to_play": {"title": "How to Play", "subtitle": "",
+                    "entries": ["back"],
+                    "note": "Controls, Timeline Sight, headache, ripples, expiring quests."},
+    "credits": {"title": "Credits", "subtitle": "",
+                "entries": ["back"],
+                "note": "Script: Hunter Porro. Open fonts + CC0 attributions listed here."},
+}
+
+# (from_screen, entry) -> to_screen. "back" pops the stack.
+NAVIGATION = {
+    ("main_menu", "continue"): "in_game",
+    ("main_menu", "new_game"): "in_game",
+    ("main_menu", "chapter_select"): "chapter_select",
+    ("main_menu", "settings"): "settings",
+    ("main_menu", "journal"): "journal",
+    ("main_menu", "how_to_play"): "how_to_play",
+    ("main_menu", "credits"): "credits",
+    ("main_menu", "quit"): "quit",
+    ("pause", "resume"): "in_game",
+    ("pause", "settings"): "settings",
+    ("pause", "save_and_quit"): "main_menu",
+    ("chapter_select", "chapter_list"): "in_game",
+    ("chapter_select", "back"): "main_menu",
+    ("settings", "back"): "main_menu",
+    ("journal", "back"): "main_menu",
+    ("save_slots", "back"): "pause",
+    ("how_to_play", "back"): "main_menu",
+    ("credits", "back"): "main_menu",
+}
+
+# ---------------------------------------------------------------------------
+# Player settings — saved separately from the campaign save.
+# ---------------------------------------------------------------------------
+SETTINGS_VERSION = 1
+SETTINGS_FILENAME = "ECHO_settings.json"
+
+DIFFICULTIES = ("story", "standard", "hard")
+COLOURBLIND_MODES = ("none", "protan", "deutan", "tritan")
+
+
+class PlayerSettings:
+    """Settings, with tolerant load (missing fields get defaults, bad
+    values clamp). The campaign save (game_state.SAVE_VERSION) never
+    carries settings — they live in their own file."""
+
+    def __init__(self):
+        self.master_volume = 80
+        self.music_volume = 70
+        self.sfx_volume = 80
+        self.vo_volume = 90
+        self.ambience_volume = 70
+        self.subtitles = True
+        self.subtitle_size = 100          # percent, 75..150
+        self.subtitle_background = True   # dark backing behind captions
+        self.difficulty = "standard"
+        self.colourblind_mode = "none"
+        self.photosensitivity = False     # reduce flashes (accessibility.py)
+        self.camera_shake = 100           # percent, 0..100
+        self.head_bob = True
+        self.headache_vignette = 100      # percent of the vignette strength
+        self.reduce_motion = False        # camera shake off, head bob off
+
+    def to_dict(self):
+        return {"settings_version": SETTINGS_VERSION,
+                "master_volume": self.master_volume, "music_volume": self.music_volume,
+                "sfx_volume": self.sfx_volume, "vo_volume": self.vo_volume,
+                "ambience_volume": self.ambience_volume, "subtitles": self.subtitles,
+                "subtitle_size": self.subtitle_size,
+                "subtitle_background": self.subtitle_background,
+                "difficulty": self.difficulty, "colourblind_mode": self.colourblind_mode,
+                "photosensitivity": self.photosensitivity, "camera_shake": self.camera_shake,
+                "head_bob": self.head_bob, "headache_vignette": self.headache_vignette,
+                "reduce_motion": self.reduce_motion}
+
+    @classmethod
+    def from_dict(cls, d):
+        s = cls()
+        if not isinstance(d, dict):
+            return s
+        for key in ("master_volume", "music_volume", "sfx_volume", "vo_volume",
+                    "ambience_volume"):
+            try:
+                setattr(s, key, max(0, min(100, int(d.get(key, getattr(s, key))))))
+            except (TypeError, ValueError):
+                pass
+        s.subtitles = bool(d.get("subtitles", s.subtitles))
+        try:
+            s.subtitle_size = max(75, min(150, int(d.get("subtitle_size", s.subtitle_size))))
+        except (TypeError, ValueError):
+            pass
+        s.subtitle_background = bool(d.get("subtitle_background", s.subtitle_background))
+        if d.get("difficulty") in DIFFICULTIES:
+            s.difficulty = d["difficulty"]
+        if d.get("colourblind_mode") in COLOURBLIND_MODES:
+            s.colourblind_mode = d["colourblind_mode"]
+        s.photosensitivity = bool(d.get("photosensitivity", s.photosensitivity))
+        try:
+            s.camera_shake = max(0, min(100, int(d.get("camera_shake", s.camera_shake))))
+        except (TypeError, ValueError):
+            pass
+        s.head_bob = bool(d.get("head_bob", s.head_bob))
+        try:
+            s.headache_vignette = max(0, min(100, int(d.get("headache_vignette", s.headache_vignette))))
+        except (TypeError, ValueError):
+            pass
+        s.reduce_motion = bool(d.get("reduce_motion", s.reduce_motion))
+        if s.reduce_motion:
+            s.camera_shake = 0
+            s.head_bob = False
+        return s
+
+    def save(self, path):
+        if not path:
+            return False
+        try:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump(self.to_dict(), fh, indent=2, sort_keys=True)
+            os.replace(tmp, path)
+            return True
+        except Exception:
+            return False
+
+    @classmethod
+    def load(cls, path):
+        try:
+            if path and os.path.exists(path):
+                with open(path, encoding="utf-8") as fh:
+                    return cls.from_dict(json.load(fh))
+        except Exception:
+            pass
+        return cls()
+
+    def volumes_for_audio(self):
+        """Volumes for audio.AudioSession."""
+        return {"master": self.master_volume, "music": self.music_volume,
+                "sfx": self.sfx_volume, "vo": self.vo_volume,
+                "ambience": self.ambience_volume}
+
+
+# ---------------------------------------------------------------------------
+# Menu state machine — mirrors the UMG flow exactly, testable offline.
+# ---------------------------------------------------------------------------
+class MenuState:
+    """A screen stack. open() pushes, back() pops, select() follows
+    NAVIGATION. 'in_game' and 'quit' are terminal states of the stack:
+    in_game empties it (the director resumes), quit ends the session."""
+
+    def __init__(self, start="main_menu"):
+        self.stack = [start]
+        self.quit = False
+
+    @property
+    def current(self):
+        return self.stack[-1] if self.stack else "in_game"
+
+    def open(self, screen):
+        if screen not in SCREENS and screen not in ("in_game",):
+            raise ValueError("unknown screen %s" % screen)
+        if screen == "in_game":
+            self.stack = []
+            return self.current
+        self.stack.append(screen)
+        return self.current
+
+    def select(self, entry):
+        """Pick an entry on the current screen. Returns the new screen."""
+        cur = self.current
+        if entry == "back":
+            return self.back()
+        target = NAVIGATION.get((cur, entry))
+        if target is None:
+            raise ValueError("no navigation from %s via %s" % (cur, entry))
+        if target == "quit":
+            self.quit = True
+            return "quit"
+        if target == "in_game":
+            self.stack = []
+            return "in_game"
+        self.stack.append(target)
+        return target
+
+    def back(self):
+        if len(self.stack) <= 1:
+            return self.current
+        self.stack.pop()
+        return self.current
+
+
+# ---------------------------------------------------------------------------
+# Chapter select — unlocked once reached, locked chapters show no name.
+# ---------------------------------------------------------------------------
+def chapter_unlocked(chapter, gs):
+    """A chapter is unlocked when the player has reached it: its index
+    in CHAPTERS is <= the current chapter's index. The prologue is
+    always unlocked."""
+    if chapter == "P":
+        return True
+    if chapter not in GS.CHAPTERS or gs.chapter not in GS.CHAPTERS:
+        return False
+    return GS.CHAPTERS.index(chapter) <= GS.CHAPTERS.index(gs.chapter)
+
+
+def chapter_select_entries(gs):
+    """One entry per chapter: (chapter, unlocked, label). Locked
+    chapters show their number only — no name, no spoiler."""
+    out = []
+    for ch in GS.CHAPTERS:
+        map_name, sid = GS.CHAPTER_MAP[ch]
+        unlocked = chapter_unlocked(ch, gs)
+        label = ("ch. %s — %s (%s)" % (ch, map_name, sid)) if unlocked else "ch. %s — ???" % ch
+        out.append({"chapter": ch, "unlocked": unlocked, "label": label,
+                    "map": map_name if unlocked else "", "state": sid if unlocked else ""})
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Save slots — 3 slots + autosave, each a campaign save file.
+# ---------------------------------------------------------------------------
+SAVE_SLOTS = ("slot_1", "slot_2", "slot_3", "autosave")
+SLOT_FILENAMES = {"slot_1": "ECHO_save_slot1.json",
+                  "slot_2": "ECHO_save_slot2.json",
+                  "slot_3": "ECHO_save_slot3.json",
+                  "autosave": "ECHO_save_autosave.json"}
+
+
+def slot_summary(gs):
+    """What a save slot shows on the menu: chapter, state, progress."""
+    return {"chapter": gs.chapter, "timeline_sid": gs.timeline_sid,
+            "beats_done": len(gs.completed_beats),
+            "quests_done": len(gs.quests_done),
+            "erased": len(gs.erased_log),
+            "headache": round(gs.headache, 1)}
+
+
+def save_to_slot(gs, slot, directory):
+    """Write the campaign save into a slot. Returns the path or None."""
+    if slot not in SAVE_SLOTS:
+        raise ValueError("unknown save slot %s" % slot)
+    if not directory:
+        return None
+    path = os.path.join(directory, SLOT_FILENAMES[slot])
+    return path if gs.save(path) else None
+
+
+def load_from_slot(slot, directory):
+    """Load a campaign save from a slot. Missing / corrupt -> a fresh game."""
+    if slot not in SAVE_SLOTS:
+        raise ValueError("unknown save slot %s" % slot)
+    if not directory:
+        return GS.GameState()
+    return GS.GameState.load(os.path.join(directory, SLOT_FILENAMES[slot]))
+
+
+def autosave(gs, directory):
+    """Autosave fires at every handoff (the directors call this)."""
+    return save_to_slot(gs, "autosave", directory)
+
+
+# ---------------------------------------------------------------------------
+# Journal viewer — what the Journal screen shows, from the shared save.
+# ---------------------------------------------------------------------------
+def journal_pages(gs):
+    """The Journal's five tabs, each a list of {id, title, text, found}."""
+    echoes = [{"id": e[0], "title": e[1], "text": e[5], "found": ("echo_%s" % e[0]) in gs.flags}
+              for e in CX.ECHOES]
+    # A Ledger page is "found" when it has been read (flag ledger_<state>,
+    # set by CX.read_ledger); the current state's page is always readable.
+    ledger = [{"id": sid, "title": page[0], "text": page[1],
+               "found": ("ledger_%s" % sid) in gs.flags or sid == gs.timeline_sid}
+              for sid, page in sorted(CX.LEDGER_PAGES.items())]
+    journals = [{"id": j[0], "title": "Rivers' journal — %s" % j[1], "text": j[4],
+                 "found": ("journal_%s" % j[0]) in gs.flags}
+                for j in CX.JOURNALS]
+    convs = [{"id": c[0], "title": "%s — %s" % (c[1], c[6]), "text": " / ".join(l[1] for l in c[7]),
+              "found": ("talked_%s" % c[0]) in gs.flags}
+             for c in CX.CONVERSATIONS]
+    erased = [{"id": qid, "title": "Erased: %s" % qid,
+               "text": "Lost when the world moved %s -> %s." % (frm, to), "found": True}
+              for qid, frm, to in HUD.erased_page(gs)]
+    return {"echoes": echoes, "ledger": ledger, "rivers_journals": journals,
+            "conversations": convs, "erased": erased}
+
+
+# ---------------------------------------------------------------------------
+# Dialogue widget — the concrete Blueprint build checklist.
+# ---------------------------------------------------------------------------
+WIDGETS = [
+    {"name": "WBP_MainMenu", "parent": "UserWidget",
+     "canvas": "Full screen, black. Title ECHO (Playfair Display, 96pt, centred, top third).",
+     "elements": [
+         {"name": "Title", "type": "TextBlock", "anchor": "top centre",
+          "text": "ECHO", "binding": "none"},
+         {"name": "Subtitle", "type": "TextBlock", "anchor": "top centre, below Title",
+          "text": "A story about time, and what it costs.", "binding": "none"},
+         {"name": "MenuList", "type": "VerticalBox", "anchor": "centre",
+          "text": "Continue / New Game / Chapter Select / Settings / Journal / How to Play / Credits / Quit",
+          "binding": "each button -> MenuState.select(entry); Continue disabled when no save exists"},
+         {"name": "Version", "type": "TextBlock", "anchor": "bottom right",
+          "text": "ECHO v0.1 — prototype build", "binding": "none"}],
+     "laptop_steps": ["Create the widget in Content/ECHO/UI/", "bind the buttons to MenuState via the Python bridge (packaging.py BP_ECHO_PlayerController)", "grey out Continue when no slot file exists"]},
+    {"name": "WBP_PauseMenu", "parent": "UserWidget",
+     "canvas": "Full screen, translucent black over the frozen game.",
+     "elements": [
+         {"name": "Title", "type": "TextBlock", "anchor": "centre top", "text": "Paused", "binding": "none"},
+         {"name": "MenuList", "type": "VerticalBox", "anchor": "centre",
+          "text": "Resume / Settings / Save & Quit to Main Menu",
+          "binding": "Resume -> time dilation 1, pop the stack; Save & Quit -> autosave, main menu"}],
+     "laptop_steps": ["Pause sets time dilation 0 on the Director; Resume sets it back to 1", "Save & Quit calls autosave() before leaving"]},
+    {"name": "WBP_ChapterSelect", "parent": "UserWidget",
+     "canvas": "Full screen. A scrollable list, one row per chapter.",
+     "elements": [
+         {"name": "ChapterList", "type": "ScrollBox + VerticalBox", "anchor": "centre",
+          "text": "One row per chapter (menus.chapter_select_entries)",
+          "binding": "unlocked rows -> load that chapter's map; locked rows show '???' and do nothing"},
+         {"name": "Back", "type": "Button", "anchor": "bottom centre",
+          "text": "Back", "binding": "MenuState.back()"}],
+     "laptop_steps": ["Build the list from chapter_select_entries(gs) at open time", "loading a chapter sets the GameState chapter and opens its map (game_state.CHAPTER_MAP)"]},
+    {"name": "WBP_Settings", "parent": "UserWidget",
+     "canvas": "Full screen. Sections: Audio / Subtitles / Difficulty / Accessibility / Controls.",
+     "elements": [
+         {"name": "AudioSliders", "type": "Slider x5", "anchor": "top",
+          "text": "Master / Music / SFX / VO / Ambience (0..100)",
+          "binding": "PlayerSettings volumes -> audio.AudioSession.set_volume"},
+         {"name": "SubtitleToggle", "type": "CheckBox", "anchor": "left",
+          "text": "Subtitles on/off, size 75..150%, background on/off",
+          "binding": "PlayerSettings.subtitles / subtitle_size / subtitle_background"},
+         {"name": "DifficultyList", "type": "ComboBox", "anchor": "left",
+          "text": "Story / Standard / Hard",
+          "binding": "PlayerSettings.difficulty -> accessibility.DIFFICULTY"},
+         {"name": "AccessibilityList", "type": "ComboBox + CheckBoxes", "anchor": "left",
+          "text": "Colour-blind mode / Photosensitivity / Reduce motion / Camera shake / Head bob",
+          "binding": "PlayerSettings -> accessibility colour-blind + photosensitivity tables"}],
+     "laptop_steps": ["Settings save to ECHO_settings.json on change (PlayerSettings.save)", "apply immediately: volumes to the AudioSession, difficulty to the next beat"]},
+    {"name": "WBP_Journal", "parent": "UserWidget",
+     "canvas": "Full screen, paper background. Five tabs.",
+     "elements": [
+         {"name": "Tabs", "type": "HorizontalBox", "anchor": "top",
+          "text": "Echoes / Ledger / Rivers' Journals / Conversations / Erased",
+          "binding": "each tab -> menus.journal_pages(gs)[tab]"},
+         {"name": "PageList", "type": "ScrollBox", "anchor": "centre",
+          "text": "One torn-paper card per found item; unfound items show '???'",
+          "binding": "found = the item's flag in gs.flags (see journal_pages)"}],
+     "laptop_steps": ["Open from the main menu or the pause menu", "the Erased tab reads hud.erased_page(gs)"]},
+    {"name": "WBP_DialogueChoice", "parent": "UserWidget",
+     "canvas": "Bottom third of the screen, torn-paper panel. Speaker name above the line.",
+     "elements": [
+         {"name": "SpeakerName", "type": "TextBlock", "anchor": "bottom, above the panel",
+          "text": "<speaker>", "binding": "dialogue.ChoiceSession.beat_id -> accessibility speaker map"},
+         {"name": "ChoiceList", "type": "VerticalBox", "anchor": "bottom centre",
+          "text": "One button per choice, in the order ChoiceSession.present_lines prints them",
+          "binding": "button n -> the active director's D.choose(n); keyboard 1..4 works too"},
+         {"name": "TimerBar", "type": "ProgressBar", "anchor": "bottom, under the panel",
+          "text": "Timed beats only (P02 10 s, T03 15 s, T3B.7 / J13.3 / JE.2 10 s)",
+          "binding": "ChoiceSession.seconds_left() / timed_seconds; on 0 the widget closes and the director auto-picks 1"},
+         {"name": "SubtitleLine", "type": "TextBlock", "anchor": "bottom, above ChoiceList",
+          "text": "<the line being answered>", "binding": "accessibility.subtitle_for(beat_id)"}],
+     "laptop_steps": ["Create the widget in Content/ECHO/UI/", "the director opens it when a ChoiceSession opens and hides it on pick / timeout — the widget must NOT change what a pick does, only how the player makes it", "the console path (D.choose) stays working alongside the widget", "test with P02 (timed, 10 s) first: the timer bar must drain and the default must fire"]},
+    {"name": "WBP_HUD", "parent": "UserWidget",
+     "canvas": "Full screen, no background. Torn-paper objective top-left; vignette overlay; state indicator centre-top (Sight only).",
+     "elements": [
+         {"name": "ObjectiveNote", "type": "TextBlock", "anchor": "top left",
+          "text": "OBJECTIVE — <name>", "binding": "hud.objective_note(beat)"},
+         {"name": "HeadacheVignette", "type": "Image (radial gradient)", "anchor": "full screen",
+          "text": "", "binding": "hud.headache_vignette(headache) — opacity 0..0.35, never a bar"},
+         {"name": "StateIndicator", "type": "TextBlock", "anchor": "top centre",
+          "text": "<state> — <era>", "binding": "hud.state_indicator(state, sight_on) — hidden unless Sight is on"},
+         {"name": "SubtitleLine", "type": "TextBlock", "anchor": "bottom centre",
+          "text": "<caption>", "binding": "accessibility.subtitle_for(beat_id) when subtitles are on"},
+         {"name": "SuspicionText", "type": "TextBlock", "anchor": "centre, under the crosshair",
+          "text": "<suspicion %>", "binding": "combat suspicion as a number + word (calm / suspicious / alerted), never colour-only"}],
+     "laptop_steps": ["No minimap, no health bar, no armor bar — the validator rejects them (hud.validate_hud)", "the suspicion readout is a number AND a word, so colour-blind players get the same information", "test the vignette at headache 0 / 50 / 90"]},
+]
+
+HOW_TO_PLAY = [
+    ("Move / look", "WASD + mouse. Third-person, over-the-shoulder."),
+    ("Timeline Sight", "Hold the Sight button to see the other timeline. It costs headache (+1/s)."),
+    ("Headache", "Ripples +25, time jumps +30, fixed points +25. At 80+ the screen pulses and the game suggests resting."),
+    ("Dialogue", "Pick with the buttons (or keys 1-4). Timed beats default to option 1 — a rushed pick is recorded as timed_out."),
+    ("Deduction", "Link evidence on the board (D.link), place equations in order (D.place), pick the file (D.pick). Wrong answers never fail you."),
+    ("Ripples", "A ripple rewrites the city. Quests tied to the old state expire — the Journal's Erased page remembers them."),
+    ("No rollback", "Travel can't restore a previous state. Expired quests stay lost. That is the point."),
+    ("Pause", "Esc: pause menu. Settings, save & quit, journal."),
+]
+
+
+def validate_menus():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    # Every screen's entries are navigable or are the back button.
+    for screen, spec in SCREENS.items():
+        if not spec["entries"]:
+            errors.append("screen %s has no entries" % screen)
+        for entry in spec["entries"]:
+            if entry == "back":
+                continue
+            if (screen, entry) not in NAVIGATION and entry not in (
+                    "resume", "continue", "new_game", "chapter_list", "slot_1",
+                    "slot_2", "slot_3", "autosave", "audio", "subtitles",
+                    "difficulty", "accessibility", "controls", "echoes",
+                    "ledger", "rivers_journals", "conversations", "erased"):
+                errors.append("screen %s entry %s has no navigation" % (screen, entry))
+    # The state machine: main menu -> settings -> back lands on main menu.
+    m = MenuState()
+    check_screen = m.select("settings")
+    if check_screen != "settings":
+        errors.append("main menu -> settings did not open settings")
+    if m.back() != "main_menu":
+        errors.append("settings back did not return to the main menu")
+    m2 = MenuState()
+    m2.select("chapter_select")
+    if m2.select("back") != "main_menu":
+        errors.append("chapter select back did not return to the main menu")
+    m3 = MenuState()
+    try:
+        m3.select("no_such_entry")
+        errors.append("MenuState accepted an unknown entry")
+    except ValueError:
+        pass
+    try:
+        MenuState().open("no_such_screen")
+        errors.append("MenuState opened an unknown screen")
+    except ValueError:
+        pass
+    # Chapter select: every chapter in the game is listed, exactly once,
+    # and the prologue is always unlocked.
+    gs = GS.GameState()
+    entries = chapter_select_entries(gs)
+    if [e["chapter"] for e in entries] != list(GS.CHAPTERS):
+        errors.append("chapter select does not list every chapter once")
+    if not entries[0]["unlocked"] or entries[0]["chapter"] != "P":
+        errors.append("prologue is not unlocked in chapter select")
+    if any(e["unlocked"] for e in entries[1:]):
+        errors.append("a fresh save unlocks chapters past the prologue")
+    gs2 = GS.GameState("13b", "S3")
+    unlocked = [e["chapter"] for e in chapter_select_entries(gs2) if e["unlocked"]]
+    if "13b" not in unlocked or "19" in unlocked:
+        errors.append("chapter select unlocks are wrong at ch. 13b: %s" % unlocked)
+    locked = [e for e in chapter_select_entries(gs2) if not e["unlocked"]]
+    if any(e["label"] != "ch. %s — ???" % e["chapter"] for e in locked):
+        errors.append("a locked chapter shows more than its number")
+    # Save slots: 3 + autosave, filenames distinct, slot round-trip.
+    if len(SAVE_SLOTS) != 4 or set(SAVE_SLOTS) != {"slot_1", "slot_2", "slot_3", "autosave"}:
+        errors.append("save slots are not 3 + autosave")
+    if len(set(SLOT_FILENAMES.values())) != 4:
+        errors.append("save slot filenames are not distinct")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        gs3 = GS.GameState("7", "S1")
+        gs3.complete_beat("B12")
+        path = save_to_slot(gs3, "slot_1", tmp)
+        if not path or not os.path.exists(path):
+            errors.append("save_to_slot did not write a file")
+        back = load_from_slot("slot_1", tmp)
+        if back.chapter != "7" or not back.did_beat("B12"):
+            errors.append("save slot round-trip lost the chapter / beat")
+        if autosave(gs3, tmp) is None:
+            errors.append("autosave returned nothing")
+        try:
+            save_to_slot(gs3, "slot_9", tmp)
+            errors.append("save_to_slot accepted an unknown slot")
+        except ValueError:
+            pass
+        missing = load_from_slot("slot_2", tmp)
+        if missing.chapter != "P":
+            errors.append("loading a missing slot did not start fresh")
+    # Settings: defaults sane, bad values clamp, reduce_motion kills shake.
+    s = PlayerSettings()
+    if s.difficulty != "standard" or not s.subtitles or s.master_volume != 80:
+        errors.append("settings defaults are wrong")
+    bad = PlayerSettings.from_dict({"master_volume": 999, "subtitle_size": 10,
+                                    "difficulty": "impossible", "colourblind_mode": "x",
+                                    "reduce_motion": True})
+    if bad.master_volume != 100 or bad.subtitle_size != 75:
+        errors.append("settings did not clamp bad values")
+    if bad.difficulty != "standard" or bad.colourblind_mode != "none":
+        errors.append("settings accepted an unknown difficulty / colour-blind mode")
+    if bad.camera_shake != 0 or bad.head_bob:
+        errors.append("reduce_motion did not kill camera shake / head bob")
+    if s.volumes_for_audio() != {"master": 80, "music": 70, "sfx": 80, "vo": 90, "ambience": 70}:
+        errors.append("settings volumes for audio are wrong")
+    # Journal: five tabs, Echoes / Ledger / journals / conversations /
+    # Erased, counts match the collectibles tables.
+    pages = journal_pages(GS.GameState())
+    if set(pages) != {"echoes", "ledger", "rivers_journals", "conversations", "erased"}:
+        errors.append("journal tabs are %s" % sorted(pages))
+    if len(pages["echoes"]) != len(CX.ECHOES):
+        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES)))
+    if len(pages["ledger"]) != len(CX.LEDGER_PAGES):
+        errors.append("journal ledger pages are %d, expected %d" % (len(pages["ledger"]), len(CX.LEDGER_PAGES)))
+    if len(pages["rivers_journals"]) != len(CX.JOURNALS):
+        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS)))
+    if len(pages["conversations"]) != len(CX.CONVERSATIONS):
+        errors.append("journal conversations are %d, expected %d" % (len(pages["conversations"]), len(CX.CONVERSATIONS)))
+    # Widgets: 7, including the dialogue widget and the HUD; the
+    # dialogue widget binds to D.choose(n) and the timed beats.
+    if len(WIDGETS) != 7:
+        errors.append("widgets are %d, expected 7" % len(WIDGETS))
+    names = [w["name"] for w in WIDGETS]
+    for needed in ("WBP_MainMenu", "WBP_PauseMenu", "WBP_ChapterSelect",
+                   "WBP_Settings", "WBP_Journal", "WBP_DialogueChoice", "WBP_HUD"):
+        if needed not in names:
+            errors.append("widget %s is missing" % needed)
+    dlg = next(w for w in WIDGETS if w["name"] == "WBP_DialogueChoice")
+    dlg_text = " ".join(e["text"] + " " + e["binding"] for e in dlg["elements"])
+    if "D.choose" not in dlg_text or "TimerBar" not in [e["name"] for e in dlg["elements"]]:
+        errors.append("dialogue widget does not bind to D.choose / has no timer bar")
+    for w in WIDGETS:
+        if not w["elements"] or not w["laptop_steps"]:
+            errors.append("widget %s has no elements / laptop steps" % w["name"])
+    # How to play: covers the mechanics a new player needs.
+    how = " ".join(t + " " + d for t, d in HOW_TO_PLAY)
+    for word in ("Timeline Sight", "headache", "Dialogue", "Deduction", "Ripples", "Pause"):
+        if word not in how:
+            errors.append("how-to-play does not cover %s" % word)
+    return errors
+
+
+class DialogueWidgetState:
+    """Pure-Python mirror of WBP_DialogueChoice. It opens on a
+    ChoiceSession, presents the same lines the console path prints,
+    and closes on pick / timeout. The widget must not change what a
+    pick does — record_choice still does the work."""
+
+    def __init__(self, session):
+        self.session = session
+        self.open = True
+
+    def present(self):
+        """The lines the widget shows: speaker, the line, the options,
+        and the timer (timed beats only)."""
+        lines = ["SPEAKER: %s" % self.session.beat_id]
+        lines.extend(self.session.present_lines())
+        if self.session.timed_seconds is not None:
+            lines.append("TIME LEFT: %.1fs" % (self.session.seconds_left() or 0.0))
+        return lines
+
+    def choose(self, which, gs):
+        """Pick by number / tag, record it, close the widget."""
+        choice = self.session.pick(which)
+        effect = DLG.record_choice(gs, self.session.beat_id, choice,
+                                   timed_out=self.session.timed_out)
+        self.open = False
+        return choice, effect
+
+    def tick(self, gs):
+        """Advance the timer; on timeout, auto-pick and close."""
+        auto = self.session.tick()
+        if auto is None:
+            return None
+        effect = DLG.record_choice(gs, self.session.beat_id, auto, timed_out=True)
+        self.open = False
+        return auto, effect

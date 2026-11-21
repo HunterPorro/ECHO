@@ -76,6 +76,10 @@ from echo_kit import vehicles as VH
 from echo_kit import visual_design as VD
 from echo_kit import anchors_beats as AB
 from echo_kit import collectibles as CX
+from echo_kit import audio as AU
+from echo_kit import menus as MN
+from echo_kit import accessibility as AC
+from echo_kit import performance as PF
 
 FAILURES = []
 
@@ -790,7 +794,7 @@ def _editor_tools():
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
-    check(len(ET.checklist()) == 17, "editor checklist is not 17 steps")
+    check(len(ET.checklist()) == 18, "editor checklist is not 18 steps")
 
 
 def _trials():
@@ -1370,6 +1374,57 @@ def _setpieces():
     check(piece.done, "severed_line did not finish")
 
 
+def _audio():
+    print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
+    FAILURES.extend(AU.validate_audio())
+    check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
+    check(len(AU.MUSIC_CUES) == 17, "music cues are %d, expected 17" % len(AU.MUSIC_CUES))
+    check(len(AU.SFX_EVENTS) == 42, "SFX events are %d, expected 42" % len(AU.SFX_EVENTS))
+    check(len(AU.SOURCED_AUDIO) == 3, "sourced audio files are %d, expected 3" % len(AU.SOURCED_AUDIO))
+    # the session: ambience follows the state, the cue follows the chapter
+    s = AU.AudioSession()
+    check(s.play_ambience("S2")["bed"] == "war_ruin", "S2 ambience is not war_ruin")
+    check(s.play_cue("convoy")["trigger_beat"] == "J10.1", "convoy cue does not start at J10.1")
+    check(s.play_sfx("ripple_tear") == ("sfx", 1), "ripple tear is not sfx priority 1")
+    check(s.footstep_for_map("L_Josh_Sewers") == "footstep_concrete",
+          "sewer footstep is not concrete")
+
+
+def _menus():
+    print("-- menus: screens, chapter select, save slots, settings, journal, widgets --")
+    FAILURES.extend(MN.validate_menus())
+    check(len(MN.SCREENS) == 8, "screens are %d, expected 8" % len(MN.SCREENS))
+    check(len(MN.WIDGETS) == 7, "widgets are %d, expected 7" % len(MN.WIDGETS))
+    # the dialogue widget mirror: open P02, pick 2, close, record
+    gs = GS.GameState()
+    session = DLG.open_session("P02", IB.DIALOGUE["P02"], "text_response_tag")
+    w = MN.DialogueWidgetState(session)
+    check(w.open and len(w.present()) >= 3, "dialogue widget did not present P02")
+    choice, _effect = w.choose(2, gs)
+    check(not w.open and choice["id"] == "P02.2", "dialogue widget pick did not close / record")
+    check(gs.dialogue_log and gs.dialogue_log[0]["tag"] == "P02.2",
+          "dialogue widget pick did not land in the dialogue log")
+
+
+def _accessibility():
+    print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
+    FAILURES.extend(AC.validate_accessibility())
+    check(len(AC.all_subtitled_beats()) == 40, "subtitled beats are %d, expected 40" % len(AC.all_subtitled_beats()))
+    check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
+    check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
+    check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
+    check(AC.subtitle_for("J07.1") == [], "an untimed non-dialogue beat got subtitles")
+
+
+def _performance():
+    print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
+    FAILURES.extend(PF.validate_performance())
+    check(len(PF.MAP_BUDGET) == 21, "budget rows are %d, expected 21" % len(PF.MAP_BUDGET))
+    check(PF.stage_within_budget("hub") == (226, 300, True), "hub stage is not 226/300 within budget")
+    check(PF.stage_within_budget("josh") == (481, 700, True), "josh stage is not 481/700 within budget")
+    check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
+
+
 def _packaging():
     print("-- packaging: PIE directors -> packaged GameMode port plan --")
     FAILURES.extend(PK.validate_packaging())
@@ -1423,12 +1478,16 @@ def main():
     _traversal()
     _setpieces()
     _packaging()
+    _audio()
+    _menus()
+    _accessibility()
+    _performance()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles + traversal + setpieces + packaging")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + collectibles + traversal + setpieces + packaging + audio + menus + accessibility + performance")
     return 0
 
 

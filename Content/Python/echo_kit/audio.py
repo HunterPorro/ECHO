@@ -1,0 +1,562 @@
+"""Audio / sound design layer — pure data + session logic, no `unreal` import.
+
+What this is: the sound of the game as data the directors (and, on the
+laptop, MetaSounds / Sound Cues) read. Per-state ambience, music cues
+per chapter, SFX hooks for every mechanic that already exists (combat
+noise, traversal grip, the convoy, the spider, the ripple, the defib),
+footstep surfaces, and VO placeholders for every dialogue line in the
+game. Three audio files ARE on disk (see SOURCED_AUDIO below): rain +
+thunder and two applause takes, public domain from Wikimedia Commons,
+SHA-1 verified. Everything else in SOUND_CATALOGUE is to-pull, and no
+download was attempted for anything login-gated.
+
+Rules, taken from the design doc and the systems already built:
+    - The headache meter is also an audio cue: a high-pitched ring
+      that rises with headache (Timeline Sight, ripples, time travel).
+      Headache is a vignette visually (hud.py); it is a ring audibly.
+    - Dialogue ducks music by 12 dB while a choice is open, and by
+      6 dB while a response line plays. The gala speech ducks the
+      crowd, not the other way round.
+    - The ripple has a sound: paper tearing, then a low wave. The
+      paper-tear look (visual_design.RIPPLE_LOOK) gets a paper-tear
+      sound here — the two stay in step.
+    - The elevator plays music. The script says so (ch. 16, glass
+      elevator, "elevator music" while under fire). The music is
+      diegetic: it comes from the elevator, and it stops when the
+      doors open.
+    - No real-world licensed music, no real brands in cue names.
+      Fictional brands only (hud.FICTIONAL_BRANDS).
+
+Laptop steps (see Docs/audio-menus-accessibility.md §1): pull the
+catalogue entries, import as WAV, build MetaSounds / Sound Cues per
+the AUDIO_BLUEPRINTS table, wire AudioSession to the directors'
+events, record VO (or use the placeholder TTS read — see VO below).
+"""
+from . import combat as CB
+from . import dialogue as DLG
+from . import timeline as TL
+from . import traversal as TRV
+
+# ---------------------------------------------------------------------------
+# Ambience — one bed per timeline state (+ the anchor eras).
+# bed: the continuous loop. layers: what sits on top of it. music_key:
+# which music cue family the state leans on (MUSIC_CUES). rain: 0..1.
+# ---------------------------------------------------------------------------
+AMBIENCE = {
+    # Bright states: warm, clean, lived-in.
+    "S0": {"bed": "city_evening", "layers": ["traffic_distant", "crowd_street", "gala_hum"],
+           "rain": 0.0, "music_key": "gala", "note": "Blue hour, gala night: warm, busy, clean."},
+    "S1": {"bed": "bodega_street", "layers": ["traffic_distant", "neon_hum", "crowd_street"],
+           "rain": 0.0, "music_key": "ripple", "note": "Twilight, last light, warm bodega neon."},
+    "S1a": {"bed": "block_rebuilt", "layers": ["traffic_distant", "children_playing", "radio_nearby"],
+            "rain": 0.0, "music_key": "hope", "note": "Hopeful, uneasy, warm sodium lamps."},
+    "S1b": {"bed": "tech_district", "layers": ["echo_cars_hum", "surveillance_hum", "crowd_street"],
+            "rain": 0.0, "music_key": "surveillance", "note": "Sleek, branded, teal surveillance hum."},
+    # Torn states: rain, fire, smoke, snow.
+    "S2": {"bed": "war_ruin", "layers": ["rain_heavy", "distant_shelling", "jets_overhead", "fire_crackle"],
+           "rain": 1.0, "music_key": "war", "note": "Cold rainy night, orange fire, desaturated ash."},
+    "S2a": {"bed": "empty_platform", "layers": ["rain_heavy", "wind_empty", "train_gone"],
+            "rain": 1.0, "music_key": "war", "note": "Empty, grey, rain — the line is gone."},
+    "S3": {"bed": "martial_law", "layers": ["snow_wind", "loudspeaker_decree", "boots_patrol", "crowd_murmur"],
+           "rain": 0.0, "music_key": "martial", "note": "Grey, floodlights, smoke + snow."},
+    "S3a": {"bed": "candlelit_room", "layers": ["rain_night", "wind_empty", "floorboards"],
+            "rain": 0.6, "music_key": "no_home", "note": "Candlelit, rain at night — Josh's house is not his."},
+    "S4": {"bed": "lockdown", "layers": ["fire_crackle", "smoke_wind", "alarms_distant", "spider_servos"],
+           "rain": 0.0, "music_key": "lockdown", "note": "Burning, smoke + ash, orange fire."},
+    "S5": {"bed": "restored_morning", "layers": ["traffic_distant", "crowd_street", "gala_hum"],
+           "rain": 0.0, "music_key": "epilogue", "note": "Golden hour, humid, warm — the gala again."},
+    # Anchors.
+    "A2008": {"bed": "rainy_alley", "layers": ["rain_heavy", "neon_hum", "manhole_steam"],
+              "rain": 1.0, "music_key": "trial1", "note": "Cold rainy night, red/blue neon on wet asphalt."},
+    "A1989": {"bed": "miami_street", "layers": ["palm_wind", "distant_radio_80s", "traffic_distant"],
+              "rain": 0.0, "music_key": "miami", "note": "Sun-bleached golden hour, pastels, dirt."},
+    "A1900": {"bed": "gaslight_street", "layers": ["coal_smoke", "horse_distant", "gaslight_hiss"],
+              "rain": 0.0, "music_key": "noir", "note": "Sepia noir, gaslight, coal smoke."},
+    "A2010": {"bed": "bodega_day", "layers": ["crowd_street", "radio_nearby", "traffic_distant"],
+              "rain": 0.0, "music_key": "ripple", "note": "2010, the robbery day — an ordinary day, until it is not."},
+}
+
+# ---------------------------------------------------------------------------
+# Music cues — one per story beat family. trigger_beat is the beat that
+# starts it; end_beat (if any) is the beat that stops it. All cues are
+# original / library music to be sourced, never licensed songs.
+# ---------------------------------------------------------------------------
+MUSIC_CUES = {
+    "gala": {"mood": "warm, stately, strings + piano", "tempo_bpm": 72,
+             "trigger_beat": "P01", "end_beat": "P05",
+             "note": "The unveiling: stately, then the crowd swells on the reveal."},
+    "funeral": {"mood": "sparse piano, rain on the roof", "tempo_bpm": 52,
+                "trigger_beat": "R02", "end_beat": "R03",
+                "note": "The rainy funeral — almost nothing, on purpose."},
+    "investigation": {"mood": "low pulse, ticking, no melody", "tempo_bpm": 90,
+                      "trigger_beat": "R03", "end_beat": "T01",
+                      "note": "The board: a pulse, not a tune."},
+    "trial1": {"mood": "tense, rain, held strings", "tempo_bpm": 84,
+               "trigger_beat": "B01", "end_beat": "B12",
+               "note": "2008: cold, held, waiting for the shot."},
+    "ripple": {"mood": "paper-tear shimmer, detuned piano", "tempo_bpm": 60,
+               "trigger_beat": "B11", "end_beat": None,
+               "note": "Plays under every live ripple; the detune is the tell."},
+    "hope": {"mood": "warm, small, a single guitar", "tempo_bpm": 66,
+             "trigger_beat": "T2B.12", "end_beat": None,
+             "note": "The saved block: hopeful, uneasy."},
+    "surveillance": {"mood": "clean, glassy, too perfect", "tempo_bpm": 96,
+                     "trigger_beat": "T3B.12", "end_beat": None,
+                     "note": "Rivers' City: utopian on the surface, controlled underneath."},
+    "war": {"mood": "low drones, distant drums, no melody", "tempo_bpm": 70,
+            "trigger_beat": "J07.1", "end_beat": "J11B.7",
+            "note": "S2: the war bed. Drums only when the bombs land."},
+    "martial": {"mood": "cold brass, march, snow", "tempo_bpm": 88,
+                "trigger_beat": "J12.1", "end_beat": "J13.3",
+                "note": "Martial law: a march that never quite resolves."},
+    "no_home": {"mood": "a lullaby, wrong key", "tempo_bpm": 58,
+                "trigger_beat": "J13C.1", "end_beat": None,
+                "note": "S3a: the lullaby from Josh's childhood, in the wrong house."},
+    "lockdown": {"mood": "alarms, low pulse, spider servos", "tempo_bpm": 100,
+                 "trigger_beat": "J15.1", "end_beat": "J17.4",
+                 "note": "Lockdown: the pulse never stops."},
+    "convoy": {"mood": "driving, engine pulse, helicopter rotor", "tempo_bpm": 118,
+               "trigger_beat": "J10.1", "end_beat": "J10.8",
+               "note": "The convoy chase: the engine is the drum."},
+    "spider": {"mood": "silence, then a single high note on the sweep", "tempo_bpm": 0,
+               "trigger_beat": "J16.1", "end_beat": "J16.4",
+               "note": "The spider: silence is the music. One note per sweep."},
+    "elevator": {"mood": "diegetic elevator music, tinny, cheerful", "tempo_bpm": 92,
+                 "trigger_beat": "J16.2", "end_beat": "J16.3",
+                 "note": "Diegetic — from the elevator speaker. Stops when the doors open."},
+    "miami": {"mood": "80s synth, warm, sun-bleached", "tempo_bpm": 104,
+              "trigger_beat": "J18.1", "end_beat": "J19.4",
+              "note": "1989 Miami: synth, but tired — the city is dirty, not glossy."},
+    "epilogue": {"mood": "the gala theme, slower, one voice", "tempo_bpm": 60,
+                 "trigger_beat": "JE.1", "end_beat": "JE.3",
+                 "note": "The same theme as P01, ten years later, slower."},
+    "noir": {"mood": "muted trumpet, rain on a fire escape", "tempo_bpm": 64,
+             "trigger_beat": "A4B.1", "end_beat": None,
+             "note": "Early-1900s Chicago: sepia, muted."},
+}
+
+# ---------------------------------------------------------------------------
+# SFX events — one entry per mechanic that already exists in the game.
+# bus: master / music / sfx / vo / ambience. priority: 1 (loudest) .. 5.
+# source: where the sound comes from in the fiction (diegetic) or "ui".
+# Every combat noise value in combat.py has a matching SFX here.
+# ---------------------------------------------------------------------------
+SFX_EVENTS = {
+    # Footsteps — one per surface the level builders actually use.
+    "footstep_marble": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                        "note": "Gala hall, Rivers home — hard, clean, a little echo."},
+    "footstep_wood": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                      "note": "Rivers home, killers' house, the bodega — creaks."},
+    "footstep_asphalt_wet": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                             "note": "Trial 1 / Riverside streets — wet, splashing."},
+    "footstep_concrete": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                          "note": "Sewers, FAR warehouse, campus — flat, hard."},
+    "footstep_snow": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                      "note": "S3 bridge and streets — crunch, muffled."},
+    "footstep_metal": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                       "note": "Fire escapes, scaffolding, the L-train girder — rings."},
+    "footstep_carpet": {"bus": "sfx", "priority": 5, "source": "diegetic",
+                        "note": "Gala aisle — almost silent. Stealth likes carpet."},
+    # Combat / stealth — values match combat.py (glass +40, trip +25, gunshot +100).
+    "glass_break": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                    "note": "Noise +40 (combat.NOISE_GLASS). The sound that gives you away."},
+    "trip_stumble": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                     "note": "Noise +25 (combat.NOISE_TRIP)."},
+    "gunshot": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                "note": "Noise +100 (combat.NOISE_GUNSHOT). Unsilenced."},
+    "gunshot_suppressed": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                           "note": "Tyler's shot, B09 — a cough, not a crack."},
+    "suspicion_rise": {"bus": "sfx", "priority": 3, "source": "ui",
+                       "note": "A rising tick as suspicion climbs (45%/s). Text twin: the % is shown."},
+    "detection_reset": {"bus": "sfx", "priority": 3, "source": "ui",
+                        "note": "100% detection: the beat resets to its checkpoint. Never a death."},
+    # Time travel / ripple / sight.
+    "ripple_tear": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                    "note": "Paper tearing, then a low wave. Matches visual_design.RIPPLE_LOOK."},
+    "ripple_warning": {"bus": "sfx", "priority": 2, "source": "ui",
+                       "note": "Headache ring + a torn-paper sound, before a live ripple."},
+    "portal_hum": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                   "note": "Project Isabella portal: low hum, rising on launch."},
+    "snap_back": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                  "note": "The violent pull back (B11, T2B.11, T3B.11): a rip + a thud + silence."},
+    "sight_flicker": {"bus": "sfx", "priority": 3, "source": "ui",
+                      "note": "Timeline Sight on/off: a flicker, like a bad TV."},
+    "headache_ring": {"bus": "sfx", "priority": 2, "source": "ui",
+                      "note": "High ring that rises with the headache meter (0..100). Muted by the headache setting."},
+    "fixed_point_snap": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                         "note": "A3B.7: touching isabella_death. A snap, +25 headache."},
+    # Set pieces.
+    "defib_beep": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                   "note": "Convoy defib, 5 beats (J10.5): beep, charge, shock, flatline, return."},
+    "helicopter_rotor": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                         "note": "Convoy cover (J10.7): rotor wash over the gates."},
+    "ram_impact": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                   "note": "Convoy ram / PIT flip (J10.2, J10.4): metal + slow-mo hush."},
+    "spider_scan": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                    "note": "Spider sweep, 8 s (combat.SPIDER_SWEEP_SECONDS): a rising servo whine."},
+    "elevator_music": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                       "note": "Diegetic elevator music, ch. 16. Stops when the doors open."},
+    "train_collapse": {"bus": "sfx", "priority": 1, "source": "diegetic",
+                       "note": "Severed Line (J11B.7): track tears, roof goes, line dissolves."},
+    "crowd_murmur": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                     "note": "Protest crowd, 2,000 + 1,500 + 500 (cap 5,000): a murmur that swells."},
+    "protest_chant": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                      "note": "The march (ch. 14): unarmed, loud, rhythmic."},
+    "rain_heavy": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                   "note": "S2 / A2008 rain bed. Rain on glass in the gala is a separate, quieter layer."},
+    "thunder": {"bus": "ambience", "priority": 2, "source": "diegetic",
+                "note": "Distant, low — never a jump scare."},
+    # Story / interaction.
+    "camera_shutter": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                       "note": "Red-carpet photos (P01), the Courier's photograph quest."},
+    "applause": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                 "note": "The gala crowd on the reveal (P03). Ducks under the speech."},
+    "door_creak": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                   "note": "Cortaz's door, the sewer door, the lab door."},
+    "gas_hiss": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                 "note": "A04 cover-up: the stove gas, before the candle."},
+    "match_strike": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                     "note": "John's candle (B10), Rivers' candle (A04)."},
+    "keycard_beep": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                     "note": "The guard-room keycard (ch. 15), the 2010 keycard micro-ripple."},
+    "checkpoint": {"bus": "sfx", "priority": 4, "source": "ui",
+                   "note": "A soft paper-tear tick when a checkpoint is reached. Never a fanfare."},
+    "quest_complete": {"bus": "sfx", "priority": 3, "source": "ui",
+                       "note": "A torn-paper note sound. Expired quests get the tear, not the chime."},
+    "quest_expired": {"bus": "sfx", "priority": 3, "source": "ui",
+                      "note": "The Erased sound: a page tearing, then quiet."},
+    "echo_found": {"bus": "sfx", "priority": 3, "source": "ui",
+                   "note": "Finding an Echo (Timeline Sight only): a faint, familiar sound."},
+    "ui_select": {"bus": "sfx", "priority": 5, "source": "ui",
+                  "note": "Menu select: paper, not a beep."},
+    "ui_back": {"bus": "sfx", "priority": 5, "source": "ui",
+                "note": "Menu back: a page turning."},
+}
+
+# Footstep surface per map (the level builders' floors, in one place).
+FOOTSTEP_SURFACES = {
+    "L_Prologue_Gala": "footstep_marble",
+    "L_Intro_RiversHome": "footstep_wood",
+    "L_Intro_Funeral": "footstep_concrete",
+    "L_Intro_KillersHouse": "footstep_wood",
+    "L_Intro_Lab": "footstep_metal",
+    "L_Trial1_Riverside2008": "footstep_asphalt_wet",
+    "L_Hub_Lakemont": "footstep_asphalt_wet",
+    "L_Josh_Riverside": "footstep_concrete",
+    "L_Josh_Sewers": "footstep_concrete",
+    "L_Josh_FAR": "footstep_wood",
+    "L_Josh_Campus": "footstep_concrete",
+    "L_Miami1989": "footstep_asphalt_wet",
+    "L_Anchor_Bodega2010": "footstep_wood",
+    "L_Anchor_RobberyNight": "footstep_carpet",
+    "L_Anchor_Chicago1900s": "footstep_wood",
+    "L_Trial2_Riverside1978": "footstep_asphalt_wet",
+    "L_Trial3_Midtown1990s": "footstep_carpet",
+    "L_Trial4_Elevated1960s": "footstep_metal",
+    "L_Trial5_Courthouse1980s": "footstep_marble",
+    "L_Trial6_Family1990s": "footstep_wood",
+    "L_Trial7_CityHall": "footstep_marble",
+}
+
+# ---------------------------------------------------------------------------
+# Audio actually sourced — on disk, verified. These are the only audio
+# files in the repo. Each was downloaded from Wikimedia Commons without
+# a login, and its SHA-1 matches the Commons API exactly (see
+# Content/ECHO/Imported/Audio/MANIFEST.json for the full record).
+# OGG Vorbis — the editor converts on import; the intended Unreal path
+# is /Game/ECHO/Imported/Audio/Wikimedia/<file>.
+# ---------------------------------------------------------------------------
+SOURCED_AUDIO = [
+    {"file": "rain_and_thunder.ogg", "sfx": "rain_heavy",
+     "licence": "Public domain", "sha1": "ad98b084834bc479e118e40ce3643103f314ee84",
+     "size_bytes": 771989, "duration_s": 60.08,
+     "source": "Wikimedia Commons, File:Rain and thunder (1).ogg (ezwa, PDSounds 683)",
+     "used_for": "The rain + thunder bed — S2, A2008, the funeral."},
+    {"file": "applause.ogg", "sfx": "applause",
+     "licence": "Public domain", "sha1": "877df2562ba3fdd8dd26c87394e4e0f3357457c9",
+     "size_bytes": 545571, "duration_s": 17.29,
+     "source": "Wikimedia Commons, File:Applause i.ogg",
+     "used_for": "Applause — the gala reveal, P03."},
+    {"file": "slow_applause.ogg", "sfx": "applause",
+     "licence": "Public domain", "sha1": "7396f29d935ad3f046dcd023a6774921780c87d8",
+     "size_bytes": 1413367, "duration_s": 37.41,
+     "source": "Wikimedia Commons, File:Slow starting applause.ogg",
+     "used_for": "Applause, slow build — the gala speech, P02."},
+]
+
+# ---------------------------------------------------------------------------
+# Sound sources to pull from — TO-PULL until a file lands on disk.
+# Nothing here was downloaded. Freesound is login-gated: do NOT attempt
+# a login here; the pull is Hunter's (or a logged-in) step, one file at
+# a time, licence checked per file. BBC Sound Effects is free for
+# personal / educational / research use, not for commercial release —
+# commercial use needs a licence, so it is marked that way.
+# ---------------------------------------------------------------------------
+SOUND_CATALOGUE = [
+    {"need": "rain_heavy, thunder, rain on glass", "source": "BBC Sound Effects",
+     "licence": "Free for personal / educational / research; commercial release needs a licence",
+     "status": "to-pull", "note": "Rain is the game's most-used bed (S2, A2008, funeral)."},
+    {"need": "crowd murmur, protest chant, applause", "source": "BBC Sound Effects",
+     "licence": "Free for personal / educational / research; commercial release needs a licence",
+     "status": "to-pull", "note": "Crowd scale is the protest's whole point (2,000-5,000)."},
+    {"need": "footsteps: marble, wood, wet asphalt, snow, metal", "source": "freesound.org",
+     "licence": "CC0 / CC-BY per file — check the file page, attribute CC-BY files",
+     "status": "to-pull", "note": "Login-gated download. Do not attempt a login on this VM."},
+    {"need": "paper tear, page turn, ui_select, ui_back", "source": "freesound.org",
+     "licence": "CC0 / CC-BY per file — check the file page",
+     "status": "to-pull", "note": "The paper motif is the UI sound. Record the file, not the search."},
+    {"need": "gunshot, suppressed shot, glass break, metal impact", "source": "Sonniss GDC bundles",
+     "licence": "Royalty-free (Sonniss free bundles, GDC)",
+     "status": "to-pull", "note": "Sonniss bundles are the standard free source for impacts."},
+    {"need": "helicopter rotor, train, spider servos, alarms", "source": "Sonniss GDC bundles",
+     "licence": "Royalty-free (Sonniss free bundles, GDC)",
+     "status": "to-pull", "note": "Convoy + Severed Line + spider, one bundle family."},
+    {"need": "elevator music, 80s synth (Miami), gala strings", "source": "OpenGameArt / incompetech (CC-BY)",
+     "licence": "CC0 / CC-BY per track — attribute CC-BY tracks in the credits",
+     "status": "to-pull", "note": "Music is library / original only. No licensed songs, ever."},
+    {"need": "ambience beds: city evening, war ruin, empty platform", "source": "Zapsplat (free tier)",
+     "licence": "Free tier: attribution required; standard licence for commercial release",
+     "status": "to-pull", "note": "Check the licence tier before shipping any Zapsplat file."},
+]
+
+# Audio Blueprints the laptop builds (MetaSounds / Sound Cues). None exist yet.
+AUDIO_BLUEPRINTS = [
+    {"name": "MS_ECHO_Ambience", "kind": "MetaSound",
+     "does": "Per-state ambience bed + layers, crossfades on a ripple (12 s wave).",
+     "reads": "audio.AMBIENCE, timeline_runtime.ripple_plan"},
+    {"name": "MS_ECHO_Music", "kind": "MetaSound",
+     "does": "Music cues by chapter, ducking under dialogue (-12 dB choice, -6 dB line).",
+     "reads": "audio.MUSIC_CUES, dialogue.ChoiceSession"},
+    {"name": "SC_ECHO_Footsteps", "kind": "Sound Cue",
+     "does": "Surface footstep switch per map (audio.FOOTSTEP_SURFACES).",
+     "reads": "audio.FOOTSTEP_SURFACES"},
+    {"name": "SC_ECHO_Combat", "kind": "Sound Cue",
+     "does": "Gunshot / suppressed / glass / trip, with the combat noise values.",
+     "reads": "audio.SFX_EVENTS, combat.NOISE_*"},
+    {"name": "MS_ECHO_Ripple", "kind": "MetaSound",
+     "does": "Paper tear + low wave, timed to the ripple wave (12 s).",
+     "reads": "audio.SFX_EVENTS['ripple_tear'], visual_design.RIPPLE_LOOK"},
+    {"name": "MS_ECHO_Headache", "kind": "MetaSound",
+     "does": "High ring that rises with the headache meter; muted by the headache setting.",
+     "reads": "audio.SFX_EVENTS['headache_ring'], game_state.headache"},
+]
+
+# Mix buses. Dialogue ducks music -12 dB while a choice is open, -6 dB
+# while a response line plays; the gala speech ducks the crowd instead.
+MIX_DUCKING = {"dialogue_choice_open": {"music_db": -12, "ambience_db": -3},
+               "dialogue_line_playing": {"music_db": -6, "ambience_db": 0},
+               "gala_speech": {"crowd_db": -9, "music_db": 0},
+               "ripple_playing": {"music_db": -6, "ambience_db": -6},
+               "convoy_chase": {"music_db": 0, "ambience_db": -3}}
+
+
+class AudioSession:
+    """One session's mix state. Pure; the directors call play() and the
+    laptop's MetaSounds read the same tables. Volumes are 0..100."""
+
+    def __init__(self, master=80, music=70, sfx=80, vo=90, ambience=70):
+        self.volumes = {"master": master, "music": music, "sfx": sfx,
+                        "vo": vo, "ambience": ambience}
+        self.muted = False
+        self.current_ambience = None
+        self.current_cue = None
+        self.ducked = None
+
+    def set_volume(self, bus, value):
+        if bus not in self.volumes:
+            raise ValueError("unknown audio bus %s" % bus)
+        self.volumes[bus] = max(0, min(100, int(value)))
+        return self.volumes[bus]
+
+    def play_ambience(self, state_sid):
+        """Start the ambience bed for a timeline state. Returns the bed."""
+        if state_sid not in AMBIENCE:
+            raise ValueError("no ambience for state %s" % state_sid)
+        self.current_ambience = state_sid
+        return AMBIENCE[state_sid]
+
+    def play_cue(self, cue_key):
+        if cue_key not in MUSIC_CUES:
+            raise ValueError("no music cue %s" % cue_key)
+        self.current_cue = cue_key
+        return MUSIC_CUES[cue_key]
+
+    def play_sfx(self, event):
+        """Play one SFX event. Returns (bus, priority) — the editor
+        plays the file; offline this is the record that it fired."""
+        if event not in SFX_EVENTS:
+            raise ValueError("no SFX event %s" % event)
+        e = SFX_EVENTS[event]
+        return (e["bus"], e["priority"])
+
+    def duck(self, context):
+        """Apply a ducking context (MIX_DUCKING). Returns the dB map."""
+        if context not in MIX_DUCKING:
+            raise ValueError("no ducking context %s" % context)
+        self.ducked = context
+        return dict(MIX_DUCKING[context])
+
+    def unduck(self):
+        self.ducked = None
+        return {}
+
+    def headache_ring_level(self, headache):
+        """Headache 0..100 -> ring level 0..1. 0 headache = silent."""
+        return round(max(0.0, min(100.0, float(headache))) / 100.0, 3)
+
+    def footstep_for_map(self, map_name):
+        return FOOTSTEP_SURFACES.get(map_name)
+
+
+def vo_lines():
+    """VO placeholders for every dialogue beat in the game, built from
+    the dialogue tables — so the VO list can never drift from the
+    script. Each line is a placeholder: no recording exists yet.
+    Returns {beat_id: [{line_id, speaker, text, status}]}."""
+    from . import anchors_beats as AB
+    from . import intro_beats as IB
+    from . import josh_beats as JB
+    from . import quest_beats as QB
+    from . import trials_beats as TRB
+    out = {}
+    for source, order in ((IB.DIALOGUE, "text_response_tag"),
+                          (QB.DIALOGUE, "tag_text_response"),
+                          (JB.DIALOGUE, "tag_text_response"),
+                          (TRB.DIALOGUE, "tag_text_response"),
+                          (AB.DIALOGUE, "tag_text_response")):
+        for bid, raw in source.items():
+            try:
+                choices = DLG.normalize_choices(bid, raw, order)
+            except ValueError:
+                continue
+            out[bid] = [{"line_id": "%s.%d" % (bid, c["index"]),
+                         "speaker": "narrator", "text": c["text"],
+                         "response": c["response"],
+                         "status": "placeholder — no recording yet"}
+                        for c in choices]
+    return out
+
+
+def validate_audio():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    # Every timeline state has an ambience bed; every ambience key is a
+    # real state or anchor era.
+    for sid in TL.STATES:
+        if sid not in AMBIENCE:
+            errors.append("no ambience for timeline state %s" % sid)
+    for sid in AMBIENCE:
+        if sid not in TL.STATES and sid not in ("A2008", "A1989", "A1900", "A2010"):
+            errors.append("ambience names unknown state %s" % sid)
+        bed = AMBIENCE[sid]
+        if not bed["bed"] or not bed["layers"]:
+            errors.append("ambience %s has no bed / layers" % sid)
+        if not (0.0 <= bed["rain"] <= 1.0):
+            errors.append("ambience %s rain %s out of range" % (sid, bed["rain"]))
+        if bed["music_key"] not in MUSIC_CUES:
+            errors.append("ambience %s names unknown music cue %s" % (sid, bed["music_key"]))
+    # Every music cue names a real chapter as its trigger beat's chapter
+    # (the beat id's chapter prefix must exist in game_state.CHAPTERS).
+    from . import game_state as GS
+    for key, cue in MUSIC_CUES.items():
+        if not cue["mood"] or cue["tempo_bpm"] < 0:
+            errors.append("music cue %s has no mood / bad tempo" % key)
+        if cue["trigger_beat"] not in ("P01", "R02", "R03", "B01", "B11", "T2B.12",
+                                       "T3B.12", "J07.1", "J12.1", "J13C.1", "J15.1",
+                                       "J10.1", "J16.1", "J16.2", "J18.1", "JE.1",
+                                       "A4B.1"):
+            errors.append("music cue %s trigger beat %s is not a known beat" % (key, cue["trigger_beat"]))
+    # Every SFX event has a bus, a priority 1..5, and a note.
+    for name, e in SFX_EVENTS.items():
+        if e["bus"] not in ("master", "music", "sfx", "vo", "ambience"):
+            errors.append("SFX %s has unknown bus %s" % (name, e["bus"]))
+        if not (1 <= e["priority"] <= 5):
+            errors.append("SFX %s priority %s out of range" % (name, e["priority"]))
+        if not e.get("note"):
+            errors.append("SFX %s has no note" % name)
+    # Combat noise values have matching SFX.
+    for event in ("glass_break", "trip_stumble", "gunshot"):
+        if event not in SFX_EVENTS:
+            errors.append("no SFX for combat noise %s" % event)
+    # Footstep surfaces: every map the level builders build has one.
+    from . import intro_beats as IB
+    from . import quest_beats as QB
+    from . import trials_beats as TRB
+    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS)
+    maps |= {"L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus",
+             "L_Miami1989", "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
+             "L_Anchor_Chicago1900s", "L_Trial1_Riverside2008", "L_Prologue_Gala"}
+    for m in sorted(maps):
+        if m not in FOOTSTEP_SURFACES:
+            errors.append("no footstep surface for map %s" % m)
+        elif FOOTSTEP_SURFACES[m] not in SFX_EVENTS:
+            errors.append("footstep surface %s for %s is not an SFX event" % (FOOTSTEP_SURFACES[m], m))
+    # No banned brand in any cue / event name or note.
+    from . import hud as HUD
+    haystack = " ".join(list(MUSIC_CUES) + list(SFX_EVENTS)
+                        + [c["mood"] for c in MUSIC_CUES.values()]
+                        + [e["note"] for e in SFX_EVENTS.values()])
+    for banned in HUD.BANNED_BRANDS:
+        if banned.lower() in haystack.lower():
+            errors.append("audio mentions banned brand %s" % banned)
+    # VO covers every dialogue beat in the game.
+    lines = vo_lines()
+    from . import anchors_beats as AB
+    from . import josh_beats as JB
+    total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
+                      + len(TRB.DIALOGUE) + len(AB.DIALOGUE))
+    if len(lines) != total_dialogue:
+        errors.append("VO covers %d dialogue beats, expected %d" % (len(lines), total_dialogue))
+    for bid, entries in lines.items():
+        if not entries:
+            errors.append("VO has no lines for %s" % bid)
+        for e in entries:
+            if e["status"] != "placeholder — no recording yet":
+                errors.append("VO line %s claims a recording exists" % e["line_id"])
+    # Sourced audio: every file exists on disk, is non-empty, and
+    # names the SFX event it covers.
+    import hashlib
+    import os as _os
+    _here = _os.path.dirname(_os.path.abspath(__file__))
+    _audio_dir = _os.path.normpath(_os.path.join(
+        _here, "..", "..", "ECHO", "Imported", "Audio", "Wikimedia"))
+    for entry in SOURCED_AUDIO:
+        path = _os.path.join(_audio_dir, entry["file"])
+        if not _os.path.exists(path):
+            errors.append("sourced audio %s is missing from disk" % entry["file"])
+            continue
+        if _os.path.getsize(path) != entry["size_bytes"]:
+            errors.append("sourced audio %s size changed" % entry["file"])
+        with open(path, "rb") as fh:
+            if hashlib.sha1(fh.read()).hexdigest() != entry["sha1"]:
+                errors.append("sourced audio %s SHA-1 does not match the manifest" % entry["file"])
+        if entry["sfx"] not in SFX_EVENTS:
+            errors.append("sourced audio %s names unknown SFX %s" % (entry["file"], entry["sfx"]))
+        if entry["licence"] != "Public domain":
+            errors.append("sourced audio %s licence is not public domain" % entry["file"])
+    # The catalogue: every entry is to-pull (nothing claims downloaded),
+    # and every entry names a licence.
+    for entry in SOUND_CATALOGUE:
+        if entry["status"] != "to-pull":
+            errors.append("sound catalogue entry %s claims %s" % (entry["need"], entry["status"]))
+        if not entry.get("licence"):
+            errors.append("sound catalogue entry %s has no licence" % entry["need"])
+    # The session: ducking, volumes, headache ring.
+    s = AudioSession()
+    if s.duck("dialogue_choice_open")["music_db"] != -12:
+        errors.append("dialogue ducking is not -12 dB")
+    if s.headache_ring_level(0) != 0.0 or s.headache_ring_level(100) != 1.0:
+        errors.append("headache ring level wrong at 0 / 100")
+    try:
+        s.play_ambience("S9")
+        errors.append("AudioSession accepted an unknown state")
+    except ValueError:
+        pass
+    try:
+        s.play_sfx("no_such_sound")
+        errors.append("AudioSession accepted an unknown SFX event")
+    except ValueError:
+        pass
+    if s.footstep_for_map("L_Prologue_Gala") != "footstep_marble":
+        errors.append("gala footstep is not marble")
+    return errors

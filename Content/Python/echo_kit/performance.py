@@ -1,0 +1,219 @@
+"""Performance budget — pure data, no `unreal` import.
+
+The numbers a laptop pass can measure against. Actor counts are the
+mock-run counts (Kit/tools/mock_run.py, fake Unreal) — they are the
+offline proxy for "how much stuff is in this map", not a frame rate.
+The frame-rate targets are for Hunter's laptop (Ryzen AI 9 365,
+Radeon 880M integrated, 32 GB RAM, from the design doc): the editor
+runs ~15-30 fps at High / 75% resolution scale in the gala, so the
+packaged target is 1080p Medium at 30 fps on the 880M, and 60 fps on
+a discrete RTX-class GPU. Nothing here claims a measurement on this
+VM — there is no GPU here, and no frame rate was measured.
+
+Rules:
+    - Every map in the game has a budget row. A map with no mock-run
+      measurement says so ("unmeasured") instead of inventing one.
+    - Lumen is fully dynamic (baked lighting cannot survive geometry
+      swaps — design doc §11.2), so the budget is paid in dynamic
+      lights, not in lightmaps. The lighting pass caps point lights
+      per map (see LIGHT_BUDGET).
+    - Nanite is on for the Poly Haven meshes; the greybox boxes are
+      cheap by construction. LODs are the editor's, not hand-made
+      (ASSETS-SOURCED.md §4 step 4).
+    - World Partition streams by district; a chapter activates only
+      its own playable bounds (design doc §11.2). The budget is per
+      active district, not per whole city.
+    - The ripple is the worst frame in the game: two states' layers
+      are alive at once for ~12 s. The budget counts that (see
+      RIPPLE_BUDGET).
+"""
+# Measured actor counts (mock_run.py, fake Unreal, latest run).
+# "actors" = the count mock_run reports for that target (new + existing
+# assets in that stage). L_Prologue_Gala was never mock-run offline —
+# it is the pre-existing gala map, and its count is unmeasured here.
+MAP_BUDGET = {
+    "L_Prologue_Gala": {"actors": None, "actor_budget": 400,
+                        "note": "Unmeasured offline (pre-existing gala map, no mock target). Measure in the editor: ET.verify() then count actors in the World Outliner."},
+    "L_Intro_RiversHome": {"actors": None, "actor_budget": 120,
+                           "note": "Part of the intro stage (239 actors across 4 maps)."},
+    "L_Intro_Funeral": {"actors": None, "actor_budget": 120,
+                        "note": "Part of the intro stage (239 actors across 4 maps)."},
+    "L_Intro_KillersHouse": {"actors": None, "actor_budget": 120,
+                             "note": "Part of the intro stage (239 actors across 4 maps)."},
+    "L_Intro_Lab": {"actors": None, "actor_budget": 120,
+                    "note": "Part of the intro stage (239 actors across 4 maps)."},
+    "L_Trial1_Riverside2008": {"actors": None, "actor_budget": 300,
+                               "note": "Unmeasured offline (Trial 1 slice; no mock target of its own). Measure in the editor."},
+    "L_Hub_Lakemont": {"actors": 226, "actor_budget": 300,
+                       "note": "Mock hub: 226 actors, 0 failures (was 184 before the anchor side quests added triggers)."},
+    "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
+                         "note": "Part of the josh stage (481 actors across 5 maps)."},
+    "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
+                      "note": "Part of the josh stage (481 actors across 5 maps)."},
+    "L_Josh_FAR": {"actors": None, "actor_budget": 200,
+                   "note": "Part of the josh stage (481 actors across 5 maps)."},
+    "L_Josh_Campus": {"actors": None, "actor_budget": 300,
+                      "note": "Part of the josh stage (481 actors across 5 maps)."},
+    "L_Miami1989": {"actors": None, "actor_budget": 300,
+                    "note": "Part of the josh stage (481 actors across 5 maps)."},
+    "L_Trial2_Riverside1978": {"actors": None, "actor_budget": 200,
+                               "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Trial3_Midtown1990s": {"actors": None, "actor_budget": 200,
+                              "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Trial4_Elevated1960s": {"actors": None, "actor_budget": 150,
+                               "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Trial5_Courthouse1980s": {"actors": None, "actor_budget": 150,
+                                 "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Trial6_Family1990s": {"actors": None, "actor_budget": 150,
+                             "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Trial7_CityHall": {"actors": None, "actor_budget": 150,
+                          "note": "Part of the trials stage (359 actors across 6 maps)."},
+    "L_Anchor_Bodega2010": {"actors": None, "actor_budget": 120,
+                            "note": "Part of the anchors stage (183 actors across 3 maps)."},
+    "L_Anchor_RobberyNight": {"actors": None, "actor_budget": 120,
+                              "note": "Part of the anchors stage (183 actors across 3 maps)."},
+    "L_Anchor_Chicago1900s": {"actors": None, "actor_budget": 120,
+                              "note": "Part of the anchors stage (183 actors across 3 maps)."},
+}
+
+# Stage totals, as mock_run reports them (the numbers the validator
+# checks against the stage modules, not per-map).
+STAGE_ACTORS = {"intro": 239, "hub": 226, "josh": 481, "trials": 359,
+                "anchors": 183, "design": 91, "all": 492}
+STAGE_BUDGETS = {"intro": 400, "hub": 300, "josh": 700, "trials": 500,
+                 "anchors": 300, "design": 100, "all": 600}
+
+# Frame-rate targets, per hardware class (design doc §11.1).
+FPS_TARGETS = {
+    "radeon_880m": {"resolution": "1920x1080", "quality": "Medium",
+                    "resolution_scale_pct": 75, "target_fps": 30,
+                    "note": "Hunter's laptop. The editor runs 15-30 fps at High / 75% in the gala; the packaged build targets 30 fps at Medium / 75%."},
+    "discrete_rtx": {"resolution": "1920x1080", "quality": "High",
+                     "resolution_scale_pct": 100, "target_fps": 60,
+                     "note": "A discrete RTX-class GPU: 60 fps at High, full resolution."},
+    "steam_deck": {"resolution": "1280x800", "quality": "Low-Medium",
+                   "resolution_scale_pct": 75, "target_fps": 30,
+                   "note": "Aspirational: 30 fps at 1280x800. Not tested; the 880M target is the one that matters."},
+}
+
+# Lighting budget: Lumen is dynamic, so the cost is lights, not lightmaps.
+LIGHT_BUDGET = {"point_lights_per_map_max": 40,
+                "spot_lights_per_map_max": 12,
+                "directional_lights_per_map_max": 2,
+                "note": "The gala ships 6 shadow lights; the hub/intro builders spawn 11 lights on the intro maps. A ripple adds the new state's lights for 12 s — budget for both sets alive at once."}
+
+# The ripple is the worst frame: two states' layers alive for ~12 s.
+RIPPLE_BUDGET = {"wave_seconds": 12, "both_states_alive": True,
+                 "extra_actor_allowance_pct": 50,
+                 "note": "During a ripple, budget 1.5x the map's actor budget. After the wave, the old state's layer unloads."}
+
+# Memory budget (Hunter's laptop: 32 GB RAM; the min spec is 16 GB).
+MEMORY_BUDGET = {"ram_gb_target": 16, "ram_gb_min": 16,
+                 "vram_gb_target": 8, "vram_gb_min": 4,
+                 "texture_streaming_pool_mb": 1024,
+                 "note": "1k textures (the asset pass) keep the streaming pool small; swap individual sets to 2k only for close-ups."}
+
+# LOD guidance for the 8 sourced Poly Haven models (assets_sourced.py).
+# No LODs are hand-made — the editor generates them (ASSETS-SOURCED.md
+# §4 step 4). This table is the target, not a measurement.
+MODEL_LOD = {
+    "street_lamp_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.1],
+                       "note": "Small, many instances — LOD 2 is a silhouette."},
+    "street_lamp_02": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.1],
+                       "note": "Same as street_lamp_01."},
+    "fire_hydrant": {"lod_count": 3, "screen_size": [1.0, 0.4, 0.1],
+                     "note": "Small prop; the 'aged' material variant is the same mesh."},
+    "metal_trash_can": {"lod_count": 3, "screen_size": [1.0, 0.4, 0.1],
+                        "note": "Same as the hydrant; the 'rust' variant is the same mesh."},
+    "wooden_crate_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                        "note": "A box. LOD 1 is a box."},
+    "planter_box_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                       "note": "A box with plants; the plants are the cost."},
+    "water_manhole_cover": {"lod_count": 1, "screen_size": [1.0],
+                            "note": "Flat, on the ground. No LOD needed."},
+    "SchoolChair_01": {"lod_count": 3, "screen_size": [1.0, 0.5, 0.15],
+                       "note": "Miami High classrooms: many instances, so LOD 2 matters."},
+}
+
+# Streaming guidance (design doc §11.2): World Partition cells per
+# district, one Data Layer per state per district.
+STREAMING = {
+    "world_partition": "One persistent map for Lakemont, streamed in cells; a chapter activates only its own playable bounds.",
+    "cells_per_district": 4,
+    "data_layers_per_district_per_state": 1,
+    "note": "Only changed content lives in a state layer (timeline_runtime.layers_for). Unchanged geometry stays in DL_Base.",
+}
+
+
+def budget_for_map(map_name):
+    """The budget row for a map, or None."""
+    return MAP_BUDGET.get(map_name)
+
+
+def stage_within_budget(stage):
+    """A stage's measured actor count vs its budget. Returns
+    (measured, budget, within) — (None, budget, None) if unmeasured."""
+    measured = STAGE_ACTORS.get(stage)
+    budget = STAGE_BUDGETS.get(stage)
+    if measured is None or budget is None:
+        return (measured, budget, None)
+    return (measured, budget, measured <= budget)
+
+
+def validate_performance():
+    """Offline checks. Returns a list of error strings (empty = ok)."""
+    errors = []
+    # Every map the level builders build has a budget row.
+    from . import anchors_beats as AB
+    from . import intro_beats as IB
+    from . import quest_beats as QB
+    from . import trials_beats as TRB
+    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS)
+    maps |= {"L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus",
+             "L_Miami1989", "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
+             "L_Anchor_Chicago1900s", "L_Trial1_Riverside2008", "L_Prologue_Gala"}
+    for m in sorted(maps):
+        if m not in MAP_BUDGET:
+            errors.append("no performance budget for map %s" % m)
+        elif MAP_BUDGET[m]["actor_budget"] <= 0:
+            errors.append("map %s has a non-positive actor budget" % m)
+    # Measured maps are within their budget; unmeasured maps say so.
+    for m, row in MAP_BUDGET.items():
+        if row["actors"] is not None and row["actors"] > row["actor_budget"]:
+            errors.append("map %s measured %d actors, over budget %d"
+                          % (m, row["actors"], row["actor_budget"]))
+        if row["actors"] is None and "Unmeasured" not in row["note"] and "Part of" not in row["note"]:
+            errors.append("map %s has no measurement and no honest note" % m)
+    # Stage totals are within budget.
+    for stage in STAGE_ACTORS:
+        measured, budget, within = stage_within_budget(stage)
+        if within is False:
+            errors.append("stage %s measured %d actors, over budget %d" % (stage, measured, budget))
+    # FPS targets: the 880M target is 30 fps, the RTX target is 60.
+    if FPS_TARGETS["radeon_880m"]["target_fps"] != 30:
+        errors.append("880M target is not 30 fps")
+    if FPS_TARGETS["discrete_rtx"]["target_fps"] != 60:
+        errors.append("RTX target is not 60 fps")
+    for hw, spec in FPS_TARGETS.items():
+        if not (0 < spec["resolution_scale_pct"] <= 100):
+            errors.append("FPS target %s has a bad resolution scale" % hw)
+    # Lighting budget: caps are positive and sane.
+    if LIGHT_BUDGET["point_lights_per_map_max"] <= 0:
+        errors.append("point light budget is not positive")
+    # LOD table covers every sourced model.
+    from . import assets_sourced as AS
+    for slug in AS.SOURCED_MODELS:
+        if slug not in MODEL_LOD:
+            errors.append("no LOD guidance for sourced model %s" % slug)
+    for slug, lod in MODEL_LOD.items():
+        if lod["lod_count"] < 1 or len(lod["screen_size"]) != lod["lod_count"]:
+            errors.append("LOD table for %s is inconsistent" % slug)
+        if lod["screen_size"][0] != 1.0:
+            errors.append("LOD table for %s does not start at screen size 1.0" % slug)
+    # Ripple budget: the wave is 12 s (matches timeline_runtime) and the
+    # allowance is 1.5x.
+    if RIPPLE_BUDGET["wave_seconds"] != 12:
+        errors.append("ripple budget wave is not 12 s")
+    if RIPPLE_BUDGET["extra_actor_allowance_pct"] != 50:
+        errors.append("ripple budget allowance is not 50%")
+    return errors

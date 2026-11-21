@@ -417,14 +417,55 @@ greybox:
   `editor_tools.py` and `echo_validate.py` do NOT port — they stay
   editor-only / offline.
 
+## Audio, menus, accessibility & performance
+
+Full plan: `Docs/audio-menus-accessibility.md`.
+
+- **Audio (`audio.py`):** 14 ambience beds (one per timeline state +
+  anchor era), 17 music cues (gala → epilogue; the elevator cue is
+  diegetic, the spider cue is silence + one note), 42 SFX events (7
+  footstep surfaces, combat noise matching `combat.py`, ripple tear,
+  headache ring, defib, helicopter, crowd), mix ducking (dialogue
+  −12 dB / −6 dB), VO placeholders for all 31 dialogue beats (no
+  recording exists), 6 audio Blueprints. **3 audio files are actually
+  on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
+  SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
+  applause (37 s). The rest of the catalogue is to-pull (freesound is
+  login-gated — no login attempted).
+- **Menus (`menus.py`):** 8 screens, a `MenuState` state machine that
+  mirrors the UMG flow, chapter select (locked chapters show their
+  number only), 3 save slots + autosave, `PlayerSettings` saved to
+  `ECHO_settings.json` (separate from the campaign save), a journal
+  viewer (Echoes / Ledger / journals / conversations / Erased), and 7
+  concrete widget build checklists — including `WBP_DialogueChoice`
+  (torn-paper panel, one button per choice bound to `D.choose(n)`,
+  timer bar for timed beats) and its pure-Python mirror
+  `DialogueWidgetState`, which does not change what a pick does.
+- **Accessibility (`accessibility.py`):** subtitles for 40 beats (31
+  dialogue + 10 narration), 4 colour-blind HUD modes with a text twin
+  for every colour, 7 flash events each with a reduced version, and
+  Story / Standard / Hard difficulty as multipliers on the existing
+  tunables (suspicion 27/45/63 %/s, timed dialogue floored at 5 s).
+- **Performance (`performance.py`):** budget rows for all 21 maps
+  (hub measured 226 actors, design 91 — corrected this pass from the
+  stale 184 / 70), FPS targets (1080p Medium 30 fps on the Radeon
+  880M, 60 fps discrete RTX), light / ripple / memory budgets, LOD
+  guidance for all 8 sourced models. The gala and Trial 1 maps are
+  honestly unmeasured offline. Still laptop steps: import the 3 OGG
+  files, build the 6 audio Blueprints and 7 UMG widgets, pull the
+  catalogue, record VO, measure the gala + Trial 1 counts.
+
 ## Known gaps (not hidden)
 
 - Dialogue picks are made in the Output Log Python console
   (`D.choose(1)`); a clickable UMG widget is a laptop Blueprint step
-  (spec above). Timed beats auto-pick on deadline.
+  (the concrete spec is in `menus.py` WIDGETS, with a pure-Python
+  mirror in `DialogueWidgetState`). Timed beats auto-pick on deadline.
 - No vehicle asset yet (A01 night drive is scaffolded; the beat walks
   the route until `BP_RiversCar` exists).
 - Hub/intro lights are spawned by the builders and retuned per beat,
   but no lighting artist pass has judged them in the editor.
 - Trial 1 look is still open: night (current `T1_LOOK`) vs the script's
-  "11 AM" morning. No HUD, no save/load UI (JSON only), no pause menu.
+  "11 AM" morning. The HUD exists as data (`hud.py`) and the save/load
+  UI + pause menu exist as specs (`menus.py` — 3 slots + autosave,
+  WBP_PauseMenu); the UMG widgets themselves are still a laptop step.

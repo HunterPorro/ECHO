@@ -1,0 +1,190 @@
+# ECHO — Audio, menus, accessibility & performance (Nov 21, 2026)
+
+This pass adds the four layers that make the game a shippable product
+rather than a playable slice: sound, menus, accessibility, and a
+performance budget. Everything is pure Python + data. No `.uasset`
+was edited, nothing ran in Unreal here, and nothing here decides
+anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
+
+## 1. Audio (`audio.py`)
+
+- **Ambience — 14 beds**, one per timeline state (S0–S5 + S1a/S1b/S2a/S3a)
+  and one per anchor era (2008 / 1989 Miami / early-1900s Chicago /
+  2010). Bright states are warm and clean; torn states are rain, fire,
+  smoke and snow. The rain bed is the most-used sound in the game.
+- **Music cues — 17**, one per story family (gala, funeral,
+  investigation, Trial 1, ripple, hope, surveillance, war, martial,
+  no-home, lockdown, convoy, spider, elevator, Miami, epilogue, noir).
+  The elevator cue is diegetic (it comes from the elevator speaker,
+  and stops when the doors open); the spider cue is silence with one
+  note per sweep; the epilogue reuses the gala theme, slower.
+- **SFX — 42 events**, one per mechanic that already exists: 7 footstep
+  surfaces (one per map), combat noise (glass +40, trip +25, gunshot
+  +100 — the same numbers as `combat.py`), ripple tear, portal hum,
+  snap-back, headache ring (rises with the meter), defib beeps (5),
+  helicopter, ram/PIT, spider scan, train collapse, crowd murmur,
+  protest chant, rain, thunder, camera shutter, applause, door creak,
+  gas hiss, match strike, keycard beep, checkpoint, quest complete /
+  expired, Echo found, UI select/back.
+- **Mixing:** dialogue ducks music −12 dB while a choice is open,
+  −6 dB while a line plays; the gala speech ducks the crowd −9 dB.
+- **VO placeholders — 31 beats**, built from the dialogue tables, so
+  the VO list can never drift from the script. Status on every line:
+  "placeholder — no recording yet". No recording exists.
+- **Audio Blueprints (laptop):** 6 — `MS_ECHO_Ambience`,
+  `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
+  `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
+
+### Actually sourced audio — 3 files, on disk
+
+`Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
+verified against the Commons API, full record in
+`Content/ECHO/Imported/Audio/MANIFEST.json`:
+
+| File | What | Duration |
+|---|---|---|
+| `rain_and_thunder.ogg` | Rain + thunder bed (S2, A2008, funeral) | 60.08 s |
+| `applause.ogg` | Applause — the gala reveal, P03 | 17.29 s |
+| `slow_applause.ogg` | Applause, slow build — the gala speech, P02 | 37.41 s |
+
+Downloaded from Wikimedia Commons without a login. One file
+(`applause.ogg`) first came down as an HTML error page — it was
+deleted and re-fetched clean; the SHA-1 in the manifest is the
+verified one. OGG Vorbis: the editor converts on import.
+
+### Still to pull (not downloaded, not claimed)
+
+`SOUND_CATALOGUE` (8 entries): BBC Sound Effects (rain, crowd —
+free for personal/educational/research, commercial release needs a
+licence), freesound.org (footsteps, paper — **login-gated, do not
+attempt a login here**), Sonniss GDC bundles (gunshots, impacts,
+helicopter), OpenGameArt / incompetech (music, CC-BY), Zapsplat free
+tier (ambience beds, attribution required). Every entry names its
+licence and its status: "to-pull".
+
+## 2. Menus (`menus.py`)
+
+- **8 screens:** main menu, pause, chapter select, settings, journal,
+  save slots, how to play, credits. A `MenuState` state machine
+  mirrors the UMG flow exactly (open / select / back), testable offline.
+- **Chapter select:** every chapter in `game_state.CHAPTERS`, unlocked
+  once reached (index <= current chapter). Locked chapters show their
+  number only — "ch. 19 — ???" — no name, no spoiler.
+- **Save slots:** 3 slots + autosave (fires at every handoff). Slot
+  files are campaign saves (`ECHO_save_slot<N>.json`); loading a
+  missing/corrupt slot starts fresh, never crashes.
+- **Settings (`PlayerSettings`):** master/music/SFX/VO/ambience
+  volumes, subtitles on/off + size 75–150% + background, difficulty,
+  colour-blind mode, photosensitivity, camera shake 0–100%, head bob,
+  headache vignette strength, reduce motion (kills shake + head bob).
+  Saved to `ECHO_settings.json` — **separate from the campaign save**,
+  so a settings change never touches a save file. Bad values clamp;
+  unknown difficulty/mode falls back to the default.
+- **Journal viewer:** the five tabs (Echoes 12 / Ledger 10 / Rivers
+  journals 8 / conversations 12 / Erased), read from the shared save.
+  Found = the collectibles flag (`echo_<id>`, `ledger_<state>`,
+  `journal_<id>`, `talked_<id>`). Unfound items show "???".
+- **Widgets — 7 concrete Blueprint build checklists** (`WIDGETS`):
+  `WBP_MainMenu`, `WBP_PauseMenu`, `WBP_ChapterSelect`, `WBP_Settings`,
+  `WBP_Journal`, `WBP_DialogueChoice`, `WBP_HUD`. Each names its
+  canvas, every element (type, anchor, text, binding), and the laptop
+  steps. The dialogue widget spec is now concrete: torn-paper panel,
+  speaker name, one button per choice bound to `D.choose(n)`, keys
+  1–4, a timer bar for timed beats (P02 10 s, T03 15 s, T3B.7 / J13.3
+  / JE.2 10 s) that closes the widget and auto-picks 1 on 0.
+  `DialogueWidgetState` is the pure-Python mirror of that widget: it
+  opens on a `ChoiceSession`, presents the same lines the console path
+  prints, and closes on pick/timeout. **The widget must not change what
+  a pick does** — `dialogue.record_choice` still does the work, and the
+  console path keeps working alongside it.
+- **How to play:** 8 entries (move/look, Timeline Sight, headache,
+  dialogue, deduction, ripples, no rollback, pause).
+
+## 3. Accessibility (`accessibility.py`)
+
+- **Subtitles — 40 beats:** all 31 dialogue beats (built from the
+  dialogue tables, with a named speaker per beat) + 10 narration
+  captions for the beats with no dialogue (I03 scripted loss, B11
+  snap-back, J08.4 Khan flash, J08.8 Isabella lives, J10.5 defib,
+  J11B.7 station collapse, J15.4 Ava's death, J17.2 Rivers remembers,
+  JE.3 black, A3B.7 fixed-point snap). JE.3 is both, so 40, not 41.
+  Subtitles are ON by default. The speaker NAME is always printed —
+  colour is decoration, never information.
+- **Colour-blind-safe HUD:** 4 modes (none / protan / deutan / tritan),
+  each remapping the three HUD colours (objective gold, suspicion,
+  state indicator). Every colour has a text twin: suspicion is a
+  number AND a word (calm / suspicious / alerted / hunting), the state
+  indicator is a name + era, the objective is a torn-paper note.
+- **Photosensitivity — 7 flash events** (ripple wave, portal launch,
+  snap-back, muzzle flash, defib shock, sight flicker, slow-mo entry),
+  each with a reduced version (fade instead of flash, max 1–3 flashes
+  per 3 s). Nothing in the game strobes by design.
+- **Difficulty — Story / Standard / Hard** as multipliers on the
+  tunables the other systems own: suspicion rate 27 / 45 / 63 %/s,
+  grip drain 0.6x / 1x / 1.4x, timed dialogue 1.5x / 1x / 0.75x
+  (never below 5 s — Hard P02 is 7.5 s), spider sweep 12 / 8 / 6 s,
+  ammo 2x / 1x / 0.75x (floored at 1). The base values stay in
+  `combat.py` / `traversal.py` / `dialogue.py`; this module only
+  returns the effective value, so a difficulty change never edits a
+  tunable.
+
+## 4. Performance (`performance.py`)
+
+- **Budget rows for all 21 maps.** Measured counts are the mock-run
+  counts (fake Unreal) — the offline proxy for "how much stuff is in
+  this map", not a frame rate. **Corrected this pass:** the hub mock
+  now spawns 226 actors (was 184 before the anchor side quests added
+  triggers) and the design stage spawns 91 (68 dressing + 23 cameras,
+  was recorded as 70). Both are still within budget (hub 226/300,
+  design 91/100). Stage totals now: intro 239/400, hub 226/300, josh
+  481/700, trials 359/500, anchors 183/300, design 91/100, all 492/600.
+  The gala and Trial 1 maps are honestly "Unmeasured offline" — no
+  mock target of their own; measure in the editor.
+- **FPS targets:** 1080p Medium, 75% resolution scale, 30 fps on the
+  Radeon 880M (Hunter's laptop — the editor runs 15–30 fps at High /
+  75% in the gala, so the packaged target is 30 at Medium); 1080p
+  High, 60 fps on a discrete RTX; 1280x800 Low-Medium, 30 fps on
+  Steam Deck (aspirational, untested).
+- **Lighting budget:** 40 point / 12 spot / 2 directional lights per
+  map max (Lumen is dynamic — baked lighting cannot survive geometry
+  swaps). **Ripple budget:** the worst frame — both states' layers
+  alive for 12 s, budget 1.5x the map's actors.
+- **Memory:** 16 GB RAM target (32 GB on the laptop), 8 GB VRAM
+  target, 1024 MB texture streaming pool (1k textures keep it small).
+- **LOD guidance** for all 8 sourced Poly Haven models (no hand-made
+  LODs — the editor generates them).
+
+## 5. What changed, file by file
+
+- **New:** `audio.py` (14 ambience beds, 17 music cues, 42 SFX, VO
+  for 31 beats, 8-entry to-pull catalogue, 3 sourced files,
+  6 audio Blueprints, `AudioSession`), `menus.py` (8 screens,
+  `MenuState`, chapter select, 3 slots + autosave, `PlayerSettings`,
+  journal viewer, 7 widget specs, `DialogueWidgetState`),
+  `accessibility.py` (40 subtitled beats, 4 colour-blind modes,
+  7 flash events, 3 difficulties), `performance.py` (21 map budgets,
+  7 stage totals, 3 FPS targets, light/ripple/memory budgets, LOD
+  table), `Docs/audio-menus-accessibility.md` (this file),
+  `Content/ECHO/Imported/Audio/` (3 OGG files + `MANIFEST.json`).
+- **Edited:** `echo_validate.py` (+4 sections: audio, menus,
+  accessibility, performance; checklist 17 → 18 steps),
+  `editor_tools.py` (checklist step 18: menus + audio; hub count
+  corrected 184 → 226, josh 410 → 481), `Docs/game-systems.md` (§15),
+  `COOPER_BUILD_NOTES.md` (§15).
+- **Bugs found by the validator while wiring this in (all fixed):**
+  the elevator music cue named J16.5, which does not exist (the glass
+  elevator is J16.2); the journal viewer used the wrong flag names
+  (Echoes are `echo_<id>`, journals `journal_<id>`, Ledger pages
+  `ledger_<state>` — not the bare ids); two flash-event reduced
+  versions were flagged by a too-strict check ("no white flash"
+  contains the word "flash" — the check now looks for "no " first);
+  the performance table carried the stale hub 184 / design 70 counts
+  (corrected to the measured 226 / 91).
+
+## 6. NOT decided here
+
+T1_LOOK stays "night". Q1–Q10 still open for Hunter. No VO was
+recorded (placeholders only — the recording is a laptop/human step,
+and the voices are Hunter's casting call). No audio file was
+downloaded for anything login-gated. The dialogue widget is a spec +
+state machine, not a `.uasset` — the Blueprint is a laptop step.
