@@ -252,9 +252,13 @@ orange fire / smoke / snow), 24 Fab / Megascans materials from
 `Kit/ASSETS.md` (each with its Fab search, `MATERIAL_OVERRIDES` hook,
 licence and priority), 68 dressing items across all 15 maps, and the
 "paper-tear" ripple look (values cited from `settings.py`).
-`cinematics.py` adds three shot lists that build real LevelSequences:
-`LS_Intro_Funeral` (360 frames, 4 shots), `LS_Josh_Elevator` (480, 5),
-`LS_Miami_Finale` (600, 5, ends on black — Q1 unresolved).
+`cinematics.py` adds shot lists that build real LevelSequences (11 now:
+`LS_Intro_Funeral` 360/4, `LS_Josh_Elevator` 480/5, `LS_Miami_Finale` 600/5
+ends on black — Q1 unresolved — plus `LS_Josh_Convoy`, `LS_Severed_Line`,
+and the cinematics-deepening six: `LS_Intro_Board` 312/4, `LS_Trial2_Fire`
+456/5, `LS_Josh_Strangers` 336/4, `LS_FAR_Bridge` 384/4, `LS_Sewer_Rise`
+360/4, `LS_Portal_Jump` 480/5 — each with a music cue, a narration
+subtitle beat, and an MRQ preset spec in `cinematics.MRQ_PRESET_SPECS`).
 `editor_tools.py` is the one-click editor side: a 16-step checklist,
 `ET.verify()` / `ET.dress_all()` / `ET.apply_palette(map, state)` /
 `ET.build_cinematics()` / `ET.render_shot(name)` / `ET.build_all()`,
@@ -374,7 +378,7 @@ mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
 never death). Counts: 550 beats in the data (522 campaign + 28
-rivers interludes), 113 subtitled, 108 VO beats / 217 lines. Test
+rivers interludes), 120 subtitled, 108 VO beats / 217 lines. Test
 cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
 
 ## Epilogue + New Game+ — the ending reads the save
@@ -393,7 +397,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (113 subtitled / 108 VO total).
+  other dialogue beat (120 subtitled / 108 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -581,7 +585,7 @@ holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
 ch. 10 Code Red Convoy (9 beats, ConvoyChase state machine), ch. 11b
 Severed Line (7 beats, traversal + set-piece framework), 7 traversal
-routes, 4 set pieces, 4 camera rails, 2 new sequences (LS_Josh_Convoy,
+routes, 7 set pieces, 7 camera rails, 2 new sequences (LS_Josh_Convoy,
 LS_Severed_Line), and the packaging port plan (12 steps, 16 Blueprints,
 blocked on vehicles/combat/traversal/npc_ai assets — see `Docs/setpieces-plan.md`).
 The Trials 2–7 pass adds:
@@ -815,7 +819,7 @@ Hub mock is now 499 actors (was 472), within the 550 budget (raised
 from 500 — 499/500 left no headroom).
 Campaign total is now **522 beats** (intro 33, Trial 1 20, Trials
 2–7 92, Josh 93, hub quests 104, anchors 33, historic 130, rescue 11,
-epilogue 6; 550 in the data with the 28 Rivers interludes), **113
+epilogue 6; 550 in the data with the 28 Rivers interludes), **120
 subtitled, 108 VO beats / 217 lines**. `T1_LOOK` stays `"night"`.
 Q1–Q10 still open for Hunter. No 1939 Germany content.
 

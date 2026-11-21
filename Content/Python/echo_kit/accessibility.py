@@ -88,6 +88,17 @@ NARRATION = {
     "JE.3": "[Black. Then, ten years later, the same speech.]",
     "A3B.7": "[You try to warn her. The fixed point snaps you back.]",
     "RV3B.6": "[The shot, heard through the window. That is all this memory shows of it.]",
+    # Cinematic narration (cinematics.CINE_META): one caption per sequence.
+    "R02": "[Rain on the roof. Black umbrellas. The chapel, in fog.]",
+    "R03": "[Red string, CCTV stills. The board is the brightest thing in the room.]",
+    "T2B.6": "[A child, asleep in the back room. The can, in the hall.]",
+    "J09.1": "[Strangers who should be his friends. He has to prove he knows them.]",
+    "J10.1": "[The armored ambulance, down the convoy road. The ram is coming.]",
+    "J12.1": "[Snow. A bridge. The van stops, the doors open.]",
+    "J14.2": "[Down the manhole. The crowd is above. The water is rising.]",
+    "J16.2": "[The glass elevator, under fire. Duck the waves, pick a floor.]",
+    "J17.4": "[The portal spins up. Dylan in, Charlie hesitating, Josh jumping.]",
+    "J19.4": "[The library, in slow motion. Then black. The outcome is not decided.]",
 }
 
 # Caption style. Speaker colours are chosen to survive the three

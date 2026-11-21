@@ -57,6 +57,25 @@ CAMERA_RAILS = {
                 "when Rivers moves.",
         "waypoints": [(-2800, -1800, 300), (-2500, -1800, 250)],
     },
+    "lab_portal_cam": {
+        "map": "L_Intro_Lab",
+        "note": "Ch. 5: holds on the lab ring, then pushes in as the "
+                "portal charges and the paper tears.",
+        "waypoints": [(0, 0, 300), (1000, 0, 300), (2000, 0, 300)],
+    },
+    "far_bridge_cam": {
+        "map": "L_Josh_FAR",
+        "note": "Ch. 12: holds on the snowy bridge, then pushes in as "
+                "the van stops and the doors open.",
+        "waypoints": [(-1800, -1200, 300), (-1500, -1000, 300),
+                      (-1200, -800, 300)],
+    },
+    "campus_lab_cam": {
+        "map": "L_Josh_Campus",
+        "note": "Ch. 17: holds on the lab door, then pushes in as the "
+                "guards breach and the portal spins up.",
+        "waypoints": [(2000, -500, 300), (2300, -200, 300), (2500, 0, 300)],
+    },
 }
 
 EVENT_KINDS = ("destruction", "camera", "slowmo", "shake", "light", "sound", "dialogue")
@@ -134,7 +153,70 @@ PIECES = {
             (5.0, "helicopter overhead", "sound", "rotor wash, then the radio"),
         ],
     },
+    "lab_portal": {
+        "map": "L_Intro_Lab",
+        "beat": "S01",
+        "note": "Ch. 5: the lab ring charges, the paper tears, the "
+                "portal opens for the first time. The surge is a state "
+                "machine (PortalSurge): charge, surge, stabilise — an "
+                "overload resets to the S01 checkpoint, never a death.",
+        "fail": ("surge overload", "reset to the S01 checkpoint, the ring cools"),
+        "events": [
+            (0.0, "hold on the lab ring", "camera", "lab_portal_cam"),
+            (1.0, "the ring charges", "sound", "portal hum rising, cables buzzing"),
+            (2.0, "paper tears around the ring", "destruction",
+             "the air tears like paper around the ring (RIPPLE_LOOK)"),
+            (3.0, "slow motion as the portal opens", "slowmo", (0.3, 2.0)),
+            (5.0, "light: portal core up", "light", ("PortalCore", 2.0)),
+            (6.0, "shake", "shake", 0.5),
+            (7.0, "Rivers: 'Time is like paper.'", "dialogue",
+             "The portal holds. For the first time, it holds."),
+        ],
+    },
+    "bridge_van": {
+        "map": "L_Josh_FAR",
+        "beat": "J12.1",
+        "note": "Ch. 12: under the snowy bridge, the van comes. "
+                "Headlights in the snow, the doors open, the F.A.R. "
+                "pickup. Spotted by the patrol and the piece resets to "
+                "the J12.1 checkpoint, never a death.",
+        "fail": ("spotted by the patrol", "reset to the J12.1 checkpoint, back under the bridge"),
+        "events": [
+            (0.0, "hold on the snowy bridge", "camera", "far_bridge_cam"),
+            (1.0, "headlights in the snow", "light", ("VanHeadlights", 1.5)),
+            (2.0, "the van stops", "sound", "brakes in the snow, engine idle"),
+            (3.0, "slow motion on the doors", "slowmo", (0.4, 1.5)),
+            (4.5, "the doors open", "destruction",
+             "snow falls off the van doors as they slide open"),
+            (5.5, "Dylan: 'Get in. Now.'", "dialogue",
+             "The van is warm. The bridge is not."),
+        ],
+    },
+    "campus_siege": {
+        "map": "L_Josh_Campus",
+        "beat": "J17.1",
+        "note": "Ch. 17: the guards breach the lab while Rivers "
+                "remembers. A BreachRun state machine: approach, "
+                "breach, hold, escape — caught in the open and the "
+                "piece resets to the J17.1 checkpoint, never a death.",
+        "fail": ("caught in the open", "reset to the J17.1 checkpoint, back behind the bench"),
+        "events": [
+            (0.0, "hold on the lab door", "camera", "campus_lab_cam"),
+            (1.0, "the door comes down", "destruction",
+             "lab door panel breaks, glass, dust"),
+            (2.0, "slow motion on the breach", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.6),
+            (4.5, "light: lab glow up", "light", ("LabGlow", 1.6)),
+            (5.5, "Rivers: 'I caused all of this.'", "dialogue",
+             "He remembers. Finally, he remembers."),
+        ],
+    },
 }
+
+# Set pieces added in the cinematics tranche (Nov 21): each carries a
+# "fail" field — the condition and the checkpoint reset — which the
+# validator requires. The four original pieces predate the field.
+NEW_PIECES = ("lab_portal", "bridge_van", "campus_siege")
 
 
 class SetPiece:
@@ -268,25 +350,133 @@ class ConvoyChase:
             ", AT THE GATES" if self.done else "")
 
 
+# ------------------------------------------------------- state machines
+# The two new set pieces are state machines, not just event lists —
+# the same shape as ConvoyChase. A fail never kills the player: it
+# resets to the piece's beat checkpoint (the "fail" field on the spec)
+# and the piece can be run again.
+class PortalSurge:
+    """The ch. 5 lab portal: charge the ring, ride the surge,
+    stabilise it. An overload resets to the S01 checkpoint."""
+
+    PHASES = ["idle", "charging", "surge", "stable"]
+
+    def __init__(self):
+        self.charge = 0.0
+        self.phase = "idle"
+        self.resets = 0
+
+    def charge_ring(self, amount):
+        """Add charge (0..100). Returns (ok, message)."""
+        if self.phase == "stable":
+            return False, "portal already stable"
+        self.charge = min(100.0, self.charge + amount)
+        self.phase = "charging"
+        return True, "ring charging: %.0f%%" % self.charge
+
+    def surge(self):
+        """The paper tears and the portal opens — only at full charge."""
+        if self.charge < 100.0:
+            return False, "ring is only at %.0f%% — keep charging" % self.charge
+        self.phase = "surge"
+        return True, "SURGE — the paper tears, the portal opens"
+
+    def stabilise(self):
+        """Hold the portal open. Only from the surge."""
+        if self.phase != "surge":
+            return False, "no surge to stabilise"
+        self.phase = "stable"
+        return True, "portal stable — time is like paper, and it holds"
+
+    def overload(self):
+        """Surge overload: reset to the S01 checkpoint, never a death."""
+        self.charge = 0.0
+        self.phase = "idle"
+        self.resets += 1
+        return True, "OVERLOAD — reset to the S01 checkpoint, the ring cools"
+
+    def status(self):
+        return "portal surge: %s, charge %.0f%%, resets %d" % (
+            self.phase, self.charge, self.resets)
+
+
+class BreachRun:
+    """The ch. 17 lab breach: approach, breach, hold, escape. Caught
+    in the open and the run resets to the J17.1 checkpoint."""
+
+    PHASES = ["approach", "breach", "hold", "escape"]
+
+    def __init__(self):
+        self.phase = "approach"
+        self.resets = 0
+        self.done = False
+
+    def breach(self):
+        """The guards come through the door."""
+        if self.phase != "approach":
+            return False, "breach already happened"
+        self.phase = "breach"
+        return True, "BREACH — the lab door comes down"
+
+    def hold(self):
+        """Hold behind the bench while Rivers remembers."""
+        if self.phase != "breach":
+            return False, "nothing to hold against yet"
+        self.phase = "hold"
+        return True, "HOLD — Rivers remembers, the guards hesitate"
+
+    def escape(self):
+        """Slip out to the portal while they hesitate."""
+        if self.phase != "hold":
+            return False, "cannot escape before the hold"
+        self.phase = "escape"
+        self.done = True
+        return True, "ESCAPE — out to the portal, the breach is behind you"
+
+    def caught(self):
+        """Caught in the open: reset to the J17.1 checkpoint."""
+        self.phase = "approach"
+        self.resets += 1
+        return True, "CAUGHT — reset to the J17.1 checkpoint, back behind the bench"
+
+    def status(self):
+        return "breach run: %s, resets %d%s" % (
+            self.phase, self.resets, ", DONE" if self.done else "")
+
+
 def validate_setpieces():
     """Offline checks. Returns a list of error strings (empty = ok)."""
+    from . import intro_beats as IB
     from . import josh_beats as JB
+    from . import trials_beats as TRB
     errors = []
+    bounds_by_map = {}
+    bounds_by_map.update(IB.MAP_BOUNDS)
+    bounds_by_map.update(JB.MAP_BOUNDS)
+    bounds_by_map.update(TRB.MAP_BOUNDS)
+
+    def _beat(beat_id):
+        return IB.beat(beat_id) or JB.beat(beat_id) or TRB.beat(beat_id)
+
     for rid, rail in CAMERA_RAILS.items():
-        if rail["map"] not in JB.MAP_BOUNDS:
+        if rail["map"] not in bounds_by_map:
             errors.append("camera rail %s names unknown map %s" % (rid, rail["map"]))
             continue
-        bounds = JB.MAP_BOUNDS[rail["map"]][:4]
+        bounds = bounds_by_map[rail["map"]][:4]
         if len(rail["waypoints"]) < 2:
             errors.append("camera rail %s has < 2 waypoints" % rid)
         for i, pt in enumerate(rail["waypoints"]):
             if not (bounds[0] <= pt[0] <= bounds[1] and bounds[2] <= pt[1] <= bounds[3]):
                 errors.append("camera rail %s waypoint %d outside bounds" % (rid, i))
     for name, spec in PIECES.items():
-        if spec["map"] not in JB.MAP_BOUNDS:
+        if spec["map"] not in bounds_by_map:
             errors.append("set piece %s names unknown map %s" % (name, spec["map"]))
-        if JB.beat(spec["beat"]) is None:
+        if _beat(spec["beat"]) is None:
             errors.append("set piece %s names unknown beat %s" % (name, spec["beat"]))
+        if name in NEW_PIECES:
+            fail = spec.get("fail")
+            if not fail or len(fail) != 2 or "checkpoint" not in fail[1]:
+                errors.append("set piece %s has no checkpoint fail state" % name)
         prev_t = -1.0
         for t, label, kind, detail in spec["events"]:
             if kind not in EVENT_KINDS:
@@ -348,4 +538,57 @@ def validate_setpieces():
         errors.append("severed_line did not play all its events")
     if piece_for_beat("J11B.7") is None or piece_for_beat("J07.1") is not None:
         errors.append("piece_for_beat is wrong for J11B.7 / J07.1")
+    # the three new pieces play their events in order and finish
+    for pname in NEW_PIECES:
+        piece = SetPiece(pname)
+        events = piece.play_all()
+        if len(events) != len(PIECES[pname]["events"]) or not piece.done:
+            errors.append("%s did not play all its events" % pname)
+        if piece_for_beat(PIECES[pname]["beat"]) is None:
+            errors.append("piece_for_beat is wrong for %s" % PIECES[pname]["beat"])
+    # PortalSurge, played offline: charge, surge, stabilise; overload resets
+    surge = PortalSurge()
+    ok, _msg = surge.surge()
+    if ok:
+        errors.append("portal surge fired below full charge")
+    ok, _msg = surge.charge_ring(60.0)
+    if not ok or surge.charge != 60.0:
+        errors.append("portal charge did not reach 60%%")
+    ok, _msg = surge.charge_ring(40.0)
+    if not ok:
+        errors.append("portal charge did not reach 100%%")
+    ok, _msg = surge.surge()
+    if not ok or surge.phase != "surge":
+        errors.append("portal surge did not fire at full charge")
+    ok, _msg = surge.stabilise()
+    if not ok or surge.phase != "stable":
+        errors.append("portal did not stabilise after the surge")
+    surge2 = PortalSurge()
+    surge2.charge_ring(100.0)
+    surge2.surge()
+    ok, _msg = surge2.overload()
+    if not ok or surge2.phase != "idle" or surge2.charge != 0.0 or surge2.resets != 1:
+        errors.append("portal overload did not reset to the S01 checkpoint")
+    # BreachRun, played offline: breach, hold, escape; caught resets
+    run = BreachRun()
+    ok, _msg = run.hold()
+    if ok:
+        errors.append("breach run held before the breach")
+    ok, _msg = run.breach()
+    if not ok or run.phase != "breach":
+        errors.append("breach run did not breach")
+    ok, _msg = run.escape()
+    if ok:
+        errors.append("breach run escaped before the hold")
+    ok, _msg = run.hold()
+    if not ok or run.phase != "hold":
+        errors.append("breach run did not hold")
+    ok, _msg = run.escape()
+    if not ok or not run.done:
+        errors.append("breach run did not escape")
+    run2 = BreachRun()
+    run2.breach()
+    ok, _msg = run2.caught()
+    if not ok or run2.phase != "approach" or run2.resets != 1:
+        errors.append("breach run caught did not reset to the J17.1 checkpoint")
     return errors

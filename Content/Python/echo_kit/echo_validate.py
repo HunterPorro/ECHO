@@ -894,6 +894,19 @@ def _cinematics():
     check(CIN.sequence_frames("LS_Miami_Finale") == 600, "Miami finale is not 600 frames")
     check(CIN.sequence_frames("LS_Josh_Convoy") == 480, "convoy is not 480 frames")
     check(CIN.sequence_frames("LS_Severed_Line") == 360, "severed line is not 360 frames")
+    check(len(CIN.SEQUENCES) == 11, "cinematics are %d, expected 11" % len(CIN.SEQUENCES))
+    check(len(CIN.CINE_META) == 11 and len(CIN.MRQ_PRESET_SPECS) == 11,
+          "cinematic meta / MRQ specs do not cover all 11 sequences")
+    check(CIN.sequence_frames("LS_Intro_Board") == 312, "board is not 312 frames")
+    check(CIN.sequence_frames("LS_Trial2_Fire") == 456, "trial 2 fire is not 456 frames")
+    check(CIN.sequence_frames("LS_Josh_Strangers") == 336, "strangers is not 336 frames")
+    check(CIN.sequence_frames("LS_FAR_Bridge") == 384, "FAR bridge is not 384 frames")
+    check(CIN.sequence_frames("LS_Sewer_Rise") == 360, "sewer rise is not 360 frames")
+    check(CIN.sequence_frames("LS_Portal_Jump") == 480, "portal jump is not 480 frames")
+    check(CIN.CINE_META["LS_Portal_Jump"]["music_cue"] == "ripple",
+          "portal jump does not use the ripple cue")
+    check(CIN.MRQ_PRESET_SPECS["LS_Intro_Board"]["preset"] == "MRQ_LS_Intro_Board_1080p_Draft",
+          "board MRQ preset name is wrong")
     # the Miami finale's last shot is black (Q1 unresolved, by design)
     check(CIN.shot_list("LS_Miami_Finale")[-1]["label"] == "black",
           "Miami finale does not end on black")
@@ -920,7 +933,10 @@ def _editor_tools():
               "offline dress_all counts do not match the dressing data")
     check(ET.build_cinematics() == {"LS_Intro_Funeral": 360, "LS_Josh_Elevator": 480,
                                      "LS_Miami_Finale": 600, "LS_Josh_Convoy": 480,
-                                     "LS_Severed_Line": 360},
+                                     "LS_Severed_Line": 360, "LS_Intro_Board": 312,
+                                     "LS_Trial2_Fire": 456, "LS_Josh_Strangers": 336,
+                                     "LS_FAR_Bridge": 384, "LS_Sewer_Rise": 360,
+                                     "LS_Portal_Jump": 480},
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
@@ -2043,8 +2059,8 @@ def _traversal():
 def _setpieces():
     print("-- set pieces: convoy chase, Severed Line, camera rails --")
     FAILURES.extend(SP.validate_setpieces())
-    check(len(SP.PIECES) == 4, "set pieces are %d, expected 4" % len(SP.PIECES))
-    check(len(SP.CAMERA_RAILS) == 4, "camera rails are %d, expected 4" % len(SP.CAMERA_RAILS))
+    check(len(SP.PIECES) == 7, "set pieces are %d, expected 7" % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 7, "camera rails are %d, expected 7" % len(SP.CAMERA_RAILS))
     # the convoy chase, played offline: ram, PIT, defib, helicopter, gates
     chase = SP.ConvoyChase()
     check(chase.phase == "approach" and chase.speed == SP.CONVOY_SPEED_START,
@@ -2118,7 +2134,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 113, "subtitled beats are %d, expected 113" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 120, "subtitled beats are %d, expected 120" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -2578,7 +2594,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready + vo script")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready + vo script + cinematics deepening + setpieces deepening")
     return 0
 
 

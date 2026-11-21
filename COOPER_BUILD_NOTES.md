@@ -2121,3 +2121,67 @@ and AM-01–AM-04 in PIE (every case NOT RUN); record VO — the
 script is ready to record from, starting at P02 (VO-06). The 429
 does not block the laptop: the files are already on disk in the
 repo. Everything in "Still needs the laptop" from §33 still stands.
+
+## §35 — Cinematics deepening + set pieces deepening (Nov 21; this tranche)
+
+Hunter: "Run 10 more sprints" — sprint 1 of 10.
+
+**Cinematics (6 new, 11 total):** `LS_Intro_Board` (ch. 2 / R03,
+312f, 4 shots), `LS_Trial2_Fire` (6b / T2B.6, 456f, 5),
+`LS_Josh_Strangers` (9 / J09.1, 336f, 4), `LS_FAR_Bridge`
+(12 / J12.1, 384f, 4), `LS_Sewer_Rise` (14 / J14.2, 360f, 4),
+`LS_Portal_Jump` (17 / J17.4, 480f, 5). Each has a `CINE_META`
+entry (music cue from `audio.MUSIC_CUES`, narration subtitle beat)
+and an MRQ preset spec in `cinematics.MRQ_PRESET_SPECS`
+(`MRQ_<name>_1080p_Draft`, 1920×1080, 24 fps, EXR, burn-in — specs,
+not existing presets; `editor_tools.render_shot()` already prints
+the exact command once created). Portal Jump ends on white portal
+light — it never shows Miami and never decides Q1. Trial 2 Fire
+shows the asleep child, never in danger on camera; the save choice
+is gameplay (T2B.6), not staged. 10 new narration captions in
+`accessibility.NARRATION` (21 total); subtitled beats 113 → 120
+(four new narration beats are also dialogue beats: R02, T2B.6,
+J09.1, plus JE.3 which was already both — my first pin said 123,
+the validator measured 120, and the pins were corrected to the
+measured number). Full shot tables in `Docs/cinematics-plan.md`.
+
+**Set pieces (3 new, 7 total; rails 4 → 7):** `lab_portal` (S01 /
+`L_Intro_Lab`), `bridge_van` (J12.1 / `L_Josh_FAR`), `campus_siege`
+(J17.1 / `L_Josh_Campus`), each with a `fail` field (condition +
+checkpoint reset, validator-required) and a new camera rail.
+Two new state machines, same shape as `ConvoyChase`:
+`PortalSurge` (charge to 100% → surge → stabilise; overload resets
+to the S01 checkpoint) and `BreachRun` (approach → breach → hold →
+escape; caught resets to the J17.1 checkpoint). A fail never kills
+the player. The validator now checks rails and set-piece beats
+against the intro + Josh + trials bounds/beat tables (previously
+Josh only — a Trial 2 cinematic or an intro-lab set piece would
+have failed as "unknown map"), and plays all three new pieces plus
+both state machines offline. New QA cases CN-01–CN-06 / SP2-01–
+SP2-03, all NOT RUN.
+
+**Validators (all green after this tranche):**
+- `py_compile` on the whole kit — OK.
+- `echo_validate.py` — PASSED (new sections named in the PASSED
+  summary: cinematics deepening + setpieces deepening; pins: 11
+  sequences, 11 meta + 11 MRQ specs, 7 pieces, 7 rails, 120 subtitled).
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `mock_run.py` — 0 failures on every target (all 492, slice 905,
+  slice2 536, slice3 536, historic 926, josh 536, trials 479,
+  anchors 312, trial1 617, hub 499, design 137, ripple).
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape;
+  doc-count claims re-pinned to 120 subtitled).
+
+**Counts after this tranche:** 522 campaign beats (unchanged — no
+beats added), 550 in the data with the 28 Rivers interludes; 11
+cinematics, 7 set pieces, 7 camera rails, 120 subtitled, 108 VO
+beats / 217 lines (placeholders only). No new maps, chapters, or
+assets.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 30 after this commit); build the 11 sequences in the editor,
+create the 11 MRQ presets from the specs, render each Draft, and
+judge framing in the renders (CN-01–CN-06); build the 3 new pieces
+in PIE with their camera rails and Chaos destruction geometry
+(SP2-01–SP2-03). Everything in "Still needs the laptop" from §34
+still stands.

@@ -217,7 +217,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (113 subtitled, 108 VO) — the 21 historic dialogue beats
+   ARE covered (120 subtitled, 108 VO) — the 21 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in
@@ -401,3 +401,16 @@ that caught it.
 | AM-02 | Journal filter by timeline state | Open the journal, filter to S1: the Ledger tab shows only the S1 page; the Erased tab shows only moves touching S1; Echoes, journals, field notes and conversations are unchanged | NOT RUN |
 | AM-03 | Audio mix sliders wired to settings | In Settings, move Master to 50 and Music to 40: the AudioSession volumes read 50 / 40, and the preview row shows music ducked −12 dB on a dialogue choice | NOT RUN |
 | AM-04 | Subtitle preview | In Settings, turn subtitles off: no captions show. Turn them on at 150%: the P02 caption shows as Rivers, at 150%, with the gold speaker colour and the dark background; the speaker name is always printed | NOT RUN |
+
+### Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun
+| # | Case | How | Status |
+|---|---|---|---|
+| CN-01 | Board cinematic renders | Build `LS_Intro_Board` in the editor, create `MRQ_LS_Intro_Board_1080p_Draft` from the spec, render Draft: 4 shots, 312 frames, the board is the brightest thing in the room, the address shot lands on Rivers | NOT RUN |
+| CN-02 | Trial 2 fire cinematic renders | Build `LS_Trial2_Fire`, render Draft: 5 shots, 456 frames, the child is shown asleep and never in danger on camera, the choice shot holds on Rivers | NOT RUN |
+| CN-03 | Strangers + FAR Bridge cinematics render | Build `LS_Josh_Strangers` and `LS_FAR_Bridge`, render Draft: strangers 4 shots / 336 frames with the Ava 85 mm shot, bridge 4 shots / 384 frames with the van headlights at 1.5 | NOT RUN |
+| CN-04 | Sewer Rise + Portal Jump cinematics render | Build `LS_Sewer_Rise` and `LS_Portal_Jump`, render Draft: sewer 4 shots / 360 frames, portal 5 shots / 480 frames ending on white portal light — Miami is never shown, Q1 is not decided | NOT RUN |
+| CN-05 | Music cues + narration captions play | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (investigation / war / hope / martial / noir / ripple) and the narration caption shows for the sequence's beat | NOT RUN |
+| CN-06 | MRQ presets exist for all 11 sequences | In the editor, all 11 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
+| SP2-01 | Lab portal set piece in PIE | Play S01: the ring charges, the paper tears, slow motion on the opening, portal core light to 2.0; force an overload: the piece resets to the S01 checkpoint, never a death | NOT RUN |
+| SP2-02 | Bridge van set piece in PIE | Play J12.1: headlights in the snow, the van stops, slow motion on the doors, Dylan's line; get spotted: the piece resets to the J12.1 checkpoint, back under the bridge | NOT RUN |
+| SP2-03 | Campus siege set piece in PIE | Play J17.1: the door comes down, slow motion on the breach, lab glow to 1.6, Rivers' line; get caught in the open: the run resets to the J17.1 checkpoint, back behind the bench | NOT RUN |

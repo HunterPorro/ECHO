@@ -141,6 +141,133 @@ SEQUENCES = {
             ("collapse", (288, 360), (1750, -2400, 400), (2000, -2400, 350),
              (2000, -2000, 120), (2000, -2000, 120), 24, 2.8, "crane", None, "TrainSparks 0.3"),
         ]},
+    "LS_Intro_Board": {
+        "map": "L_Intro_RiversHome", "chapter": "2", "beat": "R03",
+        "mockup": "03-investigation-board (mockup 03, Rivers at the board)",
+        "note": "The investigation board, ch. 2: red string, CCTV stills, "
+                "the tip-line number on the news. No dialogue in the "
+                "sequence — the deduction puzzle is gameplay (R03).",
+        "shots": [
+            ("wide", (0, 72), (-200, -600, 300), (200, -400, 250),
+             (1600, -650, 100), (1600, -650, 100), 24, 2.8, "crane", None, "BoardLamp 1.0"),
+            ("board", (72, 168), (1200, -300, 220), (1400, -500, 200),
+             (1600, -650, 120), (1600, -650, 120), 35, 2.8, "dolly", None, "BoardLamp 1.3"),
+            ("stills", (168, 240), (1400, -800, 200), (1500, -700, 180),
+             (1600, -650, 120), (1600, -650, 120), 85, 2.0, "static", None, "BoardLamp 1.6"),
+            ("address", (240, 312), (1000, 0, 250), (1200, -300, 220),
+             (1600, -650, 100), (1600, -650, 100), 35, 2.8, "dolly", "Rivers", "BoardLamp 1.0"),
+        ]},
+    "LS_Trial2_Fire": {
+        "map": "L_Trial2_Riverside1978", "chapter": "6b", "beat": "T2B.6",
+        "mockup": "none yet — Trial 2 tenement fire (set-piece board)",
+        "note": "Trial 2, ch. 6b: the tenement before the fire, the hall "
+                "in smoke, the child asleep in the back room, the can in "
+                "the hall. The save choice is gameplay (T2B.6), not staged.",
+        "shots": [
+            ("street", (0, 96), (-2000, -1000, 300), (-1500, -500, 250),
+             (-1500, 0, 120), (-1500, 0, 120), 24, 2.8, "dolly", None, "TenementDusk 1.0"),
+            ("tenement", (96, 192), (-1800, 500, 250), (-1500, 200, 220),
+             (-1500, 0, 150), (-1500, 0, 150), 35, 2.8, "crane", None, "TenementDusk 1.2"),
+            ("hall", (192, 288), (-1700, -200, 220), (-1500, -100, 200),
+             (-1500, 500, 120), (-1500, 500, 120), 50, 2.0, "static", None, "HallSmoke 1.0"),
+            ("child", (288, 384), (-1600, 800, 220), (-1500, 600, 200),
+             (-1500, 500, 100), (-1500, 500, 100), 85, 2.0, "static", None, "HallSmoke 0.6"),
+            ("choice", (384, 456), (-1200, 300, 250), (-1500, 500, 220),
+             (-1500, 500, 120), (-1500, 500, 120), 35, 2.8, "dolly", "Rivers", "HallSmoke 1.0"),
+        ]},
+    "LS_Josh_Strangers": {
+        "map": "L_Josh_Riverside", "chapter": "9", "beat": "J09.1",
+        "mockup": "none yet — Josh meets Dylan, Charlie and Ava, who do not know him",
+        "note": "Ch. 9: strangers who should be his friends. Memory "
+                "persuasion is gameplay (J09.1) — the sequence holds on "
+                "the faces while Josh proves he knows them.",
+        "shots": [
+            ("street", (0, 96), (1000, 1000, 300), (1200, 1200, 250),
+             (1500, 1500, 120), (1500, 1500, 120), 24, 2.8, "dolly", None, "StreetOvercast 1.0"),
+            ("faces", (96, 192), (1300, 1300, 220), (1400, 1400, 200),
+             (1500, 1500, 150), (1500, 1500, 150), 50, 2.0, "static", "Josh", "StreetOvercast 1.0"),
+            ("ava", (192, 264), (1600, 1200, 220), (1500, 1300, 200),
+             (1500, 1500, 150), (1500, 1500, 150), 85, 2.0, "static", "Ava", "StreetOvercast 0.8"),
+            ("believe", (264, 336), (1200, 1700, 250), (1400, 1600, 220),
+             (1500, 1500, 120), (1500, 1500, 120), 35, 2.8, "dolly", None, "StreetOvercast 1.2"),
+        ]},
+    "LS_FAR_Bridge": {
+        "map": "L_Josh_FAR", "chapter": "12", "beat": "J12.1",
+        "mockup": "none yet — the snowy bridge, the van, the F.A.R. pickup",
+        "note": "Ch. 12: under the snowy bridge, with comms. The van "
+                "stops, the doors open. Snow, headlights, breath in the cold.",
+        "shots": [
+            ("snow", (0, 96), (-1800, -1300, 300), (-1600, -1100, 250),
+             (-1500, -1000, 120), (-1500, -1000, 120), 24, 2.8, "dolly", None, "BridgeSnow 1.0"),
+            ("bridge", (96, 192), (-1700, -800, 250), (-1500, -900, 220),
+             (-1500, -1000, 120), (-1500, -1000, 120), 35, 2.8, "crane", None, "BridgeSnow 1.0"),
+            ("van", (192, 288), (-1200, -1200, 300), (-1400, -1000, 250),
+             (-1500, -1000, 120), (-1500, -1000, 120), 50, 2.0, "static", None, "VanHeadlights 1.5"),
+            ("doors", (288, 384), (-1600, -700, 220), (-1500, -900, 200),
+             (-1500, -1000, 100), (-1500, -1000, 100), 35, 2.8, "dolly", "Dylan", "VanHeadlights 1.0"),
+        ]},
+    "LS_Sewer_Rise": {
+        "map": "L_Josh_Sewers", "chapter": "14", "beat": "J14.2",
+        "mockup": "none yet — down the manhole, the water rising",
+        "note": "Ch. 14: down the manhole, guided by Charlie's friend. "
+                "The crowd is above, the water is rising below.",
+        "shots": [
+            ("manhole", (0, 96), (1200, -500, 300), (1400, -200, 250),
+             (1500, 0, 100), (1500, 0, 100), 24, 2.8, "crane", None, "SewerLamp 1.0"),
+            ("water", (96, 192), (1600, 300, 220), (1500, 100, 200),
+             (1500, 0, 80), (1500, 0, 80), 35, 2.8, "dolly", None, "SewerLamp 0.8"),
+            ("guide", (192, 288), (1300, 500, 220), (1500, 200, 200),
+             (1500, 0, 120), (1500, 0, 120), 50, 2.0, "static", "Charlie", "SewerLamp 1.2"),
+            ("rise", (288, 360), (1700, -300, 250), (1500, -100, 220),
+             (1500, 0, 60), (1500, 0, 60), 24, 2.8, "handheld", "Josh", "SewerLamp 0.6"),
+        ]},
+    "LS_Portal_Jump": {
+        "map": "L_Josh_Campus", "chapter": "17", "beat": "J17.4",
+        "mockup": "none yet — the portal spins up, the jump to 1989",
+        "note": "Ch. 17: the portal spins up on 1992 Jan 1 (as written, "
+                "dates flagged not reconciled), Dylan is pushed in, "
+                "Charlie hesitates, Josh jumps. Ends on white portal "
+                "light — it never shows Miami, and never decides Q1.",
+        "shots": [
+            ("lab", (0, 96), (2000, -500, 300), (2200, -200, 250),
+             (2500, 0, 150), (2500, 0, 150), 24, 2.8, "dolly", None, "LabGlow 1.0"),
+            ("portal", (96, 192), (2300, 300, 250), (2400, 100, 220),
+             (2500, 0, 200), (2500, 0, 200), 35, 2.8, "crane", None, "PortalCore 1.5"),
+            ("push", (192, 288), (2400, -300, 220), (2500, -100, 200),
+             (2500, 0, 120), (2500, 0, 120), 50, 2.0, "static", "Dylan", "PortalCore 1.8"),
+            ("jump", (288, 384), (2500, 500, 250), (2500, 200, 220),
+             (2500, 0, 150), (2500, 0, 150), 35, 2.8, "handheld", "Josh", "PortalCore 2.0"),
+            ("white", (384, 480), (2500, 0, 220), (2500, 0, 220),
+             (2500, 0, 150), (2500, 0, 150), 50, 2.0, "static", None, "PortalCore 2.0"),
+        ]},
+}
+
+# Per-sequence presentation: the music cue (audio.MUSIC_CUES), the
+# narration subtitle beat (accessibility.NARRATION), and the MRQ
+# preset spec to create on the laptop. Presets do NOT exist yet for
+# any of the 11 sequences in SEQUENCES — the spec is the build
+# instruction (copy MRQ_Gala_1080p_Draft, point it at the sequence,
+# same 1080p / 24 fps / EXR settings). render_shot() in editor_tools
+# already prints the exact command once the preset is created.
+CINE_META = {
+    "LS_Intro_Funeral": {"music_cue": "funeral", "subtitle_beat": "R02"},
+    "LS_Josh_Elevator": {"music_cue": "elevator", "subtitle_beat": "J16.2"},
+    "LS_Miami_Finale": {"music_cue": "miami", "subtitle_beat": "J19.4"},
+    "LS_Josh_Convoy": {"music_cue": "convoy", "subtitle_beat": "J10.1"},
+    "LS_Severed_Line": {"music_cue": "war", "subtitle_beat": "J11B.7"},
+    "LS_Intro_Board": {"music_cue": "investigation", "subtitle_beat": "R03"},
+    "LS_Trial2_Fire": {"music_cue": "war", "subtitle_beat": "T2B.6"},
+    "LS_Josh_Strangers": {"music_cue": "hope", "subtitle_beat": "J09.1"},
+    "LS_FAR_Bridge": {"music_cue": "martial", "subtitle_beat": "J12.1"},
+    "LS_Sewer_Rise": {"music_cue": "noir", "subtitle_beat": "J14.2"},
+    "LS_Portal_Jump": {"music_cue": "ripple", "subtitle_beat": "J17.4"},
+}
+
+MRQ_PRESET_SPECS = {
+    name: {"preset": "MRQ_%s_1080p_Draft" % name, "resolution": (1920, 1080),
+           "fps": 24, "format": "EXR", "burn_in": True,
+           "note": "Copy MRQ_Gala_1080p_Draft, point it at /Game/ECHO/Cinematics/%s" % name}
+    for name in SEQUENCES
 }
 
 MOVES = {"static", "dolly", "crane", "arc", "handheld"}
@@ -211,12 +338,37 @@ def validate_cinematics():
     try:
         from . import intro_beats as IB
         from . import josh_beats as JB
+        from . import trials_beats as TRB
         bounds = {}
         bounds.update(IB.MAP_BOUNDS)
         bounds.update(JB.MAP_BOUNDS)
+        bounds.update(TRB.MAP_BOUNDS)
     except Exception as exc:
         errors.append("cinematic bounds check failed: %s" % exc)
         bounds = {}
+    try:
+        from . import accessibility as AC
+        from . import audio as AU
+    except Exception as exc:
+        errors.append("cinematic meta check failed: %s" % exc)
+        AC = AU = None
+    for name, spec in SEQUENCES.items():
+        if name not in CINE_META:
+            errors.append("cinematic %s has no CINE_META entry" % name)
+        else:
+            meta = CINE_META[name]
+            if AU is not None and meta["music_cue"] not in AU.MUSIC_CUES:
+                errors.append("cinematic %s music cue %s unknown"
+                              % (name, meta["music_cue"]))
+            if AC is not None and meta["subtitle_beat"] not in AC.NARRATION:
+                errors.append("cinematic %s subtitle beat %s has no narration caption"
+                              % (name, meta["subtitle_beat"]))
+        if name not in MRQ_PRESET_SPECS:
+            errors.append("cinematic %s has no MRQ preset spec" % name)
+        else:
+            pspec = MRQ_PRESET_SPECS[name]
+            if pspec["preset"] != "MRQ_%s_1080p_Draft" % name or pspec["fps"] != FPS:
+                errors.append("cinematic %s MRQ preset spec is wrong" % name)
     for name, spec in SEQUENCES.items():
         if spec["map"] not in bounds:
             errors.append("cinematic %s names unknown map %s" % (name, spec["map"]))
