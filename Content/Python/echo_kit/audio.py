@@ -250,6 +250,7 @@ FOOTSTEP_SURFACES = {
     "L_Anchor_Bodega2010": "footstep_wood",
     "L_Anchor_RobberyNight": "footstep_carpet",
     "L_Anchor_Chicago1900s": "footstep_wood",
+    "L_Rivers_Office": "footstep_marble",
     "L_Trial2_Riverside1978": "footstep_asphalt_wet",
     "L_Trial3_Midtown1990s": "footstep_carpet",
     "L_Trial4_Elevated1960s": "footstep_metal",
@@ -420,6 +421,7 @@ def vo_lines():
     from . import josh_beats as JB
     from . import quest_beats as QB
     from . import rescue_anchors as RB
+    from . import rivers_beats as RVB
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
     out = {}
@@ -431,6 +433,7 @@ def vo_lines():
                           (RB.DIALOGUE, "tag_text_response"),
                           (HB.DIALOGUE, "tag_text_response"),
                           (EP.DIALOGUE, "tag_text_response"),
+                          (RVB.DIALOGUE, "tag_text_response"),
                           (T1B.DIALOGUE, "tag_text_response")):
         for bid, raw in source.items():
             try:
@@ -500,8 +503,9 @@ def validate_audio():
     # Footstep surfaces: every map the level builders build has one.
     from . import intro_beats as IB
     from . import quest_beats as QB
+    from . import rivers_beats as RVB
     from . import trials_beats as TRB
-    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS)
+    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS) | set(RVB.MAP_BOUNDS)
     maps |= {"L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus",
              "L_Miami1989", "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
              "L_Anchor_Chicago1900s", "L_Trial1_Riverside2008", "L_Prologue_Gala"}
@@ -527,13 +531,14 @@ def validate_audio():
     from . import historic_beats as HB
     from . import josh_beats as JB
     from . import rescue_anchors as RB
+    from . import rivers_beats as RVB
     from . import trial1_beats as T1B
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
                       + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE)
-                      + len(HB.DIALOGUE) + len(EP.DIALOGUE))
+                      + len(HB.DIALOGUE) + len(EP.DIALOGUE) + len(RVB.DIALOGUE))
     dialogue_beats = (set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE)
                       | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE)
-                      | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE))
+                      | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE) | set(RVB.DIALOGUE))
     missing_vo = dialogue_beats - set(lines)
     if missing_vo:
         errors.append("VO missing dialogue beats %s" % sorted(missing_vo))

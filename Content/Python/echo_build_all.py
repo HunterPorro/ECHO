@@ -61,6 +61,9 @@ import echo_kit.anchors_levels  # noqa: E402
 import echo_kit.historic_beats  # noqa: E402
 import echo_kit.historic_runtime  # noqa: E402
 import echo_kit.historic_levels  # noqa: E402
+import echo_kit.rivers_beats  # noqa: E402
+import echo_kit.rivers_runtime  # noqa: E402
+import echo_kit.rivers_levels  # noqa: E402
 import echo_kit.collectibles  # noqa: E402
 import echo_kit.hud  # noqa: E402
 import echo_kit.visual_design  # noqa: E402
@@ -81,6 +84,7 @@ for _m in (echo_kit.settings, echo_kit.util, echo_kit.materials, echo_kit.gala, 
            echo_kit.trials_beats, echo_kit.trials_levels, echo_kit.hud,
            echo_kit.anchors_beats, echo_kit.anchors_levels,
            echo_kit.historic_beats, echo_kit.historic_levels,
+           echo_kit.rivers_beats, echo_kit.rivers_levels,
            echo_kit.collectibles,
            echo_kit.visual_design, echo_kit.cinematics, echo_kit.editor_tools,
            echo_kit.main):     # (trial1_runtime, intro_runtime and quest_runtime are not reloaded:

@@ -161,6 +161,15 @@ PATROLS = {
                     "waypoints": [(0, 100, 120), (0, -100, 120)]},
     "anchors_agent": {"mode": "loop", "speed": 100.0, "pause": 2.0,
                       "waypoints": [(800, -300, 120), (1000, 300, 120), (800, 0, 120)]},
+    # Rivers' office (L_Rivers_Office): the aide who takes the order,
+    # the guard on the boardroom door, the assistant on the terrace.
+    # Waypoints stay inside the office bounds (-2000..2000, -1500..1500).
+    "rivers_aide": {"mode": "loop", "speed": 70.0, "pause": 3.0,
+                    "waypoints": [(-600, 100, 120), (-400, 300, 120), (-800, 300, 120)]},
+    "rivers_guard": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                     "waypoints": [(-1700, -400, 120), (-1700, 400, 120), (-1900, 0, 120)]},
+    "rivers_assistant": {"mode": "loop", "speed": 80.0, "pause": 3.0,
+                         "waypoints": [(1700, 300, 120), (1700, -300, 120), (1900, 0, 120)]},
 }
 
 # Follow / escort routes, as waypoint lists the NPC walks in order.

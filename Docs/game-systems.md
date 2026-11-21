@@ -350,6 +350,33 @@ QUESTS.extend(HISTORIC_QUESTS)`. The quests are playable through
 the historic director today without the append; the append only
 puts them in the hub quest list.
 
+## Rivers interludes RV1–RV4 — play as Rivers, memories only
+
+Full plan: `Docs/rivers-plan.md`. Built Nov 21, 2026. The one
+perspective the game never plays is Rivers' own: RV1 "The Founder"
+(after Josh ch. 8, S2, office — founds the Death Squad), RV2 "The
+City" (after ch. 12, S3, office — the wall becomes law), RV3 "The
+Ambush" (after ch. 15, S0, robbery-night map — the night from his
+side), RV4 "The Letter" (after ch. 19, S5, lab — the final
+recording). 28 beats, 28 triggers, 7 each. Unlocks need the Josh
+chapter (`game_state.chapter_reached`) AND the field rig (ch. 13b) —
+the archive is where Josh watches them. Return shifts hand back to
+the unlock chapter on its map. Memories, not edits: no timeline
+move, no micro-ripple, no fixed-point touch, no `gs.chapter` set
+(validator-enforced). The choices are real: RV1B.3 give/hold the
+order → `rivers_order_given` (read by RV2B.2) / `rivers_order_held`;
+RV2B.2 sign/refuse → `rivers_signed_ruling` / `rivers_refused_ruling`;
+RV3B.4 wait/go in; RV4B.3 record/burn. Three puzzles (units link,
+signal pick, lab-steps order), three recordings as collectibles in
+the module. RV3B.6 reports the shot, never stages it. One new map,
+`L_Rivers_Office` (4 districts, 10 props, 3 mannequins, 4 lights;
+mock rivers 92 actors, 0 failures); RV3/RV4 reuse the robbery-night
+and lab maps. Director `rivers_runtime.py` mirrors
+`anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
+never death). Counts: 474 beats in the data (446 campaign + 28
+rivers interludes), 97 subtitled, 92 VO beats / 185 lines. Test
+cases RV-01–RV-05 in `Docs/qa-playtest.md`, all NOT RUN.
+
 ## Epilogue + New Game+ — the ending reads the save
 
 Full plan: `Docs/epilogue-plan.md`. Built Nov 21, 2026. After JE.3
@@ -366,7 +393,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (92 subtitled / 88 VO total).
+  other dialogue beat (97 subtitled / 92 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -467,7 +494,9 @@ mannequins), so the hub budget went 300 → 450 (via 400). Intro mock
 their triggers/notes). Design mock
 111 (88 dressing + 23 cameras), budget 100 → 120. 446 beats total
 (intro 33, Trial 1 20, Trials 2–7 74, Josh 93, hub quests 86,
-anchors 33, historic 90, rescue 11, epilogue 6). Full test plan:
+anchors 33, historic 90, rescue 11, epilogue 6) — the campaign total
+the audit pins; the 28 Rivers interludes sit outside it (474 beats
+in the data). Full test plan:
 `Docs/qa-playtest.md` — per-chapter cases, per-system regression,
 known gaps, bug-tracker template. Nothing in it is a playtest
 result: no chapter has run in Unreal yet.
@@ -617,7 +646,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   diegetic, the spider cue is silence + one note), 42 SFX events (7
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd), mix ducking (dialogue
-  −12 dB / −6 dB), VO placeholders for all 83 dialogue beats + 5 encounter barks (88 beats total; no
+  −12 dB / −6 dB), VO placeholders for all 87 dialogue beats + 5 encounter barks (92 beats total; no
   recording exists), 6 audio Blueprints. **3 audio files are actually
   on disk** (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow

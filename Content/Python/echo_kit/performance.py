@@ -78,6 +78,8 @@ MAP_BUDGET = {
                          "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
                         "note": "Part of the anchors stage (312 actors across 5 maps)."},
+    "L_Rivers_Office": {"actors": 92, "actor_budget": 120,
+                        "note": "Mock rivers: 92 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_China105": {"actors": 66, "actor_budget": 100,
                             "note": "Mock historic per-map build: 66 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_Florence1478": {"actors": 68, "actor_budget": 100,
@@ -106,10 +108,10 @@ MAP_BUDGET = {
 # cameras only — the mock spawns 111).
 STAGE_ACTORS = {"intro": 288, "hub": 444, "josh": 536, "trials": 425,
                 "anchors": 312, "design": 111, "all": 492,
-                "historic": 631, "trial1": 617}
+                "historic": 631, "trial1": 617, "rivers": 92}
 STAGE_BUDGETS = {"intro": 400, "hub": 500, "josh": 700, "trials": 500,
                  "anchors": 350, "design": 120, "all": 600,
-                 "historic": 700, "trial1": 700}
+                 "historic": 700, "trial1": 700, "rivers": 150}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {
@@ -198,8 +200,9 @@ def validate_performance():
     from . import anchors_beats as AB
     from . import intro_beats as IB
     from . import quest_beats as QB
+    from . import rivers_beats as RVB
     from . import trials_beats as TRB
-    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS)
+    maps = set(IB.MAP_BOUNDS) | set(QB.MAP_BOUNDS) | set(TRB.MAP_BOUNDS) | set(RVB.MAP_BOUNDS)
     maps |= {"L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus",
              "L_Miami1989", "L_Anchor_Bodega2010", "L_Anchor_RobberyNight",
              "L_Anchor_Chicago1900s", "L_Anchor_Changan", "L_Anchor_Steppe",

@@ -101,6 +101,7 @@ from echo_kit import performance as PF
 from echo_kit import npc_ai as AI
 from echo_kit import ambient as AMB
 from echo_kit import rescue_anchors as RB
+from echo_kit import rivers_beats as RVB
 from echo_kit import deepen as DP
 from echo_kit import deepen3 as D3
 from echo_kit import deepen4 as D4
@@ -285,7 +286,8 @@ def _lights_from_source(path, name):
              "MAP_MIAMI": JB.MAP_MIAMI,
              "MAP_T2": TRB.MAP_T2, "MAP_T3": TRB.MAP_T3, "MAP_T4": TRB.MAP_T4,
              "MAP_T5": TRB.MAP_T5, "MAP_T6": TRB.MAP_T6, "MAP_T7": TRB.MAP_T7,
-             "MAP_A2": AB.MAP_A2, "MAP_A3": AB.MAP_A3, "MAP_A4": AB.MAP_A4}
+             "MAP_A2": AB.MAP_A2, "MAP_A3": AB.MAP_A3, "MAP_A4": AB.MAP_A4,
+             "MAP_OFFICE": RVB.MAP_OFFICE}
 
     def ev(node):
         if isinstance(node, ast.Constant):
@@ -321,7 +323,8 @@ def _dialogue():
     print("-- dialogue: real choices, timed auto-pick, effects --")
     errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE,
                                    trial1_dialogue=TB.DIALOGUE,
-                                   historic_dialogue=HB.DIALOGUE, rescue_dialogue=RB.DIALOGUE)
+                                   historic_dialogue=HB.DIALOGUE, rescue_dialogue=RB.DIALOGUE,
+                                   rivers_dialogue=RVB.DIALOGUE)
     FAILURES.extend(errors)
     # every dialogue beat in the beat data has a DIALOGUE entry
     for b in IB.BEATS:
@@ -424,9 +427,23 @@ def _lighting():
     trials_lights = _lights_from_source("trials_levels.py", "LIGHTS")
     anchors_lights = _lights_from_source("anchors_levels.py", "LIGHTS")
     historic_lights = _lights_from_source("historic_levels.py", "LIGHTS")
+    rivers_lights = _lights_from_source("rivers_levels.py", "LIGHTS")
     FAILURES.extend(LT.validate_lighting(intro_lights, hub_lights, IB.BEATS, QB.BEATS,
                                          JB.BEATS, josh_lights, TRB.BEATS, trials_lights,
-                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights))
+                                         AB.BEATS, anchors_lights, HB.BEATS, historic_lights,
+                                         RVB.BEATS, rivers_lights))
+    # every rivers map has lights, and the plan counts match the data
+    for map_name, lights in rivers_lights.items():
+        plan = LT.light_plan(map_name, lights)
+        check(len(plan) == len(lights), "%s light plan lost entries" % map_name)
+        kinds = {p["kind"] for p in plan}
+        check("point" in kinds, "%s has no point light" % map_name)
+    check(any(p["kind"] == "directional" for p in LT.light_plan("L_Rivers_Office", rivers_lights["L_Rivers_Office"])),
+          "office TerraceMoon is not directional")
+    # beat plan: RV1B.2 makes the office lamp the brightest thing in the room
+    plan = dict((label, new) for label, _base, _m, new in
+                LT.beat_light_plan("L_Rivers_Office", "RV1B.2", rivers_lights["L_Rivers_Office"]))
+    check(plan["OfficeLamp"] > plan["BoardLamp"], "RV1B.2 did not boost the office lamp over the boardroom lamp")
     # every anchor map has lights, and the plan counts match the data
     for map_name, lights in anchors_lights.items():
         plan = LT.light_plan(map_name, lights)
@@ -1313,6 +1330,165 @@ def _anchors_levels():
         check(map_name in npcs and npcs[map_name], "%s has no NPCs" % map_name)
 
 
+def _rivers():
+    print("-- rivers interludes RV1-RV4: 28 beats, memories, no ripple --")
+    check(len(RVB.BEATS) == 28, "rivers beats are %d, expected 28" % len(RVB.BEATS))
+    ids = [b["id"] for b in RVB.BEATS]
+    check(len(ids) == len(set(ids)), "duplicate rivers beat ids")
+    for chapter, (map_name, sid, _who) in RVB.CHAPTERS.items():
+        check(map_name in RVB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
+        check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
+        check(len(RVB.beats_for(chapter)) == 7, "chapter %s has %d beats, expected 7" % (chapter, len(RVB.beats_for(chapter))))
+        check(RVB.next_beat(chapter, set()) == RVB.beats_for(chapter)[0],
+              "%s first beat mismatch" % chapter)
+        # rivers interludes are NOT in CHAPTER_MAP on purpose: they never
+        # set gs.chapter (Josh stays on the unlock chapter) and never move
+        # the timeline.
+        check(chapter not in GS.CHAPTER_MAP, "rivers %s leaked into CHAPTER_MAP" % chapter)
+        check(RVB.UNLOCKS[chapter] in GS.CHAPTERS, "unlock %s -> unknown chapter %s" % (chapter, RVB.UNLOCKS[chapter]))
+        check(RVB.RETURN_TO[chapter] in GS.CHAPTERS, "return %s -> unknown chapter %s" % (chapter, RVB.RETURN_TO[chapter]))
+        check(RVB.RETURN_MAP[chapter] == GS.CHAPTER_MAP[RVB.RETURN_TO[chapter]][0],
+              "return map %s does not match chapter %s map" % (RVB.RETURN_MAP[chapter], RVB.RETURN_TO[chapter]))
+    for b in RVB.BEATS:
+        check(b["map"] == RVB.CHAPTERS[b["chapter"]][0],
+              "%s map %s does not match chapter %s map" % (b["id"], b["map"], b["chapter"]))
+        trig = RVB.TRIGGERS.get(b["trigger"])
+        check(trig is not None, "%s trigger %s missing" % (b["id"], b["trigger"]))
+        if trig:
+            check(trig[3] == b["id"], "%s trigger %s names beat %s" % (b["id"], b["trigger"], trig[3]))
+            inside2(trig[1], RVB.MAP_BOUNDS[b["map"]][:4], "%s trigger %s" % (b["id"], b["trigger"]))
+        inside2(b["checkpoint"], RVB.MAP_BOUNDS[b["map"]][:4], "%s checkpoint" % b["id"])
+        if b["mechanic"].startswith("dialogue"):
+            check(b["id"] in RVB.DIALOGUE, "%s dialogue beat has no DIALOGUE entry" % b["id"])
+        if b["mechanic"].startswith("puzzle"):
+            check(b["id"] in PZ.PUZZLES, "%s puzzle beat has no PUZZLES entry" % b["id"])
+    for tid, (kind, c, size, beat, _text, extra) in RVB.TRIGGERS.items():
+        b = RVB.beat(beat)
+        check(b is not None, "trigger %s names unknown beat %s" % (tid, beat))
+        if b is not None:
+            inside2(c, RVB.MAP_BOUNDS[b["map"]][:4], "trigger %s" % tid)
+        if kind == "shift":
+            check("to" in extra, "shift trigger %s has no destination" % tid)
+            check(extra.get("return") is True, "rivers shift %s is not a return (no ripple allowed)" % tid)
+            check("ripple" not in extra, "rivers shift %s has a ripple — memories never ripple" % tid)
+            if b is not None:
+                inside2(extra["to"], RVB.MAP_BOUNDS[b["map"]][:4], "shift %s destination" % tid)
+        if kind == "collectible":
+            check(extra.get("mesh"), "collectible %s has no mesh" % tid)
+        if kind in ("hold", "sight"):
+            check(float(extra.get("hold", 0)) > 0, "%s %s has no hold time" % (kind, tid))
+        if kind == "puzzle":
+            check(extra.get("puzzle") in PZ.PUZZLES, "puzzle trigger %s names an unknown puzzle" % tid)
+    for map_name, marks in RVB.MARKS.items():
+        for name, (x, y, _z, _yaw) in marks.items():
+            inside2((x, y), RVB.MAP_BOUNDS[map_name][:4], "mark %s.%s" % (map_name, name))
+    # memories are not edits: no fixed points, no micro-ripples anywhere
+    for bid, fx in RVB.BEAT_EFFECTS.items():
+        check("fixed_point" not in fx, "rivers beat %s touches a fixed point" % bid)
+        check("micro_ripple" not in fx, "rivers beat %s has a micro-ripple" % bid)
+    check("isabella_death" not in str(RVB.BEAT_EFFECTS), "rivers effects mention isabella_death")
+    # the three recordings are real flags
+    for flag in ("rivers_recording_1", "rivers_recording_2", "rivers_recording_3"):
+        check(flag in [fx.get("flag") for fx in RVB.BEAT_EFFECTS.values()],
+              "recording flag %s not produced" % flag)
+    # every dialogue option has a CHOICE_EFFECTS entry, and the RV2B.2
+    # read (rivers_order_given) is produced by RV1B.3 give_order
+    for bid, opts in RVB.DIALOGUE.items():
+        for tag, _text, _resp in opts:
+            check((bid, tag) in DLG.CHOICE_EFFECTS,
+                  "dialogue option %s/%s has no CHOICE_EFFECTS entry" % (bid, tag))
+    check(RVB.beat("RV2B.2").get("reads_flags") == ["rivers_order_given"],
+          "RV2B.2 does not read rivers_order_given")
+    check(DLG.CHOICE_EFFECTS[("RV1B.3", "give_order")].get("flag") == "rivers_order_given",
+          "RV1B.3 give_order does not produce rivers_order_given")
+    # the three puzzles solve
+    s = PZ.PuzzleSession("RV1B.4")
+    for item, (_label, correct) in PZ.RIVERS_UNITS.items():
+        s.link(item, correct)
+    check(s.done, "RV1B.4 units puzzle does not solve with the right links")
+    s = PZ.PuzzleSession("RV3B.5")
+    s.pick("signal_window")
+    check(s.done, "RV3B.5 signal puzzle does not solve on the window light")
+    s = PZ.PuzzleSession("RV4B.4")
+    for n in (1, 2, 3):
+        s.place(n)
+    check(s.done, "RV4B.4 lab-steps puzzle does not solve with 1,2,3")
+    # chapter_reached helper behaves at the unlock boundaries
+    check(GS.chapter_reached("8", "8") and not GS.chapter_reached("7", "8"),
+          "chapter_reached is wrong at the RV1 boundary")
+    check(GS.chapter_reached("E", "19") and not GS.chapter_reached("P", "19"),
+          "chapter_reached is wrong at the RV4 boundary")
+    check(not GS.chapter_reached("RV1", "8"),
+          "chapter_reached accepts an interlude as a campaign chapter")
+
+
+def _rivers_levels():
+    print("-- rivers geometry (parsed from rivers_levels.py) --")
+    # rivers_levels.py imports unreal at the top (like historic_levels.py),
+    # so the validator parses it instead of importing it.
+    src = open(os.path.join(_HERE, "rivers_levels.py"), encoding="utf-8").read()
+    tree = ast.parse(src)
+    assign = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            assign[node.targets[0].id] = node.value
+
+    def ev(node, ctx=None):
+        ctx = ctx or {}
+        if isinstance(node, ast.Constant):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in ctx:
+                return ctx[node.id]
+            if node.id in assign:
+                return ev(assign[node.id], ctx)
+            return {"GROUND": RVB.GROUND, "CEIL": 340.0, "WALL": 20.0}.get(node.id, node.id)
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "RB":
+            return getattr(RVB, node.attr)
+        if isinstance(node, ast.Subscript):
+            return ev(node.value, ctx)[ev(node.slice, ctx)]
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -ev(node.operand, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return ev(node.left, ctx) + ev(node.right, ctx)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+            return ev(node.left, ctx) * ev(node.right, ctx)
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return tuple(ev(e, ctx) for e in node.elts)
+        if isinstance(node, ast.Dict):
+            out = {}
+            for k, v in zip(node.keys, node.values):
+                out[ev(k, ctx)] = ev(v, ctx)
+            return out
+        return None
+
+    districts = ev(assign["DISTRICTS"])
+    props = ev(assign["PROPS"])
+    lights = ev(assign["LIGHTS"])
+    npcs = ev(assign["NPCS"])
+    bounds_map = ev(assign["MAP_BOUNDS"])
+    for map_name, dmap in districts.items():
+        bounds = RVB.MAP_BOUNDS[map_name]
+        check(bounds_map[map_name] == bounds, "levels MAP_BOUNDS for %s differ from rivers_beats" % map_name)
+        for label, d in dmap.items():
+            inside2((d[0], d[1]), bounds[:4], "district %s.%s min" % (map_name, label))
+            inside2((d[3], d[4]), bounds[:4], "district %s.%s max" % (map_name, label))
+        for label, (centre, _size) in props.get(map_name, {}).items():
+            inside2(centre, bounds[:4], "prop %s.%s" % (map_name, label))
+            check(any(dd[0] <= centre[0] <= dd[3] and dd[1] <= centre[1] <= dd[4]
+                      for dd in dmap.values()),
+                  "prop %s.%s is outside every district" % (map_name, label))
+        for name, (x, y, _z, _yaw) in npcs.get(map_name, {}).items():
+            inside2((x, y), bounds[:4], "npc %s.%s" % (map_name, name))
+        for label, loc, kelvin, cd, radius in lights.get(map_name, []):
+            inside2(loc, bounds[:4], "light %s.%s" % (map_name, label))
+            check(1500 <= kelvin <= 12000 and cd > 0 and radius > 0,
+                  "light %s.%s has bad kelvin/cd/radius" % (map_name, label))
+    check(len(props[RVB.MAP_OFFICE]) == 10, "office props are %d, expected 10" % len(props[RVB.MAP_OFFICE]))
+    check(len(npcs[RVB.MAP_OFFICE]) == 3, "office NPCs are %d, expected 3" % len(npcs[RVB.MAP_OFFICE]))
+    check(len(lights[RVB.MAP_OFFICE]) == 4, "office lights are %d, expected 4" % len(lights[RVB.MAP_OFFICE]))
+
+
 def _historic():
     print("-- historic quests H1-H10: 90 beats, save the figure, micro-ripple only --")
     check(len(HB.BEATS) == 90, "historic beats are %d, expected 90" % len(HB.BEATS))
@@ -1756,7 +1932,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 92, "subtitled beats are %d, expected 92" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 97, "subtitled beats are %d, expected 97" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 7, "flash events are %d, expected 7" % len(AC.FLASH_EVENTS))
     check(AC.subtitle_for("P02")[0]["speaker"] == "Rivers", "P02 subtitle speaker is not Rivers")
     check(AC.narration_for("J08.4") is not None, "Khan flash has no narration caption")
@@ -1788,7 +1964,7 @@ def _epilogue():
 def _performance():
     print("-- performance: per-map budgets, stage totals, FPS targets, LOD --")
     FAILURES.extend(PF.validate_performance())
-    check(len(PF.MAP_BUDGET) == 33, "budget rows are %d, expected 33" % len(PF.MAP_BUDGET))
+    check(len(PF.MAP_BUDGET) == 34, "budget rows are %d, expected 34" % len(PF.MAP_BUDGET))
     check(PF.stage_within_budget("hub") == (444, 500, True), "hub stage is not 444/500 within budget")
     check(PF.stage_within_budget("historic") == (631, 700, True), "historic stage is not 631/700 within budget")
     check(PF.stage_within_budget("josh") == (536, 700, True), "josh stage is not 536/700 within budget")
@@ -1960,6 +2136,8 @@ def main():
     _trials_levels()
     _anchors()
     _anchors_levels()
+    _rivers()
+    _rivers_levels()
     _historic()
     _historic_levels()
     _deepen4()
@@ -1982,7 +2160,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + performance")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + performance")
     return 0
 
 

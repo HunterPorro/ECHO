@@ -43,7 +43,8 @@ except ImportError:  # offline / validator
 # rest are point practicals.
 DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun",
                       "CourtyardSun", "SiteSun", "PiazzaSun", "AlleyMoon", "SteppeMoon",
-                      "LibrarySun", "WorkshopSun", "StudySun", "ShedSun", "CollegeSun"}
+                      "LibrarySun", "WorkshopSun", "StudySun", "ShedSun", "CollegeSun",
+                      "TerraceMoon"}
 SPOT_LABELS = {"PortalCore", "WallFlood"}
 
 # Beat -> {light label: intensity multiplier}. Only beats that change
@@ -98,6 +99,22 @@ BEAT_LIGHTS = {
     "J17.4": {"PortalCore": 2.0, "LabGlow": 1.5},
     "J18.1": {"MiamiSun": 1.2, "StoreNeon": 1.0},
     "J19.4": {"LibraryLamp": 0.5, "MiamiSun": 0.6},
+    # Rivers interludes: the wall map is the brightest thing in the
+    # office (RV1B.2 / RV2B.5), the boardroom lamp carries the
+    # briefing and the broadcast (RV1B.5 / RV2B.4), the terrace moon
+    # watches the protest (RV2B.3), the porch lamp is the only light
+    # when the shot is heard (RV3B.6), the portal fills the lab one
+    # last time (RV4B.2 / RV4B.5).
+    "RV1B.2": {"OfficeLamp": 1.4},
+    "RV1B.5": {"BoardLamp": 1.6},
+    "RV2B.2": {"OfficeLamp": 1.5},
+    "RV2B.3": {"TerraceMoon": 1.3},
+    "RV2B.4": {"BoardLamp": 1.4},
+    "RV2B.5": {"OfficeLamp": 1.4},
+    "RV3B.3": {"StreetMoon": 1.2, "HouseLamp": 0.6},
+    "RV3B.6": {"HouseLamp": 0.5, "StreetMoon": 1.1},
+    "RV4B.2": {"PortalCore": 1.2, "LabHaze": 0.8},
+    "RV4B.5": {"ControlRoom": 1.3, "PortalCore": 0.8},
     # Trials 2-7: the fire glows in the tenement (T2B.6), the hall dims
     # for the fundraiser (T3B.4), the site floods go dark on the swap
     # (T4B.5), the archive lamp is the only light (T5B.4), the street
@@ -284,7 +301,8 @@ def apply_beat(w, map_name, beat_id, lights):
 def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                       josh_beats=(), josh_lights=None, trials_beats=(), trials_lights=None,
                       anchors_beats=(), anchors_lights=None,
-                      historic_beats=(), historic_lights=None):
+                      historic_beats=(), historic_lights=None,
+                      rivers_beats=(), rivers_lights=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for map_name, lights in (josh_lights or {}).items():
@@ -383,9 +401,9 @@ def validate_lighting(intro_lights, hub_lights, intro_beats, quest_beats,
                 x, y, _z = spec["loc"]
                 if not (bounds[0] <= x <= bounds[1] and bounds[2] <= y <= bounds[3]):
                     errors.append("historic light %s (%s) is outside %s" % (spec["label"], map_name, bounds))
-    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats} | {b["id"] for b in anchors_beats} | {b["id"] for b in historic_beats}
+    known_beats = {b["id"] for b in intro_beats} | {b["id"] for b in quest_beats} | {b["id"] for b in josh_beats} | {b["id"] for b in trials_beats} | {b["id"] for b in anchors_beats} | {b["id"] for b in historic_beats} | {b["id"] for b in rivers_beats}
     all_labels = set()
-    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()) + list((anchors_lights or {}).values()) + list((historic_lights or {}).values()):
+    for lights in list(intro_lights.values()) + [hub_lights] + list((josh_lights or {}).values()) + list((trials_lights or {}).values()) + list((anchors_lights or {}).values()) + list((historic_lights or {}).values()) + list((rivers_lights or {}).values()):
         for entry in lights:
             all_labels.add(entry[0])
     for bid, mults in BEAT_LIGHTS.items():

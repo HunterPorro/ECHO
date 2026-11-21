@@ -135,11 +135,13 @@ def _dialogue():
     from echo_kit import josh_beats as JB
     from echo_kit import quest_beats as QB
     from echo_kit import rescue_anchors as RB
+    from echo_kit import rivers_beats as RVB
     from echo_kit import trial1_beats as TB
     from echo_kit import trials_beats as TRB
     errors = DLG.validate_dialogue(IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE,
                                    AB.DIALOGUE, trial1_dialogue=TB.DIALOGUE,
-                                   historic_dialogue=HB.DIALOGUE, rescue_dialogue=RB.DIALOGUE)
+                                   historic_dialogue=HB.DIALOGUE, rescue_dialogue=RB.DIALOGUE,
+                                   rivers_dialogue=RVB.DIALOGUE)
     FAILURES.extend(errors)
     # every deepen4 effect is a real pick: the flag lands in the state
     gs = GS.GameState()
@@ -249,9 +251,12 @@ def _lighting():
     trials_lights = EV._lights_from_source("trials_levels.py", "LIGHTS")
     anchors_lights = EV._lights_from_source("anchors_levels.py", "LIGHTS")
     historic_lights = EV._lights_from_source("historic_levels.py", "LIGHTS")
+    rivers_lights = EV._lights_from_source("rivers_levels.py", "LIGHTS")
+    from echo_kit import rivers_beats as RVB
     errors = LT.validate_lighting(
         intro_lights, hub_lights, IB.BEATS, QB.BEATS, JB.BEATS, josh_lights,
-        TRB.BEATS, trials_lights, AB.BEATS, anchors_lights, HB.BEATS, historic_lights)
+        TRB.BEATS, trials_lights, AB.BEATS, anchors_lights, HB.BEATS, historic_lights,
+        RVB.BEATS, rivers_lights)
     FAILURES.extend(errors)
     # the new entries boost the right light
     plan = dict((label, new) for label, _base, _m, new in

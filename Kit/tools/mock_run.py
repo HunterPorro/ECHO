@@ -252,6 +252,8 @@ def main():
                 total_fail += _anchors_checks()
             if target == "historic":
                 total_fail += _historic_checks()
+            if target == "rivers":
+                total_fail += _rivers_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -406,6 +408,41 @@ def _historic_checks():
     print("    historic: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
         len(HB.BEATS), len(HB.TRIGGERS), len(HB.BEATS),
         sum(len(v) for v in HLv.LIGHTS.values()), len(HLv.DISTRICTS)))
+    return len(bad)
+
+
+def _rivers_checks():
+    """Rivers slice guards: the office map only (RV3/RV4 reuse the
+    robbery-night and lab maps, built by their own stages). Every
+    office beat has its trigger volume and a Note, one PlayerStart,
+    lights applied. 14 office beats (RV1 + RV2), 3 of the 4 office
+    lights are point lights (TerraceMoon is directional)."""
+    import echo_kit.rivers_beats as RB
+    import echo_kit.rivers_levels as RLv
+    import echo_kit.lighting as LT
+    bad = []
+    office_beats = [b for b in RB.BEATS if b["map"] == RB.MAP_OFFICE]
+    office_triggers = [t for t, trig in RB.TRIGGERS.items()
+                       if RB.beat(trig[3])["map"] == RB.MAP_OFFICE]
+    if len(RB.BEATS) != 28:
+        bad.append("%d rivers beats (want 28)" % len(RB.BEATS))
+    if len(office_beats) != 14:
+        bad.append("%d office beats (want 14, RV1 + RV2)" % len(office_beats))
+    if SPAWNED["unreal.TriggerBox"] != len(office_triggers):
+        bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(office_triggers)))
+    if SPAWNED["unreal.Note"] != len(office_beats):
+        bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(office_beats)))
+    if SPAWNED["unreal.PlayerStart"] != 1:
+        bad.append("%d PlayerStarts (want 1, the office)" % SPAWNED["unreal.PlayerStart"])
+    point_lights = sum(1 for v in RLv.LIGHTS.values() for e in v if LT.kind_for(e[0]) == "point")
+    if SPAWNED["unreal.PointLight"] != point_lights:
+        bad.append("%d point lights spawned (want %d; TerraceMoon is directional)" % (
+            SPAWNED["unreal.PointLight"], point_lights))
+    for b in bad:
+        print("   FAIL rivers:", b)
+    print("    rivers: %d beats, %d triggers, %d notes, %d lights, %d maps" % (
+        len(RB.BEATS), len(RB.TRIGGERS), len(RB.BEATS),
+        sum(len(v) for v in RLv.LIGHTS.values()), len(RLv.DISTRICTS)))
     return len(bad)
 
 

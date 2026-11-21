@@ -231,6 +231,43 @@ CHOICE_EFFECTS = {
         "flag": "squad_blind",
         "followup": "Papers everywhere. The agent never sees you.",
     },
+    # Rivers interludes (rivers_beats.py): the four real choices, each
+    # setting the flag the later interlude (or the epilogue) reads.
+    # RV1B.3 gives the order that founds the Death Squad; RV2B.2
+    # reads rivers_order_given on its beat and signs (or refuses)
+    # the ruling that makes the wall law.
+    ("RV1B.3", "give_order"): {
+        "flag": "rivers_order_given",
+        "followup": "The Squad is founded. In chapter 12, you will sign what it becomes.",
+    },
+    ("RV1B.3", "hold_order"): {
+        "flag": "rivers_order_held",
+        "followup": "The order stays unsaid — for tonight. The Squad is not founded yet.",
+    },
+    ("RV2B.2", "sign"): {
+        "flag": "rivers_signed_ruling",
+        "followup": "The wall is law now. You tell yourself it is protection.",
+    },
+    ("RV2B.2", "refuse"): {
+        "flag": "rivers_refused_ruling",
+        "followup": "The ruling waits, unsigned. The wall stands anyway.",
+    },
+    ("RV3B.4", "wait"): {
+        "flag": "rivers_waited",
+        "followup": "You wait in the garden. The ambush happens as planned.",
+    },
+    ("RV3B.4", "go_in"): {
+        "flag": "rivers_went_in",
+        "followup": "You are in the house when it happens. The door is about to open.",
+    },
+    ("RV4B.3", "record"): {
+        "flag": "rivers_recorded_message",
+        "followup": "Your voice, calm. Whoever finds this will know what you were trying to do.",
+    },
+    ("RV4B.3", "burn"): {
+        "flag": "rivers_burned_letter",
+        "followup": "The paper curls, and the words are gone. Some things are only for her.",
+    },
 }
 
 
@@ -373,7 +410,7 @@ def record_choice(gs, beat_id, choice, timed_out=False):
 
 def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials_dialogue=None,
                       anchors_dialogue=None, trial1_dialogue=None, historic_dialogue=None,
-                      rescue_dialogue=None):
+                      rescue_dialogue=None, rivers_dialogue=None):
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     for bid, raw in intro_dialogue.items():
@@ -416,18 +453,24 @@ def validate_dialogue(intro_dialogue, quest_dialogue, josh_dialogue=None, trials
             normalize_choices(bid, raw, "tag_text_response")
         except ValueError as exc:
             errors.append(str(exc))
+    for bid, raw in (rivers_dialogue or {}).items():
+        try:
+            normalize_choices(bid, raw, "tag_text_response")
+        except ValueError as exc:
+            errors.append(str(exc))
     for (bid, tag) in CHOICE_EFFECTS:
         raw = (quest_dialogue.get(bid) or intro_dialogue.get(bid)
                or (josh_dialogue or {}).get(bid) or (trials_dialogue or {}).get(bid)
                or (anchors_dialogue or {}).get(bid) or (trial1_dialogue or {}).get(bid)
-               or (historic_dialogue or {}).get(bid) or (rescue_dialogue or {}).get(bid))
+               or (historic_dialogue or {}).get(bid) or (rescue_dialogue or {}).get(bid)
+               or (rivers_dialogue or {}).get(bid))
         if raw is None:
             errors.append("CHOICE_EFFECTS names unknown beat %s" % bid)
             continue
         order = ("tag_text_response" if bid in quest_dialogue or bid in (josh_dialogue or {})
                  or bid in (trials_dialogue or {}) or bid in (anchors_dialogue or {})
                  or bid in (trial1_dialogue or {}) or bid in (historic_dialogue or {})
-                 or bid in (rescue_dialogue or {})
+                 or bid in (rescue_dialogue or {}) or bid in (rivers_dialogue or {})
                  else "text_response_tag")
         try:
             tags = [c["tag"] for c in normalize_choices(bid, raw, order)]

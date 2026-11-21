@@ -34,6 +34,16 @@ CHAPTERS = ["P", "1", "2", "3", "4", "5", "6", "6b", "6c", "7", "8", "9",
             "9b", "10", "11", "T4", "11b", "T5", "12", "13", "13b", "T6",
             "13c", "14", "T7", "15", "16", "17", "18", "19", "E"]
 
+
+def chapter_reached(current, target):
+    """Has the player reached `target`? True when the current chapter's
+    index in CHAPTERS is >= the target's. Unknown chapters: False.
+    Used by the Rivers interlude unlock gate (rivers_runtime.py):
+    an interlude unlocks once Josh has reached its unlock chapter."""
+    if current not in CHAPTERS or target not in CHAPTERS:
+        return False
+    return CHAPTERS.index(current) >= CHAPTERS.index(target)
+
 # chapter -> (map, timeline state on entry). Only the built chapters are
 # playable today; the rest are the design-doc roadmap, kept here so a
 # director never has to invent the next step.

@@ -71,6 +71,14 @@
                         (beats in historic_beats.py; the historic director
                         runs in PIE, see historic_runtime.py)
                         Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
+  Rivers interludes (RV1-RV4, never part of 'all'):
+    rivers            - = rivers_level (greybox v0.1: the one new map,
+                        lights applied by lighting.py)
+    rivers_level      - L_Rivers_Office (RV3 reuses L_Anchor_RobberyNight,
+                        RV4 reuses L_Intro_Lab)
+                        (beats in rivers_beats.py; the rivers director
+                        runs in PIE, see rivers_runtime.py)
+                        Validate first, offline:  python3 Content/Python/echo_kit/echo_validate.py
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -126,6 +134,8 @@ def run(stages=None, quit_editor=None):
         want |= {"anchors_level"}
     if "historic" in want:
         want |= {"historic_level"}
+    if "rivers" in want:
+        want |= {"rivers_level"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -253,6 +263,11 @@ def run(stages=None, quit_editor=None):
         from . import historic_levels
         with U.step("historic levels (greybox v0.1)"):
             historic_levels.build_all()
+
+    if "rivers_level" in want:
+        from . import rivers_levels
+        with U.step("rivers levels (greybox v0.1)"):
+            rivers_levels.build_all()
 
     # ---------------------------------------------------------------- Visual design (never part of 'all')
     # Dressing + cinematics only. This stage never rebuilds a level, so

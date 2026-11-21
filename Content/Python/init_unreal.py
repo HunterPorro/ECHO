@@ -8,7 +8,9 @@ and intro_runtime.INTRO_DIRECTOR_AUTOSTART = False (or env ECHO_INTRO_DIRECTOR=0
 and quest_runtime.QUEST_DIRECTOR_AUTOSTART = False (or env ECHO_QUEST_DIRECTOR=0)
 and josh_runtime.JOSH_DIRECTOR_AUTOSTART = False (or env ECHO_JOSH_DIRECTOR=0)
 and trials_runtime.TRIALS_DIRECTOR_AUTOSTART = False (or env ECHO_TRIALS_DIRECTOR=0)
-and anchors_runtime.ANCHORS_DIRECTOR_AUTOSTART = False (or env ECHO_ANCHORS_DIRECTOR=0)."""
+and anchors_runtime.ANCHORS_DIRECTOR_AUTOSTART = False (or env ECHO_ANCHORS_DIRECTOR=0)
+and historic_runtime.HISTORIC_DIRECTOR_AUTOSTART = False (or env ECHO_HISTORIC_DIRECTOR=0)
+and rivers_runtime.RIVERS_DIRECTOR_AUTOSTART = False (or env ECHO_RIVERS_DIRECTOR=0)."""
 import os
 
 try:
@@ -36,6 +38,9 @@ try:
     if os.environ.get("ECHO_HISTORIC_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
         from echo_kit import historic_runtime as _HD
         _HD.start()
+    if os.environ.get("ECHO_RIVERS_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+        from echo_kit import rivers_runtime as _RD
+        _RD.start()
 except Exception as _exc:     # never block the editor from starting
     try:
         unreal.log_warning("[ECHO INTRO] init_unreal: director not armed (%s)" % _exc)

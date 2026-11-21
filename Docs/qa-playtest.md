@@ -120,6 +120,15 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
+### Rivers interludes (RV1–RV4) — 28 beats, 1 new map (office)
+| # | Case | How | Status |
+|---|---|---|---|
+| RV-01 | RV1: give the order → `rivers_order_given`; hold it → `rivers_order_held` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
+| RV-02 | RV2: RV2B.2 reads `rivers_order_given`; sign vs refuse the ruling | Check the ruling flag matches the pick; check the office lamp is brightest on RV1B.2 | NOT RUN |
+| RV-03 | RV3: the shot is heard, never shown; no fixed-point touch | Play RV3B.6; confirm no combat prompt, no `isabella_death` flag, no snap-back | NOT RUN |
+| RV-04 | All four return to their Josh chapter; `gs.chapter` never moves | After each interlude, check the chapter + map (8/Riverside, 12/FAR, 15/Campus, 19/Miami) | NOT RUN |
+| RV-05 | Unlock gate: RV1 locked before Josh ch. 8; all locked before the field rig (13b) | Try `D.start_chapter("RV1")` on a ch. 7 save and on a ch. 8 save without the rig; check the lock message | NOT RUN |
+
 ### Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)
 | # | Case | How | Status |
 |---|---|---|---|
@@ -191,7 +200,7 @@ consistent.
    `accessibility.py`'s subtitle sources or `audio.py`'s VO total.
    Adding it is mechanical (same pattern as the rescue beats) but
    was not done in this tranche. Note the Sprint 3 dialogue beats
-   ARE covered (92 subtitled, 88 VO) — the 16 historic dialogue beats
+   ARE covered (97 subtitled, 92 VO) — the 16 historic dialogue beats
    are covered too since the QA-fix pass.
 10. **Historic maps have no performance budget rows.** RESOLVED Nov 21,
     2026 (H6–H10 sprint): all 10 `L_Historic_*` maps now have rows in

@@ -215,6 +215,37 @@ TURING_TABLES = {
     "cipher": ("Cipher table — a machine that scrambles. Wrong table.", False),
 }
 
+# RV1B.4: the first briefing — link each Death Squad unit to its task.
+# (Rivers interludes, ch. RV1: the founding is a board-room decision,
+# not a playable killing. The units and tasks are invented for the
+# interlude; the plan is quiet, and the decoy is the loud option.)
+RIVERS_UNITS = {
+    "unit_alpha": ("Unit Alpha — the flank team, waiting downstairs", "flank_west"),
+    "unit_beta": ("Unit Beta — the watch team, on the street", "hold_garden"),
+    "unit_medic": ("Unit Medic — the ambulance crew, out of sight", "wait_ambulance"),
+}
+RIVERS_UNIT_TASKS = {
+    "flank_west": "Task — take the west stair, quietly",
+    "hold_garden": "Task — hold the garden gate",
+    "wait_ambulance": "Task — wait with the ambulance, out of sight",
+    "storm_front": "Task — storm the front door (a decoy: the plan is quiet)",
+}
+
+# RV3B.5: the signal the squad is waiting for on the robbery night.
+# Only the window light is the one the squad knows.
+RIVERS_SIGNALS = {
+    "signal_window": ("The window light — one flash, then dark. Correct.", True),
+    "signal_horn": ("The car horn — too loud, the neighbours would hear. Wrong.", False),
+    "signal_shout": ("A shout — the robbers would hear it first. Wrong.", False),
+}
+
+# RV4B.4: the lab steps, one last time — portal, anchor, return.
+RIVERS_LAB_STEPS = [
+    ("step_portal", "1. Open the portal — hold the tear"),
+    ("step_anchor", "2. Set the anchor — lock the date"),
+    ("step_return", "3. Bring him back — close it behind you"),
+]
+
 # H4B.7: the step-pyramid plan — pick the right plan from Imhotep's
 # table. Only the steps plan is what the Squad was after; the others
 # are real-looking period decoys.
@@ -261,6 +292,12 @@ PUZZLES = {
               "prompt": "Link each ore to the element it hides (3 links, any order)."},
     "H10B.4": {"type": "pick", "beat": "H10B.4",
                "prompt": "Pick the table the squad wants to destroy. One table is the right one."},
+    "RV1B.4": {"type": "link", "beat": "RV1B.4",
+               "prompt": "Link each unit to its task (3 links, any order)."},
+    "RV3B.5": {"type": "pick", "beat": "RV3B.5",
+               "prompt": "Pick the signal the squad is waiting for. One signal is the one they know."},
+    "RV4B.4": {"type": "order", "beat": "RV4B.4",
+               "prompt": "Place the 3 lab steps in order."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -271,14 +308,16 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "A2B.4": (ROBBERY_MOMENTS, ROBBERY_PROOFS),
                  "H1B.4": (PAPER_STEPS, PAPER_PROOFS),
                  "H6B.4": (HYPATIA_WORKS, HYPATIA_SUBJECTS),
-                 "H9B.4": (CURIE_ORES, CURIE_ELEMENTS)}
+                 "H9B.4": (CURIE_ORES, CURIE_ELEMENTS),
+                 "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
-                  "H8B.4": ADA_PROGRAM}
+                  "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
                  "A4B.5": CAPONE_FILES, "H4B.7": PYRAMID_PLANS,
-                 "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES}
+                 "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
+                 "RV3B.5": RIVERS_SIGNALS}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -421,8 +460,8 @@ def validate_puzzles():
                        "A2B.4", "A4B.5", "H1B.4", "H3B.4", "H4B.7",
                        "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
-                       "A2B.7b"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b" % sorted(PUZZLES))
+                       "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
@@ -496,4 +535,32 @@ def validate_puzzles():
     ok, _m = s.pick("1992")
     if not ok or not s.done:
         errors.append("portal puzzle did not complete on 1992")
+    # the Rivers puzzles, solved right and wrong
+    s = PuzzleSession("RV1B.4")
+    ok, _m = s.link("unit_alpha", "storm_front")
+    if ok or s.wrong != 1:
+        errors.append("units puzzle accepted the loud decoy task")
+    for uid, (_l, c) in RIVERS_UNITS.items():
+        ok, _m = s.link(uid, c)
+        if not ok:
+            errors.append("units puzzle rejected the right task for %s" % uid)
+    if not s.done:
+        errors.append("units puzzle did not complete after 3 right links")
+    s = PuzzleSession("RV3B.5")
+    ok, _m = s.pick("signal_horn")
+    if ok or s.wrong != 1:
+        errors.append("signal puzzle accepted the horn (too loud)")
+    ok, _m = s.pick("signal_window")
+    if not ok or not s.done:
+        errors.append("signal puzzle did not complete on the window light")
+    s = PuzzleSession("RV4B.4")
+    ok, _m = s.place(3)
+    if ok or s.wrong != 1:
+        errors.append("lab-steps puzzle accepted an out-of-order step")
+    for n in (1, 2, 3):
+        ok, _m = s.place(n)
+        if not ok:
+            errors.append("lab-steps puzzle rejected step %d in order" % n)
+    if not s.done:
+        errors.append("lab-steps puzzle did not complete after 1,2,3")
     return errors

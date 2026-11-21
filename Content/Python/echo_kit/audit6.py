@@ -85,6 +85,7 @@ from echo_kit import puzzles as PZ
 from echo_kit import quest_beats as QB
 from echo_kit import quests as Q
 from echo_kit import rescue_anchors as RB
+from echo_kit import rivers_beats as RVB
 from echo_kit import setpieces as SP
 from echo_kit import state_diffs as SD
 from echo_kit import systems_deep as SD5
@@ -131,6 +132,7 @@ DIALOGUE_ORDER = {"intro": "text_response_tag", "trial1": "tag_text_response",
                   "anchors": "tag_text_response",
                   "historic": "tag_text_response",
                   "quests": "tag_text_response", "rescue": "tag_text_response",
+                  "rivers": "tag_text_response",
                   "epilogue": "tag_text_response"}
 
 ALL_BEATS = {}   # beat id -> (module name, beat dict)
@@ -139,6 +141,8 @@ for _name, _mod in BEAT_MODULES:
         ALL_BEATS.setdefault(_b["id"], []).append((_name, _b))
 for _b in RB.BEATS:
     ALL_BEATS.setdefault(_b["id"], []).append(("rescue", _b))
+for _b in RVB.BEATS:
+    ALL_BEATS.setdefault(_b["id"], []).append(("rivers", _b))
 
 ALL_DIALOGUE = {}  # beat id -> (module name, raw options)
 for _name, _mod in BEAT_MODULES:
@@ -146,12 +150,14 @@ for _name, _mod in BEAT_MODULES:
         ALL_DIALOGUE[_bid] = (_name, _raw)
 for _bid, _raw in RB.DIALOGUE.items():
     ALL_DIALOGUE[_bid] = ("rescue", _raw)
+for _bid, _raw in RVB.DIALOGUE.items():
+    ALL_DIALOGUE[_bid] = ("rivers", _raw)
 
 # mock_run.py counts measured this audit session (Nov 21, 2026),
 # "spawned actors" for the assets-existing run, 0 failures each.
 MEASURED_MOCK = {"intro": 288, "hub": 444, "josh": 536, "trials": 425,
                  "anchors": 312, "historic": 631, "design": 111,
-                 "trial1": 617, "all": 492}
+                 "trial1": 617, "all": 492, "rivers": 92}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
 KNOWN_MAPS |= {a["map"] for a in TT.ANCHORS.values() if "map" in a}
@@ -162,7 +168,8 @@ KNOWN_MAPS |= {QB.MAP_HUB}
 # anchors / historic quests deliberately never set chapter, and the
 # Sprint 5 encounters for them unlock in their own directors.
 NON_CHAPTER_MAP_CHAPTERS = {"A2", "A3", "A4", "H1", "H2", "H3", "H4", "H5",
-                            "H6", "H7", "H8", "H9", "H10"}
+                            "H6", "H7", "H8", "H9", "H10",
+                            "RV1", "RV2", "RV3", "RV4"}
 
 
 def normalized_options(beat_id):
@@ -206,6 +213,9 @@ def _counts():
     check(per_module["historic"] == 90, "FIX", "counts",
           "historic are %d beats, historic-h6-h10-plan.md claims 90"
           % per_module["historic"])
+    check(len(RVB.BEATS) == 28 and len(RVB.TRIGGERS) == 28, "NOTE", "counts",
+          "rivers interludes are %d beats / %d triggers, rivers-plan.md claims 28 / 28"
+          % (len(RVB.BEATS), len(RVB.TRIGGERS)))
     check(len(Q.QUESTS) == 36, "FIX", "counts",
           "quest registry is %d, expected 36 (26 hub + 10 historic)"
           % len(Q.QUESTS))
@@ -583,7 +593,7 @@ def _handoffs():
     check(outside == sorted(NON_CHAPTER_MAP_CHAPTERS),
           "FIX", "handoffs",
           "beat chapters outside CHAPTER_MAP: %s (expected only the "
-          "anchor / historic chapters)" % (outside,))
+          "anchor / historic / rivers chapters)" % (outside,))
     print("   ladder: %s" % " -> ".join(s[0] for s in ladder) + " -> S5")
 
 
@@ -967,14 +977,14 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
          "measured %d (440 pre-epilogue + 6 epilogue beats)" % total),
         ("Docs/game-systems.md:418", "446 beats (33/20/74/93/86/33/90/11 + 6 epilogue)",
          total == 446, "measured %d" % total),
-        ("Docs/game-systems.md:395-396", "92 subtitled / 88 VO beats",
-         subtitled == 92 and vo_beats == 88,
+        ("Docs/game-systems.md:395-396", "97 subtitled / 92 VO beats",
+         subtitled == 97 and vo_beats == 92,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
-        ("Docs/game-systems.md:570", "VO placeholders for all 83 dialogue beats + 5 barks (88 beats)",
-         vo_beats == 88, "measured %d VO beats" % vo_beats),
+        ("Docs/game-systems.md:570", "VO placeholders for all 87 dialogue beats + 5 barks (92 beats)",
+         vo_beats == 92, "measured %d VO beats" % vo_beats),
         ("Docs/game-systems.md:585",
-         "subtitles for 92 beats (83 dialogue + 10 narration, JE.3 both)",
-         subtitled == 92, "measured %d subtitled" % subtitled),
+         "subtitles for 97 beats (87 dialogue + 10 narration, JE.3 both)",
+         subtitled == 97, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:503",
          "journal totals 33 Echoes / 10 Ledger / 24 journals / 30 conversations",
          len(pages["echoes"]) == 33 and len(pages["rivers_journals"]) == 24,
@@ -989,17 +999,17 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
         ("Docs/qa-playtest.md:113", "Historic quests — 90 beats",
          len(HB.BEATS) == 90, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:193",
-         "92 subtitled, 88 VO; historic dialogue covered",
-         subtitled == 92 and vo_beats == 88,
+         "97 subtitled, 92 VO; historic dialogue covered",
+         subtitled == 97 and vo_beats == 92,
          "measured %d subtitled / %d VO beats"
          % (subtitled, vo_beats)),
         ("Docs/audio-menus-accessibility.md:105",
-         "Subtitles — 92 beats; all 83 dialogue beats",
-         subtitled == 92 and len(ALL_DIALOGUE) == 83,
+         "Subtitles — 97 beats; all 87 dialogue beats",
+         subtitled == 97 and len(ALL_DIALOGUE) == 87,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 88 beats",
-         vo_beats == 88, "measured %d VO beats" % vo_beats),
+        ("Content/Python/echo_kit/editor_tools.py:122", "VO covers 92 beats",
+         vo_beats == 92, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
          "measured %d beats / %d triggers"

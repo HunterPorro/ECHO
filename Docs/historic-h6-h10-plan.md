@@ -115,8 +115,8 @@ invented / not Hunter-approved, same as before.
 - **446 beats** (intro 33, Trial 1 20, Trials 2–7 74, Josh 93,
   hub quests 86, anchors 33, historic 90, rescue 11, epilogue 6),
   **558 triggers**, **36 quests** (26 hub + 10 historic).
-- **92 subtitled beats** (83 dialogue + 10 narration, JE.3 both),
-  **88 VO beats / 177 lines** (83 dialogue + 5 barks, placeholders
+- **97 subtitled beats** (87 dialogue + 10 narration, JE.3 both),
+  **92 VO beats / 185 lines** (87 dialogue + 5 barks, placeholders
   only — no recording exists).
 - Journal: **33 Echoes / 10 Ledger / 24 journals / 30 conversations**.
 - Mock: historic 631 actors (was 336), 0 failures; hub 409, intro

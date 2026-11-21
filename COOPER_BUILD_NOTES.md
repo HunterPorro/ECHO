@@ -940,3 +940,101 @@ playable beats each. Full plan: `Docs/historic-h6-h10-plan.md`.
   `BP_GetawayCar` / `BP_Convoy` assets; MRQ presets for
   `LS_Intro_Funeral` / `LS_Josh_Elevator` / `LS_Miami_Finale`;
   UMG dialogue widget.
+
+## §23 — Rivers interludes RV1–RV4 + graphics pass 2 reconciled (Nov 21; this tranche)
+
+- **Reconcile first, as instructed.** Tree at start: HEAD `69522f9`
+  (historic H6–H10 + labs/FAR), 113 files changed / uncommitted —
+  the graphics / assets pass 2 from the parallel tranche
+  (`graphics_detail.py`, 30 new Poly Haven textures, 4 HDRIs,
+  cardboard box, 4 derived materials, 51 sourced assets, coverage
+  21/24, `Content/ECHO/Imported/` 154 MB / 210 files). Reviewed the
+  files, ran the validators on the uncommitted tree (all green —
+  graphics_detail 0 errors, assets_sourced PASSED, visual_design
+  `[]`, intro passes, `echo_validate.py` PASSED), then committed
+  them as `2128ed8` ("Graphics detail pass 2…", local only, not
+  pushed). Tree clean after that commit. Nothing broken was swept
+  in; no file from the graphics pass was modified by this tranche.
+- **Sprint choice: (a) playable Rivers interludes** — the Death
+  Squad / Rivers side, the perspective the game never plays.
+  `rivers_beats.py` (28 beats, 28 triggers, 7 per chapter),
+  `rivers_levels.py` (new `L_Rivers_Office` greybox, historic
+  pattern: shell + triggers + notes + lights + GameMode),
+  `rivers_runtime.py` (PIE Slate-tick director mirroring
+  `anchors_runtime.py`). RV1 The Founder (ch. 8, S2, office), RV2
+  The City (ch. 12, S3, office), RV3 The Ambush (ch. 15, S0,
+  robbery-night map), RV4 The Letter (ch. 19, S5, lab). Unlocks:
+  Josh chapter (`game_state.chapter_reached`, new helper) + field
+  rig (ch. 13b). Returns hand back to the unlock chapter on its
+  map. Memories, not edits: no ripple, no micro-ripple, no fixed
+  point, no `gs.chapter` set — validator-enforced, including an
+  explicit `isabella_death` absence check. RV3B.6 reports the shot,
+  never stages it. 4 real dialogue choices (8 CHOICE_EFFECTS
+  entries; RV2B.2 reads `rivers_order_given`), 3 puzzles (units
+  link, signal pick, lab-steps order), 3 recordings as collectibles
+  in-module. Office: 4 districts, 10 props, 3 mannequins, 4 lights
+  (TerraceMoon directional).
+- **Wiring (same pattern as the rescue beats):** `dialogue.py`
+  (effects + `rivers_dialogue` validator param),
+  `puzzles.py` (3 datasets + PUZZLES entries + solve checks),
+  `patrols.py` (3 office patrols), `lighting.py` (10 BEAT_LIGHTS +
+  TerraceMoon directional + validator params), `audio.py` (VO for
+  the 4 dialogue beats + office footstep surface),
+  `accessibility.py` (subtitles for the 4 dialogue beats + RV3B.6
+  narration), `performance.py` (office budget row + rivers stage
+  92/150), `main.py` / `echo_build_all.py` / `init_unreal.py`
+  (`rivers` stage + director arming), `mock_run.py` (`rivers`
+  target + `_rivers_checks`), `echo_validate.py` (`_rivers` +
+  `_rivers_levels` + MAP_OFFICE in `_lights_from_source`),
+  `deepen4_validate.py` (rivers args to its dialogue/lighting
+  re-checks), `audit6.py` (rivers in ALL_BEATS / ALL_DIALOGUE,
+  RV1–RV4 in NON_CHAPTER_MAP_CHAPTERS, rivers NOTE count check,
+  MEASURED_MOCK rivers 92).
+- **Bugs the validators caught (all fixed in-tranche):**
+  (1) first `rivers_runtime.py` draft was console-only with the
+  wrong session APIs (`GS.load()` at import, `session.choose`,
+  2-arg `PZ.open_session`, a bogus `field_rig_unlocked` attribute)
+  — rewrote it on the anchors tick-director pattern;
+  (2) `chapter_reached` did not exist — added it to `game_state.py`;
+  (3) `_lights_from_source` did not know MAP_OFFICE;
+  (4) `validate_dialogue` CHOICE_EFFECTS lookup did not cover
+  rivers beats; (5) `TerraceMoon` was not in DIRECTIONAL_LABELS;
+  (6) `deepen4_validate` re-ran dialogue/lighting without rivers
+  args; (7) accessibility narration check did not cover rivers
+  beats; (8) subtitled/VO pins (92/88) were stale — updated to
+  97/92 in the validator, the audit's doc-count claims, and the
+  docs (`game-systems.md`, `qa-playtest.md`,
+  `audio-menus-accessibility.md`, `historic-h6-h10-plan.md`,
+  `editor_tools.py`).
+- **Validators:** `echo_validate.py` PASSED (new `_rivers` +
+  `_rivers_levels` sections); `intro_validate.py` PASSED (33 beats,
+  39 triggers, 36 quests); `audit6.py` 18 findings (0 fix-needed,
+  18 notes — same shape as §21); `deepen4_validate.py` PASSED
+  (via echo_validate); `py_compile` clean; `mock_run.py trial1 /
+  trials / anchors / historic / rivers / all / ripple` 0 failures
+  (trial1 617, trials 425, anchors 312, historic 631, rivers 92,
+  all 492, ripple 729 — all counts unchanged). Offline Rivers sim
+  (`/tmp/rivers_sim.py`, not committed): 28 beats, 4 dialogue
+  picks, 3 puzzles, 8 flags, 4 returns, no fixed point — OK.
+- **Counts now:** 474 beats in the data (446 campaign + 28 rivers
+  interludes; the audit's pinned 446 is the campaign total without
+  the interludes); 97 subtitled (87 dialogue + 10 narration, JE.3
+  both); 92 VO beats / 185 lines (87 dialogue + 5 barks,
+  placeholders only). Playtime unchanged as an estimate (interludes
+  are ~30–45 min total, inside the existing optional budget).
+- **Docs:** new `Docs/rivers-plan.md`; Rivers section in
+  `Docs/game-systems.md` (+ 446-line note that rivers sit outside
+  the pinned count); RV-01–RV-05 cases in `Docs/qa-playtest.md`.
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+  open. Miami High name, save-Ava/Isabella branching untouched.
+  No 1939 Germany content. No VO recorded. Rivers flags other
+  than `rivers_order_given` are produced but not yet read — the
+  epilogue-lens read is a future decision, not built here.
+- **Still needs the laptop:** push all local commits from his
+  laptop (now 18: `485b675` … this commit); build the `rivers`
+  stage in Unreal 5.8 + PIE playtests (`Docs/qa-playtest.md` —
+  every case NOT RUN, including new RV-01–RV-05); Fab downloads +
+  `MATERIAL_OVERRIDES`; MetaHuman / Echo car / weapon / spider /
+  elevator / `BP_RiversCar` / `BP_GetawayCar` / `BP_Convoy` assets;
+  MRQ presets for `LS_Intro_Funeral` / `LS_Josh_Elevator` /
+  `LS_Miami_Finale`; UMG dialogue widget.

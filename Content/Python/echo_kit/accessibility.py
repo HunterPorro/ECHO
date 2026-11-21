@@ -71,7 +71,7 @@ SPEAKERS = {
     "A2B.5": "Josh", "A3B.4": "Josh", "A4B.6": "Josh",
 }
 _DEFAULT_SPEAKER = {"intro": "Rivers", "quest": "FAR", "josh": "Josh",
-                    "trials": "Rivers", "anchors": "Josh"}
+                    "trials": "Rivers", "anchors": "Josh", "rivers": "Rivers"}
 
 # Narration captions for beats with no dialogue — the scripted losses,
 # the flashes, the ripples. These are captions, not new story: each one
@@ -87,6 +87,7 @@ NARRATION = {
     "J17.2": "[Rivers remembers. 'I caused all of this.']",
     "JE.3": "[Black. Then, ten years later, the same speech.]",
     "A3B.7": "[You try to warn her. The fixed point snaps you back.]",
+    "RV3B.6": "[The shot, heard through the window. That is all this memory shows of it.]",
 }
 
 # Caption style. Speaker colours are chosen to survive the three
@@ -260,6 +261,7 @@ def subtitle_for(beat_id):
     from . import josh_beats as JB
     from . import quest_beats as QB
     from . import rescue_anchors as RB
+    from . import rivers_beats as RVB
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
     for source, order, default in ((IB.DIALOGUE, "text_response_tag", _DEFAULT_SPEAKER["intro"]),
@@ -270,6 +272,7 @@ def subtitle_for(beat_id):
                                    (RB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
                                    (HB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["anchors"]),
                                    (EP.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["josh"]),
+                                   (RVB.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["rivers"]),
                                    (T1B.DIALOGUE, "tag_text_response", _DEFAULT_SPEAKER["trials"])):
         if beat_id in source:
             choices = DLG.normalize_choices(beat_id, source[beat_id], order)
@@ -293,9 +296,10 @@ def all_subtitled_beats():
     from . import josh_beats as JB
     from . import quest_beats as QB
     from . import rescue_anchors as RB
+    from . import rivers_beats as RVB
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
-    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE) | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE)
+    beats = set(IB.DIALOGUE) | set(QB.DIALOGUE) | set(JB.DIALOGUE) | set(TRB.DIALOGUE) | set(AB.DIALOGUE) | set(RB.DIALOGUE) | set(T1B.DIALOGUE) | set(HB.DIALOGUE) | set(EP.DIALOGUE) | set(RVB.DIALOGUE)
     return sorted(beats | set(NARRATION))
 
 
@@ -311,13 +315,14 @@ def validate_accessibility():
     from . import josh_beats as JB
     from . import quest_beats as QB
     from . import rescue_anchors as RB
+    from . import rivers_beats as RVB
     from . import trial1_beats as T1B
     from . import trials_beats as TRB
     total_dialogue = (len(IB.DIALOGUE) + len(QB.DIALOGUE) + len(JB.DIALOGUE)
                       + len(TRB.DIALOGUE) + len(AB.DIALOGUE) + len(RB.DIALOGUE) + len(T1B.DIALOGUE)
-                      + len(HB.DIALOGUE) + len(EP.DIALOGUE))
+                      + len(HB.DIALOGUE) + len(EP.DIALOGUE) + len(RVB.DIALOGUE))
     covered = 0
-    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE, RB.DIALOGUE, T1B.DIALOGUE, HB.DIALOGUE, EP.DIALOGUE):
+    for source in (IB.DIALOGUE, QB.DIALOGUE, JB.DIALOGUE, TRB.DIALOGUE, AB.DIALOGUE, RB.DIALOGUE, T1B.DIALOGUE, HB.DIALOGUE, EP.DIALOGUE, RVB.DIALOGUE):
         for bid in source:
             caps = subtitle_for(bid)
             if not caps:
@@ -339,9 +344,10 @@ def validate_accessibility():
         if sp not in SUBTITLE_STYLE["speaker_colours"] and sp != "narrator":
             errors.append("speaker %s has no subtitle colour" % sp)
     # Narration beats are real beats in the beat tables.
+    from . import rivers_beats as RVB
     from . import trial1_beats as TB
     all_beats = set()
-    for mod in (IB, QB, JB, TRB, AB, TB):
+    for mod in (IB, QB, JB, TRB, AB, TB, RVB):
         beats = getattr(mod, "BEATS", None)
         if beats:
             all_beats |= {b["id"] for b in beats}
