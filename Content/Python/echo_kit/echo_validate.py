@@ -1774,6 +1774,44 @@ def _historic():
             check(False, "historic patrol %s is invalid: %s" % (spec_name, exc))
         for wpt in spec["waypoints"]:
             inside2(wpt, (-2500.0, 2500.0, -2000.0, 2000.0), "historic patrol %s waypoint" % spec_name)
+    # GAP-8 (Nov 21): the patrol check above iterates the table itself,
+    # so it could never catch a *reference* to a spec that is not in
+    # the table — historic_runtime.AMBIENT_PATROLS named three specs
+    # (courtier / search / guard) that lived only in deepen4.PATROLS,
+    # and _tick_patrols raised KeyError on the first tick of H1/H3/H5.
+    # historic_runtime.py imports unreal, so it cannot be imported
+    # offline — parse its AMBIENT_PATROLS dict literal instead (same
+    # pattern as _ambient does for quest_runtime.py).
+    hr_src = open(os.path.join(_HERE, "historic_runtime.py"), encoding="utf-8").read()
+    hr_tree = ast.parse(hr_src)
+    ambient_refs = {}
+    for node in hr_tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "AMBIENT_PATROLS":
+            for map_node, actors_node in zip(node.value.keys, node.value.values):
+                # keys are HB.MAP_H1 attribute references, not literals
+                if isinstance(map_node, ast.Attribute):
+                    map_name = getattr(HB, map_node.attr)
+                else:
+                    map_name = map_node.value
+                ambient_refs[map_name] = {k.value: v.value
+                                          for k, v in zip(actors_node.keys, actors_node.values)}
+    check(len(ambient_refs) == 15, "historic runtime names %d maps, expected 15" % len(ambient_refs))
+    for map_name, actors in ambient_refs.items():
+        check(map_name in HB.MAP_BOUNDS, "historic runtime names unknown map %s" % map_name)
+        for npc, spec_name in actors.items():
+            check(spec_name in HB.HISTORIC_PATROLS,
+                  "GAP-8: historic runtime %s/%s names patrol spec %s, which is not in HISTORIC_PATROLS"
+                  % (map_name, npc, spec_name))
+    # the deepen4 table must agree with the canonical one, spec for
+    # spec — the two tables drifted once, and that drift was the bug.
+    for spec_name, spec in D4.PATROLS.items():
+        if spec_name.startswith("historic_"):
+            check(spec_name in HB.HISTORIC_PATROLS,
+                  "deepen4 patrol %s has no canonical spec in HISTORIC_PATROLS" % spec_name)
+            if spec_name in HB.HISTORIC_PATROLS:
+                check(HB.HISTORIC_PATROLS[spec_name] == spec,
+                      "deepen4 patrol %s disagrees with HISTORIC_PATROLS" % spec_name)
     # historic collectibles: 10 Echoes + 10 field notes, all valid
     FAILURES.extend(CX.validate_historic_collectibles())
     check(len(CX.HISTORIC_ECHOES) == 15, "historic echoes are %d, expected 15" % len(CX.HISTORIC_ECHOES))
@@ -2270,11 +2308,12 @@ def _performance():
 def _npc_ai():
     print("-- NPC AI: perception, suspicion, patrol/investigate/search, companions, crowd, squad --")
     FAILURES.extend(AI.validate_npc_ai())
-    check(len(AI.ARCHETYPES) == 5, "NPC archetypes are %d, expected 5" % len(AI.ARCHETYPES))
-    check(set(AI.ARCHETYPES) == {"officer", "guard", "squad", "civilian", "companion"},
+    check(len(AI.ARCHETYPES) == 8, "NPC archetypes are %d, expected 8" % len(AI.ARCHETYPES))
+    check(set(AI.ARCHETYPES) == {"officer", "guard", "squad", "civilian", "companion",
+                                 "squad_veteran", "wall_guard", "historic_agent"},
           "NPC archetype names are %s" % sorted(AI.ARCHETYPES))
     check(len(AI.GUARD_STATES) == 6, "guard states are %d, expected 6" % len(AI.GUARD_STATES))
-    check(len(AI.NPC_AI_BLUEPRINTS) == 4, "NPC AI blueprints are %d, expected 4" % len(AI.NPC_AI_BLUEPRINTS))
+    check(len(AI.NPC_AI_BLUEPRINTS) == 6, "NPC AI blueprints are %d, expected 6" % len(AI.NPC_AI_BLUEPRINTS))
     check(all(b.get("laptop") for b in AI.NPC_AI_BLUEPRINTS),
           "an NPC AI blueprint has no laptop step — none of them exists yet")
     # the tuning table the directors actually read: suspicion rates by
@@ -2288,6 +2327,47 @@ def _npc_ai():
     check(AI.ARCHETYPES["officer"]["suspicion_rate"] == CB.SUSPICION_RATE
           and AI.ARCHETYPES["guard"]["suspicion_rate"] == CB.SUSPICION_RATE,
           "officer/guard suspicion rate drifted from combat.Detection")
+
+
+def _npc_ai_deep():
+    print("-- NPC AI deepening: state variants, companion trust + formations, ripple crowds, squad coordination --")
+    FAILURES.extend(AI.validate_npc_ai_deep())
+    check(len(AI.GUARD_STATE_VARIANTS) == 10,
+          "guard state variants are %d, expected 10" % len(AI.GUARD_STATE_VARIANTS))
+    check(set(AI.GUARD_STATE_VARIANTS) == set(TL.STATES),
+          "guard state variants do not cover every timeline state")
+    check(AI.GUARD_STATE_VARIANTS["S0"] == (1.0, 1.0, 1.0),
+          "S0 guard variant is not the untouched baseline")
+    check(len(AI.COMPANION_TRUST_GATES) == 4,
+          "trust gates are %d, expected 4" % len(AI.COMPANION_TRUST_GATES))
+    check(set(AI.COMPANION_TRUST_GATES) == {"dylan_door", "charlie_distract",
+                                            "ava_overwatch", "far_cover"},
+          "trust gates are %s" % sorted(AI.COMPANION_TRUST_GATES))
+    check(len(AI.FORMATIONS) == 3, "formations are %d, expected 3" % len(AI.FORMATIONS))
+    check(set(AI.FORMATIONS) == {"wedge", "line", "single"},
+          "formations are %s" % sorted(AI.FORMATIONS))
+    # every trust gain names a real flag the game actually sets —
+    # either a dialogue choice effect (dialogue.py / deepen3.py) or
+    # a historic micro-ripple flag (saved_*). A gain on a flag nobody
+    # ever sets would be dead trust, and the validator says so.
+    _set_flags = {e.get("flag") for e in DLG.CHOICE_EFFECTS.values()}
+    _set_flags |= {e.get("flag") for e in D3.CHOICE_EFFECTS.values()}
+    _set_flags |= {v[0] for v in TT.MICRO_RIPPLES.values()
+                   if isinstance(v, tuple) and len(v) == 2
+                   and isinstance(v[0], str) and v[0].startswith("saved_")}
+    for flag in AI.TRUST_GAINS:
+        check(flag in _set_flags,
+              "trust gain flag %s is never set anywhere in the game" % flag)
+    check(all(who in AI.COMPANIONS for who, _amt in AI.TRUST_GAINS.values()),
+          "a trust gain names an unknown companion")
+    # the historic runtime no longer crashes on a missing patrol spec:
+    # _tick_patrols guards the lookup (GAP-8) — check the guard is in
+    # the source, since the runtime itself cannot be imported offline.
+    hr_src = open(os.path.join(_HERE, "historic_runtime.py"), encoding="utf-8").read()
+    check("HB.HISTORIC_PATROLS.get(spec_name)" in hr_src,
+          "historic runtime still does a bare HISTORIC_PATROLS lookup (GAP-8 guard missing)")
+    check('STATE["errors"] += 1' in hr_src,
+          "historic runtime does not count a missing patrol spec as an error")
 
 
 def _ambient():
@@ -2457,6 +2537,7 @@ def main():
     _historic_levels()
     _deepen4()
     _npc_ai()
+    _npc_ai_deep()
     _ambient()
     _side_content()
     _rescue()
@@ -2484,7 +2565,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + hud + full ladder + trials levels + anchors + rivers + historic + deepen4 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + campaign walk + combat deep + combat deep 2 + performance + graphics detail + graphics detail 3 + graphics detail 4 + unreal ready")
     return 0
 
 

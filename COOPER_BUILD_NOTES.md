@@ -1944,3 +1944,92 @@ HS-07 + the H-10 ambient cases (all NOT RUN); MetaHuman/mannequin
 NPCs for the five figures + Squad agents; VO recording for the 5 new
 dialogue beats. Everything in "Still needs the laptop" from §31
 still stands.
+
+## §33 — NPC AI + companion deepening, GAP-8 historic patrol fix (Nov 21; this tranche)
+
+**The bug (GAP-8, found by the brief, reproduced before fixing):**
+`historic_runtime.AMBIENT_PATROLS` named three patrol specs —
+`historic_h1_courtier`, `historic_h3_search`, `historic_h5_guard` —
+that did not exist in `historic_beats.HISTORIC_PATROLS`. They lived
+only in `deepen4.PATROLS`. `_tick_patrols` did a bare
+`HB.HISTORIC_PATROLS[spec_name]`, so the first tick on the H1, H3,
+or H5 map raised `KeyError` and killed the director. Reproduced
+offline with a stubbed `unreal` module (`KeyError:
+'historic_h1_courtier'`) before any fix was written. The existing
+validator check only iterated the patrol table itself, so it could
+never catch a missing *reference* — that is why the bug survived.
+
+**Fix (two parts):** the three specs now live in `HISTORIC_PATROLS`
+(canonical home, deepen4's waypoints), and `_tick_patrols` uses
+`.get()`: a missing spec logs, counts `STATE["errors"] += 1`, and
+skips that NPC instead of crashing the tick. Regression guards in
+`_historic`: the validator parses `historic_runtime.py`'s
+`AMBIENT_PATROLS` literal (keys are `HB.MAP_H1` attribute references,
+resolved via `getattr`) and checks every referenced spec exists, and
+checks every `deepen4.PATROLS` `historic_*` entry equals its
+canonical spec. After the fix the stubbed H1 tick runs with 0 errors
+and no missing specs remain (33 ambient refs, all resolved).
+
+**The deepening (6 behaviours, `npc_ai.py`, full plan in
+`Docs/npc-ai-deep-plan.md`):**
+- Companion trust (`CompanionTrust`, 0–3): context actions gated —
+  Dylan door 1, Ava overwatch 1, Charlie distract 2, FAR cover 2.
+  Gains only from flags the game actually sets (validator-enforced):
+  `sided_dylan_ch9` / `distraction_protest_now` → Dylan,
+  `backed_charlie_ch9` → Charlie, convoy/caravan/distraction →
+  F.A.R. leader, any `saved_*` historic flag → Ava. Gates are
+  opt-in — a brain built without a trust object behaves exactly as
+  before. Trust lines per companion at 0/1/2.
+- Guard variants per timeline state (`GUARD_STATE_VARIANTS`, all 10
+  states): S4 fastest/quickest to suspect (1.2 / 1.1 / 1.25), S5
+  stood down (0.9 / 0.9 / 0.8), S0 untouched baseline.
+  `GuardBrain(..., state_sid=...)`; default S0, unknown state raises.
+- Three new archetypes (8 total): `squad_veteran` (2700 cm / 70%/s,
+  40 s search), `wall_guard` (1600 cm / 55%/s, 40° cone),
+  `historic_agent` (1500 cm / 40%/s, 15 s search).
+- Formations: wedge / line / single file, 3 slots, all within
+  600 cm of the player.
+- Ripple crowds: `Crowd.react_to_ripple()` — torn transitions shrink
+  and scare the crowd, S4→S5 is the only one that grows it (+200,
+  cheering); unlisted transitions leave the crowd as it was.
+  `CivilianBrain` also reacts to a ripple event (shelter S3/S4,
+  cheer S5).
+- Squad coordination: `coordinate()` — one operative alone holds
+  instead of flanking; `callout()` — the squad says the flank out
+  loud so the player hears it coming.
+- Blueprints: 6 total (`BP_NPC_WallGuard`, `BP_NPC_HistoricAgent`
+  added). The historic agent's Blueprint must read patrol specs
+  from `HISTORIC_PATROLS`, never from `deepen4.PATROLS`.
+
+**Audit change:** `audit6.py` `_dialogue` now counts
+`CompanionTrust` as a reader — the six `TRUST_GAINS` flags and every
+`saved_*` flag are read by trust. The unread-flags note shrank
+accordingly (convoy/caravan/distraction/siding flags and all
+historic save flags are no longer listed as unread).
+
+**Validators (all green after this tranche):**
+- `validate_npc_ai()` — PASSED (base, 0 errors); `validate_npc_ai_deep()` — PASSED (0 errors).
+- `echo_validate.py` — PASSED (new `_npc_ai_deep` section; the PASSED
+  summary line now names "npc ai deepening"; pins: 8 archetypes, 6
+  blueprints, 10 state variants, 4 trust gates, 3 formations).
+  Three of my own bugs caught while wiring: the AST parse read
+  `HB.MAP_H1` keys as nodes (resolved via `getattr`), a trust
+  check was vacuous (`or True` — replaced with a real check against
+  the flags the game sets), and a `MICRO_RIPPLES` unpack had flag
+  and effect backwards.
+- `intro_validate.py` — PASSED (33 beats, 39 triggers).
+- `mock_run.py all` — 0 failures (492 actors); `historic` — 0 failures
+  (926 actors, 130 beats, 160 triggers).
+- `audit6.py` — exit 0, 18 findings, 0 FIX, 18 notes (same shape).
+
+**Counts after this tranche:** 522 campaign beats (unchanged — no
+beats added), 550 in the data with the 28 Rivers interludes; 8 NPC
+archetypes, 6 Blueprints, 10 NPC2 QA cases (all NOT RUN). No new
+maps, assets, or chapters.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 28 after this commit); build the 6 NPC Blueprints with
+perception wired to `GuardBrain.step(seen=...)`; run NPC2-01–NPC2-10
+in PIE (every case NOT RUN); the GAP-8 fix is proven offline only
+until NPC2-01 runs in-editor. Everything in "Still needs the laptop"
+from §32 still stands.

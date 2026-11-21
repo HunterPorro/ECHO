@@ -1798,6 +1798,13 @@ HISTORIC_PATROLS = {
                           "waypoints": [(-200, 0, 120), (800, 0, 120)]},
     "historic_h1_cailun": {"mode": "loop", "speed": 60.0, "pause": 3.0,
                            "waypoints": [(800, 0, 120), (1000, 300, 120), (600, -300, 120)]},
+    # GAP-8 (Nov 21): this spec was missing from HISTORIC_PATROLS — it
+    # lived only in deepen4.PATROLS, so historic_runtime._tick_patrols
+    # raised KeyError on the first tick of the H1 map. Added here (the
+    # canonical home) with deepen4's waypoints; the validator now
+    # requires the two tables to agree.
+    "historic_h1_courtier": {"mode": "loop", "speed": 60.0, "pause": 3.0,
+                             "waypoints": [(1200, -200, 120), (800, 0, 120), (1000, 300, 120)]},
     "historic_h2_assassin": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
                              "waypoints": [(800, 0, 120), (1200, 400, 120)]},
     "historic_h2_lorenzo": {"mode": "loop", "speed": 70.0, "pause": 2.0,
@@ -1806,6 +1813,9 @@ HISTORIC_PATROLS = {
                              "waypoints": [(800, 0, 120), (-200, 0, 120)]},
     "historic_h3_ryoma": {"mode": "loop", "speed": 60.0, "pause": 3.0,
                           "waypoints": [(800, 0, 120), (1200, -400, 120)]},
+    # GAP-8: was only in deepen4.PATROLS; added here (see h1_courtier).
+    "historic_h3_search": {"mode": "pingpong", "speed": 110.0, "pause": 1.5,
+                           "waypoints": [(-200, 0, 120), (800, 0, 120)]},
     "historic_h4_agent": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
                           "waypoints": [(-200, 0, 120), (800, 0, 120)]},
     "historic_h4_imhotep": {"mode": "loop", "speed": 60.0, "pause": 3.0,
@@ -1814,6 +1824,9 @@ HISTORIC_PATROLS = {
                             "waypoints": [(800, 0, 120), (-200, 0, 120)]},
     "historic_h5_archimedes": {"mode": "loop", "speed": 50.0, "pause": 4.0,
                                "waypoints": [(1000, 300, 120), (800, 0, 120)]},
+    # GAP-8: was only in deepen4.PATROLS; added here (see h1_courtier).
+    "historic_h5_guard": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
+                          "waypoints": [(800, -300, 120), (-200, 0, 120)]},
     "historic_h6_agent": {"mode": "pingpong", "speed": 100.0, "pause": 2.0,
                           "waypoints": [(-200, 0, 120), (800, 0, 120)]},
     "historic_h6_hypatia": {"mode": "loop", "speed": 60.0, "pause": 3.0,

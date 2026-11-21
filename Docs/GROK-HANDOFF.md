@@ -67,7 +67,7 @@ run has happened yet.
    lines in `settings.py` `SOURCED_MATERIAL_OVERRIDES` (all 70
    lines are present now).
 3. **UMG widgets** (7 checklists in `menus.py`), **NPC Blueprints**
-   (4 specs in `npc_ai.py`), **weapon Blueprint + anim, spider mesh
+   (6 specs in `npc_ai.py`), **weapon Blueprint + anim, spider mesh
    + laser, elevator car, `BP_Convoy`, `BP_RiversCar`,
    `BP_GetawayCar`** — specs/scaffolds only.
 4. **MetaHuman cast, Echo car mesh, Fab downloads, MRQ presets**

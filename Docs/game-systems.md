@@ -432,25 +432,40 @@ play the walk once per ending lens.
 Built Nov 21, 2026, on Hunter's "build, build, build" (see
 `Docs/rescue-plan.md` and `Docs/qa-playtest.md`). Everything in this
 section is pure Python director logic. **No NPC moves in-editor yet**
-— the 4 NPC Blueprints (`BP_NPC_Guard`, `BP_NPC_Squad`,
-`BP_NPC_Civilian`, `BP_NPC_Companion`) are laptop steps, and the
+— the 6 NPC Blueprints (`BP_NPC_Guard`, `BP_NPC_Squad`,
+`BP_NPC_Civilian`, `BP_NPC_Companion`, `BP_NPC_WallGuard`,
+`BP_NPC_HistoricAgent`) are laptop steps, and the
 packaging table marks `npc_ai` blocked on them.
 
-- **NPC AI (`npc_ai.py`):** 5 archetypes (officer sight 2000 /
+- **NPC AI (`npc_ai.py`):** 8 archetypes (officer sight 2000 /
   suspicion 45, guard 1800/45, squad 2500/60, civilian 1200/0,
-  companion 1500/0), 6 guard states (patrol / suspicious / alerted /
+  companion 1500/0, plus squad_veteran 2700/70, wall_guard 1600/55
+  with a 40-degree cone, historic_agent 1500/40), 6 guard states (patrol / suspicious / alerted /
   hunting / searching / returning), `GuardBrain` (difficulty
   suspicion multipliers Story 0.6 / Standard 1.0 / Hard 1.4, matching
   the accessibility difficulty table; a hunt that catches the player
-  resets the beat to checkpoint — never death, per `combat.py`),
-  `CompanionBrain` (follow / wait / hide / distract / door — Dylan's
+  resets the beat to checkpoint — never death, per `combat.py`;
+  per-state variants — S4 fastest/quickest to suspect, S5 stood down,
+  S0 untouched), `CompanionBrain` (follow / wait / hide / distract / door — Dylan's
   foot in the door 10 s, Charlie's distraction 15 s, Ava overwatch,
-  FAR cover), `CivilianBrain` + `Crowd` (gunfire → flee/hide by
+  FAR cover; trust-gated when a `CompanionTrust` is attached —
+  Dylan door 1, Ava overwatch 1, Charlie distract 2, FAR cover 2 —
+  and wedge / line / single-file formations), `CompanionTrust`
+  (trust 0–3, earned from verified story flags and every `saved_*`
+  historic flag for Ava), `CivilianBrain` + `Crowd` (gunfire → flee/hide by
   state, alarm → hide/flee, ripple → shelter, protest → march,
-  curfew → queue, celebration → cheer), `SquadTactics` (3–4
+  curfew → queue, celebration → cheer; `Crowd.react_to_ripple()` —
+  torn transitions shrink and scare the crowd, S4→S5 is the only one
+  that grows it), `SquadTactics` (3–4
   fireteam, point / flank / suppress / cover, flank after 5 s in
-  cover, fixed `BREACH_STEPS`). Each Blueprint spec carries a
+  cover, fixed `BREACH_STEPS`; `coordinate()` — a lone operative
+  holds instead of flanking — and `callout()` lines so the player
+  hears the flank coming). Each Blueprint spec carries a
   State Tree / Behaviour Tree, its senses, and the laptop step.
+  GAP-8 fixed here: the three historic patrol specs (courtier /
+  search / guard) now live in `historic_beats.HISTORIC_PATROLS`
+  (they used to live only in `deepen4.PATROLS`, and the historic
+  runtime raised KeyError on the first tick of H1/H3/H5).
 - **Ambient life (`ambient.py`):** 10 encounters (vendor, busker,
   newsboy, ration line, protester, survivor, guard chat, recruiter,
   the dog, chaplain), each once per timeline state, reset on ripple;

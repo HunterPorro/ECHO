@@ -205,7 +205,19 @@ def _tick_patrols(w, pawn, dt):
             # Patrol specs live in historic_beats.HISTORIC_PATROLS (not
             # in patrols.PATROLS — the NPC-AI tranche owns that file
             # right now). Same Patrol class, same step() API.
-            spec = HB.HISTORIC_PATROLS[spec_name]
+            # GAP-8: this used to be a bare dict lookup, so a missing
+            # spec raised KeyError on the first tick of the map and
+            # killed the director. A missing spec now logs, counts an
+            # error, and skips that NPC instead of crashing the tick.
+            spec = HB.HISTORIC_PATROLS.get(spec_name)
+            if spec is None:
+                STATE["errors"] += 1
+                try:
+                    unreal.log("[ECHO HISTORIC] missing patrol spec %s for %s"
+                               % (spec_name, name))
+                except Exception:
+                    pass
+                continue
             patrol = STATE["ambient"][name] = PT.Patrol(spec["waypoints"], spec["mode"],
                                                         spec["speed"], spec["pause"])
         actor = _npc_actor(w, name)

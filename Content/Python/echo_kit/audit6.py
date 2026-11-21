@@ -80,6 +80,7 @@ from echo_kit import historic_beats as HB
 from echo_kit import hub_life as HL
 from echo_kit import intro_beats as IB
 from echo_kit import menus as MN
+from echo_kit import npc_ai as AI
 from echo_kit import performance as PF
 from echo_kit import puzzles as PZ
 from echo_kit import quest_beats as QB
@@ -375,6 +376,14 @@ def _dialogue():
         for _mod, b in mods:
             for flag in b.get("reads_flags", []):
                 read.setdefault(flag, []).append(bid)
+    # Companion trust is a reader too, not a beat: gain_from_flags
+    # reads the six choice flags in TRUST_GAINS and every saved_*
+    # historic flag. A flag trust reads is read, even if no beat does.
+    for flag in AI.TRUST_GAINS:
+        read.setdefault(flag, []).append("npc_ai.CompanionTrust")
+    for flag in produced:
+        if isinstance(flag, str) and flag.startswith("saved_"):
+            read.setdefault(flag, []).append("npc_ai.CompanionTrust")
     for flag, readers in sorted(read.items()):
         check(flag in produced, "BLOCKER", "dialogue",
               "flag %s read by %s but never produced by any choice/beat"
