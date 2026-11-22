@@ -235,6 +235,12 @@ MODEL_LOD = {
                        "note": "Trial 3 fundraiser chairs and campus lecture chairs; LOD 1 is the seat and back (sixth graphics pass model)."},
     "concrete_road_barrier": {"lod_count": 1, "screen_size": [1.0],
                              "note": "FAR checkpoint and Trial 7 city hall barrier; a concrete block, no LODs needed (sixth graphics pass model)."},
+    "vintage_microscope": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Paris 1885 lab bench microscope, two instances; brass tube drops at LOD 1 (seventh graphics pass model)."},
+    "seadogs_compass": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                      "note": "Frombork tower desk compass, two instances; needle drops at LOD 1 (seventh graphics pass model)."},
+    "Television_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                    "note": "Trial 6 family home television, two instances; screen drops at LOD 1 (seventh graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

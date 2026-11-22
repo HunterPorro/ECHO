@@ -3798,3 +3798,76 @@ is due after the third batch, per Hunter Nov 22); import the
 and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §54 still stands.
+
+## §56 — Sprint 2 of the third 10: graphics pass 7, H21–H25 + Trial 5/6 (Nov 22, 2026)
+
+Pass 5 dressed the five hero maps; pass 6 dressed Trial 2/3/4/7,
+China 105, Egypt 2650, FAR, sewers, campus. This pass dresses the
+maps neither touched — the five new H21–H25 historic maps (Frombork
+1543, Brno 1865, Paris 1885, Gombe 1960, Silver Spring 1962) plus
+Trial 5 (courthouse) and Trial 6 (family home), which still reused
+the same Trial material story with no dressing of their own. Full
+detail in `Docs/design-realism-7.md`.
+
+**Built:** 6 new texture keys (castle brick 2k; farm soil, long
+white tiles, forest floor, dark panelled wood, old linoleum 1k),
+3 models (vintage_microscope, seadogs_compass, Television_01),
+1 HDRI (rainforest_trail, Gombe), 7 lighting-polish entries,
+30 dressing items across 7 maps, 6 model placements. Totals now:
+**90 texture keys, 24 models, 12 HDRIs** on disk in
+`Content/ECHO/Imported/` — 430 files, ~345 MB. `settings.SOURCED_TEXTURES`
+has 90 keys and the commented `MATERIAL_OVERRIDES` lines cover all
+90 — the laptop step is now 90 Material Instances to create (was
+84). LOD guidance added for the 3 new models (microscope 2,
+compass 2, television 2).
+
+**No reused keys this pass.** All six slugs were checked against
+the on-disk catalogue before download and none was already sourced
+— the one-slug-one-key check in `echo_validate._sourced` still
+guards it (90 keys, 90 slugs).
+
+**Honest measurements:** dark panelled wood #291511 — genuinely
+very dark brown, and it **fills the dark-wood need pass 5 left
+open** (`MI_Walnut_Black` is pale tan #AB947E); forest floor
+#A07F57 — dry leaf-litter brown, NOT green (the green jungle floor
+need stays open); long white tiles #CDC6B5 — warm cream, NOT
+clinical white. Castle brick #87785D is genuinely warm mid-brown;
+farm soil #573F27 dark brown; old linoleum #B0834F warm ochre.
+
+**Validators (all offline, no Unreal):**
+- `graphics_detail7.py` — 0 errors (6 keys + 1 HDRI, 7 polish,
+  30 dressing, 6 placements).
+- `echo_validate.py` — PASSED (incl. new `_graphics_detail7`
+  section; `_sourced` pins 90 / 24 / 12; `_unreal_ready` pins 90
+  MIs; QA pin moved 310 → 318).
+- `intro_validate.py` — PASSED. `assets_sourced.py` /
+  `unreal_ready.py` — PASSED (90 keys, 90 missing MIs, coverage
+  23/24 unchanged).
+- `Kit/tools/mock_run.py` — 0 failures on all targets.
+- `audit6.py` — exit 0, **18 findings, 0 FIX, 18 notes** (same shape).
+- `campaign_walk.py` — PASSED (178 beats, ending The Witness).
+- `deepen_validate` / `deepen3_validate` / `deepen4_validate` —
+  all PASSED. `py_compile` on every touched module — clean.
+
+**Counts after this tranche:** unchanged — 758 campaign beats
+(802 in the data with the 44 Rivers interludes), 924 triggers,
+64 quests, 188 subtitled, 176 VO beats / 353 lines, 55 puzzles,
+16 traversal routes, 45 combat encounters, 9 weapons, 3
+difficulty modes, **90 texture keys / 24 models / 12 HDRIs**.
+No new beats, maps, chapters, ripples, or gameplay. **318
+distinct QA cases, all NOT RUN** (310 + D7-01–D7-08) — no PASS /
+FAIL result has ever been recorded.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (now 51 after this commit — the Nov 21 bundle covers
+only through 80ef2d3, and its part links expire Nov 23, 07:26
+UTC; a fresh bundle is due after the third batch, per Hunter
+Nov 22); import the 90 assets, create the 90 Material
+Instances, build the seven newly dressed maps in PIE and run
+D7-01–D7-08 (all NOT RUN); MetaHumans, Echo car, Material
+Instances, lighting bake, first real screenshot. Everything in
+"Still needs the laptop" from §55 still stands.

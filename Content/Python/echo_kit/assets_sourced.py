@@ -1,8 +1,8 @@
 """Sourced assets — what is actually on disk in Content/ECHO/Imported/.
 
 Generated from Content/ECHO/Imported/MANIFEST.json (Nov 21, 2026):
-84 Poly Haven CC0 texture keys + 21 Poly Haven CC0 FBX models + 11 Poly Haven
-CC0 HDRIs + in-repo derived textures (graphics passes 2-6). This module is the wiring record: every sourced
+90 Poly Haven CC0 texture keys + 24 Poly Haven CC0 FBX models + 12 Poly Haven
+CC0 HDRIs + in-repo derived textures (graphics passes 2-7). This module is the wiring record: every sourced
 file, the catalogue key it fills, its licence, and the /Game/... path
 it will have once Hunter imports it in Unreal Editor.
 
@@ -751,7 +751,61 @@ SOURCED_ASSETS = {'MI_ArtDeco_Tile': {'files': {'diff': 'Content/ECHO/Imported/P
                          'source': 'Poly Haven',
                          'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Diff',
                                           'normal': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Normal',
-                                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Rough'}}}
+                                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Rough'}},
+ 'MI_Brick_Castle': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/castle_brick_01/castle_brick_01_diff_2k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/castle_brick_01/castle_brick_01_normal_2k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/castle_brick_01/castle_brick_01_rough_2k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'castle_brick_01',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Rough'}},
+ 'MI_Soil_Farm': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/farm_soil/farm_soil_diff_1k.jpg',
+                            'normal': 'Content/ECHO/Imported/PolyHaven/Textures/farm_soil/farm_soil_normal_1k.jpg',
+                            'rough': 'Content/ECHO/Imported/PolyHaven/Textures/farm_soil/farm_soil_rough_1k.jpg'},
+                 'licence': 'CC0',
+                 'slug': 'farm_soil',
+                 'source': 'Poly Haven',
+                 'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Diff',
+                                  'normal': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Normal',
+                                  'rough': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Rough'}},
+ 'MI_Tile_White_Long': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/long_white_tiles/long_white_tiles_diff_1k.jpg',
+                                  'normal': 'Content/ECHO/Imported/PolyHaven/Textures/long_white_tiles/long_white_tiles_normal_1k.jpg',
+                                  'rough': 'Content/ECHO/Imported/PolyHaven/Textures/long_white_tiles/long_white_tiles_rough_1k.jpg'},
+                       'licence': 'CC0',
+                       'slug': 'long_white_tiles',
+                       'source': 'Poly Haven',
+                       'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Diff',
+                                        'normal': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Normal',
+                                        'rough': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Rough'}},
+ 'MI_Forest_Floor': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/forest_floor/forest_floor_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/forest_floor/forest_floor_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/forest_floor/forest_floor_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'forest_floor',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Rough'}},
+ 'MI_Wood_Paneled_Dark': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg',
+                                    'normal': 'Content/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/dark_paneled_wood_normal_1k.jpg',
+                                    'rough': 'Content/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/dark_paneled_wood_rough_1k.jpg'},
+                         'licence': 'CC0',
+                         'slug': 'dark_paneled_wood',
+                         'source': 'Poly Haven',
+                         'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Diff',
+                                          'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Normal',
+                                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Rough'}},
+ 'MI_Linoleum_Old': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'old_linoleum_flooring_01',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Rough'}}}
 
 
 SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/SchoolChair_01/SchoolChair_01_1k.fbx',
@@ -977,7 +1031,26 @@ SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Mod
             'Content/ECHO/Imported/PolyHaven/Models/concrete_road_barrier/textures/concrete_road_barrier_diff_1k.jpg'],
   'licence': 'CC0',
   'source': 'Poly Haven',
-  'use': 'FAR checkpoint barrier, Trial 7 city hall barrier (pass 6)'}}
+  'use': 'FAR checkpoint barrier, Trial 7 city hall barrier (pass 6)'},
+ 'vintage_microscope': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/vintage_microscope/vintage_microscope_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/vintage_microscope/vintage_microscope_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/vintage_microscope/textures/vintage_microscope_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Pasteur lab bench microscope, Paris 1885 (pass 7)'},
+ 'seadogs_compass': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/seadogs_compass/seadogs_compass_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/seadogs_compass/seadogs_compass_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/seadogs_compass/textures/seadogs_compass_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Copernicus tower desk compass, Frombork 1543 (pass 7)'},
+ 'Television_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/Television_01/Television_01_1k.fbx',
+  'files': ['Content/ECHO/Imported/PolyHaven/Models/Television_01/Television_01_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/Television_01/textures/Television_01_diff_1k.jpg',
+            'Content/ECHO/Imported/PolyHaven/Models/Television_01/textures/Television_01_roughness_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': '1990s family home television, Trial 6 (pass 7)'}}
 
 
 SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/cloudy_vondelpark/cloudy_vondelpark_1k.hdr',
@@ -1032,7 +1105,12 @@ SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/
   'licence': 'CC0',
   'source': 'Poly Haven',
   'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/approaching_storm/T_approaching_storm',
-  'use': 'Storm sky - FAR camp, Trial maps at night (pass 6)'}}
+  'use': 'Storm sky - FAR camp, Trial maps at night (pass 6)'},
+ 'rainforest_trail': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/rainforest_trail/rainforest_trail_1k.hdr',
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/rainforest_trail/T_rainforest_trail',
+  'use': 'Rainforest sky - Gombe 1960 clearing (pass 7)'}}
 
 
 def validate_sourced_assets():

@@ -240,6 +240,19 @@
    },
    "use": "Night suburban street \u2014 S3a night streets"
   },
+  "rainforest_trail": {
+   "files": {
+    "hdr": {
+     "bytes": 1956135,
+     "file": "rainforest_trail_1k.hdr",
+     "md5": "ebcbfe5296d5a53c618086d0d4e24135",
+     "sha256": "f60321301cc9cdaf9669f7e6d26d653150b82437a9036f387ec1f21f10086b78",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/rainforest_trail_1k.hdr"
+    }
+   },
+   "use": "Rainforest sky - L_Historic_Gombe1960, Gombe 1960"
+  },
   "st_peters_square_night": {
    "files": {
     "hdr": {
@@ -542,6 +555,34 @@
      "sha256": "d691a01d97c30a5d4b4a1a61ad674078f56bb5d9957d511a279989d45e3aaeba",
      "status": "downloaded",
      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Sofa_01/Sofa_01_roughness_1k.jpg"
+    }
+   }
+  },
+  "Television_01": {
+   "files": {
+    "fbx": {
+     "bytes": 79228,
+     "file": "Television_01_1k.fbx",
+     "md5": "3abf6b33cc956c0c42c6e7f88e30bdb2",
+     "sha256": "702e5876bbeab73a28c7f2a91728fc24ff20ebb70b8b22020e6c383eece663f4",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/Television_01/Television_01_1k.fbx"
+    },
+    "textures/Television_01_diff_1k.jpg": {
+     "bytes": 102231,
+     "file": "Television_01_diff_1k.jpg",
+     "md5": "bf1b3d0563c279557acfed2402c421b1",
+     "sha256": "38e45263d115ab2832a4a2e99f93f03ff5f49c0aa0d5256528677a77c3ca4568",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Television_01/Television_01_diff_1k.jpg"
+    },
+    "textures/Television_01_roughness_1k.jpg": {
+     "bytes": 207596,
+     "file": "Television_01_roughness_1k.jpg",
+     "md5": "a48cd146481eadd564c75a5ebb067ac6",
+     "sha256": "679559b531f9d898e819ade69c3ba6455522b75080b525a9ac6f574ccc48f585",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Television_01/Television_01_roughness_1k.jpg"
     }
    }
   },
@@ -982,6 +1023,26 @@
    },
    "use": "Gala plaza, Rivers home, office, Miami High"
   },
+  "seadogs_compass": {
+   "files": {
+    "fbx": {
+     "bytes": 378812,
+     "file": "seadogs_compass_1k.fbx",
+     "md5": "92540d7c8f0b8c525fd04417e041d88b",
+     "sha256": "5f0b33eea1ad767508a222114a77d416c354a15724f61c719e988c3714eda7b8",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/seadogs_compass/seadogs_compass_1k.fbx"
+    },
+    "textures/seadogs_compass_diff_1k.jpg": {
+     "bytes": 727504,
+     "file": "seadogs_compass_diff_1k.jpg",
+     "md5": "187da0dfe1009489de22f0386296e617",
+     "sha256": "f5bd77e551b00fcc5886cc5d13978a79447ce0be770277a116943e2ed635db27",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_diff_1k.jpg"
+    }
+   }
+  },
   "street_lamp_01": {
    "files": {
     "fbx": {
@@ -1087,6 +1148,26 @@
     }
    },
    "use": "Riverside / hub streets"
+  },
+  "vintage_microscope": {
+   "files": {
+    "fbx": {
+     "bytes": 609052,
+     "file": "vintage_microscope_1k.fbx",
+     "md5": "0913caea171d149993361e97cb9f37b4",
+     "sha256": "ab9b9d01737e0e7336b94ffd1510cd34a2289da56e49b9e355cf5849f59ac680",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/vintage_microscope/vintage_microscope_1k.fbx"
+    },
+    "textures/vintage_microscope_diff_1k.jpg": {
+     "bytes": 561049,
+     "file": "vintage_microscope_diff_1k.jpg",
+     "md5": "a3a431383641b3e3b295f4cfc521f9a6",
+     "sha256": "54b6f1b0b5e9df4656d7963a8c764552ae02d697c4b36de4000e5d849b1eb167",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_microscope/vintage_microscope_diff_1k.jpg"
+    }
+   }
   },
   "vintage_radio_transceiver": {
    "files": {
@@ -1795,6 +1876,35 @@
    },
    "use": "Brown leather - gala seating, home armchairs"
   },
+  "castle_brick_01": {
+   "catalogue_key": "MI_Brick_Castle",
+   "files": {
+    "diff": {
+     "bytes": 2679995,
+     "file": "castle_brick_01_diff_2k.jpg",
+     "md5": "c6cdd16e81726506d743f5c5378f5338",
+     "sha256": "f7fd9167ba99e0bec13a4f8e0e86357a76bb3fbd154806bc2c0a468e6966a0e6",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/castle_brick_01/castle_brick_01_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 4185999,
+     "file": "castle_brick_01_normal_2k.jpg",
+     "md5": "0f744e9732a9c2bb9852bcfae0b9cc91",
+     "sha256": "f80369f7c3f68d75cc156f6d525225877917befbb309cad95169b22fa6d788e5",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/castle_brick_01/castle_brick_01_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1036467,
+     "file": "castle_brick_01_rough_2k.jpg",
+     "md5": "611d69d62b9d980fcda63414d0697d11",
+     "sha256": "cf0705d48307209da5c6ee5c038479a9390815c4c1896bbf3a63e7d0593b19da",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/castle_brick_01/castle_brick_01_rough_2k.jpg"
+    }
+   }
+  },
   "ceiling_interior": {
    "catalogue_key": "MI_Ceiling",
    "files": {
@@ -2152,6 +2262,35 @@
     }
    }
   },
+  "dark_paneled_wood": {
+   "catalogue_key": "MI_Wood_Paneled_Dark",
+   "files": {
+    "diff": {
+     "bytes": 635595,
+     "file": "dark_paneled_wood_diff_1k.jpg",
+     "md5": "a98bd0eafffbbb37439609b8f5bb0c65",
+     "sha256": "9f734757dfed58ab5f38fe83faefed0fa885db8c2abe3921eb2c5744bdd21574",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 954408,
+     "file": "dark_paneled_wood_normal_1k.jpg",
+     "md5": "d69951d802a11968459af6033978c534",
+     "sha256": "11fb136b5325b743418ffcfc3f65c6c9cad27f9813ecb1052b490623482e6ac0",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_paneled_wood/dark_paneled_wood_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 703536,
+     "file": "dark_paneled_wood_rough_1k.jpg",
+     "md5": "45d35c54ae9862ebf07b36db1d915f28",
+     "sha256": "196889193e76cd3aa6ebf16c55176ba4d9b4a32baa4f4e27410fd79976285b54",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_paneled_wood/dark_paneled_wood_rough_1k.jpg"
+    }
+   }
+  },
   "dark_wooden_planks": {
    "catalogue_key": "MI_Wood_Floor",
    "files": {
@@ -2300,6 +2439,64 @@
     }
    },
    "use": "Worn leather upholstery \u2014 gala chairs, car seats"
+  },
+  "farm_soil": {
+   "catalogue_key": "MI_Soil_Farm",
+   "files": {
+    "diff": {
+     "bytes": 735837,
+     "file": "farm_soil_diff_1k.jpg",
+     "md5": "29fad1e29469e644759032c3ade249fa",
+     "sha256": "bfa2850109d1018ecb25342d9f17a5a81e826f7c67edfcaa7c878b60e62cc010",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1540498,
+     "file": "farm_soil_normal_1k.jpg",
+     "md5": "aad3bb883588d3ffa5b33ea6d4f77101",
+     "sha256": "66513ee34b4becc7188facd3429914abf1016735aeb47434cd7fccacd0c47ad6",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 279247,
+     "file": "farm_soil_rough_1k.jpg",
+     "md5": "e671f4453ea99fb209d53ded77e7f82b",
+     "sha256": "e20991112d705bfb0fce2fe2e8f770b5ec62dfd31c5636aa096b9e0dd2765c17",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/farm_soil/farm_soil_rough_1k.jpg"
+    }
+   }
+  },
+  "forest_floor": {
+   "catalogue_key": "MI_Forest_Floor",
+   "files": {
+    "diff": {
+     "bytes": 1329853,
+     "file": "forest_floor_diff_1k.jpg",
+     "md5": "d67f308e4b8be6a65989e8dc76ec40fe",
+     "sha256": "f12e5adea1741f9eb7a528bfc621f8267885b9530b74c3a8afdb823899bdbf0b",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1379960,
+     "file": "forest_floor_normal_1k.jpg",
+     "md5": "8453a1d5ff2590b564dcf3eccbd90f39",
+     "sha256": "d06df3ff9f49436cfd7313db1191a69333e6fe0146fe822e02c487f47570b087",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 736353,
+     "file": "forest_floor_rough_1k.jpg",
+     "md5": "446092b42424c7bcf15994d651949546",
+     "sha256": "ece0b331f08c03f3edcd8ab6815b74a5ae20768beef64cd4f96a5b2fa26e116e",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_rough_1k.jpg"
+    }
+   }
   },
   "granite_tile": {
    "catalogue_key": "MI_Floor_BlackMarble",
@@ -2629,6 +2826,35 @@
    },
    "use": "White leather \u2014 Echo car interior, gala"
   },
+  "long_white_tiles": {
+   "catalogue_key": "MI_Tile_White_Long",
+   "files": {
+    "diff": {
+     "bytes": 619644,
+     "file": "long_white_tiles_diff_1k.jpg",
+     "md5": "49f7e4c3a0afd9a8ca3df5ac75747353",
+     "sha256": "0aa70e14117e9b1fbf726868675f6afa8fd62a2691f7ba3964f47796df06cd9c",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/long_white_tiles/long_white_tiles_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 650168,
+     "file": "long_white_tiles_normal_1k.jpg",
+     "md5": "c15eb57eab2f3adaaefd243b84d7248b",
+     "sha256": "2cbdfff29425e9ae168a051ce03d878cc7d0f9991cef833d52d972ace905288f",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/long_white_tiles/long_white_tiles_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 491268,
+     "file": "long_white_tiles_rough_1k.jpg",
+     "md5": "d271d3837f7b6e9db9c3a565ff57c290",
+     "sha256": "2ff3b8a463a80570dca0afbd2e4167db195f1c8d0d919010fa231097a00fdfd3",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/long_white_tiles/long_white_tiles_rough_1k.jpg"
+    }
+   }
+  },
   "marble_01": {
    "catalogue_key": "MI_Marble_White",
    "files": {
@@ -2867,6 +3093,35 @@
     }
    },
    "use": "Mossy stone wall - Florence 1478, Trial 7 city hall"
+  },
+  "old_linoleum_flooring_01": {
+   "catalogue_key": "MI_Linoleum_Old",
+   "files": {
+    "diff": {
+     "bytes": 677917,
+     "file": "old_linoleum_flooring_01_diff_1k.jpg",
+     "md5": "b122e9dd56eb16d10d27c80cf61b4200",
+     "sha256": "ad6a77cea42a24b94da2e7436e85db154e52644e37743f5907acd20482ece6b9",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_linoleum_flooring_01/old_linoleum_flooring_01_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 387456,
+     "file": "old_linoleum_flooring_01_normal_1k.jpg",
+     "md5": "bf777d1522630018a87d45278afe2aa5",
+     "sha256": "d93d8a9a6895484100d908426876e2150874a038e5b28cfff52efd4da53ba79b",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_linoleum_flooring_01/old_linoleum_flooring_01_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 461548,
+     "file": "old_linoleum_flooring_01_rough_1k.jpg",
+     "md5": "73a77424414d808d952fc8a248808c3b",
+     "sha256": "f09f4cd96334298c6fadde4f9f4d0b545a84181e3654259ad6036396c51de5a8",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_linoleum_flooring_01/old_linoleum_flooring_01_rough_1k.jpg"
+    }
+   }
   },
   "old_sandstone_02": {
    "catalogue_key": "MI_Sandstone_Old",

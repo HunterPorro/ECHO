@@ -201,12 +201,13 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 | `cobblestone_parish_road` | Overcast old-town street — Chicago 1900s daytime. |
 | `venice_sunset` | Golden-hour sunset — Miami 1989 sky (fifth pass). |
 | `approaching_storm` | Storm sky — FAR camp, Trial maps at night (sixth pass). |
+| `rainforest_trail` | Rainforest canopy light — Gombe 1960 clearing (seventh pass). |
 
-Nothing left to pull: the HDRI to-pull list is now empty (11 HDRIs
-on disk, the 11th `approaching_storm` recorded in
-`graphics_detail6.HDRI_ENVIRONMENTS_6`).
+Nothing left to pull: the HDRI to-pull list is now empty (12 HDRIs
+on disk, the 12th `rainforest_trail` recorded in
+`graphics_detail7.HDRI_ENVIRONMENTS_7`).
 
-### 3D models — 21 FBX (FBX + its 1k textures)
+### 3D models — 24 FBX (FBX + its 1k textures)
 
 | Model | Files in `Content/ECHO/Imported/PolyHaven/Models/<slug>/` | Used for |
 |---|---|---|
@@ -231,6 +232,9 @@ on disk, the 11th `approaching_storm` recorded in
 | `Lantern_01` | `Lantern_01_1k.fbx` (no JPG textures shipped) | Sewer lanterns (2) and FAR camp lantern (1) — 3 placements (sixth pass). |
 | `WoodenChair_01` | `WoodenChair_01_1k.fbx` + 2 textures | Trial 3 fundraiser chairs (2), campus lecture chair (1) — 3 placements (sixth pass). |
 | `concrete_road_barrier` | `concrete_road_barrier_1k.fbx` + 1 texture | FAR checkpoint barrier, Trial 7 city hall barrier — 2 placements (sixth pass). |
+| `vintage_microscope` | `vintage_microscope_1k.fbx` + 1 texture | Pasteur lab bench microscope, Paris 1885 — 2 placements (seventh pass). |
+| `seadogs_compass` | `seadogs_compass_1k.fbx` + 1 texture | Copernicus tower desk compass, Frombork 1543 — 2 placements (seventh pass). |
+| `Television_01` | `Television_01_1k.fbx` + 2 textures | 1990s family home television, Trial 6 — 2 placements (seventh pass). |
 | `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library. |
 | `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR warehouse radio bench, lab bench. |
 | `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega. |
@@ -263,7 +267,10 @@ disk since pass 1, so their bytes were md5-identical and added
 nothing — see `Docs/design-realism-6.md` §1). Total import folder
 after the sixth pass: **~297 MB, 398 files** (225 texture + 132
 model + 11 HDRI + 18 derived incl. `_generate.py` + 11 audio +
-`MANIFEST.json`).
+`MANIFEST.json`). Total import folder after the seventh pass: **~345 MB, 430 files**
+(243 texture + 139 model + 12 HDRI + 18 derived incl. `_generate.py` + 17 audio +
+`MANIFEST.json`). The seventh pass alone added **26 files, ~23 MB** (18 texture +
+7 model + 1 HDRI), all md5/sha256-verified.
 
 ## 2. Derived in-repo textures (made here, not downloaded)
 
@@ -292,9 +299,10 @@ ceramic tile. The extended catalogues in
 `graphics_detail3.EXTENDED_CATALOGUE_3` (13 keys),
 `graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) and
 `graphics_detail5.EXTENDED_CATALOGUE_5` (8 keys) and
-`graphics_detail6.EXTENDED_CATALOGUE_6` (6 keys) plus the derived
-textures mean **84 material keys have source files on disk in total**
-(78 was the pass-5 count, 70 the pass-4 count).
+`graphics_detail6.EXTENDED_CATALOGUE_6` (6 keys) and
+`graphics_detail7.EXTENDED_CATALOGUE_7` (6 keys) plus the derived
+textures mean **90 material keys have source files on disk in total**
+(84 was the pass-6 count, 78 the pass-5 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -367,8 +375,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **84 keys** (was 78)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 84, to
+- `settings.py`: `SOURCED_TEXTURES` now has **90 keys** (was 84)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 90, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -454,13 +462,18 @@ Do this once, in order. Nothing below was done on this VM.
   dark, via the reused key), old sandstone #88683E (genuinely warm,
   filling the warm-sandstone need pass 5 left open).
 - `performance.py`: LOD guidance added for the 3 sixth-pass models
-  (lantern 2 LODs, chair 2, barrier 1).
+  (lantern 2 LODs, chair 2, barrier 1) and the 3 seventh-pass models
+  (microscope 2 LODs, compass 2, television 2).
 - `echo_validate.py`: new `_graphics_detail6()` section runs the
   pass-6 validator and pins 6 new keys / 2 reused keys / 1 at 2k /
   1 HDRI / 9 polish / 30 dressing / 8 placements; the `_sourced`
   section now pins 84 / 21 / 11 and fails if two keys ever share
   one Poly Haven slug; the `_unreal_ready` section now pins 84
-  Material Instances to create (was 78).
+  Material Instances to create (was 78). Pass 7 adds a new
+  `_graphics_detail7()` section (6 new keys / 1 at 2k / 1 HDRI /
+  7 polish / 30 dressing / 6 placements); the `_sourced` section
+  now pins 90 / 24 / 12 and the `_unreal_ready` section now pins 90
+  Material Instances to create (was 84).
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

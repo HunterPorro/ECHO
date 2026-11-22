@@ -296,7 +296,13 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
  'MI_Metal_Rust_Green': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/green_metal_rust/T_green_metal_rust_Rough'},
  'MI_Sandstone_Old': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_sandstone_02/T_old_sandstone_02_Rough'},
  'MI_Snow_Fresh': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/snow_02/T_snow_02_Rough'},
- 'MI_Stone_Wall_Mossy': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Rough'}}
+ 'MI_Stone_Wall_Mossy': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/mossy_stone_wall/T_mossy_stone_wall_Rough'},
+ 'MI_Brick_Castle': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/castle_brick_01/T_castle_brick_01_Rough'},
+ 'MI_Soil_Farm': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/farm_soil/T_farm_soil_Rough'},
+ 'MI_Tile_White_Long': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/long_white_tiles/T_long_white_tiles_Rough'},
+ 'MI_Forest_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/forest_floor/T_forest_floor_Rough'},
+ 'MI_Wood_Paneled_Dark': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dark_paneled_wood/T_dark_paneled_wood_Rough'},
+ 'MI_Linoleum_Old': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/old_linoleum_flooring_01/T_old_linoleum_flooring_01_Rough'}}
 
 # Uncomment a line below AFTER creating the Material Instance at that path
 # (Content Browser: right-click > Material > Material Instance, parent = the
@@ -370,7 +376,14 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
 #     "MI_Sandstone_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Sandstone_Old",
 #     "MI_Snow_Fresh": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Snow_Fresh",
 #     "MI_Stone_Wall_Mossy": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Stone_Wall_Mossy",
+#     "MI_Brick_Castle": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Castle",
+#     "MI_Soil_Farm": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Soil_Farm",
+#     "MI_Tile_White_Long": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_White_Long",
+#     "MI_Forest_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Forest_Floor",
+#     "MI_Wood_Paneled_Dark": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Paneled_Dark",
+#     "MI_Linoleum_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Linoleum_Old",
 #     # Pass 6 additions (Nov 21, remaining maps): 8 more keys - the list is now complete (84/84).
+#     # Pass 7 additions (Nov 22, H21-H25 + Trial 5/6): 6 more keys - the list is now complete (90/90).
 #     # Pass 3/4 additions (Nov 21, Unreal-ready pack): these 19 sourced
 #     # keys had no override line — the list is now complete (70/70).
 #     "MI_Brick_Painted": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Painted",

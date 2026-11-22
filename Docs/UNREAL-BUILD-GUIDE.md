@@ -6,15 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 1 of the third 10):**
-50 local commits, nothing pushed via git. 758 campaign beats (802 in
+**Current state (Nov 22, 2026, after sprint 2 of the third 10):**
+51 local commits, nothing pushed via git. 758 campaign beats (802 in
 the data with the 44 Rivers interludes), 64 quests, 188 subtitled,
 176 VO beats / 353 lines (scripted only — no recording exists).
-84 sourced assets / 21 models / 11 HDRIs on disk under
-`Content/ECHO/Imported/` (~322 MB), catalogue 23/24. Three vertical
+90 sourced assets / 24 models / 12 HDRIs on disk under
+`Content/ECHO/Imported/` (~345 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (178 beats), 45 combat encounters,
 16 traversal routes, 55 puzzles, 11 cinematics, 7 set pieces.
-All offline validators pass; every QA case (310) is NOT RUN.
+All offline validators pass; every QA case (318) is NOT RUN.
 
 ---
 
@@ -23,8 +23,8 @@ All offline validators pass; every QA case (310) is NOT RUN.
 - **Unreal Engine 5.8** (the `.uproject` targets 5.8; do not open it
   in 5.9+ and convert — the Python directors and the sequencer work
   were written against 5.8).
-- A Windows or Mac laptop with a GPU. The project is ~322 MB of
-  imported assets plus the repo; a full lighting bake of the hub
+- A Windows or Mac laptop with a GPU. The project is ~345 MB of
+imported assets plus the repo; a full lighting bake of the hub
   (`L_Hub_Lakemont`, 786 mock actors, budget 850) is the heaviest
   single step.
 - Git. Python 3 (for the offline validators only — the editor runs
@@ -73,10 +73,10 @@ UR.report()
 ```
 
 `UR.report()` is the machine-readable version of this guide's
-checklist: sourced assets (84 textures / 21 models / 11 HDRIs),
+checklist: sourced assets (90 textures / 24 models / 12 HDRIs),
 catalogue coverage (23/24 — only `MI_Ripple_Paper` is left, a
-torn-paper edge effect, not a surface), and how many of the 84
-Material Instances exist yet (expect **0/84** on first open — that
+torn-paper edge effect, not a surface), and how many of the 90
+Material Instances exist yet (expect **0/90** on first open — that
 is normal, §4 creates them). To get a writable checklist:
 
 ```python
@@ -88,7 +88,7 @@ UR.write_checklist("Saved/ECHO_unreal_checklist.txt")
 stage. All of it works offline too — offline it prints the plan,
 in the editor it prints the measured state.
 
-## 3. Import the 84 sourced assets
+## 3. Import the 90 sourced assets
 
 Full procedure: **`Docs/ASSETS-SOURCED.md` §4**. Do not improvise
 the import settings — the three rules that matter:
@@ -122,9 +122,9 @@ Verify after import: `UR.report()` again — on-disk errors must stay
 0. `ET.verify()` in the editor console (see `editor_tools.py`) runs
 the offline validators from inside the editor.
 
-## 4. Create the 84 Material Instances (the big manual step)
+## 4. Create the 90 Material Instances (the big manual step)
 
-For each catalogue key in `settings.SOURCED_TEXTURES` (84 keys):
+For each catalogue key in `settings.SOURCED_TEXTURES` (90 keys):
 
 1. Create a Material Instance named `MI_<key>` under
    `/Game/ECHO/Imported/PolyHaven/Materials/` (e.g.
@@ -132,7 +132,7 @@ For each catalogue key in `settings.SOURCED_TEXTURES` (84 keys):
    material, and plug in Diffuse / Roughness / Normal from the
    texture paths in `SOURCED_TEXTURES[key]`.
 2. Uncomment the matching line in `settings.py`
-   `SOURCED_MATERIAL_OVERRIDES`. **All 84 lines are present now**
+   `SOURCED_MATERIAL_OVERRIDES`. **All 90 lines are present now**
    (the 19 pass-3/4 keys that had no line were added in the
    Unreal-ready pack, and the 8 pass-5 keys were added in the hero
    pass — do not re-add them, just uncomment).
