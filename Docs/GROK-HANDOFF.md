@@ -42,8 +42,8 @@ run has happened yet.
   backup rotation, playtime tracking, Rivers autosave checkpoints,
   slot labels, quick slot, integrity report), dialogue choices
   with real flags (197 dialogue beats, 398 options), puzzles (58),
-  patrols (88), combat (54 encounters), traversal (16 routes),
-  weapons (11), difficulty (Story / Normal / Hard), set pieces (10),
+  patrols (88), combat (63 encounters), traversal (16 routes),
+  weapons (13), difficulty (Story / Normal / Hard), set pieces (10),
   cinematics (17 sequences, MRQ specs for all 17), time-travel
   anchors + field rig, New Game+ (18 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands

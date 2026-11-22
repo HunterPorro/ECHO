@@ -158,6 +158,59 @@ ENCOUNTER_BALANCE = {
 }
 
 
+# Weapon balance notes (combat deepening 6, Nov 22): per-weapon,
+# per-mode guidance for the two new weapons, in words a playtester
+# can check in PIE. The shotgun note states the ammo floor in its
+# own terms: 3 Hard shells against 125 HP enemies is one enemy's
+# worth (3 hits at 55 dmg), so the floor binds and the director
+# offers duck / run / hide after that, never a death. The lockpick
+# note states the tool has no combat effect on any mode — it
+# cannot kill, so the floor does not apply to it at all.
+WEAPON_BALANCE = {
+    "far_shotgun": {
+        "story": "Story: 8 shells, 55 damage — a Normal enemy "
+                 "drops in 2 hits, a Story enemy (75 HP) in 2, "
+                 "so the shotgun is generous at close range and "
+                 "the fight is still won by cover, not spraying.",
+        "normal": "Normal: the mode the weapon is balanced for — "
+                  "4 shells, 55 damage, 600 cm range. A Normal "
+                  "enemy (100 HP) drops in 2 hits; the range is "
+                  "the limit, not the ammo.",
+        "hard": "Hard: 3 shells, 55 damage — a Hard enemy (125 "
+                "HP) takes 3 hits, so 3 Hard shells are one "
+                "enemy's worth and the Hard ammo floor binds; "
+                "when the shells run out the director offers duck "
+                "/ run / hide, never a death.",
+    },
+    "lockpick_set": {
+        "story": "Story: a tool, not a weapon — it cannot kill. "
+                 "Its picks open a locked grate or service door "
+                 "as a 3 s hold, and the ammo floor does not apply "
+                 "to it on any mode.",
+        "normal": "Normal: a tool, not a weapon — it cannot kill. "
+                  "Its picks open a locked grate or service door "
+                  "as a 3 s hold, and the ammo floor does not apply "
+                  "to it on any mode.",
+        "hard": "Hard: a tool, not a weapon — it cannot kill. "
+                "Its picks open a locked grate or service door "
+                "as a 3 s hold, and the ammo floor does not apply "
+                "to it on any mode.",
+    },
+}
+
+
+def weapon_balance_note(weapon_id, mode):
+    """The balance note for one weapon on one mode.
+
+    Unknown weapons and modes raise — a typo must fail loudly, not
+    silently play Normal guidance.
+    """
+    if weapon_id not in WEAPON_BALANCE:
+        raise ValueError("unknown weapon %r (try: %s)"
+                         % (weapon_id, ", ".join(WEAPON_BALANCE)))
+    return WEAPON_BALANCE[weapon_id][mode_for(mode)]
+
+
 def balance_note(kind, mode):
     """The balance note for one encounter kind on one mode.
 
@@ -303,6 +356,36 @@ def validate_difficulty():
         errors.append("balance_note accepted an unknown difficulty")
     except ValueError:
         pass
+    # Weapon balance notes: the two deep-6 weapons, all three modes,
+    # each a usable note, and the accessor refuses unknown
+    # weapons/modes.
+    check(set(WEAPON_BALANCE.keys()) == {"far_shotgun", "lockpick_set"},
+          "weapon balance notes cover %s, expected far_shotgun / lockpick_set"
+          % sorted(WEAPON_BALANCE.keys()))
+    for wid, notes in WEAPON_BALANCE.items():
+        check(set(notes.keys()) == set(MODES),
+              "weapon balance notes for %s cover %s, expected story / normal / hard"
+              % (wid, sorted(notes.keys())))
+        for mode, note in notes.items():
+            check(note and len(note) > 40,
+                  "weapon balance note %s / %s is not a usable note" % (wid, mode))
+    check("one enemy's worth" in WEAPON_BALANCE["far_shotgun"]["hard"],
+          "far shotgun hard note does not state the ammo floor binds")
+    check("does not apply" in WEAPON_BALANCE["lockpick_set"]["hard"],
+          "lockpick set hard note does not state the ammo floor does not apply")
+    try:
+        weapon_balance_note("josh_pistol", "normal")
+        errors.append("weapon_balance_note accepted a weapon with no balance note")
+    except ValueError:
+        pass
+    try:
+        weapon_balance_note("far_shotgun", "impossible")
+        errors.append("weapon_balance_note accepted an unknown difficulty")
+    except ValueError:
+        pass
+    check(weapon_balance_note("far_shotgun", "standard") ==
+          WEAPON_BALANCE["far_shotgun"]["normal"],
+          "weapon_balance_note('far_shotgun', 'standard') is not the normal note")
     check(balance_note("firefight", "standard") ==
           ENCOUNTER_BALANCE["firefight"]["normal"],
           "balance_note('firefight', 'standard') is not the normal note")

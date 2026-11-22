@@ -4625,3 +4625,71 @@ files as SoundWaves, build the 6 audio Blueprints per
 MetaHumans, Echo car, Material Instances, lighting bake, first real
 screenshot. Everything in "Still needs the laptop" from §66 still
 stands.
+
+## §68 — Sprint 4 of the fourth 10: combat + weapons deepening 6 (Nov 22, 2026)
+
+- **9 new encounters in new `combat_deep6.py`** (63 total across the
+  seven modules): five historic stealth overlays on the H26–H30 .4
+  puzzle beats (Alexandria axioms link, Croton numbers link, London
+  1928 plate pick, Pittsburgh order grow/kill/test, London 1953
+  photograph pick), one Trial 2 stealth-to-firefight on T2B.5 (the
+  clue link — the landlord's watcher patrols the alley; if seen,
+  firefight with Rivers' pistol, 6 rounds, 3 Hard enemies vs 4 Hard
+  rounds), and three Josh stealth overlays (J11.1 sewer plan place,
+  J14.4 manhole peek hold, J18.1a outfit pick). Being seen resets
+  the beat, never a death. The T2 firefight is against the watchman,
+  never the arsonist — the T2B.6 choice is untouched, no child in
+  danger on screen. The H29 agent goes after the vials; the trial
+  children are participants only, never a target, never in danger.
+  J14.4 is the beat the squad pistol unlocks on, but the encounter
+  never fires it.
+- **10 new cover points in `combat.py`** (2 per H26–H30 map, all
+  inside -2500..2500 / -2000..2000): scroll shelf + column
+  (Alexandria), sand table + colonnade (Croton), lab bench + cabinet
+  (London 1928), trial bench + vial rack (Pittsburgh), darkroom tray
+  + shelf (London 1953). The Trial 2 / Josh maps already had cover
+  from earlier passes and needed none.
+- **2 new weapons in `weapons.py`** (13 total, 3 registry + 10 new):
+  FAR shotgun (firearm, 55 dmg, 600 cm, 4 shells, unlock J14.1 —
+  8 on Story, 3 on Hard, one Hard enemy's worth) and lockpick set
+  (tool, 0 dmg, 800 cm, infinite, unlock J11.1 — locked grates and
+  service doors become a 3 s hold instead of a dead end). Tools
+  cannot kill; damage never scales with difficulty.
+- **Weapon balance notes in `difficulty.py`:** new `WEAPON_BALANCE`
+  table + `weapon_balance_note()` accessor (raises on unknown weapon
+  or mode). The shotgun Hard note states the ammo floor binds (3
+  shells = one 125 HP enemy's worth); the lockpick note states the
+  floor does not apply (a tool, not a weapon). `ENCOUNTER_BALANCE`
+  unchanged — the ammo floor applies to firefights only, not stealth.
+- **Bugs caught by the validators, all before commit.** Trial 2's
+  chapter is 6b, not T2 (Trials 2/3 live in 6b/6c; only T4–T7 use
+  T-chapters) — the first run failed 2 lines on it; fixed in the
+  module, not by moving the pin. Three stale weapons pins in
+  `echo_validate.py` (`_combat_deep3`, `_combat_deep4`,
+  `_combat_deep5` each pinned 11 weapons / 8 new) — all moved to
+  13 / 10 with the content, per the audit-11 lesson; `_combat_deep4`'s
+  total-encounter check moved 54 → 63 (now sums all seven modules).
+  QA pin moved 403 → 416 (CD6-01–CD6-09, WP4-01–WP4-02, DF4-01–DF4-02
+  added, all NOT RUN). `UNREAL-BUILD-GUIDE.md`'s "every QA case (388)"
+  line was stale since audit 12 — fixed to 416 while re-pinning its
+  encounter count (54 → 63); `GROK-HANDOFF.md` combat 54 → 63,
+  weapons 11 → 13.
+- **Validators:** `combat_deep6` / `weapons` / `difficulty` standalone
+  PASSED; `echo_validate.py` PASSED (incl. new `_combat_deep6`);
+  `intro_validate.py` OK; `mock_run.py` all / historic / ripple 0
+  failures (historic still 1817 actors); `audit6.py` 0 FIX, 18 notes;
+  `campaign_walk.py` PASSED (190 beats, ending The Witness);
+  `deepen_validate` / `deepen3_validate` / `deepen4_validate` /
+  `hub_life_validate` all PASSED; `py_compile` clean.
+- **Totals now:** 864 campaign beats (916 in data with 52 Rivers),
+  1038 triggers, 75 quests, 202 dialogue / 408 options, 228
+  subtitled, 207 VO / 415 lines, 63 puzzles, 88 patrols, **63 combat
+  encounters, 13 weapons**, 17 cinematics, 10 set pieces, 10 camera
+  rails, 18 lenses, 96 texture keys / 27 models / 13 HDRIs, 28 audio
+  files / 67 SFX / 35 music cues, save v6, **416 QA cases all NOT
+  RUN**. No new beats, maps, chapters, ripples, or gameplay.
+- **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+  High name, save-Ava/Isabella branching, ending-lens gating, no
+  1939 Germany content. No Unreal run, PIE, MRQ render, or
+  in-engine screenshot. No push (no git auth on this VM). Full plan
+  in `Docs/gameplay-deep-6.md`.

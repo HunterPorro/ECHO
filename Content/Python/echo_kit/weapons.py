@@ -10,11 +10,12 @@ is the registry, in two halves:
   Rivers' pistol — with the same damage / ammo the shooter profiles
   already use, so nothing already tuned moves.
 
-  New (6): the FAR rifle, the flare gun, the crowbar, and the
+  New (10): the FAR rifle, the flare gun, the crowbar, and the
   smoke canister (combat deepening 3), plus the Death Squad
   pistol and the flashlight (combat deepening 4), plus the squad
-  knife and the binoculars (combat deepening 5). Five are
-  firearms, two are melee, four are tools — tools do 0 damage and are for
+  knife and the binoculars (combat deepening 5), plus the FAR
+  shotgun and the lockpick set (combat deepening 6). Six are
+  firearms, two are melee, five are tools — tools do 0 damage and are for
   distraction, cover and light, not for killing. Every weapon
   names its unlock: the beat where the player gets it, so the
   validator can check the beat exists and chapter select can
@@ -187,10 +188,40 @@ WEAPONS = {
                 "never runs out; it is not a weapon and never "
                 "becomes one.",
     },
+    # --- new in combat deepening 6 (Nov 22): 2 more ------------------
+    "far_shotgun": {
+        "label": "FAR shotgun", "kind": "firearm", "damage": 55.0,
+        "range_cm": 600, "ammo": 4, "shooter": "josh",
+        "unlock": "J14.1",
+        "unlock_text": "Ch. 14, the march — the FAR armoury hands "
+                       "it over as the crowd forms at the sewer "
+                       "mouth.",
+        "note": "NEW: close range only (600 cm) and 4 shells — 8 "
+                "on Story, 3 on Hard. 55 damage drops a Normal "
+                "enemy in 2 hits, a Hard enemy (125 HP) in 3, so "
+                "3 Hard shells are one enemy's worth and the "
+                "director offers duck / run / hide after that, "
+                "never a death. A crowd weapon for a crowd "
+                "chapter, not a loadout.",
+    },
+    "lockpick_set": {
+        "label": "Lockpick set", "kind": "tool", "damage": 0.0,
+        "range_cm": 800, "ammo": None, "shooter": "josh",
+        "unlock": "J11.1",
+        "unlock_text": "Ch. 11, the sewer plan — found in the "
+                       "junction crate, left by the sewer guide.",
+        "note": "NEW: a tool, not a weapon — it cannot kill. Its "
+                "picks open the locked sewer grates and service "
+                "doors the traversal routes use, so a locked door "
+                "is a 3 s hold instead of a dead end. It never "
+                "runs out; it is not a weapon and never becomes "
+                "one.",
+    },
 }
 
 NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister",
-               "squad_pistol", "flashlight", "squad_knife", "binoculars")
+               "squad_pistol", "flashlight", "squad_knife", "binoculars",
+               "far_shotgun", "lockpick_set")
 
 
 def weapon_for_beat(beat_id):
@@ -230,8 +261,8 @@ def validate_weapons():
     for mod in (IB, TB, JB):
         for b in mod.BEATS:
             beats[b["id"]] = b
-    check(len(WEAPONS) == 11,
-          "weapons registry has %d entries, expected 11 (3 registry + 8 new)"
+    check(len(WEAPONS) == 13,
+          "weapons registry has %d entries, expected 13 (3 registry + 10 new)"
           % len(WEAPONS))
     check(set(NEW_WEAPONS) <= set(WEAPONS),
           "new weapons %s are not all in the registry" % (NEW_WEAPONS,))
@@ -278,7 +309,7 @@ def validate_weapons():
                   % (wid, w["damage"], w["shooter"],
                      CB.SHOOTERS[w["shooter"]]["damage"]))
     # New weapons only: each unlocks on a different beat.
-    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 8,
+    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 10,
           "new weapons share unlock beats: %s"
           % [WEAPONS[w]["unlock"] for w in NEW_WEAPONS])
     # No weapon unlocks on a forbidden beat.
@@ -328,11 +359,25 @@ def validate_weapons():
           "binoculars hard ammo is not infinite")
     check(effective_damage("binoculars", "hard") == 0.0,
           "binoculars deal damage on hard")
+    check(effective_ammo("far_shotgun", "story") == 8,
+          "far shotgun story ammo is %s, expected 8"
+          % effective_ammo("far_shotgun", "story"))
+    check(effective_ammo("far_shotgun", "hard") == 3,
+          "far shotgun hard ammo is %s, expected 3"
+          % effective_ammo("far_shotgun", "hard"))
+    check(effective_damage("far_shotgun", "hard") == 55.0,
+          "far shotgun damage is %s on hard, expected 55 (damage "
+          "never scales with difficulty)"
+          % effective_damage("far_shotgun", "hard"))
+    check(effective_ammo("lockpick_set", "hard") is None,
+          "lockpick set hard ammo is not infinite")
+    check(effective_damage("lockpick_set", "hard") == 0.0,
+          "lockpick set deals damage on hard")
     return errors
 
 
 def main():
-    print("== weapons: 3 registry firearms + 8 new ==")
+    print("== weapons: 3 registry firearms + 10 new ==")
     errors = validate_weapons()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -344,7 +389,7 @@ def main():
         print("  %s%-14s %-8s dmg %-5s range %-5s ammo %-4s unlock %s"
               % (tag, wid, w["kind"], w["damage"], w["range_cm"],
                  w["ammo"], w["unlock"]))
-    print("PASSED: 11 weapons, tools deal 0, melee infinite, unlocks real, "
+    print("PASSED: 13 weapons, tools deal 0, melee infinite, unlocks real, "
           "ammo scales with difficulty")
     return 0
 

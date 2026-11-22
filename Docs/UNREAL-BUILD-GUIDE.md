@@ -12,9 +12,9 @@ the data with the 52 Rivers interludes), 75 quests, 228 subtitled,
 207 VO beats / 415 lines (scripted only — no recording exists).
 96 sourced assets / 27 models / 13 HDRIs on disk under
 `Content/ECHO/Imported/` (~355 MB), catalogue 23/24. Three vertical
-slices, a full-campaign walk (190 beats), 54 combat encounters,
+slices, a full-campaign walk (190 beats), 63 combat encounters,
 16 traversal routes, 58 puzzles, 17 cinematics, 10 set pieces.
-All offline validators pass; every QA case (388) is NOT RUN.
+All offline validators pass; every QA case (416) is NOT RUN.
 
 ---
 

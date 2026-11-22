@@ -255,6 +255,46 @@ COVER_POINTS = {
         ("Cover_MovingVan", (-300, -700, 120), "low"),
         ("Cover_PorchRail", (300, -1200, 120), "high"),
     ],
+    # Historic Alexandria cover (combat deepening 6, Nov 22): the
+    # scroll shelf and a column, for the axioms encounter
+    # (CE6_h26_alexandria). Inside the Alexandria bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Alexandria300": [
+        ("Cover_ScrollShelf", (700, 500, 120), "low"),
+        ("Cover_Column", (1300, 100, 120), "high"),
+    ],
+    # Historic Croton cover (combat deepening 6, Nov 22): the sand
+    # table and the colonnade, for the numbers encounter
+    # (CE6_h27_croton). Inside the Croton bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Croton530": [
+        ("Cover_SandTable", (700, 500, 120), "low"),
+        ("Cover_Colonnade", (1300, 100, 120), "high"),
+    ],
+    # Historic London 1928 cover (combat deepening 6, Nov 22): the
+    # lab bench and the cabinet, for the plate encounter
+    # (CE6_h28_london). Inside the London 1928 bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_London1928": [
+        ("Cover_LabBench", (700, 500, 120), "low"),
+        ("Cover_Cabinet", (1300, 100, 120), "high"),
+    ],
+    # Historic Pittsburgh cover (combat deepening 6, Nov 22): the
+    # trial bench and the vial rack, for the order-of-work
+    # encounter (CE6_h29_pittsburgh). Inside the Pittsburgh bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Pittsburgh1955": [
+        ("Cover_TrialBench", (700, 500, 120), "low"),
+        ("Cover_VialRack", (1300, 100, 120), "high"),
+    ],
+    # Historic London 1953 cover (combat deepening 6, Nov 22): the
+    # darkroom tray and a shelf, for the photograph encounter
+    # (CE6_h30_darkroom). Inside the London 1953 bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_London1953": [
+        ("Cover_DarkroomTray", (700, 500, 120), "low"),
+        ("Cover_Shelf", (1300, 100, 120), "high"),
+    ],
 }
 
 
