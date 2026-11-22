@@ -176,7 +176,12 @@ NGPLUS_CARRY_FLAGS_EXACT = frozenset(
      # telling mom "school" — are things the world remembers the
      # player doing, so NG+ keeps them too.
      "swore_on_ava", "returned_tip_cash",
-     "told_mom_school"))
+     "told_mom_school",
+     # Sprint 5 of the fourth 10 (Josh deepening 5): the three new
+     # lens flags — staying silent about Rivers, leaving the shelter
+     # list, trusting the plan blind.
+     "stayed_silent_rivers", "left_shelter_list",
+     "trusted_plan_blind"))
 
 
 def ngplus_carry_flags(gs):

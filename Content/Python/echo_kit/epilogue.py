@@ -290,6 +290,22 @@ ENDING_LENSES = [
     {"id": "kept",
      "title": "The Kept",
      "summary": "You told your mother school, and kept the truth. She believed you, and she knew."},
+    # Sprint 5 of the fourth 10 (Josh deepening 5): three more
+    # lenses, each from a second option of a new Josh dialogue beat —
+    # staying silent about Rivers' hands, leaving the shelter list,
+    # trusting the plan blind. Same safeguard: the walk takes first
+    # options, so it earns none of them and still ends The Witness.
+    # Whether these lenses should need side-quest flags instead is
+    # Hunter's call; nothing is re-ordered or gated here.
+    {"id": "silence",
+     "title": "The Silence",
+     "summary": "You stayed silent about what Rivers' hands had done. The squad filed your silence with the rest."},
+    {"id": "list",
+     "title": "The List",
+     "summary": "You left the shelter list with the survivors. Someone else carried it home."},
+    {"id": "blind",
+     "title": "The Blind Trust",
+     "summary": "You trusted the plan without naming its weak spot. The plan held. This time."},
     {"id": "quiet_return",
      "title": "The Quiet Return",
      "summary": "You came home. The world is whole. That is the whole story."},
@@ -344,6 +360,14 @@ def ending_for(gs):
         earned.append("returned")
     if "told_mom_school" in gs.flags:
         earned.append("kept")
+    # Sprint 5 of the fourth 10 (Josh deepening 5): the three new
+    # lenses read the flags the new Josh dialogue choices set.
+    if "stayed_silent_rivers" in gs.flags:
+        earned.append("silence")
+    if "left_shelter_list" in gs.flags:
+        earned.append("list")
+    if "trusted_plan_blind" in gs.flags:
+        earned.append("blind")
     earned.append("quiet_return")
     by_id = {lens["id"]: lens for lens in ENDING_LENSES}
     primary = by_id[earned[0]]
@@ -381,7 +405,13 @@ KEPT_FLAGS_EXACT = frozenset(
        # telling mom "school" — are things the world remembers the
        # player doing, so NG+ keeps them too.
        "swore_on_ava", "returned_tip_cash",
-       "told_mom_school"))
+       "told_mom_school",
+       # Sprint 5 of the fourth 10 (Josh deepening 5): the three new
+       # lens flags — staying silent about Rivers, leaving the
+       # shelter list, trusting the plan blind — are things the world
+       # remembers the player doing, so NG+ keeps them too.
+       "stayed_silent_rivers", "left_shelter_list",
+       "trusted_plan_blind"))
 
 
 def kept_flags(gs):
@@ -539,8 +569,8 @@ def validate_epilogue():
         errors.append("known-face save missing family/erased lenses: %s" % e1["earned"])
     # Sprint 8 (Josh deepening 2): the three new lenses, each from its
     # own Josh choice flag — and NG+ keeps all three flags.
-    if len(ENDING_LENSES) != 18:
-        errors.append("ending lenses are %d, expected 18" % len(ENDING_LENSES))
+    if len(ENDING_LENSES) != 21:
+        errors.append("ending lenses are %d, expected 21" % len(ENDING_LENSES))
     gs1b = GS.GameState("E", "S5")
     gs1b.flags.update({"told_squad_flash", "soldier_named", "ava_echo_kept"})
     e1b = ending_for(gs1b)
@@ -593,6 +623,26 @@ def validate_epilogue():
     for f in ("swore_on_ava", "returned_tip_cash", "told_mom_school"):
         if f not in ngs1d.flags:
             errors.append("NG+ dropped Sprint 25 lens flag %s" % f)
+    # Sprint 5 of the fourth 10 (Josh deepening 5): the three new
+    # lenses, each from its own Josh choice flag — and NG+ keeps all
+    # three flags. The three flags are the SECOND option of their
+    # beats, so a first-option walk does not earn them.
+    gs1e = GS.GameState("E", "S5")
+    gs1e.flags.update({"stayed_silent_rivers", "left_shelter_list",
+                       "trusted_plan_blind"})
+    e1e = ending_for(gs1e)
+    for lens in ("silence", "list", "blind"):
+        if lens not in e1e["earned"]:
+            errors.append("Sprint 35 save missing lens %s: %s" % (lens, e1e["earned"]))
+    if e1e["primary"]["id"] != "silence":
+        errors.append("Sprint 35 save primary is %s, expected silence" % e1e["primary"]["id"])
+    if e1e["earned"] != ["silence", "list", "blind", "quiet_return"]:
+        errors.append("Sprint 35 save earned %s, expected [silence, list, blind, quiet_return]"
+                      % e1e["earned"])
+    ngs1e = new_game_plus(gs1e)
+    for f in ("stayed_silent_rivers", "left_shelter_list", "trusted_plan_blind"):
+        if f not in ngs1e.flags:
+            errors.append("NG+ dropped Sprint 35 lens flag %s" % f)
     # The walk: in order only, finishes, records the beats.
     w = EpilogueWalk(GS.GameState("E", "S5"))
     ok, _msg = w.advance("TRG_EP_Library")

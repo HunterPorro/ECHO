@@ -318,6 +318,22 @@ BEAT_LIGHTS = {
     "J15.4a": {"GuardRoomLamp": 1.4, "LabGlow": 0.8},
     "J18.3b": {"StoreNeon": 1.5, "MiamiSun": 0.8},
     "J19.1a": {"LibraryLamp": 1.4, "MiamiSun": 0.8},
+    # Sprint 5 of the fourth 10 (Josh deepening 5): one entry per
+    # new beat, all using labels already on the same map. Both
+    # objective beats get one too — the street (J13C.2a, Riverside)
+    # and the stair (J16.3b, Campus) both have labels to boost.
+    "J07.5a": {"SchoolFlicker": 1.5, "StreetMoon": 0.6},
+    "J08.6a": {"HousePorchLamp": 1.0, "StreetMoon": 0.6},
+    "J09.4b": {"SchoolFlicker": 1.2, "BodegaNeon": 0.8},
+    "J9B.3b": {"StreetMoon": 1.2, "BillboardGlow": 0.6},
+    "J10.8b": {"ConvoyHeadlights": 1.2, "HelicopterSpot": 0.8},
+    "J11.2c": {"SewerLamp": 1.5, "ManholeLight": 0.8},
+    "J12.3c": {"WarehouseLamp": 1.5, "BridgeMoon": 0.8},
+    "J13.3c": {"YardFlood": 1.2, "WarehouseLamp": 0.8},
+    "J13C.2a": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J14.4b": {"ManholeLight": 1.8, "SewerLamp": 0.6},
+    "J16.3b": {"GuardRoomLamp": 1.4, "LabGlow": 0.8},
+    "J17.2b": {"LabGlow": 1.5, "GuardRoomLamp": 0.8},
 
 }
 

@@ -4693,3 +4693,97 @@ stands.
   1939 Germany content. No Unreal run, PIE, MRQ render, or
   in-engine screenshot. No push (no git auth on this VM). Full plan
   in `Docs/gameplay-deep-6.md`.
+
+## §69 — Sprint 5 of the fourth 10: Josh arc deepening 5, dialogue + epilogue + ending lenses (Nov 22, 2026)
+
+The last of the 5 sprints Hunter asked for on Nov 22 ("Keep building 5
+more sprints please") — this completes the fourth batch of 10. Same
+shape as deepenings 2–4: 12 beats, 3 lenses, 6 walk-and-talks, same
+deliberate safeguard: all three new lens flags sit on the SECOND option
+of their beats, so the full-campaign walk still ends The Witness and
+the slice-3 cold walk still ends The Quiet Return.
+
+**Built:** 12 new Josh beats in `josh_beats.py` (J07.5a The Neighbour's
+Door, J08.6a Rivers' Hands, J09.4b The Radio, J9B.3b The Shelter List,
+J10.8b The Driver's Name, J11.2c The Plan's Weak Spot, J12.3c The
+Warehouse Light, J13.3c The Guard's Coffee, J13C.2a The Street After,
+J14.4b The Manhole Again, J16.3b The Keycard on the Stair, J17.2b The
+Date Is Wrong), all inside existing chapters/states on existing maps.
+10 are dialogue beats with real choices — 20 new `CHOICE_EFFECTS` in
+`dialogue.py`, flags the present remembers, never a trial outcome,
+ripple, or fixed point. J17.2b only changes what Dylan knows about the
+date — the portal still jumps as written (J17.3 sets 1992, arrives
+1989). J13C.2a and J16.3b are objective-only. 12 new triggers, 12 new
+`BEAT_LIGHTS` entries (every new beat sits on a map with a light label
+already). 3 new ending lenses in `epilogue.py` (silence on
+`stayed_silent_rivers`, list on `left_shelter_list`, blind on
+`trusted_plan_blind`), all kept by NG+ (`KEPT_FLAGS_EXACT` +
+`NGPLUS_CARRY_FLAGS_EXACT`). 6 new walk-and-talks in
+`collectibles.py` (`JOSH5_CONVERSATIONS`, conversations 68 → 74). 20
+new VO lines in `vo_script.py` (scripted, none recorded); no new
+speaker, cast stays 62 names.
+
+**Bugs caught by failing runs, not the first pass:** (1) the build
+script's `insert_after_block` helper inserted new beats between a
+`_b(...)` call's closing paren and its trailing comma — the comment
+said "include a following comma if present" but the code did not do
+it, so all 12 beat inserts (and the dialogue/VO bracket inserts)
+landed with a stray comma line and `josh_beats.py` would not compile.
+Fixed the helper to swallow the comma, reset the tree, re-ran.
+(2) the `campaign_walk.py` docstring anchor for the deepening-4 lenses
+note matched 0 times — "The" is mid-sentence there, not line-start, so
+the anchor's leading spaces were wrong. Fixed the anchor. (3) the
+`echo_validate.py` conversations pin appears twice — both moved to 74
+(same lesson as deepening 4, at 68). (4) a stray duplicate fragment
+from an earlier edit made one `audit6.py` rep call pass 4 arguments
+instead of 3, so `count` was a string and the assert message itself
+raised a `TypeError` instead of an `AssertionError` — the assert
+helper now builds its message with concatenation, not `%` formatting,
+so a bad anchor can never hide behind a formatting error again.
+(5) the earlier deepening sections in `echo_validate.py`
+(`_josh_deep2`, `_josh_deep3`, `_josh_deep4`, and the `_josh_arc`
+chapter pins) pin the totals as of their sprint — all had to move to
+143, plus the second chapter-pin set in `deepen3_validate.py`
+`_josh()` (ch. 10: 11→12, ch. 16: 7→8, ch. 17: 8→9) and the VO pins
+in the hub4 section (207/415 → 217/435). (6) the josh mock is 683
+live, not 647 + 12 = 659 — each beat spawns more than one actor, so
+`performance.py` STAGE_ACTORS and `audit6.py` MEASURED_MOCK were
+updated together to the measured 683 (vacuous-pin lesson).
+
+**Validators (all offline, no Unreal):**
+- `python3 -m py_compile Content/Python/echo_kit/*.py Kit/tools/mock_run.py` — clean.
+- `echo_validate.py` — PASSED (new `_josh_deep5` section; Josh 131 → 143,
+  lenses 18 → 21, conversations 68 → 74, QA pin 416 → 428).
+- `intro_validate.py` — PASSED. `deepen3_validate.py` — PASSED.
+  `epilogue.py` (as module) — PASSED (21 lenses). `campaign_walk.py` —
+  PASSED (202 beats, ending The Witness). `vertical_slice_2.py` —
+  PASSED (66 beats, 23 picks, ch. 12/S2a). `vertical_slice_3.py` —
+  PASSED (34 beats, 16 picks, ending The Quiet Return cold).
+  `Kit/tools/mock_run.py` — 0 failures on all targets (same known
+  warnings: Manny/Quinn placeholders, no walk/idle animations,
+  MPC_Ripple missing). `audit6.py` — exit 0, **0 FIX, 18 notes** (same shape).
+- QA cases JD5-01–JD5-06 / EL5-01–EL5-06 added, all NOT RUN —
+  **428 distinct QA cases, all NOT RUN**.
+
+**Counts after this tranche:** 876 campaign beats (928 in the data
+with the 52 Rivers interludes), 1050 triggers, 75 quests, 212 dialogue
+beats / 428 options, 238 subtitled, 217 VO beats / 435 lines, 143 Josh
+beats, 21 ending lenses, 74 conversations, josh mock 683 actors
+(budget 700). No new beats outside the Josh arc, no new maps,
+chapters, ripples, or gameplay. **The fourth batch is complete (5 of 5
+sprints); no further batch is queued unless Hunter says so.**
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No re-order or gating of ending lenses.
+No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(64 commits, HEAD will be the deepening-5 commit; no push has ever
+succeeded from this VM, and the fresh bundle is stale — it covers only
+through d764d00, before the fourth batch — so a fresh bundle is due
+now that the batch is complete, on Hunter's go); play JD5-01–JD5-06
+and EL5-01–EL5-06 in PIE (all NOT RUN); MetaHuman cast, Echo car
+mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
+presets, VO recording. Everything in "Still needs the laptop" from §68
+still stands.

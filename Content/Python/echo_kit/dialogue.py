@@ -1142,6 +1142,92 @@ CHOICE_EFFECTS = {
         "flag": "told_mom_school",
         "followup": "School. That is what you always say, and it is what she believes.",
     },
+    # Sprint 5 of the fourth 10 (Josh deepening 5): twenty effects,
+    # one per option of the ten new Josh dialogue beats. Every flag is
+    # a memory the present carries — none changes a trial outcome, a
+    # ripple, or a fixed point. The three lens flags sit on the second
+    # option of their beats (deepening-3 safeguard, kept).
+    ("J07.5a", "knock"): {
+        "flag": "knocked_neighbour_door",
+        "followup": "The neighbour presses her hand to the door. She believes you, because you answered.",
+    },
+    ("J07.5a", "pass_by"): {
+        "flag": "passed_neighbour_door",
+        "followup": "The knock fades down the street. She keeps looking alone.",
+    },
+    ("J08.6a", "ask_hands"): {
+        "flag": "asked_rivers_hands",
+        "followup": "The leader does not look at you. What hands do. What they have always done.",
+    },
+    ("J08.6a", "stay_silent"): {
+        "flag": "stayed_silent_rivers",
+        "followup": "The leader nods, once. Silence is an answer too, in this unit.",
+    },
+    ("J09.4b", "tell_radio"): {
+        "flag": "told_radio_broadcast",
+        "followup": "Charlie stares at the radio. The radio is wrong, or the world is.",
+    },
+    ("J09.4b", "keep_radio"): {
+        "flag": "kept_radio_quiet",
+        "followup": "Charlie watches you turn the dial. You heard something, and he saw your face.",
+    },
+    ("J9B.3b", "carry_list"): {
+        "flag": "carried_shelter_list",
+        "followup": "The survivor presses the list into your hand. They will know the handwriting.",
+    },
+    ("J9B.3b", "leave_list"): {
+        "flag": "left_shelter_list",
+        "followup": "The survivor folds the list away again. Some lists are better carried by the people who wrote them.",
+    },
+    ("J10.8b", "ask_name"): {
+        "flag": "asked_driver_name",
+        "followup": "The medic does not look up. Vic. His name is Vic. Remember it.",
+    },
+    ("J10.8b", "let_stranger"): {
+        "flag": "let_driver_stranger",
+        "followup": "The medic nods. Then he is just the driver. That is easier, and it is not.",
+    },
+    ("J11.2c", "name_spot"): {
+        "flag": "named_weak_spot",
+        "followup": "Ava nods. A named weak spot is a strong spot.",
+    },
+    ("J11.2c", "trust_plan"): {
+        "flag": "trusted_plan_blind",
+        "followup": "Ava folds the map. She trusts you more than the map.",
+    },
+    ("J12.3c", "leave_light"): {
+        "flag": "left_warehouse_light",
+        "followup": "The leader smiles, tired. Then we are a lighthouse. Let them come.",
+    },
+    ("J12.3c", "kill_light"): {
+        "flag": "killed_warehouse_light",
+        "followup": "The leader pulls the chain. Dark it is. The snow will hide the rest.",
+    },
+    ("J13.3c", "share_coffee"): {
+        "flag": "shared_guard_coffee",
+        "followup": "Charlie pours, careful. To the wall, then. And to not freezing.",
+    },
+    ("J13.3c", "keep_watch"): {
+        "flag": "kept_watch_coffee",
+        "followup": "Charlie nods, and drinks alone. Then I owe you a warm night, Josh.",
+    },
+    ("J14.4b", "go_first"): {
+        "flag": "went_first_manhole",
+        "followup": "Dylan grips your shoulder. Then go. We are right behind you.",
+    },
+    ("J14.4b", "send_charlie"): {
+        "flag": "sent_charlie_first",
+        "followup": "Charlie grins, and drops in. Quieter. Remember you said that.",
+    },
+    ("J17.2b", "tell_date"): {
+        "flag": "told_dylan_date_wrong",
+        "followup": "Dylan stares at the dial. Then we jump into the wrong year together.",
+    },
+    ("J17.2b", "keep_date"): {
+        "flag": "kept_date_quiet",
+        "followup": "Dylan watches you, and says nothing back. The portal hums, and waits.",
+    },
+
 
 }
 

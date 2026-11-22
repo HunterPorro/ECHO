@@ -373,14 +373,14 @@ def _slice2_checks():
     ECHO_STAGES=slice2 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 131 Josh beats, and the slice needs 60 of each. The
+    one of the 143 Josh beats, and the slice needs 66 of each. The
     data-level check — every slice beat has its trigger — is the
     exact one."""
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_2 as VS2
     bad = []
-    if len(VS2.SLICE2_BEATS) != 60:
-        bad.append("%d slice 2 beats (want 60)" % len(VS2.SLICE2_BEATS))
+    if len(VS2.SLICE2_BEATS) != 66:
+        bad.append("%d slice 2 beats (want 66)" % len(VS2.SLICE2_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS2.SLICE2_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:
@@ -410,7 +410,7 @@ def _slice3_checks():
     ECHO_STAGES=slice3 expands to josh_level, which builds all 5 Josh
     maps (5 PlayerStarts), so the counts here are floors, not exact
     matches: the build spawns a trigger volume and a note for every
-    one of the 131 Josh beats, and the slice needs 33 of each. The
+    one of the 143 Josh beats, and the slice needs 34 of each. The
     epilogue walk beats (JE.4-JE.9) live in epilogue.py, not in the
     Josh table — their 6 triggers are on L_Josh_Riverside, which the
     josh build already spawns. The data-level check — every slice
@@ -419,8 +419,8 @@ def _slice3_checks():
     import echo_kit.josh_beats as JB
     import echo_kit.vertical_slice_3 as VS3
     bad = []
-    if len(VS3.SLICE3_BEATS) != 33:
-        bad.append("%d slice 3 beats (want 33)" % len(VS3.SLICE3_BEATS))
+    if len(VS3.SLICE3_BEATS) != 34:
+        bad.append("%d slice 3 beats (want 34)" % len(VS3.SLICE3_BEATS))
     missing = [b["id"] for b in JB.BEATS if b["id"] in VS3.SLICE3_BEATS
                and b["trigger"] not in JB.TRIGGERS]
     if missing:

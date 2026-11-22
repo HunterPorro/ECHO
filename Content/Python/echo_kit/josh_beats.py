@@ -39,9 +39,10 @@ the defib, the second ram, helicopter cover, revived, plus Rivers'
 hand, through the gates and the hit driver. Ch. 11b (Severed Line)
 is 8 beats: the
 train, the track dissolving, jumping cars, the leap, climbing outside,
-the girder walk, the station collapse. 131 beats total across chapters
+the girder walk, the station collapse. 143 beats total across chapters
 7-19 + E (75 + 18 Sprint 3 'a' beats + 2 Sprint 5 'a' beats + 12
-Sprint 8 'a' beats + 12 Sprint 16 'a' beats + 12 Sprint 25 'a' beats).
+Sprint 8 'a' beats + 12 Sprint 16 'a' beats + 12 Sprint 25 'a' beats
++ 12 Sprint 35 'a' beats).
 
 Maps (josh_levels.py builds them, greybox):
     L_Josh_Riverside   ch. 7, 8, 9, 9b, 11b, 13c — S2 Riverside, the
@@ -247,6 +248,15 @@ BEATS = [
        "The wave comes. The city rewrites itself while you watch.",
        "S2 Fracture. The war is real now.",
        (1500, 1500, GROUND, 180)),
+    # Josh deepening 5: the neighbour's door. A real choice —
+    # knock back, or let her pass — and the present remembers which.
+    _b("J07.5a", "7", "The Neighbour's Door",
+       "A neighbour knocks on the ruined school door, looking for her son. Knock back, or let her pass?",
+       "TRG_J07B_Neighbour", "dialogue: the neighbour at the door — knock back, or let her pass",
+       "A knock. A woman's voice, through the door. 'Is anyone in there? My boy ran this way.'",
+       "She goes on, or she stays. Whatever you said, she heard it.",
+       (1500, 1500, GROUND, 180)),
+
     # ---- ch. 8 Interlude: The Squad ----
     _b("J08.1", "8", "Breach",
        "Breach the apartment. Early-1900s Chicago.",
@@ -296,6 +306,15 @@ BEATS = [
        "The same night, from the other side. Rivers is waiting in the dark.",
        "Footsteps. The door. He does not move yet.",
        (-2500, -1500, GROUND, 90)),
+    # Josh deepening 5: Rivers' hands. A real choice — ask what
+    # his hands did, or stay silent — and the present remembers which.
+    _b("J08.6a", "8", "Rivers' Hands",
+       "Rivers waits in the dark. The leader watches him. Ask what his hands did, or stay silent?",
+       "TRG_J08B_Hands", "dialogue: the leader, watching Rivers wait — ask what his hands did, or stay silent",
+       "The leader nods toward the dark house. 'He is in there, waiting. Ask me what his hands did.'",
+       "The leader files your answer away, the way soldiers file things.",
+       (-2500, -1500, GROUND, 90)),
+
     _b("J08.7", "8", "The Ambush",
        "Rivers takes the burglars. Isabella lives.",
        "TRG_J08_Ambush", "combat: staged ambush — Rivers takes the burglars; "
@@ -370,6 +389,15 @@ BEATS = [
        "Ava, holding the textbook. 'What did it say before? You saw it. Tell me.'",
        "The book is closed. The old history is yours now, or it is shared.",
        (1500, 1500, GROUND, 180)),
+    # Josh deepening 5: the radio. A real choice — tell them
+    # what the old anthem means, or keep it to yourself.
+    _b("J09.4b", "9", "The Radio",
+       "Charlie finds a radio that still plays the old world. Tell them what it says, or keep it to yourself?",
+       "TRG_J09B_Radio", "dialogue: the radio still plays the old world — tell them, or keep it",
+       "Charlie turns the dial. Static, then a voice, then the old anthem, wrong and familiar.",
+       "The radio stays on, or goes quiet. Either way, they heard it.",
+       (1500, 1500, GROUND, 180)),
+
     # ---- ch. 9b Ruins of Riverside (wide-linear hub, S2) ----
     _b("J9B.1", "9b", "Cross Riverside",
        "Cross war-torn Riverside to find Charlie's sewer guide.",
@@ -415,6 +443,15 @@ BEATS = [
        "A survivor, holding a folded letter. 'My sister. Across the district. Will you carry it?'",
        "The letter is in your pocket, or it is not. The district is still ahead.",
        (0, 0, GROUND, 0)),
+    # Josh deepening 5: the shelter list. A real choice — carry
+    # it across the district, or leave it with the people who wrote it.
+    _b("J9B.3b", "9b", "The Shelter List",
+       "A survivor hands Dylan a list of names at the shelter. Carry it across the district, or leave it with them?",
+       "TRG_J9BB_Shelter", "dialogue: the shelter list — carry it across the district, or leave it",
+       "A folded list, shelter names in pencil. 'If you are going that way, carry it. If not, leave it.'",
+       "The list travels, or it stays. Either way, the names are real.",
+       (0, 0, GROUND, 0)),
+
     # ---- ch. 10 Code Red Convoy ----
     _b("J10.1", "10", "Take the Wheel",
        "The driver is hit. Take the wheel of the armored ambulance.",
@@ -489,6 +526,15 @@ BEATS = [
        "The driver, in the back, bleeding. The medic is working on him, fast.",
        "The driver is still breathing. Rivers is awake. The convoy rolls on.",
        (1500, -1000, GROUND, 0)),
+    # Josh deepening 5: the driver's name. A real choice — ask
+    # his name, or let him stay a stranger.
+    _b("J10.8b", "10", "The Driver's Name",
+       "The driver is still breathing, barely. The medic works on him. Ask his name, or let him stay a stranger?",
+       "TRG_J10B_Name", "dialogue: the driver, barely breathing — ask his name, or let him stay a stranger",
+       "The medic's hands are steady. 'He has a name, kid. Everyone in this truck has a name.'",
+       "The driver lives, or he does not. The name stays either way.",
+       (1500, -1000, GROUND, 0)),
+
     # ---- ch. 11 The Plan ----
     _b("J11.1", "11", "The Map",
        "Plan the heist on the school map. Order the sewer steps.",
@@ -530,6 +576,15 @@ BEATS = [
        "Ava takes the pencil from you. 'Move. I know this building better than you do.'",
        "The map is marked. Whose hand held the pencil, the plan remembers.",
        (-1250, 0, GROUND, 0)),
+    # Josh deepening 5: the plan's weak spot. A real choice —
+    # name it, or trust the plan — and the present remembers which.
+    _b("J11.2c", "11", "The Plan's Weak Spot",
+       "Ava studies the sewer map. There is a weak spot in the plan, and she knows it. Name it, or trust the plan?",
+       "TRG_J11B_Weak", "dialogue: the weak spot in the sewer plan — name it, or trust the plan",
+       "Ava taps the map, one junction. 'This is where it breaks. Say it, or do not.'",
+       "The plan holds, or it bends. Either way, the map remembers what you said.",
+       (-1250, 0, GROUND, 0)),
+
     _b("J11.3", "11", "The Distraction",
        "Choose the distraction. A protest needs the F.A.R.",
        "TRG_J11_Choose", "dialogue: protest now, or go to the F.A.R. first",
@@ -650,6 +705,15 @@ BEATS += [
        "The leader: 'You ask me to trust you. Swear on something, kid. Something real.'",
        "You swore. On the plan, or on a person. The leader lets it stand.",
        (0, 0, GROUND, 0)),
+    # Josh deepening 5: the warehouse light. A real choice —
+    # leave it on, or kill it — and the present remembers which.
+    _b("J12.3c", "12", "The Warehouse Light",
+       "The warehouse lamp is on, and the snow makes it visible for a mile. Leave it on, or kill it?",
+       "TRG_J12B_Light", "dialogue: the warehouse light, visible for a mile — leave it on, or kill it",
+       "The leader looks at the lamp. 'Light is a signal, Josh. Ours, or theirs.'",
+       "The lamp burns, or it goes dark. The snow keeps the secret either way.",
+       (0, 0, GROUND, 0)),
+
     # ---- ch. 13 Breach (S3) ----
     _b("J13.1", "13", "Doors Blow",
        "The Death Squad blows the doors. Survive and escape.",
@@ -717,6 +781,15 @@ BEATS += [
        "The leader: 'You know my name now. Fair is fair. What is yours?'",
        "Names, exchanged. The plan has two people in it now, not a kid and a knife.",
        (500, 500, GROUND, 0)),
+    # Josh deepening 5: the guard's coffee. A real choice —
+    # share it on the wall, or keep watch instead.
+    _b("J13.3c", "13", "The Guard's Coffee",
+       "Charlie has a stolen thermos of the guards' coffee. Share it on the wall, or keep watch instead?",
+       "TRG_J13B_Coffee", "dialogue: the guards' coffee — share it on the wall, or keep watch",
+       "Charlie holds up the thermos. 'Stolen from the guard room. Hot. Share it, or keep watch?'",
+       "The coffee warms two people, or one person watches. Either way, the night is cold.",
+       (500, 500, GROUND, 0)),
+
     # ---- ch. 13b The Tether (player time travel unlocks) ----
     _b("J13B.1", "13b", "Steal the Rig",
        "Steal the field portal rig back from the scavenger yard.",
@@ -778,6 +851,16 @@ BEATS += [
        "The wave comes down your street. Your house belongs to someone else now.",
        "S3a No Home. Your room belongs to someone else. The collectibles from your life are Erased.",
        (-2500, -1500, GROUND, 90)),
+    # Josh deepening 5: the street, after. An objective beat
+    # only — walk the street after the rewrite; your mom is a
+    # stranger now. No choice, no flag, the fixed point stands.
+    _b("J13C.2a", "13c", "The Street, After",
+       "Walk the street after the rewrite. Your mom is a stranger now. Keep walking.",
+       "TRG_J13CB_Street", "objective: walk the street after the rewrite — your mom is a stranger, keep walking",
+       "The street is the same street. The porch light is the same light. Your mom does not know you.",
+       "You keep walking. The rewrite holds, and so do you.",
+       (-2500, -1500, GROUND, 90)),
+
     _b("J13C.3", "13c", "Rooftop Escape",
        "A Death Squad team homing in on the anomaly ambushes you. Escape over the rooftops.",
        "TRG_J13C_Roof1", "checklist: 3 rooftops, patrols below, while the block changes",
@@ -832,6 +915,15 @@ BEATS += [
        "Dylan, at the manhole. 'That door. Is it really the way in, or are we guessing?'",
        "The door is ahead. Now, or after the patrol. Either way, you go through it.",
        (1500, 0, GROUND, 0)),
+    # Josh deepening 5: the manhole, again. A real choice — go
+    # first, or send Charlie first — and the present remembers which.
+    _b("J14.4b", "14", "The Manhole, Again",
+       "The manhole again, the patrol turning. Go first, or send Charlie first?",
+       "TRG_J14B_First", "dialogue: the manhole, the patrol turning — go first, or send Charlie first",
+       "Dylan checks the patrol. 'One minute, then it turns. Who goes first?'",
+       "Someone goes first. The rest follow, the way they always do.",
+       (1500, 0, GROUND, 0)),
+
     # ---- ch. 15 Eyes in the Sky (S3 -> S4 crackdown) ----
     _b("J15.1", "15", "Tail the Guard",
        "Tail a guard. Block the door with Dylan's foot.",
@@ -940,6 +1032,16 @@ BEATS += [
        "Charlie, out of breath, on the stairs. 'Race you to the lab. Loser buys the victory dinner.'",
        "The stairs are climbed. The lab doors are ahead, and the crew is still breathing.",
        (2000, 0, GROUND, 0)),
+    # Josh deepening 5: the keycard on the stair. An objective
+    # beat only — a guard's keycard lies on the stair, and you
+    # leave it where it fell. No choice, no flag.
+    _b("J16.3b", "16", "The Keycard on the Stair",
+       "A guard's keycard lies on the stair. You leave it where it fell, and open the door your own way.",
+       "TRG_J16B_Key", "objective: the guard's keycard on the stair — leave it, open the door your own way",
+       "Charlie points at the floor. 'A keycard. One swipe, and the door opens. Or we leave it.'",
+       "The keycard stays on the stair. The door opens your own way, slower, and cleaner.",
+       (2000, 0, GROUND, 0)),
+
     # ---- ch. 17 Remember (S4) ----
     _b("J17.1", "17", "Confrontation",
        "Confront Rivers. Timeline Sight forces his memories.",
@@ -978,6 +1080,17 @@ BEATS += [
        "The lab, after. The portal, still humming. His coat, on the chair.",
        "You take nothing but the date. The guards are coming. The portal is the way out.",
        (2500, 0, GROUND, 0)),
+    # Josh deepening 5: the date is wrong. A real choice — tell
+    # Dylan, or say nothing. The portal still jumps as written
+    # (J17.3 sets 1992, arrives 1989); the choice only changes
+    # what Dylan knows, never the jump.
+    _b("J17.2b", "17", "The Date Is Wrong",
+       "The portal is set, and the date is wrong. Tell Dylan, or say nothing and let him jump anyway?",
+       "TRG_J17B_Date", "dialogue: the portal date is wrong — tell Dylan, or say nothing",
+       "Dylan reads the dial. '1992. You set it to 1992, and the dial says 1989. Which is it, Josh?'",
+       "The date stays wrong, whatever you said. The portal does not care what you know.",
+       (2500, 0, GROUND, 0)),
+
     _b("J17.3", "17", "Set the Portal",
        "Set the portal. The screen says 1992 Jan 1. (The script's dates do not reconcile — flagged, not fixed.)",
        "TRG_J17_Portal", "puzzle: pick the portal date (D.pick) — 1992 Jan 1, as written",
@@ -1495,6 +1608,71 @@ DIALOGUE = {
         ("say_school", "Say 'school.' 'I was at school, Mom. Just school.'",
          "Mom smiles, a little sad. 'School. That is what you always say.' (Flag: told_mom_school)"),
     ],
+    # Sprint 5 of the fourth 10 (Josh deepening 5): ten more real
+    # choices. Every option sets a flag the present remembers, via
+    # CHOICE_EFFECTS in dialogue.py. The three ending lenses sit on
+    # the SECOND option of their beats (deepening-3 safeguard, kept).
+    "J07.5a": [
+        ("knock", "Knock back. 'In here. He is not here, but I will look with you.'",
+         "The neighbour presses her hand to the door. 'Thank you. Thank you for answering.' (Flag: knocked_neighbour_door)"),
+        ("pass_by", "Let her pass. Say nothing, and let the knock fade.",
+         "The knock fades down the street. She will keep looking alone. (Flag: passed_neighbour_door)"),
+    ],
+    "J08.6a": [
+        ("ask_hands", "Ask. 'What did his hands do in there?'",
+         "The leader does not look at you. 'What hands do. What they have always done.' (Flag: asked_rivers_hands)"),
+        ("stay_silent", "Stay silent. Let the question sit unasked.",
+         "The leader nods, once. Silence is an answer too, in this unit. (Flag: stayed_silent_rivers)"),
+    ],
+    "J09.4b": [
+        ("tell_radio", "Tell them. 'It is the old anthem. The world that had fifty colonies.'",
+         "Charlie stares at the radio. 'Then the radio is wrong, or the world is.' (Flag: told_radio_broadcast)"),
+        ("keep_radio", "Keep it to yourself. Turn the dial until it is only static.",
+         "Charlie watches you turn the dial. 'You heard something, Josh. I saw your face.' (Flag: kept_radio_quiet)"),
+    ],
+    "J9B.3b": [
+        ("carry_list", "Carry it. 'I am going that way. I will carry the names.'",
+         "The survivor presses the list into your hand. 'They will know the handwriting.' (Flag: carried_shelter_list)"),
+        ("leave_list", "Leave it. 'I cannot carry it. I am sorry.'",
+         "The survivor folds the list away again. Some lists are better carried by the people who wrote them. (Flag: left_shelter_list)"),
+    ],
+    "J10.8b": [
+        ("ask_name", "Ask. 'What is his name? Tell me his name.'",
+         "The medic does not look up. 'Vic. His name is Vic. Remember it.' (Flag: asked_driver_name)"),
+        ("let_stranger", "Let him stay a stranger. 'Names make it worse. Keep working.'",
+         "The medic nods. 'Then he is just the driver. That is easier, and it is not.' (Flag: let_driver_stranger)"),
+    ],
+    "J11.2c": [
+        ("name_spot", "Name it. 'The junction. If the patrol turns there, we are caught.'",
+         "Ava nods. 'Then we plan for it. A named weak spot is a strong spot.' (Flag: named_weak_spot)"),
+        ("trust_plan", "Trust the plan. 'It will hold. We have rehearsed it twice.'",
+         "Ava folds the map. 'Then it holds. I trust you more than the map.' (Flag: trusted_plan_blind)"),
+    ],
+    "J12.3c": [
+        ("leave_light", "Leave it on. 'Let them see us. We are not hiding tonight.'",
+         "The leader smiles, tired. 'Then we are a lighthouse. Let them come.' (Flag: left_warehouse_light)"),
+        ("kill_light", "Kill it. 'Dark is safer. We work in the dark.'",
+         "The leader pulls the chain. 'Dark it is. The snow will hide the rest.' (Flag: killed_warehouse_light)"),
+    ],
+    "J13.3c": [
+        ("share_coffee", "Share it. 'Two cups. We watch together, warm.'",
+         "Charlie pours, careful. 'To the wall, then. And to not freezing.' (Flag: shared_guard_coffee)"),
+        ("keep_watch", "Keep watch. 'Drink it yourself. I will watch the gate.'",
+         "Charlie nods, and drinks alone. 'Then I owe you a warm night, Josh.' (Flag: kept_watch_coffee)"),
+    ],
+    "J14.4b": [
+        ("go_first", "Go first. 'I know the route. Follow my light.'",
+         "Dylan grips your shoulder. 'Then go. We are right behind you.' (Flag: went_first_manhole)"),
+        ("send_charlie", "Send Charlie first. 'He is quieter. He goes, then we follow.'",
+         "Charlie grins, and drops in. 'Quieter. Remember you said that.' (Flag: sent_charlie_first)"),
+    ],
+    "J17.2b": [
+        ("tell_date", "Tell him. 'The date is wrong. 1992 on the dial, 1989 on the wall. I do not know which one is real.'",
+         "Dylan stares at the dial. 'Then we jump into the wrong year together. That is the plan now.' (Flag: told_dylan_date_wrong)"),
+        ("keep_date", "Say nothing. 'It is the date we have. We jump.'",
+         "Dylan watches you, and says nothing back. The portal hums, and waits. (Flag: kept_date_quiet)"),
+    ],
+
 
 }
 
@@ -1721,6 +1899,20 @@ TRIGGERS = {
     "TRG_J18A_Tip": ("dialogue", (-500, 500, GROUND), (300, 300, 240), "J18.3b", "", {}),
     "TRG_J19A_Ask": ("dialogue", (2000, 0, GROUND), (300, 300, 240), "J19.1a", "", {}),
     "TRG_JEA_Mom": ("dialogue", (-1750, 0, GROUND), (300, 300, 240), "JE.1b", "", {}),
+    # Josh deepening 5: one trigger per new beat, centre = the
+    # anchor beat's checkpoint, same shape as deepening 4.
+    "TRG_J07B_Neighbour": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J07.5a", "", {}),
+    "TRG_J08B_Hands": ("dialogue", (-2500, -1500, GROUND), (300, 300, 240), "J08.6a", "", {}),
+    "TRG_J09B_Radio": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.4b", "", {}),
+    "TRG_J9BB_Shelter": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J9B.3b", "", {}),
+    "TRG_J10B_Name": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J10.8b", "", {}),
+    "TRG_J11B_Weak": ("dialogue", (-1250, 0, GROUND), (300, 300, 240), "J11.2c", "", {}),
+    "TRG_J12B_Light": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3c", "", {}),
+    "TRG_J13B_Coffee": ("dialogue", (500, 500, GROUND), (300, 300, 240), "J13.3c", "", {}),
+    "TRG_J13CB_Street": ("objective", (-2500, -1500, GROUND), (300, 300, 240), "J13C.2a", "", {}),
+    "TRG_J14B_First": ("dialogue", (1500, 0, GROUND), (300, 300, 240), "J14.4b", "", {}),
+    "TRG_J16B_Key": ("objective", (2000, 0, GROUND), (300, 300, 240), "J16.3b", "", {}),
+    "TRG_J17B_Date": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.2b", "", {}),
 
 }
 

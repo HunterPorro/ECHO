@@ -5,8 +5,8 @@ ends (chapter 7, timeline S1, headache +25 from the B11 snap-back)
 and runs ch. 7–11b — Josh wakes up remembering the original timeline,
 the Death Squad interludes, recruiting his friends, the Code Red
 Convoy, the sewer rehearsal, and the Severed Line — ending with
-chapter 12 (FAR recruitment) unlocked, not played. **60 beats, 2
-maps, 7 segments, ~56 minutes at a brisk pace (~63–69 if you read
+chapter 12 (FAR recruitment) unlocked, not played. **66 beats, 2
+maps, 7 segments, ~59 minutes at a brisk pace (~66–72 if you read
 everything and explore).** Everything in this doc is
 validator-checked: `vertical_slice_2.py` walks the whole path in data
 (dialogue, puzzles, both live ripples, the close) and
@@ -46,15 +46,15 @@ the stealth beats reset to their checkpoint on detection, never a death.
 
 | # | Segment | Beats | Map | ~Min | What to judge |
 |---|---|---|---|---|---|
-| 1 | Wake Up (ch. 7) | J07.1, J07.1a, J07.2, J07.2a, J07.3, J07.3a, J07.4, J07.4a, J07.5 (9) | L_Josh_Riverside | 8 | Josh wakes up remembering a timeline nobody else does — Dad alive, the photos, the chair. J07.5 is the first LIVE ripple the player walks through (S1 → S2, 12 s, +25 headache). Does the street changing around him feel like the world breaking, or like a lighting change? |
-| 2 | Death Squad Interludes (ch. 8) | J08.1, J08.2, J08.3, J08.4, J08.5, J08.5a, J08.6, J08.7, J08.8, J08.9, J08.9a (11) | L_Josh_Riverside | 9 | Played as Unit 14: the breach, the Khan flash (shown, never played — no input exists), Rivers waiting in the dark, the ambush that saves Isabella, the collapse back. Does playing the other side land as dread, or does it feel like a cutscene with a gun in it? |
-| 3 | Recruiting Friends (ch. 9) | J09.1, J09.1a, J09.2, J09.3, J09.3a, J09.4, J09.4a (7) | L_Josh_Riverside | 8 | Memory persuasion: the birthday, the ice cream, the chalkboard deduction (J09.2: link 3 pieces of evidence). Ava half-remembers and it hurts (J09.3a, J09.4). Do the personal facts convince, or do they read as trivia? |
-| 4 | The Survivors (ch. 9b) | J9B.1, J9B.1a, J9B.2, J9B.2a, J9B.3, J9B.3a (6) | L_Josh_Riverside | 6 | Dylan's parents, the market crossing, the guide under the campus. A quiet chapter on purpose — does the breather hold, or does it drag after the convoy tease? |
-| 5 | Code Red Convoy (ch. 10) | J10.1, J10.2, J10.3, J10.3a, J10.4, J10.5, J10.6, J10.7, J10.7a, J10.8, J10.8a (11) | L_Josh_Riverside | 9 | The chase: drive (or walk the route until BP_Convoy exists), the ram, the PIT in slow motion, the defib blur, the helicopter, Rivers waking. Does the set piece feel like a chase, or like a corridor with sirens? |
-| 6 | The Sewer Rehearsal (ch. 11) | J11.1, J11.1a, J11.2, J11.2a, J11.2b, J11.3, J11.3a, J11.3b (8) | L_Josh_Sewers | 9 | The plan: place the 3 sewer steps (J11.1), link the 3 landmarks to their exits (J11.1a), rehearse the run twice, then the choice — protest now or FAR first. Are the two puzzles solvable from the map alone? |
+| 1 | Wake Up (ch. 7) | J07.1, J07.1a, J07.2, J07.2a, J07.3, J07.3a, J07.4, J07.4a, J07.5, J07.5a (10) | L_Josh_Riverside | 9 | Josh wakes up remembering a timeline nobody else does — Dad alive, the photos, the chair. J07.5 is the first LIVE ripple the player walks through (S1 → S2, 12 s, +25 headache). Does the street changing around him feel like the world breaking, or like a lighting change? |
+| 2 | Death Squad Interludes (ch. 8) | J08.1, J08.2, J08.3, J08.4, J08.5, J08.5a, J08.6, J08.6a, J08.7, J08.8, J08.9, J08.9a (12) | L_Josh_Riverside | 9 | Played as Unit 14: the breach, the Khan flash (shown, never played — no input exists), Rivers waiting in the dark, the ambush that saves Isabella, the collapse back. Does playing the other side land as dread, or does it feel like a cutscene with a gun in it? |
+| 3 | Recruiting Friends (ch. 9) | J09.1, J09.1a, J09.2, J09.3, J09.3a, J09.4, J09.4a, J09.4b (8) | L_Josh_Riverside | 9 | Memory persuasion: the birthday, the ice cream, the chalkboard deduction (J09.2: link 3 pieces of evidence). Ava half-remembers and it hurts (J09.3a, J09.4), and Charlie finds a radio still playing the old world (J09.4b). Do the personal facts convince, or do they read as trivia? |
+| 4 | The Survivors (ch. 9b) | J9B.1, J9B.1a, J9B.2, J9B.2a, J9B.3, J9B.3a, J9B.3b (7) | L_Josh_Riverside | 6 | Dylan's parents, the market crossing, the guide under the campus. A quiet chapter on purpose — does the breather hold, or does it drag after the convoy tease? |
+| 5 | Code Red Convoy (ch. 10) | J10.1, J10.2, J10.3, J10.3a, J10.4, J10.5, J10.6, J10.7, J10.7a, J10.8, J10.8a, J10.8b (12) | L_Josh_Riverside | 10 | The chase: drive (or walk the route until BP_Convoy exists), the ram, the PIT in slow motion, the defib blur, the helicopter, Rivers waking. Does the set piece feel like a chase, or like a corridor with sirens? |
+| 6 | The Sewer Rehearsal (ch. 11) | J11.1, J11.1a, J11.2, J11.2a, J11.2b, J11.2c, J11.3, J11.3a, J11.3b (9) | L_Josh_Sewers | 9 | The plan: place the 3 sewer steps (J11.1), link the 3 landmarks to their exits (J11.1a), rehearse the run twice, then the choice — protest now or FAR first. Are the two puzzles solvable from the map alone? |
 | 7 | Severed Line (ch. 11b) | J11B.1–J11B.7a (8) | L_Josh_Riverside | 7 | The train, the second live ripple (S2 → S2a, the paper-tear wave running ahead of the train), the outside climb, the girder under fire, the station erasing behind you. The slice ends here — does the player want chapter 12, or is the hour enough? |
 
-Walked in data (`vertical_slice_2.walk_slice2()`): 60 beats, 17
+Walked in data (`vertical_slice_2.walk_slice2()`): 66 beats, 23
 dialogue picks, 3 puzzles solved (J09.2, J11.1, J11.1a), ripples
 S1 → S2 then S2 → S2a, slice 1's end state (ch. 7 / S1 / headache
 25) → chapter 12, timeline S2a, headache 100 (the meter caps: 25

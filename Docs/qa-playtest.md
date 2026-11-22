@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 864 beats total —
-intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 230,
+Counts (Nov 22, 2026, all validated offline): 876 beats total —
+intro 33, Trial 1 20, Trials 2–7 129, Josh arc 143, hub quests 230,
 anchors 52, historic 252, rescue 11, epilogue 6. 75 quests (45 hub + 30 historic).
-228 subtitled, 207 VO beats / 415 lines (scripted, no recording).
+238 subtitled, 217 VO beats / 435 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -163,6 +163,22 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL4-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
 | EL4-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL4-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
+### Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks
+| # | Case | How | Status |
+|---|---|---|---|
+| JD5-01 | J07.5a / J08.6a (ch. 7, 8) | Knock back at the neighbour's door vs let her pass; ask what Rivers' hands did vs stay silent — each pick records its flag (`knocked_neighbour_door` / `passed_neighbour_door`, `asked_rivers_hands` / `stayed_silent_rivers`) | NOT RUN |
+| JD5-02 | J09.4b / J9B.3b (ch. 9, 9b) | Tell them what the old anthem means vs keep it to yourself; carry the shelter list across the district vs leave it — each pick records its flag | NOT RUN |
+| JD5-03 | J10.8b / J11.2c (ch. 10, 11) | Ask the hit driver his name vs let him stay a stranger; name the plan's weak spot vs trust the plan blind — each pick records its flag | NOT RUN |
+| JD5-04 | J12.3c / J13.3c (ch. 12, 13) | Leave the warehouse light on vs kill it; share the guard's coffee vs keep watch — each pick records its flag | NOT RUN |
+| JD5-05 | J14.4b / J17.2b (ch. 14, 17) | Go down the manhole first vs send Charlie; tell Dylan the date is wrong vs keep it quiet — each pick records its flag | NOT RUN |
+| JD5-06 | J13C.2a / J16.3b (ch. 13c, 16) | Objective beats only: walk the street after the rewrite; leave the keycard on the stair — no choice, no save branch, fixed point stands | NOT RUN |
+| EL5-01 | Ending lens the_silence | A save with `stayed_silent_rivers` earns the silence lens; a save with only `asked_rivers_hands` does not | NOT RUN |
+| EL5-02 | Ending lens the_list | A save with `left_shelter_list` earns the list lens; a save with only `carried_shelter_list` does not | NOT RUN |
+| EL5-03 | Ending lens the_blind | A save with `trusted_plan_blind` earns the blind lens; a save with only `named_weak_spot` does not | NOT RUN |
+| EL5-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
+| EL5-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
+| EL5-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
+
 
 ### Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
