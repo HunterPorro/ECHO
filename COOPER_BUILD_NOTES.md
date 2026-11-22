@@ -4528,3 +4528,100 @@ from §59 still stands.
   weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
   presets, VO recording. Everything in "Still needs the laptop"
   from §65 still stands.
+
+## §67 — Sprint 3 of the fourth 10: audio deepening 4 (Nov 22, 2026)
+
+The five new H26–H30 historic maps had no sound of their own, and
+the Miami High lockers (the new Blender locker_row prop) had no
+door sound. This pass fills those six gaps with six new
+public-domain files, six new SFX events, and six new music cues.
+
+**Built:** 6 new files on disk in `Content/ECHO/Imported/Audio/Wikimedia/`
+(all Wikimedia Commons, public domain, SHA-1 verified against the
+Commons API, durations ffprobe-measured):
+- `inkpen_scratch.ogg` (556 KB, 19.96 s) — File:Writing with inkpen.ogg
+  (stephan, PDSounds) — an ink pen scratching, Alexandria library H26B.2.
+- `harp_harmonics.oga` (166 KB, 9.92 s) — File:String harmonic overtones
+  on a harp.oga — harp harmonics, Croton school H27B.2. The Commons file
+  is .oga, kept as .oga on disk (same as church_bells.oga).
+- `lab_bubbling.ogg` (1.66 MB, 51.36 s) — File:Water bubbles chortling.ogg
+  (stephan, PDSounds) — water bubbling, the cultures in Fleming's lab
+  H28B.2. Largest new file this pass.
+- `playground_kids.ogg` (1.25 MB, 48.85 s) — File:Douzen kids on
+  playground.ogg (stephan, PDSounds) — a dozen children at play, the
+  Pittsburgh trial hall H29B.2. The children are participants, never
+  a target, never in danger on screen.
+- `darkroom_pour.ogg` (620 KB, 22.23 s) — File:Pouring water in mug in
+  sink.ogg (earthcalling, PDSounds) — liquid poured, the darkroom
+  trays H30B.2. The sound is pouring liquid; the fiction is darkroom
+  chemicals into the tray.
+- `locker_door_metal.ogg` (334 KB, 12.80 s) — File:Metal cabinet door
+  jarring.ogg (stephan, PDSounds) — a metal cabinet door jarring, the
+  Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender
+  locker_row prop.
+
+Fetch story, same as the first three audio sprints:
+upload.wikimedia.org rate-limited the shared egress IP (HTTP 429),
+so all six came down through the Wayback Machine mirror of the same
+Commons files — the SHA-1s match the Commons API exactly, so the
+bytes are the same files. **Five files found and REJECTED, on the
+record:** File:WWS Typewriter.ogg (CC BY 4.0), File:1997AccordSE
+enginestart.ogg (CC0), File:Slam closet door (Gravity Sound).wav
+(CC BY 4.0), File:Chalkboard-writing.ogg (CC0), and File:Ambient
+sound children playing in a park 2026-05-19.oga (CC BY-SA 4.0) —
+none is public domain, so none was downloaded, per the repo's
+public-domain-only rule for sourced audio. (QA AU4-06 guards all
+five.) Two more public-domain files were verified and left for a
+later sprint, not downloaded: File:Starting a car and driving.ogg
+(the Echo dashboard) and File:Boat by a wharf 1.ogg (the Alexandria
+harbour).
+
+**Systems:** 6 new SFX events in `audio.py` (inkpen_scratch,
+harp_harmonics, lab_bubbling, playground_kids, darkroom_pour,
+locker_door_metal), each naming its beat / map; 6 new music cues
+(euclid H26B.1, pythagoras H27B.1, fleming H28B.1, salk H29B.1,
+franklin H30B.1, wallmap RV7B.3) — one per H26–H30 quest plus the
+wall map, on the ledger decision. 5 new footstep surfaces for the
+H26–H30 maps (Alexandria and Croton: concrete; London 1928 lab:
+metal, like the Paris lab; Pittsburgh trial hall: wood; London 1953
+darkroom: concrete). Totals now: **35 music cues, 67 SFX events,
+28 sourced audio files, 49.9 MB total audio** (largest single file
+still waves.ogg, 17.4 MB; largest new file 1.7 MB — no new file
+over the 15 MB trim flag).
+
+**Validators (all offline, no Unreal):**
+- `echo_validate.py` — PASSED (pins moved 29 → 35 cues, 61 → 67 SFX,
+  22 → 28 files, QA 397 → 403; new session checks: euclid starts
+  at H26B.1, wallmap starts at RV7B.3, locker_door_metal is sfx
+  priority 3, Alexandria footstep is concrete).
+- `audio.validate_audio()` — no errors (28 files on disk, every SHA-1
+  matching the Commons API).
+- `intro_validate.py` — PASSED. `Kit/tools/mock_run.py` — 0 failures
+  on all targets; historic still 1817 actors. `audit6.py` — exit 0,
+  18 findings, 0 FIX, 18 notes (same shape). `campaign_walk.py` —
+  PASSED (190 beats, ending The Witness). `deepen_validate` /
+  `deepen3_validate` / `deepen4_validate` / `hub_life_validate` — all
+  PASSED. `py_compile` clean. `MANIFEST.json` parses, 28 entries.
+- QA cases AU4-01–AU4-06 added, all NOT RUN — **403 distinct QA
+  cases, all NOT RUN**.
+
+**Counts after this tranche:** unchanged gameplay — 864 campaign beats
+(916 in the data with the 52 Rivers interludes), 1038 triggers,
+75 quests, 228 subtitled, 207 VO beats / 415 lines, 63 puzzles,
+16 traversal routes, 54 combat encounters, 11 weapons, 3 difficulty
+modes, 96 texture keys / 27 models / 13 HDRIs, `Imported/` ~383 MB.
+No new beats, maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 62 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle
+is due after the fourth batch, per Hunter Nov 22); import the 28 audio
+files as SoundWaves, build the 6 audio Blueprints per
+`audio.AUDIO_BLUEPRINTS`, and run AU4-01–AU4-06 in PIE (all NOT RUN);
+MetaHumans, Echo car, Material Instances, lighting bake, first real
+screenshot. Everything in "Still needs the laptop" from §66 still
+stands.

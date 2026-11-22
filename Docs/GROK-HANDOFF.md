@@ -52,7 +52,7 @@ run has happened yet.
 - **Assets**: 96 sourced Poly Haven CC0 assets on disk (27 models,
   13 HDRIs, ~378 MB in `Content/ECHO/Imported/`), catalogue 23/24,
   lighting rigs across the maps (`graphics_detail` 1/3/4/5/6),
-  22 public-domain OGG files, 61 SFX events, 29 music cues. Import checklist:
+  28 public-domain OGG/OGA files, 67 SFX events, 35 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`

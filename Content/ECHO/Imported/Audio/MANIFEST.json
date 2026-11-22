@@ -220,10 +220,70 @@
       "sha1": "998b4decaa029d8e81edcb8a3b39ee69bfa7da79",
       "licence": "Public domain",
       "used_for": "night_village \u2014 night village ambience, the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)"
+    },
+    {
+      "file": "inkpen_scratch.ogg",
+      "commons_title": "File:Writing with inkpen.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Writing_with_inkpen.ogg",
+      "duration_s": 19.96,
+      "size_bytes": 556034,
+      "sha1": "47abdaffef15b90d1d7679fc4c2f76ccaf4ee487",
+      "licence": "Public domain",
+      "used_for": "inkpen_scratch \u2014 an ink pen scratching, the Alexandria library (L_Historic_Alexandria300, H26B.2)"
+    },
+    {
+      "file": "harp_harmonics.oga",
+      "commons_title": "File:String harmonic overtones on a harp.oga",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:String_harmonic_overtones_on_a_harp.oga",
+      "duration_s": 9.92,
+      "size_bytes": 165544,
+      "sha1": "2c6a117122d8f86953f510c8fb67cf83b453693c",
+      "licence": "Public domain",
+      "used_for": "harp_harmonics \u2014 harp harmonics, the Croton school (L_Historic_Croton530, H27B.2)"
+    },
+    {
+      "file": "lab_bubbling.ogg",
+      "commons_title": "File:Water bubbles chortling.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Water_bubbles_chortling.ogg",
+      "duration_s": 51.36,
+      "size_bytes": 1663558,
+      "sha1": "4813fa2478e298908ed44dd74735d547321dea8d",
+      "licence": "Public domain",
+      "used_for": "lab_bubbling \u2014 water bubbling, the cultures in Fleming's lab (L_Historic_London1928, H28B.2)"
+    },
+    {
+      "file": "playground_kids.ogg",
+      "commons_title": "File:Douzen kids on playground.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Douzen_kids_on_playground.ogg",
+      "duration_s": 48.85,
+      "size_bytes": 1246265,
+      "sha1": "1ab72be839108968722f29f7999a58593fde21de",
+      "licence": "Public domain",
+      "used_for": "playground_kids \u2014 a dozen children at play, the Pittsburgh trial hall (L_Historic_Pittsburgh1955, H29B.2)"
+    },
+    {
+      "file": "darkroom_pour.ogg",
+      "commons_title": "File:Pouring water in mug in sink.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Pouring_water_in_mug_in_sink.ogg",
+      "duration_s": 22.23,
+      "size_bytes": 620191,
+      "sha1": "92c643d725523ce440015b42d30b5702fc0da2bd",
+      "licence": "Public domain",
+      "used_for": "darkroom_pour \u2014 liquid poured, the darkroom trays (L_Historic_London1953, H30B.2)"
+    },
+    {
+      "file": "locker_door_metal.ogg",
+      "commons_title": "File:Metal cabinet door jarring.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Metal_cabinet_door_jarring.ogg",
+      "duration_s": 12.8,
+      "size_bytes": 334059,
+      "sha1": "6c87e257e7b2dab94605ab69d0dcc8df2449f144",
+      "licence": "Public domain",
+      "used_for": "locker_door_metal \u2014 a metal cabinet door jarring, the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop"
     }
   ],
-  "licence": "Public domain (all 22 files)",
+  "licence": "Public domain (all 28 files)",
   "licence_verified": "2026-11-22, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
-  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren. Audio deepening 3 (Nov 22): 6 more files the same way \u2014 all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. One file found and REJECTED: File:Bones breaking wood fire ice crackling.ogg is a composite of bone-breaking, wood, fire and ice sounds \u2014 using it as a 'fire crackle' would put bone-breaking sounds in the game. Largest single new file is 4.8 MB (water_trickling); the 17 MB waves.ogg is still the largest file in the repo and still the first to trim if the audio budget bites.",
+  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren. Audio deepening 3 (Nov 22): 6 more files the same way \u2014 all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. One file found and REJECTED: File:Bones breaking wood fire ice crackling.ogg is a composite of bone-breaking, wood, fire and ice sounds \u2014 using it as a 'fire crackle' would put bone-breaking sounds in the game. Largest single new file is 4.8 MB (water_trickling); the 17 MB waves.ogg is still the largest file in the repo and still the first to trim if the audio budget bites. Audio deepening 4 (Nov 22): 6 more files the same way -- all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. Five files found and REJECTED: File:WWS Typewriter.ogg (CC BY 4.0), File:1997AccordSE enginestart.ogg (CC0), File:Slam closet door (Gravity Sound).wav (CC BY 4.0), File:Chalkboard-writing.ogg (CC0), File:Ambient sound children playing in a park 2026-05-19.oga (CC BY-SA 4.0) -- none is public domain, so none was downloaded, per the repo's public-domain-only rule. Largest single new file is 1.7 MB (lab_bubbling); the 17 MB waves.ogg is still the largest file in the repo.",
   "source": "Wikimedia Commons"
 }

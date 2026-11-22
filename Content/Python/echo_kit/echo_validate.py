@@ -3188,9 +3188,9 @@ def _audio():
     print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
     FAILURES.extend(AU.validate_audio())
     check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
-    check(len(AU.MUSIC_CUES) == 29, "music cues are %d, expected 29" % len(AU.MUSIC_CUES))
-    check(len(AU.SFX_EVENTS) == 61, "SFX events are %d, expected 61" % len(AU.SFX_EVENTS))
-    check(len(AU.SOURCED_AUDIO) == 22, "sourced audio files are %d, expected 22" % len(AU.SOURCED_AUDIO))
+    check(len(AU.MUSIC_CUES) == 35, "music cues are %d, expected 35" % len(AU.MUSIC_CUES))
+    check(len(AU.SFX_EVENTS) == 67, "SFX events are %d, expected 67" % len(AU.SFX_EVENTS))
+    check(len(AU.SOURCED_AUDIO) == 28, "sourced audio files are %d, expected 28" % len(AU.SOURCED_AUDIO))
     check(len(AU.VERIFIED_TO_PULL) == 0, "verified to-pull list is %d, expected 0 (all landed)" % len(AU.VERIFIED_TO_PULL))
     # the session: ambience follows the state, the cue follows the chapter
     s = AU.AudioSession()
@@ -3199,6 +3199,11 @@ def _audio():
     check(s.play_cue("copernicus")["trigger_beat"] == "H21B.1", "copernicus cue does not start at H21B.1")
     check(s.play_cue("courthouse")["trigger_beat"] == "T5B.1", "courthouse cue does not start at T5B.1")
     check(s.play_sfx("school_bell") == ("sfx", 3), "school bell is not sfx priority 3")
+    check(s.play_cue("euclid")["trigger_beat"] == "H26B.1", "euclid cue does not start at H26B.1")
+    check(s.play_cue("wallmap")["trigger_beat"] == "RV7B.3", "wallmap cue does not start at RV7B.3")
+    check(s.play_sfx("locker_door_metal") == ("sfx", 3), "locker door is not sfx priority 3")
+    check(s.footstep_for_map("L_Historic_Alexandria300") == "footstep_concrete",
+          "Alexandria footstep is not concrete")
     check(s.footstep_for_map("L_Historic_Gombe1960") == "footstep_leaves", "Gombe footstep is not leaves")
     check(s.play_sfx("clock_tick") == ("sfx", 3), "clock tick is not sfx priority 3")
     check(s.play_ambience("S2")["bed"] == "war_ruin", "S2 ambience is not war_ruin")
@@ -3983,8 +3988,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 397,
-              "qa-playtest.md has %d distinct case ids, expected 397 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 403,
+              "qa-playtest.md has %d distinct case ids, expected 403 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 

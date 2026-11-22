@@ -685,10 +685,11 @@ greybox:
 Full plan: `Docs/audio-menus-accessibility.md`.
 
 - **Audio (`audio.py`):** 14 ambience beds (one per timeline state +
-  anchor era), 29 music cues (gala → epilogue; the elevator cue is
+  anchor era), 35 music cues (gala → epilogue; the elevator cue is
   diegetic, the spider cue is silence + one note; + 6 in audio deepening 2:
   historic, Rivers, Trial 2, march, confrontation, memorial; + 6 in audio deepening 3:
-  copernicus, mendel, pasteur, goodall, carson, courthouse), 61 SFX events (8
+  copernicus, mendel, pasteur, goodall, carson, courthouse; + 6 in audio deepening 4:
+  euclid, pythagoras, fleming, salk, franklin, wallmap), 67 SFX events (8
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
@@ -696,7 +697,9 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   fireworks_burst, church_bells, storm_bed, waves_shore,
   rain_window; + 6 more in audio deepening 3: sewer_trickle,
   school_bell, keyboard_typing, rainforest_birds, forest_wind,
-  night_village; + 1 footstep event: footstep_leaves (leaf litter, no file
+  night_village; + 6 more in audio deepening 4: inkpen_scratch,
+  harp_harmonics, lab_bubbling, playground_kids, darkroom_pour,
+  locker_door_metal; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
   placeholders for all 202 dialogue beats + 5 encounter barks (207
   beats total; no recording exists), 6 audio Blueprints. The VO

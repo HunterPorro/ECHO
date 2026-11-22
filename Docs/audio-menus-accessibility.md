@@ -52,7 +52,7 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
 
-### Actually sourced audio — 22 files, on disk
+### Actually sourced audio — 28 files, on disk
 
 `Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
 verified against the Commons API, full record in
@@ -105,17 +105,20 @@ Commons API exactly. One file found and **rejected**:
 `File:Bones breaking wood fire ice crackling.ogg` is a composite of
 bone-breaking, wood, fire and ice sounds — using it as a fire
 crackle would put bone-breaking sounds in the game; public domain,
-not in the repo. Durations in the table are ffprobe on the files
+not in the repo. Audio deepening 4 (Nov 22): the same rate-limit again — all six files came down through the Wayback Machine mirror of the same Commons files, SHA-1s matching the Commons API exactly. Five files found and **rejected**: `File:WWS Typewriter.ogg` (CC BY 4.0), `File:1997AccordSE enginestart.ogg` (CC0), `File:Slam closet door (Gravity Sound).wav` (CC BY 4.0), `File:Chalkboard-writing.ogg` (CC0), and `File:Ambient sound children playing in a park 2026-05-19.oga` (CC BY-SA 4.0) — none is public domain, so none was downloaded, per the repo's public-domain-only rule. Two more public-domain files were verified and left for a later sprint: `File:Starting a car and driving.ogg` (the Echo dashboard) and `File:Boat by a wharf 1.ogg` (the Alexandria harbour). Durations in the table are ffprobe on the files
 as downloaded (the PDSounds mp3 metadata disagrees by a few seconds
 on two of them — the ogg on Commons is the file here). The five new
 H21–H25 historic maps now have footstep surfaces (Frombork and Brno:
 concrete; Paris lab: metal; Gombe and Silver Spring: the new
-`footstep_leaves` event, no file sourced yet). OGG Vorbis: the editor converts
+`footstep_leaves` event, no file sourced yet). The five new H26–H30
+historic maps now have footstep surfaces too (Alexandria and Croton:
+concrete; London 1928 lab: metal; Pittsburgh trial hall: wood;
+London 1953 darkroom: concrete). OGG Vorbis: the editor converts
 on import. The 17 MB `waves.ogg` (287 s) is the largest audio file
 in the repo; if the packaged build's audio budget bites, it is the
 first file to trim or loop-cut, not a file to re-source. Largest new
-file this pass is 4.8 MB (`water_trickling.ogg`); total sourced audio
-is now 45.3 MB across 22 files.
+file this pass is 1.7 MB (`lab_bubbling.ogg`); total sourced audio
+is now 49.9 MB across 28 files.
 
 ### Still to pull (not downloaded, not claimed)
 

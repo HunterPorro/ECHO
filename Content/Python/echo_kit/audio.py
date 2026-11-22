@@ -5,13 +5,15 @@ laptop, MetaSounds / Sound Cues) read. Per-state ambience, music cues
 per chapter, SFX hooks for every mechanic that already exists (combat
 noise, traversal grip, the convoy, the spider, the ripple, the defib),
 footstep surfaces, and VO placeholders for every dialogue line in the
-game. Twenty-two audio files ARE on disk (see SOURCED_AUDIO below):
+game. Twenty-eight audio files ARE on disk (see SOURCED_AUDIO below):
 rain + thunder (two takes), two applause takes, rain, rain on a
 veranda, a squeaky door, paper pages, crowd cheer, a civil-defence
 siren, a rung glass, a ticking clock, fireworks, church bells,
 lake-shore waves, rain against a window, trickling water, an old
 school bell, fast keyboard typing, a rainforest walk with
-birdsong, a forest ambience bed, and a country night bed — all
+birdsong, a forest ambience bed, a country night bed, an ink pen
+scratching, harp harmonics, bubbling water, a dozen children at
+play, liquid poured, and a metal cabinet door jarring — all
 public domain from Wikimedia Commons, SHA-1 verified. Everything else in
 SOUND_CATALOGUE is to-pull, and no download was attempted for
 anything login-gated.
@@ -181,6 +183,28 @@ MUSIC_CUES = {
     "courthouse": {"mood": "a gavel, low strings, a held breath", "tempo_bpm": 72,
                    "trigger_beat": "T5B.1", "end_beat": None,
                    "note": "Trial 5 (1980s): the courthouse — the room holds its breath until the ruling."},
+    # Audio deepening 4 (Nov 22): six more cues — one per H26-H30
+    # historic quest, plus the wall map. Each starts on its quest's
+    # arrival beat (or, for the wall map, on the ledger decision),
+    # so the past sounds different quest by quest.
+    "euclid": {"mood": "a library, a single flute, counting", "tempo_bpm": 60,
+               "trigger_beat": "H26B.1", "end_beat": None,
+               "note": "Alexandria c. 300 BCE (H26): the library — quiet, ordered, a proof underneath."},
+    "pythagoras": {"mood": "a lyre, a single voice, numbers", "tempo_bpm": 66,
+                   "trigger_beat": "H27B.1", "end_beat": None,
+                   "note": "Croton c. 530 BCE (H27): the school — a lyre under the harp harmonics."},
+    "fleming": {"mood": "glass, a low hum, a green ring", "tempo_bpm": 64,
+                "trigger_beat": "H28B.1", "end_beat": None,
+                "note": "London 1928 (H28): the lab — glass and a low hum, then the mould."},
+    "salk": {"mood": "a school hall, a single piano, hopeful", "tempo_bpm": 72,
+             "trigger_beat": "H29B.1", "end_beat": None,
+             "note": "Pittsburgh 1955 (H29): the trial — hopeful, ordered, children in the hall."},
+    "franklin": {"mood": "a darkroom, a single cello, held light", "tempo_bpm": 58,
+                 "trigger_beat": "H30B.1", "end_beat": None,
+                 "note": "London 1953 (H30): the darkroom — a cello under the pour, the helix in the photograph."},
+    "wallmap": {"mood": "paper, a held breath, the office at night", "tempo_bpm": 60,
+                "trigger_beat": "RV7B.3", "end_beat": None,
+                "note": "The Ledger (RV7B.3): the wall map — the decision, not the room. Paper and a held breath."},
 }
 
 # ---------------------------------------------------------------------------
@@ -323,6 +347,20 @@ SFX_EVENTS = {
                     "note": "Forest ambience — birds, crow, wind (L_Historic_Frombork1543, H21B.1; L_Historic_Brno1865, H22B.1). A 123 s bed, the longest historic bed."},
     "night_village": {"bus": "ambience", "priority": 3, "source": "diegetic",
                       "note": "Night village ambience — the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1). Thirty-four seconds, looped."},
+    # Audio deepening 4 (Nov 22): six more events, one per new sourced
+    # file below. Each names the beat / map it belongs to.
+    "inkpen_scratch": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                       "note": "An ink pen scratching on paper — the Alexandria library (L_Historic_Alexandria300, H26B.2). Twenty seconds, looped under the euclid cue."},
+    "harp_harmonics": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                       "note": "Harp harmonics — the Croton school (L_Historic_Croton530, H27B.2). Ten seconds, a single string, looped under the pythagoras cue."},
+    "lab_bubbling": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                     "note": "Water bubbling — the cultures in Fleming's lab (L_Historic_London1928, H28B.2). Fifty-one seconds, looped."},
+    "playground_kids": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                        "note": "A dozen children at play — the Pittsburgh trial hall (L_Historic_Pittsburgh1955, H29B.2). Forty-nine seconds. The children are participants, never a target, never in danger on screen."},
+    "darkroom_pour": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                      "note": "Liquid poured — the darkroom trays (L_Historic_London1953, H30B.2). Twenty-two seconds. Chemicals into the tray, then the photograph."},
+    "locker_door_metal": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                          "note": "A metal cabinet door jarring — the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop. Thirteen seconds."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).
@@ -358,6 +396,14 @@ FOOTSTEP_SURFACES = {
     "L_Historic_Paris1885": "footstep_metal",
     "L_Historic_Gombe1960": "footstep_leaves",
     "L_Historic_SilverSpring1962": "footstep_leaves",
+    # Historic maps H26-H30 (audio deepening 4): stone library and
+    # stone courtyard are hard surfaces; the 1928 lab is metal like
+    # the Paris lab; the trial hall is wood; the darkroom is tile.
+    "L_Historic_Alexandria300": "footstep_concrete",
+    "L_Historic_Croton530": "footstep_concrete",
+    "L_Historic_London1928": "footstep_metal",
+    "L_Historic_Pittsburgh1955": "footstep_wood",
+    "L_Historic_London1953": "footstep_concrete",
 }
 
 # ---------------------------------------------------------------------------
@@ -528,6 +574,60 @@ SOURCED_AUDIO = [
      "source": "Wikimedia Commons, File:Country night noise.ogg (hc, PDSounds 561) — ambient night noise of a Taiwanese village",
      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Country_night_noise.ogg",
      "used_for": "Night village ambience — the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)."},
+    # Audio deepening 4 (Nov 22): six more files. Same fetch story as
+    # the first three audio sprints — upload.wikimedia.org rate-limited
+    # the shared egress IP (HTTP 429), so all six came down through
+    # the Wayback Machine mirror of the same Commons files; the SHA-1s
+    # below match the Commons API exactly, so the bytes are the same
+    # files, whatever host served them. Durations are ffprobe on the
+    # files as downloaded (the PDSounds mp3 metadata disagrees by a
+    # few seconds on two of them — the ogg on Commons is the file
+    # here). Five files the search turned up and REJECTED, on the
+    # record: File:WWS Typewriter.ogg (CC BY 4.0), File:1997AccordSE
+    # enginestart.ogg (CC0), File:Slam closet door (Gravity Sound).wav
+    # (CC BY 4.0), File:Chalkboard-writing.ogg (CC0), and File:Ambient
+    # sound children playing in a park 2026-05-19.oga (CC BY-SA 4.0).
+    # None is public domain, so none was downloaded — the repo's
+    # sourced-audio rule is public-domain-only. Two more public-domain
+    # files were verified and left for a later sprint: File:Starting a
+    # car and driving.ogg (the Echo dashboard) and File:Boat by a
+    # wharf 1.ogg (the Alexandria harbour).
+    {"file": "inkpen_scratch.ogg", "sfx": "inkpen_scratch",
+     "licence": "Public domain", "sha1": "47abdaffef15b90d1d7679fc4c2f76ccaf4ee487",
+     "size_bytes": 556034, "duration_s": 19.96,
+     "source": "Wikimedia Commons, File:Writing with inkpen.ogg (stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Writing_with_inkpen.ogg",
+     "used_for": "An ink pen scratching — the Alexandria library (L_Historic_Alexandria300, H26B.2)."},
+    {"file": "harp_harmonics.oga", "sfx": "harp_harmonics",
+     "licence": "Public domain", "sha1": "2c6a117122d8f86953f510c8fb67cf83b453693c",
+     "size_bytes": 165544, "duration_s": 9.92,
+     "source": "Wikimedia Commons, File:String harmonic overtones on a harp.oga — the Commons file is .oga, kept as .oga on disk",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/String_harmonic_overtones_on_a_harp.oga",
+     "used_for": "Harp harmonics — the Croton school (L_Historic_Croton530, H27B.2)."},
+    {"file": "lab_bubbling.ogg", "sfx": "lab_bubbling",
+     "licence": "Public domain", "sha1": "4813fa2478e298908ed44dd74735d547321dea8d",
+     "size_bytes": 1663558, "duration_s": 51.36,
+     "source": "Wikimedia Commons, File:Water bubbles chortling.ogg (stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Water_bubbles_chortling.ogg",
+     "used_for": "Water bubbling — the cultures in Fleming's lab (L_Historic_London1928, H28B.2)."},
+    {"file": "playground_kids.ogg", "sfx": "playground_kids",
+     "licence": "Public domain", "sha1": "1ab72be839108968722f29f7999a58593fde21de",
+     "size_bytes": 1246265, "duration_s": 48.85,
+     "source": "Wikimedia Commons, File:Douzen kids on playground.ogg (stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Douzen_kids_on_playground.ogg",
+     "used_for": "A dozen children at play — the Pittsburgh trial hall (L_Historic_Pittsburgh1955, H29B.2)."},
+    {"file": "darkroom_pour.ogg", "sfx": "darkroom_pour",
+     "licence": "Public domain", "sha1": "92c643d725523ce440015b42d30b5702fc0da2bd",
+     "size_bytes": 620191, "duration_s": 22.23,
+     "source": "Wikimedia Commons, File:Pouring water in mug in sink.ogg (earthcalling, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Pouring_water_in_mug_in_sink.ogg",
+     "used_for": "Liquid poured — the darkroom trays (L_Historic_London1953, H30B.2)."},
+    {"file": "locker_door_metal.ogg", "sfx": "locker_door_metal",
+     "licence": "Public domain", "sha1": "6c87e257e7b2dab94605ab69d0dcc8df2449f144",
+     "size_bytes": 334059, "duration_s": 12.8,
+     "source": "Wikimedia Commons, File:Metal cabinet door jarring.ogg (stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Metal_cabinet_door_jarring.ogg",
+     "used_for": "A metal cabinet door jarring — the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop."},
 ]
 
 # ---------------------------------------------------------------------------
@@ -747,7 +847,8 @@ def validate_audio():
                                        "A4B.1", "H1B.1", "RV1B.1", "T2B.1",
                                        "J14.1", "J17.1", "JE.7", "H21B.1",
                                        "H22B.1", "H23B.1", "H24B.1", "H25B.1",
-                                       "T5B.1"):
+                                       "T5B.1", "H26B.1", "H27B.1", "H28B.1",
+                                       "H29B.1", "H30B.1", "RV7B.3"):
             errors.append("music cue %s trigger beat %s is not a known beat" % (key, cue["trigger_beat"]))
     # Every SFX event has a bus, a priority 1..5, and a note.
     for name, e in SFX_EVENTS.items():
