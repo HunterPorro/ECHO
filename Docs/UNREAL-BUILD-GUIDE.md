@@ -10,7 +10,7 @@ exists yet. The first real screenshot comes from §6.
 60 local commits, nothing pushed via git. 864 campaign beats (916 in
 the data with the 52 Rivers interludes), 75 quests, 228 subtitled,
 207 VO beats / 415 lines (scripted only — no recording exists).
-90 sourced assets / 24 models / 12 HDRIs on disk under
+96 sourced assets / 27 models / 13 HDRIs on disk under
 `Content/ECHO/Imported/` (~355 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (190 beats), 54 combat encounters,
 16 traversal routes, 58 puzzles, 17 cinematics, 10 set pieces.
@@ -73,10 +73,10 @@ UR.report()
 ```
 
 `UR.report()` is the machine-readable version of this guide's
-checklist: sourced assets (90 textures / 24 models / 12 HDRIs),
+checklist: sourced assets (96 textures / 27 models / 13 HDRIs),
 catalogue coverage (23/24 — only `MI_Ripple_Paper` is left, a
-torn-paper edge effect, not a surface), and how many of the 90
-Material Instances exist yet (expect **0/90** on first open — that
+torn-paper edge effect, not a surface), and how many of the 96
+Material Instances exist yet (expect **0/96** on first open — that
 is normal, §4 creates them). To get a writable checklist:
 
 ```python
@@ -88,7 +88,7 @@ UR.write_checklist("Saved/ECHO_unreal_checklist.txt")
 stage. All of it works offline too — offline it prints the plan,
 in the editor it prints the measured state.
 
-## 3. Import the 90 sourced assets
+## 3. Import the 96 sourced assets
 
 Full procedure: **`Docs/ASSETS-SOURCED.md` §4**. Do not improvise
 the import settings — the three rules that matter:
@@ -122,9 +122,9 @@ Verify after import: `UR.report()` again — on-disk errors must stay
 0. `ET.verify()` in the editor console (see `editor_tools.py`) runs
 the offline validators from inside the editor.
 
-## 4. Create the 90 Material Instances (the big manual step)
+## 4. Create the 96 Material Instances (the big manual step)
 
-For each catalogue key in `settings.SOURCED_TEXTURES` (90 keys):
+For each catalogue key in `settings.SOURCED_TEXTURES` (96 keys):
 
 1. Create a Material Instance named `MI_<key>` under
    `/Game/ECHO/Imported/PolyHaven/Materials/` (e.g.
@@ -132,7 +132,7 @@ For each catalogue key in `settings.SOURCED_TEXTURES` (90 keys):
    material, and plug in Diffuse / Roughness / Normal from the
    texture paths in `SOURCED_TEXTURES[key]`.
 2. Uncomment the matching line in `settings.py`
-   `SOURCED_MATERIAL_OVERRIDES`. **All 90 lines are present now**
+   `SOURCED_MATERIAL_OVERRIDES`. **All 96 lines are present now**
    (the 19 pass-3/4 keys that had no line were added in the
    Unreal-ready pack, and the 8 pass-5 keys were added in the hero
    pass — do not re-add them, just uncomment).

@@ -202,10 +202,11 @@ Still to pull: `st_peters_square_night`, `zwinger_night`,
 | `venice_sunset` | Golden-hour sunset — Miami 1989 sky (fifth pass). |
 | `approaching_storm` | Storm sky — FAR camp, Trial maps at night (sixth pass). |
 | `rainforest_trail` | Rainforest canopy light — Gombe 1960 clearing (seventh pass). |
+| `small_harbour_sunset` | Harbour sunset — Alexandria 300 BCE library (eighth pass). |
 
-Nothing left to pull: the HDRI to-pull list is now empty (12 HDRIs
-on disk, the 12th `rainforest_trail` recorded in
-`graphics_detail7.HDRI_ENVIRONMENTS_7`).
+Nothing left to pull: the HDRI to-pull list is now empty (13 HDRIs
+on disk, the 13th `small_harbour_sunset` recorded in
+`graphics_detail8.HDRI_ENVIRONMENTS_8`).
 
 ### 3D models — 24 FBX (FBX + its 1k textures)
 
@@ -235,6 +236,9 @@ on disk, the 12th `rainforest_trail` recorded in
 | `vintage_microscope` | `vintage_microscope_1k.fbx` + 1 texture | Pasteur lab bench microscope, Paris 1885 — 2 placements (seventh pass). |
 | `seadogs_compass` | `seadogs_compass_1k.fbx` + 1 texture | Copernicus tower desk compass, Frombork 1543 — 2 placements (seventh pass). |
 | `Television_01` | `Television_01_1k.fbx` + 2 textures | 1990s family home television, Trial 6 — 2 placements (seventh pass). |
+| `book_encyclopedia_set_01` | `book_encyclopedia_set_01_1k.fbx` (no textures shipped) | Alexandria library encyclopedia set — 2 placements (eighth pass). |
+| `antique_ceramic_vase_01` | `antique_ceramic_vase_01_1k.fbx` + 2 textures | Croton school ceramic vase — 2 placements (eighth pass). |
+| `Camera_01` | `Camera_01_1k.fbx` (no textures shipped) | Franklin darkroom camera — 2 placements (eighth pass). |
 | `wooden_bookshelf_worn` | `wooden_bookshelf_worn_1k.fbx` + 7 textures | Rivers home study, office, Miami library. |
 | `vintage_radio_transceiver` | `vintage_radio_transceiver_1k.fbx` + 14 textures | FAR warehouse radio bench, lab bench. |
 | `wall_clock` | `wall_clock_1k.fbx` + 10 textures | Home hallway, office, Miami classroom, hub bodega. |
@@ -300,9 +304,10 @@ ceramic tile. The extended catalogues in
 `graphics_detail4.EXTENDED_CATALOGUE_4` (3 keys) and
 `graphics_detail5.EXTENDED_CATALOGUE_5` (8 keys) and
 `graphics_detail6.EXTENDED_CATALOGUE_6` (6 keys) and
-`graphics_detail7.EXTENDED_CATALOGUE_7` (6 keys) plus the derived
-textures mean **90 material keys have source files on disk in total**
-(84 was the pass-6 count, 78 the pass-5 count).
+`graphics_detail7.EXTENDED_CATALOGUE_7` (6 keys) and
+`graphics_detail8.EXTENDED_CATALOGUE_8` (6 keys) plus the derived
+textures mean **96 material keys have source files on disk in total**
+(90 was the pass-7 count, 84 the pass-6 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -375,8 +380,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **90 keys** (was 84)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 90, to
+- `settings.py`: `SOURCED_TEXTURES` now has **96 keys** (was 90)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 96, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -463,7 +468,8 @@ Do this once, in order. Nothing below was done on this VM.
   filling the warm-sandstone need pass 5 left open).
 - `performance.py`: LOD guidance added for the 3 sixth-pass models
   (lantern 2 LODs, chair 2, barrier 1) and the 3 seventh-pass models
-  (microscope 2 LODs, compass 2, television 2).
+  (microscope 2 LODs, compass 2, television 2) and the 3 eighth-pass models
+  (encyclopedia set 2 LODs, vase 2, camera 2).
 - `echo_validate.py`: new `_graphics_detail6()` section runs the
   pass-6 validator and pins 6 new keys / 2 reused keys / 1 at 2k /
   1 HDRI / 9 polish / 30 dressing / 8 placements; the `_sourced`
@@ -473,7 +479,11 @@ Do this once, in order. Nothing below was done on this VM.
   `_graphics_detail7()` section (6 new keys / 1 at 2k / 1 HDRI /
   7 polish / 30 dressing / 6 placements); the `_sourced` section
   now pins 90 / 24 / 12 and the `_unreal_ready` section now pins 90
-  Material Instances to create (was 84).
+  Material Instances to create (was 84). Pass 8 adds a new
+  `_graphics_detail8()` section (6 new keys / 1 at 2k / 1 HDRI /
+  5 polish / 30 dressing / 6 placements); the `_sourced` section
+  now pins 96 / 27 / 13 and the `_unreal_ready` section now pins 96
+  Material Instances to create (was 90).
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

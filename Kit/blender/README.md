@@ -1,0 +1,71 @@
+# ECHO — Blender props (Nov 22, 2026)
+
+Hunter installed Blender on his computer and asked for Blender help
+where useful. These are Blender Python (bpy) scripts Cooper wrote on
+the VM for Hunter to run locally in Blender — they generate the props
+the free asset sites do not cover, and export FBX for Unreal.
+
+## The scripts
+
+| Script | What it builds | Output FBX |
+|---|---|---|
+| `locker_row.py` | Miami High 1989 locker row — 6 lockers, 0.40 m each, doors with vent slits, handles, number plates, shared plinth | `Content/ECHO/Imported/Blender/locker_row.fbx` |
+| `echo_dashboard.py` | Echo car dashboard + centre console — dash slab and cowl, two gauge pods, centre stack with screen, console with shifter, steering wheel (torus, six-spoke bars, hub) on a column | `Content/ECHO/Imported/Blender/echo_dashboard.fbx` |
+| `wall_map_frame.py` | Rivers office wall map — 2.40 x 1.60 m framed map with back board, four rails, map panel, 8 pins marking the Squad's posts, legend plate | `Content/ECHO/Imported/Blender/wall_map_frame.fbx` |
+| `classroom_desk_1989.py` | 1980s classroom desk with attached chair — desk top, modesty panel, book tray, leg panels, chair seat/back/four legs | `Content/ECHO/Imported/Blender/classroom_desk_1989.fbx` |
+
+## How to run (on Hunter's computer, Blender installed)
+
+Headless, one at a time, from the ECHO project folder:
+
+```powershell
+blender --background --python Kit/blender/locker_row.py
+blender --background --python Kit/blender/echo_dashboard.py
+blender --background --python Kit/blender/wall_map_frame.py
+blender --background --python Kit/blender/classroom_desk_1989.py
+```
+
+Each script prints `DONE <name> -> <path>` when the FBX is written.
+To write the FBX somewhere else instead, set the env var first:
+
+```powershell
+$env:ECHO_BLENDER_OUT="C:/path/to/out"
+blender --background --python Kit/blender/locker_row.py
+```
+
+To open one in the Blender UI instead (to look at it or tweak it),
+open Blender, go to the Scripting workspace, open the `.py` file,
+and press Run Script. The FBX is written the same way.
+
+## Import into Unreal
+
+Import each FBX per `Docs/ASSETS-SOURCED.md` §4 (same as the Poly
+Haven models). Units: the scripts build in metres (Blender native)
+and export with `global_scale=100`, so 1 m becomes 100 cm in Unreal.
+If a prop lands 100x too big or too small on first import, the fix
+is the FBX import Uniform Scale in Unreal — the geometry itself is
+in metres, nothing is baked wrong.
+
+Orientations: the locker row and the desk face +Y (front); the wall
+map faces +Z (mount it on the office wall with the front into the
+room); the dashboard faces +Y (driver sits at +Y behind the dash).
+Rotate the actor on Z in the editor if a prop faces the wrong way —
+that is a placement choice, not a script bug.
+
+## Honest status
+
+**These scripts have never run in Blender.** No Blender is installed
+on the VM Cooper works from, so they are syntax-checked only
+(`python3 -m py_compile`, which checks the syntax without importing
+`bpy`). The first run on Hunter's machine is the real test: run one
+script, import its FBX, check the scale and the shape, then run the
+rest. If Blender's FBX exporter API differs by version (these were
+written against the Blender 4.x `bpy.ops.export_scene.fbx` call with
+`global_scale` / `apply_unit_scale`), the error will name the bad
+argument — fix that argument, not the geometry.
+
+The props are simple greybox-plus geometry (boxes, cylinders, one
+torus, eight spheres) with bevel modifiers — good enough to dress
+the maps and to stand in until a final art pass. They are NOT
+textured: assign the sourced materials in Unreal (dark wood for the
+desk, painted metal for the lockers, glass for the dash screen).

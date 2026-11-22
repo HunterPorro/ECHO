@@ -110,7 +110,7 @@ def checklist():
         ("validate intro", "python3 Content/Python/echo_kit/intro_validate.py",
          "PASSED"),
         ("unreal ready", "from echo_kit import unreal_ready as UR; UR.report()",
-         "90 MIs to create, 23/24 coverage, stages slice/slice2/slice3/trials"),
+         "96 MIs to create, 23/24 coverage, stages slice/slice2/slice3/trials"),
         ("build gala", "ECHO_STAGES=all python echo_build_all.py",
          "L_Prologue_Gala + LS_Prologue_Unveiling + MRQ presets"),
         ("build intro", "ECHO_STAGES=intro python echo_build_all.py",

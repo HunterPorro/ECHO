@@ -4445,3 +4445,86 @@ from §59 still stands.
   439 MB bundle covers through `d764d00` only — this commit is not
   in it; re-bundle after the fourth batch. Full plan in
   `Docs/historic-h26-h30-plan.md`.
+
+## §66 — Graphics pass 8: H26-H30 maps + Blender props (Nov 22, 2026, sprint 2 of the fourth 10)
+
+- **6 new textures, all Poly Haven CC0, md5/sha256-checked, no login,
+  no reused keys** (download script `/tmp/download_graphics8.py`):
+  white_sandstone_blocks_02 2k, old_mosaic_floor / brick_villa_floor /
+  dirty_tiles / brown_floor_tiles / black_painted_planks 1k. **3 new
+  models** (book_encyclopedia_set_01, antique_ceramic_vase_01,
+  Camera_01 — the vase ships 2 include JPGs, the other two ship no
+  include textures at 1k) and **1 HDRI** (small_harbour_sunset).
+  Totals now: **96 texture keys / 27 models / 13 HDRIs**,
+  `Content/ECHO/Imported/` 460 files, ~378 MB (+24 files, ~23 MB).
+- **Honest measurements (pinned in the validator):** white sandstone
+  #B2A38F pale warm beige NOT white; old mosaic #695C49 dark
+  olive-brown NOT bright tesserae; villa brick #413222 very dark
+  brown NOT red; dirty tile #43220F grime (the dirt is the point);
+  brown floor tile #886E54 as advertised; black painted wood #191A1F
+  genuinely near-black — **FILLS the black-wood need pass 5 left
+  open** (MI_Wood_Paneled_Dark #291511 is very dark brown, this is
+  darker).
+- **30 dressing items (6 per H26-H30 map) + 6 model placements**
+  (2 encyclopedia sets, 2 vases, 2 cameras) + 5 lighting-polish
+  entries in new `graphics_detail8.py` (validator 0 errors). The
+  H26-H30 lighting rigs and establishing shots already live in
+  `graphics_detail3.py` since sprint 1 of this batch (31 rigs /
+  30 shots) — no rig/shot work was needed here. **Trial 1 was
+  checked and NOT re-dressed:** it already has dressing in the base
+  `graphics_detail.py` pass; re-dressing would duplicate labels.
+- **Blender props (new):** 4 self-contained bpy scripts under
+  `Kit/blender/` + README — locker_row (Miami High 1989, 6 lockers),
+  echo_dashboard (Echo car dash/console, steering wheel torus),
+  wall_map_frame (Rivers office map, 8 Squad-post pins),
+  classroom_desk_1989 (desk + attached chair). Each runs headless
+  (`blender --background --python <script>.py`), exports FBX to
+  `Content/ECHO/Imported/Blender/` with global_scale=100 (metres to
+  cm). **Never run in Blender: no Blender is installed on this VM,**
+  so they are syntax-checked only (`py_compile`) and the README says
+  so plainly — the first run on Hunter's machine is the real test.
+  One real fix while writing them: the steering wheel was first
+  tilted only 0.35 rad (nearly flat, like a plate); it is now 1.22
+  rad near-vertical with full-diameter spoke bars, matching the hub
+  cylinder's tilt.
+- **Wiring (build script `/tmp/build_graphics8.py`, all anchors
+  count-asserted):** assets_sourced.py +6/+3/+1, settings.py
+  SOURCED_TEXTURES 90 → 96 + 6 commented MATERIAL_OVERRIDES (the
+  pass-7 "(90/90)" comment now says it was complete at 90 then),
+  performance.py +3 LOD rows, unreal_ready.py 90 → 96 MIs (7 spots),
+  editor_tools.py checklist 90 → 96 MIs, echo_validate.py new
+  `_graphics_detail8()` + `_sourced` pins 96/27/13 + QA pin
+  389 → 397 (D8-01–D8-08 added, all NOT RUN), UNREAL-BUILD-GUIDE /
+  GROK-HANDOFF / ASSETS-SOURCED counts re-pinned (96/27/13, 96 MIs,
+  ~378 MB). Full plan in `Docs/design-realism-8.md`.
+- **Validators:** `echo_validate.py` PASSED (incl. graphics detail
+  8 — the PASSED summary string is hardcoded and needed "graphics
+  detail 8" added to it; the section itself ran and passed); one
+  real miss caught on the first run: `_unreal_ready()` pinned
+  missing MIs at 90 while `unreal_ready.py` itself had moved to 96
+  — fixed in echo_validate, not by moving the pin around the data.
+  `intro_validate.py` OK; `mock_run.py` all / historic / ripple 0
+  failures; `audit6.py` 0 FIX, 18 notes (unchanged);
+  `assets_sourced.py` standalone PASSED (123 sourced
+  textures/models on disk). `unreal_ready.py` still fails as a
+  script on a relative import (pre-existing, passes as a module).
+- **Counts after this tranche:** 864 campaign beats (916 in data
+  with 52 Rivers) — unchanged, graphics only; 1038 triggers;
+  75 quests; 96 texture keys / 27 models / 13 HDRIs; 397 QA cases,
+  all NOT RUN. Full-campaign walk still 190 beats ending The
+  Witness.
+- **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10
+  still open. Miami High name, save-Ava/Isabella branching
+  untouched. No 1939 Germany content. No VO recorded. No Unreal
+  run, PIE, MRQ render, or in-engine screenshot. No push (no git
+  auth on this VM). The fresh 439 MB bundle covers through
+  `d764d00` only — this commit is not in it; re-bundle after the
+  fourth batch.
+- **Still needs the laptop:** push all local commits from his
+  laptop (61 commits after this one, HEAD will be the graphics-8
+  commit); import the 96 assets / create 96 Material Instances;
+  run the 4 Blender scripts and import the 4 FBX props; play
+  D8-01–D8-08 in PIE (all NOT RUN); MetaHuman cast, Echo car mesh,
+  weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
+  presets, VO recording. Everything in "Still needs the laptop"
+  from §65 still stands.

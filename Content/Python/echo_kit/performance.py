@@ -255,6 +255,12 @@ MODEL_LOD = {
                       "note": "Frombork tower desk compass, two instances; needle drops at LOD 1 (seventh graphics pass model)."},
     "Television_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
                     "note": "Trial 6 family home television, two instances; screen drops at LOD 1 (seventh graphics pass model)."},
+    "book_encyclopedia_set_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Alexandria library encyclopedia set, two instances; book spines drop at LOD 1 (eighth graphics pass model)."},
+    "antique_ceramic_vase_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Croton school ceramic vase, two instances; glaze detail drops at LOD 1 (eighth graphics pass model)."},
+    "Camera_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Franklin darkroom camera, two instances; lens drops at LOD 1 (eighth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per
