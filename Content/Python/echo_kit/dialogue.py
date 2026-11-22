@@ -1470,6 +1470,102 @@ CHOICE_EFFECTS = {
         "flag": "kept_date_quiet",
         "followup": "Dylan watches you, and says nothing back. The portal hums, and waits.",
     },
+    ("J09.4c", "trust_river"): {
+        "flag": "trusted_river",
+        "followup": "Charlie nods at the water. The river is ours now.",
+    },
+    ("J09.4c", "fear_river"): {
+        "flag": "feared_river_trap",
+        "followup": "Charlie watches the river, and does not trust it.",
+    },
+    ("J12.3d", "wind_clock"): {
+        "flag": "wound_clock_forward",
+        "followup": "The ferry leaves on time. The people know when to come.",
+    },
+    ("J12.3d", "let_stop"): {
+        "flag": "let_clock_stop",
+        "followup": "The ferry leaves when it leaves. No one will know.",
+    },
+    ("J13B.2b", "for_her"): {
+        "flag": "saved_bell_for_her",
+        "followup": "Ava holds the wire a moment longer. It was worth it.",
+    },
+    ("J13B.2b", "for_war"): {
+        "flag": "saved_bell_for_war",
+        "followup": "Ava nods, slowly. A weapon, not a voice.",
+    },
+    ("J13B.2c", "light_point"): {
+        "flag": "told_dylan_light",
+        "followup": "Dylan smiles at the lamp. A promise, kept lit.",
+    },
+    ("J13B.2c", "light_dark"): {
+        "flag": "kept_light_dark",
+        "followup": "Dylan looks at the dark beyond the lamp.",
+    },
+    ("J13B.2d", "sky_everyone"): {
+        "flag": "told_charlie_sky",
+        "followup": "Charlie looks up. The sky, for everyone.",
+    },
+    ("J13B.2d", "squad_flies"): {
+        "flag": "admitted_squad_flies",
+        "followup": "Charlie stops sketching. Wings, for both sides.",
+    },
+    ("J13B.2e", "promise_count"): {
+        "flag": "promised_count_dead",
+        "followup": "Charlie breathes out. The names stay counted.",
+    },
+    ("J13B.2e", "let_keep"): {
+        "flag": "let_squad_keep_ledger",
+        "followup": "Charlie looks away. The dead stay uncounted.",
+    },
+    ("J13C.3a", "fly_with"): {
+        "flag": "would_fly_with_her",
+        "followup": "Ava smiles. A crew crosses together.",
+    },
+    ("J13C.3a", "fly_alone"): {
+        "flag": "let_her_fly_alone",
+        "followup": "Ava looks at the sky. Alone, and crossed.",
+    },
+    ("J13C.3b", "step_point"): {
+        "flag": "told_dylan_step",
+        "followup": "Dylan grins. The step was everything.",
+    },
+    ("J13C.3b", "no_need"): {
+        "flag": "told_dylan_no_need",
+        "followup": "Dylan looks down. Saved nothing, only watched.",
+    },
+    ("J13C.3c", "take_scrip"): {
+        "flag": "took_scrip",
+        "followup": "The leader presses it into your hand. Spend it on staying alive.",
+    },
+    ("J13C.3c", "refuse_scrip"): {
+        "flag": "refused_scrip",
+        "followup": "The leader pockets it again. The safe house eats anyway.",
+    },
+    ("J13C.3d", "set_far"): {
+        "flag": "set_far_type",
+        "followup": "Dylan folds the proof. The town reads ours.",
+    },
+    ("J13C.3d", "set_squad"): {
+        "flag": "set_squad_type",
+        "followup": "Dylan nods, slowly. Hidden in their words.",
+    },
+    ("J13C.3e", "leave_ice"): {
+        "flag": "left_ice_keeper",
+        "followup": "Charlie nods. The keeper keeps the cold.",
+    },
+    ("J13C.3e", "take_ice"): {
+        "flag": "took_ice_short_keeper",
+        "followup": "Charlie looks at his hands. The keeper is short.",
+    },
+    ("J18.3c", "lamp_lit"): {
+        "flag": "told_daughter_lamp_lit",
+        "followup": "Charlie smiles. The lamp was lit.",
+    },
+    ("J18.3c", "lamp_dark"): {
+        "flag": "told_daughter_lamp_dark",
+        "followup": "Charlie goes quiet. The log is a lie she kept anyway.",
+    },
 
 
 }

@@ -1009,6 +1009,37 @@ HUB6_JOURNALS = [
     ("journal_hub6_logbook", "E", QB.MAP_HUB, (-2500, -500, GROUND),
      "Josh's field note — the keeper's daughter keeps the log, and the lamp's history is still written."),
 ]
+
+# ------------------------------------------------------------------ Josh deepening 6
+# (sprint 3 of the seventh 10.) One field note per new Josh beat —
+# what Josh writes down after the conversation, in the present.
+# Unlock is the beat's chapter; centre is the beat's checkpoint.
+JOSH6_JOURNALS = [
+    ("journal_josh6_captain", "9", JB.MAP_RIVERSIDE, (1500, 1500, GROUND),
+     "Josh's field note — Charlie asked about the captain's river. It is not on their map. I trust the river."),
+    ("journal_josh6_clock", "12", JB.MAP_FAR, (0, 0, GROUND),
+     "Josh's field note — the clockmaker sent his key. The harbour clock is the ferry's clock. I wound it."),
+    ("journal_josh6_bell", "13b", JB.MAP_FAR, (1500, -1000, GROUND),
+     "Josh's field note — Ava asked what the telephone was for. I said her mother's voice. I hope that was the truth."),
+    ("journal_josh6_edison", "13b", JB.MAP_FAR, (1500, -1000, GROUND),
+     "Josh's field note — Dylan asked what the light bulb was for. I said the light is the point. The dark is still out there."),
+    ("journal_josh6_wright", "13b", JB.MAP_FAR, (1500, -1000, GROUND),
+     "Josh's field note — Charlie asked if the Squad will fly too. I said the sky belongs to everyone. I hope I believe it."),
+    ("journal_josh6_ledger", "13b", JB.MAP_FAR, (1500, -1000, GROUND),
+     "Josh's field note — Charlie brought word from Downtown: the undertaker's ledger. The dead will be counted. I promised."),
+    ("journal_josh6_earhart", "13c", JB.MAP_RIVERSIDE, (-2000, -1000, GROUND),
+     "Josh's field note — Ava asked if I would have flown with Earhart. I said no one should cross an ocean alone."),
+    ("journal_josh6_armstrong", "13c", JB.MAP_RIVERSIDE, (-2000, -1000, GROUND),
+     "Josh's field note — Dylan asked what the moon landing was. I said the step was the point. One small step."),
+    ("journal_josh6_scrip", "13c", JB.MAP_RIVERSIDE, (-2000, -1000, GROUND),
+     "Josh's field note — FAR pays in scrip now. I took it. Bandages and food. The safe house eats either way."),
+    ("journal_josh6_type", "13c", JB.MAP_RIVERSIDE, (-2000, -1000, GROUND),
+     "Josh's field note — the apprentice sets the Squad's posters by day and ours by night. I would set ours."),
+    ("journal_josh6_ice", "13c", JB.MAP_RIVERSIDE, (-2000, -1000, GROUND),
+     "Josh's field note — Charlie told me about the icehouse keeper. Ice is the only cold the Squad cannot ration."),
+    ("journal_josh6_lamp", "18", JB.MAP_MIAMI, (-500, 500, GROUND),
+     "Josh's field note — Charlie told me about the keeper's daughter and her log. The lamp was lit. I believe her."),
+]
 # id, companion, map, centre, states, expires, prompt, lines.
 HUB6_CONVERSATIONS = [
     ("conv_hub6_undertaker", "Dylan", QB.MAP_HUB, (1700, 2400, GROUND), ["S0"], "S0",
@@ -1715,6 +1746,37 @@ def validate_hub6_collectibles():
     return errors
 
 
+def validate_josh6_collectibles():
+    """Josh deepening 6 collectibles: 12 field notes, one per new
+    Josh beat. Same shape as the hub6 journals half of
+    validate_hub6_collectibles."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for jid, unlock, map_name, centre, text in JOSH6_JOURNALS:
+        if jid in seen:
+            errors.append("josh6 journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("josh6 journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("josh6 journal %s centre %s outside %s" % (jid, centre, map_name))
+        if not text:
+            errors.append("josh6 journal %s has empty text" % jid)
+        if unlock not in JB.CHAPTERS:
+            errors.append("josh6 journal %s unlocks on unknown chapter %s" % (jid, unlock))
+        for brand in banned:
+            if brand.lower() in text.lower():
+                errors.append("josh6 journal %s uses banned brand %s" % (jid, brand))
+    if len(JOSH6_JOURNALS) != 12:
+        errors.append("josh6 journals are %d, expected 12" % len(JOSH6_JOURNALS))
+    return errors
+
+
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
     for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES + HUB6_ECHOES:
@@ -1747,7 +1809,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + HUB5_JOURNALS + HUB6_JOURNALS + DETAIL4_JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + HUB5_JOURNALS + HUB6_JOURNALS + JOSH6_JOURNALS + DETAIL4_JOURNALS:
         if entry[0] == jid:
             return entry
     return None

@@ -338,6 +338,15 @@ ENDING_LENSES = [
     {"id": "blind",
      "title": "The Blind Trust",
      "summary": "You trusted the plan without naming its weak spot. The plan held. This time."},
+    {"id": "uncounted",
+     "title": "The Uncounted",
+     "summary": "You let the Squad keep the undertaker's ledger. The dead stayed uncounted."},
+    {"id": "cold",
+     "title": "The Cold",
+     "summary": "You took the ice for the safe house and left the keeper short. The safe house stayed cold, and so did the keeper's door."},
+    {"id": "dark_lamp",
+     "title": "The Dark Lamp",
+     "summary": "You told the keeper's daughter the lamp was never lit. She stopped keeping the log."},
     {"id": "quiet_return",
      "title": "The Quiet Return",
      "summary": "You came home. The world is whole. That is the whole story."},
@@ -400,6 +409,14 @@ def ending_for(gs):
         earned.append("list")
     if "trusted_plan_blind" in gs.flags:
         earned.append("blind")
+    # Sprint 3 of the seventh 10 (Josh deepening 6): the three new
+    # lenses read the flags the new Josh dialogue choices set.
+    if "let_squad_keep_ledger" in gs.flags:
+        earned.append("uncounted")
+    if "took_ice_short_keeper" in gs.flags:
+        earned.append("cold")
+    if "told_daughter_lamp_dark" in gs.flags:
+        earned.append("dark_lamp")
     earned.append("quiet_return")
     by_id = {lens["id"]: lens for lens in ENDING_LENSES}
     primary = by_id[earned[0]]
@@ -443,7 +460,14 @@ KEPT_FLAGS_EXACT = frozenset(
        # shelter list, trusting the plan blind — are things the world
        # remembers the player doing, so NG+ keeps them too.
        "stayed_silent_rivers", "left_shelter_list",
-       "trusted_plan_blind"))
+       "trusted_plan_blind",
+       # Sprint 3 of the seventh 10 (Josh deepening 6): the three new
+       # lens flags — letting the Squad keep the undertaker's ledger,
+       # taking the ice and leaving the keeper short, telling the
+       # keeper's daughter the lamp was never lit — are things the
+       # world remembers the player doing, so NG+ keeps them too.
+       "let_squad_keep_ledger", "took_ice_short_keeper",
+       "told_daughter_lamp_dark"))
 
 
 def kept_flags(gs):
@@ -600,9 +624,11 @@ def validate_epilogue():
     if "family" not in e1["earned"] or "erased" not in e1["earned"]:
         errors.append("known-face save missing family/erased lenses: %s" % e1["earned"])
     # Sprint 8 (Josh deepening 2): the three new lenses, each from its
-    # own Josh choice flag — and NG+ keeps all three flags.
-    if len(ENDING_LENSES) != 21:
-        errors.append("ending lenses are %d, expected 21" % len(ENDING_LENSES))
+    # own Josh choice flag — and NG+ keeps all three flags. The count
+    # moved with every later deepening (18 -> 21 -> 24); this pin is
+    # the live total, not the Sprint 8 total.
+    if len(ENDING_LENSES) != 24:
+        errors.append("ending lenses are %d, expected 24" % len(ENDING_LENSES))
     gs1b = GS.GameState("E", "S5")
     gs1b.flags.update({"told_squad_flash", "soldier_named", "ava_echo_kept"})
     e1b = ending_for(gs1b)
@@ -675,6 +701,26 @@ def validate_epilogue():
     for f in ("stayed_silent_rivers", "left_shelter_list", "trusted_plan_blind"):
         if f not in ngs1e.flags:
             errors.append("NG+ dropped Sprint 35 lens flag %s" % f)
+    # Sprint 3 of the seventh 10 (Josh deepening 6): the three new
+    # lenses, each from its own Josh choice flag — and NG+ keeps all
+    # three flags. The three flags are the SECOND option of their
+    # beats, so a first-option walk does not earn them.
+    gs1f = GS.GameState("E", "S5")
+    gs1f.flags.update({"let_squad_keep_ledger", "took_ice_short_keeper",
+                       "told_daughter_lamp_dark"})
+    e1f = ending_for(gs1f)
+    for lens in ("uncounted", "cold", "dark_lamp"):
+        if lens not in e1f["earned"]:
+            errors.append("Sprint 3/7 save missing lens %s: %s" % (lens, e1f["earned"]))
+    if e1f["primary"]["id"] != "uncounted":
+        errors.append("Sprint 3/7 save primary is %s, expected uncounted" % e1f["primary"]["id"])
+    if e1f["earned"] != ["uncounted", "cold", "dark_lamp", "quiet_return"]:
+        errors.append("Sprint 3/7 save earned %s, expected [uncounted, cold, dark_lamp, quiet_return]"
+                      % e1f["earned"])
+    ngs1f = new_game_plus(gs1f)
+    for f in ("let_squad_keep_ledger", "took_ice_short_keeper", "told_daughter_lamp_dark"):
+        if f not in ngs1f.flags:
+            errors.append("NG+ dropped Sprint 3/7 lens flag %s" % f)
     # The walk: in order only, finishes, records the beats.
     w = EpilogueWalk(GS.GameState("E", "S5"))
     ok, _msg = w.advance("TRG_EP_Library")

@@ -6,13 +6,13 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 2 of the seventh batch of 10 (combat/weapons deepening 7):**
-77 local commits, nothing pushed via git. 1020 campaign beats (1072 in
-the data with the 52 Rivers interludes), 92 quests, 275 subtitled,
-246 VO beats / 493 lines (scripted only — no recording exists).
+**Current state (Nov 22, 2026, after sprint 3 of the seventh batch of 10 (Josh deepening 6):**
+78 local commits, nothing pushed via git. 1032 campaign beats (1084 in
+the data with the 52 Rivers interludes), 92 quests, 287 subtitled,
+258 VO beats / 517 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
 `Content/ECHO/Imported/` (~424 MB), catalogue 23/24. Three vertical
-slices, a full-campaign walk (202 beats), 72 combat encounters,
+slices, a full-campaign walk (214 beats), 72 combat encounters,
 16 traversal routes, 74 puzzles, 23 cinematics, 13 set pieces.
 All offline validators pass; every QA case (498) is NOT RUN.
 
@@ -186,14 +186,14 @@ one unblocks the next:
 
 | Stage | Command | What it is | QA cases |
 |---|---|---|---|
-| slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 66 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
-| slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 34 beats, 4 maps | VS3-01–VS3-12 |
+| slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 67 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
+| slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 35 beats, 4 maps | VS3-01–VS3-12 |
 | trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 149 beats, 6 maps | deepen3_validate pins + mock_run trials |
 | hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 57 hub quests | SC-01–SC-06 (side chains) |
 | anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 64 beats | AD2-01–AD2-06 |
 | historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H35, 292 beats | HS-01–HS-11 |
 | rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV7, 52 beats | RV-01–RV-05, RV2-01–RV2-06, RV3-01–RV3-12 |
-| all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 202 beats) |
+| all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 214 beats) |
 
 Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 `Docs/combat-deep.md`. Lighting rigs per map:
@@ -255,7 +255,7 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 92 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 149 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 1020, subtitled 275, VO 246), performance budgets, doc-count claims |
+| `audit6.py` | Counts vs docs (campaign 1032, subtitled 287, VO 258), performance budgets, doc-count claims |
 | `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 654, hub 1128, josh 683, intro 288, design 185, trial1 617, all 492, anchors 405, historic 2112, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume

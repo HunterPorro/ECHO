@@ -419,6 +419,9 @@ def journal_pages(gs):
                  for j in CX.HUB6_JOURNALS]
               + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
                   "found": ("journal_%s" % j[0]) in gs.flags}
+                 for j in CX.JOSH6_JOURNALS]
+              + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
+                  "found": ("journal_%s" % j[0]) in gs.flags}
                  for j in CX.DETAIL4_JOURNALS]
               + [{"id": j[0], "title": "Josh's field note — anchor %s" % j[1], "text": j[4],
                   "found": ("note_%s" % j[0]) in gs.flags}
@@ -741,8 +744,8 @@ def validate_menus():
         errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.HUB2_ECHOES) + len(CX.HUB3_ECHOES) + len(CX.HUB4_ECHOES) + len(CX.HUB5_ECHOES) + len(CX.HUB6_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES) + len(CX.DETAIL4_ECHOES)))
     if len(pages["ledger"]) != len(CX.LEDGER_PAGES):
         errors.append("journal ledger pages are %d, expected %d" % (len(pages["ledger"]), len(CX.LEDGER_PAGES)))
-    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.HUB5_JOURNALS) + len(CX.HUB6_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS):
-        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.HUB5_JOURNALS) + len(CX.HUB6_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS)))
+    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.HUB5_JOURNALS) + len(CX.HUB6_JOURNALS) + len(CX.JOSH6_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS):
+        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.HUB5_JOURNALS) + len(CX.HUB6_JOURNALS) + len(CX.JOSH6_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS)))
     from .systems_deep import JOURNAL_DEEP
     if len(pages["field_notes"]) != len(JOURNAL_DEEP):
         errors.append("journal field notes are %d, expected %d" % (len(pages["field_notes"]), len(JOURNAL_DEEP)))

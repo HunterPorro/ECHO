@@ -60,7 +60,7 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   files on disk). The validator pins that every label is one of the
   three and that no map carries two loud cues at once; the only loud
   cues are the convoy chase and lockdown, on different maps.
-- **VO placeholders — 246 beats / 493 lines**, built from the
+- **VO placeholders — 258 beats / 517 lines**, built from the
   dialogue tables, so the VO list can never drift from the script.
   Status on every line: "placeholder — no recording yet". No
   recording exists. The VO *script* (`Docs/vo-script.md`,
@@ -200,7 +200,7 @@ licence and its status: "to-pull".
 
 ## 3. Accessibility (`accessibility.py`)
 
-- **Subtitles — 275 beats:** all 241 dialogue beats (built from the
+- **Subtitles — 287 beats:** all 253 dialogue beats (built from the
   dialogue tables, with a named speaker per beat) + 41 narration
   captions (the 10 below are the original set — I03 scripted loss, B11
   snap-back, J08.4 Khan flash, J08.8 Isabella lives, J10.5 defib,

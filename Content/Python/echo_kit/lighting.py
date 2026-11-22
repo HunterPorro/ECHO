@@ -371,6 +371,20 @@ BEAT_LIGHTS = {
     "J14.4b": {"ManholeLight": 1.8, "SewerLamp": 0.6},
     "J16.3b": {"GuardRoomLamp": 1.4, "LabGlow": 0.8},
     "J17.2b": {"LabGlow": 1.5, "GuardRoomLamp": 0.8},
+    # Sprint 3 of the seventh 10 (Josh deepening 6): one entry per
+    # new beat, all using labels already on the same map.
+    "J09.4c": {"SchoolFlicker": 1.2, "BodegaNeon": 0.8},
+    "J12.3d": {"WarehouseLamp": 1.5, "BridgeMoon": 0.8},
+    "J13B.2b": {"YardFlood": 1.5, "WarehouseLamp": 0.8},
+    "J13B.2c": {"YardFlood": 1.5, "WarehouseLamp": 0.8},
+    "J13B.2d": {"YardFlood": 1.5, "WarehouseLamp": 0.8},
+    "J13B.2e": {"YardFlood": 1.5, "WarehouseLamp": 0.8},
+    "J13C.3a": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J13C.3b": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J13C.3c": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J13C.3d": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J13C.3e": {"HousePorchLamp": 1.0, "StreetMoon": 0.8},
+    "J18.3c": {"StoreNeon": 1.5, "MiamiSun": 0.8},
 
 }
 

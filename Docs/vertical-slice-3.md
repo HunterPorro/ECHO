@@ -4,7 +4,7 @@ The third path Hunter plays on his laptop. It starts at chapter 17,
 timeline S4 — played standalone, via chapter select — and runs
 ch. 17–19 + E: the confrontation with Rivers, the portal jump to
 1989 Miami, the library, the gala as Dr. Joshua, and the epilogue
-walk, ending on the ending screen. **34 beats, 4 maps, 5 segments,
+walk, ending on the ending screen. **35 beats, 4 maps, 5 segments,
 ~38 minutes at a brisk pace (~48 if you read everything).**
 Everything in this doc is validator-checked:
 `vertical_slice_3.py` walks the whole path in data (dialogue, the
@@ -51,12 +51,12 @@ changes nothing yet.
 | # | Segment | Beats | Map | ~Min | What to judge |
 |---|---|---|---|---|---|
 | 1 | The Confrontation (ch. 17) | J17.1, J17.1a, J17.1b, J17.2, J17.2a, J17.2b, J17.3, J17.3a, J17.4 (9) | L_Josh_Campus | 9 | Rivers remembers — the bodega, Isabella, the cough, the speech she wrote. J17.2 is scripted (watch, no input) and J17.3 is the portal-date pick (1992 Jan 1, as written). Does the confrontation land as the argument the whole game was building to, or as two dialogue menus in a row? |
-| 2 | Miami 1989 (ch. 18) | J18.1, J18.1a, J18.2, J18.2a, J18.3, J18.3a, J18.3b (7) | L_Miami1989 | 7 | No war, no patrols: the trio in 80s clothes they do not own yet, two grabs while Charlie distracts the cashier, Dylan finally telling it, the Commander questioning the cashier. Does the breather hold after the confrontation, or does it drag before the library? |
+| 2 | Miami 1989 (ch. 18) | J18.1, J18.1a, J18.2, J18.2a, J18.3, J18.3a, J18.3b, J18.3c (8) | L_Miami1989 | 7 | No war, no patrols: the trio in 80s clothes they do not own yet, two grabs while Charlie distracts the cashier, Dylan finally telling it, the Commander questioning the cashier. J18.3c is Charlie, on the street after, telling Josh about the lighthouse keeper's daughter and her log — believe the lamp was lit, or say it never was. Does the breather hold after the confrontation, or does it drag before the library? |
 | 3 | The Library (ch. 19) | J19.1, J19.1a, J19.2, J19.2a, J19.3, J19.3a, J19.4 (7) | L_Miami1989 | 9 | Ask two students, argue over young Rivers, run while firing sounds behind you, Charlie's last joke — then slow motion, one gunshot, black. The J19.2 pick is recorded and changes nothing yet (Q1 unresolved). Does the argument feel like a real choice, or like a menu that already knows the answer? |
 | 4 | Home (ch. E, JE.1–JE.3) | JE.1, JE.1a, JE.1b, JE.2, JE.3 (5) | L_Prologue_Gala | 5 | Home, mom, the same line — "I am going to pick you up" — then the gala again, ten years later, the same speech as Dr. Joshua (JE.2, timed 10 s), and Ava: "I could tell." Does the reset feel earned, or like a victory lap? |
 | 5 | The Epilogue Walk (ch. E, JE.4–JE.9) | JE.4, JE.5, JE.6, JE.7, JE.8, JE.9 (6) | L_Josh_Riverside | 8 | The bodega restored, the library remembering what you saved, the wall coming down, the memorial, the stranger who knows your face, the unveiling again. On a cold save the library is empty and the ending is only the Quiet Return — that is the honest outcome, not a bug. Does the walk feel like a homecoming, or like a checklist? |
 
-Walked in data (`vertical_slice_3.walk_slice3()`): 34 beats, 16
+Walked in data (`vertical_slice_3.walk_slice3()`): 35 beats, 17
 dialogue picks, 1 puzzle solved (J17.3, pick '1992'), ripple
 S4 → S5 (+25 headache), slice start (ch. 17 / S4 / headache 0) →
 chapter E, timeline S5, headache 25, ending The Quiet Return (cold

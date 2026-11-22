@@ -49,7 +49,7 @@ STAGES = [
      "Hub level + side-quest triggers."),
     ("josh", ["L_Josh_Riverside", "L_Josh_Sewers", "L_Josh_FAR", "L_Josh_Campus", "L_Miami1989"],
      "python3 Content/Python/echo_kit/echo_validate.py",
-     "Josh arc maps (143 beats, 5 maps)."),
+     "Josh arc maps (155 beats, 5 maps)."),
     ("trials", ["L_Trial2_1978", "L_Trial3_1990s", "L_Trial4_1960s", "L_Trial5_1980s",
                 "L_Trial6_1990s", "L_Trial7_CityHall"],
      "python3 Content/Python/echo_kit/echo_validate.py",
@@ -73,13 +73,13 @@ STAGES = [
      "One build: ECHO_STAGES=slice python echo_build_all.py."),
     ("slice2", ["L_Josh_Riverside", "L_Josh_Sewers"],
      "python3 Content/Python/echo_kit/echo_validate.py",
-     "Vertical slice 2: the Josh arc first hour, 66 beats ch. 7-11b "
+     "Vertical slice 2: the Josh arc first hour, 67 beats ch. 7-11b "
      "(vertical_slice_2.py) — the path Hunter plays second, after "
      "slice 1. One build: ECHO_STAGES=slice2 python echo_build_all.py "
      "(expands to josh_level, which builds all 5 Josh maps)."),
     ("slice3", ["L_Josh_Campus", "L_Miami1989", "L_Prologue_Gala", "L_Josh_Riverside"],
      "python3 Content/Python/echo_kit/echo_validate.py",
-     "Vertical slice 3: the Miami 1989 finale + epilogue walk, 34 beats "
+     "Vertical slice 3: the Miami 1989 finale + epilogue walk, 35 beats "
      "ch. 17-19 + E (vertical_slice_3.py) — the path Hunter plays third, "
      "via chapter select from ch. 17. One build: ECHO_STAGES=slice3 "
      "python echo_build_all.py (expands to josh_level, which builds all "
@@ -124,9 +124,9 @@ def checklist():
         ("build josh", "ECHO_STAGES=josh python echo_build_all.py",
          "5 Josh maps, 647 actors"),
         ("build slice2", "ECHO_STAGES=slice2 python echo_build_all.py",
-         "5 Josh maps (slice 2 plays ch. 7-11b on Riverside + Sewers, 66 beats in play order, vertical_slice_2.py)"),
+         "5 Josh maps (slice 2 plays ch. 7-11b on Riverside + Sewers, 67 beats in play order, vertical_slice_2.py)"),
         ("build slice3", "ECHO_STAGES=slice3 python echo_build_all.py",
-         "5 Josh maps + gala (slice 3 plays ch. 17-19 + E on Campus + Miami + Gala + Riverside, 34 beats in play order, vertical_slice_3.py)"),
+         "5 Josh maps + gala (slice 3 plays ch. 17-19 + E on Campus + Miami + Gala + Riverside, 35 beats in play order, vertical_slice_3.py)"),
         ("build trials", "ECHO_STAGES=trials python echo_build_all.py",
          "Trials 2-7 maps (separate tranche)"),
         ("build anchors", "ECHO_STAGES=anchors python echo_build_all.py",
@@ -146,7 +146,7 @@ def checklist():
         ("playtest josh", "PIE on L_Josh_Riverside",
          "josh director: D.start() / D.status()"),
         ("menus + audio", "from echo_kit import menus as MN, audio as AU; MN.validate_menus(); AU.validate_audio()",
-         "7 widgets spec'd, 8 screens, 28 audio files on disk, VO covers 246 beats"),
+         "7 widgets spec'd, 8 screens, 28 audio files on disk, VO covers 258 beats"),
         ("render draft", "ET.render_shot('LS_Intro_Funeral')",
          "MRQ Draft frames in Saved/MovieRenders/"),
     ]

@@ -47,15 +47,15 @@ MAP_BUDGET = {
     "L_Hub_Lakemont": {"actors": 1128, "actor_budget": 1250,
                        "note": "Mock hub: 1128 actors, 0 failures (1014 at d60c630; +114 from hub deepening 6: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints. Budget raised 1100 -> 1250 on the established precedent — 1128/1100 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
-                         "note": "Part of the josh stage (683 actors across 5 maps)."},
+                         "note": "Part of the josh stage (719 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
-                      "note": "Part of the josh stage (683 actors across 5 maps)."},
+                      "note": "Part of the josh stage (719 actors across 5 maps)."},
     "L_Josh_FAR": {"actors": None, "actor_budget": 200,
-                   "note": "Part of the josh stage (683 actors across 5 maps)."},
+                   "note": "Part of the josh stage (719 actors across 5 maps)."},
     "L_Josh_Campus": {"actors": None, "actor_budget": 300,
-                      "note": "Part of the josh stage (683 actors across 5 maps)."},
+                      "note": "Part of the josh stage (719 actors across 5 maps)."},
     "L_Miami1989": {"actors": None, "actor_budget": 300,
-                    "note": "Part of the josh stage (683 actors across 5 maps)."},
+                    "note": "Part of the josh stage (719 actors across 5 maps)."},
     "L_Trial2_Riverside1978": {"actors": None, "actor_budget": 200,
                                "note": "Part of the trials stage (425 actors across 6 maps)."},
     "L_Trial3_Midtown1990s": {"actors": None, "actor_budget": 200,
@@ -181,10 +181,14 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 683, "trials": 654,
+STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 719, "trials": 654,
                 "anchors": 405, "design": 185, "all": 492,
                 "historic": 2112, "trial1": 617, "rivers": 167}
-STAGE_BUDGETS = {"intro": 400, "hub": 1250, "josh": 700, "trials": 700,
+# Josh budget raised 700 -> 750 (sprint 3 of the seventh 10): the 12 new
+# Josh beats added 36 stage actors (12 triggers + 12 checkpoint
+# TargetPoints + 12 beat notes), 683 -> 719, which left no headroom
+# at 700 — same precedent as hub 1100 -> 1250 and historic 2000 -> 2200.
+STAGE_BUDGETS = {"intro": 400, "hub": 1250, "josh": 750, "trials": 700,
                  "anchors": 450, "design": 200, "all": 600,
                  "historic": 2200, "trial1": 700, "rivers": 200}
 

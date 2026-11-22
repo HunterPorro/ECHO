@@ -130,6 +130,12 @@ SPEAKERS = {
     "J9B.3b": "Dylan", "J10.8b": "Squad Medic", "J11.2c": "Ava",
     "J12.3c": "FAR Leader", "J13.3c": "Charlie", "J14.4b": "Dylan",
     "J17.2b": "Dylan",
+    # Josh deepening 6 (sprint 3 of the seventh 10): the new dialogue
+    # beats are spoken by the person Josh is talking to — Ava, Dylan,
+    # Charlie, and the FAR leader. Every speaker already has a subtitle colour.
+    "J09.4c": "Charlie", "J12.3d": "FAR Leader", "J13B.2b": "Ava", "J13B.2c": "Dylan",
+    "J13B.2d": "Charlie", "J13B.2e": "Charlie", "J13C.3a": "Ava", "J13C.3b": "Dylan",
+    "J13C.3c": "FAR Leader", "J13C.3d": "Dylan", "J13C.3e": "Charlie", "J18.3c": "Charlie",
     # Trials.
     "T2B.6": "Rivers", "T3B.12": "Rivers", "T3B.3": "Councilman",
     "T3B.7": "Rivers", "T4B.4": "Unit 14", "T5B.4": "Unit 14",

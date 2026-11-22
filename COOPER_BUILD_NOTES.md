@@ -5954,3 +5954,62 @@ weapon meshes (including the fireman's axe), NPC Blueprints, UMG
 save-slot screens, VO recording. The fairness warnings are design-time
 values — the CD7 and CF7 cases are the in-engine check that they hold.
 Everything in "Still needs the laptop" from §80 still stands.
+
+
+## §82 — Sprint 3 of the seventh 10: Josh deepening 6 (Nov 22, 2026)
+
+12 new Josh beats, all dialogue beats with a player choice (24
+CHOICE_EFFECTS), each with a save flag and a field-note journal.
+Focus: Josh's relationships with Ava, Dylan and Charlie after the
+H31–H35 quests (what saving a historic figure does to a teenager
+who remembers the original timeline), and Josh's first reactions
+to the hub-economy scrip system and the new hub quests
+(undertaker, clockmaker, ferry captain, print-shop apprentice,
+icehouse keeper, lighthouse keeper's daughter). 3 new ending
+lenses, all on SECOND options so the walk still ends The Witness:
+the_uncounted (let_squad_keep_ledger), the_cold
+(took_ice_short_keeper), the_dark_lamp (told_daughter_lamp_dark).
+New continuity layer: Content/Python/echo_kit/josh_continuity.py
+(CONTINUITY + validate_josh_continuity()) — every reference is an
+earlier Josh beat on the main path, every retell is a real quest
+told in-beat (name check on the beat's own text). Wired into
+echo_validate.py as _josh_deep6().
+
+Files touched: josh_beats.py (BEATS, DIALOGUE, TRIGGERS),
+dialogue.py (24 CHOICE_EFFECTS), vo_script.py (12 beats / 24
+lines), lighting.py (12 BEAT_LIGHTS, labels already on-map),
+accessibility.py (12 SPEAKERS), collectibles.py
+(JOSH6_JOURNALS + validate_josh6_collectibles() + journal()
+wiring), menus.py (Journal tab + expected-sum check),
+epilogue.py (3 lenses, ending_for(), KEPT_FLAGS_EXACT,
+validate_epilogue deepening-6 block), game_state.py
+(NGPLUS_CARRY_FLAGS_EXACT), campaign_walk.py (214 beats, middle
+59, picks 85, boundaries [0, 53, 120, 128, 137, 146, 156, 164,
+171, 179, 214]), vertical_slice_2.py (67 beats, 24 picks),
+vertical_slice_3.py (35 beats, 17 picks),
+deepen3_validate.py (155 Josh beats in order, per-chapter pins),
+Kit/tools/mock_run.py (slice pins 67 / 35), editor_tools.py
+(docstring pins), echo_validate.py (_josh_deep6 + 143→155 pins in
+_josh / deep2–5 + per-chapter pins in deep3/4/5 + VO 258/517 +
+subtitled 287 + lenses 24 + slices 67/35 + campaign 214/59 + QA
+inventory 510 + audit-13/14 doc-string pins),
+performance.py + audit6.py (josh mock count, re-measured live),
+Docs/josh-epilogue-deep6-plan.md (new), Docs/UNREAL-BUILD-GUIDE.md,
+Docs/GROK-HANDOFF.md, Docs/campaign-walk.md, Docs/qa-playtest.md
+(JD6/EL6 rows, header counts), Docs/vo-script.md,
+Docs/vertical-slice-2.md, Docs/vertical-slice-3.md.
+
+New totals (live): 155 Josh beats; 1032 campaign beats (1084 in
+data); 1232 triggers; 253 dialogue beats / 510 options; 287
+subtitled; VO 258 beats / 517 lines; 24 ending lenses; 83
+journals; 510 QA cases, all NOT RUN. Full walk 214 beats ending
+The Witness; slice 3 cold walk 35 beats ending The Quiet Return.
+Josh mock actor count: 719 (measured live with Kit/tools/mock_run.py
+josh, 0 failures: 181 TriggerBox, 180 TargetPoint, 179 StaticMeshActor,
+150 Note, 20 PointLight, 5 PlayerStart, 3 DirectionalLight, 1 SpotLight).
+Was 683; +36 = 12 triggers + 12 checkpoint TargetPoints + 12 beat
+notes. Budget raised 700 -> 750 on the hub/historic precedent.
+
+Honest gaps, same as before: no Unreal run, no PIE, no screenshot;
+all QA NOT RUN; the 12 Blender scripts are syntax-checked only;
+the ending-lens gating question is still Hunter's call.

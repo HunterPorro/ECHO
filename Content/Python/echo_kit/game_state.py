@@ -181,7 +181,13 @@ NGPLUS_CARRY_FLAGS_EXACT = frozenset(
      # lens flags — staying silent about Rivers, leaving the shelter
      # list, trusting the plan blind.
      "stayed_silent_rivers", "left_shelter_list",
-     "trusted_plan_blind"))
+     "trusted_plan_blind",
+     # Sprint 3 of the seventh 10 (Josh deepening 6): the three new
+     # lens flags — letting the Squad keep the undertaker's ledger,
+     # taking the ice and leaving the keeper short, telling the
+     # keeper's daughter the lamp was never lit.
+     "let_squad_keep_ledger", "took_ice_short_keeper",
+     "told_daughter_lamp_dark"))
 
 
 def ngplus_carry_flags(gs):

@@ -164,11 +164,12 @@ for _bid, _raw in RVB.DIALOGUE.items():
 # historic 1817 -> 2112 (H31-H35, sprint 1 of the sixth 10)
 # josh 614 -> 647 (12 Josh-deepening-4 beats, sprint 5 of the third 10)
 # josh 647 -> 683 (12 Josh-deepening-5 beats, sprint 5 of the fourth 10)
+# josh 683 -> 719 (12 Josh-deepening-6 beats, sprint 3 of the seventh 10)
 # (88 dressing + 49 cameras). These pins and performance.STAGE_ACTORS
 # drifted together once already — echo_validate._qa_audit_10 now
 # re-runs mock_run live for these stages, so a future drift fails
 # instead of passing quietly.
-MEASURED_MOCK = {"intro": 288, "hub": 1128, "josh": 683, "trials": 654,
+MEASURED_MOCK = {"intro": 288, "hub": 1128, "josh": 719, "trials": 654,
                  "anchors": 405, "historic": 2112, "design": 185,
                  "trial1": 617, "all": 492, "rivers": 167}
 
@@ -221,9 +222,9 @@ def _counts():
              len(HB.TRIGGERS), len(QB.TRIGGERS), len(EP.TRIGGERS)))
     print("   quests: %d (hub %d + historic %d), chapters in CHAPTER_MAP: %d"
           % (len(Q.QUESTS), len(Q.QUESTS) - 35, 35, len(GS.CHAPTER_MAP)))
-    check(total == 1020, "FIX", "counts",
+    check(total == 1032, "FIX", "counts",
           "campaign total is %d beats (intro 33, Trial 1 20, Trials 2-7 149, "
-          "Josh 143, hub quests 302, anchors 64, historic 292, rescue 11) "
+          "Josh 155, hub quests 302, anchors 64, historic 292, rescue 11) "
           "+ 6 epilogue beats" % total)
     check(per_module["anchors"] == 64, "FIX", "counts",
           "anchors are %d beats, deepen-sprint4.md claims 33"
@@ -1026,44 +1027,45 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     total = sum(len(m.BEATS) for _n, m in BEAT_MODULES) + len(RB.BEATS)
     pages = MN.journal_pages(GS.GameState())
     claims = [
-        ("Docs/josh-epilogue-deep3-plan.md", "1020 beats total (1014 pre-epilogue + 6 epilogue)", total == 1020,
-         "measured %d" % total),
-        ("Docs/game-systems.md:418", "1020 beats (33/20/149/143/302/64/292/11 + 6 epilogue)",
-         total == 1020, "measured %d" % total),
-        ("Docs/game-systems.md:385", "275 subtitled / 246 VO beats",
-         subtitled == 275 and vo_beats == 246,
+        # Dated plan docs keep their at-the-time totals (same rule as
+        # COOPER_BUILD_NOTES.md below) — the deep3-plan claim of 1020
+        # beats was true when it was written, so it is not in this table.
+        ("Docs/game-systems.md:418", "1032 beats (33/20/149/155/302/64/292/11 + 6 epilogue)",
+         total == 1032, "measured %d" % total),
+        ("Docs/game-systems.md:385", "287 subtitled / 258 VO beats",
+         subtitled == 287 and vo_beats == 258,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
-        ("Docs/game-systems.md:698", "VO placeholders for all 241 dialogue beats + 5 barks (246 beats)",
-         vo_beats == 246, "measured %d VO beats" % vo_beats),
+        ("Docs/game-systems.md:698", "VO placeholders for all 253 dialogue beats + 5 barks (258 beats)",
+         vo_beats == 258, "measured %d VO beats" % vo_beats),
         ("Docs/audio-menus-accessibility.md:170",
-         "subtitles for 275 beats (241 dialogue + 41 narration, 7 beats both)",
-         subtitled == 275, "measured %d subtitled" % subtitled),
+         "subtitles for 287 beats (253 dialogue + 41 narration, 7 beats both)",
+         subtitled == 287, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:618",
-         "journal totals 82 Echoes / 10 Ledger / 71 journals / 82 conversations",
-         len(pages["echoes"]) == 82 and len(pages["rivers_journals"]) == 71
+         "journal totals 82 Echoes / 10 Ledger / 83 journals / 82 conversations",
+         len(pages["echoes"]) == 82 and len(pages["rivers_journals"]) == 83
          and len(pages["conversations"]) == 82,
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
-        ("Docs/qa-playtest.md:18", "1020 beats total; anchors 64; historic 292; epilogue 6",
-         total == 1020, "measured %d beats; anchors 64; historic 292; epilogue 6" % total),
+        ("Docs/qa-playtest.md:18", "1032 beats total; anchors 64; historic 292; epilogue 6",
+         total == 1032, "measured %d beats; anchors 64; historic 292; epilogue 6" % total),
         ("Docs/qa-playtest.md:104", "Anchors — 64 beats, 5 maps",
          len(AB.BEATS) == 64, "measured %d beats, 5 maps incl. rescue"
          % len(AB.BEATS)),
         ("Docs/qa-playtest.md:113", "Historic quests — 292 beats",
          len(HB.BEATS) == 292, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:21",
-         "275 subtitled, 246 VO; historic dialogue covered",
-         subtitled == 275 and vo_beats == 246,
+         "287 subtitled, 258 VO; historic dialogue covered",
+         subtitled == 287 and vo_beats == 258,
          "measured %d subtitled / %d VO beats"
          % (subtitled, vo_beats)),
         ("Docs/audio-menus-accessibility.md:170",
-         "Subtitles — 275 beats; all 241 dialogue beats",
-         subtitled == 275 and len(ALL_DIALOGUE) == 241,
+         "Subtitles — 287 beats; all 253 dialogue beats",
+         subtitled == 287 and len(ALL_DIALOGUE) == 253,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:149", "VO covers 246 beats",
-         vo_beats == 246, "measured %d VO beats" % vo_beats),
+        ("Content/Python/echo_kit/editor_tools.py:149", "VO covers 258 beats",
+         vo_beats == 258, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
          "measured %d beats / %d triggers"

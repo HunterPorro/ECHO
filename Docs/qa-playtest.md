@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 1020 beats total —
-intro 33, Trial 1 20, Trials 2–7 149, Josh arc 143, hub quests 302,
+Counts (Nov 22, 2026, all validated offline): 1032 beats total —
+intro 33, Trial 1 20, Trials 2–7 149, Josh arc 155, hub quests 302,
 anchors 64, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
-275 subtitled, 246 VO beats / 493 lines (scripted, no recording).
+287 subtitled, 258 VO beats / 517 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -191,6 +191,18 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL5-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
 | EL5-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL5-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
+| JD6-01 | J09.4c / J12.3d (ch. 9, 12) | Trust the captain's river vs call it a trap; wind the harbour clock forward vs let it stop — each pick records its flag | NOT RUN |
+| JD6-02 | J13B.2b / J13B.2c (ch. 13b) | Save the telephone for Ava's mother vs for the war; tell Dylan the light was a promise vs keep it dark — each pick records its flag | NOT RUN |
+| JD6-03 | J13B.2d / J13B.2e (ch. 13b) | Tell Charlie the sky is for everyone vs admit the Squad will fly too; promise to count the dead vs let the Squad keep the ledger — each pick records its flag | NOT RUN |
+| JD6-04 | J13C.3a / J13C.3b (ch. 13c) | Fly with Earhart vs let her fly alone; tell Dylan the step was everything vs say it never needed them — each pick records its flag | NOT RUN |
+| JD6-05 | J13C.3c / J13C.3d / J13C.3e (ch. 13c) | Take the FAR scrip vs refuse it; set the apprentice's type for FAR vs for the Squad; leave the ice with the keeper vs take it short — each pick records its flag | NOT RUN |
+| JD6-06 | J18.3c (ch. 18) + continuity | Tell the keeper's daughter the lamp was lit vs say it never was; every new beat's continuity reference is an earlier Josh beat on the main path and every retell is named in-beat (`josh_continuity.validate_josh_continuity()` returns no errors) | NOT RUN |
+| EL6-01 | Ending lens the_uncounted | A save with `let_squad_keep_ledger` earns the uncounted lens; a save with only `promised_count_dead` does not | NOT RUN |
+| EL6-02 | Ending lens the_cold | A save with `took_ice_short_keeper` earns the cold lens; a save with only `left_ice_keeper` does not | NOT RUN |
+| EL6-03 | Ending lens the_dark_lamp | A save with `told_daughter_lamp_dark` earns the dark_lamp lens; a save with only `told_daughter_lamp_lit` does not | NOT RUN |
+| EL6-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
+| EL6-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
+| EL6-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
 
 ### Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont
@@ -237,15 +249,15 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-02 | Hub deepening 5 quests are one per era | Check Q_S0_POSTMAN is S0-only, Q_S1_SEAMSTRESS S1-only, Q_S2_LIGHTHOUSE S2-only, Q_S3_RUNNER S3-only, Q_S4_BOOKSELLER S4-only, Q_S5_BEEKEEPER S5-only; the runner is the only FAR chain quest | NOT RUN |
 | HD5-03 | Hub deepening 5 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`postman_asked_letters`, `seamstress_asked_dress`, `lighthouse_asked_lamp`, `runner_asked_route`, `bookseller_asked_books`, `beekeeper_asked_bees`) and the follow-up line prints | NOT RUN |
 | HD5-04 | Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 82 Echoes / 71 journals / 82 conversations | NOT RUN |
+| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 82 Echoes / 83 journals / 82 conversations | NOT RUN |
 | HD6-01 | Hub deepening 6 quests: 6 new, 6 beats each | Play Q_S0_UNDERTAKER, Q_S1A_CLOCKMAKER, Q_S2_CAPTAIN, Q_S3_APPRENTICE, Q_S4_ICEHOUSE, Q_S5_DAUGHTER end to end; check each has 6 beats and the hub consequence lands in the next state | NOT RUN |
 | HD6-02 | Hub deepening 6 quests are one per era | Check Q_S0_UNDERTAKER is S0-only, Q_S1A_CLOCKMAKER S1a-only, Q_S2_CAPTAIN S2-only, Q_S3_APPRENTICE S3-only, Q_S4_ICEHOUSE S4-only, Q_S5_DAUGHTER S5-only; the captain is the only FAR chain quest | NOT RUN |
 | HD6-03 | Hub deepening 6 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`undertaker_asked_dead`, `clockmaker_asked_clock`, `captain_asked_river`, `apprentice_asked_type`, `icehouse_asked_ice`, `daughter_asked_lamp`) and the follow-up line prints | NOT RUN |
 | HD6-04 | Hub deepening 6 encounters: 8 new (mourner, ice carter, ferry clerk, river pilot, print runner, safe house nurse, cold store clerk, harbour widow) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 82 Echoes / 71 journals / 82 conversations | NOT RUN |
-| HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 243 beats / 487 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 82 Echoes / 83 journals / 82 conversations | NOT RUN |
+| HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 258 beats / 517 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 | HD6-07 | Hub deepening 6 economy ledger: payouts and prices | Offline: `hub_economy.validate_economy()` returns no errors; payouts total 200 scrip, the most expensive item (radio battery, 120) is within that, and no item promises trust, a timeline move, or trial help | NOT RUN |
-| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 246 beats / 493 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 258 beats / 517 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps
@@ -511,7 +523,7 @@ that caught it.
 | SC-02 | Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out | Play the chain in S4: B4 holds 5 s while the spider sweeps; B5 dialogue (ask / plead, tone-only); B6 walks out; hub consequence: the archive shelf is empty in S5 | NOT RUN |
 | SC-03 | Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report | Play the chain in S3/S3a after EITHER B2 branch (ambush or sabotage): B4 holds 10 s watching the road, B5 is the manifest collectible, B6 reports to the safe house; hub consequence: the north road stays empty in S3a | NOT RUN |
 
-### Full-campaign walk (campaign_walk.py) — P → E, one save, 202 beats
+### Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | CW-01 | One build: `ECHO_STAGES=all` builds everything | Run the build, then `python3 Kit/tools/mock_run.py all`: 0 failures | NOT RUN |
@@ -525,7 +537,7 @@ that caught it.
 | CW-09 | GAP-7: detour via T6 to S3a, then J13C.2 | No second ripple wave, no second +25 headache; the beat completes and the player teleports | NOT RUN |
 | CW-10 | Ending: main-path-only run ends on The Witness | Earned witness + named + erased + echo + quiet_return, library empty; compare with a cold slice-3 run, which earns only The Quiet Return | NOT RUN |
 | CW-11 | Headache cap: headache hits 100 by ch. 11b and stays there to E | Confirm nothing breaks (no blackout, no forced rest — the cap has no consequence today) | NOT RUN |
-| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 202 beats before the next playtest counts | NOT RUN |
+| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 214 beats before the next playtest counts | NOT RUN |
 
 ### Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each
 | # | Case | How | Status |

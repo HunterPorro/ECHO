@@ -384,8 +384,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 1072 beats in the data (1020 campaign + 52
-rivers interludes), 275 subtitled, 246 VO beats / 493 lines. Test
+never death). Counts: 1084 beats in the data (1032 campaign + 52
+rivers interludes), 287 subtitled, 258 VO beats / 517 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -618,8 +618,8 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(82 Echoes / 10 Ledger pages / 71 journals / 82 conversations after
-the hub-deepening-6 sprint, Nov 22, 2026), and 4 more hub
+(82 Echoes / 10 Ledger pages / 83 journals / 82 conversations after
+the Josh-deepening-6 sprint, Nov 22, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -706,7 +706,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   yet)), mix ducking (dialogue −12 dB / −6 dB; `audio_mix.py` mix table:
   per-map ambient level + ducking rule, loudness labels quiet / moderate /
   loud, at most one loud cue per map), VO
-  placeholders for all 241 dialogue beats + 5 encounter barks (246
+  placeholders for all 253 dialogue beats + 5 encounter barks (258
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
   lines for all 201 beats (403 lines; scripted, no recording).

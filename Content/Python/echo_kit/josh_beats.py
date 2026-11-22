@@ -397,6 +397,13 @@ BEATS = [
        "Charlie turns the dial. Static, then a voice, then the old anthem, wrong and familiar.",
        "The radio stays on, or goes quiet. Either way, they heard it.",
        (1500, 1500, GROUND, 180)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Captain's Crossing.
+    _b("J09.4c", "9", "The Captain's Crossing",
+       "The ferry captain's river is not on the Squad's map. Trust the river, or fear it?",
+       "TRG_J09C_Captain", "dialogue: the captain's river — trust the river, or call it a trap",
+       "Charlie, by the river. 'The captain says the river is not on their map. Is that a way out, or a trap with better views?'",
+       "The river keeps moving. You have decided what it is to you.",
+       (1500, 1500, GROUND, 180)),
 
     # ---- ch. 9b Ruins of Riverside (wide-linear hub, S2) ----
     _b("J9B.1", "9b", "Cross Riverside",
@@ -713,6 +720,13 @@ BEATS += [
        "The leader looks at the lamp. 'Light is a signal, Josh. Ours, or theirs.'",
        "The lamp burns, or it goes dark. The snow keeps the secret either way.",
        (0, 0, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Harbour Clock.
+    _b("J12.3d", "12", "The Harbour Clock",
+       "The clockmaker sent his key. The harbour clock is the ferry's clock — wind it, or let it stop.",
+       "TRG_J12C_Clock", "dialogue: the harbour clock — wind it, or let it stop",
+       "The leader holds up a brass key. 'From the harbour clockmaker. His clock is the ferry's clock. Wind it, and the river runs on time.'",
+       "The key is wound, or it is pocketed. The ferry leaves either way.",
+       (0, 0, GROUND, 0)),
 
     # ---- ch. 13 Breach (S3) ----
     _b("J13.1", "13", "Doors Blow",
@@ -829,6 +843,34 @@ BEATS += [
        "Ava and Charlie, by the rig. 'Are you sure? Once you jump, there is no calling back.'",
        "The rig hums. The past is open. You go, or you go with a promise.",
        (1500, -1000, GROUND, 180)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Voice in the Wire.
+    _b("J13B.2b", "13b", "The Voice in the Wire",
+       "Ava asks what saving Bell's telephone was for — her mother's voice, or the war's.",
+       "TRG_J13B_Bell", "dialogue: Bell's telephone — save it for her mother's voice, or for the war",
+       "Ava, by the rig. 'We saved the telephone. My mom used to call me on one, in the world I remember. Did we save it for her, or for the war?'",
+       "The wire hums. Whatever you saved it for, it is saved.",
+       (1500, -1000, GROUND, 180)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Light That Stayed.
+    _b("J13B.2c", "13b", "The Light That Stayed",
+       "Dylan asks if Edison's bulb matters when the Squad keeps the lights out anyway.",
+       "TRG_J13B_Edison", "dialogue: Edison's bulb — the light is the point, or it only shows the dark",
+       "Dylan, watching the rig's lamp. 'We saved the light bulb. The Squad still keeps the lights out. What did we actually save?'",
+       "The lamp stays on. The dark is still out there, but so is the light.",
+       (1500, -1000, GROUND, 180)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The First Flight.
+    _b("J13B.2d", "13b", "The First Flight",
+       "Charlie asks whether saving the Wright brothers' Flyer means the Squad gets planes sooner.",
+       "TRG_J13B_Wright", "dialogue: the Wright Flyer — the sky belongs to everyone, or the Squad will fly too",
+       "Charlie, sketching wings in the dust. 'We saved the first flight. The Squad will fly too, will they not? The sky is not ours alone.'",
+       "The sketch stays in the dust. The sky belongs to whoever gets up there first.",
+       (1500, -1000, GROUND, 180)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Ledger of the Dead.
+    _b("J13B.2e", "13b", "The Ledger of the Dead",
+       "Charlie brings word from Downtown: the undertaker keeps a ledger, and the Squad wants it.",
+       "TRG_J13B_Ledger", "dialogue: the undertaker's ledger — promise the dead will be counted, or let the Squad keep it",
+       "Charlie, quiet. 'Word from Downtown. The undertaker keeps a ledger — every name, every death. The Squad wants it, so the dead can be uncounted.'",
+       "The ledger is counted, or it is not. The dead do not get a vote.",
+       (1500, -1000, GROUND, 180)),
     # ---- ch. 13c No Place Like Home (S3 -> S3a, live) ----
     _b("J13C.1", "13c", "Home",
        "Go home with the new portal rig.",
@@ -865,6 +907,41 @@ BEATS += [
        "A Death Squad team homing in on the anomaly ambushes you. Escape over the rooftops.",
        "TRG_J13C_Roof1", "checklist: 3 rooftops, patrols below, while the block changes",
        "", "Over the roofs, across the changing block. They are still behind you.",
+       (-2000, -1000, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Solo Crossing.
+    _b("J13C.3a", "13c", "The Solo Crossing",
+       "Ava asks if you would have let Earhart fly alone across the Atlantic.",
+       "TRG_J13C_Earhart", "dialogue: Earhart's crossing — fly with her, or let her fly alone",
+       "Ava, on the roof, after the escape. 'Earhart flew alone across the Atlantic. We saved her. Would you have flown with her, or let her go alone?'",
+       "The Atlantic is behind her now. Alone or not, she crossed it.",
+       (-2000, -1000, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Small Step.
+    _b("J13C.3b", "13c", "The Small Step",
+       "Dylan asks what Armstrong's moon landing was, if one small step was all it took.",
+       "TRG_J13C_Armstrong", "dialogue: Armstrong's step — the step was the point, or the landing never needed you",
+       "Dylan, looking up from the rooftops. 'We saved the moon landing. One small step. Was that step the whole point, or did it never need us at all?'",
+       "The moon is still up there. Whatever the step meant, it was taken.",
+       (-2000, -1000, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Scrip.
+    _b("J13C.3c", "13c", "The Scrip",
+       "FAR pays in scrip now. Take it, or refuse it.",
+       "TRG_J13C_Scrip", "dialogue: the scrip — take FAR's pay, or refuse it",
+       "The leader holds out a fold of scrip. 'FAR pays in scrip now. It buys bandages, food, a cot that is not the floor. Take it, or refuse it — no one here will judge you.'",
+       "The scrip is taken, or refused. The safe house eats either way.",
+       (-2000, -1000, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Type.
+    _b("J13C.3d", "13c", "The Type",
+       "The print-shop apprentice sets Squad posters by day and FAR's by night. Which type would you set?",
+       "TRG_J13C_Type", "dialogue: the apprentice's type — set FAR's, or set the Squad's and stay hidden",
+       "Dylan, with a smudged proof sheet. 'The apprentice sets the Squad's posters by day and ours by night. If it were your hands on the type — which would you set?'",
+       "The type is set. Someone, somewhere, will read what you chose.",
+       (-2000, -1000, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Cold That Holds.
+    _b("J13C.3e", "13c", "The Cold That Holds",
+       "Charlie tells you about the icehouse keeper — ice is the only cold the Squad cannot ration.",
+       "TRG_J13C_Ice", "dialogue: the icehouse keeper — leave the ice with him, or take it for the safe house",
+       "Charlie, rubbing his hands. 'There is a man in Riverside who keeps the cold. Ice — the only cold the Squad cannot ration. He keeps it, and they want it.'",
+       "The ice stays with the keeper, or it goes to the safe house. The cold does not care who holds it.",
        (-2000, -1000, GROUND, 0)),
     # ---- ch. 14 March on Rivers (S3, sewers for real) ----
     _b("J14.1", "14", "The March",
@@ -1166,6 +1243,13 @@ BEATS += [
        "TRG_J18A_Tip", "dialogue: the tip jar — keep the cash, or put it back",
        "The tip jar, on the counter. The cash you took is still in your pocket.",
        "The jar is full, or it is not. The shop keeps its quiet either way.",
+       (-500, 500, GROUND, 0)),
+    # Josh deepening 6 (sprint 3 of the seventh 10): The Lamp Was Lit.
+    _b("J18.3c", "18", "The Lamp Was Lit",
+       "Charlie tells you about the lighthouse keeper's daughter, and her log that proves the lamp was lit.",
+       "TRG_J18C_Daughter", "dialogue: the keeper's daughter's log — say the lamp was lit, or say it never was",
+       "Charlie, on the Miami street. 'The lighthouse keeper's daughter keeps a log. It proves the lamp was lit, every night, even when no one was watching. Was it?'",
+       "The log says the lamp was lit. Whether you believe it is another matter.",
        (-500, 500, GROUND, 0)),
     # ---- ch. 19 Miami High (S5 -> final ripple) ----
     _b("J19.1", "19", "Blend In",
@@ -1672,6 +1756,78 @@ DIALOGUE = {
         ("keep_date", "Say nothing. 'It is the date we have. We jump.'",
          "Dylan watches you, and says nothing back. The portal hums, and waits. (Flag: kept_date_quiet)"),
     ],
+    "J09.4c": [
+        ("trust_river", "Trust the river. 'If it is not on their map, it is ours.'",
+         "Charlie nods at the water. 'Then the river is ours. I will remember you said that.' (Flag: trusted_river)"),
+        ("fear_river", "Call it a trap. 'A river with no map is a river with no way back.'",
+         "Charlie looks at the water differently. 'Then we do not trust it. We watch it.' (Flag: feared_river_trap)"),
+    ],
+    "J12.3d": [
+        ("wind_clock", "Wind it. 'The ferry leaves on time. That matters.'",
+         "The leader winds the key. 'Then the river runs on time, and the people know when to come.' (Flag: wound_clock_forward)"),
+        ("let_stop", "Let it stop. 'A stopped clock tells no one the time.'",
+         "The leader pockets the key. 'Then the ferry leaves when it leaves. No one will know.' (Flag: let_clock_stop)"),
+    ],
+    "J13B.2b": [
+        ("for_her", "For her. 'We saved it for your mom's voice.'",
+         "Ava goes quiet. 'Then it was worth it. Whatever else it is, it was worth it.' (Flag: saved_bell_for_her)"),
+        ("for_war", "For the war. 'The Squad would have used the silence.'",
+         "Ava nods, slowly. 'Then we saved a weapon, not a voice. I will live with that.' (Flag: saved_bell_for_war)"),
+    ],
+    "J13B.2c": [
+        ("light_point", "The light is the point. 'A bulb that stays lit is a promise.'",
+         "Dylan smiles at the lamp. 'Then we saved a promise. I can live with that.' (Flag: told_dylan_light)"),
+        ("light_dark", "The light just makes the dark easier to see.",
+         "Dylan looks at the dark beyond the lamp. 'Then we saved a lamp, not the light.' (Flag: kept_light_dark)"),
+    ],
+    "J13B.2d": [
+        ("sky_everyone", "The sky belongs to everyone. 'Even them — it has to.'",
+         "Charlie looks up. 'Then we saved the sky for everyone. That is a bigger thing than I thought.' (Flag: told_charlie_sky)"),
+        ("squad_flies", "Admit it. 'The Squad will fly too. We know that.'",
+         "Charlie stops sketching. 'Then we gave them wings. I hope we also gave them a reason not to use them.' (Flag: admitted_squad_flies)"),
+    ],
+    "J13B.2e": [
+        ("promise_count", "Promise it. 'The dead will be counted. I swear it.'",
+         "Charlie breathes out. 'Then the ledger is safe, and so are the names in it.' (Flag: promised_count_dead)"),
+        ("let_keep", "Let them keep it. 'A ledger is not worth a life.'",
+         "Charlie looks away. 'Then the dead stay uncounted. I hope the ledger was worth it.' (Flag: let_squad_keep_ledger)"),
+    ],
+    "J13C.3a": [
+        ("fly_with", "Fly with her. 'No one should cross an ocean alone.'",
+         "Ava smiles. 'Then we fly with her. That is the whole point of a crew.' (Flag: would_fly_with_her)"),
+        ("fly_alone", "Let her fly alone. 'Some crossings are meant to be alone.'",
+         "Ava looks at the sky. 'Then she crossed it alone, and we only watched. I hope that was enough.' (Flag: let_her_fly_alone)"),
+    ],
+    "J13C.3b": [
+        ("step_point", "The step was the point. 'One small step, and everything after it.'",
+         "Dylan grins. 'Then the step was everything. I like that version.' (Flag: told_dylan_step)"),
+        ("no_need", "It never needed us. 'The landing would have happened anyway.'",
+         "Dylan looks down. 'Then we saved nothing, and only watched. I will think about that.' (Flag: told_dylan_no_need)"),
+    ],
+    "J13C.3c": [
+        ("take_scrip", "Take it. 'Bandages and food. We need both.'",
+         "The leader presses it into your hand. 'Then it is yours. Spend it on staying alive.' (Flag: took_scrip)"),
+        ("refuse_scrip", "Refuse it. 'I did not save the telephone for money.'",
+         "The leader pockets it again. 'Then you work for free, and the safe house eats anyway.' (Flag: refused_scrip)"),
+    ],
+    "J13C.3d": [
+        ("set_far", "Set FAR's type. 'Let them read ours for once.'",
+         "Dylan folds the proof. 'Then the town reads ours. I hope they believe it.' (Flag: set_far_type)"),
+        ("set_squad", "Set the Squad's. 'Stay hidden. Live to print another day.'",
+         "Dylan nods, slowly. 'Then we hide in their words. I hope no one reads them twice.' (Flag: set_squad_type)"),
+    ],
+    "J13C.3e": [
+        ("leave_ice", "Leave it with the keeper. 'The cold is his. It stays his.'",
+         "Charlie nods. 'Then the keeper keeps the cold, and the Squad goes without.' (Flag: left_ice_keeper)"),
+        ("take_ice", "Take it for the safe house. 'We need it more than he does.'",
+         "Charlie looks at his hands. 'Then the keeper is short, and we are cold in a warmer room.' (Flag: took_ice_short_keeper)"),
+    ],
+    "J18.3c": [
+        ("lamp_lit", "It was lit. 'Every night. The log proves it.'",
+         "Charlie smiles. 'Then the lamp was lit, and someone was watching. That is enough.' (Flag: told_daughter_lamp_lit)"),
+        ("lamp_dark", "It was never lit. 'The log is a story, not a light.'",
+         "Charlie goes quiet. 'Then the log is a lie, and she kept it anyway. I will not tell her.' (Flag: told_daughter_lamp_dark)"),
+    ],
 
 
 }
@@ -1913,6 +2069,18 @@ TRIGGERS = {
     "TRG_J14B_First": ("dialogue", (1500, 0, GROUND), (300, 300, 240), "J14.4b", "", {}),
     "TRG_J16B_Key": ("objective", (2000, 0, GROUND), (300, 300, 240), "J16.3b", "", {}),
     "TRG_J17B_Date": ("dialogue", (2500, 0, GROUND), (300, 300, 240), "J17.2b", "", {}),
+    "TRG_J09C_Captain": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.4c", "", {}),
+    "TRG_J12C_Clock": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3d", "", {}),
+    "TRG_J13B_Bell": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J13B.2b", "", {}),
+    "TRG_J13B_Edison": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J13B.2c", "", {}),
+    "TRG_J13B_Wright": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J13B.2d", "", {}),
+    "TRG_J13B_Ledger": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J13B.2e", "", {}),
+    "TRG_J13C_Earhart": ("dialogue", (-2000, -1000, GROUND), (300, 300, 240), "J13C.3a", "", {}),
+    "TRG_J13C_Armstrong": ("dialogue", (-2000, -1000, GROUND), (300, 300, 240), "J13C.3b", "", {}),
+    "TRG_J13C_Scrip": ("dialogue", (-2000, -1000, GROUND), (300, 300, 240), "J13C.3c", "", {}),
+    "TRG_J13C_Type": ("dialogue", (-2000, -1000, GROUND), (300, 300, 240), "J13C.3d", "", {}),
+    "TRG_J13C_Ice": ("dialogue", (-2000, -1000, GROUND), (300, 300, 240), "J13C.3e", "", {}),
+    "TRG_J18C_Daughter": ("dialogue", (-500, 500, GROUND), (300, 300, 240), "J18.3c", "", {}),
 
 }
 
