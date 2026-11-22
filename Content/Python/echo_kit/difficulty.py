@@ -90,15 +90,19 @@ SHARED_KEYS = {
 }
 
 
-# Encounter balance notes (combat deepening 4, Nov 21): per-kind,
-# per-mode guidance the encounter modules are tuned against, in
-# words a playtester can check in PIE. Two kinds, three modes each.
+# Encounter balance notes (combat deepening 4, Nov 21; stealth kind
+# added in combat deepening 5, Nov 22): per-kind, per-mode
+# guidance the encounter modules are tuned against, in words a
+# playtester can check in PIE. Three kinds, three modes each.
 # The firefight Hard note states the ammo floor the deep-4
 # validator enforces: a firefight's Hard rounds must cover its
 # Hard enemy count (1 round per enemy minimum). That is a floor,
 # not a shooting-only win — with 34 dmg a pistol needs 3 hits to
 # drop a 100 HP enemy, so when ammo runs out the director offers
-# duck / run / hide, per the Firefight rule in combat.py.
+# duck / run / hide, per the Firefight rule in combat.py. The
+# stealth Hard note states the floor does NOT apply there: a
+# stealth encounter has no firefight, so there is nothing to
+# cover, and being seen only resets the beat.
 ENCOUNTER_BALANCE = {
     "firefight": {
         "story": "Story: enemy HP 75, so Josh's pistol (34 dmg) "
@@ -133,6 +137,23 @@ ENCOUNTER_BALANCE = {
                 "Hard ammo floor applies here too (Hard rounds "
                 ">= Hard enemies), and the director offers duck / "
                 "run / hide when the rounds run out.",
+    },
+    "stealth": {
+        "story": "Story: the stealth half is forgiving — detection "
+                 "1600 cm, suspicion 27 %/s — and on Story the "
+                 "patrol is often empty, so a puzzle, a dialogue "
+                 "or a hold can be played free. Being seen resets "
+                 "the beat, never a death.",
+        "normal": "Normal: the mode the encounters are balanced "
+                  "for — detection 2000 cm, suspicion 45 %/s, one "
+                  "patrol on the beat. The encounter is pressure "
+                  "on a puzzle, a dialogue or a hold, never a "
+                  "second fight.",
+        "hard": "Hard: detection 2200 cm, suspicion 63 %/s, and a "
+                "second guard holds the far door — so the Hard "
+                "ammo floor does not apply here (there is no "
+                "firefight), and being seen still only resets the "
+                "beat, never a death.",
     },
 }
 
@@ -253,10 +274,10 @@ def validate_difficulty():
         errors.append("mode_for accepted an unknown difficulty")
     except ValueError:
         pass
-    # Encounter balance notes: two kinds, all three modes, each a
+    # Encounter balance notes: three kinds, all three modes, each a
     # usable note, and the accessor refuses unknown kinds/modes.
-    check(set(ENCOUNTER_BALANCE.keys()) == {"firefight", "stealth_to_firefight"},
-          "balance notes cover %s, expected firefight / stealth_to_firefight"
+    check(set(ENCOUNTER_BALANCE.keys()) == {"firefight", "stealth_to_firefight", "stealth"},
+          "balance notes cover %s, expected firefight / stealth_to_firefight / stealth"
           % sorted(ENCOUNTER_BALANCE.keys()))
     for kind, notes in ENCOUNTER_BALANCE.items():
         check(set(notes.keys()) == set(MODES),
@@ -270,6 +291,8 @@ def validate_difficulty():
     check("1 round per enemy" in ENCOUNTER_BALANCE["stealth_to_firefight"]["hard"]
           or "Hard rounds" in ENCOUNTER_BALANCE["stealth_to_firefight"]["hard"],
           "stealth-to-firefight hard note does not state the ammo floor")
+    check("does not apply" in ENCOUNTER_BALANCE["stealth"]["hard"],
+          "stealth hard note does not state the ammo floor does not apply")
     try:
         balance_note("spider", "normal")
         errors.append("balance_note accepted an unknown encounter kind")

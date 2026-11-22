@@ -41,8 +41,8 @@ run has happened yet.
   select, NG+ carry-over, autosave checkpoints, named save slots,
   backup rotation, playtime tracking, Rivers autosave checkpoints), dialogue choices
   with real flags (171 dialogue beats, 346 options), puzzles (55),
-  patrols (86), combat (45 encounters), traversal (16 routes),
-  weapons (9), difficulty (Story / Normal / Hard), set pieces (7),
+  patrols (86), combat (54 encounters), traversal (16 routes),
+  weapons (11), difficulty (Story / Normal / Hard), set pieces (7),
   cinematics (11 sequences, MRQ specs for all 11), time-travel
   anchors + field rig, New Game+ (15 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands

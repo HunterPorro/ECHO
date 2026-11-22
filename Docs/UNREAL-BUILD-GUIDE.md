@@ -7,14 +7,14 @@ no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
 **Current state (Nov 22, 2026, after sprint 2 of the third 10):**
-51 local commits, nothing pushed via git. 758 campaign beats (802 in
+53 local commits, nothing pushed via git. 758 campaign beats (802 in
 the data with the 44 Rivers interludes), 64 quests, 188 subtitled,
 176 VO beats / 353 lines (scripted only — no recording exists).
 90 sourced assets / 24 models / 12 HDRIs on disk under
 `Content/ECHO/Imported/` (~345 MB), catalogue 23/24. Three vertical
-slices, a full-campaign walk (178 beats), 45 combat encounters,
+slices, a full-campaign walk (178 beats), 54 combat encounters,
 16 traversal routes, 55 puzzles, 11 cinematics, 7 set pieces.
-All offline validators pass; every QA case (318) is NOT RUN.
+All offline validators pass; every QA case (337) is NOT RUN.
 
 ---
 

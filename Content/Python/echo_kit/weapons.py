@@ -12,8 +12,9 @@ is the registry, in two halves:
 
   New (6): the FAR rifle, the flare gun, the crowbar, and the
   smoke canister (combat deepening 3), plus the Death Squad
-  pistol and the flashlight (combat deepening 4). Three are
-  firearms, three are tools — tools do 0 damage and are for
+  pistol and the flashlight (combat deepening 4), plus the squad
+  knife and the binoculars (combat deepening 5). Five are
+  firearms, two are melee, four are tools — tools do 0 damage and are for
   distraction, cover and light, not for killing. Every weapon
   names its unlock: the beat where the player gets it, so the
   validator can check the beat exists and chapter select can
@@ -158,10 +159,38 @@ WEAPONS = {
                 "the J07.2 photos encounter is played by. It never "
                 "runs out; it is not a weapon and never becomes one.",
     },
+    # --- new in combat deepening 5 (Nov 22): 2 more ------------------
+    "squad_knife": {
+        "label": "Death Squad knife", "kind": "melee", "damage": 25.0,
+        "range_cm": 150, "ammo": None, "shooter": "josh",
+        "unlock": "J13B.1",
+        "unlock_text": "Ch. 13b, the rig theft — found in the "
+                       "scavenger yard, wrapped in oilcloth, a "
+                       "squad knife lost in the S3 fighting.",
+        "note": "NEW: melee, arm's reach only (150 cm), never runs "
+                "out. 25 damage — four swings to drop an operative, "
+                "so it is quieter than the crowbar and weaker than "
+                "it, a last resort, not a loadout. It also cuts "
+                "the rig's straps the J13B.1 beat already plays with.",
+    },
+    "binoculars": {
+        "label": "Binoculars", "kind": "tool", "damage": 0.0,
+        "range_cm": 3000, "ammo": None, "shooter": "josh",
+        "unlock": "J18.2",
+        "unlock_text": "Ch. 18, the shoplift — lifted from the "
+                       "sporting-goods rack while Charlie distracts "
+                       "the cashier, Miami 1989.",
+        "note": "NEW: a tool, not a weapon — it cannot kill. Its "
+                "lenses let Josh read a patrol route from 30 m out "
+                "instead of walking into it, and it is the glass "
+                "the J18.2 shoplift encounter is played by. It "
+                "never runs out; it is not a weapon and never "
+                "becomes one.",
+    },
 }
 
 NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister",
-               "squad_pistol", "flashlight")
+               "squad_pistol", "flashlight", "squad_knife", "binoculars")
 
 
 def weapon_for_beat(beat_id):
@@ -201,8 +230,8 @@ def validate_weapons():
     for mod in (IB, TB, JB):
         for b in mod.BEATS:
             beats[b["id"]] = b
-    check(len(WEAPONS) == 9,
-          "weapons registry has %d entries, expected 9 (3 registry + 6 new)"
+    check(len(WEAPONS) == 11,
+          "weapons registry has %d entries, expected 11 (3 registry + 8 new)"
           % len(WEAPONS))
     check(set(NEW_WEAPONS) <= set(WEAPONS),
           "new weapons %s are not all in the registry" % (NEW_WEAPONS,))
@@ -249,7 +278,7 @@ def validate_weapons():
                   % (wid, w["damage"], w["shooter"],
                      CB.SHOOTERS[w["shooter"]]["damage"]))
     # New weapons only: each unlocks on a different beat.
-    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 6,
+    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 8,
           "new weapons share unlock beats: %s"
           % [WEAPONS[w]["unlock"] for w in NEW_WEAPONS])
     # No weapon unlocks on a forbidden beat.
@@ -289,11 +318,21 @@ def validate_weapons():
           "flashlight hard ammo is not infinite")
     check(effective_damage("flashlight", "hard") == 0.0,
           "flashlight deals damage on hard")
+    check(effective_ammo("squad_knife", "hard") is None,
+          "squad knife hard ammo is not infinite")
+    check(effective_damage("squad_knife", "hard") == 25.0,
+          "squad knife damage is %s on hard, expected 25 (damage "
+          "never scales with difficulty)"
+          % effective_damage("squad_knife", "hard"))
+    check(effective_ammo("binoculars", "hard") is None,
+          "binoculars hard ammo is not infinite")
+    check(effective_damage("binoculars", "hard") == 0.0,
+          "binoculars deal damage on hard")
     return errors
 
 
 def main():
-    print("== weapons: 3 registry firearms + 6 new ==")
+    print("== weapons: 3 registry firearms + 8 new ==")
     errors = validate_weapons()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -305,7 +344,7 @@ def main():
         print("  %s%-14s %-8s dmg %-5s range %-5s ammo %-4s unlock %s"
               % (tag, wid, w["kind"], w["damage"], w["range_cm"],
                  w["ammo"], w["unlock"]))
-    print("PASSED: 9 weapons, tools deal 0, melee infinite, unlocks real, "
+    print("PASSED: 11 weapons, tools deal 0, melee infinite, unlocks real, "
           "ammo scales with difficulty")
     return 0
 

@@ -3964,3 +3964,83 @@ files as SoundWaves, build the 6 audio Blueprints per
 MetaHumans, Echo car, Material Instances, lighting bake, first real
 screenshot. Everything in "Still needs the laptop" from §56 still
 stands.
+
+## §58 — Sprint 4 of the third 10: combat + weapons deepening 5 (Nov 22, 2026)
+
+The five new historic quests had no combat at all, Trial 5 and Trial 6
+had none, and ch. 13b and ch. 18 were still thin. This pass adds 9
+encounters, 2 weapons, a stealth balance kind, and 14 cover points.
+
+**Built:** new `Content/Python/echo_kit/combat_deep5.py` — 9 encounters
+(5 historic .4 puzzle-beat stealth overlays, T5B.3 stealth-to-firefight
+with Rivers' pistol, T6B.3 hold overlay, J13B.1 rig theft, J18.2
+shoplift), same shape as combat_deep4 (`cover`, `detection`,
+`checkpoint`, `tuned()`, `validate_combat_deep5()`). First combat
+module to index the historic beat table — historic chapters H21–H25
+are not in CHAPTER_MAP (field-rig chapters, like the anchors;
+`audit6.NON_CHAPTER_MAP_CHAPTERS` already lists them), so the
+validator allows a chapter in CHAPTER_MAP or in the historic
+registry. `STEALTH_BEATS` guards the H21–H25 .6 beats (already
+stealth — an overlay would double the mechanic); the .4 puzzle beats
+are the targets instead. H23: the boy is never a target, never in
+danger on screen — the agent is after the vial. T5B.3a (the second
+copy) untouched. J18.2 has no patrols — the "guard" is one
+shopkeeper's attention. `TAKEN_BEATS` is the 44-beat union of the
+five earlier modules, cross-checked by the validator.
+
+**Cover:** 14 new points in `combat.py`, two per map, on the seven
+maps that had no cover at all (Frombork, Brno, Paris, Gombe, Silver
+Spring, Trial 5 courthouse, Trial 6 family home). The brief said 6 —
+14 is what seven newly-fought maps actually needed, one pair each;
+the deviation is on the record in `Docs/gameplay-deep-5.md`, not
+hidden in the counts.
+
+**Weapons:** squad knife (melee, 25 dmg, 150 cm, infinite, unlock
+J13B.1) and binoculars (tool, 0 dmg, 3000 cm, infinite, unlock
+J18.2) in `weapons.py` — registry now 11 (3 registry + 8 new).
+**Difficulty:** `ENCOUNTER_BALANCE` gains a third kind, `stealth`,
+whose Hard note states the ammo floor does NOT apply (no firefight);
+`balance_note("spider", ...)` still raises.
+
+**Validators (all offline, no Unreal):**
+- `python3 -m echo_kit.combat_deep5` — PASSED (9 encounters, Hard
+  ammo floor holds: 4 Hard rounds vs 3 Hard enemies on CE5_t5_ruling).
+- `python3 -m echo_kit.weapons` — PASSED (11 weapons). `python3 -m
+  echo_kit.difficulty` — PASSED (3 modes, 3 balance kinds).
+- `echo_validate.py` — PASSED (new `_combat_deep5` section; total
+  encounters 45 → 54, weapons 9 → 11, new weapons 6 → 8, balance
+  kinds 2 → 3, QA pin 324 → 337; the `_combat_deep4` total check
+  now includes CD5).
+- `intro_validate.py` — PASSED. `Kit/tools/mock_run.py` — 0 failures
+  on all targets. `audit6.py` — exit 0, **18 findings, 0 FIX,
+  18 notes** (same shape; audit6 only checks systems-deep
+  encounters). `campaign_walk.py` — PASSED (178 beats, ending The
+  Witness). `deepen_validate` / `deepen3_validate` /
+  `deepen4_validate` — all PASSED. `py_compile` clean.
+- QA cases CD5-01–CD5-09, WP3-01–WP3-02, DF3-01–DF3-02 added, all
+  NOT RUN — **337 distinct QA cases, all NOT RUN**.
+
+**Counts after this tranche:** 758 campaign beats (802 in the data
+with the 44 Rivers interludes), 924 triggers, 64 quests, 188
+subtitled, 176 VO beats / 353 lines, 55 puzzles, 16 traversal
+routes, **54 combat encounters, 11 weapons**, 3 difficulty modes,
+90 texture keys / 24 models / 12 HDRIs, `Imported/` ~355 MB. No new
+beats, maps, chapters, ripples, or gameplay — the encounters are
+overlays on existing beats.
+
+**Also fixed while here:** `Docs/UNREAL-BUILD-GUIDE.md` said 51
+local commits (stale since sprint 3 of the third batch) and 318 QA
+cases (stale since sprint 3) — re-pinned to 53 commits and 337 QA
+cases with the combat re-pin.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 53 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle
+is due after the third batch, per Hunter Nov 22); play CD5-01–CD5-09,
+WP3-01–WP3-02 and DF3-01–DF3-02 in PIE (all NOT RUN); weapon
+Blueprints + firing animations + NPC perception AI. Everything in
+"Still needs the laptop" from §57 still stands.

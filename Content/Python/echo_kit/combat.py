@@ -199,6 +199,62 @@ COVER_POINTS = {
         ("Cover_Desk", (0, 500, 120), "low"),
         ("Cover_Column", (600, -200, 120), "high"),
     ],
+    # Historic Frombork cover (combat deepening 5, Nov 22): the
+    # study desk and the tower parapet, for the observations
+    # encounter (CE5_h21_frombork). Inside the Frombork bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Frombork1543": [
+        ("Cover_StudyDesk", (700, 500, 120), "low"),
+        ("Cover_TowerParapet", (1300, 100, 120), "high"),
+    ],
+    # Historic Brno cover (combat deepening 5, Nov 22): the garden
+    # wall and the potting bench, for the order-of-work encounter
+    # (CE5_h22_brno). Inside the Brno bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Brno1865": [
+        ("Cover_GardenWall", (700, 500, 120), "high"),
+        ("Cover_PottingBench", (1300, 100, 120), "low"),
+    ],
+    # Historic Paris cover (combat deepening 5, Nov 22): the lab
+    # bench and the cabinet, for the vial encounter
+    # (CE5_h23_paris). Inside the Paris bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Paris1885": [
+        ("Cover_LabBench", (700, 500, 120), "low"),
+        ("Cover_Cabinet", (1300, 100, 120), "high"),
+    ],
+    # Historic Gombe cover (combat deepening 5, Nov 22): the fallen
+    # log and the thicket, for the chimps encounter
+    # (CE5_h24_gombe). Inside the Gombe bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Gombe1960": [
+        ("Cover_FallenLog", (700, 500, 120), "low"),
+        ("Cover_Thicket", (1300, 100, 120), "high"),
+    ],
+    # Historic Silver Spring cover (combat deepening 5, Nov 22):
+    # the study desk and the bookshelf, for the order-of-work
+    # encounter (CE5_h25_silver). Inside the Silver Spring bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_SilverSpring1962": [
+        ("Cover_StudyDesk", (700, 500, 120), "low"),
+        ("Cover_Bookshelf", (1300, 100, 120), "high"),
+    ],
+    # Trial 5 courthouse cover (combat deepening 5, Nov 22): the
+    # archive shelf and the court bench, for the ruling encounter
+    # (CE5_t5_ruling). Inside the Trial 5 bounds
+    # (-2000..2000, -1500..1500).
+    "L_Trial5_Courthouse1980s": [
+        ("Cover_ArchiveShelf", (700, -300, 120), "high"),
+        ("Cover_CourtBench", (1300, -700, 120), "low"),
+    ],
+    # Trial 6 family-home cover (combat deepening 5, Nov 22): the
+    # moving van and the porch rail, for the letter encounter
+    # (CE5_t6_letter). Inside the Trial 6 bounds
+    # (-2000..2000, -1500..1500).
+    "L_Trial6_Family1990s": [
+        ("Cover_MovingVan", (-300, -700, 120), "low"),
+        ("Cover_PorchRail", (300, -1200, 120), "high"),
+    ],
 }
 
 
