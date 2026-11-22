@@ -12,11 +12,13 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   and one per anchor era (2008 / 1989 Miami / early-1900s Chicago /
   2010). Bright states are warm and clean; torn states are rain, fire,
   smoke and snow. The rain bed is the most-used sound in the game.
-- **Music cues — 29**, one per story family (gala, funeral,
+- **Music cues — 41**, one per story family (gala, funeral,
   investigation, Trial 1, ripple, hope, surveillance, war, martial,
   no-home, lockdown, convoy, spider, elevator, Miami, epilogue, noir,
   historic, Rivers, Trial 2, march, confrontation, memorial,
-  copernicus, mendel, pasteur, goodall, carson, courthouse).
+  copernicus, mendel, pasteur, goodall, carson, courthouse,
+  euclid, pythagoras, fleming, salk, franklin, wallmap,
+  bell, edison, wrights, earhart, armstrong, safehouse).
   The elevator cue is diegetic (it comes from the elevator speaker,
   and stops when the doors open); the spider cue is silence with one
   note per sweep; the epilogue reuses the gala theme, slower. The
@@ -27,7 +29,13 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   courthouse) were added in the audio deepening 3 sprint (Nov 22),
   one per H21–H25 historic quest plus Trial 5, each wired to its
   quest's arrival beat (H21B.1, H22B.1, H23B.1, H24B.1, H25B.1, T5B.1).
-- **SFX — 61 events**, one per mechanic that already exists: 8 footstep
+  The six after that (euclid, pythagoras, fleming, salk, franklin,
+  wallmap) were added in the audio deepening 4 sprint (Nov 22), one
+  per H26–H30 historic quest plus the wall map (RV7B.3). The six
+  after that (bell, edison, wrights, earhart, armstrong, safehouse)
+  were added in the audio deepening 5 sprint (Nov 22), one per
+  H31–H35 historic quest plus the safe house (Q_S3_APPRENTICE.B6).
+- **SFX — 73 events**, one per mechanic that already exists: 8 footstep
   surfaces (one per map — leaf litter is the eighth, Gombe + Silver
   Spring, no file sourced yet), combat noise (glass +40, trip +25,
   gunshot +100 — the same numbers as `combat.py`), ripple tear,
@@ -37,22 +45,34 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   door creak, gas hiss, match strike, keycard beep, checkpoint, quest
   complete / expired, Echo found, UI select/back, plus the six audio
   deepening 3 events (sewer trickle, school bell, keyboard typing,
-  rainforest birds, forest wind, night village).
+  rainforest birds, forest wind, night village), plus the six audio
+  deepening 4 events (ink pen scratch, harp harmonics, water
+  bubbling, children at play, liquid pour, metal locker door), plus
+  the six audio deepening 5 events (telephone ring, steam engine,
+  dune breeze, airplane cabin, morse beeps, fireplace burning).
 - **Mixing:** dialogue ducks music −12 dB while a choice is open,
   −6 dB while a line plays; the gala speech ducks the crowd −9 dB.
-- **VO placeholders — 114 beats / 229 lines**, built from the
+  Audio deepening 5 adds the mix table (`audio_mix.py`): a per-map
+  ambient level (low / medium / high — a relative design value, not
+  a dB number) and a ducking rule per map, plus a loudness label per
+  music cue (quiet / moderate / loud — also design intent, not a
+  measured peak, since the cues are library music to be sourced, not
+  files on disk). The validator pins that every label is one of the
+  three and that no map carries two loud cues at once; the only loud
+  cues are the convoy chase and lockdown, on different maps.
+- **VO placeholders — 246 beats / 493 lines**, built from the
   dialogue tables, so the VO list can never drift from the script.
   Status on every line: "placeholder — no recording yet". No
   recording exists. The VO *script* (`Docs/vo-script.md`,
-  `vo_script.py`) writes full spoken lines for all 108 of those beats
-  (229 lines, scripted, no recording) — complete since the sprint-3
+  `vo_script.py`) writes full spoken lines for all 246 of those beats
+  (493 lines, scripted, no recording) — complete since the sprint-3
   VO completion pass, which also fixed the speaker parser for
   `(Flag: ...)` suffixes and bare "FAR:" responses.
 - **Audio Blueprints (laptop):** 6 — `MS_ECHO_Ambience`,
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
 
-### Actually sourced audio — 28 files, on disk
+### Actually sourced audio — 34 files, on disk
 
 `Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
 verified against the Commons API, full record in
@@ -82,6 +102,12 @@ verified against the Commons API, full record in
 | `rainforest_walk.ogg` | A rainforest walk with birdsong — Gombe 1960 (H24B.1) | 30.51 s |
 | `forest_ambience.ogg` | Forest ambience, birds + crow + wind — Frombork (H21B.1), Brno (H22B.1) | 123.43 s |
 | `country_night.ogg` | Night village ambience — the hub after dark, the S3a candlelit room (J13C.1) | 33.83 s |
+| `telephone_ring.ogg` | Telephone ring — Bell's workshop (H31B.7); the file is a modern touch-tone dial and the earpiece ring, the game uses the ring only | 40.12 s |
+| `steam_engine.ogg` | Steam engine driving the dynamo — the Menlo Park yard (H32B.2) | 45.40 s |
+| `dune_breeze.ogg` | Gentle breeze with blackcap and chaffinch — the Kitty Hawk dunes (H33B.1) | 32.55 s |
+| `airplane_cabin.ogg` | Cabin drone of a propeller airplane — the Vega (H34B.2) | 20.01 s |
+| `morse_beeps.ogg` | Radio beeps — the lunar module's radio (H35B.2); the beeps spell "morse code", used as beeps, not a message | 6.33 s |
+| `fireplace_burning.ogg` | Dry grass burning in an open fireplace — the safe-house hearth (L_Josh_FAR) | 25.50 s |
 
 Downloaded from Wikimedia Commons without a login. One file
 (`applause.ogg`) first came down as an HTML error page — it was
@@ -105,7 +131,7 @@ Commons API exactly. One file found and **rejected**:
 `File:Bones breaking wood fire ice crackling.ogg` is a composite of
 bone-breaking, wood, fire and ice sounds — using it as a fire
 crackle would put bone-breaking sounds in the game; public domain,
-not in the repo. Audio deepening 4 (Nov 22): the same rate-limit again — all six files came down through the Wayback Machine mirror of the same Commons files, SHA-1s matching the Commons API exactly. Five files found and **rejected**: `File:WWS Typewriter.ogg` (CC BY 4.0), `File:1997AccordSE enginestart.ogg` (CC0), `File:Slam closet door (Gravity Sound).wav` (CC BY 4.0), `File:Chalkboard-writing.ogg` (CC0), and `File:Ambient sound children playing in a park 2026-05-19.oga` (CC BY-SA 4.0) — none is public domain, so none was downloaded, per the repo's public-domain-only rule. Two more public-domain files were verified and left for a later sprint: `File:Starting a car and driving.ogg` (the Echo dashboard) and `File:Boat by a wharf 1.ogg` (the Alexandria harbour). Durations in the table are ffprobe on the files
+not in the repo. Audio deepening 4 (Nov 22): the same rate-limit again — all six files came down through the Wayback Machine mirror of the same Commons files, SHA-1s matching the Commons API exactly. Five files found and **rejected**: `File:WWS Typewriter.ogg` (CC BY 4.0), `File:1997AccordSE enginestart.ogg` (CC0), `File:Slam closet door (Gravity Sound).wav` (CC BY 4.0), `File:Chalkboard-writing.ogg` (CC0), and `File:Ambient sound children playing in a park 2026-05-19.oga` (CC BY-SA 4.0) — none is public domain, so none was downloaded, per the repo's public-domain-only rule. Two more public-domain files were verified and left for a later sprint: `File:Starting a car and driving.ogg` (the Echo dashboard) and `File:Boat by a wharf 1.ogg` (the Alexandria harbour). Audio deepening 5 (Nov 22): the same rate-limit again — five of the six files came down through the Wayback Machine mirror of the same Commons files (steam_engine needed the dated Wayback snapshot 20260831171029; fireplace_burning came down direct), SHA-1s matching the Commons API exactly. Fifteen files found and **rejected**: `File:Quindar tones.ogg` (CC BY-SA 3.0), `File:Quindar Opening.ogg` (CC BY-SA 4.0), `File:Fire burning.ogg` (CC BY-SA 4.0), `File:Dynamo.ogg` (CC BY-SA 4.0), `File:Motor.ogg` (CC BY-SA 4.0), `File:Tatra RT6N1 Engine Sound.ogg` (CC BY-SA 4.0), `File:Wind in Swedish pine forest at 25 mps.ogg` (CC BY-SA 4.0), `File:20221229 - Abisko Turiststation at night - Wind and snow.wav` (CC BY-SA 4.0), `File:Rain and wind in London 2026 08 28.wav` (CC BY-SA 4.0), `File:Larus argentatus - European Herring Gull XC436943.mp3` (CC BY-SA 4.0), `File:FlightBeem.ogg` (CC BY 4.0), `File:Kettle whistle.ogg` (CC BY-SA 3.0), `File:Tea kettle whistle.ogg` (CC BY-SA 4.0), `File:Can opener.ogg` (CC BY-SA 3.0), `File:Match.ogg` (CC BY-SA 4.0) — none is public domain, so none was downloaded. `File:Radio.ogg` is public domain but is a spoken pronunciation of the word "radio", not a sound effect, so it is not in the repo either. Four more public-domain files were verified and left for a later sprint: `File:Gull 1.ogg` and `File:Gull 2.ogg` (herring gulls, the Kitty Hawk beach layer), `File:Sound in air plane 1.ogg` (the cabin drone with a computer hum in the recording — take 2 is the clean one), and `File:Sputnik.ogg` (a beep signal whose Commons description is blank and whose provenance is hedged as "possible ... labeled as Sputnik", so it is not used). Durations in the table are ffprobe on the files
 as downloaded (the PDSounds mp3 metadata disagrees by a few seconds
 on two of them — the ogg on Commons is the file here). The five new
 H21–H25 historic maps now have footstep surfaces (Frombork and Brno:
@@ -113,12 +139,16 @@ concrete; Paris lab: metal; Gombe and Silver Spring: the new
 `footstep_leaves` event, no file sourced yet). The five new H26–H30
 historic maps now have footstep surfaces too (Alexandria and Croton:
 concrete; London 1928 lab: metal; Pittsburgh trial hall: wood;
-London 1953 darkroom: concrete). OGG Vorbis: the editor converts
+London 1953 darkroom: concrete). The five new H31–H35 historic maps
+now have footstep surfaces too (Boston workshop and Menlo Park lab:
+wood; Harbour Grace quay: concrete; Kitty Hawk dunes and the Moon:
+the snow-crunch event stands in for dune sand and regolith until a
+file is sourced — flagged as a stand-in, not a match). OGG Vorbis: the editor converts
 on import. The 17 MB `waves.ogg` (287 s) is the largest audio file
 in the repo; if the packaged build's audio budget bites, it is the
 first file to trim or loop-cut, not a file to re-source. Largest new
-file this pass is 1.7 MB (`lab_bubbling.ogg`); total sourced audio
-is now 49.9 MB across 28 files.
+file this pass is 2.1 MB (`telephone_ring.ogg`); total sourced audio
+is now 54.1 MB across 34 files.
 
 ### Still to pull (not downloaded, not claimed)
 

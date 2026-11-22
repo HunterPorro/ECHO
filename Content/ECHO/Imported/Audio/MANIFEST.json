@@ -1,289 +1,355 @@
 {
-  "files": [
-    {
-      "artist": "ezwa (via PDSounds record 683)",
-      "commons_title": "File:Rain and thunder (1).ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder_(1).ogg",
-      "duration_s": 60.08,
-      "file": "rain_and_thunder.ogg",
-      "licence": "Public domain",
-      "sha1": "ad98b084834bc479e118e40ce3643103f314ee84",
-      "size_bytes": 771989,
-      "used_for": "rain_heavy / thunder ambience bed \u2014 S2, A2008, the funeral (audio.AMBIENCE rain beds)"
-    },
-    {
-      "commons_title": "File:Applause i.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Applause_i.ogg",
-      "duration_s": 17.29,
-      "file": "applause.ogg",
-      "licence": "Public domain",
-      "sha1": "877df2562ba3fdd8dd26c87394e4e0f3357457c9",
-      "size_bytes": 545571,
-      "used_for": "applause \u2014 the gala reveal, P03 (audio.SFX_EVENTS['applause'])"
-    },
-    {
-      "commons_title": "File:Slow starting applause.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Slow_starting_applause.ogg",
-      "duration_s": 37.41,
-      "file": "slow_applause.ogg",
-      "licence": "Public domain",
-      "sha1": "7396f29d935ad3f046dcd023a6774921780c87d8",
-      "size_bytes": 1413367,
-      "used_for": "applause, slow build \u2014 the gala speech, P02 (audio.SFX_EVENTS['applause'])"
-    },
-    {
-      "file": "rain_1.ogg",
-      "commons_title": "File:Rain (1).ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg",
-      "duration_s": 44.96,
-      "size_bytes": 585522,
-      "sha1": "893284b4d41ea06c68133e46f12af29b506ea640",
-      "licence": "Public domain",
-      "used_for": "rain_heavy / rain bed, second take \u2014 S2, A2008, the funeral (R02)"
-    },
-    {
-      "file": "rain_veranda.ogg",
-      "commons_title": "File:Rain on a veranda and t.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg",
-      "duration_s": 29.99,
-      "size_bytes": 395253,
-      "sha1": "e68b23b59b2a7c75400701f7b548fba4b962599f",
-      "licence": "Public domain",
-      "used_for": "rain_roof \u2014 rain on a roof, the funeral (R02), the veranda (A2010)"
-    },
-    {
-      "file": "squeaky_door.ogg",
-      "commons_title": "File:Squeaky door.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
-      "duration_s": 8.49,
-      "size_bytes": 96166,
-      "sha1": "b41e4e0fec2bfa32e926ef16177727fa53132803",
-      "licence": "Public domain",
-      "used_for": "door_squeak \u2014 the killers' house (A02), the sewer door (ch. 11)"
-    },
-    {
-      "file": "book_paper_pages.ogg",
-      "commons_title": "File:Book paper pages assorted.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Book_paper_pages_assorted.ogg",
-      "duration_s": 77.95,
-      "size_bytes": 2474211,
-      "sha1": "cdd0f8c62a767f43d9acbeba9ae214492921bf2f",
-      "licence": "Public domain",
-      "used_for": "paper_pages \u2014 the journal, the Ledger, ui_select / ui_back"
-    },
-    {
-      "file": "clapping_hurray.ogg",
-      "commons_title": "File:Clapping hurray.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg",
-      "duration_s": 11.62,
-      "size_bytes": 228677,
-      "sha1": "f215f4bb86e104d19c1d04f26cb2b09cf876bb64",
-      "licence": "Public domain",
-      "used_for": "crowd_cheer \u2014 the gala reveal (P03), the protest cheer (Q_HUB_RECRUIT.B2)"
-    },
-    {
-      "file": "civil_defense_siren.ogg",
-      "commons_title": "File:Civil-defense-siren-constant.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Civil-defense-siren-constant.ogg",
-      "duration_s": 75.63,
-      "size_bytes": 713950,
-      "sha1": "631024f40a85bc2501e7afd12abfb76ede543fb9",
-      "licence": "Public domain",
-      "used_for": "siren_wail \u2014 lockdown S4, martial-law loudspeakers (J15.1)"
-    },
-    {
-      "file": "binging_glass.ogg",
-      "commons_title": "File:Binging glass.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Binging_glass.ogg",
-      "duration_s": 65.62,
-      "size_bytes": 922396,
-      "sha1": "6dc71d3fa58bbe10001fd8d3199add30facaf101",
-      "licence": "Public domain",
-      "used_for": "glass_ring \u2014 the gala toast (P01)"
-    },
-    {
-      "file": "clock_ticking.ogg",
-      "commons_title": "File:Clock ticking.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
-      "duration_s": 18.05,
-      "size_bytes": 504069,
-      "sha1": "d50a33931b3cb1217b41357b1601d3865c340ca5",
-      "licence": "Public domain",
-      "used_for": "clock_tick \u2014 the investigation board (R03), the Trial 1 wait (B01), Rivers' office (RV1B.1)"
-    },
-    {
-      "file": "fireworks.ogg",
-      "commons_title": "File:Fireworks.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Fireworks.ogg",
-      "duration_s": 102.87,
-      "size_bytes": 5565483,
-      "sha1": "7561ee4d079ea588141e36854e8c586920e8afa0",
-      "licence": "Public domain",
-      "used_for": "fireworks_burst \u2014 the restored-morning celebration (S5), the unveiling again (JE.9)"
-    },
-    {
-      "file": "church_bells.oga",
-      "commons_title": "File:Church bells.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Church_bells.ogg",
-      "duration_s": 48.2,
-      "size_bytes": 1187871,
-      "sha1": "f9a8bbc34d66d842f12205d76fbfe14a1d7de628",
-      "licence": "Public domain",
-      "used_for": "church_bells \u2014 the funeral (R02), the memorial (JE.7). Commons file is .oga, kept as .oga"
-    },
-    {
-      "file": "rain_thunder_2.ogg",
-      "commons_title": "File:Rain and thunder.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
-      "duration_s": 18.9,
-      "size_bytes": 226945,
-      "sha1": "5cee3290a09118a6d2fcdcbaa17f451f9ec09499",
-      "licence": "Public domain",
-      "used_for": "storm_bed \u2014 rain + thunder, second take, the S2 storm bed variation, Trial 1 (B01)"
-    },
-    {
-      "file": "waves.ogg",
-      "commons_title": "File:Waves.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Waves.ogg",
-      "duration_s": 287.0,
-      "size_bytes": 17407459,
-      "sha1": "45b52a155db0b8bb22ce0ca8a5617acfa5d7a30f",
-      "licence": "Public domain",
-      "used_for": "waves_shore \u2014 lake-shore water, the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). 17 MB, the largest audio file in the repo"
-    },
-    {
-      "file": "rain_against_window.ogg",
-      "commons_title": "File:Rain against the window.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg",
-      "duration_s": 81.66,
-      "size_bytes": 1208332,
-      "sha1": "9d37ead83781913c95c026559a9ea3490c765d72",
-      "licence": "Public domain",
-      "used_for": "rain_window \u2014 rain against a window, Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)"
-    },
-    {
-      "file": "water_trickling.ogg",
-      "commons_title": "File:Water flowing pouring trickling.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Water_flowing_pouring_trickling.ogg",
-      "duration_s": 96.29,
-      "size_bytes": 4765503,
-      "sha1": "4a302adbb0f1382c2d0d2ce7f13f204f264bc3ea",
-      "licence": "Public domain",
-      "used_for": "sewer_trickle \u2014 trickling water, the sewers (L_Josh_Sewers, J11.3), the storm drain (Q_LAB_SEWER)"
-    },
-    {
-      "file": "school_bell.ogg",
-      "commons_title": "File:Old school bell 1.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Old_school_bell_1.ogg",
-      "duration_s": 20.4,
-      "size_bytes": 337619,
-      "sha1": "a85b2c0cfc2f60418450b3861dd552fb40d16c9a",
-      "licence": "Public domain",
-      "used_for": "school_bell \u2014 an old school bell, the Miami High hallway (L_Miami1989, J18.1)"
-    },
-    {
-      "file": "keyboard_typing.ogg",
-      "commons_title": "File:Computer keyboard.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Computer_keyboard.ogg",
-      "duration_s": 83.72,
-      "size_bytes": 1615356,
-      "sha1": "74eabd77565132444bb40b408f55d95e4f602fe7",
-      "licence": "Public domain",
-      "used_for": "keyboard_typing \u2014 fast copy-typing, Rivers' office (L_Rivers_Office, RV1B.1)"
-    },
-    {
-      "file": "rainforest_walk.ogg",
-      "commons_title": "File:Walk in the rainforest.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Walk_in_the_rainforest.ogg",
-      "duration_s": 30.51,
-      "size_bytes": 460110,
-      "sha1": "b41f85c9757c04061b9b4fa264d5fd58d0a29041",
-      "licence": "Public domain",
-      "used_for": "rainforest_birds \u2014 a rainforest walk with birdsong, Gombe 1960 (L_Historic_Gombe1960, H24B.1)"
-    },
-    {
-      "file": "forest_ambience.ogg",
-      "commons_title": "File:20090610 0 ambience.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg",
-      "duration_s": 123.43,
-      "size_bytes": 3467115,
-      "sha1": "981f161f9e1a5749bf5da8e37c7f37b892afe7cc",
-      "licence": "Public domain",
-      "used_for": "forest_wind \u2014 forest ambience (birds, crow, wind), Frombork 1543 (H21B.1), Brno 1865 (H22B.1). Longest historic bed at 123 s"
-    },
-    {
-      "file": "country_night.ogg",
-      "commons_title": "File:Country night noise.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg",
-      "duration_s": 33.83,
-      "size_bytes": 415104,
-      "sha1": "998b4decaa029d8e81edcb8a3b39ee69bfa7da79",
-      "licence": "Public domain",
-      "used_for": "night_village \u2014 night village ambience, the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)"
-    },
-    {
-      "file": "inkpen_scratch.ogg",
-      "commons_title": "File:Writing with inkpen.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Writing_with_inkpen.ogg",
-      "duration_s": 19.96,
-      "size_bytes": 556034,
-      "sha1": "47abdaffef15b90d1d7679fc4c2f76ccaf4ee487",
-      "licence": "Public domain",
-      "used_for": "inkpen_scratch \u2014 an ink pen scratching, the Alexandria library (L_Historic_Alexandria300, H26B.2)"
-    },
-    {
-      "file": "harp_harmonics.oga",
-      "commons_title": "File:String harmonic overtones on a harp.oga",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:String_harmonic_overtones_on_a_harp.oga",
-      "duration_s": 9.92,
-      "size_bytes": 165544,
-      "sha1": "2c6a117122d8f86953f510c8fb67cf83b453693c",
-      "licence": "Public domain",
-      "used_for": "harp_harmonics \u2014 harp harmonics, the Croton school (L_Historic_Croton530, H27B.2)"
-    },
-    {
-      "file": "lab_bubbling.ogg",
-      "commons_title": "File:Water bubbles chortling.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Water_bubbles_chortling.ogg",
-      "duration_s": 51.36,
-      "size_bytes": 1663558,
-      "sha1": "4813fa2478e298908ed44dd74735d547321dea8d",
-      "licence": "Public domain",
-      "used_for": "lab_bubbling \u2014 water bubbling, the cultures in Fleming's lab (L_Historic_London1928, H28B.2)"
-    },
-    {
-      "file": "playground_kids.ogg",
-      "commons_title": "File:Douzen kids on playground.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Douzen_kids_on_playground.ogg",
-      "duration_s": 48.85,
-      "size_bytes": 1246265,
-      "sha1": "1ab72be839108968722f29f7999a58593fde21de",
-      "licence": "Public domain",
-      "used_for": "playground_kids \u2014 a dozen children at play, the Pittsburgh trial hall (L_Historic_Pittsburgh1955, H29B.2)"
-    },
-    {
-      "file": "darkroom_pour.ogg",
-      "commons_title": "File:Pouring water in mug in sink.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Pouring_water_in_mug_in_sink.ogg",
-      "duration_s": 22.23,
-      "size_bytes": 620191,
-      "sha1": "92c643d725523ce440015b42d30b5702fc0da2bd",
-      "licence": "Public domain",
-      "used_for": "darkroom_pour \u2014 liquid poured, the darkroom trays (L_Historic_London1953, H30B.2)"
-    },
-    {
-      "file": "locker_door_metal.ogg",
-      "commons_title": "File:Metal cabinet door jarring.ogg",
-      "commons_url": "https://commons.wikimedia.org/wiki/File:Metal_cabinet_door_jarring.ogg",
-      "duration_s": 12.8,
-      "size_bytes": 334059,
-      "sha1": "6c87e257e7b2dab94605ab69d0dcc8df2449f144",
-      "licence": "Public domain",
-      "used_for": "locker_door_metal \u2014 a metal cabinet door jarring, the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop"
-    }
-  ],
-  "licence": "Public domain (all 28 files)",
-  "licence_verified": "2026-11-22, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
-  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren. Audio deepening 3 (Nov 22): 6 more files the same way \u2014 all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. One file found and REJECTED: File:Bones breaking wood fire ice crackling.ogg is a composite of bone-breaking, wood, fire and ice sounds \u2014 using it as a 'fire crackle' would put bone-breaking sounds in the game. Largest single new file is 4.8 MB (water_trickling); the 17 MB waves.ogg is still the largest file in the repo and still the first to trim if the audio budget bites. Audio deepening 4 (Nov 22): 6 more files the same way -- all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. Five files found and REJECTED: File:WWS Typewriter.ogg (CC BY 4.0), File:1997AccordSE enginestart.ogg (CC0), File:Slam closet door (Gravity Sound).wav (CC BY 4.0), File:Chalkboard-writing.ogg (CC0), File:Ambient sound children playing in a park 2026-05-19.oga (CC BY-SA 4.0) -- none is public domain, so none was downloaded, per the repo's public-domain-only rule. Largest single new file is 1.7 MB (lab_bubbling); the 17 MB waves.ogg is still the largest file in the repo.",
-  "source": "Wikimedia Commons"
+ "files": [
+  {
+   "artist": "ezwa (via PDSounds record 683)",
+   "commons_title": "File:Rain and thunder (1).ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder_(1).ogg",
+   "duration_s": 60.08,
+   "file": "rain_and_thunder.ogg",
+   "licence": "Public domain",
+   "sha1": "ad98b084834bc479e118e40ce3643103f314ee84",
+   "size_bytes": 771989,
+   "used_for": "rain_heavy / thunder ambience bed — S2, A2008, the funeral (audio.AMBIENCE rain beds)"
+  },
+  {
+   "commons_title": "File:Applause i.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Applause_i.ogg",
+   "duration_s": 17.29,
+   "file": "applause.ogg",
+   "licence": "Public domain",
+   "sha1": "877df2562ba3fdd8dd26c87394e4e0f3357457c9",
+   "size_bytes": 545571,
+   "used_for": "applause — the gala reveal, P03 (audio.SFX_EVENTS['applause'])"
+  },
+  {
+   "commons_title": "File:Slow starting applause.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Slow_starting_applause.ogg",
+   "duration_s": 37.41,
+   "file": "slow_applause.ogg",
+   "licence": "Public domain",
+   "sha1": "7396f29d935ad3f046dcd023a6774921780c87d8",
+   "size_bytes": 1413367,
+   "used_for": "applause, slow build — the gala speech, P02 (audio.SFX_EVENTS['applause'])"
+  },
+  {
+   "file": "rain_1.ogg",
+   "commons_title": "File:Rain (1).ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_(1).ogg",
+   "duration_s": 44.96,
+   "size_bytes": 585522,
+   "sha1": "893284b4d41ea06c68133e46f12af29b506ea640",
+   "licence": "Public domain",
+   "used_for": "rain_heavy / rain bed, second take — S2, A2008, the funeral (R02)"
+  },
+  {
+   "file": "rain_veranda.ogg",
+   "commons_title": "File:Rain on a veranda and t.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg",
+   "duration_s": 29.99,
+   "size_bytes": 395253,
+   "sha1": "e68b23b59b2a7c75400701f7b548fba4b962599f",
+   "licence": "Public domain",
+   "used_for": "rain_roof — rain on a roof, the funeral (R02), the veranda (A2010)"
+  },
+  {
+   "file": "squeaky_door.ogg",
+   "commons_title": "File:Squeaky door.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Squeaky_door.ogg",
+   "duration_s": 8.49,
+   "size_bytes": 96166,
+   "sha1": "b41e4e0fec2bfa32e926ef16177727fa53132803",
+   "licence": "Public domain",
+   "used_for": "door_squeak — the killers' house (A02), the sewer door (ch. 11)"
+  },
+  {
+   "file": "book_paper_pages.ogg",
+   "commons_title": "File:Book paper pages assorted.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Book_paper_pages_assorted.ogg",
+   "duration_s": 77.95,
+   "size_bytes": 2474211,
+   "sha1": "cdd0f8c62a767f43d9acbeba9ae214492921bf2f",
+   "licence": "Public domain",
+   "used_for": "paper_pages — the journal, the Ledger, ui_select / ui_back"
+  },
+  {
+   "file": "clapping_hurray.ogg",
+   "commons_title": "File:Clapping hurray.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg",
+   "duration_s": 11.62,
+   "size_bytes": 228677,
+   "sha1": "f215f4bb86e104d19c1d04f26cb2b09cf876bb64",
+   "licence": "Public domain",
+   "used_for": "crowd_cheer — the gala reveal (P03), the protest cheer (Q_HUB_RECRUIT.B2)"
+  },
+  {
+   "file": "civil_defense_siren.ogg",
+   "commons_title": "File:Civil-defense-siren-constant.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Civil-defense-siren-constant.ogg",
+   "duration_s": 75.63,
+   "size_bytes": 713950,
+   "sha1": "631024f40a85bc2501e7afd12abfb76ede543fb9",
+   "licence": "Public domain",
+   "used_for": "siren_wail — lockdown S4, martial-law loudspeakers (J15.1)"
+  },
+  {
+   "file": "binging_glass.ogg",
+   "commons_title": "File:Binging glass.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Binging_glass.ogg",
+   "duration_s": 65.62,
+   "size_bytes": 922396,
+   "sha1": "6dc71d3fa58bbe10001fd8d3199add30facaf101",
+   "licence": "Public domain",
+   "used_for": "glass_ring — the gala toast (P01)"
+  },
+  {
+   "file": "clock_ticking.ogg",
+   "commons_title": "File:Clock ticking.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Clock_ticking.ogg",
+   "duration_s": 18.05,
+   "size_bytes": 504069,
+   "sha1": "d50a33931b3cb1217b41357b1601d3865c340ca5",
+   "licence": "Public domain",
+   "used_for": "clock_tick — the investigation board (R03), the Trial 1 wait (B01), Rivers' office (RV1B.1)"
+  },
+  {
+   "file": "fireworks.ogg",
+   "commons_title": "File:Fireworks.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Fireworks.ogg",
+   "duration_s": 102.87,
+   "size_bytes": 5565483,
+   "sha1": "7561ee4d079ea588141e36854e8c586920e8afa0",
+   "licence": "Public domain",
+   "used_for": "fireworks_burst — the restored-morning celebration (S5), the unveiling again (JE.9)"
+  },
+  {
+   "file": "church_bells.oga",
+   "commons_title": "File:Church bells.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Church_bells.ogg",
+   "duration_s": 48.2,
+   "size_bytes": 1187871,
+   "sha1": "f9a8bbc34d66d842f12205d76fbfe14a1d7de628",
+   "licence": "Public domain",
+   "used_for": "church_bells — the funeral (R02), the memorial (JE.7). Commons file is .oga, kept as .oga"
+  },
+  {
+   "file": "rain_thunder_2.ogg",
+   "commons_title": "File:Rain and thunder.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg",
+   "duration_s": 18.9,
+   "size_bytes": 226945,
+   "sha1": "5cee3290a09118a6d2fcdcbaa17f451f9ec09499",
+   "licence": "Public domain",
+   "used_for": "storm_bed — rain + thunder, second take, the S2 storm bed variation, Trial 1 (B01)"
+  },
+  {
+   "file": "waves.ogg",
+   "commons_title": "File:Waves.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Waves.ogg",
+   "duration_s": 287.0,
+   "size_bytes": 17407459,
+   "sha1": "45b52a155db0b8bb22ce0ca8a5617acfa5d7a30f",
+   "licence": "Public domain",
+   "used_for": "waves_shore — lake-shore water, the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). 17 MB, the largest audio file in the repo"
+  },
+  {
+   "file": "rain_against_window.ogg",
+   "commons_title": "File:Rain against the window.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Rain_against_the_window.ogg",
+   "duration_s": 81.66,
+   "size_bytes": 1208332,
+   "sha1": "9d37ead83781913c95c026559a9ea3490c765d72",
+   "licence": "Public domain",
+   "used_for": "rain_window — rain against a window, Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)"
+  },
+  {
+   "file": "water_trickling.ogg",
+   "commons_title": "File:Water flowing pouring trickling.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Water_flowing_pouring_trickling.ogg",
+   "duration_s": 96.29,
+   "size_bytes": 4765503,
+   "sha1": "4a302adbb0f1382c2d0d2ce7f13f204f264bc3ea",
+   "licence": "Public domain",
+   "used_for": "sewer_trickle — trickling water, the sewers (L_Josh_Sewers, J11.3), the storm drain (Q_LAB_SEWER)"
+  },
+  {
+   "file": "school_bell.ogg",
+   "commons_title": "File:Old school bell 1.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Old_school_bell_1.ogg",
+   "duration_s": 20.4,
+   "size_bytes": 337619,
+   "sha1": "a85b2c0cfc2f60418450b3861dd552fb40d16c9a",
+   "licence": "Public domain",
+   "used_for": "school_bell — an old school bell, the Miami High hallway (L_Miami1989, J18.1)"
+  },
+  {
+   "file": "keyboard_typing.ogg",
+   "commons_title": "File:Computer keyboard.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Computer_keyboard.ogg",
+   "duration_s": 83.72,
+   "size_bytes": 1615356,
+   "sha1": "74eabd77565132444bb40b408f55d95e4f602fe7",
+   "licence": "Public domain",
+   "used_for": "keyboard_typing — fast copy-typing, Rivers' office (L_Rivers_Office, RV1B.1)"
+  },
+  {
+   "file": "rainforest_walk.ogg",
+   "commons_title": "File:Walk in the rainforest.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Walk_in_the_rainforest.ogg",
+   "duration_s": 30.51,
+   "size_bytes": 460110,
+   "sha1": "b41f85c9757c04061b9b4fa264d5fd58d0a29041",
+   "licence": "Public domain",
+   "used_for": "rainforest_birds — a rainforest walk with birdsong, Gombe 1960 (L_Historic_Gombe1960, H24B.1)"
+  },
+  {
+   "file": "forest_ambience.ogg",
+   "commons_title": "File:20090610 0 ambience.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg",
+   "duration_s": 123.43,
+   "size_bytes": 3467115,
+   "sha1": "981f161f9e1a5749bf5da8e37c7f37b892afe7cc",
+   "licence": "Public domain",
+   "used_for": "forest_wind — forest ambience (birds, crow, wind), Frombork 1543 (H21B.1), Brno 1865 (H22B.1). Longest historic bed at 123 s"
+  },
+  {
+   "file": "country_night.ogg",
+   "commons_title": "File:Country night noise.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg",
+   "duration_s": 33.83,
+   "size_bytes": 415104,
+   "sha1": "998b4decaa029d8e81edcb8a3b39ee69bfa7da79",
+   "licence": "Public domain",
+   "used_for": "night_village — night village ambience, the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)"
+  },
+  {
+   "file": "inkpen_scratch.ogg",
+   "commons_title": "File:Writing with inkpen.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Writing_with_inkpen.ogg",
+   "duration_s": 19.96,
+   "size_bytes": 556034,
+   "sha1": "47abdaffef15b90d1d7679fc4c2f76ccaf4ee487",
+   "licence": "Public domain",
+   "used_for": "inkpen_scratch — an ink pen scratching, the Alexandria library (L_Historic_Alexandria300, H26B.2)"
+  },
+  {
+   "file": "harp_harmonics.oga",
+   "commons_title": "File:String harmonic overtones on a harp.oga",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:String_harmonic_overtones_on_a_harp.oga",
+   "duration_s": 9.92,
+   "size_bytes": 165544,
+   "sha1": "2c6a117122d8f86953f510c8fb67cf83b453693c",
+   "licence": "Public domain",
+   "used_for": "harp_harmonics — harp harmonics, the Croton school (L_Historic_Croton530, H27B.2)"
+  },
+  {
+   "file": "lab_bubbling.ogg",
+   "commons_title": "File:Water bubbles chortling.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Water_bubbles_chortling.ogg",
+   "duration_s": 51.36,
+   "size_bytes": 1663558,
+   "sha1": "4813fa2478e298908ed44dd74735d547321dea8d",
+   "licence": "Public domain",
+   "used_for": "lab_bubbling — water bubbling, the cultures in Fleming's lab (L_Historic_London1928, H28B.2)"
+  },
+  {
+   "file": "playground_kids.ogg",
+   "commons_title": "File:Douzen kids on playground.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Douzen_kids_on_playground.ogg",
+   "duration_s": 48.85,
+   "size_bytes": 1246265,
+   "sha1": "1ab72be839108968722f29f7999a58593fde21de",
+   "licence": "Public domain",
+   "used_for": "playground_kids — a dozen children at play, the Pittsburgh trial hall (L_Historic_Pittsburgh1955, H29B.2)"
+  },
+  {
+   "file": "darkroom_pour.ogg",
+   "commons_title": "File:Pouring water in mug in sink.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Pouring_water_in_mug_in_sink.ogg",
+   "duration_s": 22.23,
+   "size_bytes": 620191,
+   "sha1": "92c643d725523ce440015b42d30b5702fc0da2bd",
+   "licence": "Public domain",
+   "used_for": "darkroom_pour — liquid poured, the darkroom trays (L_Historic_London1953, H30B.2)"
+  },
+  {
+   "file": "locker_door_metal.ogg",
+   "commons_title": "File:Metal cabinet door jarring.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Metal_cabinet_door_jarring.ogg",
+   "duration_s": 12.8,
+   "size_bytes": 334059,
+   "sha1": "6c87e257e7b2dab94605ab69d0dcc8df2449f144",
+   "licence": "Public domain",
+   "used_for": "locker_door_metal — a metal cabinet door jarring, the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop"
+  },
+  {
+   "artist": "Dsw4",
+   "commons_title": "File:Telephone.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Telephone.ogg",
+   "duration_s": 40.12,
+   "file": "telephone_ring.ogg",
+   "licence": "Public domain",
+   "sha1": "136cf831c043da0cc621d743b1688a744c27ed98",
+   "size_bytes": 2112257,
+   "used_for": "The telephone ring — Bell's workshop (L_Historic_Boston1876, H31B.7). The file is a modern touch-tone dial and the earpiece ring; the game uses the ring only."
+  },
+  {
+   "artist": "aradlaw (via PDSounds record 632)",
+   "commons_title": "File:Steam engine.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Steam_engine.ogg",
+   "duration_s": 45.4,
+   "file": "steam_engine.ogg",
+   "licence": "Public domain",
+   "sha1": "f333a0a1c0375c64b184b4d38fe53437b157fa40",
+   "size_bytes": 900329,
+   "used_for": "The steam engine driving the dynamo — the Menlo Park yard (L_Historic_MenloPark1879, H32B.2)."
+  },
+  {
+   "artist": "ezwa",
+   "commons_title": "File:Gentle breeze and birds singing.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg",
+   "duration_s": 32.55,
+   "file": "dune_breeze.ogg",
+   "licence": "Public domain",
+   "sha1": "8a88bdb353adb8361e04e65f4db5fec671352ccf",
+   "size_bytes": 422735,
+   "used_for": "A gentle breeze with blackcap and chaffinch — the Kitty Hawk dunes (L_Historic_KittyHawk1903, H33B.1)."
+  },
+  {
+   "artist": "ezwa (via PDSounds record 460)",
+   "commons_title": "File:Sound in air plane 2.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Sound_in_air_plane_2.ogg",
+   "duration_s": 20.01,
+   "file": "airplane_cabin.ogg",
+   "licence": "Public domain",
+   "sha1": "fdc251883198a18ef88d2c91ecff139aaa13ad8c",
+   "size_bytes": 281199,
+   "used_for": "The cabin drone of a propeller airplane — the Vega (L_Historic_HarbourGrace1932, H34B.2)."
+  },
+  {
+   "artist": "Koen Timmermans",
+   "commons_title": "File:Morse code.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Morse_code.ogg",
+   "duration_s": 6.33,
+   "file": "morse_beeps.ogg",
+   "licence": "Public domain",
+   "sha1": "0803aa3876742d73491b5e7c2bb2a7101913379e",
+   "size_bytes": 17588,
+   "used_for": "Radio beeps — the lunar module's radio (L_Historic_Moon1969, H35B.2). The beeps spell \"morse code\"; used as beeps, not a message."
+  },
+  {
+   "artist": "ezwa",
+   "commons_title": "File:Dry grass burning in open fireplace.ogg",
+   "commons_url": "https://commons.wikimedia.org/wiki/File:Dry_grass_burning_in_open_fireplace.ogg",
+   "duration_s": 25.5,
+   "file": "fireplace_burning.ogg",
+   "licence": "Public domain",
+   "sha1": "641163a91e9bd87d0f3f4d4b10e75b99f74afcec",
+   "size_bytes": 511116,
+   "used_for": "Dry grass burning in an open fireplace — the safe-house hearth (L_Josh_FAR)."
+  }
+ ],
+ "licence": "Public domain (all 28 files)",
+ "licence_verified": "2026-11-22, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
+ "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis — import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way — one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren. Audio deepening 3 (Nov 22): 6 more files the same way — all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. One file found and REJECTED: File:Bones breaking wood fire ice crackling.ogg is a composite of bone-breaking, wood, fire and ice sounds — using it as a 'fire crackle' would put bone-breaking sounds in the game. Largest single new file is 4.8 MB (water_trickling); the 17 MB waves.ogg is still the largest file in the repo and still the first to trim if the audio budget bites. Audio deepening 4 (Nov 22): 6 more files the same way -- all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. Five files found and REJECTED: File:WWS Typewriter.ogg (CC BY 4.0), File:1997AccordSE enginestart.ogg (CC0), File:Slam closet door (Gravity Sound).wav (CC BY 4.0), File:Chalkboard-writing.ogg (CC0), File:Ambient sound children playing in a park 2026-05-19.oga (CC BY-SA 4.0) -- none is public domain, so none was downloaded, per the repo's public-domain-only rule. Largest single new file is 1.7 MB (lab_bubbling); the 17 MB waves.ogg is still the largest file in the repo.",
+ "source": "Wikimedia Commons"
 }

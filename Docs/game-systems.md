@@ -685,11 +685,12 @@ greybox:
 Full plan: `Docs/audio-menus-accessibility.md`.
 
 - **Audio (`audio.py`):** 14 ambience beds (one per timeline state +
-  anchor era), 35 music cues (gala → epilogue; the elevator cue is
+  anchor era), 41 music cues (gala → epilogue; the elevator cue is
   diegetic, the spider cue is silence + one note; + 6 in audio deepening 2:
   historic, Rivers, Trial 2, march, confrontation, memorial; + 6 in audio deepening 3:
   copernicus, mendel, pasteur, goodall, carson, courthouse; + 6 in audio deepening 4:
-  euclid, pythagoras, fleming, salk, franklin, wallmap), 67 SFX events (8
+  euclid, pythagoras, fleming, salk, franklin, wallmap; + 6 in audio deepening 5:
+  bell, edison, wrights, earhart, armstrong, safehouse), 73 SFX events (8
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
@@ -699,8 +700,12 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   school_bell, keyboard_typing, rainforest_birds, forest_wind,
   night_village; + 6 more in audio deepening 4: inkpen_scratch,
   harp_harmonics, lab_bubbling, playground_kids, darkroom_pour,
-  locker_door_metal; + 1 footstep event: footstep_leaves (leaf litter, no file
-  yet)), mix ducking (dialogue −12 dB / −6 dB), VO
+  locker_door_metal; + 6 more in audio deepening 5: telephone_ring,
+  steam_engine, dune_breeze, airplane_cabin, morse_beeps,
+  fireplace_burning; + 1 footstep event: footstep_leaves (leaf litter, no file
+  yet)), mix ducking (dialogue −12 dB / −6 dB; `audio_mix.py` mix table:
+  per-map ambient level + ducking rule, loudness labels quiet / moderate /
+  loud, at most one loud cue per map), VO
   placeholders for all 241 dialogue beats + 5 encounter barks (246
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken

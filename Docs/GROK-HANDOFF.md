@@ -52,7 +52,7 @@ run has happened yet.
 - **Assets**: 108 sourced Poly Haven CC0 assets on disk (33 models,
   15 HDRIs, ~424 MB in `Content/ECHO/Imported/`), catalogue 23/24,
   lighting rigs across the maps (`graphics_detail` 1/3/4/5/6/7/8/9/10),
-  28 public-domain OGG/OGA files, 67 SFX events, 35 music cues. Import checklist:
+  34 public-domain OGG/OGA files, 73 SFX events, 41 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
@@ -62,7 +62,7 @@ run has happened yet.
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (480 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (486 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)

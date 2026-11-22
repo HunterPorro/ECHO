@@ -5708,3 +5708,150 @@ the 12 Blender scripts and import the FBX props; MetaHumans, Echo
 car mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
 recording. Everything in "Still needs the laptop" from §74
 still stands.
+
+## §80 — Sprint 1 of the seventh batch of 10: audio deepening 5 (Nov 22, 2026)
+
+The five new H31–H35 historic maps had no sound of their own, and
+the hub's new economy layer (scrip, safe house) had none either.
+This pass fills those six gaps with six new public-domain files,
+six new SFX events, and six new music cues — plus the first mix
+table, so the mix can never drift from the sound design.
+
+**Built:** 6 new files on disk in `Content/ECHO/Imported/Audio/Wikimedia/`
+(all Wikimedia Commons, public domain, SHA-1 verified against the
+Commons API, durations ffprobe-measured):
+- `telephone_ring.ogg` (2.11 MB, 40.12 s) — File:Telephone.ogg
+  (Dsw4) — a touch-tone telephone being dialed, and the ring from
+  the earpiece. Bell's workshop H31B.7. Honest catch: the file is
+  a MODERN touch-tone dial — the dial tones are a known
+  anachronism for 1876; the game uses the earpiece ring only, and
+  the laptop trims to the ring.
+- `steam_engine.ogg` (900 KB, 45.40 s) — File:Steam engine.ogg
+  (aradlaw, PDSounds 632) — a steam engine. The Menlo Park steam
+  plant driving the dynamo, H32B.2.
+- `dune_breeze.ogg` (423 KB, 32.55 s) — File:Gentle breeze and
+  birds singing.ogg (ezwa) — a gentle breeze with a blackcap and a
+  chaffinch. The Kitty Hawk dunes, H33B.1.
+- `airplane_cabin.ogg` (281 KB, 20.01 s) — File:Sound in air plane
+  2.ogg (ezwa, PDSounds 460) — the cabin drone of a propeller
+  airplane, microphone away from the computer. The Vega, H34B.2.
+- `morse_beeps.ogg` (17.6 KB, 6.33 s) — File:Morse code.ogg
+  (Koen Timmermans) — beeps spelling "morse code". The lunar
+  module's radio, H35B.2. Used as radio beeps, not as a message.
+- `fireplace_burning.ogg` (511 KB, 25.50 s) — File:Dry grass
+  burning in open fireplace.ogg (ezwa) — dry grass burning in an
+  open fireplace. The safe-house hearth (L_Josh_FAR). The fuel is
+  dry grass, not logs; the crackle is the point.
+
+Fetch story, same as the first four audio sprints:
+upload.wikimedia.org rate-limited the shared egress IP (HTTP 429,
+Wikimedia Error pages), so five of the six came down through the
+Wayback Machine mirror of the same Commons files — steam_engine
+needed the dated Wayback snapshot 20260831171029 (the `2id_` form
+failed for it; the direct 429 page and the failed mirror attempt
+were deleted, never committed); fireplace_burning came down direct.
+The SHA-1s match the Commons API exactly, so the bytes are the same
+files, whatever host served them. **Fifteen files found and
+REJECTED, on the record:** File:Quindar tones.ogg (CC BY-SA 3.0),
+File:Quindar Opening.ogg (CC BY-SA 4.0), File:Fire burning.ogg
+(CC BY-SA 4.0), File:Dynamo.ogg (CC BY-SA 4.0), File:Motor.ogg
+(CC BY-SA 4.0), File:Tatra RT6N1 Engine Sound.ogg (CC BY-SA 4.0),
+File:Wind in Swedish pine forest at 25 mps.ogg (CC BY-SA 4.0),
+File:20221229 - Abisko Turiststation at night - Wind and snow.wav
+(CC BY-SA 4.0), File:Rain and wind in London 2026 08 28.wav
+(CC BY-SA 4.0), File:Larus argentatus - European Herring Gull
+XC436943.mp3 (CC BY-SA 4.0), File:FlightBeem.ogg (CC BY 4.0),
+File:Kettle whistle.ogg (CC BY-SA 3.0), File:Tea kettle
+whistle.ogg (CC BY-SA 4.0), File:Can opener.ogg (CC BY-SA 3.0),
+File:Match.ogg (CC BY-SA 4.0) — none is public domain, so none was
+downloaded, per the repo's public-domain-only rule for sourced
+audio. File:Radio.ogg is public domain but is a spoken
+pronunciation of the word "radio", not a sound effect — also not
+in the repo. Four more public-domain files were verified and left
+for a later sprint: File:Gull 1.ogg and File:Gull 2.ogg (herring
+gulls, the Kitty Hawk beach layer), File:Sound in air plane 1.ogg
+(the cabin drone with a computer hum in the recording — take 2 is
+the clean one), File:Sputnik.ogg (a beep signal whose Commons
+description is blank and whose provenance is hedged as "possible
+... labeled as Sputnik", so it is not used); plus the two from
+deepening 4 still waiting: File:Starting a car and driving.ogg
+(the Echo dashboard) and File:Boat by a wharf 1.ogg (the
+Alexandria harbour). (QA AU5-06 guards the fifteen rejections.)
+
+**Systems:** 6 new SFX events in `audio.py` (telephone_ring,
+steam_engine, dune_breeze, airplane_cabin, morse_beeps,
+fireplace_burning), each naming its beat / map; 6 new music cues
+(bell H31B.1, edison H32B.1, wrights H33B.1, earhart H34B.1,
+armstrong H35B.1, safehouse Q_S3_APPRENTICE.B6 — the print-shop
+quest's last beat, when the FAR paper exists to be read aloud by
+the fire). 5 new footstep surfaces for the H31–H35 maps (Boston
+and Menlo Park: wood; Harbour Grace quay: concrete; Kitty Hawk
+dunes and the Moon: the snow-crunch event stands in for dune sand
+and regolith until a file is sourced — flagged as a stand-in, not
+a match). Totals now: **41 music cues, 73 SFX events, 34 sourced
+audio files, 54.1 MB total audio** (largest single file still
+waves.ogg, 17.4 MB; largest new file 2.1 MB — no new file over the
+15 MB trim flag).
+
+**Mix table (new `audio_mix.py`):** per-map ambient level (low /
+medium / high — a relative design value, NOT a dB number; nothing
+was measured in a room and no dB figure is claimed) and a ducking
+rule per map (a key of `audio.MIX_DUCKING`): the five H31–H35 maps
+plus the safe house (L_Josh_FAR, low, line-only ducking — no
+choice is open there). Plus a loudness label per music cue
+(quiet / moderate / loud — design intent, not a measured peak,
+since the cues are library music to be sourced, not files on
+disk). The validator pins that every label is one of the three and
+that no map carries two loud cues at once; the only loud cues are
+the convoy chase and lockdown, on different maps (L_Josh_Riverside
+vs L_Josh_Campus). The Moon row is low by design — no air, no
+ambience bed, only the beeps.
+
+**Validators (all offline, no Unreal):**
+- `audio.validate_audio()` — no errors (34 files on disk, every
+  SHA-1 matching the Commons API; safehouse trigger verified as a
+  real quest beat).
+- `audio_mix.validate_audio_mix()` — no errors (41 labels, 41 cue
+  maps, 6 mix rows, loud cues exactly [convoy, lockdown]).
+- `echo_validate.py` — PASSED (pins moved 35 → 41 cues, 67 → 73
+  SFX, 28 → 34 files, QA 480 → 486; new `_audio_mix` section;
+  audit-13/14 commit pins moved 75 → 76 with the commit count,
+  per the audit-13 precedent, and audit-14's sprint string moved
+  to "sprint 1 of the seventh batch" with the guide header).
+- `intro_validate.py` — OK (33 beats, 39 triggers, 92 quests).
+  `campaign_walk.py` — PASSED (202 beats, ending The Witness).
+  `mock_run.py --all` — 0 failures. `audit6.py` — exit 0, 0 FIX /
+  18 notes. `deepen` / `deepen3` / `deepen4` / `deepen5` /
+  `deepen6` — all PASSED. `py_compile` clean.
+- QA cases AU5-01–AU5-06 added, all NOT RUN — **486 distinct QA
+  cases, all NOT RUN**.
+
+**Pre-existing drift fixed while editing the audio doc:** its §1
+still said 29 music cues / 61 SFX / 114 VO beats / 229 lines from
+Nov 21 (deepening 4 never moved those lines) — now 41 / 73 /
+246 / 493, the live values.
+
+**Counts after this tranche:** unchanged gameplay — 1,020 campaign
+beats (1,072 in the data with the 52 Rivers interludes), 1,220
+triggers, 92 quests, 241 dialogue beats / 486 options, 275
+subtitled, 246 VO beats / 493 lines, 74 puzzles, 98 patrols, 63
+combat encounters, 13 weapons, 23 cinematics, 13 set pieces, 13
+camera rails, 4 state machines, 108 texture keys / 33 models / 15
+HDRIs, `Imported/` 517 files ~424 MB, 34 audio files / 73 SFX /
+41 music cues, save v6, **486 QA cases all NOT RUN**. No new beats,
+maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. No audio was played or
+heard here — the mix table is a table, not a mix session.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 76 after this commit — the Nov 22 487 MB bundle covers only
+through 831bb2b, and a fresh bundle is due after the seventh batch,
+per Hunter Nov 22); import the 34 audio files as SoundWaves, build
+the 6 audio Blueprints per `audio.AUDIO_BLUEPRINTS`, wire the mix
+table into MS_ECHO_Music, trim telephone_ring.ogg to the ring, and
+run AU5-01–AU5-06 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §79 still stands.

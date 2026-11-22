@@ -5,7 +5,7 @@ laptop, MetaSounds / Sound Cues) read. Per-state ambience, music cues
 per chapter, SFX hooks for every mechanic that already exists (combat
 noise, traversal grip, the convoy, the spider, the ripple, the defib),
 footstep surfaces, and VO placeholders for every dialogue line in the
-game. Twenty-eight audio files ARE on disk (see SOURCED_AUDIO below):
+game. Thirty-four audio files ARE on disk (see SOURCED_AUDIO below):
 rain + thunder (two takes), two applause takes, rain, rain on a
 veranda, a squeaky door, paper pages, crowd cheer, a civil-defence
 siren, a rung glass, a ticking clock, fireworks, church bells,
@@ -13,7 +13,10 @@ lake-shore waves, rain against a window, trickling water, an old
 school bell, fast keyboard typing, a rainforest walk with
 birdsong, a forest ambience bed, a country night bed, an ink pen
 scratching, harp harmonics, bubbling water, a dozen children at
-play, liquid poured, and a metal cabinet door jarring — all
+play, liquid poured, a metal cabinet door jarring, a telephone ringing,
+a steam engine, a gentle breeze with birdsong, a propeller-airplane
+cabin drone, morse-code beeps, and dry grass burning in an open
+fireplace — all
 public domain from Wikimedia Commons, SHA-1 verified. Everything else in
 SOUND_CATALOGUE is to-pull, and no download was attempted for
 anything login-gated.
@@ -205,6 +208,29 @@ MUSIC_CUES = {
     "wallmap": {"mood": "paper, a held breath, the office at night", "tempo_bpm": 60,
                 "trigger_beat": "RV7B.3", "end_beat": None,
                 "note": "The Ledger (RV7B.3): the wall map — the decision, not the room. Paper and a held breath."},
+    # Audio deepening 5 (Nov 22): six more cues — one per H31-H35
+    # historic quest, plus the safe house. Each starts on its quest's
+    # arrival beat (or, for the safe house, on the print-shop quest's
+    # last beat, when the FAR paper exists to be read aloud), so the
+    # past sounds different quest by quest.
+    "bell": {"mood": "a telephone, a held breath, a first call", "tempo_bpm": 60,
+             "trigger_beat": "H31B.1", "end_beat": None,
+             "note": "Boston 1876 (H31): the workshop — a receiver, a held breath, a first call."},
+    "edison": {"mood": "a steam engine, glass, a held note", "tempo_bpm": 64,
+               "trigger_beat": "H32B.1", "end_beat": None,
+               "note": "Menlo Park 1879 (H32): the laboratory — steam under the floor, glass above it."},
+    "wrights": {"mood": "wind, a dune, a wing", "tempo_bpm": 66,
+                "trigger_beat": "H33B.1", "end_beat": None,
+                "note": "Kitty Hawk 1903 (H33): the dunes — wind, and a wing that holds it."},
+    "earhart": {"mood": "an engine drone, the Atlantic, alone", "tempo_bpm": 72,
+                "trigger_beat": "H34B.1", "end_beat": None,
+                "note": "Harbour Grace 1932 (H34): the field — an engine drone, and the Atlantic ahead."},
+    "armstrong": {"mood": "silence, then beeps, then a step", "tempo_bpm": 58,
+                  "trigger_beat": "H35B.1", "end_beat": None,
+                  "note": "The Moon 1969 (H35): the surface — silence, then beeps, then a step."},
+    "safehouse": {"mood": "a fire, a paper read aloud, a room that is safe", "tempo_bpm": 60,
+                  "trigger_beat": "Q_S3_APPRENTICE.B6", "end_beat": None,
+                  "note": "The safe house (Q_S3_APPRENTICE.B6): the press prints, the paper is read aloud by the fire — the room is safe, for tonight."},
 }
 
 # ---------------------------------------------------------------------------
@@ -361,6 +387,20 @@ SFX_EVENTS = {
                       "note": "Liquid poured — the darkroom trays (L_Historic_London1953, H30B.2). Twenty-two seconds. Chemicals into the tray, then the photograph."},
     "locker_door_metal": {"bus": "sfx", "priority": 3, "source": "diegetic",
                           "note": "A metal cabinet door jarring — the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop. Thirteen seconds."},
+    # Audio deepening 5 (Nov 22): six more events, one per new sourced
+    # file below. Each names the beat / map it belongs to.
+    "telephone_ring": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                       "note": "The telephone ring — the earpiece ring in Bell's workshop (L_Historic_Boston1876, H31B.7 Hold the Receiver). Forty seconds: a modern touch-tone dial and the ring from the earpiece; the game uses the ring only — the dial tones are a known anachronism, trim on the laptop."},
+    "steam_engine": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                     "note": "The steam engine driving the dynamo — the Menlo Park yard (L_Historic_MenloPark1879, H32B.2). Forty-five seconds, looped under the edison cue."},
+    "dune_breeze": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                    "note": "A gentle breeze with a blackcap and a chaffinch singing — the Kitty Hawk dunes (L_Historic_KittyHawk1903, H33B.1). Thirty-three seconds, looped under the wrights cue."},
+    "airplane_cabin": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                       "note": "The cabin drone of a propeller airplane, microphone away from the computer — the Vega (L_Historic_HarbourGrace1932, H34B.2). Twenty seconds, looped under the earhart cue."},
+    "morse_beeps": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                    "note": "Radio beeps — the lunar module's radio (L_Historic_Moon1969, H35B.2). Six seconds: the beeps literally spell \"morse code\" — used as radio beeps, not as a message."},
+    "fireplace_burning": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                          "note": "Dry grass burning in an open fireplace — the safe-house hearth (L_Josh_FAR). Twenty-five seconds, looped under the safehouse cue. The fuel is dry grass, not logs; the crackle is the point."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).
@@ -404,6 +444,16 @@ FOOTSTEP_SURFACES = {
     "L_Historic_London1928": "footstep_metal",
     "L_Historic_Pittsburgh1955": "footstep_wood",
     "L_Historic_London1953": "footstep_concrete",
+    # Historic maps H31-H35 (audio deepening 5): workshop and lab
+    # floors are boards; the harbour quay is stone; the dunes and the
+    # regolith have no footstep file yet, so the snow crunch stands in
+    # for both (muffled crunch — the closest event on file), flagged
+    # here as a stand-in, not a match.
+    "L_Historic_Boston1876": "footstep_wood",
+    "L_Historic_MenloPark1879": "footstep_wood",
+    "L_Historic_KittyHawk1903": "footstep_snow",
+    "L_Historic_HarbourGrace1932": "footstep_concrete",
+    "L_Historic_Moon1969": "footstep_snow",
 }
 
 # ---------------------------------------------------------------------------
@@ -628,6 +678,74 @@ SOURCED_AUDIO = [
      "source": "Wikimedia Commons, File:Metal cabinet door jarring.ogg (stephan, PDSounds)",
      "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Metal_cabinet_door_jarring.ogg",
      "used_for": "A metal cabinet door jarring — the Miami High lockers (L_Miami1989, J18.1/J18.2), the Blender locker_row prop."},
+    # Audio deepening 5 (Nov 22): six more files. Same fetch story as
+    # the first four audio sprints — upload.wikimedia.org rate-limited
+    # the shared egress IP (HTTP 429, Wikimedia Error pages), so five
+    # of the six came down through the Wayback Machine mirror of the
+    # same Commons files (steam_engine needed the dated Wayback
+    # snapshot 20260831171029; fireplace_burning came down direct);
+    # the SHA-1s below match the Commons API exactly, so the bytes
+    # are the same files, whatever host served them. Durations are
+    # ffprobe on the files as downloaded. Files the search turned up
+    # and REJECTED, on the record: File:Quindar tones.ogg (CC BY-SA
+    # 3.0), File:Quindar Opening.ogg (CC BY-SA 4.0), File:Fire
+    # burning.ogg (CC BY-SA 4.0), File:Dynamo.ogg (CC BY-SA 4.0),
+    # File:Motor.ogg (CC BY-SA 4.0), File:Tatra RT6N1 Engine
+    # Sound.ogg (CC BY-SA 4.0), File:Wind in Swedish pine forest at
+    # 25 mps.ogg (CC BY-SA 4.0), File:20221229 - Abisko Turiststation
+    # at night - Wind and snow.wav (CC BY-SA 4.0), File:Rain and wind
+    # in London 2026 08 28.wav (CC BY-SA 4.0), File:Larus argentatus
+    # - European Herring Gull XC436943.mp3 (CC BY-SA 4.0),
+    # File:FlightBeem.ogg (CC BY 4.0), File:Kettle whistle.ogg
+    # (CC BY-SA 3.0), File:Tea kettle whistle.ogg (CC BY-SA 4.0),
+    # File:Can opener.ogg (CC BY-SA 3.0), File:Match.ogg (CC BY-SA
+    # 4.0) — none is public domain, so none was downloaded, per the
+    # repo's public-domain-only rule for sourced audio. Verified
+    # public-domain and left for a later sprint: File:Gull 1.ogg and
+    # File:Gull 2.ogg (herring gulls, the Kitty Hawk beach layer),
+    # File:Sound in air plane 1.ogg (the cabin drone with a computer
+    # hum in the recording — take 2 is the clean one), File:Sputnik.ogg
+    # (a beep signal whose Commons description is blank and whose
+    # provenance is hedged as "possible ... labeled as Sputnik", so it
+    # is not used), and the two from deepening 4 still waiting:
+    # File:Starting a car and driving.ogg (the Echo dashboard) and
+    # File:Boat by a wharf 1.ogg (the Alexandria harbour).
+    {"file": "telephone_ring.ogg", "sfx": "telephone_ring",
+     "licence": "Public domain", "sha1": "136cf831c043da0cc621d743b1688a744c27ed98",
+     "size_bytes": 2112257, "duration_s": 40.12,
+     "source": "Wikimedia Commons, File:Telephone.ogg (Dsw4)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Telephone.ogg",
+     "used_for": "The telephone ring — Bell's workshop (L_Historic_Boston1876, H31B.7). The file is a modern touch-tone dial and the earpiece ring; the game uses the ring only."},
+    {"file": "steam_engine.ogg", "sfx": "steam_engine",
+     "licence": "Public domain", "sha1": "f333a0a1c0375c64b184b4d38fe53437b157fa40",
+     "size_bytes": 900329, "duration_s": 45.4,
+     "source": "Wikimedia Commons, File:Steam engine.ogg (aradlaw, PDSounds 632)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Steam_engine.ogg",
+     "used_for": "The steam engine driving the dynamo — the Menlo Park yard (L_Historic_MenloPark1879, H32B.2)."},
+    {"file": "dune_breeze.ogg", "sfx": "dune_breeze",
+     "licence": "Public domain", "sha1": "8a88bdb353adb8361e04e65f4db5fec671352ccf",
+     "size_bytes": 422735, "duration_s": 32.55,
+     "source": "Wikimedia Commons, File:Gentle breeze and birds singing.ogg (ezwa)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Gentle_breeze_and_birds_singing.ogg",
+     "used_for": "A gentle breeze with blackcap and chaffinch — the Kitty Hawk dunes (L_Historic_KittyHawk1903, H33B.1)."},
+    {"file": "airplane_cabin.ogg", "sfx": "airplane_cabin",
+     "licence": "Public domain", "sha1": "fdc251883198a18ef88d2c91ecff139aaa13ad8c",
+     "size_bytes": 281199, "duration_s": 20.01,
+     "source": "Wikimedia Commons, File:Sound in air plane 2.ogg (ezwa, PDSounds 460)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Sound_in_air_plane_2.ogg",
+     "used_for": "The cabin drone of a propeller airplane — the Vega (L_Historic_HarbourGrace1932, H34B.2)."},
+    {"file": "morse_beeps.ogg", "sfx": "morse_beeps",
+     "licence": "Public domain", "sha1": "0803aa3876742d73491b5e7c2bb2a7101913379e",
+     "size_bytes": 17588, "duration_s": 6.33,
+     "source": "Wikimedia Commons, File:Morse code.ogg (Koen Timmermans)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Morse_code.ogg",
+     "used_for": "Radio beeps — the lunar module's radio (L_Historic_Moon1969, H35B.2). The beeps spell \"morse code\"; used as beeps, not a message."},
+    {"file": "fireplace_burning.ogg", "sfx": "fireplace_burning",
+     "licence": "Public domain", "sha1": "641163a91e9bd87d0f3f4d4b10e75b99f74afcec",
+     "size_bytes": 511116, "duration_s": 25.5,
+     "source": "Wikimedia Commons, File:Dry grass burning in open fireplace.ogg (ezwa)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Dry_grass_burning_in_open_fireplace.ogg",
+     "used_for": "Dry grass burning in an open fireplace — the safe-house hearth (L_Josh_FAR)."},
 ]
 
 # ---------------------------------------------------------------------------
@@ -848,8 +966,15 @@ def validate_audio():
                                        "J14.1", "J17.1", "JE.7", "H21B.1",
                                        "H22B.1", "H23B.1", "H24B.1", "H25B.1",
                                        "T5B.1", "H26B.1", "H27B.1", "H28B.1",
-                                       "H29B.1", "H30B.1", "RV7B.3"):
+                                       "H29B.1", "H30B.1", "RV7B.3", "H31B.1",
+                                       "H32B.1", "H33B.1", "H34B.1", "H35B.1",
+                                       "Q_S3_APPRENTICE.B6"):
             errors.append("music cue %s trigger beat %s is not a known beat" % (key, cue["trigger_beat"]))
+    # The safehouse cue's trigger beat is a hub quest beat, not a
+    # chapter beat — it must exist in the quest-beat table.
+    from . import quest_beats as QB
+    if "Q_S3_APPRENTICE.B6" not in {b["id"] for b in QB.BEATS}:
+        errors.append("safehouse cue trigger Q_S3_APPRENTICE.B6 is not a quest beat")
     # Every SFX event has a bus, a priority 1..5, and a note.
     for name, e in SFX_EVENTS.items():
         if e["bus"] not in ("master", "music", "sfx", "vo", "ambience"):

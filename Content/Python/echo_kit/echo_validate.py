@@ -106,6 +106,7 @@ from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
 from echo_kit import audio as AU
+from echo_kit import audio_mix as AM
 from echo_kit import vo_script as VOS
 from echo_kit import menus as MN
 from echo_kit import accessibility as AC
@@ -3622,9 +3623,9 @@ def _audio():
     print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
     FAILURES.extend(AU.validate_audio())
     check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
-    check(len(AU.MUSIC_CUES) == 35, "music cues are %d, expected 35" % len(AU.MUSIC_CUES))
-    check(len(AU.SFX_EVENTS) == 67, "SFX events are %d, expected 67" % len(AU.SFX_EVENTS))
-    check(len(AU.SOURCED_AUDIO) == 28, "sourced audio files are %d, expected 28" % len(AU.SOURCED_AUDIO))
+    check(len(AU.MUSIC_CUES) == 41, "music cues are %d, expected 41" % len(AU.MUSIC_CUES))
+    check(len(AU.SFX_EVENTS) == 73, "SFX events are %d, expected 73" % len(AU.SFX_EVENTS))
+    check(len(AU.SOURCED_AUDIO) == 34, "sourced audio files are %d, expected 34" % len(AU.SOURCED_AUDIO))
     check(len(AU.VERIFIED_TO_PULL) == 0, "verified to-pull list is %d, expected 0 (all landed)" % len(AU.VERIFIED_TO_PULL))
     # the session: ambience follows the state, the cue follows the chapter
     s = AU.AudioSession()
@@ -3636,6 +3637,17 @@ def _audio():
     check(s.play_cue("euclid")["trigger_beat"] == "H26B.1", "euclid cue does not start at H26B.1")
     check(s.play_cue("wallmap")["trigger_beat"] == "RV7B.3", "wallmap cue does not start at RV7B.3")
     check(s.play_sfx("locker_door_metal") == ("sfx", 3), "locker door is not sfx priority 3")
+    check(s.play_cue("bell")["trigger_beat"] == "H31B.1", "bell cue does not start at H31B.1")
+    check(s.play_cue("safehouse")["trigger_beat"] == "Q_S3_APPRENTICE.B6", "safehouse cue does not start at Q_S3_APPRENTICE.B6")
+    check(s.play_sfx("telephone_ring") == ("sfx", 3), "telephone ring is not sfx priority 3")
+    check(s.footstep_for_map("L_Historic_Boston1876") == "footstep_wood",
+          "Boston footstep is not wood")
+    check(s.footstep_for_map("L_Historic_KittyHawk1903") == "footstep_snow",
+          "Kitty Hawk footstep is not snow (sand stand-in)")
+    check(s.footstep_for_map("L_Historic_Moon1969") == "footstep_snow",
+          "Moon footstep is not snow (regolith stand-in)")
+    check(s.footstep_for_map("L_Historic_HarbourGrace1932") == "footstep_concrete",
+          "Harbour Grace footstep is not concrete")
     check(s.footstep_for_map("L_Historic_Alexandria300") == "footstep_concrete",
           "Alexandria footstep is not concrete")
     check(s.footstep_for_map("L_Historic_Gombe1960") == "footstep_leaves", "Gombe footstep is not leaves")
@@ -3645,6 +3657,20 @@ def _audio():
     check(s.play_sfx("ripple_tear") == ("sfx", 1), "ripple tear is not sfx priority 1")
     check(s.footstep_for_map("L_Josh_Sewers") == "footstep_concrete",
           "sewer footstep is not concrete")
+
+
+def _audio_mix():
+    print("-- audio mix: per-map ambient level, ducking rule, cue loudness --")
+    FAILURES.extend(AM.validate_audio_mix())
+    check(len(AM.MIX_TABLE) == 6, "mix table covers %d maps, expected 6" % len(AM.MIX_TABLE))
+    check(len(AM.CUE_LOUDNESS) == 41, "loudness labels are %d, expected 41" % len(AM.CUE_LOUDNESS))
+    check(len(AM.CUE_MAP) == 41, "cue maps are %d, expected 41" % len(AM.CUE_MAP))
+    check(AM.loud_cues() == ["convoy", "lockdown"],
+          "loud cues are %s, expected convoy + lockdown only" % AM.loud_cues())
+    check(AM.MIX_TABLE["L_Historic_Moon1969"]["ambient_level"] == "low",
+          "the Moon mix is not low (near-silence by design)")
+    check(AM.MIX_TABLE["L_Josh_FAR"]["ducking"] == "dialogue_line_playing",
+          "the safe house does not use line-only ducking")
 
 
 def _vo_script():
@@ -4561,8 +4587,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 480,
-              "qa-playtest.md has %d distinct case ids, expected 480 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 486,
+              "qa-playtest.md has %d distinct case ids, expected 486 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -5206,7 +5232,7 @@ def _qa_audit_13():
     if guide is not None:
         check("1020 campaign beats" in guide,
               "build guide header does not say 1020 campaign beats")
-        check("75 local commits" in guide,
+        check("76 local commits" in guide,
               "build guide header does not say 75 local commits")
         check("74 puzzles" in guide,
               "build guide header does not say 74 puzzles")
@@ -5230,7 +5256,7 @@ def _qa_audit_13():
               "Grok handoff does not say 1020 campaign beats")
         check("1,220 triggers" in handoff,
               "Grok handoff does not say 1,220 triggers")
-        check("Every QA case (480" in handoff,
+        check("Every QA case (486" in handoff,
               "Grok handoff does not say 480 QA cases")
         check("241 dialogue beats, 486 options" in handoff,
               "Grok handoff does not say 241 dialogue beats / 486 options")
@@ -5289,9 +5315,9 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("75 local commits" in guide,
+        check("76 local commits" in guide,
               "build guide header does not say 75 local commits")
-        check("sprint 5 of the sixth batch" in guide,
+        check("sprint 1 of the seventh batch" in guide,
               "build guide header does not say sprint 5 of the sixth batch")
         check("qa-audit-14.md" in guide,
               "build guide still references an older QA audit doc")
@@ -5401,6 +5427,7 @@ def main():
     _cinematics_deep3()
     _packaging()
     _audio()
+    _audio_mix()
     _vo_script()
     _menus()
     _accessibility()
@@ -5440,7 +5467,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3")
     return 0
 
 
