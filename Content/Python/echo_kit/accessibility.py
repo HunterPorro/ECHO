@@ -94,6 +94,14 @@ SPEAKERS = {
     "J13B.1b": "Charlie", "J14.1a": "Marcher", "J15.2a": "Ava",
     "J16.3a": "Charlie", "J17.3a": "Charlie", "J18.3a": "Cashier",
     "J19.2a": "Dylan",
+    # Josh deepening 4 (Sprint 5 of the third 10): the new dialogue
+    # beats are spoken by the person Josh is talking to — the
+    # survivor, Ava, the medic, the FAR leader, the cashier, Dylan,
+    # and mom.
+    "J07.4a": "Survivor", "J09.4a": "Ava", "J9B.3a": "Survivor",
+    "J10.8a": "Squad Medic", "J12.3b": "FAR Leader",
+    "J13B.2a": "Ava", "J14.4a": "Dylan", "J18.3b": "Cashier",
+    "J19.1a": "Dylan", "JE.1b": "Mom",
     # Trials.
     "T2B.6": "Rivers", "T3B.12": "Rivers", "T3B.3": "Councilman",
     "T3B.7": "Rivers", "T4B.4": "Unit 14", "T5B.4": "Unit 14",
@@ -172,6 +180,7 @@ SUBTITLE_STYLE = {
                         "Survivor": "#A0D8A0", "Charlie": "#E8C8A0",
                         "Sewer Guide": "#B0C8D8", "Marcher": "#A0D8A0",
                         "Cashier": "#D8D8A0", "Neighbour": "#D8C8A0",
+                        "Mom": "#E8A0A0",
                         "narrator": "#FFFFFF"},
     "note": "The speaker NAME is always printed. Colour is decoration, never information.",
 }

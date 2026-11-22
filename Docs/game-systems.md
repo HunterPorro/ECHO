@@ -196,7 +196,7 @@ becomes a drive with no director change.
 
 ## The Josh arc (ch. 7–19 + E) — the rest of the game, playable
 
-Full plan: `Docs/josh-arc-plan.md`. 119 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats + J07.1a/J18.1a + 12 Josh-deepening-2 beats + 12 Josh-deepening-3 beats) in
+Full plan: `Docs/josh-arc-plan.md`. 131 beats (J07.1–JE.3, incl. 18 Sprint 3 'a' beats + J07.1a/J18.1a + 12 Josh-deepening-2 beats + 12 Josh-deepening-3 beats + 12 Josh-deepening-4 beats) in
 `josh_beats.py`, a PIE director in `josh_runtime.py` (chapter walk,
 gated by map; `D.start() / D.status() / D.start_chapter() /
 D.choose() / D.link() / D.place() / D.pick() / D.fire() / D.duck() /
@@ -381,8 +381,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 802 beats in the data (758 campaign + 44
-rivers interludes), 188 subtitled, 176 VO beats / 353 lines. Test
+never death). Counts: 814 beats in the data (770 campaign + 44
+rivers interludes), 198 subtitled, 186 VO beats / 373 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (188 subtitled / 176 VO total).
+  other dialogue beat (198 subtitled / 186 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -593,10 +593,10 @@ Verified here (validators + mock build, all passing Nov 20): beat/trigger/
 checkpoint geometry in bounds, staged B09/B10 data, handoff state
 transitions, ripple plans and erasure, quest chains and FAR trust gate,
 hub districts/props/stairs/wall geometry, and that the hub level builds
-(178 actors) under a fake Unreal. The Josh arc adds: 119 beats, 150
-triggers, 5 maps (614 actors, 0 failures), state diffs S1b–S5, combat/
+(178 actors) under a fake Unreal. The Josh arc adds: 131 beats, 162
+triggers, 5 maps (647 actors, 0 failures), state diffs S1b–S5, combat/
 stealth/time-travel logic, and a pure-logic campaign simulation of the
-whole arc (all 119 beats, ripples erase the right quests, FAR trust
+whole arc (all 131 beats, ripples erase the right quests, FAR trust
 holds at 3, Erased log has no duplicates). The set-pieces pass adds:
 ch. 8 Death Squad interludes (9 beats, Khan as a non-playable flash),
 ch. 10 Code Red Convoy (9 beats, ConvoyChase state machine), ch. 11b
@@ -615,8 +615,8 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(55 Echoes / 10 Ledger pages / 44 journals / 58 conversations after
-the hub-deepening-3 sprint, Nov 21, 2026), and 4 more hub
+(55 Echoes / 10 Ledger pages / 44 journals / 64 conversations after
+the Josh-deepening-4 sprint, Nov 22, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -695,10 +695,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   school_bell, keyboard_typing, rainforest_birds, forest_wind,
   night_village; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 171 dialogue beats + 5 encounter barks (176
+  placeholders for all 181 dialogue beats + 5 encounter barks (186
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 176 beats (353 lines; scripted, no recording).
+  lines for all 186 beats (373 lines; scripted, no recording).
   **22 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow

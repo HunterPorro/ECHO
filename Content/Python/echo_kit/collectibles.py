@@ -930,6 +930,89 @@ JOSH3_CONVERSATIONS = [
 CONVERSATIONS.extend(JOSH3_CONVERSATIONS)
 
 
+# -- Josh deepening 4 (Sprint 5 of the third 10): six more
+# walk-and-talks, one per new Josh dialogue beat — the survivor,
+# the letter, the first jump, the door, the school, mom's question.
+# All with the existing companions (Dylan, Charlie, Ava), all inside
+# existing chapters and states, none touching a fixed point.
+JOSH4_CONVERSATIONS = [
+    ("josh4_conv_ava_survivor", "Ava", JB.MAP_RIVERSIDE, (1500, 1500, GROUND), ["S2"], "S3",
+     "Walk with Ava through Riverside, after the survivor.",
+     [("Ava", "You told him the truth. I would have lied. That is the difference between us."),
+      ("Josh", "A lie would have sent him out into the bombs."),
+      ("Ava", "Then the truth is the difference. Keep it.")]),
+    ("josh4_conv_dylan_letter", "Dylan", JB.MAP_RIVERSIDE, (0, 0, GROUND), ["S2"], "S3",
+     "Walk with Dylan across the district, after the letter.",
+     [("Dylan", "A letter across the district. You carry other people's lives now, Josh."),
+      ("Josh", "It is one letter. It weighs nothing."),
+      ("Dylan", "It weighs everything to the person waiting for it.")]),
+    ("josh4_conv_ava_jump", "Ava", JB.MAP_FAR, (1500, -1000, GROUND), ["S3"], "S3a",
+     "Walk with Ava by the rig, before the first jump.",
+     [("Ava", "Do not wait up. That is what you said. I am still waiting up."),
+      ("Josh", "Then wait up. I will be back before dark."),
+      ("Ava", "You had better be. The rig is nothing without the person who jumps.")]),
+    ("josh4_conv_charlie_door", "Charlie", JB.MAP_SEWERS, (1500, 0, GROUND), ["S3"], "S4",
+     "Walk with Charlie at the manhole, before the door.",
+     [("Charlie", "A door. A patrol. A minute. You make it sound easy, and it never is."),
+      ("Josh", "It is easy if we move like we mean it."),
+      ("Charlie", "Then move like you mean it. I am right behind you.")]),
+    ("josh4_conv_dylan_school", "Dylan", JB.MAP_MIAMI, (2000, 0, GROUND), ["S5"], "S5",
+     "Walk with Dylan in the hall, before the library.",
+     [("Dylan", "The kid by the lockers knows everybody. That is how school works, Josh."),
+      ("Josh", "Then we ask the kid by the lockers."),
+      ("Dylan", "We ask everybody. That is how we find him.")]),
+    ("josh4_conv_ava_home", "Ava", JB.MAP_GALA, (-1750, 0, GROUND), ["S5"], "S5",
+     "Walk with Ava at home, after mom's question.",
+     [("Ava", "Your mom asked where you were. I told her school. That is what you would have said."),
+      ("Josh", "School. That is what I always say."),
+      ("Ava", "Then school it is. For now. She will ask again.")]),
+]
+CONVERSATIONS.extend(JOSH4_CONVERSATIONS)
+
+
+def validate_josh4_collectibles():
+    """Offline checks for the Josh-deepening-4 walk-and-talks. Mirrors
+    validate_josh3_collectibles: unique ids, known companions / maps /
+    states, in-bounds centres, expiry after availability, no banned
+    brands."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for conv in JOSH4_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("josh4 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("josh4 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("josh4 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("josh4 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for s in states:
+            if s not in TL.STATES:
+                errors.append("josh4 conversation %s names unknown state %s" % (cid, s))
+        if expires not in TL.STATES:
+            errors.append("josh4 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(s) > TL.ORDER.index(expires) for s in states):
+            errors.append("josh4 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("josh4 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("josh4 conversation %s line from unknown speaker %s" % (cid, speaker))
+            for brand in banned:
+                if brand.lower() in text.lower():
+                    errors.append("josh4 conversation %s uses banned brand %s" % (cid, brand))
+    if len(JOSH4_CONVERSATIONS) != 6:
+        errors.append("josh4 conversations are %d, expected 6" % len(JOSH4_CONVERSATIONS))
+    return errors
+
+
 def validate_josh3_collectibles():
     """Offline checks for the Josh-deepening-3 walk-and-talks. Mirrors
     validate_josh2_collectibles: unique ids, known companions / maps /

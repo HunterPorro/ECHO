@@ -5,7 +5,7 @@ timeline S4 (played standalone, via chapter select — slices 1 and 2
 cover ch. P-11b, and ch. 12-16 are a separate playtest, not this
 slice) and runs ch. 17-19 + E — the confrontation with Rivers, the
 portal jump to 1989 Miami, the library, the gala as Dr. Joshua, and
-the epilogue walk — ending on the ending screen. It is 30 beats
+the epilogue walk — ending on the ending screen. It is 33 beats
 across 4 maps, and it is the only part of the finale that is meant to
 be judged as a demo before anything else in it is built.
 
@@ -97,8 +97,8 @@ SEGMENTS = [
               "lab after, quiet, before the portal date is picked.",
      "cut": "No fight with Rivers: the suicide is a cutscene, the player watches."},
     {"id": "miami", "title": "Miami 1989 (ch. 18)", "map": "L_Miami1989",
-     "beats": ["J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3", "J18.3a"],
-     "est_minutes": 6,
+     "beats": ["J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3", "J18.3a", "J18.3b"],
+     "est_minutes": 7,
      "judge": "No war, no patrols: the trio in 80s clothes they do not "
               "own yet, the outfits pick (J18.1a, pastels blend), two "
               "grabs while Charlie distracts the cashier, "
@@ -111,8 +111,8 @@ SEGMENTS = [
             "so the callback has nothing to read; play ch. 9b first "
             "for the full line."},
     {"id": "library", "title": "The Library (ch. 19)", "map": "L_Miami1989",
-     "beats": ["J19.1", "J19.2", "J19.2a", "J19.3", "J19.3a", "J19.4"],
-     "est_minutes": 8,
+     "beats": ["J19.1", "J19.1a", "J19.2", "J19.2a", "J19.3", "J19.3a", "J19.4"],
+     "est_minutes": 9,
      "judge": "Ask two students, argue over young Rivers, Dylan's doubt "
               "after the argument (J19.2a — leave it standing, or answer "
               "it), run while "
@@ -124,8 +124,8 @@ SEGMENTS = [
      "cut": "Q1 is unresolved by design: J19.4 carries no ripple and "
             "ends on black. Do not judge the slice for not answering it."},
     {"id": "home", "title": "Home (ch. E, JE.1-JE.3)", "map": "L_Prologue_Gala",
-     "beats": ["JE.1", "JE.1a", "JE.2", "JE.3"],
-     "est_minutes": 4,
+     "beats": ["JE.1", "JE.1a", "JE.1b", "JE.2", "JE.3"],
+     "est_minutes": 5,
      "judge": "Home, mom, the same line — 'I am going to pick you up' "
               "— then the gala again, ten years later, the same speech "
               "as Dr. Joshua (JE.2, timed 10 s), and Ava: 'I could "
@@ -364,7 +364,7 @@ def validate_slice3():
     want = ([b["id"] for b in JB.BEATS if b["chapter"] in SLICE_CHAPTERS]
             + [b["id"] for b in EP.EPILOGUE_BEATS])
     check(SLICE3_BEATS == want, "SLICE3_BEATS is not josh ch. 17-19+E + epilogue walk, in order")
-    check(len(SLICE3_BEATS) == 30, "slice 3 is %d beats, expected 30" % len(SLICE3_BEATS))
+    check(len(SLICE3_BEATS) == 33, "slice 3 is %d beats, expected 33" % len(SLICE3_BEATS))
     check(len(set(SLICE3_BEATS)) == len(SLICE3_BEATS), "slice 3 has duplicate beat ids")
 
     # 2. Every slice beat has a trigger, a map on the play path, and
@@ -471,13 +471,13 @@ def validate_slice3():
     except OSError as exc:
         errors.append("cannot read epilogue_runtime.py: %s" % exc)
 
-    # 8. The cold walk: 30 beats, chapter E, S5, headache 25 (J17.4
-    #    only), 12 dialogue picks, 2 puzzles, one ripple, ending the
+    # 8. The cold walk: 33 beats, chapter E, S5, headache 25 (J17.4
+    #    only), 15 dialogue picks, 2 puzzles, one ripple, ending the
     #    Quiet Return with an empty library.
     try:
         summary = walk_slice3()
-        check(len(summary["beats"]) == 30,
-              "cold walk finished %d beats, expected 30" % len(summary["beats"]))
+        check(len(summary["beats"]) == 33,
+              "cold walk finished %d beats, expected 33" % len(summary["beats"]))
         check(summary["chapter"] == "E",
               "cold walk ends at chapter %s, expected E" % summary["chapter"])
         check(summary["timeline_sid"] == "S5",
@@ -486,8 +486,8 @@ def validate_slice3():
               "cold walk ends with headache %.0f, expected 25 (J17.4 only)" % summary["headache"])
         check(summary["ripples"] == ["S4->S5"],
               "cold walk ripples are %s, expected S4->S5" % summary["ripples"])
-        check(len(summary["dialogue_picks"]) == 12,
-              "cold walk made %d dialogue picks, expected 12" % len(summary["dialogue_picks"]))
+        check(len(summary["dialogue_picks"]) == 15,
+              "cold walk made %d dialogue picks, expected 15" % len(summary["dialogue_picks"]))
         check(summary["dialogue_picks"].get("J19.2") == "talk_to_him",
               "cold walk J19.2 pick is %s, expected talk_to_him" % summary["dialogue_picks"].get("J19.2"))
         check(summary["puzzles_solved"] == ["J17.3", "J18.1a"],
@@ -536,7 +536,7 @@ def main():
     summary = walk_slice3()
     for line in summary_lines(summary):
         print(line)
-    print("PASSED: 30 beats, 5 segments, walk ch. 17/S4 -> ch. E/S5, headache 25, ending The Quiet Return (cold)")
+    print("PASSED: 33 beats, 5 segments, walk ch. 17/S4 -> ch. E/S5, headache 25, ending The Quiet Return (cold)")
     return 0
 
 

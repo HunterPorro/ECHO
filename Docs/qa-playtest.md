@@ -15,9 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 758 beats total —
-intro 33, Trial 1 20, Trials 2–7 117, Josh arc 119, hub quests 194,
+Counts (Nov 22, 2026, all validated offline): 770 beats total —
+intro 33, Trial 1 20, Trials 2–7 117, Josh arc 131, hub quests 194,
 anchors 46, historic 212, rescue 11, epilogue 6. 64 quests (39 hub + 25 historic).
+198 subtitled, 186 VO beats / 373 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -140,6 +141,22 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL3-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
 | EL3-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL3-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
+
+### Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks
+| # | Case | How | Status |
+|---|---|---|---|
+| JD4-01 | J07.4a / J09.4a (ch. 7, 9) | Tell the survivor the truth vs lie to him; tell Ava the old history vs keep it — each pick records its flag (`told_survivor_truth` / `lied_survivor`, `told_ava_old_history` / `kept_old_history`) | NOT RUN |
+| JD4-02 | J9B.3a / J10.8a (ch. 9b, 10) | Take the survivor's letter vs leave it; help the squad medic with the driver vs stay with Rivers — each pick records its flag | NOT RUN |
+| JD4-03 | J12.3b / J13B.2a (ch. 12, 13b) | Swear on the plan vs swear on Ava; tell Dylan not to wait vs promise to return — each pick records its flag | NOT RUN |
+| JD4-04 | J14.4a / J18.3b (ch. 14, 18) | Go through the door now vs wait for the patrol; keep the tip-jar cash vs put it back — each pick records its flag | NOT RUN |
+| JD4-05 | J19.1a / JE.1b (ch. 19, E) | Ask the locker kid vs ask the teacher; tell Mom the truth vs say school — each pick records its flag | NOT RUN |
+| JD4-06 | J11B.7a / J15.4a (ch. 11b, 15) | Objective beats only: cross the line after the station erases; walk the hall after Ava's death — no choice, no save branch, fixed point stands | NOT RUN |
+| EL4-01 | Ending lens the_sworn | A save with `swore_on_ava` earns the sworn lens; a save with only `swore_on_plan` does not | NOT RUN |
+| EL4-02 | Ending lens the_returned | A save with `returned_tip_cash` earns the returned lens; a save with only `kept_tip_cash` does not | NOT RUN |
+| EL4-03 | Ending lens the_kept | A save with `told_mom_school` earns the kept lens; a save with only `told_mom_truth` does not | NOT RUN |
+| EL4-04 | New Game+ keeps all three new flags | Start NG+ from a save with all three flags: all three lenses are earnable again, nothing else resets | NOT RUN |
+| EL4-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
+| EL4-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
 ### Hub + side quests — 59 quests (39 hub + 20 historic), 194 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |

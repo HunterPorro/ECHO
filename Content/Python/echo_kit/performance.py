@@ -47,15 +47,15 @@ MAP_BUDGET = {
     "L_Hub_Lakemont": {"actors": 786, "actor_budget": 850,
                        "note": "Mock hub: 786 actors, 0 failures (672 at e29f74a; +114 from hub deepening 3: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints. Budget raised 750 -> 850 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650 -> 750) — 786/750 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
-                         "note": "Part of the josh stage (614 actors across 5 maps)."},
+                         "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
-                      "note": "Part of the josh stage (614 actors across 5 maps)."},
+                      "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Josh_FAR": {"actors": None, "actor_budget": 200,
-                   "note": "Part of the josh stage (614 actors across 5 maps)."},
+                   "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Josh_Campus": {"actors": None, "actor_budget": 300,
-                      "note": "Part of the josh stage (614 actors across 5 maps)."},
+                      "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Miami1989": {"actors": None, "actor_budget": 300,
-                    "note": "Part of the josh stage (614 actors across 5 maps)."},
+                    "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Trial2_Riverside1978": {"actors": None, "actor_budget": 200,
                                "note": "Part of the trials stage (425 actors across 6 maps)."},
     "L_Trial3_Midtown1990s": {"actors": None, "actor_budget": 200,
@@ -150,7 +150,7 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 614, "trials": 554,
+STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 647, "trials": 554,
                 "anchors": 351, "design": 137, "all": 492,
                 "historic": 1522, "trial1": 617, "rivers": 142}
 STAGE_BUDGETS = {"intro": 400, "hub": 850, "josh": 700, "trials": 600,

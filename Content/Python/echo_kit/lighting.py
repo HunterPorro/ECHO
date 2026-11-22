@@ -272,6 +272,22 @@ BEAT_LIGHTS = {
     "A3B.6g": {"HouseLamp": 0.4, "StreetMoon": 1.4},
     "A4B.7f": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
     "A4B.7g": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
+    # Sprint 5 of the third 10 (Josh deepening 4): one entry per new
+    # beat that has a light to boost on its map. JE.1b has none — the
+    # gala map has no light label in all_labels, so no entry is
+    # invented for it (validate_lighting only checks entries that
+    # exist; it does not require one per beat).
+    "J07.4a": {"SchoolFlicker": 1.8, "StreetMoon": 0.6},
+    "J09.4a": {"SchoolFlicker": 1.2, "BodegaNeon": 0.8},
+    "J9B.3a": {"StreetMoon": 1.2, "BillboardGlow": 0.6},
+    "J10.8a": {"ConvoyHeadlights": 1.5, "HelicopterSpot": 0.8},
+    "J12.3b": {"WarehouseLamp": 1.5, "BridgeMoon": 0.8},
+    "J13B.2a": {"YardFlood": 1.5, "WarehouseLamp": 0.8},
+    "J14.4a": {"ManholeLight": 1.8, "SewerLamp": 0.6},
+    "J15.4a": {"GuardRoomLamp": 1.4, "LabGlow": 0.8},
+    "J18.3b": {"StoreNeon": 1.5, "MiamiSun": 0.8},
+    "J19.1a": {"LibraryLamp": 1.4, "MiamiSun": 0.8},
+
 }
 
 

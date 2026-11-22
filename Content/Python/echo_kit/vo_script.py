@@ -52,6 +52,8 @@ VO_SPEAKERS = {
     # hub quest givers.
     "Sign Painter", "Stallholder", "Bridge Keeper", "Wire-Runner",
     "Shopkeeper", "Archivist",
+    # Josh deepening 4 (Nov 22, sprint 5 of the third 10): mom.
+    "Mom",
 }
 
 SCRIPTED = "scripted — no recording yet"
@@ -169,6 +171,109 @@ VO_SCRIPT = {
          "direction": "Impatient with the small talk, hungry for the idea. He waves Rivers to the board.",
          "status": SCRIPTED},
     ],
+    # Sprint 5 of the third 10 (Josh deepening 4): the ten new dialogue
+    # beats, two lines each. Scripted, no recording yet.
+    "J07.4a": [
+        {"line_id": "J07.4a.1", "speaker": "Survivor",
+         "text": "The bombs stopped an hour ago. I heard them stop, and then I heard nothing, and nothing is worse.",
+         "direction": "Quiet, afraid, still half behind the door.",
+         "status": SCRIPTED},
+        {"line_id": "J07.4a.2", "speaker": "Survivor",
+         "text": "You are just a kid. If you say the street is safe, I will believe you, because I have nobody else to believe.",
+         "direction": "Hopeful, leaning on the boy in front of him.",
+         "status": SCRIPTED},
+    ],
+    "J09.4a": [
+        {"line_id": "J09.4a.1", "speaker": "Ava",
+         "text": "It said fifty colonies, Josh. I saw it with my own eyes yesterday, and now it says something else.",
+         "direction": "Confused, holding the book like it might bite.",
+         "status": SCRIPTED},
+        {"line_id": "J09.4a.2", "speaker": "Ava",
+         "text": "Keep it, then. But if the book changes again, you tell me first. I am not going mad alone.",
+         "direction": "Firm, a little scared, not letting go of his sleeve.",
+         "status": SCRIPTED},
+    ],
+    "J9B.3a": [
+        {"line_id": "J9B.3a.1", "speaker": "Survivor",
+         "text": "Take it to my sister, across the district. She will know the handwriting. She will know it is from me.",
+         "direction": "Urgent, pressing the folded letter into his hand.",
+         "status": SCRIPTED},
+        {"line_id": "J9B.3a.2", "speaker": "Survivor",
+         "text": "Then leave it. Some letters are better lost than carried into a war zone. Forget I asked.",
+         "direction": "Resigned, folding the letter away again.",
+         "status": SCRIPTED},
+    ],
+    "J10.8a": [
+        {"line_id": "J10.8a.1", "speaker": "Squad Medic",
+         "text": "Hold his head. Keep it still. If he moves now, the bleeding starts again, and I cannot stop it twice.",
+         "direction": "Clipped, professional, hands already busy.",
+         "status": SCRIPTED},
+        {"line_id": "J10.8a.2", "speaker": "Squad Medic",
+         "text": "Rivers first. The driver can wait. He is strong, and the boss is the one the war needs alive.",
+         "direction": "Tired, not unkind, making the hard call out loud.",
+         "status": SCRIPTED},
+    ],
+    "J12.3b": [
+        {"line_id": "J12.3b.1", "speaker": "FAR Leader",
+         "text": "Swear on the plan, then. The plan is all we have, and if you lie about it, we all pay for it.",
+         "direction": "Hard, watching his eyes for the flinch.",
+         "status": SCRIPTED},
+        {"line_id": "J12.3b.2", "speaker": "FAR Leader",
+         "text": "Ava. You swore on a person, not a plan. That is either the bravest thing I have heard, or the stupidest.",
+         "direction": "Surprised, then grudging respect, letting it stand.",
+         "status": SCRIPTED},
+    ],
+    "J13B.2a": [
+        {"line_id": "J13B.2a.1", "speaker": "Ava",
+         "text": "Do not wait up, then. We will hold the rig, and the past will still be there when you get back.",
+         "direction": "Light, covering worry with a joke that does not quite land.",
+         "status": SCRIPTED},
+        {"line_id": "J13B.2a.2", "speaker": "Ava",
+         "text": "You promise, and I hold you to it. Come back, Josh. The rig is nothing without the person who jumps.",
+         "direction": "Serious, holding his arm, meaning every word.",
+         "status": SCRIPTED},
+    ],
+    "J14.4a": [
+        {"line_id": "J14.4a.1", "speaker": "Dylan",
+         "text": "Now. The patrol turns in a minute, and a minute is all we need if we move like we mean it.",
+         "direction": "Low, urgent, already moving toward the door.",
+         "status": SCRIPTED},
+        {"line_id": "J14.4a.2", "speaker": "Dylan",
+         "text": "Wait. The patrol passes, the hall clears, and then we walk in like we belong here. Patience, Josh.",
+         "direction": "Calm, a hand on his shoulder, holding him back.",
+         "status": SCRIPTED},
+    ],
+    "J18.3b": [
+        {"line_id": "J18.3b.1", "speaker": "Cashier",
+         "text": "Keep it, then. Three boys bought clothes, and the jar was empty when I looked. That is all I know.",
+         "direction": "Tired, turning back to the counter, done with the whole day.",
+         "status": SCRIPTED},
+        {"line_id": "J18.3b.2", "speaker": "Cashier",
+         "text": "You put it back. Well. Maybe you three are not the trouble I thought you were. Maybe.",
+         "direction": "Surprised, then a small nod, counting the bills twice.",
+         "status": SCRIPTED},
+    ],
+    "J19.1a": [
+        {"line_id": "J19.1a.1", "speaker": "Dylan",
+         "text": "The kid by the lockers. He knows everybody, and he talks to anybody. Start there.",
+         "direction": "Confident, nodding toward the lockers like it is obvious.",
+         "status": SCRIPTED},
+        {"line_id": "J19.1a.2", "speaker": "Dylan",
+         "text": "The teacher at the desk, then. She has taught Rivers since he was eleven. She will know where he hides.",
+         "direction": "Thoughtful, lowering his voice, planning it out.",
+         "status": SCRIPTED},
+    ],
+    "JE.1b": [
+        {"line_id": "JE.1b.1", "speaker": "Mom",
+         "text": "The truth, then. You were gone for years, and you came home different. Tell me, Josh. I can take it.",
+         "direction": "Gentle, holding his face, not letting him look away.",
+         "status": SCRIPTED},
+        {"line_id": "JE.1b.2", "speaker": "Mom",
+         "text": "School. You were at school. That is what you always say, and it is what I always believe.",
+         "direction": "Warm, a little sad, letting him keep the one lie she knows.",
+         "status": SCRIPTED},
+    ],
+
 }
 
 VO_SCRIPT.update({

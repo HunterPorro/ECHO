@@ -886,6 +886,92 @@ CHOICE_EFFECTS = {
         "flag": "archive_asked_file",
         "followup": "He tells you the file remembers a fire, and a boy saved from it.",
     },
+    # Sprint 5 of the third 10 (Josh deepening 4): twenty effects, one
+    # per option of the ten new Josh dialogue beats. Every flag is a
+    # memory the present carries — none changes a trial outcome, a
+    # ripple, or a fixed point. The three lens flags sit on the second
+    # option of their beats (deepening-3 safeguard, kept).
+    ("J07.4a", "tell_truth"): {
+        "flag": "told_survivor_truth",
+        "followup": "The man stays in the doorway. He believes you, because you did not lie to him.",
+    },
+    ("J07.4a", "lie"): {
+        "flag": "lied_survivor",
+        "followup": "The man steps out into the street. You hope the lie holds.",
+    },
+    ("J09.4a", "tell_history"): {
+        "flag": "told_ava_old_history",
+        "followup": "Ava stares at the page. The book is wrong, or the world is.",
+    },
+    ("J09.4a", "keep_it"): {
+        "flag": "kept_old_history",
+        "followup": "Ava closes the book, unconvinced. She will ask again.",
+    },
+    ("J9B.3a", "take_letter"): {
+        "flag": "took_survivor_letter",
+        "followup": "The letter is in your pocket. Across the district, someone is waiting for it.",
+    },
+    ("J9B.3a", "leave_letter"): {
+        "flag": "left_survivor_letter",
+        "followup": "The letter stays with its writer. Some letters are better lost.",
+    },
+    ("J10.8a", "help_medic"): {
+        "flag": "helped_medic_driver",
+        "followup": "Your hands are where the medic put them. The driver is still breathing.",
+    },
+    ("J10.8a", "stay_rivers"): {
+        "flag": "stayed_with_rivers",
+        "followup": "Rivers first. The driver is strong, and the medic knows it.",
+    },
+    ("J12.3b", "swear_plan"): {
+        "flag": "swore_on_plan",
+        "followup": "The plan is all we have. The leader lets it stand.",
+    },
+    ("J12.3b", "swear_ava"): {
+        "flag": "swore_on_ava",
+        "followup": "You swore on a person, not a plan. That counts for more.",
+    },
+    ("J13B.2a", "dont_wait"): {
+        "flag": "said_dont_wait",
+        "followup": "Do not wait up. The rig hums, and the past waits.",
+    },
+    ("J13B.2a", "promise_return"): {
+        "flag": "promised_to_return",
+        "followup": "You promised. Ava holds you to it.",
+    },
+    ("J14.4a", "go_now"): {
+        "flag": "went_now",
+        "followup": "A minute is all you need, if you move like you mean it.",
+    },
+    ("J14.4a", "wait_patrol"): {
+        "flag": "waited_patrol",
+        "followup": "The patrol passes. Then you walk in like you belong.",
+    },
+    ("J18.3b", "keep_cash"): {
+        "flag": "kept_tip_cash",
+        "followup": "The jar was empty when she looked. That is all she knows.",
+    },
+    ("J18.3b", "return_cash"): {
+        "flag": "returned_tip_cash",
+        "followup": "You put it back. Maybe you three are not the trouble she thought.",
+    },
+    ("J19.1a", "ask_lockers"): {
+        "flag": "asked_locker_kid",
+        "followup": "The kid by the lockers knows everybody. Start there.",
+    },
+    ("J19.1a", "ask_teacher"): {
+        "flag": "asked_teacher",
+        "followup": "The teacher has taught Rivers since he was eleven. She will know.",
+    },
+    ("JE.1b", "tell_truth"): {
+        "flag": "told_mom_truth",
+        "followup": "Mom holds your face. She can take it. She has taken worse.",
+    },
+    ("JE.1b", "say_school"): {
+        "flag": "told_mom_school",
+        "followup": "School. That is what you always say, and it is what she believes.",
+    },
+
 }
 
 

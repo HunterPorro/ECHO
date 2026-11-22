@@ -21,7 +21,7 @@ Checks (all data, no editor):
        sits in bounds; checkpoints in bounds; dialogue beats have
        DIALOGUE entries; puzzle beats have PUZZLES entries (after
        register); shift ripples are FULL_LADDER steps
-    2. josh: 119 beats in exact order (107 + 12 Josh-deepening-3 beats), per-chapter counts;
+    2. josh: 131 beats in exact order (119 + 12 Josh-deepening-4 beats), per-chapter counts;
        same trigger / checkpoint / dialogue / puzzle checks; fixed
        points intact (J15.4, J19.4, J17.3 1992, J19.2 and J15.3a have
        no choice effects); ch. 8/10/11b are 9/9/7; traversal beats
@@ -129,33 +129,33 @@ EXPECTED_TRIALS_BEATS = [
     "T7B.7d", "T7B.7e",
 ]
 EXPECTED_JOSH_BEATS = [
-    "J07.1", "J07.1a", "J07.2", "J07.2a", "J07.3", "J07.3a", "J07.4", "J07.5",
+    "J07.1", "J07.1a", "J07.2", "J07.2a", "J07.3", "J07.3a", "J07.4", "J07.4a", "J07.5",
     "J08.1", "J08.2", "J08.3", "J08.4", "J08.5", "J08.5a", "J08.6", "J08.7",
     "J08.8", "J08.9", "J08.9a",
-    "J09.1", "J09.1a", "J09.2", "J09.3", "J09.3a", "J09.4",
-    "J9B.1", "J9B.1a", "J9B.2", "J9B.2a", "J9B.3",
+    "J09.1", "J09.1a", "J09.2", "J09.3", "J09.3a", "J09.4", "J09.4a",
+    "J9B.1", "J9B.1a", "J9B.2", "J9B.2a", "J9B.3", "J9B.3a",
     "J10.1", "J10.2", "J10.3", "J10.3a", "J10.4", "J10.5", "J10.6",
-    "J10.7", "J10.7a", "J10.8",
+    "J10.7", "J10.7a", "J10.8", "J10.8a",
     "J11.1", "J11.1a", "J11.2", "J11.2a", "J11.2b", "J11.3", "J11.3a", "J11.3b",
-    "J11B.1", "J11B.2", "J11B.3", "J11B.4", "J11B.5", "J11B.6", "J11B.7",
-    "J12.1", "J12.1a", "J12.2", "J12.3", "J12.3a",
+    "J11B.1", "J11B.2", "J11B.3", "J11B.4", "J11B.5", "J11B.6", "J11B.7", "J11B.7a",
+    "J12.1", "J12.1a", "J12.2", "J12.3", "J12.3a", "J12.3b",
     "J13.1", "J13.1a", "J13.1b", "J13.2", "J13.2a", "J13.3", "J13.3a", "J13.3b",
-    "J13B.1", "J13B.1a", "J13B.1b", "J13B.2",
+    "J13B.1", "J13B.1a", "J13B.1b", "J13B.2", "J13B.2a",
     "J13C.1", "J13C.1a", "J13C.2", "J13C.3",
-    "J14.1", "J14.1a", "J14.2", "J14.2a", "J14.3", "J14.4",
-    "J15.1", "J15.2", "J15.2a", "J15.3", "J15.3a", "J15.4",
+    "J14.1", "J14.1a", "J14.2", "J14.2a", "J14.3", "J14.4", "J14.4a",
+    "J15.1", "J15.2", "J15.2a", "J15.3", "J15.3a", "J15.4", "J15.4a",
     "J16.1", "J16.1a", "J16.1b", "J16.2", "J16.2a", "J16.3", "J16.3a",
     "J17.1", "J17.1a", "J17.1b", "J17.2", "J17.2a", "J17.3", "J17.3a", "J17.4",
-    "J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3", "J18.3a",
-    "J19.1", "J19.2", "J19.2a", "J19.3", "J19.3a", "J19.4",
-    "JE.1", "JE.1a", "JE.2", "JE.3",
+    "J18.1", "J18.1a", "J18.2", "J18.2a", "J18.3", "J18.3a", "J18.3b",
+    "J19.1", "J19.1a", "J19.2", "J19.2a", "J19.3", "J19.3a", "J19.4",
+    "JE.1", "JE.1a", "JE.1b", "JE.2", "JE.3",
 ]
 EXPECTED_TRIALS_CHAPTERS = {"6b": 24, "6c": 24, "T4": 18, "T5": 17,
                             "T6": 17, "T7": 17}
-EXPECTED_JOSH_CHAPTERS = {"7": 8, "8": 11, "9": 6, "9b": 5, "10": 10,
-                          "11": 8, "11b": 7, "12": 5, "13": 8, "13b": 4,
-                          "13c": 4, "14": 6, "15": 6, "16": 7, "17": 8,
-                          "18": 6, "19": 6, "E": 4}
+EXPECTED_JOSH_CHAPTERS = {"7": 9, "8": 11, "9": 7, "9b": 6, "10": 11,
+                          "11": 8, "11b": 8, "12": 6, "13": 8, "13b": 5,
+                          "13c": 4, "14": 7, "15": 7, "16": 7, "17": 8,
+                          "18": 7, "19": 7, "E": 5}
 
 # New-beat -> (map, patrol) for the patrols this sprint adds.
 NEW_PATROLS = {
@@ -272,7 +272,7 @@ def _trials():
 
 
 def _josh():
-    print("-- deepen3 josh: 119 beats, ch. 7-19 + E, fixed points intact --")
+    print("-- deepen3 josh: 131 beats, ch. 7-19 + E, fixed points intact --")
     _check_beats(JB, EXPECTED_JOSH_BEATS, EXPECTED_JOSH_CHAPTERS, "josh")
     check("FIXED POINT" in JB.beat("J15.4")["objective"] or "FIXED POINT" in JB.beat("J15.4")["mechanic"]
           or "fixed point" in JB.beat("J15.4")["on_done"].lower(),
@@ -292,14 +292,18 @@ def _josh():
           "J15.3a has a choice effect — Ava's death is a fixed point, no save branch")
     # the expanded chapters kept their counts, except ch. 10 (8 -> 10,
     # J10.3a + J10.7a), ch. 16 (6 -> 7, J16.3a) and ch. 17 (7 -> 8,
-    # J17.3a) — the other new beats are elsewhere
+    # J17.3a) in deepening 3, and ch. 7 (8 -> 9), ch. 9 (6 -> 7),
+    # ch. 9b (5 -> 6), ch. 10 (10 -> 11), ch. 11b (7 -> 8),
+    # ch. 12 (5 -> 6), ch. 13b (4 -> 5), ch. 14 (6 -> 7),
+    # ch. 15 (6 -> 7), ch. 18 (6 -> 7), ch. 19 (6 -> 7) and ch. E
+    # (4 -> 5) in deepening 4 — the other new beats are elsewhere
     check(len(JB.chapter_beats("8")) == 11, "ch. 8 has %d beats, expected 11" % len(JB.chapter_beats("8")))
     check(len(JB.chapter_beats("11")) == 8, "ch. 11 has %d beats, expected 8" % len(JB.chapter_beats("11")))
     check(len(JB.chapter_beats("13")) == 8, "ch. 13 has %d beats, expected 8" % len(JB.chapter_beats("13")))
     check(len(JB.chapter_beats("16")) == 7, "ch. 16 has %d beats, expected 7" % len(JB.chapter_beats("16")))
     check(len(JB.chapter_beats("17")) == 8, "ch. 17 has %d beats, expected 8" % len(JB.chapter_beats("17")))
-    check(len(JB.chapter_beats("10")) == 10, "ch. 10 has %d beats, expected 10" % len(JB.chapter_beats("10")))
-    check(len(JB.chapter_beats("11b")) == 7, "ch. 11b has %d beats, expected 7" % len(JB.chapter_beats("11b")))
+    check(len(JB.chapter_beats("10")) == 11, "ch. 10 has %d beats, expected 11" % len(JB.chapter_beats("10")))
+    check(len(JB.chapter_beats("11b")) == 8, "ch. 11b has %d beats, expected 8" % len(JB.chapter_beats("11b")))
     # the traversal beats name real routes on the right map, including
     # the new spider_scaffold route for J16.1a
     for bid in ("J11B.5", "J11B.6", "J16.1a"):
@@ -574,7 +578,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: deepen3 trials (117 beats) + josh (119 beats) + dialogue flags + "
+    print("PASSED: deepen3 trials (117 beats) + josh (131 beats) + dialogue flags + "
           "puzzles + patrols + lighting + combat/traversal + mock_run trials "
           "(echo_validate clean apart from the tolerated lines above)")
     return 0

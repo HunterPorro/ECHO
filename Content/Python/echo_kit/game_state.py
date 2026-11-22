@@ -170,7 +170,13 @@ NGPLUS_CARRY_FLAGS_EXACT = frozenset(
      # Dylan's answered doubt — are things the world remembers the
      # player doing, so NG+ keeps them too.
      "guide_promised_medicine", "told_marcher_plan",
-     "dylan_doubt_answered"))
+     "dylan_doubt_answered",
+     # Sprint 5 of the third 10 (Josh deepening 4): the three new
+     # lens flags — swearing on Ava, returning the tip-jar cash,
+     # telling mom "school" — are things the world remembers the
+     # player doing, so NG+ keeps them too.
+     "swore_on_ava", "returned_tip_cash",
+     "told_mom_school"))
 
 
 def ngplus_carry_flags(gs):

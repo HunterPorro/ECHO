@@ -34,13 +34,14 @@ kinds, plus the new kinds combat.py adds:
 Ch. 8 (Unit 14) is 11 beats: the Chicago raid, the Khan flash, the
 debrief, Rivers waiting, the ambush, Isabella living, the collapse,
 plus the leader pressing again and the other timeline. Ch. 10 (Code
-Red Convoy) is 10 beats: the wheel, the ram, the gates, the PIT flip,
+Red Convoy) is 11 beats: the wheel, the ram, the gates, the PIT flip,
 the defib, the second ram, helicopter cover, revived, plus Rivers'
-hand and through the gates. Ch. 11b (Severed Line) is 7 beats: the
+hand, through the gates and the hit driver. Ch. 11b (Severed Line)
+is 8 beats: the
 train, the track dissolving, jumping cars, the leap, climbing outside,
-the girder walk, the station collapse. 119 beats total across chapters
+the girder walk, the station collapse. 131 beats total across chapters
 7-19 + E (75 + 18 Sprint 3 'a' beats + 2 Sprint 5 'a' beats + 12
-Sprint 8 'a' beats + 12 Sprint 16 'a' beats).
+Sprint 8 'a' beats + 12 Sprint 16 'a' beats + 12 Sprint 25 'a' beats).
 
 Maps (josh_levels.py builds them, greybox):
     L_Josh_Riverside   ch. 7, 8, 9, 9b, 11b, 13c — S2 Riverside, the
@@ -232,6 +233,14 @@ BEATS = [
        "TRG_J07_Run1", "checklist: sprint the alley as the street flickers",
        "Bombs. Tanks. Run.", "The school is a ruin. You pass out inside.",
        (1500, 1500, GROUND, 180)),
+    # Josh deepening 4: the survivor in the doorway. A real choice —
+    # the truth, or a lie — and the present remembers which one.
+    _b("J07.4a", "7", "The Survivor",
+       "A man hides in the ruined school doorway. The bombs are still falling. What do you tell him?",
+       "TRG_J07A_Survivor", "dialogue: the survivor in the doorway — tell him the truth, or lie",
+       "A man, hiding in the school doorway. 'Are the bombs over? Tell me they are over.'",
+       "He stays, or he goes. Whatever you told him, he believes it.",
+       (1500, 1500, GROUND, 180)),
     _b("J07.5", "7", "The Ripple",
        "The world changes around you. S1 -> S2, live.",
        "TRG_J07_Ripple", "shift: the live ripple, 12 s, +25 headache",
@@ -354,6 +363,13 @@ BEATS = [
        "TRG_J09_Textbook", "sight: hold (3 s), +3 headache",
        "", "Two histories, one book. You are the only one who can see both.",
        (1500, 1500, GROUND, 180)),
+    # Josh deepening 4: Ava wants the old history. Tell her, or keep it.
+    _b("J09.4a", "9", "The Changed Page",
+       "Ava asks what the book said before it changed. Tell her, or keep it to yourself.",
+       "TRG_J09A_Page", "dialogue: Ava and the changed page — tell her the old history, or keep it",
+       "Ava, holding the textbook. 'What did it say before? You saw it. Tell me.'",
+       "The book is closed. The old history is yours now, or it is shared.",
+       (1500, 1500, GROUND, 180)),
     # ---- ch. 9b Ruins of Riverside (wide-linear hub, S2) ----
     _b("J9B.1", "9b", "Cross Riverside",
        "Cross war-torn Riverside to find Charlie's sewer guide.",
@@ -390,6 +406,14 @@ BEATS = [
        "Find 3 echoes in the ruins (Timeline Sight).",
        "TRG_J9B_Echo1", "checklist: 3 echoes, Sight on entry",
        "", "Three moments from the timeline that was, frozen in the rubble.",
+       (0, 0, GROUND, 0)),
+    # Josh deepening 4: a survivor's letter. Carry it across the
+    # district, or leave it where it is.
+    _b("J9B.3a", "9b", "The Letter",
+       "A survivor asks you to carry a letter across the district. Take it, or leave it.",
+       "TRG_J9BA_Letter", "dialogue: the survivor's letter — carry it, or leave it",
+       "A survivor, holding a folded letter. 'My sister. Across the district. Will you carry it?'",
+       "The letter is in your pocket, or it is not. The district is still ahead.",
        (0, 0, GROUND, 0)),
     # ---- ch. 10 Code Red Convoy ----
     _b("J10.1", "10", "Take the Wheel",
@@ -456,6 +480,14 @@ BEATS = [
        "TRG_J10_Revived", "dialogue: Rivers wakes — what do you tell him",
        "His eyes open. He looks at you. 'Did we make it?'",
        "He is alive. For now, that is the whole plan.",
+       (1500, -1000, GROUND, 0)),
+    # Josh deepening 4: the hit driver, in the back. Help the medic,
+    # or stay with Rivers.
+    _b("J10.8a", "10", "The Driver",
+       "The hit driver is in the back, and the medic is working on him. Help, or stay with Rivers.",
+       "TRG_J10A_Driver", "dialogue: the hit driver — help the medic, or stay with Rivers",
+       "The driver, in the back, bleeding. The medic is working on him, fast.",
+       "The driver is still breathing. Rivers is awake. The convoy rolls on.",
        (1500, -1000, GROUND, 0)),
     # ---- ch. 11 The Plan ----
     _b("J11.1", "11", "The Map",
@@ -561,6 +593,14 @@ BEATS = [
        "You land. Behind you, the station starts to tear.",
        "The station is gone. You are on solid ground that was not there a minute ago. S2a.",
        (2000, -2000, GROUND, 0)),
+    # Josh deepening 4: an objective beat, not a choice — solid ground
+    # that was not there a minute ago.
+    _b("J11B.7a", "11b", "The Line Behind You",
+       "Cross the line. The station is gone behind you.",
+       "TRG_J11BA_Ground", "objective: cross the line, after the station erases",
+       "The station is gone behind you. The line is ahead, on the ground.",
+       "You cross the line. The station is behind you. S2a is ahead.",
+       (2000, -2000, GROUND, 0)),
 ]
 
 # ---- ch. 12 Recruited (S2 -> S3) ----
@@ -601,6 +641,14 @@ BEATS += [
        "TRG_J12A_After", "dialogue: after the test — tell the leader about the rig, or keep it quiet",
        "The warehouse, after. The test is done. The leader is watching you.",
        "Whatever you told her, she files it away. The plan is on, and she knows more than she did.",
+       (0, 0, GROUND, 0)),
+    # Josh deepening 4: the leader tests your story. Swear on the plan,
+    # or on Ava's name. The lens sits on the second option.
+    _b("J12.3b", "12", "The Leader's Question",
+       "The leader tests your story. Swear on the plan, or swear on Ava's name.",
+       "TRG_J12A_Test", "dialogue: the leader's test — swear on the plan, or on Ava's name",
+       "The leader: 'You ask me to trust you. Swear on something, kid. Something real.'",
+       "You swore. On the plan, or on a person. The leader lets it stand.",
        (0, 0, GROUND, 0)),
     # ---- ch. 13 Breach (S3) ----
     _b("J13.1", "13", "Doors Blow",
@@ -700,6 +748,14 @@ BEATS += [
        "TRG_J13B_Rig", "hold (5 s): calibrate the rig — time travel unlocks on completion",
        "", "TIME TRAVEL UNLOCKED. Anchors A1-A4, A6-A7 are open. A5 (1989 Miami) stays locked until ch. 17.",
        (1500, -1000, GROUND, 180)),
+    # Josh deepening 4: before the first anchor jump. Promise to come
+    # back, or tell them not to wait up.
+    _b("J13B.2a", "13b", "The First Jump",
+       "Before the first anchor jump: Ava and Charlie ask if you are sure. Promise to come back, or do not wait up.",
+       "TRG_J13BA_Jump", "dialogue: before the first jump — promise to come back, or say do not wait up",
+       "Ava and Charlie, by the rig. 'Are you sure? Once you jump, there is no calling back.'",
+       "The rig hums. The past is open. You go, or you go with a promise.",
+       (1500, -1000, GROUND, 180)),
     # ---- ch. 13c No Place Like Home (S3 -> S3a, live) ----
     _b("J13C.1", "13c", "Home",
        "Go home with the new portal rig.",
@@ -768,6 +824,14 @@ BEATS += [
        "TRG_J14_Peek", "sight: hold (3 s) — first-person manhole peek",
        "", "The campus. 75+ guards, tanks, anti-air. And a door, with Dylan's foot in it.",
        (1500, 0, GROUND, 0)),
+    # Josh deepening 4: the door into the campus. Go now, or wait for
+    # the patrol to pass.
+    _b("J14.4a", "14", "The Door",
+       "Dylan asks if the door is really the way in. Go now, or wait for the patrol.",
+       "TRG_J14A_Door", "dialogue: the door — go now, or wait for the patrol to pass",
+       "Dylan, at the manhole. 'That door. Is it really the way in, or are we guessing?'",
+       "The door is ahead. Now, or after the patrol. Either way, you go through it.",
+       (1500, 0, GROUND, 0)),
     # ---- ch. 15 Eyes in the Sky (S3 -> S4 crackdown) ----
     _b("J15.1", "15", "Tail the Guard",
        "Tail a guard. Block the door with Dylan's foot.",
@@ -810,6 +874,15 @@ BEATS += [
        "TRG_J15_Ava", "objective: walk the hall as her voice goes quiet — 'I love you'",
        "Ava, on comms: 'I love you.' Then the line goes quiet.",
        "Alarms. Ava is gone. The fixed point holds — no branch is built for this.",
+       (-1000, -1000, GROUND, 0)),
+    # Josh deepening 4: an objective beat, not a choice — the hall
+    # after, while the fixed point stands. No save-Ava branch is
+    # built here; that decision is Hunter's.
+    _b("J15.4a", "15", "The Hall, After",
+       "Walk the hall as the alarms rise. Ava's voice is gone. The fixed point stands.",
+       "TRG_J15A_Hall", "objective: walk the hall after Ava's death — the fixed point stands, no branch",
+       "The hall, after. The alarms are rising. Her voice is gone from the comms.",
+       "You walk the hall. She is gone. The fixed point holds, and the lab is ahead.",
        (-1000, -1000, GROUND, 0)),
     # ---- ch. 16 The Spider + the glass elevator (S4) ----
     _b("J16.1", "16", "The Spider",
@@ -973,12 +1046,28 @@ BEATS += [
        "The cashier, alone, after the Commander leaves. She is still behind the counter.",
        "She keeps her shop, and her quiet. Whatever you asked, she answered — or you let her keep it.",
        (-500, 500, GROUND, 0)),
+    # Josh deepening 4: the tip jar. The cash you took is still in
+    # your pocket. Keep it, or put it back.
+    _b("J18.3b", "18", "The Tip Jar",
+       "The tip-jar cash you stole in the shop. Keep it, or put it back.",
+       "TRG_J18A_Tip", "dialogue: the tip jar — keep the cash, or put it back",
+       "The tip jar, on the counter. The cash you took is still in your pocket.",
+       "The jar is full, or it is not. The shop keeps its quiet either way.",
+       (-500, 500, GROUND, 0)),
     # ---- ch. 19 Miami High (S5 -> final ripple) ----
     _b("J19.1", "19", "Blend In",
        "Blend in at school. Ask students where Rivers is.",
        "TRG_J19_Ask1", "checklist: ask 2 students — social stealth, do not stand out",
        "Miami High. A teenage, 'nerd' Rivers is in the library.",
        "The library. He is in there, reading. He has no idea.",
+       (2000, 0, GROUND, 180)),
+    # Josh deepening 4: Dylan knows this school. Who do you ask first —
+    # the kid by the lockers, or the teacher at the desk?
+    _b("J19.1a", "19", "Ask Dylan",
+       "Dylan knows this school. Who do you ask about Rivers first?",
+       "TRG_J19A_Ask", "dialogue: ask Dylan who to ask — the kid by the lockers, or the teacher",
+       "Dylan, in the hall. 'I know this school. Tell me who you want to ask first.'",
+       "The library is ahead. Someone in this school knows where Rivers hides.",
        (2000, 0, GROUND, 180)),
     _b("J19.2", "19", "The Argument",
        "Argue over what to do with young Rivers. Recorded only — Hunter has not decided the outcome.",
@@ -1029,6 +1118,14 @@ BEATS += [
        "TRG_JEA_Cooking", "objective: mom cooks — the smell is the same as before the war",
        "Mom, cooking. The smell is the same as before the war. The same as always.",
        "You eat like a kid who has been gone for years. Because you have.",
+       (-1750, 0, GROUND, 0)),
+    # Josh deepening 4: mom's question. Tell her the truth about where
+    # you have been, or say school.
+    _b("JE.1b", "E", "Mom's Question",
+       "Mom asks where you have been all these years. Tell her the truth, or say school.",
+       "TRG_JEA_Mom", "dialogue: mom's question — tell her the truth, or say school",
+       "Mom, looking at you. 'Where have you been, Josh? All these years. Where?'",
+       "She believes you, or she believes school. Either way, she holds your hand.",
        (-1750, 0, GROUND, 0)),
     _b("JE.2", "E", "Ten Years Later",
        "Ten years later: the Joshua Industries gala. The same speech.",
@@ -1334,6 +1431,71 @@ DIALOGUE = {
         ("say_nothing", "Say nothing. Just hold her hand.",
          "The credits roll."),
     ],
+    # Sprint 5 of the third 10 (Josh deepening 4): ten more real
+    # choices. Every option sets a flag the present remembers, via
+    # CHOICE_EFFECTS in dialogue.py. The three ending lenses sit on
+    # the SECOND option of their beats (deepening-3 safeguard, kept).
+    "J07.4a": [
+        ("tell_truth", "Tell him the truth. 'The bombs are still falling. Stay inside.'",
+         "The man nods, and stays in the doorway. He believes you, because you did not lie to him. (Flag: told_survivor_truth)"),
+        ("lie", "Lie. 'It is over. Go home, it is safe now.'",
+         "The man thanks you and steps out into the street. You watch him go, and hope the lie holds. (Flag: lied_survivor)"),
+    ],
+    "J09.4a": [
+        ("tell_history", "Tell her the old history. 'Yesterday it said fifty colonies. Today it says something else.'",
+         "Ava stares at the page, then at you. 'Then the book is wrong, or the world is.' (Flag: told_ava_old_history)"),
+        ("keep_it", "Keep it to yourself. 'It is just a textbook, Ava. Forget it.'",
+         "Ava closes the book, unconvinced. She will ask again. She always does. (Flag: kept_old_history)"),
+    ],
+    "J9B.3a": [
+        ("take_letter", "Take the letter. 'I will carry it across the district.'",
+         "The survivor presses the folded letter into your hand. 'She will know the handwriting.' (Flag: took_survivor_letter)"),
+        ("leave_letter", "Leave it. 'I cannot carry it. I am sorry.'",
+         "The survivor folds the letter away again. Some letters are better lost than carried. (Flag: left_survivor_letter)"),
+    ],
+    "J10.8a": [
+        ("help_medic", "Help the medic. 'Tell me what to hold.'",
+         "The medic puts your hands where they need to be. 'Hold his head. Keep it still.' (Flag: helped_medic_driver)"),
+        ("stay_rivers", "Stay with Rivers. 'The driver can wait. Rivers cannot.'",
+         "The medic nods, tired. 'Rivers first. The driver is strong.' (Flag: stayed_with_rivers)"),
+    ],
+    "J12.3b": [
+        ("swear_plan", "Swear on the plan. 'The plan is real. I stake everything on it.'",
+         "The leader studies you. 'The plan is all we have. If you lie about it, we all pay.' (Flag: swore_on_plan)"),
+        ("swear_ava", "Swear on Ava's name. 'On Ava. On the girl who built the rig.'",
+         "The leader goes quiet. 'You swore on a person, not a plan. That counts for more.' (Flag: swore_on_ava)"),
+    ],
+    "J13B.2a": [
+        ("dont_wait", "Say 'do not wait up.' 'If I am not back by dark, go without me.'",
+         "Ava laughs, and it does not quite land. 'Do not wait up. As if we would.' (Flag: said_dont_wait)"),
+        ("promise_return", "Promise to come back. 'I will come back. I swear it.'",
+         "Ava holds your arm. 'You promise, and I hold you to it. Come back, Josh.' (Flag: promised_to_return)"),
+    ],
+    "J14.4a": [
+        ("go_now", "Go now. 'The patrol turns in a minute. Move.'",
+         "Dylan is already moving. 'A minute is all we need if we move like we mean it.' (Flag: went_now)"),
+        ("wait_patrol", "Wait for the patrol to pass. 'Patience. Walk in like we belong.'",
+         "Dylan puts a hand on your shoulder. 'Patience, Josh. Then we walk in.' (Flag: waited_patrol)"),
+    ],
+    "J18.3b": [
+        ("keep_cash", "Keep the cash. 'We need it for the library. She will never miss it.'",
+         "The cashier turns back to the counter. Three boys bought clothes, and the jar was empty. (Flag: kept_tip_cash)"),
+        ("return_cash", "Put it back. 'It was never ours. Put it in the jar.'",
+         "The cashier watches you, surprised. 'Maybe you three are not the trouble I thought.' (Flag: returned_tip_cash)"),
+    ],
+    "J19.1a": [
+        ("ask_lockers", "Ask the kid by the lockers. 'He knows everybody.'",
+         "Dylan nods toward the lockers. 'He talks to anybody. Start there.' (Flag: asked_locker_kid)"),
+        ("ask_teacher", "Ask the teacher at the desk. 'She has taught him since he was eleven.'",
+         "Dylan lowers his voice. 'She will know where he hides. Ask her.' (Flag: asked_teacher)"),
+    ],
+    "JE.1b": [
+        ("tell_truth", "Tell her the truth. 'I was gone for years, Mom. I was in another world.'",
+         "Mom holds your face. 'Tell me, Josh. I can take it. I have taken worse.' (Flag: told_mom_truth)"),
+        ("say_school", "Say 'school.' 'I was at school, Mom. Just school.'",
+         "Mom smiles, a little sad. 'School. That is what you always say.' (Flag: told_mom_school)"),
+    ],
+
 }
 
 # Checklist beats: beat id -> [(trigger id, label), ...] in order.
@@ -1544,6 +1706,22 @@ TRIGGERS = {
     "TRG_JEA_Cooking": ("objective", (-1750, 0, GROUND), (300, 300, 240), "JE.1a", "", {}),
     "TRG_JE_Speech": ("dialogue", (5000, 0, GROUND), (300, 300, 240), "JE.2", "", {"timed": 10.0}),
     "TRG_JE_Ava": ("dialogue", (5000, 0, GROUND), (300, 300, 240), "JE.3", "", {}),
+    # Sprint 5 of the third 10 (Josh deepening 4): one trigger per new
+    # beat. Centres sit on the beat's checkpoint, inside the map bounds
+    # (Riverside/FAR/Sewers/Campus/Miami/Gala all checked).
+    "TRG_J07A_Survivor": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J07.4a", "", {}),
+    "TRG_J09A_Page": ("dialogue", (1500, 1500, GROUND), (300, 300, 240), "J09.4a", "", {}),
+    "TRG_J9BA_Letter": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J9B.3a", "", {}),
+    "TRG_J10A_Driver": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J10.8a", "", {}),
+    "TRG_J11BA_Ground": ("objective", (2000, -2000, GROUND), (300, 300, 240), "J11B.7a", "", {}),
+    "TRG_J12A_Test": ("dialogue", (0, 0, GROUND), (300, 300, 240), "J12.3b", "", {}),
+    "TRG_J13BA_Jump": ("dialogue", (1500, -1000, GROUND), (300, 300, 240), "J13B.2a", "", {}),
+    "TRG_J14A_Door": ("dialogue", (1500, 0, GROUND), (300, 300, 240), "J14.4a", "", {}),
+    "TRG_J15A_Hall": ("objective", (-1000, -1000, GROUND), (300, 300, 240), "J15.4a", "", {}),
+    "TRG_J18A_Tip": ("dialogue", (-500, 500, GROUND), (300, 300, 240), "J18.3b", "", {}),
+    "TRG_J19A_Ask": ("dialogue", (2000, 0, GROUND), (300, 300, 240), "J19.1a", "", {}),
+    "TRG_JEA_Mom": ("dialogue", (-1750, 0, GROUND), (300, 300, 240), "JE.1b", "", {}),
+
 }
 
 

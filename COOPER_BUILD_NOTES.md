@@ -4044,3 +4044,81 @@ is due after the third batch, per Hunter Nov 22); play CD5-01–CD5-09,
 WP3-01–WP3-02 and DF3-01–DF3-02 in PIE (all NOT RUN); weapon
 Blueprints + firing animations + NPC perception AI. Everything in
 "Still needs the laptop" from §57 still stands.
+
+## §59 — Sprint 5 of the third 10: Josh arc deepening 4, dialogue + epilogue + ending lenses (Nov 22, 2026)
+
+The Josh arc's dialogue was still thin in the middle chapters, and the
+ending-lens set stopped at 15. This pass adds 12 beats, 3 lenses, and 6
+walk-and-talks — same shape as deepening 3, same deliberate safeguard:
+all three new lens flags sit on the SECOND option of their beats, so
+the full-campaign walk still ends The Witness and the slice-3 cold
+walk still ends The Quiet Return.
+
+**Built:** 12 new Josh beats in `josh_beats.py` (J07.4a The Survivor,
+J09.4a The Changed Page, J9B.3a The Letter, J10.8a The Driver, J11B.7a
+The Line Behind You, J12.3b The Leader's Question, J13B.2a The First
+Jump, J14.4a The Door, J15.4a The Hall After, J18.3b The Tip Jar,
+J19.1a Ask Dylan, JE.1b Mom's Question), all inside existing
+chapters/states on existing maps. 10 are dialogue beats with real
+choices — 20 new `CHOICE_EFFECTS` in `dialogue.py`, flags the present
+remembers, never a trial outcome, ripple, or fixed point. J11B.7a and
+J15.4a are objective-only: the first closes the slice-2 walk (cross
+the line after the station erases), the second walks the hall after
+Ava's death — the fixed point stands, no save-Ava branch, that
+decision is Hunter's. 12 new triggers, 10 new `BEAT_LIGHTS` entries —
+JE.1b deliberately has none, because no gala-map light label exists
+yet; the validator guards that explicitly. 3 new ending lenses in
+`epilogue.py` (sworn on `swore_on_ava`, returned on
+`returned_tip_cash`, kept on `told_mom_school`), all kept by NG+
+(`KEPT_FLAGS_EXACT` + `NGPLUS_CARRY_FLAGS_EXACT`). 6 new
+walk-and-talks in `collectibles.py` (`JOSH4_CONVERSATIONS`,
+conversations 58 → 64). 20 new VO lines in `vo_script.py` (scripted,
+none recorded); new speaker Mom (#E8A0A0), cast now 62 names.
+
+**Two bugs caught by failing runs, not the first pass:** (1) the
+slice-2 walk's chapter-12 unlock branch keyed on J11B.7, which is no
+longer the last beat — moved to J11B.7a, or the walk ends at chapter
+11b and `walk_middle` refuses the save. (2) `vertical_slice_3.py`
+has TWO `len(SLICE3_BEATS)` checks; the first pass updated one and
+left the section-1 pin at 30. (3) `deepen3_validate.py` has a second
+chapter-pin set in `_josh()` (ch. 10: 10→11, ch. 11b: 7→8), same
+lesson as deepening 3. (4) the conversations pin in `echo_validate.py`
+appears twice — both moved to 64.
+
+**Validators (all offline, no Unreal):**
+- `python3 -m py_compile Content/Python/echo_kit/*.py Kit/tools/mock_run.py` — clean.
+- `echo_validate.py` — PASSED (new `_josh_deep4` section; Josh 119 → 131,
+  lenses 15 → 18, conversations 58 → 64, QA pin 337 → 349).
+- `intro_validate.py` — PASSED. `deepen3_validate.py` — PASSED.
+  `epilogue.py` (as module) — PASSED (18 lenses). `campaign_walk.py` —
+  PASSED (190 beats, ending The Witness). `vertical_slice_2.py` —
+  PASSED (60 beats, 17 picks, ch. 12/S2a). `vertical_slice_3.py` —
+  PASSED (33 beats, 15 picks, ending The Quiet Return cold).
+  `Kit/tools/mock_run.py` — 0 failures on all targets (same known
+  warnings: Manny/Quinn placeholders, no walk/idle animations,
+  MPC_Ripple missing). `audit6.py` — exit 0, **18 findings, 0 FIX,
+  18 notes** (same shape).
+- QA cases JD4-01–JD4-06 / EL4-01–EL4-06 added, all NOT RUN —
+  **349 distinct QA cases, all NOT RUN**.
+
+**Counts after this tranche:** 770 campaign beats (814 in the data
+with the 44 Rivers interludes), 936 triggers, 64 quests, 198
+subtitled, 186 VO beats / 373 lines, 181 dialogue beats / 366 options,
+55 puzzles, 16 traversal routes, **131 Josh beats, 18 ending lenses,
+64 conversations**, josh mock 647 actors (budget 700). No new beats
+outside the Josh arc, no new maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No re-order or gating of ending lenses.
+No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(54 commits, HEAD will be the deepening-4 commit; no push has ever
+succeeded from this VM, and the old bundle only covers through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle
+is due after the third batch, per Hunter Nov 22); play JD4-01–JD4-06
+and EL4-01–EL4-06 in PIE (all NOT RUN); add a gala-map light label
+for JE.1b; MetaHuman cast, Echo car mesh, weapon meshes, NPC
+Blueprints, UMG save-slot screens, MRQ presets, VO recording.
+Everything in "Still needs the laptop" from §58 still stands.
