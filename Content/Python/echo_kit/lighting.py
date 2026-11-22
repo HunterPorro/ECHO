@@ -272,6 +272,26 @@ BEAT_LIGHTS = {
     "A3B.6g": {"HouseLamp": 0.4, "StreetMoon": 1.4},
     "A4B.7f": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
     "A4B.7g": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
+    # Trials / anchors deepening 4 (Nov 22): 18 new beat lights,
+    # reusing lights already defined on each map.
+    "T2B.12g": {"TenementLamp": 1.0, "SavedBlockLamp": 0.8},
+    "T2B.12h": {"SavedBlockLamp": 1.2, "FireGlow": 0.2},
+    "T3B.12g": {"PlazaGlow": 1.0, "HallChandelier": 0.8},
+    "T3B.12h": {"PlazaGlow": 1.2, "HallChandelier": 0.4},
+    "T4B.7f": {"SiteFlood": 0.8, "OfficeLamp": 1.0},
+    "T4B.7g": {"TrackMoon": 1.2, "SiteFlood": 0.2},
+    "T5B.7f": {"ChambersLamp": 1.0, "ArchiveLamp": 0.8},
+    "T5B.7g": {"ArchiveLamp": 1.2, "CourthouseLamp": 0.6},
+    "T6B.7f": {"HouseLamp": 1.0, "StreetLamp": 0.8},
+    "T6B.7g": {"HouseLamp": 1.2, "StreetLamp": 0.4},
+    "T7B.7f": {"GarageLamp": 0.8, "CityHallLamp": 1.0},
+    "T7B.7g": {"PlazaLamp": 1.2, "CityHallLamp": 0.4},
+    "A2B.7h": {"BodegaLamp": 1.0, "ShelfLamp": 0.8},
+    "A2B.7i": {"BodegaLamp": 0.4, "StreetLamp2010": 1.2},
+    "A3B.6h": {"GardenLamp": 1.0, "HouseLamp": 0.6},
+    "A3B.6i": {"HouseLamp": 0.4, "StreetMoon": 1.4},
+    "A4B.7h": {"HallLamp": 1.0, "ApartmentLamp": 0.8},
+    "A4B.7i": {"ApartmentLamp": 0.4, "StreetLamp1900": 1.2},
     # Sprint 5 of the third 10 (Josh deepening 4): one entry per new
     # beat that has a light to boost on its map. JE.1b has none — the
     # gala map has no light label in all_labels, so no entry is

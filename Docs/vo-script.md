@@ -1,8 +1,8 @@
 # VO Script — ECHO
 
 Full spoken lines for the dialogue beats, scripted not recorded.
-Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 186 beats,
-373 lines — every VO beat in the game, scripted). Validator:
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 195 beats,
+391 lines — every VO beat in the game, scripted). Validator:
 `vo_script.validate_vo_script()`, wired into
 `echo_validate.py` as `_vo_script`.
 
@@ -27,15 +27,15 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 186 beats, 373 lines (complete)
+## Coverage — 195 beats, 391 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|
 | Intro (gala, night, board, lab) | P02, P02a, P04, P05, I01a, R01a, R02, R02a, S01a, S02, T03 | 22 |
 | Trial 1 | B03a | 2 |
 | Josh arc + epilogue | J08.5, J08.5a, J09.1, J09.1a, J09.3, J10.3a, J10.8, J11.2b, J11.3, J11.3a, J11.3b, J12.1a, J12.3, J13.1, J13.1b, J13.2a, J13.3, J13.3a, J13.3b, J14.2a, J15.3, J15.3a, J16.1a, J16.1b, J16.2a, J17.1, J17.1a, J17.1b, J18.2a, J19.2, J19.3a, J9B.1a, JE.2, JE.3, JE.8 | 71 |
-| Trials 2–7 | T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.3a, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T4B.2a, T4B.4, T4B.4a, T5B.2a, T5B.4, T5B.5a, T6B.2a, T6B.4, T6B.4b, T7B.2a, T7B.3, T7B.5a | 60 |
-| Anchors | A2B.5, A2B.7c, A3B.4, A4B.6, A4B.7b | 16 |
+| Trials 2–7 | T2B.3a, T2B.6, T2B.10, T2B.10a, T2B.10b, T2B.12c, T2B.12e, T2B.12g, T3B.2a, T3B.3, T3B.7, T3B.7a, T3B.7b, T3B.9a, T3B.12, T3B.12c, T3B.12e, T3B.12g, T4B.2a, T4B.4, T4B.4a, T4B.7b, T4B.7d, T4B.7f, T5B.2a, T5B.4, T5B.5a, T5B.7b, T5B.7d, T5B.7f, T6B.2a, T6B.4, T6B.4b, T6B.7b, T6B.7d, T6B.7f, T7B.2a, T7B.3, T7B.5a, T7B.7b, T7B.7d, T7B.7f | 84 |
+| Anchors | A2B.5, A2B.7c, A2B.7d, A2B.7f, A2B.7h, A3B.4, A3B.6d, A3B.6f, A3B.6h, A4B.6, A4B.7b, A4B.7d, A4B.7f, A4B.7h | 28 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
 | Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3, RV6B.3, RV6B.5 | 14 |
 | Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_RECRUIT.B5, Q_HUB_RESCUE.B5, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_LAB_SEWER.B3, Q_S0_BANNERS.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S1_MARKET.B5, Q_S2_BRIDGE.B5, Q_S2_SHELTER.B5, Q_S3_CARAVAN.B2, Q_S3_CARAVAN.B5, Q_S3_CHECKPOINT.B5, Q_S3_PRINT.B5, Q_S3_WIRE.B5, Q_S4_SHOP.B5, Q_S4_WINDOW.B5, Q_S5_ARCHIVE.B5, Q_S5_LIBRARY.B5 | 64 |
@@ -68,9 +68,10 @@ scripted.
    foreman, the clerk); the beat's speaker from
    `accessibility.SPEAKERS` otherwise; Josh narrating for the lines
    that are narration ("You step in..."). The cast is
-   `vo_script.VO_SPEAKERS` (55 names, including the one-line parts
-   added in the completion pass: Arsonist, Tenant, Waiter, Watchman,
-   Judge, Postman, Neighbour, Protester).
+   `vo_script.VO_SPEAKERS` (63 names — the completion-pass parts plus
+   the deepening casts: Mother, Daughter, Operator, Boy, Mayor, Regular,
+   Landlady, Son, Sign Painter, Stallholder, Bridge Keeper, Wire-Runner,
+   Shopkeeper, Archivist, Mom).
 3. **Lines are speakable.** 5 to 70 words, plain sentences, no em
    dashes, no banned brands, ending with sentence punctuation.
    Directions are one staging line (max 140 characters) and never

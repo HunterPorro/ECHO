@@ -4122,3 +4122,104 @@ and EL4-01–EL4-06 in PIE (all NOT RUN); add a gala-map light label
 for JE.1b; MetaHuman cast, Echo car mesh, weapon meshes, NPC
 Blueprints, UMG save-slot screens, MRQ presets, VO recording.
 Everything in "Still needs the laptop" from §58 still stands.
+
+## §60 — Sprint 6 of the third 10: Trials 2–7 + anchors deepening 4 (Nov 22, 2026)
+
+- One more morning-after pair per trial and per anchor — a
+  real-choice dialogue beat, then a Sight close that reads the
+  flag the choice set. Trials 117 → 129, anchors 46 → 52.
+  Chapters 6b 26, 6c 26, T4 20, T5 19, T6 19, T7 19; A2 17,
+  A3 18, A4 17. `RETURN_TO` unchanged. Choices change what the
+  present remembers, never the trial outcome; no new ripples,
+  shifts, micro-ripples, or fixed-point touches; anchors stay
+  observation-only; trial targets remain inventions, NOT
+  Hunter-approved.
+- New beats: T2B.12g/h The Cornerstone, Read Aloud / The Block,
+  Years Later; T3B.12g/h The Donor's Son / The Plaza, in the
+  Present; T4B.7f/g The Foreman's Son / The Site, in the
+  Present; T5B.7f/g The Clerk's Daughter / The Docket's Third
+  Case; T6B.7f/g The Boy, Grown / The House, in the Present;
+  T7B.7f/g The Protester, Again / The Podium, in the Present;
+  A2B.7h/i The Shutter, Down / The Bodega, in the Present;
+  A3B.6h/i The Neighbour's Porch Light / The Garden, in the
+  Present; A4B.7h/i The Boy, Again / The Hallway, in the Present.
+- New pick puzzles: T2B.12h (`MEMORIAL_LINES` — the tenant's
+  line is correct, the boy / the landlord are the traps);
+  T5B.7g (`DOCKET_THIRD` — the march's permit renewal is
+  correct, the union vote / the newspaper's licence are the
+  traps). New patrols: `trials_plaza_night` (T3 map),
+  `anchors_garden_watch` (A3 map).
+- Wiring: CHOICE_EFFECTS +18 in `dialogue.py` (185 total) and
+  +6 in `deepen4.py`; lighting +18 (existing map lights);
+  SPEAKERS +9; VO script +9 beats / 18 lines (195 beats /
+  391 lines, all scripted, none recorded), new speaker "Son",
+  cast 62 → 63, `_MAP` gains `"son"`.
+- Validators: new `_trials_anchors_deep4()` section in
+  `echo_validate.py`; deep2/deep3 sections re-pinned to the new
+  chapter counts and ends; `deepen3_validate.py` chapter-end
+  checks .12f → .12h; QA pin 349 → 361; puzzles pin 55 → 57.
+  `echo_validate.py`, `intro_validate.py`,
+  `deepen3_validate.py`, `deepen4_validate.py`,
+  `deepen_validate.py` all PASSED; `audit6.py` exit 0, 0 FIX
+  (18 notes); `mock_run.py` 0 failures on every target (same
+  known warnings: Manny/Quinn placeholders, no walk/idle
+  animations, MPC_Ripple missing).
+- Live mock counts re-measured: trials 590 actors (budget 600),
+  anchors 369 actors (budget 400) — no budget raise needed.
+  Pins updated in `performance.STAGE_ACTORS`,
+  `audit6.MEASURED_MOCK`, the `UNREAL-BUILD-GUIDE.md` mock line,
+  and the `_performance` (554, 600) → (590, 600) check in
+  `echo_validate.py` — that last pin was the one failure left
+  after the first re-run (the vacuous-pin pattern again: the
+  `_performance` section pins stage counts separately from
+  `_qa_audit_11`).
+- **Trigger-count correction:** sprint 5's docs claimed 936
+  triggers; measured the way audit6 counts them, the true total
+  at 6891fb8 was 928. This sprint adds 18, so the true total is
+  now 946 (GROK-HANDOFF.md corrected). A first draft wrote 954
+  by adding 18 to the stale 936 — caught by re-measuring before
+  commit. Lesson: never add to a doc total; re-measure.
+- Real findings while building: (1) the build script's `rep`
+  helper only replaced the first occurrence while asserting the
+  count — deep3's two count blocks were missed and re-pinned
+  directly; (2) VO speaker rule forced all nine new line-1
+  responses into the `Name: '...'` form and `"son"` into
+  `_MAP`; (3) `TRG_T7_Protester` already existed — the new beat
+  uses `TRG_T7_Protester2`; (4) three `ins` anchors ended
+  mid-line and swallowed line endings — repaired before any
+  validator ran; (5) `Docs/vo-script.md` Trials/Anchors coverage
+  rows were stale since deepening 2 — re-measured (Trials 42
+  beats / 84 lines, Anchors 14 beats / 28 lines); the table's
+  other rows are still stale, a full rebuild is a separate audit
+  task; (6) `/tmp` is 512 MB — a full `git archive` extract of
+  the old tree ran out of disk; use a Python-only pathspec for
+  old-tree measurements.
+- QA cases TD4-01–TD4-06 / AD4-01–AD4-06 added, all NOT RUN —
+  **361 distinct QA cases, all NOT RUN**.
+
+**Counts after this tranche:** 788 campaign beats (832 in the
+data with the 44 Rivers interludes), 946 triggers, 64 quests,
+207 subtitled, 195 VO beats / 391 lines, 190 dialogue beats /
+384 options, 57 puzzles, 88 patrols, 16 traversal routes,
+129 trials beats, 52 anchors beats, 45 combat encounters
+(unchanged this sprint), 131 Josh beats, 18 ending lenses,
+64 conversations, trials mock 590 actors (budget 600),
+anchors mock 369 actors (budget 400). Full-campaign walk
+190 beats, ending The Witness (unchanged — no new Josh beats,
+no new lenses).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10
+still open. Miami High name, save-Ava/Isabella branching
+untouched. No 1939 Germany content. No re-order or gating of
+ending lenses. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his
+laptop (55 commits after this one, HEAD will be the deepening-4
+commit; no push has ever succeeded from this VM, and the old
+bundle only covers through 80ef2d3, and its part links expire
+Nov 23, 07:26 UTC; a fresh bundle is due after the third
+batch, per Hunter Nov 22); play TD4-01–TD4-06 and AD4-01–
+AD4-06 in PIE (all NOT RUN); MetaHuman cast, Echo car mesh,
+weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
+presets, VO recording. Everything in "Still needs the laptop"
+from §59 still stands.

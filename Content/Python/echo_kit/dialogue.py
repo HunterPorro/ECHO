@@ -490,6 +490,79 @@ CHOICE_EFFECTS = {
         "flag": "a4c_silent_landlady",
         "followup": "Silence. In the present, the name stays on the page, and the boy keeps the father he remembers.",
     },
+    # Trials / anchors deepening 4 (Nov 22): 18 new choice effects.
+    ("T2B.12g", "tell_her"): {
+        "flag": "t2d_told_mother2",
+        "followup": "The mother says the block will remember the name the right way, and the cornerstone reads it aloud.",
+    },
+    ("T2B.12g", "let_stone"): {
+        "flag": "t2d_let_stone",
+        "followup": "The stone says the name, and the mother reads it aloud again, slower.",
+    },
+    ("T3B.12g", "tell_him"): {
+        "flag": "t3d_told_son",
+        "followup": "The son does not look away. The plaza was bought with a life, and the plaque says so.",
+    },
+    ("T3B.12g", "deflect"): {
+        "flag": "t3d_deflected",
+        "followup": "The plaque owes him an answer, and the plaza keeps it.",
+    },
+    ("T4B.7f", "tell_him"): {
+        "flag": "t4d_told_son",
+        "followup": "The line is gone for good, and the boy asks what his father will do now.",
+    },
+    ("T4B.7f", "say_nothing"): {
+        "flag": "t4d_silent_son",
+        "followup": "The yard stays quiet, and the boy keeps watching for the work to come back.",
+    },
+    ("T5B.7f", "tell_her"): {
+        "flag": "t5d_told_daughter",
+        "followup": "The file is the truth, and the daughter asks what her mother did next.",
+    },
+    ("T5B.7f", "lie_to_her"): {
+        "flag": "t5d_lied_daughter",
+        "followup": "She nods like she already knows it is not true.",
+    },
+    ("T6B.7f", "tell_him"): {
+        "flag": "t6d_told_grown",
+        "followup": "The house remembers the people who lived there, and the boy asks if it remembers him.",
+    },
+    ("T6B.7f", "say_nothing"): {
+        "flag": "t6d_silent_grown",
+        "followup": "The boy keeps asking the walls.",
+    },
+    ("T7B.7f", "tell_her"): {
+        "flag": "t7d_told_protester",
+        "followup": "The city paid it anyway, and the protester stays on the plaza.",
+    },
+    ("T7B.7f", "lie_to_her"): {
+        "flag": "t7d_lied_protester",
+        "followup": "She smiles like she has heard the lie before.",
+    },
+    ("A2B.7h", "tell_him"): {
+        "flag": "a2d_told_shutter",
+        "followup": "The shutter has never gone back up.",
+    },
+    ("A2B.7h", "lie_to_him"): {
+        "flag": "a2d_lied_shutter",
+        "followup": "The shutter has been half-down since the night it happened.",
+    },
+    ("A3B.6h", "warn_her"): {
+        "flag": "a3d_warned_third",
+        "followup": "She thanks you, and the night does not change. The warning never sticks.",
+    },
+    ("A3B.6h", "stay_silent"): {
+        "flag": "a3d_silent_third",
+        "followup": "The porch light stays on.",
+    },
+    ("A4B.7h", "tell_him"): {
+        "flag": "a4d_told_home",
+        "followup": "The page keeps his father safe, and the boy keeps the father he remembers.",
+    },
+    ("A4B.7h", "say_nothing"): {
+        "flag": "a4d_silent_home",
+        "followup": "The boy keeps waiting at the door.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

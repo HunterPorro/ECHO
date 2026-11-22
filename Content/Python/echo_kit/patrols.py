@@ -159,7 +159,14 @@ PATROLS = {
     "anchors_street_cop": {"mode": "loop", "speed": 100.0, "pause": 2.0,
                            "waypoints": [(-1500, 0, 120), (-1800, -800, 120), (-2200, 0, 120)]},
     "trials_plaza_guard": {"mode": "loop", "speed": 100.0, "pause": 1.5,
-                           "waypoints": [(-1500, 0, 120), (-1000, 0, 120), (-1500, 500, 120)]},
+                           "waypoints": [(-1500, 0, 120), (-1000, 0, 120), (-1500, 500, 120)]},    # Trials / anchors deepening 4 (Nov 22): one plaza night patrol
+    # (T3 map, inside its -2500..2500 / -2000..2000 bounds), one garden
+    # watch (A3 map, inside its -2000..2000 / -1500..1500 bounds).
+    "trials_plaza_night": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                           "waypoints": [(2000, 1000, 120), (2000, 500, 120), (1500, 1000, 120)]},
+    "anchors_garden_watch": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                             "waypoints": [(-1500, -600, 120), (-1200, -600, 120), (-1500, 0, 120)]},
+
     # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /
     # L_Anchor_Chicago1900s): the people Josh watches, moving through
     # the moments he is not supposed to touch.

@@ -150,8 +150,8 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 647, "trials": 554,
-                "anchors": 351, "design": 137, "all": 492,
+STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 647, "trials": 590,
+                "anchors": 369, "design": 137, "all": 492,
                 "historic": 1522, "trial1": 617, "rivers": 142}
 STAGE_BUDGETS = {"intro": 400, "hub": 850, "josh": 700, "trials": 600,
                  "anchors": 400, "design": 150, "all": 600,

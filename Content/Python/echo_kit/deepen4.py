@@ -154,7 +154,32 @@ CHOICE_EFFECTS = {
         "flag": "a4c_silent_landlady",
         "followup": "Silence. In the present, the name stays on the page, and the boy keeps the father he remembers.",
     },
+    ("A2B.7h", "tell_him"): {
+        "flag": "a2d_told_shutter",
+        "followup": "The shutter has never gone back up.",
+    },
+    ("A2B.7h", "lie_to_him"): {
+        "flag": "a2d_lied_shutter",
+        "followup": "The shutter has been half-down since the night it happened.",
+    },
+    ("A3B.6h", "warn_her"): {
+        "flag": "a3d_warned_third",
+        "followup": "She thanks you, and the night does not change. The warning never sticks.",
+    },
+    ("A3B.6h", "stay_silent"): {
+        "flag": "a3d_silent_third",
+        "followup": "The porch light stays on.",
+    },
+    ("A4B.7h", "tell_him"): {
+        "flag": "a4d_told_home",
+        "followup": "The page keeps his father safe, and the boy keeps the father he remembers.",
+    },
+    ("A4B.7h", "say_nothing"): {
+        "flag": "a4d_silent_home",
+        "followup": "The boy keeps waiting at the door.",
+    },
 }
+
 
 # ---------------------------------------------------------------------------
 # Deduction puzzles — the dataset for the one new puzzle. Shape matches

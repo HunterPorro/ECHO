@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 770 beats total —
-intro 33, Trial 1 20, Trials 2–7 117, Josh arc 131, hub quests 194,
-anchors 46, historic 212, rescue 11, epilogue 6. 64 quests (39 hub + 25 historic).
-198 subtitled, 186 VO beats / 373 lines (scripted, no recording).
+Counts (Nov 22, 2026, all validated offline): 788 beats total —
+intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 194,
+anchors 52, historic 212, rescue 11, epilogue 6. 64 quests (39 hub + 25 historic).
+207 subtitled, 195 VO beats / 391 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -97,6 +97,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TD3-04 | Deepening 3: T5B.7e The Judge's Next Ruling (pick puzzle) | Pick the wrong ruling first (rejected, 1 wrong), then the injunction — the beat completes and the docket shows the ruling | NOT RUN |
 | TD3-05 | Deepening 3: new patrols `trials_rooftop_watch` (T2 map) and `anchors_street_cop` (A4 map) | Walk the rooftops / the street; the patrol loops its waypoints and stays inside the map | NOT RUN |
 | TD3-06 | Deepening 3: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
+| TD4-01 | Deepening 4: each trial's morning-after choice (T2B.12g, T3B.12g, T4B.7f, T5B.7f, T6B.7f, T7B.7f) | Play the choice; check the flag lands and the followup line plays; the trial outcome is unchanged either way | NOT RUN |
+| TD4-02 | Deepening 4: each trial's Sight close reads its choice flag (T2B.12h, T3B.12h, T4B.7g, T5B.7g, T6B.7g, T7B.7g) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| TD4-03 | Deepening 4: T2B.12h The Block, Years Later (pick puzzle) | Pick the wrong line first (rejected, 1 wrong), then the tenant's line — the beat completes and the memorial shows the line | NOT RUN |
+| TD4-04 | Deepening 4: T5B.7g The Docket's Third Case (pick puzzle) | Pick the wrong case first (rejected, 1 wrong), then the march's permit — the beat completes and the docket shows the case | NOT RUN |
+| TD4-05 | Deepening 4: new patrols `trials_plaza_night` (T3 map) and `anchors_garden_watch` (A3 map) | Walk the plaza / the garden; the patrol loops its waypoints and stays inside the map | NOT RUN |
+| TD4-06 | Deepening 4: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
 
 ### Josh arc (ch. 7–19 + E) — 107 beats, 5 maps
 | # | Case | How | Status |
@@ -192,7 +198,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD3-05 | Hub deepening 3 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_gold_banner` in S1, read `hub3_note_archive` at ch. E, open `hub3_talk_archivist` in S5; check the Journal shows 55 Echoes / 44 journals / 58 conversations | NOT RUN |
 | HD3-06 | Hub deepening 3 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 171 beats / 343 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 46 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 52 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |
@@ -212,6 +218,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD3-04 | Deepening 3: A2B.7f the lie is remembered, not the shop | Lie to the regular; check the present remembers the lie and the shop is still a ruin | NOT RUN |
 | AD3-05 | Deepening 3: A4B.7f the landlady knows what the squad wanted | Tell the landlady; check the present-day name on the page matches what you told her | NOT RUN |
 | AD3-06 | Deepening 3: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep3`); re-check after any beat edit | NOT RUN |
+| AD4-01 | Deepening 4: each anchor's pre-return choice (A2B.7h, A3B.6h, A4B.7h) | Play the choice; check the flag lands and the followup line plays; the anchor still returns to 13b | NOT RUN |
+| AD4-02 | Deepening 4: each anchor's Sight close reads its choice flag (A2B.7i, A3B.6i, A4B.7i) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| AD4-03 | Deepening 4: A3B.6h the warning cannot stick — the fixed point holds, a third time | Warn the neighbour a third time; check the night does not change and the return still snaps back with the +25 headache | NOT RUN |
+| AD4-04 | Deepening 4: A2B.7h the lie is remembered, not the shop | Lie to the regular; check the present remembers the lie and the shutter is still half-down | NOT RUN |
+| AD4-05 | Deepening 4: A4B.7h the boy asks if his father is coming home | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
+| AD4-06 | Deepening 4: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep4`); re-check after any beat edit | NOT RUN |
 
 ### Historic quests (H1–H25) — 212 beats, 25 maps
 | # | Case | How | Status |

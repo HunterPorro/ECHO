@@ -479,7 +479,47 @@ JUDGE_RULINGS = {
     "ruling_resign": ("A resignation — she gives up, and the decree wins without a fight. Wrong ruling.", False),
 }
 
-# J07.1a: the textbook — link each thing that changed overnight to
+# J07.1a: the textbook — link each thing that changed overnight to# T2B.12h: the memorial line — three lines, one stone. Only the
+# tenant's line belongs there; she warned the block, and the block
+# lived because of her. The boy was saved, not the saver; the
+# landlord paid to burn it.
+MEMORIAL_LINES = {
+    "memorial_tenant": ("She warned the block, and the block lived. — The tenant's line, and the block remembers her. Correct.", True),
+    "memorial_boy": ("The boy who watched the block. — He is alive, but the block does not carry a child's name. Wrong stone.", False),
+    "memorial_landlord": ("The landlord who kept the block. — He paid to burn it. His name is nowhere now. Wrong stone.", False),
+}
+
+# T5B.7g: the docket's third case — three cases on the docket, and
+# only one of them is the march's permit renewal, the decree's next
+# target. The union vote is later in the year; the newspaper's
+# licence is already revoked, nothing left to kill.
+DOCKET_THIRD = {
+    "docket_march": ("The march's permit renewal. — The decree kills the march next, and the permit is the first case. Correct.", True),
+    "docket_union": ("A union vote, later in the year. — Too slow, and the decree is already being enforced. Wrong case.", False),
+    "docket_paper": ("The newspaper's licence, already revoked. — Nothing left to kill. Wrong case.", False),
+}
+
+# T2B.12h: the memorial line — three lines, one stone. Only the
+# tenant's line belongs there; she warned the block, and the block
+# lived because of her. The boy was saved, not the saver; the
+# landlord paid to burn it.
+MEMORIAL_LINES = {
+    "memorial_tenant": ("She warned the block, and the block lived. — The tenant's line, and the block remembers her. Correct.", True),
+    "memorial_boy": ("The boy who watched the block. — He is alive, but the block does not carry a child's name. Wrong stone.", False),
+    "memorial_landlord": ("The landlord who kept the block. — He paid to burn it. His name is nowhere now. Wrong stone.", False),
+}
+
+# T5B.7g: the docket's third case — three cases on the docket, and
+# only one of them is the march's permit renewal, the decree's next
+# target. The union vote is later in the year; the newspaper's
+# licence is already revoked, nothing left to kill.
+DOCKET_THIRD = {
+    "docket_march": ("The march's permit renewal. — The decree kills the march next, and the permit is the first case. Correct.", True),
+    "docket_union": ("A union vote, later in the year. — Too slow, and the decree is already being enforced. Wrong case.", False),
+    "docket_paper": ("The newspaper's licence, already revoked. — Nothing left to kill. Wrong case.", False),
+}
+
+
 # what it proves. The photo and the textbook are J07.1 / J09.2's own
 # evidence; the link is the puzzle, a warm-up for the chalkboard.
 CHANGED_THINGS = {
@@ -668,6 +708,12 @@ PUZZLES = {
                 "prompt": "Pick the name the rebuilt block should carry on its cornerstone. One name belongs there."},
     "T5B.7e": {"type": "pick", "beat": "T5B.7e",
                "prompt": "Pick the ruling the judge would write next. One ruling can stop a decree."},
+    # Trials deepening 4 (Nov 22): two pick puzzles — the memorial
+    # line (T2) and the docket's third case (T5).
+    "T2B.12h": {"type": "pick", "beat": "T2B.12h",
+                "prompt": "Pick the line the memorial should carry. One line belongs there."},
+    "T5B.7g": {"type": "pick", "beat": "T5B.7g",
+               "prompt": "Pick the case the decree kills next. One case is the march's permit."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -707,7 +753,8 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
-                 "T2B.12f": BLOCK_NAMES, "T5B.7e": JUDGE_RULINGS}
+                 "T2B.12f": BLOCK_NAMES, "T5B.7e": JUDGE_RULINGS,
+                 "T2B.12h": MEMORIAL_LINES, "T5B.7g": DOCKET_THIRD}
 
 HINT_AFTER_WRONG = 2
 SHAPE_AFTER_WRONG = 5
@@ -855,8 +902,8 @@ def validate_puzzles():
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
-                       "T2B.12f", "T5B.7e", "RV6B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e/RV6B.4" % sorted(PUZZLES))
+                       "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "RV6B.4"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/RV6B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

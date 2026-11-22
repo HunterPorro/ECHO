@@ -165,8 +165,8 @@ for _bid, _raw in RVB.DIALOGUE.items():
 # drifted together once already — echo_validate._qa_audit_10 now
 # re-runs mock_run live for these stages, so a future drift fails
 # instead of passing quietly.
-MEASURED_MOCK = {"intro": 288, "hub": 786, "josh": 647, "trials": 554,
-                 "anchors": 351, "historic": 1522, "design": 137,
+MEASURED_MOCK = {"intro": 288, "hub": 786, "josh": 647, "trials": 590,
+                 "anchors": 369, "historic": 1522, "design": 137,
                  "trial1": 617, "all": 492, "rivers": 142}
 
 KNOWN_MAPS = {m for m, _s in GS.CHAPTER_MAP.values()}
@@ -216,11 +216,11 @@ def _counts():
              len(HB.TRIGGERS), len(QB.TRIGGERS), len(EP.TRIGGERS)))
     print("   quests: %d (hub %d + historic %d), chapters in CHAPTER_MAP: %d"
           % (len(Q.QUESTS), len(Q.QUESTS) - 25, 25, len(GS.CHAPTER_MAP)))
-    check(total == 770, "FIX", "counts",
-          "campaign total is %d beats (intro 33, Trial 1 20, Trials 2-7 117, "
-          "Josh 131, hub quests 194, anchors 46, historic 212, rescue 11) "
+    check(total == 788, "FIX", "counts",
+          "campaign total is %d beats (intro 33, Trial 1 20, Trials 2-7 129, "
+          "Josh 131, hub quests 194, anchors 52, historic 212, rescue 11) "
           "+ 6 epilogue beats" % total)
-    check(per_module["anchors"] == 46, "FIX", "counts",
+    check(per_module["anchors"] == 52, "FIX", "counts",
           "anchors are %d beats, deepen-sprint4.md claims 33"
           % per_module["anchors"])
     check(per_module["historic"] == 212, "FIX", "counts",
@@ -1008,18 +1008,18 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     total = sum(len(m.BEATS) for _n, m in BEAT_MODULES) + len(RB.BEATS)
     pages = MN.journal_pages(GS.GameState())
     claims = [
-        ("Docs/josh-epilogue-deep3-plan.md", "770 beats total (764 pre-epilogue + 6 epilogue)", total == 770,
+        ("Docs/josh-epilogue-deep3-plan.md", "788 beats total (782 pre-epilogue + 6 epilogue)", total == 788,
          "measured %d" % total),
-        ("Docs/game-systems.md:418", "770 beats (33/20/117/131/194/46/212/11 + 6 epilogue)",
-         total == 770, "measured %d" % total),
-        ("Docs/game-systems.md:395-396", "198 subtitled / 186 VO beats",
-         subtitled == 198 and vo_beats == 186,
+        ("Docs/game-systems.md:418", "788 beats (33/20/129/131/194/52/212/11 + 6 epilogue)",
+         total == 788, "measured %d" % total),
+        ("Docs/game-systems.md:395-396", "207 subtitled / 195 VO beats",
+         subtitled == 207 and vo_beats == 195,
          "measured %d subtitled / %d VO beats" % (subtitled, vo_beats)),
-        ("Docs/game-systems.md:570", "VO placeholders for all 181 dialogue beats + 5 barks (186 beats)",
-         vo_beats == 186, "measured %d VO beats" % vo_beats),
+        ("Docs/game-systems.md:570", "VO placeholders for all 190 dialogue beats + 5 barks (195 beats)",
+         vo_beats == 195, "measured %d VO beats" % vo_beats),
         ("Docs/game-systems.md:585",
-         "subtitles for 198 beats (181 dialogue + 21 narration, 4 beats both)",
-         subtitled == 198, "measured %d subtitled" % subtitled),
+         "subtitles for 207 beats (190 dialogue + 21 narration, 4 beats both)",
+         subtitled == 207, "measured %d subtitled" % subtitled),
         ("Docs/game-systems.md:503",
          "journal totals 60 Echoes / 10 Ledger / 49 journals / 64 conversations",
          len(pages["echoes"]) == 60 and len(pages["rivers_journals"]) == 49
@@ -1027,25 +1027,25 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
          "journal shows %d Echoes / %d journals / %d conversations"
          % (len(pages["echoes"]), len(pages["rivers_journals"]),
             len(pages["conversations"]))),
-        ("Docs/qa-playtest.md:18", "770 beats total; anchors 46; historic 212; epilogue 6",
-         total == 770, "measured %d beats; anchors 46; historic 212; epilogue 6" % total),
-        ("Docs/qa-playtest.md:104", "Anchors — 46 beats, 5 maps",
-         len(AB.BEATS) == 46, "measured %d beats, 5 maps incl. rescue"
+        ("Docs/qa-playtest.md:18", "788 beats total; anchors 52; historic 212; epilogue 6",
+         total == 788, "measured %d beats; anchors 52; historic 212; epilogue 6" % total),
+        ("Docs/qa-playtest.md:104", "Anchors — 52 beats, 5 maps",
+         len(AB.BEATS) == 52, "measured %d beats, 5 maps incl. rescue"
          % len(AB.BEATS)),
         ("Docs/qa-playtest.md:113", "Historic quests — 212 beats",
          len(HB.BEATS) == 212, "measured %d beats" % len(HB.BEATS)),
         ("Docs/qa-playtest.md:193",
-         "198 subtitled, 186 VO; historic dialogue covered",
-         subtitled == 198 and vo_beats == 186,
+         "207 subtitled, 195 VO; historic dialogue covered",
+         subtitled == 207 and vo_beats == 195,
          "measured %d subtitled / %d VO beats"
          % (subtitled, vo_beats)),
         ("Docs/audio-menus-accessibility.md:105",
-         "Subtitles — 198 beats; all 181 dialogue beats",
-         subtitled == 198 and len(ALL_DIALOGUE) == 181,
+         "Subtitles — 207 beats; all 190 dialogue beats",
+         subtitled == 207 and len(ALL_DIALOGUE) == 190,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:147", "VO covers 186 beats",
-         vo_beats == 186, "measured %d VO beats" % vo_beats),
+        ("Content/Python/echo_kit/editor_tools.py:147", "VO covers 195 beats",
+         vo_beats == 195, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
          "measured %d beats / %d triggers"
@@ -1080,7 +1080,7 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     finding("NOTE", "doc-counts",
             "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
             "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
-            "its latest section is §59 (770 beats, sprint 5 of the third 10). The "
+            "its latest section is §60 (788 beats, sprint 6 of the third 10). The "
             "notes file is a dated log, so older sections keep their "
             "at-the-time totals — only the latest section is current.")
 

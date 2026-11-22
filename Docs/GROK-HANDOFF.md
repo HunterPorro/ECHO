@@ -26,11 +26,11 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **770 campaign beats** (814 in the data with 44 Rivers
-  interludes), 936 triggers, 64 quests (39 hub + 25 historic),
-  198 subtitled, 186 VO beats / 373 lines (scripted, no recording).
-- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (117) →
-  Josh arc (131) → hub quests (194) → anchors (46) → historic
+- **788 campaign beats** (832 in the data with 44 Rivers
+  interludes), 946 triggers, 64 quests (39 hub + 25 historic),
+  207 subtitled, 195 VO beats / 391 lines (scripted, no recording).
+- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (129) →
+  Josh arc (131) → hub quests (194) → anchors (52) → historic
   H1–H25 (212) → rescue anchors (11) → epilogue (6). Full-campaign
   walk: 190 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
@@ -40,8 +40,8 @@ run has happened yet.
   save/load v5 (atomic, `.bak` fallback, checksum guard, chapter
   select, NG+ carry-over, autosave checkpoints, named save slots,
   backup rotation, playtime tracking, Rivers autosave checkpoints), dialogue choices
-  with real flags (181 dialogue beats, 366 options), puzzles (55),
-  patrols (86), combat (54 encounters), traversal (16 routes),
+  with real flags (190 dialogue beats, 384 options), puzzles (57),
+  patrols (88), combat (54 encounters), traversal (16 routes),
   weapons (11), difficulty (Story / Normal / Hard), set pieces (7),
   cinematics (11 sequences, MRQ specs for all 11), time-travel
   anchors + field rig, New Game+ (18 ending lenses, deterministic
