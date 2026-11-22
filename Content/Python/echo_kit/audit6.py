@@ -55,7 +55,7 @@ Notes on method:
     directors; calling them here only merges tables in memory
     (idempotent) — nothing on disk is touched.
   - MEASURED_MOCK below is the mock_run.py output from this audit
-    session (Nov 21, 2026). Re-run mock_run.py and update it if the
+    session (Nov 22, 2026). Re-run mock_run.py and update it if the
     stages change; the checker compares STAGE_ACTORS against it.
   - Exit code is 0 when there are no FIX / BLOCKER findings, 1 when
     there are. NOTE findings are known / by-design items that still
@@ -845,7 +845,7 @@ def _performance():
     missing_rows = sorted(historic_maps - set(PF.MAP_BUDGET))
     check(not missing_rows, "FIX", "performance",
           "MAP_BUDGET has no rows for the historic maps: %s (note: "
-          "echo_validate._performance pins the row count at 23, so the "
+          "echo_validate._performance pins the row count at 59, so the "
           "pin must move with the rows)" % missing_rows)
     trial1_row = PF.MAP_BUDGET.get("L_Trial1_Riverside2008", {})
     check("Unmeasured" not in trial1_row.get("note", ""), "FIX",
@@ -1095,12 +1095,30 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
         else:
             finding("FIX", "doc-counts",
                     "%s claims %r; %s" % (where, claim, measured))
-    finding("NOTE", "doc-counts",
-            "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
-            "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
-            "its latest section is §78 (1020 beats, sprint 4 of the sixth 10, trials/anchors deepening 6). The "
-            "notes file is a dated log, so older sections keep their "
-            "at-the-time totals — only the latest section is current.")
+    # The notes file is a dated log: only its latest section is current.
+    # Compute that section live instead of hardcoding it — the hardcoded
+    # §78 text went stale the moment the next sprint landed (audit 14).
+    _notes = os.path.join(os.path.dirname(__file__), "..", "..", "..",
+                          "COOPER_BUILD_NOTES.md")
+    _latest = None
+    try:
+        import re as _re
+        with open(_notes, encoding="utf-8") as _fh:
+            for _line in _fh:
+                _m = _re.match(r"## (§\d+.*)$", _line.strip())
+                if _m:
+                    _latest = _m.group(1)
+    except OSError:
+        _latest = None
+    if _latest:
+        finding("NOTE", "doc-counts",
+                "COOPER_BUILD_NOTES.md is a dated log; its latest section "
+                "is %s. Older sections keep their at-the-time totals — only "
+                "the latest section is current." % _latest)
+    else:
+        finding("NOTE", "doc-counts",
+                "COOPER_BUILD_NOTES.md is a dated log; older sections keep "
+                "their at-the-time totals — only the latest section is current.")
 
 
 # ---------------------------------------------------------------------------

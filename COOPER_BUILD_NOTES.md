@@ -5587,3 +5587,124 @@ Blender scripts and import the FBX props; MetaHumans, Echo car
 mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
 recording. Everything in "Still needs the laptop" from §74
 still stands.
+
+## §79 — Sprint 5 of the sixth batch of 10: QA audit 14 + Unreal-ready pack refresh (Nov 22, 2026)
+
+Full QA / readiness pass on HEAD `bc34a24` (74 local commits, nothing
+pushed). Everything below was checked offline on this VM — no Unreal
+Editor here, so nothing in this audit is a playtest result.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_qa_audit_14` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 92 quests, 10
+states); `campaign_walk.py` PASSED (202 beats, 25 chapters, 73
+dialogue picks, 12 puzzles, 5 live ripples, ending The Witness);
+slices PASSED (53 / 66 / 34 beats); `Kit/tools/mock_run.py` all 14
+targets 0 failures; `audit6.py` 0 FIX, 18 notes;
+`deepen_validate` / `deepen3_validate` / `deepen4_validate` /
+`deepen5_validate` / `deepen6_validate` / `hub_life_validate` /
+`systems_deep_validate` all PASSED; `trials_difficulty.
+validate_trials_difficulty()` `[]` and `hub_economy.
+validate_economy()` `[]` when imported as `echo_kit.*` modules;
+`unreal_ready.validate_unreal_ready()` as a module `[]` — no
+errors, 108/108 override lines, 0/108 MIs created (expected,
+laptop step).
+
+**The drift this time — stale prose in places no guard read:**
+(1) The Grok handoff's breakdown still said anchors (58) after
+deepening 6 made it 64 — it summed to 1,014, not the live 1,020.
+Now 64; the breakdown sums to 1,020. (2) The same doc's
+`graphics_detail` list stopped at 6 while passes 7–10 exist. Now
+1/3/4/5/6/7/8/9/10. (3) The QA doc's HD5-06 case still said VO
+covers "223 beats / 447 lines". Now 246/493. (4) `audit6.py`'s
+performance note still said the row-count pin was 23; the live
+pin is 59 (`len(PF.MAP_BUDGET) == 59`). (5) `echo_validate.py`'s
+side-content print label still said "20 new hub quests (75 total
+incl. 30 historic), 102 new beats" while the checks beside it
+pinned 92 quests / 302 quest beats. Now the label names what the
+checks pin. (6) `MANIFEST.json`'s `derived` section was missing
+`MI_Tile_Blue_Ceramic` even though the files are on disk (diff
+157,986 B, rough 95,042 B, md5/sha256 verified this session), the
+key is in `assets_sourced.py`, and the file-existence validator
+passes 108/108 — file-existence is not manifest completeness.
+Entry added in the `_generate.py` shape; the guard parses the
+manifest and checks the entry and both files.
+
+**Guard added:** new `echo_validate._qa_audit_14` checks the
+handoff breakdown (anchors 64), the handoff graphics_detail list,
+the HD5-06 case text (246/493), the audit6 row-count note (59),
+and the manifest entry (key + both files on disk), and re-asserts
+the register-dependent puzzle/patrol pins (74 / 98, 7 "a" keys).
+The `_qa_audit_13` commit pin moved 74 → 75 with the commit
+count, per the audit-13 precedent, and its audit-doc references
+moved to `qa-audit-14.md`. The build guide header moved to 75
+commits / sprint 5 of the sixth batch, its §8 audit reference to
+`qa-audit-14.md`.
+
+**A seventh stale-prose find, same class:** `audit6.py`'s own
+doc-counts note hardcoded "its latest section is §78". It is now
+computed live from `COOPER_BUILD_NOTES.md` (latest `## §N`
+header), so the next sprint cannot stale it. It currently reads
+§79.
+
+**Register-dependent counts — re-verified, unchanged in shape:**
+`puzzles.PUZZLES` is 67 on a bare import and 74 after
+DP/D3/D4.register(); `patrols.PATROLS` is 85 / 98. Headline "98
+patrols" is one registry: `historic_beats.HISTORIC_PATROLS`
+holds 73 more specs, zero overlap — 171 patrol specs total in
+the repo. Do not "fix" 98 to 171; 98 is the `PATROLS` pin.
+
+**Save / difficulty / economy — no contradictions found:**
+`SAVE_VERSION` 6; every trials-difficulty `worst_case_resume`
+is a real autosave checkpoint (T1→S04, T2→B12, T3→T2B.12,
+T4→T3B.12, T5→T4B.7, T6→T5B.7, T7→T6B.7) and every `retry_from`
+is a real beat of its trial's chapter. Hub economy: payouts
+40+30+50+20+35+25 = 200 scrip, max item 120 <= 200, no item
+promises trust/timeline/trial/ripple/fixed point. The honest gap
+stands: no autosave checkpoints between ch. 6c (T3B.12) and ch.
+17 (J17.4), so Trials 4–7 resume a long way back — the
+difficulty notes say so, not this sprint's to fix.
+
+**QA inventory verified by parsing the table:** 480 case-id
+cells, 480 distinct, 0 duplicates, 0 cases with any other status
+(all NOT RUN). Every case range the build guide references
+(VS/VS2/CE/VS3/SC/AD2/HS/RV/RV2/RV3/CW) exists with the right
+counts. Largest families: T1 13, CW/RV3/VS/VS2/VS3 12, HS 11,
+D4/NPC2 10. New families since audit 13: D10 8, HD6 7, TD6 7.
+
+**Budget headroom (watch, not a breach):** josh 683/700,
+design 185/200 unchanged since audit 13; anchors 405/450 (budget
+raised 400 → 450 in deepening 6, headroom back); historic
+2112/2200 — the next historic pass must raise it first. Hub
+1128/1250, trials 654/700, rivers 167/200, intro 288/400,
+trial1 617/700, all 492/600.
+
+**Counts after this tranche (no new content — audit + docs +
+pack refresh only):** 1,020 campaign beats (1,072 in the data
+with the 52 Rivers interludes), 1,220 triggers, 92 quests (57 hub
++ 35 historic), 241 dialogue beats / 486 options (333 choice
+effects raw, 361 merged), 275 subtitled, 246 VO beats / 493
+lines, 143 Josh beats, 21 ending lenses, 82 conversations, 74
+puzzles, 98 patrols, 63 combat encounters, 13 weapons, 23
+cinematics, 13 set pieces, 13 camera rails, 4 state machines,
+108 texture keys / 33 models / 15 HDRIs, `Imported/` 517 files
+~424 MB, 28 audio files / 67 SFX / 35 music cues, save v6,
+**480 QA cases all NOT RUN**. Journal 82 Echoes / 10 Ledger / 71
+journals / 82 conversations. Full audit in `Docs/qa-audit-14.md`.
+This completes the sixth batch of 10.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM). No bundle
+built or uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** push all 75 local commits from his
+laptop (the Nov 22 487 MB bundle covers only through 831bb2b — a
+fresh bundle is due now that the sixth batch is complete, on
+Hunter's go); play the QA cases in PIE (all NOT RUN); import the
+108 sourced assets and create the 108 Material Instances; run
+the 12 Blender scripts and import the FBX props; MetaHumans, Echo
+car mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
+recording. Everything in "Still needs the laptop" from §74
+still stands.

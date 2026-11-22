@@ -21,6 +21,27 @@
    "generator": "Content/ECHO/Imported/Derived/_generate.py (fixed seed, re-runnable)",
    "licence": "in-repo (procedural, made from scratch)"
   },
+  "blue_ceramic_tile": {
+   "catalogue_key": "MI_Tile_Blue_Ceramic",
+   "file_records": {
+    "diff": {
+     "bytes": 157986,
+     "file": "Content/ECHO/Imported/Derived/blue_ceramic_tile/blue_ceramic_tile_diff_1k.jpg",
+     "sha256": "983a15f92da67a3f300b5c20e654794785e1896c89a562eaf7be8679119e2b2b"
+    },
+    "rough": {
+     "bytes": 95042,
+     "file": "Content/ECHO/Imported/Derived/blue_ceramic_tile/blue_ceramic_tile_rough_1k.jpg",
+     "sha256": "57ba175064d8d2ea5eef5bed57ff1d1e02ad65bb5f9fb0d3f8d5721b784f2aff"
+    }
+   },
+   "files": {
+    "diff": "Content/ECHO/Imported/Derived/blue_ceramic_tile/blue_ceramic_tile_diff_1k.jpg",
+    "rough": "Content/ECHO/Imported/Derived/blue_ceramic_tile/blue_ceramic_tile_rough_1k.jpg"
+   },
+   "generator": "Content/ECHO/Imported/Derived/_generate.py (fixed seed, re-runnable)",
+   "licence": "in-repo (procedural, made from scratch)"
+  },
   "car_paint_pearl": {
    "catalogue_key": "MI_CarPaint_Pearl",
    "files": {

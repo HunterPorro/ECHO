@@ -30,7 +30,7 @@ run has happened yet.
   interludes), 1,220 triggers, 92 quests (57 hub + 35 historic),
   275 subtitled, 246 VO beats / 493 lines (scripted, no recording).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (149) →
-  Josh arc (143) → hub quests (302) → anchors (58) → historic
+  Josh arc (143) → hub quests (302) → anchors (64) → historic
   H1–H35 (292) → rescue anchors (11) → epilogue (6). Full-campaign
   walk: 202 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
@@ -51,13 +51,13 @@ run has happened yet.
   multipliers, high contrast, photosensitivity strict mode).
 - **Assets**: 108 sourced Poly Haven CC0 assets on disk (33 models,
   15 HDRIs, ~424 MB in `Content/ECHO/Imported/`), catalogue 23/24,
-  lighting rigs across the maps (`graphics_detail` 1/3/4/5/6),
+  lighting rigs across the maps (`graphics_detail` 1/3/4/5/6/7/8/9/10),
   28 public-domain OGG/OGA files, 67 SFX events, 35 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), `Docs/qa-audit-13.md` (the QA audit:
+  `UR.write_checklist()`), `Docs/qa-audit-14.md` (the QA audit:
   what was checked, what is NOT RUN, top 10 in-engine risks),
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
@@ -150,7 +150,7 @@ run has happened yet.
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.
-8. `Docs/qa-audit-13.md` — the QA audit: what was checked, what
+8. `Docs/qa-audit-14.md` — the QA audit: what was checked, what
    is NOT RUN, and the top 10 in-engine risks.
 9. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
    visual bar (lighting, dressing, HDRI, measured stand-ins).

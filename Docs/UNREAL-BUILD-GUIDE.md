@@ -6,8 +6,8 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 4 of the sixth batch of 10):**
-74 local commits, nothing pushed via git. 1020 campaign beats (1072 in
+**Current state (Nov 22, 2026, after sprint 5 of the sixth batch of 10 (QA audit 14):**
+75 local commits, nothing pushed via git. 1020 campaign beats (1072 in
 the data with the 52 Rivers interludes), 92 quests, 275 subtitled,
 246 VO beats / 493 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
@@ -203,7 +203,7 @@ Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 dressing items). Dressing placement:
 `visual_design.py` catalogue (23/24 materials) and the
 `ECHO.Dress.<map>.<label>` tags. QA audit for this pack:
-`Docs/qa-audit-13.md` (top 10 in-engine risks, what was checked,
+`Docs/qa-audit-14.md` (top 10 in-engine risks, what was checked,
 what is NOT RUN).
 
 ## 7. What is NOT built yet (do not expect these to work)

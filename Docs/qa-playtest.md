@@ -245,7 +245,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 82 Echoes / 71 journals / 82 conversations | NOT RUN |
 | HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 243 beats / 487 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 | HD6-07 | Hub deepening 6 economy ledger: payouts and prices | Offline: `hub_economy.validate_economy()` returns no errors; payouts total 200 scrip, the most expensive item (radio battery, 120) is within that, and no item promises trust, a timeline move, or trial help | NOT RUN |
-| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 246 beats / 493 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps
