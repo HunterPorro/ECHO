@@ -1517,6 +1517,26 @@ VO_SCRIPT.update({
          "direction": "Rivers, keeping the lie. The broadcast is the same as always.",
          "status": SCRIPTED},
     ],
+    "RV6B.5": [
+        {"line_id": "RV6B.5.1", "speaker": "Rivers",
+         "text": "Tell the city the truth. About the wall, and what it cost, while the broadcast is honest, for once, and the city hears it, all of it.",
+         "direction": "Rivers, telling the truth. The broadcast is honest, for once.",
+         "status": SCRIPTED},
+        {"line_id": "RV6B.5.2", "speaker": "Rivers",
+         "text": "Keep the lie. The city is not ready for the truth, and the broadcast says what it always says, and the city believes what it always believed.",
+         "direction": "Rivers, keeping the lie. The broadcast is the same as always.",
+         "status": SCRIPTED},
+    ],
+    "RV7B.3": [
+        {"line_id": "RV7B.3.1", "speaker": "Rivers",
+         "text": "Burn the files. The names go up in smoke, tonight, while the paper curls, and the names are gone, and so is the paper that held them.",
+         "direction": "Rivers, burning the files. The paper curls, and the names are gone.",
+         "status": SCRIPTED},
+        {"line_id": "RV7B.3.2", "speaker": "Rivers",
+         "text": "Keep the ledger. The names stay on paper, where you can find them, while the ledger stays on the desk, and the names stay in it.",
+         "direction": "Rivers, keeping the ledger. The names stay on paper.",
+         "status": SCRIPTED},
+    ],
 })
 
 VO_SCRIPT.update({

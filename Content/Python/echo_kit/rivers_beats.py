@@ -22,6 +22,10 @@ decisions Josh only ever sees the consequences of:
          happened, the lab is empty, and Rivers is left with the city
          and the Squad — disband them, or keep them on the streets;
          tell the city the truth, or keep the lie. The fifth recording.
+    RV7  "The Ledger"    — after Josh ch. 18, S4: Miami is next and
+         the ledger is still on the desk — burn the files, or keep
+         the ledger. The roster of names is the one file that must
+         not survive. The sixth recording.
 
 What these are: memory interludes. Josh walks them from the lab
 archive (the field rig, ch. 13b) once he has lived the Josh chapter
@@ -60,7 +64,11 @@ The choices are real, and they are read later:
     RV6B.5  tell the city the truth / keep the lie ->
              rivers_told_truth / rivers_kept_lie (RV6B.6 reads
              rivers_signed_crackdown, the order RV5B.3 signed or delayed)
-The five recordings (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7 / RV6B.7) are collectibles
+    RV7B.3  burn the files / keep the ledger ->
+             rivers_burned_files / rivers_kept_ledger
+             (RV7B.6 reads rivers_disbanded_squad, the order RV6B.3
+             gave or withheld)
+The six recordings (RV1B.6 / RV2B.6 / RV4B.6 / RV5B.7 / RV6B.7 / RV7B.7) are collectibles
 in this module (RECORDINGS), not in collectibles.py — they are
 Rivers' own words, and the journal already has 8 of his pages.
 
@@ -95,16 +103,17 @@ CHAPTERS = {
     "RV4": (MAP_RV4, "S5", "Rivers"),
     "RV5": (MAP_OFFICE, "S4", "Rivers"),
     "RV6": (MAP_OFFICE, "S4", "Rivers"),
+    "RV7": (MAP_OFFICE, "S4", "Rivers"),
 }
 
 # chapter -> Josh chapter that unlocks it (and that it returns to).
-UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19", "RV5": "16", "RV6": "17"}
+UNLOCKS = {"RV1": "8", "RV2": "12", "RV3": "15", "RV4": "19", "RV5": "16", "RV6": "17", "RV7": "18"}
 RETURN_TO = dict(UNLOCKS)
 
 # chapter -> map the return shift teleports to (the unlock chapter's map).
 RETURN_MAP = {"RV1": "L_Josh_Riverside", "RV2": "L_Josh_FAR",
               "RV3": "L_Josh_Campus", "RV4": "L_Miami1989",
-              "RV5": "L_Josh_Campus", "RV6": "L_Josh_Campus"}
+              "RV5": "L_Josh_Campus", "RV6": "L_Josh_Campus", "RV7": "L_Miami1989"}
 
 MARKS = {
     MAP_OFFICE: {
@@ -430,6 +439,62 @@ BEATS = [
        "The memory ends here. Back to Josh, chapter 17.",
        "RV6 complete. Back to chapter 17 on L_Josh_Campus.",
        (-1800, 0, GROUND, 0)),
+
+    # ------------------------------------------------ RV7: The Ledger (S4, office)
+    # After Josh ch. 18: Miami is next, and the ledger is still on
+    # the desk. Same rules as RV1/RV2/RV5/RV6: a board-room decision,
+    # never a playable killing; the burning is a signature never a
+    # scene on the street; the roster is a list of names, never a
+    # target. RV7B.6 reads the Squad's fate RV6B.3 decided.
+    _b("RV7B.1", "RV7", "The Office, Before Miami",
+       "The office, in S4. Walk to the desk.",
+       "TRG_RV7_Arrival", "objective",
+       "S4. Miami is next. The ledger is still on the desk, and the city is still yours.",
+       "The desk. The ledger, waiting for a last decision.",
+       (-1800, 0, GROUND, 0)),
+    _b("RV7B.2", "RV7", "The Wall Map, Last Time",
+       "Timeline Sight: the wall map of Lakemont, marked up one last time.",
+       "TRG_RV7_Wall", "sight",
+       "Timeline Sight. The wall map, marked up one last time — the crackdown districts, circled in red.",
+       "The map is a list of what you already did. It does not argue with you.",
+       (1200, 400, GROUND, 0)),
+    _b("RV7B.3", "RV7", "Burn the Files",
+       "Burn the files — or keep the ledger.",
+       "TRG_RV7_Files", "dialogue",
+       "The files. Burn them, and the names are ash. Keep the ledger, and the names stay on paper.",
+       "Burned, or kept. Either way, you said it out loud.",
+       (800, 0, GROUND, 0)),
+    _b("RV7B.4", "RV7", "The Names",
+       "Pick the file that must not survive.",
+       "TRG_RV7_Names", "puzzle",
+       "Pick the file (D.pick). One of them is the one that must not survive.",
+       "The roster is set aside. The names are the file that matters.",
+       (800, 0, GROUND, 0)),
+    _b("RV7B.5", "RV7", "The Window, One Last Time",
+       "Hold at the window. Three seconds of quiet first.",
+       "TRG_RV7_Window", "hold",
+       "The window. Three seconds of quiet first.",
+       "The city below, quiet in the wrong way. You look at it like a man seeing his own house for the last time.",
+       (-1000, 600, GROUND, 0)),
+    _b("RV7B.6", "RV7", "The Squad, On the Wall",
+       "Timeline Sight: the Squad, on the wall — disbanded, or kept.",
+       "TRG_RV7_Squad", "sight",
+       "Timeline Sight. The Squad, on the wall — the ones you disbanded, or kept.",
+       "Disbanded or not, they are up there now. The wall remembers what you did with them.",
+       (1200, 400, GROUND, 0),
+       reads_flags=["rivers_disbanded_squad"]),
+    _b("RV7B.7", "RV7", "Recording Six",
+       "A recording, left on the desk. Take it.",
+       "TRG_RV7_Recording", "collectible",
+       "A recording, left on the desk. Your voice, steady — the steadiest it has ever been.",
+       "Recording six is in your pocket. In the present, Josh will find it.",
+       (800, 0, GROUND, 0)),
+    _b("RV7B.8", "RV7", "Back to Josh",
+       "Return to the present — chapter 18.",
+       "TRG_RV7_Return", "shift",
+       "The memory ends here. Back to Josh, chapter 18.",
+       "RV7 complete. Back to chapter 18 on L_Miami1989.",
+       (-1800, 0, GROUND, 0)),
 ]
 
 # No checklist beats in this module (objective / hold / sight /
@@ -507,6 +572,20 @@ TRIGGERS = {
                           {"mesh": "Recording5"}),
     "TRG_RV6_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "RV6B.8", "",
                        {"to": (0, 0, GROUND), "return": True}),
+
+    "TRG_RV7_Arrival": ("objective", (-1800, 0, GROUND), (300, 300, 240), "RV7B.1", "", {}),
+    "TRG_RV7_Wall": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV7B.2",
+                     "Timeline Sight — the wall map, one last time", {"hold": 3.0}),
+    "TRG_RV7_Files": ("dialogue", (800, 0, GROUND), (300, 300, 240), "RV7B.3", "", {}),
+    "TRG_RV7_Names": ("puzzle", (800, 0, GROUND), (300, 300, 240), "RV7B.4", "", {"puzzle": "RV7B.4"}),
+    "TRG_RV7_Window": ("hold", (-1000, 600, GROUND), (300, 300, 240), "RV7B.5",
+                       "The window, one last time", {"hold": 3.0}),
+    "TRG_RV7_Squad": ("sight", (1200, 400, GROUND), (400, 400, 240), "RV7B.6",
+                      "Timeline Sight — the Squad, on the wall", {"hold": 3.0}),
+    "TRG_RV7_Recording": ("collectible", (800, 0, GROUND), (300, 300, 240), "RV7B.7", "",
+                          {"mesh": "Recording6"}),
+    "TRG_RV7_Return": ("shift", (-1800, 0, GROUND), (300, 300, 240), "RV7B.8", "",
+                       {"to": (0, 0, GROUND), "return": True}),
 }
 
 DIALOGUE = {
@@ -552,6 +631,13 @@ DIALOGUE = {
         ("keep_lie", "Keep the lie — the city is not ready for the truth.",
          "You keep it. The broadcast says what it always says, and the city believes what it always believed."),
     ],
+
+    "RV7B.3": [
+        ("burn_files", "Burn the files — the names go up in smoke, tonight.",
+         "You burn them. The paper curls, and the names are gone. Some things are only ash."),
+        ("keep_ledger", "Keep the ledger — the names stay on paper, where you can find them.",
+         "You keep it. The ledger stays on the desk, and the names stay in it."),
+    ],
 }
 
 # beat id -> effects the director applies on completion.
@@ -564,6 +650,7 @@ BEAT_EFFECTS = {
     "RV4B.6": {"flag": "rivers_recording_3"},
     "RV5B.7": {"flag": "rivers_recording_4"},
     "RV6B.7": {"flag": "rivers_recording_5"},
+    "RV7B.7": {"flag": "rivers_recording_6"},
 }
 
 # The four recordings — Rivers' own words, kept in this module (see
@@ -579,6 +666,9 @@ RECORDINGS = {
                            "The curfew is in force. If Josh finds this — son, I signed things I should not have signed. Do not sign them twice."),
     "rivers_recording_5": ("Recording 5 — the last order",
                            "If Josh finds this — son, I disbanded them. Or I didn't. Either way, the city is yours now. Do not sign what I signed. Do not keep what I kept."),
+
+    "rivers_recording_6": ("Recording 6 — the ledger",
+                           "If Josh finds this — son, I burned the files. Or I kept the ledger. Either way, the names are yours now. Do not use them the way I did."),
 }
 
 

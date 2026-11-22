@@ -18,7 +18,7 @@ Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 Counts (Nov 22, 2026, all validated offline): 824 beats total —
 intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 230,
 anchors 52, historic 212, rescue 11, epilogue 6. 70 quests (45 hub + 25 historic).
-213 subtitled, 201 VO beats / 403 lines (scripted, no recording).
+214 subtitled, 202 VO beats / 405 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -265,6 +265,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | RV3-04 | RV6: Recording Five | Take it on the desk; check `rivers_recording_5` + the journal text | NOT RUN |
 | RV3-05 | RV6: RV6B.6 reads `rivers_signed_crackdown` | Play RV6B.6 after signing the crackdown, then after delaying it; the sight text names the order either way | NOT RUN |
 | RV3-06 | RV6: unlock gate + return — locked before Josh ch. 17, returns to ch. 17 on L_Josh_Campus; the disbanding is a signature, never a scene | Try `D.start_chapter("RV6")` on a ch. 16 save (locked); play it, confirm no combat prompt, no squad-on-street beat, no fixed-point touch, and the return lands on ch. 17 | NOT RUN |
+| RV3-07 | RV7: burn the files → `rivers_burned_files`; keep the ledger → `rivers_kept_ledger` | Run twice, once per choice; check the flag + the followup line | NOT RUN |
+| RV3-08 | RV7: the names puzzle | Pick the gala guest list (rejected, innocent names), then the press release (rejected, already public), then the roster (completes) | NOT RUN |
+| RV3-09 | RV7: Recording Six | Take it on the desk; check `rivers_recording_6` + the journal text | NOT RUN |
+| RV3-10 | RV7: RV7B.6 reads `rivers_disbanded_squad` | Play RV7B.6 after disbanding the Squad, then after keeping them; the sight text names the order either way | NOT RUN |
+| RV3-11 | RV7: unlock gate + return — locked before Josh ch. 18, returns to ch. 18 on L_Miami1989; the burning is a signature, never a scene | Try `D.start_chapter("RV7")` on a ch. 17 save (locked); play it, confirm no combat prompt, no squad-on-street beat, no fixed-point touch, and the return lands on ch. 18 | NOT RUN |
+| RV3-12 | RV7: the ledger never shows a playable killing | Play the whole interlude; confirm the roster is a list of names only — no target, no combat, no fixed-point touch | NOT RUN |
 
 ### Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)
 | # | Case | How | Status |
@@ -277,6 +283,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | SV2-02 | Backup rotation: .bak, .bak1, .bak2 | Save four times in a row; check .bak/.bak1/.bak2 exist and hold the 3rd, 2nd and 1st saves; corrupt the main file, reload (falls to .bak); corrupt the .bak too, reload (falls to .bak1) | NOT RUN |
 | SV2-03 | Playtime tracking: shown in the slot summary, survives save/load | Play ~10 minutes, save, check the slot summary shows ~10 minutes; reload and check the playtime is still there; load a v4 save and check playtime reads 0.0 (unknown, not corrupt) | NOT RUN |
 | SV2-04 | Rivers autosave checkpoints: one per interlude, on its return beat | Play through RV1B.7, RV5B.8 and RV6B.8: an autosave fires at each return; quit mid-interlude and reload from the autosave slot | NOT RUN |
+| SV3-01 | Slot labels: chapter + state + playtime, stored in the save and shown in the slot summary | Save at ch. 12 / S3 with 6h 15m playtime; check the slot summary reads "Chapter 12 — S3 — 6h 15m"; load a v5 save and check the summary still shows a label (derived, not stored) | NOT RUN |
+| SV3-02 | Quick slot: its own file, its own backup chain, never slot_1 | Quick-save, then save to slot_1; check slot_1 is unchanged and ECHO_save_quick.json holds the quick save; quick-save again and check the quick .bak exists | NOT RUN |
+| SV3-03 | Integrity report: names the problem | Corrupt a save's checksum, then load it: the menu names "checksum mismatch" (not just "load failed"); try a v99 save (names "newer"), an unknown chapter (names it), a negative playtime (names it) | NOT RUN |
+| SV3-04 | Integrity report: legacy saves are not corruption | Load a pre-v4 save (no checksum): it loads, and the report says "legacy save, still loadable" | NOT RUN |
+| SV3-05 | Load logs the report, including the backup fallback | Corrupt the main save file with a valid .bak present: it loads from the .bak and the logged report describes the backup that loaded; corrupt every backup too: it starts fresh and the report is invalid | NOT RUN |
+| SV3-06 | RV7 autosave checkpoint: fires on RV7B.8 | Play through RV7B.8: an autosave fires at the return; quit mid-interlude and reload from the autosave slot | NOT RUN |
 | RV-05 | Unlock gate: RV1 locked before Josh ch. 8; all locked before the field rig (13b) | Try `D.start_chapter("RV1")` on a ch. 7 save and on a ch. 8 save without the rig; check the lock message | NOT RUN |
 
 ### Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)

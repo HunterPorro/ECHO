@@ -348,13 +348,15 @@ SLOT_FILENAMES = GS.SLOT_FILENAMES
 
 
 def slot_summary(gs):
-    """What a save slot shows on the menu: chapter, state, progress."""
+    """What a save slot shows on the menu: chapter, state, progress,
+    and the human-readable slot label (save deepening 3)."""
     return {"chapter": gs.chapter, "timeline_sid": gs.timeline_sid,
             "beats_done": len(gs.completed_beats),
             "quests_done": len(gs.quests_done),
             "erased": len(gs.erased_log),
             "headache": round(gs.headache, 1),
-            "playtime_seconds": round(gs.playtime_seconds, 1)}
+            "playtime_seconds": round(gs.playtime_seconds, 1),
+            "label": GS.slot_label_for_state(gs)}
 
 
 def save_to_slot(gs, slot, directory):
@@ -365,6 +367,16 @@ def save_to_slot(gs, slot, directory):
 def load_from_slot(slot, directory):
     """Load a campaign save from a slot. Missing / corrupt -> a fresh game."""
     return GS.load_from_slot(slot, directory)
+
+
+def quick_save(gs, directory):
+    """Quick-save to the dedicated quick slot (game_state is the arbiter)."""
+    return GS.quick_save(gs, directory)
+
+
+def quick_load(directory):
+    """Quick-load from the dedicated quick slot. Missing / corrupt -> a fresh game."""
+    return GS.quick_load(directory)
 
 
 def autosave(gs, directory):
@@ -673,10 +685,12 @@ def validate_menus():
     if any(e["label"] != "ch. %s — ???" % e["chapter"] for e in locked):
         errors.append("a locked chapter shows more than its number")
     # Save slots: 3 + autosave, filenames distinct, slot round-trip.
-    if len(SAVE_SLOTS) != 4 or set(SAVE_SLOTS) != {"slot_1", "slot_2", "slot_3", "autosave"}:
-        errors.append("save slots are not 3 + autosave")
-    if len(set(SLOT_FILENAMES.values())) != 4:
+    if len(SAVE_SLOTS) != 5 or set(SAVE_SLOTS) != {"slot_1", "slot_2", "slot_3", "autosave", "quick"}:
+        errors.append("save slots are not 3 + autosave + quick")
+    if len(set(SLOT_FILENAMES.values())) != 5:
         errors.append("save slot filenames are not distinct")
+    if "label" not in slot_summary(GS.GameState()):
+        errors.append("menus.slot_summary does not carry the slot label")
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         gs3 = GS.GameState("7", "S1")

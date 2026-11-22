@@ -35,6 +35,7 @@ Chapter order, unlocks, and returns (rivers_beats.UNLOCKS / RETURN_TO):
     RV4 The Letter  -> Josh ch. 19  -> back to 19 on L_Miami1989
     RV5 The Crackdown -> Josh ch. 16 -> back to 16 on L_Josh_Campus
     RV6 The Last Order -> Josh ch. 17 -> back to 17 on L_Josh_Campus
+    RV7 The Ledger -> Josh ch. 18 -> back to 18 on L_Miami1989
 All five are memory interludes, watched from the lab archive — so
 they also need the field rig (ch. 13b, time_travel.travel_unlocked).
 They do not set gs.chapter — Josh stays on the chapter that unlocked
@@ -61,12 +62,13 @@ from . import rivers_levels as RLv
 
 RIVERS_DIRECTOR_AUTOSTART = os.environ.get("ECHO_RIVERS_DIRECTOR", "1") != "0"
 
-CHAPTER_ORDER = ["RV1", "RV2", "RV3", "RV4", "RV5", "RV6"]
+CHAPTER_ORDER = ["RV1", "RV2", "RV3", "RV4", "RV5", "RV6", "RV7"]
 RIVER_MAPS = (RB.MAP_OFFICE, RB.MAP_RV3, RB.MAP_RV4)
 
 CHAPTER_NAMES = {"RV1": "The Founder", "RV2": "The City",
                  "RV3": "The Ambush", "RV4": "The Letter",
-                 "RV5": "The Crackdown", "RV6": "The Last Order"}
+                 "RV5": "The Crackdown", "RV6": "The Last Order",
+                 "RV7": "The Ledger"}
 
 AMBIENT_PATROLS = {
     RB.MAP_OFFICE: {"Aide": "rivers_aide", "Guard": "rivers_guard",
@@ -289,7 +291,7 @@ def _complete(w, b):
     fx = RB.BEAT_EFFECTS.get(b["id"], {})
     if fx.get("flag"):
         gs.flags.add(fx["flag"])
-        if b["id"] in ("RV1B.6", "RV2B.6", "RV4B.6", "RV5B.7", "RV6B.7"):
+        if b["id"] in ("RV1B.6", "RV2B.6", "RV4B.6", "RV5B.7", "RV6B.7", "RV7B.7"):
             _say(w, "Recording kept: %s" % fx["flag"], 5.0, (0.65, 0.95, 0.65))
     if b.get("on_done"):
         _say(w, b["on_done"], 6.0, (0.65, 0.95, 0.65))

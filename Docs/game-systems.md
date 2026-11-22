@@ -378,11 +378,11 @@ crackdown → `rivers_signed_crackdown` / `rivers_delayed_crackdown`
 signal pick, lab-steps order, crackdown-order pick), four recordings
 as collectibles in the module. RV3B.6 reports the shot, never stages it. One new map,
 `L_Rivers_Office` (4 districts, 10 props, 3 mannequins, 4 lights;
-mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
+mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 868 beats in the data (824 campaign + 44
-rivers interludes), 213 subtitled, 201 VO beats / 403 lines. Test
+never death). Counts: 876 beats in the data (824 campaign + 52
+rivers interludes), 214 subtitled, 202 VO beats / 405 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (213 subtitled / 201 VO total).
+  other dialogue beat (214 subtitled / 202 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -695,7 +695,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   school_bell, keyboard_typing, rainforest_birds, forest_wind,
   night_village; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 196 dialogue beats + 5 encounter barks (201
+  placeholders for all 197 dialogue beats + 5 encounter barks (202
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
   lines for all 201 beats (403 lines; scripted, no recording).

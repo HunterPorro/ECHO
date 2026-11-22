@@ -1367,10 +1367,12 @@ def _save_deep():
     # named save slots, backup rotation, playtime tracking, Rivers
     # autosave checkpoints. The slot contract lives in game_state
     # (the arbiter); the menus delegate — the two must agree exactly.
+    # Save deepening 3 (Nov 22, 2026, sprint 8 of the third 10) adds
+    # the quick slot to the same contract, so the count below is 5.
     check(MN.SAVE_SLOTS == GS.SAVE_SLOTS, "menus.SAVE_SLOTS != game_state.SAVE_SLOTS")
     check(MN.SLOT_FILENAMES == GS.SLOT_FILENAMES,
           "menus.SLOT_FILENAMES != game_state.SLOT_FILENAMES")
-    check(len(GS.SAVE_SLOTS) == 4, "save slots are %d, expected 4" % len(GS.SAVE_SLOTS))
+    check(len(GS.SAVE_SLOTS) == 5, "save slots are %d, expected 5" % len(GS.SAVE_SLOTS))
     check("autosave" in GS.SAVE_SLOTS, "autosave is not a save slot")
     for slot in GS.SAVE_SLOTS:
         check(GS.SLOT_FILENAMES[slot].startswith("ECHO_save_"),
@@ -1411,6 +1413,10 @@ def _save_deep():
         pass
     check(GS.slot_summary_file("slot_1", tempfile.mkdtemp()) is None,
           "an empty slot did not read as None")
+    check("quick" in GS.SAVE_SLOTS, "quick is not a save slot")
+    check(GS.SLOT_FILENAMES["quick"] == "ECHO_save_quick.json",
+          "quick slot filename is %r, expected ECHO_save_quick.json"
+          % GS.SLOT_FILENAMES["quick"])
     # backup rotation: .bak, .bak1, .bak2 — load falls back through them
     path = os.path.join(_tmp, "ECHO_save.json")
     rot = GS.GameState()
@@ -1450,13 +1456,13 @@ def _save_deep():
     check(pt.save(path), "a save with playtime did not write")
     check(abs(GS.GameState.load(path).playtime_seconds - 180) < 0.01,
           "playtime did not survive save/load")
-    check(GS.SAVE_VERSION == 5, "SAVE_VERSION is %s, expected 5" % GS.SAVE_VERSION)
+    check(GS.SAVE_VERSION == 6, "SAVE_VERSION is %s, expected 6" % GS.SAVE_VERSION)
     check(bool(GS.validate_save_dict(
-        {"save_version": 5, "chapter": "P", "timeline_sid": "S0",
+        {"save_version": 6, "chapter": "P", "timeline_sid": "S0",
          "completed_beats": [], "playtime_seconds": -1})),
         "validate_save_dict accepted a negative playtime")
     check(not GS.validate_save_dict(
-        {"save_version": 5, "chapter": "P", "timeline_sid": "S0",
+        {"save_version": 6, "chapter": "P", "timeline_sid": "S0",
          "completed_beats": [], "playtime_seconds": 180}),
         "validate_save_dict rejected a valid playtime")
     # A v4 save (no playtime field) loads fine — playtime "unknown",
@@ -1469,10 +1475,11 @@ def _save_deep():
     check(GS.GameState.from_dict(legacy_v4).playtime_seconds == 0.0,
           "a v4 save did not load with 0.0 playtime")
     # Rivers autosave checkpoints: one per interlude, on its return beat
-    check(len(GS.AUTOSAVE_CHECKPOINTS_RIVERS) == 6,
-          "Rivers autosave checkpoints are %d, expected 6" % len(GS.AUTOSAVE_CHECKPOINTS_RIVERS))
+    check(len(GS.AUTOSAVE_CHECKPOINTS_RIVERS) == 7,
+          "Rivers autosave checkpoints are %d, expected 7" % len(GS.AUTOSAVE_CHECKPOINTS_RIVERS))
     for rv, ret in (("RV1", "RV1B.7"), ("RV2", "RV2B.7"), ("RV3", "RV3B.7"),
-                    ("RV4", "RV4B.7"), ("RV5", "RV5B.8"), ("RV6", "RV6B.8")):
+                    ("RV4", "RV4B.7"), ("RV5", "RV5B.8"), ("RV6", "RV6B.8"),
+                    ("RV7", "RV7B.8")):
         check(GS.AUTOSAVE_CHECKPOINTS_RIVERS.get(rv, (None,))[0] == ret,
               "%s autosave is not on its return beat %s" % (rv, ret))
         check(GS.AUTOSAVE_CHECKPOINTS_RIVERS[rv][0] not in
@@ -1481,6 +1488,7 @@ def _save_deep():
         check(rv not in GS.CHAPTER_MAP,
               "Rivers chapter %s leaked into CHAPTER_MAP" % rv)
     check(GS.autosave_due(GS.GameState(), "RV6B.8"), "RV6B.8 is not an autosave checkpoint")
+    check(GS.autosave_due(GS.GameState(), "RV7B.8"), "RV7B.8 is not an autosave checkpoint")
     check(GS.autosave_due(GS.GameState(), "RV1B.7"), "RV1B.7 is not an autosave checkpoint")
     done_rv = GS.GameState()
     done_rv.completed_beats = ["RV1B.7", "RV6B.8"]
@@ -1489,6 +1497,139 @@ def _save_deep():
           "autosave_points did not list RV1 after it passed")
     check(("RV6", "RV6B.8", "interlude complete — back to chapter 17") in points,
           "autosave_points did not list RV6 after it passed")
+    done_rv.completed_beats = ["RV1B.7", "RV7B.8"]
+    points = GS.autosave_points(done_rv)
+    check(("RV7", "RV7B.8", "interlude complete — back to chapter 18") in points,
+          "autosave_points did not list RV7 after it passed")
+
+
+def _save_deep3():
+    print("-- save deepening 3: slot labels, quick slot, integrity report, RV7 autosave --")
+    import os
+    import tempfile
+    # --- the integrity report: shape, and what it names -----------------
+    gs = GS.GameState(chapter="12", timeline_sid="S3")
+    gs.complete_beat("J12.1")
+    gs.flags.update({"rivers_burned_files", "rivers_kept_ledger", "saved_cai_lun"})
+    gs.record_playtime(22500)  # 6h 15m
+    d = gs.to_dict()
+    rep = GS.save_integrity_report(d)
+    check(set(rep) == {"valid", "version", "chapter", "state", "checksum",
+                       "playtime", "missing_fields"},
+          "the integrity report does not have the seven keys: %s" % sorted(rep))
+    check(rep["valid"] is True and rep["missing_fields"] == [],
+          "a clean save did not report as valid: %s" % rep)
+    check(rep["version"] == 6 and rep["chapter"] == "12" and rep["state"] == "S3",
+          "the report read version/chapter/state wrong: %s" % rep)
+    check(rep["checksum"] == d["checksum"] and abs(rep["playtime"] - 22500) < 0.01,
+          "the report read checksum/playtime wrong: %s" % rep)
+    bad_version = dict(d)
+    bad_version["save_version"] = 99
+    bad_version.pop("checksum")
+    rep = GS.save_integrity_report(bad_version)
+    check(rep["valid"] is False and any("newer" in m for m in rep["missing_fields"]),
+          "the report did not name a future version: %s" % rep)
+    bad_chapter = dict(d)
+    bad_chapter["chapter"] = "ZZ"
+    bad_chapter.pop("checksum")
+    rep = GS.save_integrity_report(bad_chapter)
+    check(rep["valid"] is False and any("unknown chapter" in m for m in rep["missing_fields"]),
+          "the report did not name an unknown chapter: %s" % rep)
+    neg = dict(d)
+    neg["playtime_seconds"] = -5
+    neg.pop("checksum")
+    rep = GS.save_integrity_report(neg)
+    check(rep["valid"] is False and any("negative" in m for m in rep["missing_fields"]),
+          "the report did not name a negative playtime: %s" % rep)
+    tampered = dict(d)
+    tampered["flags"] = ["rivers_burned_files"]
+    rep = GS.save_integrity_report(tampered)
+    check(rep["valid"] is False and any("checksum mismatch" in m for m in rep["missing_fields"]),
+          "the report did not name a tampered save: %s" % rep)
+    rep = GS.save_integrity_report("not a dict")
+    check(rep["valid"] is False and rep["version"] is None
+          and rep["missing_fields"] == ["save is not a JSON object"],
+          "the report did not handle a non-dict save: %s" % rep)
+    legacy = {k: v for k, v in d.items() if k != "checksum"}
+    rep = GS.save_integrity_report(legacy)
+    check(rep["valid"] is True and any("legacy" in m for m in rep["missing_fields"]),
+          "a checksum-less legacy save did not report as legacy: %s" % rep)
+    # --- slot labels: stored in the save, shown in the summaries -------
+    check(d["label"] == "Chapter 12 — S3 — 6h 15m",
+          "to_dict did not carry the slot label (have %r)" % d["label"])
+    check(GS.slot_label_for_dict({"chapter": "12", "timeline_sid": "S3",
+                                  "playtime_seconds": 22500})
+          == "Chapter 12 — S3 — 6h 15m",
+          "slot_label_for_dict did not build the label")
+    check(GS.slot_label_for_state(gs) == "Chapter 12 — S3 — 6h 15m",
+          "slot_label_for_state did not build the label")
+    check("label" in MN.slot_summary(gs)
+          and MN.slot_summary(gs)["label"] == "Chapter 12 — S3 — 6h 15m",
+          "menus.slot_summary does not carry the slot label")
+    # --- quick slot: its own file, its own backup chain, never slot_1 --
+    with tempfile.TemporaryDirectory() as tmp:
+        qgs = GS.GameState(chapter="17", timeline_sid="S4")
+        qgs.complete_beat("J17.4")
+        qgs.flags.add("rivers_kept_ledger")
+        qgs.record_playtime(3600)
+        slot1_before = None
+        path1 = MN.save_to_slot(qgs, "slot_1", tmp)
+        check(path1 is not None and os.path.exists(path1), "slot_1 did not write a file")
+        with open(path1, "rb") as fh:
+            slot1_before = fh.read()
+        qpath = MN.quick_save(qgs, tmp)
+        check(qpath is not None and os.path.exists(qpath), "quick_save did not write a file")
+        check(os.path.basename(qpath) == "ECHO_save_quick.json",
+              "quick_save wrote %r, expected ECHO_save_quick.json" % os.path.basename(qpath))
+        check(qpath != path1, "quick_save wrote over slot_1")
+        with open(path1, "rb") as fh:
+            check(fh.read() == slot1_before, "quick_save touched slot_1")
+        back = MN.quick_load(tmp)
+        check(back.chapter == "17" and back.timeline_sid == "S4"
+              and back.did_beat("J17.4") and "rivers_kept_ledger" in back.flags,
+              "quick_load did not round-trip the chapter/state/beat/flag")
+        check(abs(back.playtime_seconds - 3600) < 0.01, "quick_load lost playtime")
+        qsum = GS.slot_summary_file("quick", tmp)
+        check(qsum is not None and qsum.get("valid") is True,
+              "quick slot summary is not valid")
+        check(qsum.get("label") == "Chapter 17 — S4 — 1h 00m",
+              "quick slot summary label is %r, expected 'Chapter 17 — S4 — 1h 00m'"
+              % qsum.get("label"))
+        qgs.record_playtime(60)
+        MN.quick_save(qgs, tmp)
+        check(os.path.exists(qpath + ".bak"), "quick slot has no .bak after a second save")
+        # --- load() logs the integrity report ---------------------------
+        good = GS.GameState.load(qpath)
+        check(good.chapter == "17", "load did not read the quick slot back")
+        check(GS.LAST_INTEGRITY_REPORT is not None
+              and GS.LAST_INTEGRITY_REPORT["valid"] is True,
+              "load did not log a valid integrity report: %s" % GS.LAST_INTEGRITY_REPORT)
+        with open(qpath, "w", encoding="utf-8") as fh:
+            fh.write("{corrupt")
+        fell = GS.GameState.load(qpath)
+        check(fell.chapter == "17",
+              "a corrupt quick slot did not fall back to its .bak")
+        check(GS.LAST_INTEGRITY_REPORT is not None
+              and GS.LAST_INTEGRITY_REPORT["valid"] is True,
+              "load did not log the backup's report after falling back: %s"
+              % GS.LAST_INTEGRITY_REPORT)
+        for suffix in ("", ".bak", ".bak1", ".bak2"):
+            p = qpath + suffix
+            if os.path.exists(p):
+                with open(p, "w", encoding="utf-8") as fh:
+                    fh.write("{corrupt")
+        fresh = GS.GameState.load(qpath)
+        check(fresh.chapter == "P",
+              "an all-corrupt quick slot did not start fresh")
+        check(GS.LAST_INTEGRITY_REPORT is not None
+              and GS.LAST_INTEGRITY_REPORT["valid"] is False,
+              "load did not log an invalid report when nothing loaded: %s"
+              % GS.LAST_INTEGRITY_REPORT)
+    # --- the new rivers_* flags are NG+ carry flags (rivers_ prefix) -----
+    check({"rivers_burned_files", "rivers_kept_ledger"} <= GS.ngplus_carry_flags(gs),
+          "the RV7 flags are not NG+ carry flags")
+    check(GS.AUTOSAVE_CHECKPOINTS_RIVERS["RV7"] == ("RV7B.8", "interlude complete — back to chapter 18"),
+          "RV7 autosave is not on its return beat RV7B.8")
 
 
 def _hud():
@@ -1775,16 +1916,16 @@ def _anchors_levels():
 
 
 def _rivers():
-    print("-- rivers interludes RV1-RV6: 44 beats, memories, no ripple --")
-    check(len(RVB.BEATS) == 44, "rivers beats are %d, expected 44" % len(RVB.BEATS))
+    print("-- rivers interludes RV1-RV7: 52 beats, memories, no ripple --")
+    check(len(RVB.BEATS) == 52, "rivers beats are %d, expected 52" % len(RVB.BEATS))
     ids = [b["id"] for b in RVB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate rivers beat ids")
     for chapter, (map_name, sid, _who) in RVB.CHAPTERS.items():
         check(map_name in RVB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        check(len(RVB.beats_for(chapter)) == (8 if chapter in ("RV5", "RV6") else 7),
+        check(len(RVB.beats_for(chapter)) == (8 if chapter in ("RV5", "RV6", "RV7") else 7),
               "chapter %s has %d beats, expected %d" % (chapter, len(RVB.beats_for(chapter)),
-                                                        8 if chapter in ("RV5", "RV6") else 7))
+                                                        8 if chapter in ("RV5", "RV6", "RV7") else 7))
         check(RVB.next_beat(chapter, set()) == RVB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
         # rivers interludes are NOT in CHAPTER_MAP on purpose: they never
@@ -2915,8 +3056,8 @@ def _audio():
 def _vo_script():
     print("-- vo script: 201 beats / 403 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 201, "VO script covers %d beats, expected 201" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 403, "VO script has %d lines, expected 403" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 202, "VO script covers %d beats, expected 202" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 405, "VO script has %d lines, expected 405" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -2943,7 +3084,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 213, "subtitled beats are %d, expected 213" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 214, "subtitled beats are %d, expected 214" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -3068,7 +3209,7 @@ def _traversal_puzzles_deep3():
     # puzzles: literal 42 (26 canonical + 3 deepen + 3 deepen3 + 1 deepen4
     # + 6 new + 1 rivers RV5B.4 + 2 deepening-3 T2B.12f/T5B.7e) + 7
     # registered by deepen/deepen3/deepen4 = 49 at validate time.
-    check(len(PZ.PUZZLES) == 57, "puzzles are %d, expected 57" % len(PZ.PUZZLES))
+    check(len(PZ.PUZZLES) == 58, "puzzles are %d, expected 58" % len(PZ.PUZZLES))
     new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
     for bid in new_puzzles:
         check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
@@ -3482,8 +3623,8 @@ def _hub_deep4():
     check(len(CX.HUB4_ECHOES) == 4, "hub4 echoes are %d, expected 4" % len(CX.HUB4_ECHOES))
     check(len(CX.HUB4_JOURNALS) == 4, "hub4 journals are %d, expected 4" % len(CX.HUB4_JOURNALS))
     check(len(CX.HUB4_CONVERSATIONS) == 4, "hub4 conversations are %d, expected 4" % len(CX.HUB4_CONVERSATIONS))
-    check(len(VOS.VO_SCRIPT) == 201, "VO script covers %d beats, expected 201" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 403, "VO script has %d lines, expected 403" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 202, "VO script covers %d beats, expected 202" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 405, "VO script has %d lines, expected 405" % VOS.scripted_lines())
 
 
 
@@ -3687,8 +3828,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 367,
-              "qa-playtest.md has %d distinct case ids, expected 367 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 379,
+              "qa-playtest.md has %d distinct case ids, expected 379 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -4202,6 +4343,7 @@ def main():
     _trials_handoffs()
     _trials_save()
     _save_deep()
+    _save_deep3()
     _hud()
     _full_ladder()
     _trials_levels()
@@ -4258,7 +4400,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + qa audit 10 + qa audit 11")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + qa audit 10 + qa audit 11")
     return 0
 
 

@@ -222,7 +222,7 @@ AUTOSAVE_CHECKPOINTS = {
 
 # Autosave checkpoints for the Rivers interludes: one per interlude,
 # on its return beat. They are a separate dict because interlude
-# chapters ("RV1".."RV6") are not campaign chapters and must never
+# chapters ("RV1".."RV7") are not campaign chapters and must never
 # appear in CHAPTER_MAP or chapter select. autosave_due() checks both
 # dicts; autosave_points() lists the campaign checkpoints first, then
 # the interludes, in interlude order.
@@ -233,6 +233,7 @@ AUTOSAVE_CHECKPOINTS_RIVERS = {
     "RV4": ("RV4B.7", "interlude complete — back to chapter 19"),
     "RV5": ("RV5B.8", "interlude complete — back to chapter 16"),
     "RV6": ("RV6B.8", "interlude complete — back to chapter 17"),
+    "RV7": ("RV7B.8", "interlude complete — back to chapter 18"),
 }
 
 
@@ -267,11 +268,12 @@ def autosave_due(gs, beat_id):
 # file in the Saved dir. The slot filenames are the contract — the
 # menus show the same four slots, and a slot file is a plain save
 # (same format, same checksum), so any slot loads like the main save.
-SAVE_SLOTS = ("slot_1", "slot_2", "slot_3", "autosave")
+SAVE_SLOTS = ("slot_1", "slot_2", "slot_3", "autosave", "quick")
 SLOT_FILENAMES = {"slot_1": "ECHO_save_slot1.json",
                   "slot_2": "ECHO_save_slot2.json",
                   "slot_3": "ECHO_save_slot3.json",
-                  "autosave": "ECHO_save_autosave.json"}
+                  "autosave": "ECHO_save_autosave.json",
+                  "quick": "ECHO_save_quick.json"}
 
 
 def slot_path(slot, directory):
@@ -300,6 +302,22 @@ def load_from_slot(slot, directory):
     return GameState.load(path)
 
 
+def quick_save(gs, directory):
+    """Quick-save to the dedicated quick slot, with its own backup chain.
+
+    Save deepening 3: the quick slot is separate from slot_1/2/3, so
+    a quick-save never overwrites a named save the player cares
+    about. It is a plain slot — same format, same checksum, same
+    .bak/.bak1/.bak2 rotation — so it loads like any other slot.
+    """
+    return save_to_slot(gs, "quick", directory)
+
+
+def quick_load(directory):
+    """Quick-load from the dedicated quick slot. Missing / corrupt -> a fresh game."""
+    return load_from_slot("quick", directory)
+
+
 def slot_summary_file(slot, directory):
     """What a save slot shows on the menu, read from the slot file:
     chapter, state, progress, playtime, and whether the file is a
@@ -325,7 +343,8 @@ def slot_summary_file(slot, directory):
             "erased": len(d.get("erased_log", [])),
             "headache": round(float(d.get("headache", 0.0)), 1),
             "playtime_seconds": round(float(d.get("playtime_seconds", 0.0) or 0.0), 1),
-            "save_version": d.get("save_version", SAVE_VERSION)}
+            "save_version": d.get("save_version", SAVE_VERSION),
+            "label": d.get("label") or slot_label_for_dict(d)}
 
 
 # Backup rotation: how many backup files a save keeps. save() rotates
@@ -412,6 +431,76 @@ def validate_save_dict(d):
         if d["checksum"] != expect:
             errors.append("checksum mismatch — file may be corrupt or tampered with")
     return errors
+
+
+def save_integrity_report(d):
+    """Return a structured integrity report for a parsed save dict.
+
+    Save deepening 3: the caller gets the whole report — not just a
+    pass/fail — so a menu can say *what* is wrong with a save (an
+    unknown chapter, a version the game cannot read, a bad checksum,
+    a negative playtime) instead of only that it failed. The report
+    is always a dict with the same seven keys::
+
+        {"valid": bool, "version": int|None, "chapter": str|None,
+         "state": str|None, "checksum": str|None,
+         "playtime": float|None, "missing_fields": [str, ...]}
+
+    ``missing_fields`` is validate_save_dict()'s error list (empty
+    when the save is valid); a missing checksum is a legacy save,
+    not corruption, and the report says so. validate_save_dict()
+    still returns the plain error list — its old callers (the
+    validators, from_dict, slot_summary_file) keep working.
+    """
+    errors = validate_save_dict(d)
+    report = {"valid": not errors, "version": None, "chapter": None,
+              "state": None, "checksum": None, "playtime": None,
+              "missing_fields": list(errors)}
+    if isinstance(d, dict):
+        report["version"] = d.get("save_version")
+        report["chapter"] = d.get("chapter")
+        report["state"] = d.get("timeline_sid")
+        report["checksum"] = d.get("checksum")
+        try:
+            report["playtime"] = float(d.get("playtime_seconds"))
+        except (TypeError, ValueError):
+            report["playtime"] = None
+        if "checksum" not in d:
+            report["missing_fields"] = report["missing_fields"] + [
+                "no checksum (legacy save, still loadable)"]
+    return report
+
+
+# The integrity report of the last load() call (None before any load).
+# load() sets it to the report of the file actually loaded — or, when
+# nothing loaded, to the report of the first candidate it tried.
+LAST_INTEGRITY_REPORT = None
+
+
+def slot_label_for_dict(d):
+    """Human-readable label for a saved dict: 'Chapter 12 — S3 — 6h 12m'.
+
+    Save deepening 3: the save menu shows one line per slot instead
+    of a bare slot id, so the player can tell their saves apart
+    without loading them. A dict with no playtime reads as 0h 00m
+    ("unknown", never corrupt).
+    """
+    chapter = d.get("chapter", "?")
+    state = d.get("timeline_sid", "?")
+    try:
+        seconds = float(d.get("playtime_seconds", 0.0) or 0.0)
+    except (TypeError, ValueError):
+        seconds = 0.0
+    hours, remainder = divmod(int(seconds), 3600)
+    minutes = remainder // 60
+    return "Chapter %s — %s — %dh %02dm" % (chapter, state, hours, minutes)
+
+
+def slot_label_for_state(gs):
+    """The same label, derived from a live GameState instead of a dict."""
+    return slot_label_for_dict({"chapter": gs.chapter,
+                                "timeline_sid": gs.timeline_sid,
+                                "playtime_seconds": gs.playtime_seconds})
 INTRO_TO_TRIAL1 = {"from_chapter": "5", "to_chapter": "6",
                    "from_beat": "S04", "to_map": "L_Trial1_Riverside2008"}
 TRIAL1_TO_S1 = {"from_beat": "B11", "to_chapter": "7",
@@ -448,7 +537,11 @@ TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
 # (slot_1/2/3 + autosave) with a slot contract in this module, and
 # backup rotation (.bak, .bak1, .bak2) on every save. A v4 save loads
 # fine — a missing playtime means "unknown", never corrupt.
-SAVE_VERSION = 5
+# v6 (Nov 22, 2026): every save stores a human-readable slot label
+# (chapter + state + playtime), a dedicated quick slot, and load()
+# records a structured integrity report. A v5 save loads fine — a
+# missing label is derived from chapter / state / playtime.
+SAVE_VERSION = 6
 
 
 class GameState:
@@ -760,6 +853,11 @@ class GameState:
                    "dialogue_log": [dict(e) for e in self.dialogue_log],
                    "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
                    "ngplus_chapters": sorted(self.ngplus_chapters)}
+        # Save deepening 3: the human-readable slot label travels with
+        # the save, so a slot summary can show it without re-deriving
+        # it from the raw fields. A v5 save has no label; the summary
+        # derives one from chapter / state / playtime instead.
+        payload["label"] = slot_label_for_dict(payload)
         payload["checksum"] = _save_checksum(payload)
         return payload
 
@@ -830,16 +928,39 @@ class GameState:
     def load(cls, path):
         """Load a save; if the main file is corrupt or unreadable, fall
         back to the .bak, then .bak1, then .bak2, and if they all fail,
-        start fresh (never crash the game on a bad save)."""
+        start fresh (never crash the game on a bad save).
+
+        Save deepening 3: every load records its integrity report as
+        LAST_INTEGRITY_REPORT — the report of the file actually
+        loaded, or, when nothing loaded, the report of the first
+        candidate it tried — so the menu can say what was wrong
+        instead of only that the load failed. A candidate whose
+        report is invalid is skipped (the backup chain still works),
+        never trusted.
+        """
+        global LAST_INTEGRITY_REPORT
+        first_report = None
         for candidate in (path, (path + ".bak") if path else None,
                           (path + ".bak1") if path else None,
                           (path + ".bak2") if path else None):
             try:
                 if candidate and os.path.exists(candidate):
                     with open(candidate, encoding="utf-8") as fh:
-                        return cls.from_dict(json.load(fh))
+                        payload = json.load(fh)
+                    report = save_integrity_report(payload)
+                    if first_report is None:
+                        first_report = report
+                    if not report["valid"]:
+                        continue
+                    LAST_INTEGRITY_REPORT = report
+                    return cls.from_dict(payload)
             except Exception:
                 continue
+        LAST_INTEGRITY_REPORT = first_report or {
+            "valid": False, "version": None, "chapter": None, "state": None,
+            "checksum": None, "playtime": None,
+            "missing_fields": ["no readable save in the backup chain"],
+        }
         return cls()
 
 

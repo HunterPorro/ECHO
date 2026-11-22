@@ -1,4 +1,4 @@
-# Rivers interludes RV1–RV6 — play as Rivers, memories only (Nov 21, 2026)
+# Rivers interludes RV1–RV7 — play as Rivers, memories only (Nov 22, 2026)
 
 Full plan: `Docs/rivers-plan.md` (this file). Built Nov 21, 2026.
 Hunter keeps asking to go deeper on the current sections, and the one
@@ -7,7 +7,7 @@ is Rivers, but it is a straight line: gala, robbery, funeral, lab,
 Trial 1. These four interludes are the other side of the story — the
 decisions Josh only ever sees the consequences of.
 
-## The six interludes (44 beats, 44 triggers, 7 beats each — RV5 and RV6 have 8)
+## The seven interludes (52 beats, 52 triggers, 7 beats each — RV5, RV6 and RV7 have 8)
 
 | # | Name | Unlock (Josh ch.) | Map / state | What happens |
 |---|---|---|---|---|
@@ -16,6 +16,8 @@ decisions Josh only ever sees the consequences of.
 | RV3 | The Ambush | 15 | L_Anchor_RobberyNight / S0 | The robbery night, from Rivers' side — staging the ambush in the garden, waiting |
 | RV4 | The Letter | 19 | L_Intro_Lab / S5 | The lab, before the finale — the final recording, the letter to Isabella |
 | RV5 | The Crackdown | 16 | L_Rivers_Office / S4 | Rivers reviews the crackdown orders — sign them, or hold them one more night |
+| RV6 | The Last Order | 17 | L_Rivers_Office / S4 | Rivers disbands the Squad, or keeps them — and tells the city the truth, or keeps the lie |
+| RV7 | The Ledger | 18 | L_Rivers_Office / S4 | Rivers burns the files, or keeps the ledger — the roster of names is the one file that must not survive |
 
 Unlocks: an interlude unlocks once Josh has reached its unlock chapter
 (`rivers_beats.UNLOCKS`, gated by `game_state.chapter_reached`) AND the
@@ -24,7 +26,8 @@ is where Josh watches them. RV1/RV2 unlock at ch. 8/12, before the rig
 is built, so they wait until 13b in practice. The return shift hands
 back to the Josh chapter that unlocked the interlude, on its map
 (RV1 → 8 / L_Josh_Riverside, RV2 → 12 / L_Josh_FAR, RV3 → 15 /
-L_Josh_Campus, RV4 → 19 / L_Miami1989).
+L_Josh_Campus, RV4 → 19 / L_Miami1989, RV5 → 16 / L_Josh_Campus,
+RV6 → 17 / L_Josh_Campus, RV7 → 18 / L_Miami1989).
 
 ## What they are — and what they are not
 
@@ -154,6 +157,39 @@ loaded — build those stages first (`anchors`, `intro`).
   director); VO recording (placeholders only).
 
 ## Deepening 2 (Nov 21, 2026, sprint 9 of the second 10): RV6 "The Last Order"
+## Deepening 3 (Nov 22, 2026, sprint 8 of the third 10): RV7 "The Ledger"
+
+RV7 is the seventh interlude — 8 beats, after Josh ch. 18, in S4, on
+`L_Rivers_Office` (no new map). Miami is next and the ledger is still
+on the desk: burn the files, or keep the ledger. Same rules as
+RV1–RV6, validator-enforced: a board-room decision only, never a
+playable killing; the burning is a signature never a scene on the
+street; the roster is a list of names, never a target; no timeline
+move, no micro-ripple, no fixed-point touch, `isabella_death` absent.
+
+- **RV7B.1 The Office, Before Miami** — objective, walk to the desk.
+- **RV7B.2 The Wall Map, Last Time** — Timeline Sight, 3 s hold, the
+  crackdown districts circled in red.
+- **RV7B.3 Burn the Files** — dialogue, real choice: burn the files
+  (`rivers_burned_files`) or keep the ledger (`rivers_kept_ledger`).
+  Both flags are NG+ carry flags via the `rivers_` prefix.
+- **RV7B.4 The Names** — pick puzzle, new `RIVERS_FILES` dataset:
+  the Squad roster is the file that must not survive; the gala guest
+  list (innocent names) and the Echo press release (already public)
+  are the traps.
+- **RV7B.5 The Window, One Last Time** — hold, 3 s of quiet.
+- **RV7B.6 The Squad, On the Wall** — Timeline Sight, reads
+  `rivers_disbanded_squad`, the order RV6B.3 gave or withheld.
+- **RV7B.7 Recording Six** — collectible, `rivers_recording_6`,
+  the sixth recording.
+- **RV7B.8 Back to Josh** — return shift to ch. 18 on `L_Miami1989`.
+  Rivers autosave checkpoint on the return beat, in the separate
+  dict, so RV7 never leaks into CHAPTER_MAP or chapter select.
+
+Save deepening 3 shipped in the same sprint (see
+`Docs/rivers-save-deep3-plan.md`): slot labels, the quick slot, the
+structured integrity report, SAVE_VERSION 5 → 6.
+
 
 RV6 is the sixth interlude — 8 beats, after Josh ch. 17, in S4, on
 `L_Rivers_Office` (no new map). The portal jump happened, the lab is

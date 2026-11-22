@@ -861,6 +861,14 @@ CHOICE_EFFECTS = {
         "flag": "rivers_kept_lie",
         "followup": "The broadcast says what it always says, and the city believes what it always believed.",
     },
+    ("RV7B.3", "burn_files"): {
+        "flag": "rivers_burned_files",
+        "followup": "The files are ash. The names are gone, and so is the paper that held them.",
+    },
+    ("RV7B.3", "keep_ledger"): {
+        "flag": "rivers_kept_ledger",
+        "followup": "The ledger stays on the desk. The names stay on paper, where you can find them.",
+    },
     # Lab / FAR deepening 2 (sprint 2 of the second 10): one real choice
     # per new dialogue beat — the flag is what the present remembers,
     # not a branch. Each beat still ends the same way. The RECRUIT and

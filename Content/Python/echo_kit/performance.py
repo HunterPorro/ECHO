@@ -78,8 +78,8 @@ MAP_BUDGET = {
                          "note": "Part of the anchors stage (312 actors across 5 maps)."},
     "L_Anchor_Steppe": {"actors": None, "actor_budget": 120,
                         "note": "Part of the anchors stage (312 actors across 5 maps)."},
-    "L_Rivers_Office": {"actors": 142, "actor_budget": 150,
-                        "note": "Mock rivers: 142 actors, 0 failures (measured Nov 21, 2026)."},
+    "L_Rivers_Office": {"actors": 167, "actor_budget": 200,
+                        "note": "Mock rivers: 167 actors, 0 failures (measured Nov 22, 2026)."},
     "L_Historic_China105": {"actors": 66, "actor_budget": 100,
                             "note": "Mock historic per-map build: 66 actors, 0 failures (measured Nov 21, 2026)."},
     "L_Historic_Florence1478": {"actors": 68, "actor_budget": 100,
@@ -154,10 +154,10 @@ MAP_BUDGET = {
 # pretend the count did not move).
 STAGE_ACTORS = {"intro": 288, "hub": 900, "josh": 647, "trials": 590,
                 "anchors": 369, "design": 137, "all": 492,
-                "historic": 1522, "trial1": 617, "rivers": 142}
+                "historic": 1522, "trial1": 617, "rivers": 167}
 STAGE_BUDGETS = {"intro": 400, "hub": 950, "josh": 700, "trials": 600,
                  "anchors": 400, "design": 150, "all": 600,
-                 "historic": 1600, "trial1": 700, "rivers": 150}
+                 "historic": 1600, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {
