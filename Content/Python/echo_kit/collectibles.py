@@ -196,6 +196,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A vial, the vaccine — grown, killed, tested, and the trial said so."),
     ("echo_franklin_photo", "A photograph, Photo 51, London", "L_Historic_London1953", (1000, 300, GROUND),
      ["S3"], "A photograph, Photo 51 — the X, and the helix it proves."),
+    ("echo_bell_receiver", "A receiver, pressed to an ear, Boston", "L_Historic_Boston1876", (1000, 300, GROUND),
+     ["S3"], "A receiver, pressed to an ear. The first call came through it — 'Mr. Watson, come here, I want you.'"),
+    ("echo_edison_bulb", "A bulb, still warm, Menlo Park", "L_Historic_MenloPark1879", (1000, 300, GROUND),
+     ["S3"], "A bulb, still warm. A cotton thread, carbonized, burned thirteen and a half hours in it."),
+    ("echo_wright_flyer", "A photograph, twelve seconds, Kitty Hawk", "L_Historic_KittyHawk1903", (1000, 300, GROUND),
+     ["S3"], "A photograph, twelve seconds in the air. The Flyer is on the rail, and then it is not."),
+    ("echo_earhart_vega", "A red Vega, on the grass, Harbour Grace", "L_Historic_HarbourGrace1932", (1000, 300, GROUND),
+     ["S3"], "A red Vega, on the grass. One pilot, one aeroplane, 2,026 miles of ocean ahead of it."),
+    ("echo_armstrong_boot", "A bootprint, in grey dust, the Moon", "L_Historic_Moon1969", (1000, 300, GROUND),
+     ["S3"], "A bootprint, in grey dust. The first step — one small step, and the world watching."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -260,6 +270,16 @@ HISTORIC_NOTES = [
      "Josh, Pittsburgh: 'He grew the virus, killed it, and tested it on nearly two million children, and the trial said it worked. The Squad wanted the vials. The vials won.'"),
     ("historic_note_30", "H30", "L_Historic_London1953", (800, 0, GROUND),
      "Josh, London: 'She took the photograph that showed the double helix, and the men who read it did not ask her. The Squad wanted the film. The film won.'"),
+    ("historic_note_31", "H31", "L_Historic_Boston1876", (800, 0, GROUND),
+     "Josh, Boston: 'He spoke into a box of wire, and his assistant heard him in the next room. The Squad wanted the call. The call won.'"),
+    ("historic_note_32", "H32", "L_Historic_MenloPark1879", (800, 0, GROUND),
+     "Josh, Menlo Park: 'He tried two thousand filaments, and a piece of sewing thread was the one. The Squad wanted the bulb. The bulb won.'"),
+    ("historic_note_33", "H33", "L_Historic_KittyHawk1903", (800, 0, GROUND),
+     "Josh, Kitty Hawk: 'Twelve seconds, a hundred and twenty feet, and a photograph. The Squad wanted the Flyer. The Flyer won.'"),
+    ("historic_note_34", "H34", "L_Historic_HarbourGrace1932", (800, 0, GROUND),
+     "Josh, Harbour Grace: 'She flew an ocean alone, with a leaking tank and ice on the wings. The Squad wanted the Vega. The Vega won.'"),
+    ("historic_note_35", "H35", "L_Historic_Moon1969", (800, 0, GROUND),
+     "Josh, the Moon: 'He stepped off the ladder and into grey dust, and the whole world was watching. The Squad wanted the Eagle. The Eagle won.'"),
 ]
 
 
@@ -318,8 +338,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 30:
-        errors.append("historic echoes are %d, expected 30" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 35:
+        errors.append("historic echoes are %d, expected 35" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -333,8 +353,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 30:
-        errors.append("historic notes are %d, expected 30" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 35:
+        errors.append("historic notes are %d, expected 35" % len(HISTORIC_NOTES))
     return errors
 
 

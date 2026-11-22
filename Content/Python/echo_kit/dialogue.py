@@ -913,6 +913,46 @@ CHOICE_EFFECTS = {
         "flag": "squad_blind",
         "followup": "Chemicals everywhere. The agent never sees you.",
     },
+    ("H31B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H31B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Acid and glass everywhere. The agent never sees you.",
+    },
+    ("H32B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H32B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Glass everywhere. The agent never sees you.",
+    },
+    ("H33B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H33B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Sand everywhere. The agent never sees you.",
+    },
+    ("H34B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H34B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Tools everywhere. The agent never sees you.",
+    },
+    ("H35B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H35B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Grey dust everywhere. The agent never sees you.",
+    },
     # Rivers interludes (rivers_beats.py): the five real choices, each
     # setting the flag the later interlude (or the epilogue) reads.
     # RV1B.3 gives the order that founds the Death Squad; RV2B.2

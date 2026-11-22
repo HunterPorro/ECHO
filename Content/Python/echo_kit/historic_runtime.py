@@ -1,4 +1,4 @@
-"""Historic time-travel side quests Play-In-Editor director — H1-H30.
+"""Historic time-travel side quests Play-In-Editor director — H1-H35.
 
 Runs as an editor Slate tick callback while you Play-In-Editor on any
 Historic map (L_Historic_China105 / L_Historic_Florence1478 /
@@ -62,7 +62,12 @@ Chapter order and returns (historic_beats.RETURN_TO):
     H28 Fleming, 1928 -> 13b
     H29 Salk, 1955 -> 13b
     H30 Franklin, 1953 -> 13b
-All thirty are optional, unlocked when Josh builds the field rig in
+    H31 Bell, 1876 -> 13b
+    H32 Edison, 1879 -> 13b
+    H33 Wright Brothers, 1903 -> 13b
+    H34 Earhart, 1932 -> 13b
+    H35 Armstrong, 1969 -> 13b
+All thirty-five are optional, unlocked when Josh builds the field rig in
 ch. 13b. They do not set gs.chapter — Josh stays on 13b — and they
 never change the timeline state: the entry state in
 historic_beats.CHAPTERS is S3, the present Josh travels FROM. The
@@ -99,13 +104,15 @@ CHAPTER_ORDER = ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H9", "H10",
                  "H11", "H12", "H13", "H14", "H15",
                  "H16", "H17", "H18", "H19", "H20",
                  "H21", "H22", "H23", "H24", "H25",
-                 "H26", "H27", "H28", "H29", "H30"]
+                 "H26", "H27", "H28", "H29", "H30",
+                 "H31", "H32", "H33", "H34", "H35"]
 HISTORIC_MAPS = (HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
                  HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10,
                  HB.MAP_H11, HB.MAP_H12, HB.MAP_H13, HB.MAP_H14, HB.MAP_H15,
                  HB.MAP_H16, HB.MAP_H17, HB.MAP_H18, HB.MAP_H19, HB.MAP_H20,
                  HB.MAP_H21, HB.MAP_H22, HB.MAP_H23, HB.MAP_H24, HB.MAP_H25,
-                 HB.MAP_H26, HB.MAP_H27, HB.MAP_H28, HB.MAP_H29, HB.MAP_H30)
+                 HB.MAP_H26, HB.MAP_H27, HB.MAP_H28, HB.MAP_H29, HB.MAP_H30,
+                 HB.MAP_H31, HB.MAP_H32, HB.MAP_H33, HB.MAP_H34, HB.MAP_H35)
 
 AMBIENT_PATROLS = {
     HB.MAP_H1: {"CaiLun": "historic_h1_cailun", "SquadAgent": "historic_h1_agent",
@@ -141,6 +148,11 @@ AMBIENT_PATROLS = {
     HB.MAP_H28: {"Fleming": "historic_h28_fleming", "SquadAgent": "historic_h28_agent"},
     HB.MAP_H29: {"Salk": "historic_h29_salk", "SquadAgent": "historic_h29_agent"},
     HB.MAP_H30: {"Franklin": "historic_h30_franklin", "SquadAgent": "historic_h30_agent"},
+    HB.MAP_H31: {"Bell": "historic_h31_bell", "SquadAgent": "historic_h31_agent"},
+    HB.MAP_H32: {"Edison": "historic_h32_edison", "SquadAgent": "historic_h32_agent"},
+    HB.MAP_H33: {"Wrights": "historic_h33_wrights", "SquadAgent": "historic_h33_agent"},
+    HB.MAP_H34: {"Earhart": "historic_h34_earhart", "SquadAgent": "historic_h34_agent"},
+    HB.MAP_H35: {"Armstrong": "historic_h35_armstrong", "SquadAgent": "historic_h35_agent"},
 }
 
 # Guards the stealth beats watch for, in order — first one found wins.

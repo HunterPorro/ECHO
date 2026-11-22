@@ -384,8 +384,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 982 beats in the data (930 campaign + 52
-rivers interludes), 261 subtitled, 232 VO beats / 465 lines. Test
+never death). Counts: 1022 beats in the data (970 campaign + 52
+rivers interludes), 266 subtitled, 237 VO beats / 475 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -418,7 +418,7 @@ all that hold.
 **New Game+** (`epilogue.new_game_plus(gs)`): a fresh save at P /
 S0, `ngplus=True`, cycles +1, `ngplus_chapters` = chapters reached
 in this save ∪ previous cycles, flag `new_game_plus_cycle_<n>`.
-Kept: collectible flags and the exact choice flags (30 historic
+Kept: collectible flags and the exact choice flags (35 historic
 saves, `squad_knows_josh` / `squad_blind`, caravan/convoy flags,
 `saved_child_1978` / `saved_building_1978`, all `rivers_*` flags —
 Rivers' orders, rulings, crackdown and recordings). Reset: beats,
@@ -581,7 +581,7 @@ import echo_kit.anchors_runtime as D; D.start(); D.status(); D.start_chapter("A2
 # collectibles: from echo_kit import collectibles as CX; CX.find_echo(gs, "echo_bodega_menu")
 
 # historic quests
-ECHO_STAGES=historic python echo_build_all.py      # builds the 30 historic maps (greybox v0.1)
+ECHO_STAGES=historic python echo_build_all.py      # builds the 35 historic maps (greybox v0.1)
 # then Play-In-Editor on L_Historic_China105; the historic director is armed on editor start.
 # In the Output Log Python console:
 import echo_kit.historic_runtime as D; D.start(); D.status(); D.start_chapter("H1")
@@ -618,7 +618,7 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(73 Echoes / 10 Ledger pages / 62 journals / 78 conversations after
+(78 Echoes / 10 Ledger pages / 67 journals / 78 conversations after
 the hub-deepening-5 sprint, Nov 22, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
@@ -701,7 +701,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   harp_harmonics, lab_bubbling, playground_kids, darkroom_pour,
   locker_door_metal; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 227 dialogue beats + 5 encounter barks (232
+  placeholders for all 232 dialogue beats + 5 encounter barks (237
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
   lines for all 201 beats (403 lines; scripted, no recording).

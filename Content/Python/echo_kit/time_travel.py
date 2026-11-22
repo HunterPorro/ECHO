@@ -221,6 +221,26 @@ ANCHORS = {
             "map": "L_Historic_London1953", "chapter": "13b+",
             "summary": "Save Franklin and her Photo 51 in the darkroom.",
             "unlocked_by": "13b"},
+    "H31": {"name": "1876, Boston — Alexander Graham Bell", "date": "1876",
+            "map": "L_Historic_Boston1876", "chapter": "13b+",
+            "summary": "Save Bell and his telephone in the workshop.",
+            "unlocked_by": "13b"},
+    "H32": {"name": "1879, Menlo Park — Thomas Edison", "date": "1879",
+            "map": "L_Historic_MenloPark1879", "chapter": "13b+",
+            "summary": "Save Edison and his incandescent lamp in the laboratory.",
+            "unlocked_by": "13b"},
+    "H33": {"name": "1903, Kitty Hawk — Wilbur and Orville Wright", "date": "1903",
+            "map": "L_Historic_KittyHawk1903", "chapter": "13b+",
+            "summary": "Save the Wright brothers and their Flyer on the dunes.",
+            "unlocked_by": "13b"},
+    "H34": {"name": "1932, Harbour Grace — Amelia Earhart", "date": "1932",
+            "map": "L_Historic_HarbourGrace1932", "chapter": "13b+",
+            "summary": "Save Earhart and her Vega on the field.",
+            "unlocked_by": "13b"},
+    "H35": {"name": "1969, the Moon — Neil Armstrong", "date": "1969",
+            "map": "L_Historic_Moon1969", "chapter": "13b+",
+            "summary": "Save Armstrong and the Eagle on the surface.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -327,6 +347,16 @@ MICRO_RIPPLES = {
                              "In the present, the Lakemont library holds Salk's polio vaccine — grown, killed, tested, and the trial said so."),
     ("H30", "save_franklin"): ("saved_franklin",
                              "In the present, the Lakemont library holds Franklin's Photo 51 — the X, and the helix it proves."),
+    ("H31", "save_bell"): ("saved_bell",
+                           "In the present, the Lakemont library holds Bell's notebook — 'Mr. Watson, come here, I want you' — the first call, written down."),
+    ("H32", "save_edison"): ("saved_edison",
+                             "In the present, the Lakemont museum holds Edison's bulb — a cotton thread, carbonized, that burned thirteen and a half hours."),
+    ("H33", "save_wrights"): ("saved_wrights",
+                              "In the present, the Lakemont library holds the Wrights' photograph — twelve seconds in the air, and the world after it."),
+    ("H34", "save_earhart"): ("saved_earhart",
+                              "In the present, the Lakemont library holds Earhart's logbook — 2,026 miles, alone, and the field at Culmore."),
+    ("H35", "save_armstrong"): ("saved_armstrong",
+                                "In the present, the Lakemont library holds Armstrong's flight plan — one small step, and the Moon, and the world watching."),
 }
 
 
@@ -450,6 +480,9 @@ def validate_time_travel():
                             "L_Historic_SilverSpring1962",
                             "L_Historic_Alexandria300", "L_Historic_Croton530",
                             "L_Historic_London1928", "L_Historic_Pittsburgh1955",
-                            "L_Historic_London1953"):
+                            "L_Historic_London1953",
+                            "L_Historic_Boston1876", "L_Historic_MenloPark1879",
+                            "L_Historic_KittyHawk1903", "L_Historic_HarbourGrace1932",
+                            "L_Historic_Moon1969"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

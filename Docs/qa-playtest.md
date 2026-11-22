@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 930 beats total —
+Counts (Nov 22, 2026, all validated offline): 970 beats total —
 intro 33, Trial 1 20, Trials 2–7 141, Josh arc 143, hub quests 266,
-anchors 58, historic 252, rescue 11, epilogue 6. 81 quests (51 hub + 30 historic).
-252 subtitled, 223 VO beats / 447 lines (scripted, no recording).
+anchors 58, historic 292, rescue 11, epilogue 6. 86 quests (51 hub + 35 historic).
+266 subtitled, 237 VO beats / 475 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -230,7 +230,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-02 | Hub deepening 5 quests are one per era | Check Q_S0_POSTMAN is S0-only, Q_S1_SEAMSTRESS S1-only, Q_S2_LIGHTHOUSE S2-only, Q_S3_RUNNER S3-only, Q_S4_BOOKSELLER S4-only, Q_S5_BEEKEEPER S5-only; the runner is the only FAR chain quest | NOT RUN |
 | HD5-03 | Hub deepening 5 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`postman_asked_letters`, `seamstress_asked_dress`, `lighthouse_asked_lamp`, `runner_asked_route`, `bookseller_asked_books`, `beekeeper_asked_bees`) and the follow-up line prints | NOT RUN |
 | HD5-04 | Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 73 Echoes / 62 journals / 78 conversations | NOT RUN |
+| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 78 Echoes / 67 journals / 78 conversations | NOT RUN |
 | HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
@@ -261,17 +261,18 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD4-05 | Deepening 4: A4B.7h the boy asks if his father is coming home | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
 | AD4-06 | Deepening 4: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep4`); re-check after any beat edit | NOT RUN |
 
-### Historic quests (H1–H30) — 252 beats, 30 maps
+### Historic quests (H1–H35) — 292 beats, 35 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
 | HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
-| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet, Kepler Astronomia Nova, Anning plesiosaur, Darwin Origin, Newton Principia, Tubman lantern, Copernicus book, Mendel paper, Pasteur vaccine, Goodall field notes, Carson book, Euclid Elements, Pythagoras theorem, Fleming penicillin, Salk vaccine, Franklin Photo 51) | NOT RUN |
+| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet, Kepler Astronomia Nova, Anning plesiosaur, Darwin Origin, Newton Principia, Tubman lantern, Copernicus book, Mendel paper, Pasteur vaccine, Goodall field notes, Carson book, Euclid Elements, Pythagoras theorem, Fleming penicillin, Salk vaccine, Franklin Photo 51, Bell notebook, Edison bulb, Wrights photograph, Earhart logbook, Armstrong flight plan) | NOT RUN |
 | HS-06 | H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch | NOT RUN |
 | HS-07 | H11–H15: Gutenberg (1455), Galileo (1633), Nightingale (1854), Parks (1955), Johnson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; H14's refusal is Parks', not Josh's | NOT RUN |
 | HS-08 | H16–H20: Kepler (1609), Anning (1823), Darwin (1859), Newton (1687), Tubman (1863) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Anning is 24); H20's raid is Tubman's, never led by Josh | NOT RUN |
 | HS-09 | H21–H25: Copernicus (1543), Mendel (1865), Pasteur (1885), Goodall (1960), Carson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Meister is 9 and is never a target, never in danger on screen); H25's book is Carson's, never written by Josh | NOT RUN |
 | HS-10 | H26–H30: Euclid (c. 300 BCE), Pythagoras (c. 530 BCE), Fleming (1928), Salk (1955), Franklin (1953) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Salk's trial children are participants only, never targets, never in danger on screen); H30's photograph is Franklin's, never taken by Josh | NOT RUN |
+| HS-11 | H31–H35: Bell (1876), Edison (1879), Wright Brothers (1903), Earhart (1932), Armstrong (1969) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target; H31's first call is Bell's, never made by Josh; H33's flight is the Wrights', never flown by Josh | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 

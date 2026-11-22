@@ -5194,3 +5194,75 @@ fifth batch is complete, on Hunter's go); play the QA cases in PIE
 (all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
 Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §73 still stands.
+
+## §75 — Sprint 1 of the sixth 10: historic quests H31–H35 — Bell, Edison, Wrights, Earhart, Armstrong (Nov 22, 2026)
+
+Same shape as H1–H30: field rig ch. 13b, Josh, 8 beats each,
+intervene `squad_knows_josh` vs distract `squad_blind`, micro-ripple
+only. Bell 1876 Boston (telephone, link BELL_PARTS → BELL_PROOFS,
+Hold the Receiver, Watson); Edison 1879 Menlo Park (light bulb,
+pick EDISON_FILAMENTS — cotton correct, platinum/paper wrong, Hold
+the Bulb, Batchelor); Wrights 1903 Kitty Hawk (first flight, order
+WRIGHT_STEPS launch/control/land, Hold the Propeller, Daniels);
+Earhart 1932 Harbour Grace (solo Atlantic, link EARHART_PARTS →
+EARHART_PROOFS, Hold the Logbook, Balchen); Armstrong 1969 Moon
+(order MOON_STEPS descend/land/step, Hold the Flight Plan, Aldrin).
+All five dates/facts web-checked before use (Bell patent Mar 7
+1876, first call Mar 10; Edison cotton 13.5 h Oct 21 1879; Wrights
+Dec 17 1903, Orville 12 s/120 ft, Wilbur 59 s/852 ft; Earhart
+May 20–21 1932, 2,026 mi, ~14h56m; Armstrong Jul 20 1969, Eagle
+4:17 PM EDT, first step 10:56 PM EDT). Full plan in
+`Docs/historic-h31-h35-plan.md`.
+
+Built: 40 beats, 60 triggers, 5 maps (3 districts / 4 props / 3 NPCs
+/ 3 lights each), 5 puzzles, 5 checklists, 5 dialogue entries, 5
+beat effects, 5 quest registry entries, 10 patrols, 5 Echoes + 5
+field notes, 5 save flags, 5 lighting rigs + 5 establishing shots,
+8 hub ambient encounters, 5 VO beats (2 lines each), 5 MAP_BUDGET
+rows. Build script `/tmp/make_h31.py` (+ fix-up `/tmp/fix_h31.py`).
+
+Bugs found and fixed before commit: build-script anchors — the
+time_travel allowlist split, two subtitled checks with different
+shapes, and quest-count/stage checks misattributed to audit6.py
+(they live in echo_validate.py). echo_validate's first run caught
+9 missed pins (PUZZLES key set, historic quests/echoes/notes at
+30, two VO pins at 232/465) — fixed, re-ran green. audit6 caught
+the journals count: live Journal is 67, not 62, because the 5 new
+HISTORIC_NOTES feed rivers_journals — fixed the claim condition
+(label updated, `== 62` condition left behind), game-systems.md,
+and the HD5-05 case text. No hold-trigger collisions this sprint
+(holds named differently from puzzle triggers).
+
+Validators: echo_validate PASSED (all sections); intro_validate OK
+(33 beats, 39 triggers, 86 quests); campaign_walk PASSED 202 beats
+ending The Witness; mock_run historic + all 0 failures (2112 actors:
+886 StaticMesh, 432 TargetPoint, 362 TriggerBox, 292 Note, 70
+PointLight, 35 PlayerStart, 35 DirectionalLight); vertical_slice_3
+PASSED (cold walk The Quiet Return; seeded walk saved 35 / library
+35); audit6 0 FIX (18 NOTEs). py_compile clean.
+
+**Budget headroom (watch, not a breach):** historic 2112/2200 —
+the stage outgrew 2000, budget follows the measured count (hub
+precedent). Josh 683/700, design 185/200, anchors 387/400 unchanged.
+
+**Counts after this tranche:** 970 campaign beats (1022 in the data
+with the 52 Rivers interludes), 1,160 triggers, 86 quests (51 hub +
+35 historic), 232 dialogue beats / 468 options (343 with an effect,
+was 333), 266 subtitled, 237 VO beats / 475 lines, 70 puzzles, 90
+patrols, 63 combat encounters, 13 weapons, 23 cinematics, 13 set
+pieces, 13 camera rails, 4 state machines, 102 texture keys / 30
+models / 14 HDRIs, 28 audio files / 67 SFX / 35 music cues, save v6,
+**458 QA cases all NOT RUN**. Journal 78 Echoes / 10 Ledger / 67
+journals / 78 conversations. Historic stage mock 2112 actors.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM).
+
+**Still needs the laptop:** push all 71 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through 831bb2b — a fresh
+bundle is due after the sixth batch, on Hunter's go); play the QA
+cases in PIE (all NOT RUN); MetaHumans, Echo car mesh, weapon
+meshes, NPC Blueprints, UMG save-slot screens, VO recording.
+Everything in "Still needs the laptop" from §74 still stands.

@@ -6,14 +6,14 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 4 of the fifth batch of 10):**
-69 local commits, nothing pushed via git. 930 campaign beats (982 in
-the data with the 52 Rivers interludes), 81 quests, 261 subtitled,
-232 VO beats / 465 lines (scripted only — no recording exists).
+**Current state (Nov 22, 2026, after sprint 1 of the sixth batch of 10):**
+70 local commits, nothing pushed via git. 970 campaign beats (1022 in
+the data with the 52 Rivers interludes), 86 quests, 266 subtitled,
+237 VO beats / 475 lines (scripted only — no recording exists).
 102 sourced assets / 30 models / 14 HDRIs on disk under
 `Content/ECHO/Imported/` (~402 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (202 beats), 63 combat encounters,
-16 traversal routes, 65 puzzles, 23 cinematics, 13 set pieces.
+16 traversal routes, 70 puzzles, 23 cinematics, 13 set pieces.
 All offline validators pass; every QA case (457) is NOT RUN.
 
 ---
@@ -191,7 +191,7 @@ one unblocks the next:
 | trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 141 beats, 6 maps | deepen3_validate pins + mock_run trials |
 | hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 51 hub quests | SC-01–SC-06 (side chains) |
 | anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 58 beats | AD2-01–AD2-06 |
-| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H30, 252 beats | HS-01–HS-10 |
+| historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H35, 292 beats | HS-01–HS-11 |
 | rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV7, 52 beats | RV-01–RV-05, RV2-01–RV2-06, RV3-01–RV3-12 |
 | all | `ECHO_STAGES=all python echo_build_all.py` | Gala + ripple demo | CW-01–CW-12 (full-campaign walk, 202 beats) |
 
@@ -253,9 +253,9 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | Validator | What it guards |
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
-| `intro_validate.py` | Intro: 33 beats, 39 triggers, 81 quests, 10 timeline states |
+| `intro_validate.py` | Intro: 33 beats, 39 triggers, 86 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 141 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 930, subtitled 261, VO 232), performance budgets, doc-count claims |
+| `audit6.py` | Counts vs docs (campaign 970, subtitled 266, VO 237), performance budgets, doc-count claims |
 | `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 1014, josh 683, intro 288, design 185, trial1 617, all 492, anchors 369, historic 1817, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume

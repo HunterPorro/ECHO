@@ -48,7 +48,9 @@ HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_copernicus", "saved_mendel", "saved_pasteur",
                        "saved_goodall", "saved_carson",
                        "saved_euclid", "saved_pythagoras", "saved_fleming",
-                       "saved_salk", "saved_franklin")
+                       "saved_salk", "saved_franklin",
+                       "saved_bell", "saved_edison", "saved_wrights",
+                       "saved_earhart", "saved_armstrong")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -78,7 +80,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_pythagoras": "Pythagoras (Croton, c. 530 BCE)",
                       "saved_fleming": "Alexander Fleming (London, 1928)",
                       "saved_salk": "Jonas Salk (Pittsburgh, 1955)",
-                      "saved_franklin": "Rosalind Franklin (London, 1953)"}
+                      "saved_franklin": "Rosalind Franklin (London, 1953)",
+                      "saved_bell": "Alexander Graham Bell (Boston, 1876)",
+                      "saved_edison": "Thomas Edison (Menlo Park, 1879)",
+                      "saved_wrights": "Wilbur and Orville Wright (Kitty Hawk, 1903)",
+                      "saved_earhart": "Amelia Earhart (Harbour Grace, 1932)",
+                      "saved_armstrong": "Neil Armstrong (the Moon, 1969)"}
 
 
 # ---------------------------------------------------------------------------
@@ -201,6 +208,11 @@ LIBRARY_LINES = {
     "saved_fleming": "The penicillin plate is in the museum — the mould, and the ring where nothing grows.",
     "saved_salk": "The polio vaccine is on the shelf — grown, killed, tested, and the trial said so.",
     "saved_franklin": "Photo 51 is on the shelf — the X, and the helix it proves.",
+    "saved_bell": "Bell's notebook is on the shelf — 'Mr. Watson, come here, I want you' — the first call, written down.",
+    "saved_edison": "Edison's bulb is in the museum — a cotton thread, carbonized, that burned thirteen and a half hours.",
+    "saved_wrights": "The Wrights' photograph is on the shelf — twelve seconds in the air, and the world after it.",
+    "saved_earhart": "Earhart's logbook is on the shelf — 2,026 miles, alone, and the field at Culmore.",
+    "saved_armstrong": "Armstrong's flight plan is on the shelf — one small step, and the Moon, and the world watching.",
 }
 
 
