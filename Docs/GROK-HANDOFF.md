@@ -26,11 +26,11 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **912 campaign beats** (964 in the data with 52 Rivers
-  interludes), 1092 triggers, 81 quests (51 hub + 30 historic),
-  252 subtitled, 223 VO beats / 447 lines (scripted, no recording).
-- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (129) →
-  Josh arc (143) → hub quests (266) → anchors (52) → historic
+- **930 campaign beats** (982 in the data with 52 Rivers
+  interludes), 1,110 triggers, 81 quests (51 hub + 30 historic),
+  261 subtitled, 232 VO beats / 465 lines (scripted, no recording).
+- **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (141) →
+  Josh arc (143) → hub quests (266) → anchors (58) → historic
   H1–H30 (252) → rescue anchors (11) → epilogue (6). Full-campaign
   walk: 202 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
@@ -41,8 +41,8 @@ run has happened yet.
   select, NG+ carry-over, autosave checkpoints, named save slots,
   backup rotation, playtime tracking, Rivers autosave checkpoints,
   slot labels, quick slot, integrity report), dialogue choices
-  with real flags (212 dialogue beats, 428 options), puzzles (58),
-  patrols (88), combat (63 encounters), traversal (16 routes),
+  with real flags (227 dialogue beats, 458 options), puzzles (65),
+  patrols (90), combat (63 encounters), traversal (16 routes),
   weapons (13), difficulty (Story / Normal / Hard), set pieces (13),
   cinematics (23 sequences, MRQ specs for all 23), time-travel
   anchors + field rig, New Game+ (21 ending lenses, deterministic
@@ -57,12 +57,12 @@ run has happened yet.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), `Docs/qa-audit-12.md` (the QA audit:
+  `UR.write_checklist()`), `Docs/qa-audit-13.md` (the QA audit:
   what was checked, what is NOT RUN, top 10 in-engine risks),
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (388 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (457 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)
@@ -146,11 +146,11 @@ run has happened yet.
    first, it is the state of record.
 2. `Docs/UNREAL-BUILD-GUIDE.md` — the laptop steps.
 3. `Docs/game-systems.md` — systems, counts, and the current totals.
-4. `Docs/ASSETS-SOURCED.md` (§4 import checklist, §5 the 96 keys).
+4. `Docs/ASSETS-SOURCED.md` (§4 import checklist, §5 the 102 keys).
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.
-8. `Docs/qa-audit-12.md` — the QA audit: what was checked, what
+8. `Docs/qa-audit-13.md` — the QA audit: what was checked, what
    is NOT RUN, and the top 10 in-engine risks.
 9. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
    visual bar (lighting, dressing, HDRI, measured stand-ins).

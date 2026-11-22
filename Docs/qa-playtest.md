@@ -496,7 +496,7 @@ that caught it.
 | SC-02 | Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out | Play the chain in S4: B4 holds 5 s while the spider sweeps; B5 dialogue (ask / plead, tone-only); B6 walks out; hub consequence: the archive shelf is empty in S5 | NOT RUN |
 | SC-03 | Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report | Play the chain in S3/S3a after EITHER B2 branch (ambush or sabotage): B4 holds 10 s watching the road, B5 is the manifest collectible, B6 reports to the safe house; hub consequence: the north road stays empty in S3a | NOT RUN |
 
-### Full-campaign walk (campaign_walk.py) — P → E, one save, 166 beats
+### Full-campaign walk (campaign_walk.py) — P → E, one save, 202 beats
 | # | Case | How | Status |
 |---|---|---|---|
 | CW-01 | One build: `ECHO_STAGES=all` builds everything | Run the build, then `python3 Kit/tools/mock_run.py all`: 0 failures | NOT RUN |
@@ -510,7 +510,7 @@ that caught it.
 | CW-09 | GAP-7: detour via T6 to S3a, then J13C.2 | No second ripple wave, no second +25 headache; the beat completes and the player teleports | NOT RUN |
 | CW-10 | Ending: main-path-only run ends on The Witness | Earned witness + named + erased + echo + quiet_return, library empty; compare with a cold slice-3 run, which earns only The Quiet Return | NOT RUN |
 | CW-11 | Headache cap: headache hits 100 by ch. 11b and stays there to E | Confirm nothing breaks (no blackout, no forced rest — the cap has no consequence today) | NOT RUN |
-| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 166 beats before the next playtest counts | NOT RUN |
+| CW-12 | Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk | Both must still pass with 202 beats before the next playtest counts | NOT RUN |
 
 ### Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each
 | # | Case | How | Status |

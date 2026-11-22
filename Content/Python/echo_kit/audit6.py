@@ -1093,7 +1093,7 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     finding("NOTE", "doc-counts",
             "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
             "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
-            "its latest section is §73 (930 beats, sprint 4 of the fifth 10). The "
+            "its latest section is §74 (930 beats, sprint 5 of the fifth 10, QA audit 13). The "
             "notes file is a dated log, so older sections keep their "
             "at-the-time totals — only the latest section is current.")
 

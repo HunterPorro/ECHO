@@ -5094,3 +5094,103 @@ fifth batch is underway, on Hunter's go); play TD5-01–TD5-06 in PIE
 (all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
 Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §72 still stands.
+
+## §74 — Sprint 5 of the fifth 10: QA audit 13 + Unreal-ready pack refresh (Nov 22, 2026)
+
+Full QA / readiness pass on HEAD `7deea1f` (69 local commits, nothing
+pushed). Everything below was checked offline on this VM — no Unreal
+Editor here, so nothing in this audit is a playtest result.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_qa_audit_13` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 81 quests, 10
+states); `campaign_walk.py` PASSED (202 beats, 25 chapters, 73
+dialogue picks, 12 puzzles, 5 live ripples, ending The Witness);
+slices PASSED (53 / 66 / 34 beats); `Kit/tools/mock_run.py` all 14
+targets 0 failures; `audit6.py` 0 FIX, 18 notes;
+`deepen_validate` / `deepen3_validate` / `deepen4_validate` /
+`deepen5_validate` / `hub_life_validate` / `systems_deep_validate`
+all PASSED; `unreal_ready.validate_unreal_ready()` as a module `[]`
+— no errors, 102/102 override lines, 0/102 MIs created (expected,
+laptop step).
+
+**The one real find — no vacuous pin this time, but the audit-12
+drift pattern in prose no guard read:** `performance.STAGE_ACTORS`,
+`audit6.MEASURED_MOCK`, and live `mock_run.py` counts agree exactly
+for all 10 guarded stages (all 492, intro 288, hub 1014, josh 683,
+trials 626, anchors 387, design 185, historic 1817, trial1 617,
+rivers 167). But four current-state docs carried pre-sprint-4
+numbers while every validator passed: `Docs/UNREAL-BUILD-GUIDE.md`
+(header 67 commits / 912 beats / 964 in data / 252 subtitled /
+223 VO / 447 lines / 58 puzzles / 445 QA; §0 hub 900/950 and ~345
+MB; §3 "96 sourced assets"; §4 "96 lines"; §6 table slice2 60 /
+slice3 33 / trials 129 / hub 45 quests / anchors 52 / walk 190;
+§7 VO 223/447; §8 deepen3 129, audit6 912/252/223; audit ref
+qa-audit-12), `Docs/GROK-HANDOFF.md` (912/964, 1092 triggers, 252 /
+223/447, Trials 129, anchors 52, dialogue 212/428, puzzles 58,
+patrols 88, QA 388, audit refs, "96 keys"), `Docs/qa-playtest.md`
+(walk header + CW-12 "166 beats" — already stale at audit 12),
+`Docs/vo-script.md` header (223 beats / 447 lines). All re-pinned
+to live counts: 69 commits, 930 beats (982 in data), 1,110
+triggers, 261 subtitled, 232 VO / 465 lines, 65 puzzles, 90
+patrols, 227 dialogue / 458 options, 457 QA cases, slices 53/66/34,
+walk 202 beats, hub 1014/1100, ~402 MB, 102 assets / 102 lines /
+102 keys, trials 141, anchors 58, hub 51 quests.
+
+**Guard added:** new `echo_validate._qa_audit_13` checks each of
+those doc strings against the live count it names (guide header
+beats/commits/puzzles, §6 slice/trials/hub/anchors/walk rows,
+handoff beats/triggers/dialogue/QA, QA-doc walk header + CW-12, VO
+script header), and asserts the register-dependent puzzle/patrol
+pins (65 / 90) in the post-register context, including the 7 "a"
+puzzle keys. File reads skip with a printed note, not a failure,
+when the doc is missing (audit-10 pattern, e.g. inside the editor).
+
+**Register-dependent counts — fragility, not a bug, recorded:**
+`puzzles.PUZZLES` is 58 on a bare import and 65 after
+DP/D3/D4.register() (the 7 "a" puzzles are registered by the deepen
+modules); `patrols.PATROLS` is 77 bare / 90 after register. A
+standalone import sees the smaller number, and `validate_puzzles()`
+on a bare import fails with the expected-65 list — the full
+validator sees 65 only because `main()` registers first. The
+long-term fix (declare them in their home modules) is a refactor,
+not this sprint.
+
+**Headline "90 patrols" is one registry:** `historic_beats.
+HISTORIC_PATROLS` holds 63 more specs (2 per historic quest + 3),
+zero overlap — the repo holds 153 patrol specs total. Do not "fix"
+90 to 153; 90 is the `PATROLS` pin.
+
+**Budget headroom shrinking (watch, not a breach):** josh 683/700,
+design 185/200, anchors 387/400 — the next Josh, cinematics, or
+anchors deepening must raise its budget first (hub precedent). Hub
+1014/1100, trials 626/700, rivers 167/200, historic 1817/2000.
+
+**Walk picks grew 63 → 73** (Josh deepening 5's main-path choices);
+walk still ends The Witness, slice-3 cold walk still ends The Quiet
+Return. Lens-gating question still Hunter's.
+
+**Counts after this tranche:** 930 campaign beats (982 in the data
+with the 52 Rivers interludes), 1,110 triggers, 81 quests, 227
+dialogue beats / 458 options (333 with an effect), 261 subtitled,
+232 VO beats / 465 lines, 143 Josh beats, 21 ending lenses, 78
+conversations, 65 puzzles, 90 patrols, 63 combat encounters, 13
+weapons, 23 cinematics, 13 set pieces, 13 camera rails, 4 state
+machines, 102 texture keys / 30 models / 14 HDRIs, 28 audio files /
+67 SFX / 35 music cues, save v6, **457 QA cases all NOT RUN**.
+Journal 73 Echoes / 10 Ledger / 62 journals / 78 conversations.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM). Full audit
+in `Docs/qa-audit-13.md`. This completes the fifth batch of 10.
+
+**Still needs the laptop:** push all 70 local commits from his laptop
+(69 at the audited HEAD plus this audit commit; no push has ever succeeded from this
+VM, and the fresh bundle is stale — it covers only through d764d00,
+before the fourth batch — so a fresh bundle is due now that the
+fifth batch is complete, on Hunter's go); play the QA cases in PIE
+(all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
+Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §73 still stands.
