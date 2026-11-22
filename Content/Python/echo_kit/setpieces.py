@@ -94,6 +94,24 @@ CAMERA_RAILS = {
                 "desk while Rivers picks the file that must not survive.",
         "waypoints": [(-1800, 0, 300), (-1000, 0, 300), (0, 0, 300)],
     },
+    "trial1_lock_cam": {
+        "map": "L_Trial1_Riverside2008",
+        "note": "Trial 1: holds on the bodega door, then pushes in on "
+                "the lock while Rivers picks it and Tyler and John screen him.",
+        "waypoints": [(1800, -700, 300), (2010, -700, 300)],
+    },
+    "hub_window_cam": {
+        "map": "L_Hub_Lakemont",
+        "note": "S4: holds on the ruined window, then pushes in while "
+                "Josh looks through it at the before.",
+        "waypoints": [(-2000, 2000, 300), (-1800, 2200, 300)],
+    },
+    "alexandria_proof_cam": {
+        "map": "L_Historic_Alexandria300",
+        "note": "H26: tracks the library from the scroll shelves while "
+                "Euclid lays out the axioms and the Squad's agent closes in.",
+        "waypoints": [(0, 300, 400), (1000, 300, 400)],
+    },
 }
 
 EVENT_KINDS = ("destruction", "camera", "slowmo", "shake", "light", "sound", "dialogue")
@@ -286,13 +304,71 @@ PIECES = {
              "The roster is set aside. Burned, or kept — either way, he said it out loud."),
         ],
     },
+    "trial1_lock": {
+        "map": "L_Trial1_Riverside2008",
+        "beat": "B06",
+        "note": "Trial 1: the bodega door, at night. Rivers picks the "
+                "lock while Tyler and John screen him. A LockHold state "
+                "machine: approach, pick, turn, open — the lock jams "
+                "and the piece resets to the B06 checkpoint, never a death.",
+        "fail": ("the lock jams", "reset to the B06 checkpoint, the door stays shut"),
+        "events": [
+            (0.0, "hold on the door", "camera", "trial1_lock_cam"),
+            (1.0, "the pick, in the lock", "sound",
+             "a pick, a tumbler, Tyler and John breathing behind you"),
+            (2.0, "slow motion on the click", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.3),
+            (4.5, "light: bare bulb up", "light", ("AlleyMoon", 1.4)),
+            (5.5, "Rivers: 'Click. We are in.'", "dialogue",
+             "The door opens. The bodega is dark, and the stairs are down."),
+        ],
+    },
+    "hub_window": {
+        "map": "L_Hub_Lakemont",
+        "beat": "Q_S4_WINDOW.B3",
+        "note": "S4: the ruined window. Josh looks through it at the "
+                "before — Timeline Sight only, looking, never a rescue, "
+                "never a fixed point. The light goes out and the piece "
+                "resets to the Q_S4_WINDOW.B3 checkpoint, never a death.",
+        "fail": ("the light goes out", "reset to the Q_S4_WINDOW.B3 checkpoint, back at the ruined window"),
+        "events": [
+            (0.0, "hold on the window", "camera", "hub_window_cam"),
+            (1.0, "the window, before", "sound",
+             "a woman, a letter, a meal — the before, through the glass"),
+            (2.0, "slow motion on the sight", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.3),
+            (4.5, "light: window lamp up", "light", ("WindowLamp", 1.5)),
+            (5.5, "Josh: 'She is still there. In the before, she is still there.'", "dialogue",
+             "Looking only. Nobody is rescued, nothing is saved — the window shows, it does not give."),
+        ],
+    },
+    "alexandria_proof": {
+        "map": "L_Historic_Alexandria300",
+        "beat": "H26B.4",
+        "note": "H26: the library, c. 300 BCE. Euclid lays out the "
+                "axioms while the Squad's agent closes in. Spotted and "
+                "the piece resets to the H26B.4 checkpoint, back behind "
+                "the scroll shelf, never a death.",
+        "fail": ("spotted by the Squad's agent", "reset to the H26B.4 checkpoint, back behind the scroll shelf"),
+        "events": [
+            (0.0, "hold on the proof", "camera", "alexandria_proof_cam"),
+            (1.0, "the axioms, in order", "sound",
+             "a stylus, a scroll, the agent's footsteps between the shelves"),
+            (2.0, "slow motion on the proof", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.4),
+            (4.5, "light: library lamp up", "light", ("LibraryLamp", 1.4)),
+            (5.5, "Euclid: 'A proof, once written, cannot be unwritten.'", "dialogue",
+             "The proof is the reason the Squad is here — and the reason Josh stays hidden."),
+        ],
+    },
 }
 
 # Set pieces added in the cinematics tranche (Nov 21): each carries a
 # "fail" field — the condition and the checkpoint reset — which the
 # validator requires. The four original pieces predate the field.
 NEW_PIECES = ("lab_portal", "bridge_van", "campus_siege",
-              "gombe_mound", "courthouse_swap", "ledger_hold")
+              "gombe_mound", "courthouse_swap", "ledger_hold",
+              "trial1_lock", "hub_window", "alexandria_proof")
 
 
 class SetPiece:
@@ -557,24 +633,75 @@ class TermiteWatch:
             self.phase, self.resets, ", DONE" if self.done else "")
 
 
+class LockHold:
+    """The Trial 1 lock pick: approach, pick, turn, open. The lock
+    jams and the hold resets to the B06 checkpoint."""
+
+    PHASES = ["approach", "picking", "turning", "open"]
+
+    def __init__(self):
+        self.phase = "approach"
+        self.resets = 0
+        self.done = False
+
+    def pick(self):
+        """Work the pick in the lock."""
+        if self.phase != "approach":
+            return False, "the pick is already in the lock"
+        self.phase = "picking"
+        return True, "PICK — the tumbler gives a little"
+
+    def turn(self):
+        """Turn the cylinder."""
+        if self.phase != "picking":
+            return False, "nothing to turn yet"
+        self.phase = "turning"
+        return True, "TURN — the cylinder moves"
+
+    def open(self):
+        """Open the door."""
+        if self.phase != "turning":
+            return False, "cannot open before the turn"
+        self.phase = "open"
+        self.done = True
+        return True, "OPEN — click, the door opens"
+
+    def jam(self):
+        """The lock jams: reset to the B06 checkpoint."""
+        self.phase = "approach"
+        self.resets += 1
+        return True, "JAMMED — reset to the B06 checkpoint, the door stays shut"
+
+    def status(self):
+        return "lock hold: %s, resets %d%s" % (
+            self.phase, self.resets, ", DONE" if self.done else "")
+
+
 def validate_setpieces():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
+    from . import quest_beats as QB
     from . import rivers_beats as RVB
+    from . import trial1_beats as T1B
     from . import trials_beats as TRB
     errors = []
     bounds_by_map = {}
     bounds_by_map.update(HB.MAP_BOUNDS)
     bounds_by_map.update(IB.MAP_BOUNDS)
     bounds_by_map.update(JB.MAP_BOUNDS)
+    bounds_by_map.update(QB.MAP_BOUNDS)
     bounds_by_map.update(RVB.MAP_BOUNDS)
     bounds_by_map.update(TRB.MAP_BOUNDS)
+    # Trial 1 has no MAP_BOUNDS table of its own: the measured extent
+    # of its triggers/checkpoints (x -2640..2150, y -1440..3650).
+    bounds_by_map["L_Trial1_Riverside2008"] = (-2700, 2200, -1500, 3700)
 
     def _beat(beat_id):
         return (IB.beat(beat_id) or JB.beat(beat_id) or TRB.beat(beat_id)
-                or HB.beat(beat_id) or RVB.beat(beat_id))
+                or HB.beat(beat_id) or RVB.beat(beat_id)
+                or QB.beat(beat_id) or T1B.beat(beat_id))
 
     for rid, rail in CAMERA_RAILS.items():
         if rail["map"] not in bounds_by_map:
@@ -725,4 +852,26 @@ def validate_setpieces():
     ok, _msg = watch2.spotted()
     if not ok or watch2.phase != "watch" or watch2.resets != 1:
         errors.append("termite watch spotted did not reset to the H24B.4 checkpoint")
+    # LockHold, played offline: pick, turn, open; jam resets
+    lock = LockHold()
+    ok, _msg = lock.turn()
+    if ok:
+        errors.append("lock hold turned before the pick")
+    ok, _msg = lock.pick()
+    if not ok or lock.phase != "picking":
+        errors.append("lock hold did not pick")
+    ok, _msg = lock.open()
+    if ok:
+        errors.append("lock hold opened before the turn")
+    ok, _msg = lock.turn()
+    if not ok or lock.phase != "turning":
+        errors.append("lock hold did not turn")
+    ok, _msg = lock.open()
+    if not ok or not lock.done:
+        errors.append("lock hold did not open")
+    lock2 = LockHold()
+    lock2.pick()
+    ok, _msg = lock2.jam()
+    if not ok or lock2.phase != "approach" or lock2.resets != 1:
+        errors.append("lock hold jam did not reset to the B06 checkpoint")
     return errors

@@ -28,7 +28,7 @@ run has happened yet.
 
 - **876 campaign beats** (928 in the data with 52 Rivers
   interludes), 1050 triggers, 75 quests (45 hub + 30 historic),
-  238 subtitled, 217 VO beats / 435 lines (scripted, no recording).
+  246 subtitled, 217 VO beats / 435 lines (scripted, no recording).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (129) →
   Josh arc (143) → hub quests (230) → anchors (52) → historic
   H1–H30 (252) → rescue anchors (11) → epilogue (6). Full-campaign
@@ -41,11 +41,11 @@ run has happened yet.
   select, NG+ carry-over, autosave checkpoints, named save slots,
   backup rotation, playtime tracking, Rivers autosave checkpoints,
   slot labels, quick slot, integrity report), dialogue choices
-  with real flags (197 dialogue beats, 398 options), puzzles (58),
+  with real flags (212 dialogue beats, 428 options), puzzles (58),
   patrols (88), combat (63 encounters), traversal (16 routes),
-  weapons (13), difficulty (Story / Normal / Hard), set pieces (10),
-  cinematics (17 sequences, MRQ specs for all 17), time-travel
-  anchors + field rig, New Game+ (18 ending lenses, deterministic
+  weapons (13), difficulty (Story / Normal / Hard), set pieces (13),
+  cinematics (23 sequences, MRQ specs for all 23), time-travel
+  anchors + field rig, New Game+ (21 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
   only), accessibility (subtitles, 4 colour-blind modes, difficulty
   multipliers, high contrast, photosensitivity strict mode).
@@ -80,7 +80,7 @@ run has happened yet.
    + laser, elevator car, `BP_Convoy`, `BP_RiversCar`,
    `BP_GetawayCar`** — specs/scaffolds only.
 4. **MetaHuman cast, Echo car mesh, Fab downloads, MRQ presets**
-   for the 17 cinematics, **VO recording**.
+   for the 23 cinematics, **VO recording**.
 5. **Playtests**: run every QA case in `Docs/qa-playtest.md` in PIE
    and fix what fails. The validators are the arbiter offline; PIE
    is the arbiter in-engine.

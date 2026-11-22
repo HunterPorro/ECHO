@@ -180,6 +180,18 @@ NARRATION = {
     "T5B.3": "[Two files. The ruling, and her notes. Swap both.]",
     "RV7B.4": "[Pick the file that must not survive. The roster is set aside. The names are the file that matters.]",
     "RV7B.6": "[Timeline Sight. The Squad, on the wall — the ones you disbanded, or kept.]",
+    # Cinematics deepening 3 (sprint 2 of the fifth 10): one caption per
+    # new sequence (6), plus one per new set piece (3), plus RV1B.1.
+    "B01": "[January 22, 2008. The portal folds shut behind you. Hide the suits.]",
+    "B06": "[Three seconds at the lock. Tyler and John screen you. Click.]",
+    "Q_S1_FERRY.B1": "[The pier, after the first ripple. The river is still there. The fare has changed.]",
+    "Q_S4_WINDOW.B3": "[The window, before. Look — but do not touch. Nothing here can be saved.]",
+    "RV1B.1": "[The office, after the gala. The board is already waiting.]",
+    "RV5B.3": "[The crackdown order, on the desk. Sign it, or delay it. Either way, it is his signature.]",
+    "H26B.1": "[Alexandria, c. 300 BCE. A library, a geometer, and a proof the Squad wants erased.]",
+    "H26B.4": "[The axioms, in order. A proof is a target too.]",
+    "J08.5": "[Unit 14. Tell him what you saw — or stay cold.]",
+    "JE.9": "[Ten years later. The same speech, the same podium. Yours now.]",
 }
 
 # Caption style. Speaker colours are chosen to survive the three

@@ -191,3 +191,110 @@ The `_qa_audit_11` live re-run guards this pin.
   CineCameraActors on the rails (QA cases SP3-01–SP3-03).
 - No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
   exists for any of this — data + validators only, as before.
+
+
+## Cinematics deepening 3 — 6 new sequences + 3 new set pieces (Nov 22, 2026)
+
+Sprint 2 of the fifth 10, keeping the detail/visuals focus. The first
+two deepenings covered ch. 2, 6b, 9, 12, 14, 17, the five H21–H25
+historic arrivals, and RV7's ledger. This one covers what neither
+reached: the Trial 1 arrival itself, the hub after the first ripple,
+a second Rivers interlude, the first H26–H30 historic arrival, a
+Josh chapter moment, and the epilogue morning.
+
+## The six new sequences
+
+All in `cinematics.SEQUENCES` (23 total now). Shot rules are the
+same as before (validator-enforced): shots contiguous from frame 0,
+every camera and target inside the map bounds, focal 14–200 mm,
+f-stop 1.2–16, moves static / dolly / crane / arc / handheld. Each
+sequence also has a `CINE_META` entry (music cue from
+`audio.MUSIC_CUES`, narration subtitle beat from
+`accessibility.NARRATION` — 10 new captions were added for this
+pass, narration total 31 → 41, subtitled beats 238 → 246; J08.5 and
+RV5B.3 are the sixth and seventh beats that carry both a dialogue
+line and a narration caption) and an MRQ preset spec in
+`cinematics.MRQ_PRESET_SPECS`.
+
+| Sequence | Ch / beat | Map | Frames / shots | Music cue | Subtitle beat |
+|---|---|---|---|---|---|
+| `LS_Trial1_Arrival` | 6 / B01 | `L_Trial1_Riverside2008` | 384 / 4 | trial1 | B01 |
+| `LS_Hub_Ferry` | 7 / Q_S1_FERRY.B1 | `L_Hub_Lakemont` | 384 / 4 | hope | Q_S1_FERRY.B1 |
+| `LS_Rivers_Crackdown` | 16 / RV5B.3 | `L_Rivers_Office` | 384 / 4 | rivers | RV5B.3 |
+| `LS_Historic_Alexandria` | 13b / H26B.1 | `L_Historic_Alexandria300` | 384 / 4 | euclid | H26B.1 |
+| `LS_Josh_Unit14` | 8 / J08.5 | `L_Josh_Riverside` | 384 / 4 | confrontation | J08.5 |
+| `LS_Epilogue_Morning` | E / JE.9 | `L_Josh_Riverside` | 384 / 4 | epilogue | JE.9 |
+
+Shot lists:
+
+- **Trial 1 Arrival** — portal crane, alley dolly, suits (50 mm, Josh),
+  caps dolly. The portal dies behind them; the cover is three guys
+  in an alley. Trial 1 bounds are the measured extent of its
+  triggers/checkpoints (x -2640..2150, y -1440..3650), rounded out
+  to (-2700, 2200, -1500, 3700) in the validators — Trial 1 has no
+  MAP_BOUNDS table of its own.
+- **Hub Ferry** — pier crane, river dolly, Ferryman (85 mm), crossing
+  dolly. The hub after the first ripple: the river is still there,
+  the fare has changed.
+- **Rivers Crackdown** — office crane, desk dolly, order (85 mm, Rivers),
+  window. The sign-or-delay choice is gameplay (RV5B.3), not staged:
+  the sequence holds on the order, never on the sweep, which is
+  never staged, only signed.
+- **Alexandria** — harbour crane, library dolly, proof (85 mm, Euclid),
+  Elements. A proof, once written, is a target.
+- **Unit 14** — street dolly, unit (50 mm, Josh), choice (85 mm, Josh),
+  cold dolly. The first real choice as Unit 14 is gameplay (J08.5).
+- **Epilogue Morning** — morning crane, street dolly, podium (85 mm,
+  Josh), unveiling. The restored morning (S5), the same speech on
+  the same podium — Josh's now. It never shows Miami and never
+  decides Q1: the finale is behind him, the unveiling is the morning
+  after. JE.9 is on `L_Josh_Riverside` (the epilogue walk map), not
+  the gala map.
+
+## The three new set pieces
+
+All in `setpieces.PIECES` (13 total now) and `CAMERA_RAILS` (13 total).
+Each new piece carries a `fail` field — the condition and the
+checkpoint reset — which the validator requires. A fail never kills
+the player: it resets to the piece's beat checkpoint.
+
+| Piece | Beat / map | Fail state |
+|---|---|---|
+| `trial1_lock` | B06 / `L_Trial1_Riverside2008` | the lock jams → reset to the B06 checkpoint, the door stays shut |
+| `hub_window` | Q_S4_WINDOW.B3 / `L_Hub_Lakemont` | the light goes out → reset to the Q_S4_WINDOW.B3 checkpoint, back at the ruined window |
+| `alexandria_proof` | H26B.4 / `L_Historic_Alexandria300` | spotted by the Squad's agent → reset to the H26B.4 checkpoint, back behind the scroll shelf |
+
+One new state machine, same shape as `PortalSurge` / `BreachRun` /
+`TermiteWatch`:
+
+- **`LockHold`** (Trial 1 lock): approach → pick → turn → open. Turn
+  before the pick and open before the turn are refused; `jam()`
+  resets to approach, resets +1. The other two pieces are pure event
+  lists, like `bridge_van` — no machine needed. The hub window piece
+  is looking only: Timeline Sight on the window, never a rescue,
+  never a fixed point.
+
+The validators now check camera rails and set-piece beats against
+the intro + Josh + trials + historic + rivers + hub + Trial 1
+bounds/beat tables (previously intro + Josh + trials + historic +
+rivers only — a hub or Trial 1 piece would have failed as "unknown
+map" / "unknown beat"), and play all three new pieces plus the
+LockHold offline.
+
+Design-stage consequence, measured live: each new sequence is 4
+shots, so the design mock grows 161 → 185 actors (88 dressing + 97
+cameras), still inside the 200 budget. The `_qa_audit_11` live
+re-run guards this pin, and the `_qa_audit_12` sequence-string
+checks are now dynamic (they read the live sequence count instead
+of a "17 sequences" literal, so they cannot drift silently again).
+
+## What still needs the laptop
+
+- Build all 23 sequences in the editor (`ET.build_cinematics()`),
+  create the 23 MRQ presets from the specs, render each Draft, and
+  judge framing / focus / lighting in the renders (QA cases CN3-01–CN3-06).
+- Build the 3 new pieces in PIE with their camera rails, Chaos
+  destruction geometry for the door / window / shelf, and the
+  CineCameraActors on the rails (QA cases SP4-01–SP4-03).
+- No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
+  exists for any of this — data + validators only, as before.

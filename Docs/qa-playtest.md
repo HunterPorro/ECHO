@@ -18,7 +18,7 @@ Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 Counts (Nov 22, 2026, all validated offline): 876 beats total —
 intro 33, Trial 1 20, Trials 2–7 129, Josh arc 143, hub quests 230,
 anchors 52, historic 252, rescue 11, epilogue 6. 75 quests (45 hub + 30 historic).
-238 subtitled, 217 VO beats / 435 lines (scripted, no recording).
+246 subtitled, 217 VO beats / 435 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -632,6 +632,15 @@ that caught it.
 | SP3-01 | Gombe mound set piece in PIE | Play H24B.4: the clearing holds, slow motion on the tool, forest dusk to 1.4; get spotted: the watch resets to the H24B.4 checkpoint, back behind the trees, never a death | NOT RUN |
 | SP3-02 | Courthouse swap set piece in PIE | Play T5B.3: the archive holds, slow motion on the swap, desk lamp to 1.5; the clerk turns: the piece resets to the T5B.3 checkpoint, back behind the archive shelf | NOT RUN |
 | SP3-03 | Ledger hold set piece in PIE | Play RV7B.4: the desk holds, slow motion on the roster, desk lamp to 1.5; the phone rings: the piece resets to the RV7B.4 checkpoint, back at the desk — the burn itself is never staged | NOT RUN |
+| CN3-01 | Trial 1 arrival cinematic renders | Build `LS_Trial1_Arrival`, render Draft: 4 shots / 384 frames, the portal crane, the alley dolly, the suits 50 mm shot, the caps dolly — all inside Trial 1 bounds | NOT RUN |
+| CN3-02 | Hub ferry + Rivers crackdown cinematics render | Build `LS_Hub_Ferry` and `LS_Rivers_Crackdown`, render Draft: each 4 shots / 384 frames, the Ferryman 85 mm shot, the crackdown order 85 mm shot; the sweep is never staged | NOT RUN |
+| CN3-03 | Alexandria + Unit 14 cinematics render | Build `LS_Historic_Alexandria` and `LS_Josh_Unit14`, render Draft: each 4 shots / 384 frames, the proof 85 mm shot on Euclid, the choice 85 mm shot on Josh | NOT RUN |
+| CN3-04 | Epilogue morning cinematic renders | Build `LS_Epilogue_Morning`, render Draft: 4 shots / 384 frames, the restored morning, the podium 85 mm shot; Miami is never shown, Q1 is not decided | NOT RUN |
+| CN3-05 | Music cues + narration captions play (deepening 3) | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (trial1 / hope / rivers / euclid / confrontation / epilogue) and the narration caption shows for the sequence's beat | NOT RUN |
+| CN3-06 | MRQ presets exist for all 23 sequences | In the editor, all 23 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
+| SP4-01 | Trial 1 lock set piece in PIE | Play B06: the door holds, slow motion on the click, bare bulb to 1.4; jam the lock: the hold resets to the B06 checkpoint, the door stays shut, never a death | NOT RUN |
+| SP4-02 | Hub window set piece in PIE | Play Q_S4_WINDOW.B3: the window holds, slow motion on the sight, window lamp to 1.5; the light goes out: the piece resets to the Q_S4_WINDOW.B3 checkpoint — looking only, never a rescue | NOT RUN |
+| SP4-03 | Alexandria proof set piece in PIE | Play H26B.4: the proof holds, slow motion on the axioms, library lamp to 1.4; get spotted: the piece resets to the H26B.4 checkpoint, back behind the scroll shelf, never a death | NOT RUN |
 
 | VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
 | VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |

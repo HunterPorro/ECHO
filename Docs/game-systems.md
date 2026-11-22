@@ -385,7 +385,7 @@ mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
 never death). Counts: 928 beats in the data (876 campaign + 52
-rivers interludes), 238 subtitled, 217 VO beats / 435 lines. Test
+rivers interludes), 246 subtitled, 217 VO beats / 435 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -405,7 +405,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (238 subtitled / 217 VO total).
+  other dialogue beat (246 subtitled / 217 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is

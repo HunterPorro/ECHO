@@ -6,15 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 5 of the fourth batch of 10):**
-64 local commits, nothing pushed via git. 876 campaign beats (928 in
-the data with the 52 Rivers interludes), 75 quests, 238 subtitled,
+**Current state (Nov 22, 2026, after sprint 2 of the fifth batch of 10):**
+66 local commits, nothing pushed via git. 876 campaign beats (928 in
+the data with the 52 Rivers interludes), 75 quests, 246 subtitled,
 217 VO beats / 435 lines (scripted only — no recording exists).
 102 sourced assets / 30 models / 14 HDRIs on disk under
 `Content/ECHO/Imported/` (~402 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (202 beats), 63 combat encounters,
-16 traversal routes, 58 puzzles, 17 cinematics, 10 set pieces.
-All offline validators pass; every QA case (428) is NOT RUN.
+16 traversal routes, 58 puzzles, 23 cinematics, 13 set pieces.
+All offline validators pass; every QA case (445) is NOT RUN.
 
 ---
 
@@ -221,7 +221,10 @@ what is NOT RUN).
 - **MetaHuman cast, Echo car mesh, Fab downloads** — the cast is
   placeholder mannequins; the Echo is primitives (turntable +
   car parts in `gala.py`); Fab assets were never downloaded.
-- **MRQ presets** for the 17 cinematics (`cinematics.py`:
+  cinematics — the 6 from deepening 3 are `LS_Trial1_Arrival`,
+  `LS_Hub_Ferry`, `LS_Rivers_Crackdown`, `LS_Historic_Alexandria`,
+  `LS_Josh_Unit14`, `LS_Epilogue_Morning` (all 384 frames, 4 shots).
+- **MRQ presets** for the 23 cinematics (`cinematics.py`:
   `LS_Intro_Funeral`, `LS_Josh_Elevator`, `LS_Miami_Finale`,
   `LS_Josh_Convoy`, `LS_Severed_Line`, plus the 6 from the
   cinematics deepening — `LS_Intro_Board`, `LS_Trial2_Fire`,
@@ -252,8 +255,8 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 75 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 129 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 876, subtitled 238, VO 217), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 683, intro 288, design 161, trial1 617, all 492, anchors 369, historic 1817, rivers 167) |
+| `audit6.py` | Counts vs docs (campaign 876, subtitled 246, VO 217), performance budgets, doc-count claims |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 683, intro 288, design 185, trial1 617, all 492, anchors 369, historic 1817, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat

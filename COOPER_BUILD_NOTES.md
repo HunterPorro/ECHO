@@ -4858,3 +4858,90 @@ and import their FBXs, play D9-01–D9-08 in PIE (all NOT RUN);
 MetaHuman cast, Echo car mesh, weapon meshes, NPC Blueprints, UMG
 save-slot screens, MRQ presets, VO recording. Everything in "Still
 needs the laptop" from §69 still stands.
+
+## §71 — Sprint 2 of the fifth 10: cinematics + set pieces deepening 3 (Nov 22, 2026)
+
+Keeps the detail/visuals focus Hunter asked for. Same shape as
+deepenings 1–2: 6 sequences, 10 narration captions, 3 set pieces,
+1 state machine.
+
+**Built:** 6 new cinematics in `cinematics.py` (17 → 23 sequences,
+each 384 frames / 4 shots, each with a `CINE_META` entry and an MRQ
+preset spec — the specs are auto-generated from `SEQUENCES`, so no
+manual MRQ edit): `LS_Trial1_Arrival` (ch. 6 / B01, the portal dying
+behind the trio), `LS_Hub_Ferry` (ch. 7 / Q_S1_FERRY.B1, the hub after
+the first ripple), `LS_Rivers_Crackdown` (ch. 16 / RV5B.3, the
+sign-or-delay choice — the sequence holds on the order, never on the
+sweep, which is never staged, only signed), `LS_Historic_Alexandria`
+(ch. 13b / H26B.1, Euclid's proof), `LS_Josh_Unit14` (ch. 8 / J08.5,
+the first real choice as Unit 14), `LS_Epilogue_Morning` (ch. E /
+JE.9, the restored morning — on `L_Josh_Riverside`, the epilogue
+walk map, not the gala map; never shows Miami, never decides Q1).
+10 new narration captions in `accessibility.NARRATION` (31 → 41);
+subtitled beats 238 → 246 (212 dialogue + 41 narration, 7 beats
+both — J08.5 and RV5B.3 are the sixth and seventh). **3 new set
+pieces + 3 camera rails** in `setpieces.py` (10 → 13): `trial1_lock`
+(B06, the lock jams → B06 checkpoint), `hub_window`
+(Q_S4_WINDOW.B3, the light goes out → checkpoint; looking only,
+never a rescue, never a fixed point), `alexandria_proof` (H26B.4,
+spotted → checkpoint). **One new state machine, `LockHold`**
+(approach → pick → turn → open; jam resets to approach).
+
+**Validators extended to reach two new maps:** `validate_cinematics`
+and `validate_setpieces` now merge the hub bounds
+(`quest_beats.MAP_BOUNDS`) and the Trial 1 bounds — Trial 1 has no
+`MAP_BOUNDS` table of its own, so the validators carry its measured
+extent (triggers/checkpoints x -2640..2150, y -1440..3650, rounded
+out to (-2700, 2200, -1500, 3700)) — and `setpieces._beat` now
+resolves hub quest and Trial 1 beats. Design mock measured live:
+161 → 185 actors (88 dressing + 97 cameras), still inside the 200
+budget; `performance.STAGE_ACTORS` and `audit6.MEASURED_MOCK` moved
+together, per the audit-11 lesson. The `_qa_audit_12` sequence
+checks are now dynamic (`"%d sequences" % len(CIN.SEQUENCES)`) so a
+"17 sequences" literal can never drift silently again. QA pin
+436 → 445 (CN3-01–CN3-06 / SP4-01–SP4-03, all NOT RUN).
+
+**Bugs caught by failing runs, not the first pass:** (1) the
+`_qa_audit_11` stage-budget check in `echo_validate.py` still
+pinned design at (161, 200) — moved to (185, 200) after the live
+mock measured 185. (2) the build scripts' anchors for the
+`_cinematics_deep2` tail ("termite watch did not reset" is really
+"termite watch spotted did not reset") and the `main()` call order
+(`_packaging()` sits between `_cinematics_deep2()` and `_audio()`)
+were wrong — fixed by hand, and the audio-menus doc paragraph
+already carried a stale sum ("202 + 31 − 5 = 228") that this pass
+corrected to "212 + 41 − 7 = 246".
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_cinematics_deep3` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 75 quests, 10
+states); `campaign_walk.py` PASSED (202 beats, ending The Witness);
+`Kit/tools/mock_run.py` all / design 0 failures (design 185 live:
+97 cameras + 88 dressing); `audit6.py` 0 FIX, 18 notes;
+`deepen_validate` / `deepen3_validate` / `deepen4_validate` /
+`hub_life_validate` all PASSED.
+
+**Counts after this tranche:** 876 campaign beats (928 in the data
+with the 52 Rivers interludes), 1050 triggers, 75 quests, 212
+dialogue beats / 428 options, 246 subtitled, 217 VO beats / 435
+lines, 143 Josh beats, 21 ending lenses, 74 conversations, 23
+cinematics, 13 set pieces, 13 camera rails, 4 state machines,
+102 texture keys / 30 models / 14 HDRIs, 28 audio files / 67 SFX /
+35 music cues, save v6, **445 QA cases all NOT RUN**. No new beats,
+maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM). Full plan
+in `Docs/cinematics-plan.md` (deepening-3 section).
+
+**Still needs the laptop:** push all local commits from his laptop
+(66 commits after this one; no push has ever succeeded from this VM,
+and the fresh bundle is stale — it covers only through d764d00,
+before the fourth batch — so a fresh bundle is due now that the
+fifth batch is underway, on Hunter's go); build all 23 sequences
+and create the 23 MRQ presets, run CN3-01–CN3-06 and SP4-01–SP4-03
+in PIE (all NOT RUN); MetaHumans, Echo car mesh, weapon meshes,
+NPC Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §70 still stands.

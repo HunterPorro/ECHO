@@ -338,12 +338,110 @@ SEQUENCES = {
             ("window", (288, 384), (-800, 800, 250), (-1000, 600, 220),
              (-1000, 600, 150), (-1000, 600, 150), 50, 2.0, "static", None, "OfficeNight 0.8"),
         ]},
+    "LS_Trial1_Arrival": {
+        "map": "L_Trial1_Riverside2008", "chapter": "6", "beat": "B01",
+        "mockup": "none yet — Trial 1, the alley, the portal dying behind you",
+        "note": "Trial 1, ch. 6: January 22, 2008. The portal folds shut "
+                "behind the trio, the suits go in the dumpster, the caps "
+                "go on. Three guys in an alley — that is the whole cover.",
+        "shots": [
+            ("portal", (0, 96), (-2000, 3200, 400), (-2300, 3400, 300),
+             (-2550, 3600, 100), (-2550, 3650, 100), 24, 2.8, "crane", None, "PortalCore 1.0"),
+            ("alley", (96, 192), (-2400, 2900, 250), (-2600, 3100, 220),
+             (-2640, 3150, 120), (-2640, 3150, 120), 35, 2.8, "dolly", None, "AlleyMoon 1.0"),
+            ("suits", (192, 288), (-2500, 3300, 220), (-2600, 3200, 200),
+             (-2640, 3150, 100), (-2640, 3150, 100), 50, 2.0, "static", "Josh", "AlleyMoon 1.2"),
+            ("caps", (288, 384), (-2200, 3600, 250), (-2400, 3500, 220),
+             (-2550, 3650, 120), (-2550, 3650, 120), 35, 2.8, "dolly", None, "AlleyMoon 0.8"),
+        ]},
+    "LS_Hub_Ferry": {
+        "map": "L_Hub_Lakemont", "chapter": "7", "beat": "Q_S1_FERRY.B1",
+        "mockup": "none yet — the hub after the first ripple, the river crossing",
+        "note": "Ch. 7, hub S1: the pier after the first ripple. The river "
+                "is still there, the fare has changed, the Ferryman still "
+                "takes you across. The crossing stays open in S1a.",
+        "shots": [
+            ("pier", (0, 96), (1000, -2800, 400), (500, -2600, 300),
+             (0, -2500, 120), (0, -2500, 120), 24, 2.8, "crane", None, "RiverDusk 1.0"),
+            ("river", (96, 192), (-1000, -2000, 250), (-500, -2300, 220),
+             (0, -2500, 100), (0, -2500, 100), 35, 2.8, "dolly", None, "RiverDusk 1.2"),
+            ("ferryman", (192, 288), (200, -2200, 220), (100, -2400, 200),
+             (0, -2500, 120), (0, -2500, 120), 85, 2.0, "static", "Ferryman", "RiverDusk 1.0"),
+            ("crossing", (288, 384), (-1500, -2800, 300), (-800, -2600, 250),
+             (0, -2500, 100), (0, -2500, 100), 35, 2.8, "dolly", None, "RiverDusk 0.8"),
+        ]},
+    "LS_Rivers_Crackdown": {
+        "map": "L_Rivers_Office", "chapter": "16", "beat": "RV5B.3",
+        "mockup": "none yet — the office, the crackdown order, the signature",
+        "note": "RV5, ch. 16: the crackdown order, on the desk. Sign it or "
+                "delay it — the choice is gameplay (RV5B.3), not staged: "
+                "the sequence holds on the order, never on the sweep, "
+                "which is never staged, only signed.",
+        "shots": [
+            ("office", (0, 96), (-1800, -1200, 400), (-1400, -800, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "OfficeNight 1.0"),
+            ("desk", (96, 192), (1200, 600, 250), (1000, 300, 220),
+             (800, 0, 120), (800, 0, 120), 35, 2.8, "dolly", None, "OfficeNight 1.2"),
+            ("order", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Rivers", "OfficeNight 1.6"),
+            ("window", (288, 384), (-800, 800, 250), (-1000, 600, 220),
+             (-1000, 600, 150), (-1000, 600, 150), 50, 2.0, "static", None, "OfficeNight 0.8"),
+        ]},
+    "LS_Historic_Alexandria": {
+        "map": "L_Historic_Alexandria300", "chapter": "13b", "beat": "H26B.1",
+        "mockup": "none yet — Alexandria c. 300 BCE, the library (H26 arrival)",
+        "note": "H26, ch. 13b: Alexandria, c. 300 BCE. The harbour, the "
+                "library, the proof, the Elements. A proof, once written, "
+                "is a target — the Squad is here for the book.",
+        "shots": [
+            ("harbour", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "HarbourSun 1.0"),
+            ("library", (96, 192), (1200, -800, 250), (1000, -400, 220),
+             (800, 0, 150), (800, 0, 150), 35, 2.8, "dolly", None, "LibraryLamp 1.2"),
+            ("proof", (192, 288), (1000, 200, 220), (900, 100, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Euclid", "LibraryLamp 1.6"),
+            ("elements", (288, 384), (600, -200, 220), (800, 0, 200),
+             (800, 0, 150), (800, 0, 150), 50, 2.0, "static", None, "LibraryLamp 1.0"),
+        ]},
+    "LS_Josh_Unit14": {
+        "map": "L_Josh_Riverside", "chapter": "8", "beat": "J08.5",
+        "mockup": "none yet — ch. 8, the first real choice as Unit 14",
+        "note": "Ch. 8: the first real choice as Unit 14 — tell him what "
+                "you saw, or stay cold. The choice is gameplay (J08.5); "
+                "the sequence holds on the faces while Josh decides.",
+        "shots": [
+            ("street", (0, 96), (1000, 1000, 300), (1200, 1200, 250),
+             (1500, 1500, 120), (1500, 1500, 120), 24, 2.8, "dolly", None, "StreetOvercast 1.0"),
+            ("unit", (96, 192), (1300, 1300, 220), (1400, 1400, 200),
+             (1500, 1500, 150), (1500, 1500, 150), 50, 2.0, "static", "Josh", "StreetOvercast 1.0"),
+            ("choice", (192, 288), (1600, 1200, 220), (1500, 1300, 200),
+             (1500, 1500, 150), (1500, 1500, 150), 85, 2.0, "static", "Josh", "StreetOvercast 0.8"),
+            ("cold", (288, 384), (1200, 1700, 250), (1400, 1600, 220),
+             (1500, 1500, 120), (1500, 1500, 120), 35, 2.8, "dolly", None, "StreetOvercast 1.2"),
+        ]},
+    "LS_Epilogue_Morning": {
+        "map": "L_Josh_Riverside", "chapter": "E", "beat": "JE.9",
+        "mockup": "none yet — the restored morning, the unveiling again",
+        "note": "Epilogue, ch. E: the restored morning (S5). The same "
+                "speech, the same podium — Josh's now. It never shows "
+                "Miami and never decides Q1: the finale is behind him, "
+                "the unveiling is the morning after.",
+        "shots": [
+            ("morning", (0, 96), (1500, 1000, 400), (2000, 500, 300),
+             (2500, 0, 150), (2500, 0, 150), 24, 2.8, "crane", None, "MorningSun 1.0"),
+            ("street", (96, 192), (2000, -800, 250), (2200, -400, 220),
+             (2500, 0, 120), (2500, 0, 120), 35, 2.8, "dolly", None, "MorningSun 1.2"),
+            ("podium", (192, 288), (2300, 400, 220), (2400, 200, 200),
+             (2500, 0, 120), (2500, 0, 120), 85, 2.0, "static", "Josh", "MorningSun 1.6"),
+            ("unveiling", (288, 384), (2000, 800, 250), (2200, 400, 220),
+             (2500, 0, 150), (2500, 0, 150), 50, 2.0, "static", None, "MorningSun 1.0"),
+        ]},
 }
 
 # Per-sequence presentation: the music cue (audio.MUSIC_CUES), the
 # narration subtitle beat (accessibility.NARRATION), and the MRQ
 # preset spec to create on the laptop. Presets do NOT exist yet for
-# any of the 17 sequences in SEQUENCES — the spec is the build
+# any of the 23 sequences in SEQUENCES — the spec is the build
 # instruction (copy MRQ_Gala_1080p_Draft, point it at the sequence,
 # same 1080p / 24 fps / EXR settings). render_shot() in editor_tools
 # already prints the exact command once the preset is created.
@@ -365,6 +463,12 @@ CINE_META = {
     "LS_Historic_Gombe": {"music_cue": "goodall", "subtitle_beat": "H24B.1"},
     "LS_Historic_SilverSpring": {"music_cue": "carson", "subtitle_beat": "H25B.1"},
     "LS_Rivers_Ledger": {"music_cue": "rivers", "subtitle_beat": "RV7B.3"},
+    "LS_Trial1_Arrival": {"music_cue": "trial1", "subtitle_beat": "B01"},
+    "LS_Hub_Ferry": {"music_cue": "hope", "subtitle_beat": "Q_S1_FERRY.B1"},
+    "LS_Rivers_Crackdown": {"music_cue": "rivers", "subtitle_beat": "RV5B.3"},
+    "LS_Historic_Alexandria": {"music_cue": "euclid", "subtitle_beat": "H26B.1"},
+    "LS_Josh_Unit14": {"music_cue": "confrontation", "subtitle_beat": "J08.5"},
+    "LS_Epilogue_Morning": {"music_cue": "epilogue", "subtitle_beat": "JE.9"},
 }
 
 MRQ_PRESET_SPECS = {
@@ -443,14 +547,20 @@ def validate_cinematics():
         from . import historic_beats as HB
         from . import intro_beats as IB
         from . import josh_beats as JB
+        from . import quest_beats as QB
         from . import rivers_beats as RVB
         from . import trials_beats as TRB
         bounds = {}
         bounds.update(HB.MAP_BOUNDS)
         bounds.update(IB.MAP_BOUNDS)
         bounds.update(JB.MAP_BOUNDS)
+        bounds.update(QB.MAP_BOUNDS)
         bounds.update(RVB.MAP_BOUNDS)
         bounds.update(TRB.MAP_BOUNDS)
+        # Trial 1 has no MAP_BOUNDS table of its own: the measured
+        # extent of its triggers/checkpoints (x -2640..2150,
+        # y -1440..3650), rounded out.
+        bounds["L_Trial1_Riverside2008"] = (-2700, 2200, -1500, 3700)
     except Exception as exc:
         errors.append("cinematic bounds check failed: %s" % exc)
         bounds = {}
