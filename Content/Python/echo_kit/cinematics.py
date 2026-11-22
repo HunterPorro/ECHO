@@ -436,12 +436,122 @@ SEQUENCES = {
             ("unveiling", (288, 384), (2000, 800, 250), (2200, 400, 220),
              (2500, 0, 150), (2500, 0, 150), 50, 2.0, "static", None, "MorningSun 1.0"),
         ]},
+    "LS_Historic_Boston1876": {
+        "map": "L_Historic_Boston1876", "chapter": "13b", "beat": "H31B.7",
+        "mockup": "none yet — Boston 1876, the workshop (H31 hold)",
+        "note": "H31, ch. 13b: Boston, 1876. The workshop, the transmitter, "
+                "the receiver, the first call. The call going through is "
+                "the hold itself (H31B.7) — gameplay, not staged: the "
+                "sequence holds on the receiver while Bell finishes it, "
+                "and the notebook will say so.",
+        "shots": [
+            ("workshop", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (800, 0, 150), (800, 0, 150), 24, 2.8, "crane", None, "WorkshopLamp 1.0"),
+            ("transmitter", (96, 192), (1200, -800, 250), (1000, -400, 220),
+             (1000, 300, 150), (1000, 300, 150), 35, 2.8, "dolly", None, "WorkshopLamp 1.2"),
+            ("receiver", (192, 288), (1000, 200, 220), (900, 100, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Bell", "WorkshopLamp 1.6"),
+            ("call", (288, 384), (600, -200, 220), (800, 0, 200),
+             (800, 0, 150), (800, 0, 150), 50, 2.0, "dolly", None, "WorkshopLamp 1.0"),
+        ]},
+    "LS_Historic_MenloPark1879": {
+        "map": "L_Historic_MenloPark1879", "chapter": "13b", "beat": "H32B.7",
+        "mockup": "none yet — Menlo Park 1879, the laboratory (H32 hold)",
+        "note": "H32, ch. 13b: Menlo Park, 1879. The laboratory, the bench, "
+                "the bulb, the cotton thread. The bulb burning is the hold "
+                "itself (H32B.7) — gameplay, not staged: the sequence holds "
+                "on the bulb while it burns thirteen and a half hours, "
+                "and the notebook will say so.",
+        "shots": [
+            ("lab", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (800, 0, 150), (800, 0, 150), 24, 2.8, "crane", None, "LabGlow 1.0"),
+            ("bench", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (1000, 300, 120), (1000, 300, 120), 35, 2.8, "dolly", None, "LabGlow 1.2"),
+            ("bulb", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Edison", "LabGlow 1.6"),
+            ("glow", (288, 384), (600, 200, 220), (800, 0, 200),
+             (800, 0, 150), (800, 0, 150), 50, 2.0, "dolly", None, "LabGlow 1.0"),
+        ]},
+    "LS_Historic_KittyHawk1903": {
+        "map": "L_Historic_KittyHawk1903", "chapter": "13b", "beat": "H33B.7",
+        "mockup": "none yet — Kitty Hawk 1903, the dunes (H33 hold)",
+        "note": "H33, ch. 13b: Kitty Hawk, 1903. The dunes, the rail, the "
+                "propeller, the Flyer. The liftoff is the hold itself "
+                "(H33B.7) — gameplay, not staged: the sequence holds on "
+                "the propeller while they bolt it on, and the photograph "
+                "will say so.",
+        "shots": [
+            ("dunes", (0, 96), (-2000, 1500, 400), (-1500, 1000, 300),
+             (800, 0, 100), (800, 0, 100), 24, 2.8, "crane", None, "DuneSun 1.0"),
+            ("rail", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (1000, 300, 100), (1000, 300, 100), 35, 2.8, "dolly", None, "DuneSun 1.2"),
+            ("propeller", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Wright", "DuneSun 1.0"),
+            ("liftoff", (288, 384), (600, 200, 220), (800, 0, 200),
+             (1000, 300, 100), (1000, 300, 100), 35, 2.8, "crane", None, "DuneSun 1.0"),
+        ]},
+    "LS_Historic_HarbourGrace1932": {
+        "map": "L_Historic_HarbourGrace1932", "chapter": "13b", "beat": "H34B.7",
+        "mockup": "none yet — Harbour Grace 1932, the field (H34 hold)",
+        "note": "H34, ch. 13b: Harbour Grace, 1932. The field, the red "
+                "Vega, the logbook, the course. The takeoff is the hold "
+                "itself (H34B.7) — gameplay, not staged: the sequence "
+                "holds on the logbook while she checks the course, and "
+                "the logbook will say so.",
+        "shots": [
+            ("field", (0, 96), (-2000, 1500, 400), (-1500, 1000, 300),
+             (800, 0, 100), (800, 0, 100), 24, 2.8, "crane", None, "FieldOvercast 1.0"),
+            ("vega", (96, 192), (1200, -800, 250), (1000, -400, 220),
+             (1000, 300, 120), (1000, 300, 120), 35, 2.8, "dolly", None, "FieldOvercast 1.2"),
+            ("logbook", (192, 288), (1000, 200, 220), (900, 100, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Earhart", "FieldOvercast 1.0"),
+            ("takeoff", (288, 384), (600, -200, 220), (800, 0, 200),
+             (1000, 300, 100), (1000, 300, 100), 50, 2.8, "crane", None, "FieldOvercast 0.8"),
+        ]},
+    "LS_Historic_Moon1969": {
+        "map": "L_Historic_Moon1969", "chapter": "13b", "beat": "H35B.7",
+        "mockup": "none yet — the Moon 1969, the surface (H35 hold)",
+        "note": "H35, ch. 13b: the Moon, 1969. The surface, the Eagle, "
+                "the ladder, the flight plan. The step is the hold itself "
+                "(H35B.7) — gameplay, not staged: the sequence holds on "
+                "the flight plan while he reads the descent, and the plan "
+                "will say so. Lit by the sun only — no atmosphere, "
+                "shadows black (graphics pass 10).",
+        "shots": [
+            ("surface", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (800, 0, 150), (800, 0, 150), 24, 2.8, "crane", None, "MoonSun 1.0"),
+            ("eagle", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (1000, 300, 120), (1000, 300, 120), 35, 2.8, "dolly", None, "MoonSun 1.2"),
+            ("ladder", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Armstrong", "MoonSun 1.6"),
+            ("step", (288, 384), (600, 200, 220), (800, 0, 200),
+             (800, 0, 150), (800, 0, 150), 50, 2.0, "dolly", None, "MoonSun 1.0"),
+        ]},
+    "LS_Hub_PressRun": {
+        "map": "L_Hub_Lakemont", "chapter": "7", "beat": "Q_S3_APPRENTICE.B3",
+        "mockup": "none yet — the print shop, at night (hub quest)",
+        "note": "S3, hub: the print shop, at night. The press runs while "
+                "the Squad van is out — Squad posters by day, FAR's by "
+                "night. The run is the hold itself (Q_S3_APPRENTICE.B3) "
+                "— gameplay, not staged: the sequence holds on the press "
+                "while the first sheet prints, and never on the van's "
+                "search, which is never staged.",
+        "shots": [
+            ("shop", (0, 96), (-1500, 1500, 400), (-1000, 1800, 300),
+             (500, 2200, 120), (500, 2200, 120), 24, 2.8, "crane", None, "PressLamp 1.0"),
+            ("press", (96, 192), (1200, 2800, 250), (900, 2500, 220),
+             (500, 2200, 120), (500, 2200, 120), 35, 2.8, "dolly", None, "PressLamp 1.2"),
+            ("type", (192, 288), (700, 1900, 220), (600, 2100, 200),
+             (500, 2200, 120), (500, 2200, 120), 85, 2.0, "static", "Apprentice", "PressLamp 1.6"),
+            ("van", (288, 384), (1000, 1700, 250), (700, 2000, 220),
+             (700, 2000, 100), (700, 2000, 100), 50, 2.8, "dolly", None, "PressLamp 0.8"),
+        ]},
 }
 
 # Per-sequence presentation: the music cue (audio.MUSIC_CUES), the
 # narration subtitle beat (accessibility.NARRATION), and the MRQ
 # preset spec to create on the laptop. Presets do NOT exist yet for
-# any of the 23 sequences in SEQUENCES — the spec is the build
+# any of the 29 sequences in SEQUENCES — the spec is the build
 # instruction (copy MRQ_Gala_1080p_Draft, point it at the sequence,
 # same 1080p / 24 fps / EXR settings). render_shot() in editor_tools
 # already prints the exact command once the preset is created.
@@ -469,6 +579,12 @@ CINE_META = {
     "LS_Historic_Alexandria": {"music_cue": "euclid", "subtitle_beat": "H26B.1"},
     "LS_Josh_Unit14": {"music_cue": "confrontation", "subtitle_beat": "J08.5"},
     "LS_Epilogue_Morning": {"music_cue": "epilogue", "subtitle_beat": "JE.9"},
+    "LS_Historic_Boston1876": {"music_cue": "bell", "subtitle_beat": "H31B.7"},
+    "LS_Historic_MenloPark1879": {"music_cue": "edison", "subtitle_beat": "H32B.7"},
+    "LS_Historic_KittyHawk1903": {"music_cue": "wrights", "subtitle_beat": "H33B.7"},
+    "LS_Historic_HarbourGrace1932": {"music_cue": "earhart", "subtitle_beat": "H34B.7"},
+    "LS_Historic_Moon1969": {"music_cue": "armstrong", "subtitle_beat": "H35B.7"},
+    "LS_Hub_PressRun": {"music_cue": "surveillance", "subtitle_beat": "Q_S3_APPRENTICE.B3"},
 }
 
 MRQ_PRESET_SPECS = {

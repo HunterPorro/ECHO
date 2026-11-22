@@ -218,6 +218,16 @@ NARRATION = {
     "H26B.4": "[The axioms, in order. A proof is a target too.]",
     "J08.5": "[Unit 14. Tell him what you saw — or stay cold.]",
     "JE.9": "[Ten years later. The same speech, the same podium. Yours now.]",
+    # Cinematics deepening 4 (sprint 4 of the seventh 10): one caption per
+    # new sequence (6). The three new set pieces share their cinematic's
+    # beat — the piece is the scripted moment inside the beat the
+    # cinematic frames — so they need no extra captions.
+    "H31B.7": "[Boston, 1876. The receiver, in the light. 'Mr. Watson, come here, I want you.']",
+    "H32B.7": "[Menlo Park, 1879. A cotton thread, glowing. Thirteen and a half hours.]",
+    "H33B.7": "[Kitty Hawk, 1903. Twelve seconds in the air, and the world after it.]",
+    "H34B.7": "[Harbour Grace, 1932. A red aeroplane, on the grass. Two thousand and twenty-six miles, alone.]",
+    "H35B.7": "[The Moon, 1969. One small step, at 10:56 at night.]",
+    "Q_S3_APPRENTICE.B3": "[The press, at night. The Squad's posters by day — FAR's by night.]",
 }
 
 # Caption style. Speaker colours are chosen to survive the three

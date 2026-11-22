@@ -157,7 +157,9 @@ MAP_BUDGET = {
 # actors: 88 dressing items + 97 cameras = 185 (cameras grew 49 -> 73
 # with cinematics deepening 2 in sprint 9 of the third 10, then
 # 73 -> 97 with cinematics deepening 3 in sprint 2 of the fifth 10:
-# 6 new sequences x 4 shots each time; the old 137 pin was 88 + 49). Trials / anchors
+# 6 new sequences x 4 shots each time; the old 137 pin was 88 + 49).
+# 97 -> 121 with cinematics deepening 4 in sprint 4 of the seventh 10:
+# 6 new sequences x 4 shots each time; the old 185 pin was 88 + 97. Trials / anchors
 # / historic were re-measured in the QA
 # audit (sprint 10 of 10): trials 479 -> 518 (trials deepening 2),
 # anchors 312 -> 333 (anchors deepening 2), historic 926 -> 932
@@ -182,14 +184,14 @@ MAP_BUDGET = {
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
 STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 719, "trials": 654,
-                "anchors": 405, "design": 185, "all": 492,
+                "anchors": 405, "design": 209, "all": 492,
                 "historic": 2112, "trial1": 617, "rivers": 167}
 # Josh budget raised 700 -> 750 (sprint 3 of the seventh 10): the 12 new
 # Josh beats added 36 stage actors (12 triggers + 12 checkpoint
 # TargetPoints + 12 beat notes), 683 -> 719, which left no headroom
 # at 700 — same precedent as hub 1100 -> 1250 and historic 2000 -> 2200.
 STAGE_BUDGETS = {"intro": 400, "hub": 1250, "josh": 750, "trials": 700,
-                 "anchors": 450, "design": 200, "all": 600,
+                 "anchors": 450, "design": 250, "all": 600,
                  "historic": 2200, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).

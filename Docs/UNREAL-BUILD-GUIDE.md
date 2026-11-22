@@ -6,15 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 3 of the seventh batch of 10 (Josh deepening 6):**
-78 local commits, nothing pushed via git. 1032 campaign beats (1084 in
-the data with the 52 Rivers interludes), 92 quests, 287 subtitled,
+**Current state (Nov 22, 2026, after sprint 4 of the seventh batch of 10 (cinematics/set pieces deepening 4):**
+79 local commits, nothing pushed via git. 1032 campaign beats (1084 in
+the data with the 52 Rivers interludes), 92 quests, 293 subtitled,
 258 VO beats / 517 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
 `Content/ECHO/Imported/` (~424 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (214 beats), 72 combat encounters,
-16 traversal routes, 74 puzzles, 23 cinematics, 13 set pieces.
-All offline validators pass; every QA case (498) is NOT RUN.
+16 traversal routes, 74 puzzles, 29 cinematics, 16 set pieces.
+All offline validators pass; every QA case (519) is NOT RUN.
 
 ---
 
@@ -223,8 +223,11 @@ what is NOT RUN).
   car parts in `gala.py`); Fab assets were never downloaded.
   cinematics — the 6 from deepening 3 are `LS_Trial1_Arrival`,
   `LS_Hub_Ferry`, `LS_Rivers_Crackdown`, `LS_Historic_Alexandria`,
-  `LS_Josh_Unit14`, `LS_Epilogue_Morning` (all 384 frames, 4 shots).
-- **MRQ presets** for the 23 cinematics (`cinematics.py`:
+  `LS_Josh_Unit14`, `LS_Epilogue_Morning` (all 384 frames, 4 shots), plus the 6 from
+  cinematics deepening 4 — `LS_Historic_Boston1876`, `LS_Historic_MenloPark1879`,
+  `LS_Historic_KittyHawk1903`, `LS_Historic_HarbourGrace1932`, `LS_Historic_Moon1969`,
+  `LS_Hub_PressRun`.
+- **MRQ presets** for the 29 cinematics (`cinematics.py`:
   `LS_Intro_Funeral`, `LS_Josh_Elevator`, `LS_Miami_Finale`,
   `LS_Josh_Convoy`, `LS_Severed_Line`, plus the 6 from the
   cinematics deepening — `LS_Intro_Board`, `LS_Trial2_Fire`,

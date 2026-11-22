@@ -298,3 +298,123 @@ of a "17 sequences" literal, so they cannot drift silently again).
   CineCameraActors on the rails (QA cases SP4-01–SP4-03).
 - No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
   exists for any of this — data + validators only, as before.
+
+
+## Cinematics deepening 4 — 6 new sequences + 3 new set pieces + continuity table (Nov 22, 2026)
+
+Sprint 4 of the seventh 10. The first three deepenings covered ch. 2,
+6, 6b, 7, 8, 9, 12, 14, 16, 17, the five H21–H25 historic arrivals,
+the first H26–H30 historic arrival, RV5/RV7, and the epilogue morning.
+This one covers what neither reached: the five H31–H35 historic holds
+— the moments the game still showed only in text — and the hub's night
+press run, the print-shop apprentice's quest.
+
+## The six new sequences
+
+All in `cinematics.SEQUENCES` (29 total now). Shot rules are the same
+as before (validator-enforced): shots contiguous from frame 0, every
+camera and target inside the map bounds, focal 14–200 mm, f-stop
+1.2–16, moves static / dolly / crane / arc / handheld. Each sequence
+also has a `CINE_META` entry (music cue from `audio.MUSIC_CUES` —
+bell / edison / wrights / earhart / armstrong already existed for the
+H31–H35 quests; surveillance for the press run — narration subtitle
+beat from `accessibility.NARRATION` — 6 new captions were added for
+this pass, narration total 41 → 47, subtitled beats 287 → 293; none
+of the six beats is a dialogue beat, so the overlap stays 7) and an
+MRQ preset spec in `cinematics.MRQ_PRESET_SPECS`.
+
+| Sequence | Ch / beat | Map | Frames / shots | Music cue | Subtitle beat |
+|---|---|---|---|---|---|
+| `LS_Historic_Boston1876` | 13b / H31B.7 | `L_Historic_Boston1876` | 384 / 4 | bell | H31B.7 |
+| `LS_Historic_MenloPark1879` | 13b / H32B.7 | `L_Historic_MenloPark1879` | 384 / 4 | edison | H32B.7 |
+| `LS_Historic_KittyHawk1903` | 13b / H33B.7 | `L_Historic_KittyHawk1903` | 384 / 4 | wrights | H33B.7 |
+| `LS_Historic_HarbourGrace1932` | 13b / H34B.7 | `L_Historic_HarbourGrace1932` | 384 / 4 | earhart | H34B.7 |
+| `LS_Historic_Moon1969` | 13b / H35B.7 | `L_Historic_Moon1969` | 384 / 4 | armstrong | H35B.7 |
+| `LS_Hub_PressRun` | 7 / Q_S3_APPRENTICE.B3 | `L_Hub_Lakemont` | 384 / 4 | surveillance | Q_S3_APPRENTICE.B3 |
+
+Shot lists:
+
+- **Boston 1876** — workshop crane, transmitter dolly, receiver
+  (85 mm, Bell), call dolly. The first call going through is the hold
+  itself (H31B.7) — gameplay, not staged: the sequence holds on the
+  receiver while Bell finishes it.
+- **Menlo Park 1879** — lab crane, bench dolly, bulb (85 mm, Edison),
+  glow dolly. The bulb burning thirteen and a half hours is the hold
+  itself (H32B.7).
+- **Kitty Hawk 1903** — dunes crane, rail dolly, propeller (85 mm,
+  Wright), liftoff crane. The Flyer leaving the ground is the hold
+  itself (H33B.7).
+- **Harbour Grace 1932** — field crane, Vega dolly, logbook (85 mm,
+  Earhart), takeoff crane. The takeoff is the hold itself (H34B.7).
+- **Moon 1969** — surface crane, Eagle dolly, ladder (85 mm,
+  Armstrong), step dolly. The step is the hold itself (H35B.7). Lit
+  by the sun only — no atmosphere, shadows black (graphics pass 10).
+- **Press Run** — shop crane, press dolly, type (85 mm, Apprentice),
+  van dolly. The night run is the hold itself (Q_S3_APPRENTICE.B3):
+  Squad posters by day, FAR's by night. The van's search is never
+  staged — the sequence holds on the press, never on the van.
+
+## The three new set pieces
+
+All in `setpieces.PIECES` (16 total now) and `CAMERA_RAILS` (16 total).
+Each new piece carries a `fail` field — the condition and the
+checkpoint reset — which the validator requires. A fail never kills
+the player: it resets to the piece's beat checkpoint.
+
+Unlike deepening 3, where each piece sat on a different beat from its
+cinematic, these three share their cinematic's beat: the piece IS the
+scripted moment inside the beat the cinematic frames (the liftoff is
+the H33B.7 hold; the step is the H35B.7 hold; the press run is the
+Q_S3_APPRENTICE.B3 hold). The validator pins that sharing, so a
+future edit that moves one without the other fails.
+
+| Piece | Beat / map | Fail state |
+|---|---|---|
+| `wright_liftoff` | H33B.7 / `L_Historic_KittyHawk1903` | the wind drops → reset to the H33B.7 checkpoint, back on the dunes |
+| `moon_step` | H35B.7 / `L_Historic_Moon1969` | spotted by the Squad's agent → reset to the H35B.7 checkpoint, back behind the Eagle leg |
+| `press_run` | Q_S3_APPRENTICE.B3 / `L_Hub_Lakemont` | the Squad van passes → reset to the Q_S3_APPRENTICE.B3 checkpoint, back at the type case |
+
+No new state machine this pass — all three pieces are pure event
+lists, like `bridge_van`. The press run's fail is the van passing,
+not a search: the search itself is never staged, in the piece or in
+the cinematic.
+
+## The cinematic-continuity table
+
+New module `cinematics_continuity.py` (`CONTINUITY` +
+`validate_cinematics_continuity()`, wired into `echo_validate.py` as
+`_cinematics_deep4`). For each of the 6 new sequences: which earlier
+sequence it follows, what it assumes the player has already seen,
+and which quest it belongs to.
+
+The rule the validator enforces: a "follows" reference must be an
+older sequence id that actually exists, and its beat must be on the
+main campaign walk (the 214-beat walk) — what the player has
+necessarily played. A sequence from a side quest can never be a
+follows reference, because the player may never have played that
+quest. So the five H31–H35 arrivals all follow `LS_Trial1_Arrival`
+(B01, ch. 6 — the first jump the player ever makes), and the press
+run follows `LS_FAR_Bridge` (J12.1, ch. 12 — the night the player
+meets FAR). The table also asserts its own premise: each new
+sequence's own beat is NOT on the walk (all six are side content),
+and no follows reference is itself a new sequence. Nothing about a
+sequence's own figure or quest is assumed known — the beat introduces
+it. No sequence here shows Miami or decides Q1.
+
+Design-stage consequence, measured live: each new sequence is 4
+shots, so the design mock grows 185 → 209 actors (88 dressing + 121
+cameras), which outgrew the 200 budget — budget raised to 250 (hub
+precedent). The `_cinematics_deep4` section pins the dressing count,
+the camera count, and the budget live, so a future sprint that adds
+shots must move all three.
+
+## What still needs the laptop
+
+- Build all 29 sequences in the editor (`ET.build_cinematics()`),
+  create the 29 MRQ presets from the specs, render each Draft, and
+  judge framing / focus / lighting in the renders (QA cases CN4-01–CN4-06).
+- Build the 3 new pieces in PIE with their camera rails, Chaos
+  destruction geometry for the Flyer / Eagle leg / press, and the
+  CineCameraActors on the rails (QA cases SP5-01–SP5-03).
+- No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
+  exists for any of this — data + validators only, as before.

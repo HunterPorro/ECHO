@@ -112,6 +112,21 @@ CAMERA_RAILS = {
                 "Euclid lays out the axioms and the Squad's agent closes in.",
         "waypoints": [(0, 300, 400), (1000, 300, 400)],
     },
+    "wright_liftoff_cam": {
+        "map": "L_Historic_KittyHawk1903",
+        "note": "H33: tracks the rail from the dunes while the Flyer rolls and lifts.",
+        "waypoints": [(0, 300, 300), (500, 300, 300), (1000, 300, 300)],
+    },
+    "moon_step_cam": {
+        "map": "L_Historic_Moon1969",
+        "note": "H35: holds on the Eagle's leg, then pushes in on the ladder while Armstrong descends.",
+        "waypoints": [(0, 300, 300), (500, 300, 300), (1000, 300, 300)],
+    },
+    "press_run_cam": {
+        "map": "L_Hub_Lakemont",
+        "note": "S3: holds on the print shop door, then pushes in on the press while the night run prints.",
+        "waypoints": [(0, 2200, 300), (300, 2200, 300), (500, 2200, 300)],
+    },
 }
 
 EVENT_KINDS = ("destruction", "camera", "slowmo", "shake", "light", "sound", "dialogue")
@@ -361,6 +376,69 @@ PIECES = {
              "The proof is the reason the Squad is here — and the reason Josh stays hidden."),
         ],
     },
+    "wright_liftoff": {
+        "map": "L_Historic_KittyHawk1903",
+        "beat": "H33B.7",
+        "note": "H33: the dunes, 1903. The Flyer rolls down the rail and "
+                "lifts — twelve seconds. The liftoff is the hold itself "
+                "(H33B.7): the propeller is bolted on, the rail runs, the "
+                "machine leaves the ground. The wind dropping resets to "
+                "the H33B.7 checkpoint, never a death.",
+        "fail": ("the wind drops", "reset to the H33B.7 checkpoint, back on the dunes"),
+        "events": [
+            (0.0, "hold on the rail", "camera", "wright_liftoff_cam"),
+            (1.0, "the Flyer rolls", "sound",
+             "the rail, the wind, the propeller turning"),
+            (2.0, "slow motion on the liftoff", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.5),
+            (4.5, "light: dune sun up", "light", ("DuneSun", 1.4)),
+            (5.5, "Wilbur: 'She flies. She actually flies.'", "dialogue",
+             "Twelve seconds, and the photograph will say so."),
+        ],
+    },
+    "moon_step": {
+        "map": "L_Historic_Moon1969",
+        "beat": "H35B.7",
+        "note": "H35: the surface, 1969. The ladder, the boot, the dust. "
+                "The step is the hold itself (H35B.7): the flight plan is "
+                "read, the ladder is descended, the foot touches. Spotted "
+                "and the piece resets to the H35B.7 checkpoint, back "
+                "behind the Eagle leg, never a death. The step is lit by "
+                "the sun only — no atmosphere, shadows black (graphics "
+                "pass 10).",
+        "fail": ("spotted by the Squad's agent", "reset to the H35B.7 checkpoint, back behind the Eagle leg"),
+        "events": [
+            (0.0, "hold on the ladder", "camera", "moon_step_cam"),
+            (1.0, "the boot, on the rung", "sound",
+             "a boot on a ladder, radio static, Houston in his ear"),
+            (2.0, "slow motion on the step", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.3),
+            (4.5, "light: moon sun up", "light", ("MoonSun", 1.4)),
+            (5.5, "Armstrong: 'One small step for man.'", "dialogue",
+             "The dust holds the print. The world is watching."),
+        ],
+    },
+    "press_run": {
+        "map": "L_Hub_Lakemont",
+        "beat": "Q_S3_APPRENTICE.B3",
+        "note": "S3: the print shop, at night. The press runs while the "
+                "Squad van is out — the type is set, the sheet is printed, "
+                "the van passes and the run stops. The van's search is "
+                "never staged; the piece resets to the "
+                "Q_S3_APPRENTICE.B3 checkpoint, back at the type case, "
+                "never a death.",
+        "fail": ("the Squad van passes", "reset to the Q_S3_APPRENTICE.B3 checkpoint, back at the type case"),
+        "events": [
+            (0.0, "hold on the press", "camera", "press_run_cam"),
+            (1.0, "the type, set", "sound",
+             "type in the case, ink on the rollers, the press turning"),
+            (2.0, "slow motion on the first sheet", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.3),
+            (4.5, "light: press lamp up", "light", ("PressLamp", 1.5)),
+            (5.5, "Apprentice: 'Squad posters by day. Ours by night.'", "dialogue",
+             "The sheet comes off the press. FAR's words, in Squad ink."),
+        ],
+    },
 }
 
 # Set pieces added in the cinematics tranche (Nov 21): each carries a
@@ -368,7 +446,8 @@ PIECES = {
 # validator requires. The four original pieces predate the field.
 NEW_PIECES = ("lab_portal", "bridge_van", "campus_siege",
               "gombe_mound", "courthouse_swap", "ledger_hold",
-              "trial1_lock", "hub_window", "alexandria_proof")
+              "trial1_lock", "hub_window", "alexandria_proof",
+              "wright_liftoff", "moon_step", "press_run")
 
 
 class SetPiece:

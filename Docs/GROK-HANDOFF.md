@@ -28,7 +28,7 @@ run has happened yet.
 
 - **1032 campaign beats** (1084 in the data with 52 Rivers
   interludes), 1,232 triggers, 92 quests (57 hub + 35 historic),
-  287 subtitled, 258 VO beats / 517 lines (scripted, no recording).
+  293 subtitled, 258 VO beats / 517 lines (scripted, no recording).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (149) →
   Josh arc (155) → hub quests (302) → anchors (64) → historic
   H1–H35 (292) → rescue anchors (11) → epilogue (6). Full-campaign
@@ -43,8 +43,8 @@ run has happened yet.
   slot labels, quick slot, integrity report), dialogue choices
   with real flags (253 dialogue beats, 510 options), puzzles (74),
   patrols (98), combat (72 encounters), traversal (16 routes),
-  weapons (14), difficulty (Story / Normal / Hard), set pieces (13),
-  cinematics (23 sequences, MRQ specs for all 23), time-travel
+  weapons (14), difficulty (Story / Normal / Hard), set pieces (16),
+  cinematics (29 sequences, MRQ specs for all 29), time-travel
   anchors + field rig, New Game+ (24 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
   only), accessibility (subtitles, 4 colour-blind modes, difficulty
@@ -62,7 +62,7 @@ run has happened yet.
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (510 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (519 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)
@@ -80,7 +80,7 @@ run has happened yet.
    + laser, elevator car, `BP_Convoy`, `BP_RiversCar`,
    `BP_GetawayCar`** — specs/scaffolds only.
 4. **MetaHuman cast, Echo car mesh, Fab downloads, MRQ presets**
-   for the 23 cinematics, **VO recording**.
+   for the 29 cinematics, **VO recording**.
 5. **Playtests**: run every QA case in `Docs/qa-playtest.md` in PIE
    and fix what fails. The validators are the arbiter offline; PIE
    is the arbiter in-engine.

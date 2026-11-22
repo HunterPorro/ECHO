@@ -18,7 +18,7 @@ Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 Counts (Nov 22, 2026, all validated offline): 1032 beats total —
 intro 33, Trial 1 20, Trials 2–7 149, Josh arc 155, hub quests 302,
 anchors 64, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
-287 subtitled, 258 VO beats / 517 lines (scripted, no recording).
+293 subtitled, 258 VO beats / 517 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -688,6 +688,24 @@ that caught it.
 | SP4-01 | Trial 1 lock set piece in PIE | Play B06: the door holds, slow motion on the click, bare bulb to 1.4; jam the lock: the hold resets to the B06 checkpoint, the door stays shut, never a death | NOT RUN |
 | SP4-02 | Hub window set piece in PIE | Play Q_S4_WINDOW.B3: the window holds, slow motion on the sight, window lamp to 1.5; the light goes out: the piece resets to the Q_S4_WINDOW.B3 checkpoint — looking only, never a rescue | NOT RUN |
 | SP4-03 | Alexandria proof set piece in PIE | Play H26B.4: the proof holds, slow motion on the axioms, library lamp to 1.4; get spotted: the piece resets to the H26B.4 checkpoint, back behind the scroll shelf, never a death | NOT RUN |
+| CN4-01 | Five H31-H35 cinematics render | Build `LS_Historic_Boston1876`, `LS_Historic_MenloPark1879`, `LS_Historic_KittyHawk1903`, `LS_Historic_HarbourGrace1932`, `LS_Historic_Moon1969`, render Draft: each 4 shots / 384 frames, the receiver / bulb / propeller / logbook / ladder 85 mm shots, all inside historic bounds (-2500..2500, -2000..2000) | NOT RUN |
+| CN4-02 | Press run cinematic renders | Build `LS_Hub_PressRun`, render Draft: 4 shots / 384 frames, the type 85 mm shot, the van dolly; the van's search is never staged | NOT RUN |
+| CN4-03 | Music cues + narration captions play (deepening 4) | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (bell / edison / wrights / earhart / armstrong / surveillance) and the narration caption shows for the sequence's beat | NOT RUN |
+| CN4-04 | New sequences build in the editor | `ET.build_cinematics()` returns all 29 sequences with the right frame counts (384 each for the 6 new ones) | NOT RUN |
+| CN4-05 | Historic cinematic bounds hold (deepening 4) | Offline: every camera and target of the 5 new historic sequences sits inside its map bounds; validator passes | NOT RUN |
+| CN4-06 | MRQ presets exist for all 29 sequences | In the editor, all 29 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
+| SP5-01 | Wright liftoff set piece in PIE | Play H33B.7: the rail holds, slow motion on the liftoff, dune sun to 1.4; the wind drops: the piece resets to the H33B.7 checkpoint, back on the dunes, never a death | NOT RUN |
+| SP5-02 | Moon step set piece in PIE | Play H35B.7: the ladder holds, slow motion on the step, moon sun to 1.4; get spotted: the piece resets to the H35B.7 checkpoint, back behind the Eagle leg, never a death | NOT RUN |
+| SP5-03 | Press run set piece in PIE | Play Q_S3_APPRENTICE.B3: the press holds, slow motion on the first sheet, press lamp to 1.5; the Squad van passes: the piece resets to the Q_S3_APPRENTICE.B3 checkpoint, back at the type case, never a death | NOT RUN |
+| CN4-01 | Five H31-H35 cinematics render | Build `LS_Historic_Boston1876`, `LS_Historic_MenloPark1879`, `LS_Historic_KittyHawk1903`, `LS_Historic_HarbourGrace1932`, `LS_Historic_Moon1969`, render Draft: each 4 shots / 384 frames, the receiver / bulb / propeller / logbook / ladder 85 mm shots, all inside historic bounds (-2500..2500, -2000..2000) | NOT RUN |
+| CN4-02 | Press run cinematic renders | Build `LS_Hub_PressRun`, render Draft: 4 shots / 384 frames, the type 85 mm shot, the van dolly; the van's search is never staged | NOT RUN |
+| CN4-03 | Music cues + narration captions play (deepening 4) | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (bell / edison / wrights / earhart / armstrong / surveillance) and the narration caption shows for the sequence's beat | NOT RUN |
+| CN4-04 | New sequences build in the editor | `ET.build_cinematics()` returns all 29 sequences with the right frame counts (384 each for the 6 new ones) | NOT RUN |
+| CN4-05 | Historic cinematic bounds hold (deepening 4) | Offline: every camera and target of the 5 new historic sequences sits inside its map bounds; validator passes | NOT RUN |
+| CN4-06 | MRQ presets exist for all 29 sequences | In the editor, all 29 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
+| SP5-01 | Wright liftoff set piece in PIE | Play H33B.7: the rail holds, slow motion on the liftoff, dune sun to 1.4; the wind drops: the piece resets to the H33B.7 checkpoint, back on the dunes, never a death | NOT RUN |
+| SP5-02 | Moon step set piece in PIE | Play H35B.7: the ladder holds, slow motion on the step, moon sun to 1.4; get spotted: the piece resets to the H35B.7 checkpoint, back behind the Eagle leg, never a death | NOT RUN |
+| SP5-03 | Press run set piece in PIE | Play Q_S3_APPRENTICE.B3: the press holds, slow motion on the first sheet, press lamp to 1.5; the Squad van passes: the piece resets to the Q_S3_APPRENTICE.B3 checkpoint, back at the type case, never a death | NOT RUN |
 
 | VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
 | VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |

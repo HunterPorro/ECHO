@@ -385,7 +385,7 @@ mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
 never death). Counts: 1084 beats in the data (1032 campaign + 52
-rivers interludes), 287 subtitled, 258 VO beats / 517 lines. Test
+rivers interludes), 293 subtitled, 258 VO beats / 517 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 

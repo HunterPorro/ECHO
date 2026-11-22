@@ -6013,3 +6013,100 @@ notes. Budget raised 700 -> 750 on the hub/historic precedent.
 Honest gaps, same as before: no Unreal run, no PIE, no screenshot;
 all QA NOT RUN; the 12 Blender scripts are syntax-checked only;
 the ending-lens gating question is still Hunter's call.
+
+
+## §83 — Sprint 4 of the seventh 10: cinematics + set pieces deepening 4 (Nov 22, 2026)
+
+6 new cinematic sequences + 3 new set pieces + a cinematic-continuity
+table, all on the moments the game still showed only in text: the five
+H31–H35 hold beats (Bell's first call, Edison's bulb, the Wright
+Flyer lifting off, Earhart's takeoff, Armstrong's first step) and the
+print-shop apprentice's night press run.
+
+**Built:** 6 sequences in `cinematics.py` (23 → 29, each 384 frames /
+4 shots, each with a `CINE_META` entry and an MRQ preset spec — the
+specs are auto-generated from `SEQUENCES`, so no manual MRQ edit):
+`LS_Historic_Boston1876` (ch. 13b / H31B.7, cue bell), `LS_Historic_MenloPark1879`
+(H32B.7, edison), `LS_Historic_KittyHawk1903` (H33B.7, wrights),
+`LS_Historic_HarbourGrace1932` (H34B.7, earhart), `LS_Historic_Moon1969`
+(H35B.7, armstrong), `LS_Hub_PressRun` (ch. 7 / Q_S3_APPRENTICE.B3,
+surveillance). 6 new narration captions in `accessibility.NARRATION`
+(41 → 47); subtitled beats 287 → 293 (none of the six is a dialogue
+beat, so the overlap stays 7). **3 new set pieces + 3 camera rails**
+in `setpieces.py` (13 → 16): `wright_liftoff` (H33B.7, the wind drops
+→ checkpoint), `moon_step` (H35B.7, spotted → checkpoint), `press_run`
+(Q_S3_APPRENTICE.B3, the Squad van passes → checkpoint). **New
+`cinematics_continuity.py`**: for each new sequence, the earlier
+sequence it follows, what it assumes, and its quest — the validator
+proves every follows reference is an older sequence whose beat is on
+the 214-beat campaign walk (B01 for all five historic arrivals, J12.1
+for the press run), so no sequence assumes the player has seen a side
+quest they may not have played. No new state machine — all three
+pieces are pure event lists.
+
+**Shape decisions worth knowing:** (1) each sequence's note says the
+moment is the hold itself — gameplay, not staged — and the validator
+pins that phrase on all six; (2) the three pieces SHARE their
+cinematic's beat (unlike deepening 3, where pieces sat on different
+beats), because the piece is the scripted moment inside the beat the
+cinematic frames — the validator pins the sharing; (3) the Moon step
+is lit by the sun only, no atmosphere, shadows black (graphics pass
+10), pinned in the note; (4) the press run never stages the van's
+search, in the cinematic or the piece — pinned in both notes.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_cinematics_deep4` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 92 quests);
+`campaign_walk.py` PASSED (214 beats, ending The Witness);
+`Kit/tools/mock_run.py --all` 0 failures; `audit6.py` main() exit 0,
+0 FIX / 18 notes; `cinematics_continuity.py` standalone PASSED (6
+sequences, all follows on the main path).
+
+**Pins that had to move (all caught by failing runs, no content bugs):**
+the `_cinematics` / `_cinematics_deep2` / `_cinematics_deep3`
+sequence pins 23 → 29; NARRATION pins 41 → 47 (deep2 + deep3, and
+the second subtitled pin lives in `_accessibility`, not deep3 — the
+build script failed once on that, fixed with count=2); subtitled pins
+287 → 293 (deep3 + `_accessibility`); pieces/rails pins 13 → 16
+(`_setpieces`, deep2, deep3); the `_editor_tools` build_cinematics
+frame-count dict (6 new 384 entries); QA inventory pin 510 → 519
+(CN4-01–CN4-06 / SP5-01–SP5-03, all NOT RUN); audit-13/14 commit pins
+78 → 79 and QA pins 510 → 519, sprint string to "sprint 4 of the
+seventh batch" (audit-13 precedent); **design mock 185 → 209 (88
+dressing + 121 cameras) and budget 200 → 250** — the 24 new shots
+outgrew the 200 budget, hub precedent, pinned live in `_performance`
+and `_cinematics_deep4`; audit6 found 4 more FIXes after the first
+green run, all subtitled drift in the audit's own claims table and
+two doc strings (`Docs/game-systems.md`, `Docs/audio-menus-accessibility.md`
+— narration 41 → 47, "6 more with cinematics deepening 4") — fixed,
+audit6 now 0 FIX. The build guide header also carried a stale QA
+count (498, stale since the audio sprint) — corrected to 519 with the
+header move. **Pre-existing drift found, not fixed:** the editor
+checklist "build josh" step still says "647 actors" (live josh mock
+is 719 since Josh deepening 6) — no validator reads that string; it
+belongs to the next audit sweep, not this sprint.
+
+**Counts after this tranche:** 1,032 campaign beats (1,084 in the data
+with the 52 Rivers interludes), 1,232 triggers, 92 quests (57 hub +
+35 historic), 253 dialogue beats / 510 options, 293 subtitled, 258 VO
+beats / 517 lines, 155 Josh beats, 24 ending lenses, 83 journals, 74
+puzzles, 98 patrols, 72 combat encounters, 14 weapons, **29 cinematics,
+16 set pieces, 16 camera rails**, 4 state machines, 108 texture keys /
+33 models / 15 HDRIs, 34 audio files / 73 SFX / 41 music cues, save v6,
+**519 QA cases all NOT RUN**. No new beats, quests, maps, chapters,
+ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** push all 79 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through 831bb2b — a fresh
+bundle is due after the seventh batch, on Hunter's go); play the QA
+cases in PIE (all NOT RUN, including the 9 new ones); import the 108
+sourced assets and create the 108 Material Instances; run the 12
+Blender scripts and import the FBX props; MetaHumans, Echo car mesh,
+weapon meshes, NPC Blueprints, UMG save-slot screens, VO recording.
+Everything in "Still needs the laptop" from §82 still stands.

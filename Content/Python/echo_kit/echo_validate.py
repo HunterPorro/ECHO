@@ -70,6 +70,9 @@ from echo_kit import combat as CB
 from echo_kit import dialogue as DLG
 from echo_kit import editor_tools as ET
 from echo_kit import cinematics as CIN
+from echo_kit import cinematics_continuity as CC
+from echo_kit import cinematics_continuity as CC
+from echo_kit import cinematics_continuity as CC
 from echo_kit import game_state as GS
 from echo_kit import hud as HUD
 from echo_kit import josh_beats as JB
@@ -1123,9 +1126,9 @@ def _cinematics():
     check(CIN.sequence_frames("LS_Miami_Finale") == 600, "Miami finale is not 600 frames")
     check(CIN.sequence_frames("LS_Josh_Convoy") == 480, "convoy is not 480 frames")
     check(CIN.sequence_frames("LS_Severed_Line") == 360, "severed line is not 360 frames")
-    check(len(CIN.SEQUENCES) == 23, "cinematics are %d, expected 23" % len(CIN.SEQUENCES))
-    check(len(CIN.CINE_META) == 23 and len(CIN.MRQ_PRESET_SPECS) == 23,
-          "cinematic meta / MRQ specs do not cover all 23 sequences")
+    check(len(CIN.SEQUENCES) == 29, "cinematics are %d, expected 29" % len(CIN.SEQUENCES))
+    check(len(CIN.CINE_META) == 29 and len(CIN.MRQ_PRESET_SPECS) == 29,
+          "cinematic meta / MRQ specs do not cover all 29 sequences")
     check(CIN.sequence_frames("LS_Intro_Board") == 312, "board is not 312 frames")
     check(CIN.sequence_frames("LS_Trial2_Fire") == 456, "trial 2 fire is not 456 frames")
     check(CIN.sequence_frames("LS_Josh_Strangers") == 336, "strangers is not 336 frames")
@@ -1143,6 +1146,24 @@ def _cinematics():
     check(CIN.sequence_frames("LS_Rivers_Crackdown") == 384, "Rivers crackdown is not 384 frames")
     check(CIN.sequence_frames("LS_Historic_Alexandria") == 384, "Alexandria is not 384 frames")
     check(CIN.sequence_frames("LS_Josh_Unit14") == 384, "Unit 14 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Boston1876") == 384, "Boston 1876 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_MenloPark1879") == 384, "Menlo Park 1879 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_KittyHawk1903") == 384, "Kitty Hawk 1903 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_HarbourGrace1932") == 384, "Harbour Grace 1932 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Moon1969") == 384, "Moon 1969 is not 384 frames")
+    check(CIN.sequence_frames("LS_Hub_PressRun") == 384, "press run is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Boston1876") == 384, "Boston 1876 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_MenloPark1879") == 384, "Menlo Park 1879 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_KittyHawk1903") == 384, "Kitty Hawk 1903 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_HarbourGrace1932") == 384, "Harbour Grace 1932 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Moon1969") == 384, "Moon 1969 is not 384 frames")
+    check(CIN.sequence_frames("LS_Hub_PressRun") == 384, "press run is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Boston1876") == 384, "Boston 1876 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_MenloPark1879") == 384, "Menlo Park 1879 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_KittyHawk1903") == 384, "Kitty Hawk 1903 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_HarbourGrace1932") == 384, "Harbour Grace 1932 is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Moon1969") == 384, "Moon 1969 is not 384 frames")
+    check(CIN.sequence_frames("LS_Hub_PressRun") == 384, "press run is not 384 frames")
     check(CIN.sequence_frames("LS_Epilogue_Morning") == 384, "epilogue morning is not 384 frames")
     check(CIN.CINE_META["LS_Portal_Jump"]["music_cue"] == "ripple",
           "portal jump does not use the ripple cue")
@@ -1183,7 +1204,10 @@ def _editor_tools():
                                      "LS_Historic_SilverSpring": 384, "LS_Rivers_Ledger": 384,
                                      "LS_Trial1_Arrival": 384, "LS_Hub_Ferry": 384,
                                      "LS_Rivers_Crackdown": 384, "LS_Historic_Alexandria": 384,
-                                     "LS_Josh_Unit14": 384, "LS_Epilogue_Morning": 384},
+                                     "LS_Josh_Unit14": 384, "LS_Epilogue_Morning": 384,
+                                     "LS_Historic_Boston1876": 384, "LS_Historic_MenloPark1879": 384,
+                                     "LS_Historic_KittyHawk1903": 384, "LS_Historic_HarbourGrace1932": 384,
+                                     "LS_Historic_Moon1969": 384, "LS_Hub_PressRun": 384},
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
@@ -3445,8 +3469,8 @@ def _traversal():
 def _setpieces():
     print("-- set pieces: convoy chase, Severed Line, camera rails --")
     FAILURES.extend(SP.validate_setpieces())
-    check(len(SP.PIECES) == 13, "set pieces are %d, expected 13" % len(SP.PIECES))
-    check(len(SP.CAMERA_RAILS) == 13, "camera rails are %d, expected 13" % len(SP.CAMERA_RAILS))
+    check(len(SP.PIECES) == 16, "set pieces are %d, expected 16" % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 16, "camera rails are %d, expected 16" % len(SP.CAMERA_RAILS))
     # the convoy chase, played offline: ram, PIT, defib, helicopter, gates
     chase = SP.ConvoyChase()
     check(chase.phase == "approach" and chase.speed == SP.CONVOY_SPEED_START,
@@ -3482,9 +3506,9 @@ def _cinematics_deep2():
     print("-- cinematics deepening 2: historic arrivals + Rivers ledger --")
     NEW = ("LS_Historic_Frombork", "LS_Historic_Brno", "LS_Historic_Paris",
            "LS_Historic_Gombe", "LS_Historic_SilverSpring", "LS_Rivers_Ledger")
-    check(len(CIN.SEQUENCES) == 23, "cinematics deepening 2: %d sequences, expected 23"
+    check(len(CIN.SEQUENCES) == 29, "cinematics deepening 2: %d sequences, expected 29"
           % len(CIN.SEQUENCES))
-    check(len(AC.NARRATION) == 41, "narration captions are %d, expected 41"
+    check(len(AC.NARRATION) == 47, "narration captions are %d, expected 47"
           % len(AC.NARRATION))
     for name in NEW:
         check(name in CIN.CINE_META, "cinematics deepening 2: %s has no CINE_META" % name)
@@ -3512,9 +3536,9 @@ def _cinematics_deep2():
     check("found object" in CIN.SEQUENCES["LS_Historic_SilverSpring"]["note"],
           "Silver Spring note does not say the robin is a found object")
     # set pieces deepening 2: 10 pieces, 10 rails, fail fields, TermiteWatch.
-    check(len(SP.PIECES) == 13, "set pieces deepening 2: %d pieces, expected 13"
+    check(len(SP.PIECES) == 16, "set pieces deepening 2: %d pieces, expected 16"
           % len(SP.PIECES))
-    check(len(SP.CAMERA_RAILS) == 13, "set pieces deepening 2: %d rails, expected 13"
+    check(len(SP.CAMERA_RAILS) == 16, "set pieces deepening 2: %d rails, expected 16"
           % len(SP.CAMERA_RAILS))
     for pname in ("gombe_mound", "courthouse_swap", "ledger_hold"):
         check(pname in SP.PIECES, "set pieces deepening 2: %s is missing" % pname)
@@ -3553,11 +3577,11 @@ def _cinematics_deep3():
     print("-- cinematics deepening 3: Trial 1 / hub / crackdown / Alexandria / Unit 14 / epilogue --")
     NEW = ("LS_Trial1_Arrival", "LS_Hub_Ferry", "LS_Rivers_Crackdown",
            "LS_Historic_Alexandria", "LS_Josh_Unit14", "LS_Epilogue_Morning")
-    check(len(CIN.SEQUENCES) == 23, "cinematics deepening 3: %d sequences, expected 23"
+    check(len(CIN.SEQUENCES) == 29, "cinematics deepening 3: %d sequences, expected 29"
           % len(CIN.SEQUENCES))
-    check(len(AC.NARRATION) == 41, "narration captions are %d, expected 41"
+    check(len(AC.NARRATION) == 47, "narration captions are %d, expected 47"
           % len(AC.NARRATION))
-    check(len(AC.all_subtitled_beats()) == 287, "subtitled beats are %d, expected 287"
+    check(len(AC.all_subtitled_beats()) == 293, "subtitled beats are %d, expected 293"
           % len(AC.all_subtitled_beats()))
     for name in NEW:
         check(name in CIN.CINE_META, "cinematics deepening 3: %s has no CINE_META" % name)
@@ -3586,9 +3610,9 @@ def _cinematics_deep3():
     check(CIN.SEQUENCES["LS_Epilogue_Morning"]["beat"] == "JE.9",
           "epilogue morning cinematic is not on the unveiling again")
     # set pieces deepening 3: 13 pieces, 13 rails, fail fields, LockHold.
-    check(len(SP.PIECES) == 13, "set pieces deepening 3: %d pieces, expected 13"
+    check(len(SP.PIECES) == 16, "set pieces deepening 3: %d pieces, expected 16"
           % len(SP.PIECES))
-    check(len(SP.CAMERA_RAILS) == 13, "set pieces deepening 3: %d rails, expected 13"
+    check(len(SP.CAMERA_RAILS) == 16, "set pieces deepening 3: %d rails, expected 16"
           % len(SP.CAMERA_RAILS))
     for pname in ("trial1_lock", "hub_window", "alexandria_proof"):
         check(pname in SP.PIECES, "set pieces deepening 3: %s is missing" % pname)
@@ -3622,6 +3646,190 @@ def _cinematics_deep3():
     _ok, _msg = lock2.jam()
     check(_ok and lock2.phase == "approach" and lock2.resets == 1,
           "lock hold jam did not reset")
+
+
+def _cinematics_deep4():
+    """Cinematics + set pieces deepening 4 (sprint 4 of the seventh 10):
+    6 new sequences (the five H31-H35 hold beats + the print-shop night
+    press run) and 3 new set pieces (Wright liftoff, Moon step, press run),
+    plus the cinematic-continuity table."""
+    print("-- cinematics deepening 4: H31-H35 holds + press run --")
+    NEW = ("LS_Historic_Boston1876", "LS_Historic_MenloPark1879",
+           "LS_Historic_KittyHawk1903", "LS_Historic_HarbourGrace1932",
+           "LS_Historic_Moon1969", "LS_Hub_PressRun")
+    check(len(CIN.SEQUENCES) == 29, "cinematics deepening 4: %d sequences, expected 29"
+          % len(CIN.SEQUENCES))
+    check(len(AC.NARRATION) == 47, "narration captions are %d, expected 47"
+          % len(AC.NARRATION))
+    check(len(AC.all_subtitled_beats()) == 293, "subtitled beats are %d, expected 293"
+          % len(AC.all_subtitled_beats()))
+    for name in NEW:
+        check(name in CIN.CINE_META, "cinematics deepening 4: %s has no CINE_META" % name)
+        check(name in CIN.MRQ_PRESET_SPECS, "cinematics deepening 4: %s has no MRQ spec" % name)
+        check(CIN.sequence_frames(name) == 384, "%s is %d frames, expected 384"
+              % (name, CIN.sequence_frames(name)))
+        check(len(CIN.shot_list(name)) == 4, "%s has %d shots, expected 4"
+              % (name, len(CIN.shot_list(name))))
+        check("gameplay, not staged" in CIN.SEQUENCES[name]["note"],
+              "cinematics deepening 4: %s note does not say the hold is gameplay, not staged" % name)
+    # no new sequence shows Miami or decides Q1.
+    for name in NEW:
+        check(CIN.SEQUENCES[name]["map"] != "L_Miami1989",
+              "cinematics deepening 4: %s shows Miami" % name)
+    check(CIN.SEQUENCES["LS_Historic_Boston1876"]["beat"] == "H31B.7",
+          "Boston cinematic is not on the first call")
+    check(CIN.SEQUENCES["LS_Historic_MenloPark1879"]["beat"] == "H32B.7",
+          "Menlo Park cinematic is not on the bulb")
+    check(CIN.SEQUENCES["LS_Historic_KittyHawk1903"]["beat"] == "H33B.7",
+          "Kitty Hawk cinematic is not on the liftoff")
+    check(CIN.SEQUENCES["LS_Historic_HarbourGrace1932"]["beat"] == "H34B.7",
+          "Harbour Grace cinematic is not on the takeoff")
+    check(CIN.SEQUENCES["LS_Historic_Moon1969"]["beat"] == "H35B.7",
+          "Moon cinematic is not on the step")
+    check(CIN.SEQUENCES["LS_Hub_PressRun"]["beat"] == "Q_S3_APPRENTICE.B3",
+          "press run cinematic is not on the night press run")
+    check(CIN.SEQUENCES["LS_Hub_PressRun"]["map"] == "L_Hub_Lakemont",
+          "press run cinematic is not on the hub map")
+    # the press run never stages the van's search.
+    check("never staged" in CIN.SEQUENCES["LS_Hub_PressRun"]["note"],
+          "press run note does not say the van's search is never staged")
+    # the Moon step is lit by the sun only — the note says so.
+    check("no atmosphere" in CIN.SEQUENCES["LS_Historic_Moon1969"]["note"],
+          "Moon note does not say the step is lit by the sun only")
+    # set pieces deepening 4: 16 pieces, 16 rails, fail fields.
+    check(len(SP.PIECES) == 16, "set pieces deepening 4: %d pieces, expected 16"
+          % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 16, "set pieces deepening 4: %d rails, expected 16"
+          % len(SP.CAMERA_RAILS))
+    for pname in ("wright_liftoff", "moon_step", "press_run"):
+        check(pname in SP.PIECES, "set pieces deepening 4: %s is missing" % pname)
+        fail = SP.PIECES[pname].get("fail")
+        check(fail and len(fail) == 2 and "checkpoint" in fail[1],
+              "set pieces deepening 4: %s has no checkpoint fail state" % pname)
+        piece = SP.SetPiece(pname)
+        events = piece.play_all()
+        check(piece.done and len(events) == len(SP.PIECES[pname]["events"]),
+              "set pieces deepening 4: %s did not play all its events" % pname)
+        check(SP.piece_for_beat(SP.PIECES[pname]["beat"]) is not None,
+              "set pieces deepening 4: piece_for_beat is wrong for %s" % pname)
+    # the three pieces share their cinematic's beat — each piece is the
+    # scripted moment inside the beat its cinematic frames.
+    check(SP.PIECES["wright_liftoff"]["beat"] == CIN.SEQUENCES["LS_Historic_KittyHawk1903"]["beat"],
+          "wright liftoff piece is not on the Kitty Hawk cinematic's beat")
+    check(SP.PIECES["moon_step"]["beat"] == CIN.SEQUENCES["LS_Historic_Moon1969"]["beat"],
+          "moon step piece is not on the Moon cinematic's beat")
+    check(SP.PIECES["press_run"]["beat"] == CIN.SEQUENCES["LS_Hub_PressRun"]["beat"],
+          "press run piece is not on the press run cinematic's beat")
+    # the van's search is never staged — the piece's note says so.
+    check("never staged" in SP.PIECES["press_run"]["note"],
+          "press run piece note does not say the van's search is never staged")
+    # cinematic continuity: every follows reference is an older sequence
+    # whose beat is on the main campaign walk.
+    FAILURES.extend(CC.validate_cinematics_continuity())
+    check(len(CC.CONTINUITY) == 6, "cinematic continuity covers %d sequences, expected 6"
+          % len(CC.CONTINUITY))
+    # design mock: 88 dressing + 121 cameras = 209, budget 250 (raised
+    # from 200 — the 24 new shots outgrew it, hub precedent).
+    check(sum(len(v) for v in VD.DRESSING.values()) == 88,
+          "dressing items are %d, expected 88" % sum(len(v) for v in VD.DRESSING.values()))
+    check(sum(len(CIN.shot_list(n)) for n in CIN.SEQUENCES) == 121,
+          "cinematic cameras are %d, expected 121" % sum(len(CIN.shot_list(n)) for n in CIN.SEQUENCES))
+    check(PF.STAGE_ACTORS["design"] == 209,
+          "design stage actors are %s, expected 209" % PF.STAGE_ACTORS["design"])
+    check(PF.STAGE_BUDGETS["design"] == 250,
+          "design stage budget is %s, expected 250" % PF.STAGE_BUDGETS["design"])
+
+
+def _cinematics_deep4():
+    """Cinematics + set pieces deepening 4 (sprint 4 of the seventh 10):
+    6 new sequences (the five H31-H35 hold beats + the print-shop night
+    press run) and 3 new set pieces (Wright liftoff, Moon step, press run),
+    plus the cinematic-continuity table."""
+    print("-- cinematics deepening 4: H31-H35 holds + press run --")
+    NEW = ("LS_Historic_Boston1876", "LS_Historic_MenloPark1879",
+           "LS_Historic_KittyHawk1903", "LS_Historic_HarbourGrace1932",
+           "LS_Historic_Moon1969", "LS_Hub_PressRun")
+    check(len(CIN.SEQUENCES) == 29, "cinematics deepening 4: %d sequences, expected 29"
+          % len(CIN.SEQUENCES))
+    check(len(AC.NARRATION) == 47, "narration captions are %d, expected 47"
+          % len(AC.NARRATION))
+    check(len(AC.all_subtitled_beats()) == 293, "subtitled beats are %d, expected 293"
+          % len(AC.all_subtitled_beats()))
+    for name in NEW:
+        check(name in CIN.CINE_META, "cinematics deepening 4: %s has no CINE_META" % name)
+        check(name in CIN.MRQ_PRESET_SPECS, "cinematics deepening 4: %s has no MRQ spec" % name)
+        check(CIN.sequence_frames(name) == 384, "%s is %d frames, expected 384"
+              % (name, CIN.sequence_frames(name)))
+        check(len(CIN.shot_list(name)) == 4, "%s has %d shots, expected 4"
+              % (name, len(CIN.shot_list(name))))
+        check("gameplay, not staged" in CIN.SEQUENCES[name]["note"],
+              "cinematics deepening 4: %s note does not say the hold is gameplay, not staged" % name)
+    # no new sequence shows Miami or decides Q1.
+    for name in NEW:
+        check(CIN.SEQUENCES[name]["map"] != "L_Miami1989",
+              "cinematics deepening 4: %s shows Miami" % name)
+    check(CIN.SEQUENCES["LS_Historic_Boston1876"]["beat"] == "H31B.7",
+          "Boston cinematic is not on the first call")
+    check(CIN.SEQUENCES["LS_Historic_MenloPark1879"]["beat"] == "H32B.7",
+          "Menlo Park cinematic is not on the bulb")
+    check(CIN.SEQUENCES["LS_Historic_KittyHawk1903"]["beat"] == "H33B.7",
+          "Kitty Hawk cinematic is not on the liftoff")
+    check(CIN.SEQUENCES["LS_Historic_HarbourGrace1932"]["beat"] == "H34B.7",
+          "Harbour Grace cinematic is not on the takeoff")
+    check(CIN.SEQUENCES["LS_Historic_Moon1969"]["beat"] == "H35B.7",
+          "Moon cinematic is not on the step")
+    check(CIN.SEQUENCES["LS_Hub_PressRun"]["beat"] == "Q_S3_APPRENTICE.B3",
+          "press run cinematic is not on the night press run")
+    check(CIN.SEQUENCES["LS_Hub_PressRun"]["map"] == "L_Hub_Lakemont",
+          "press run cinematic is not on the hub map")
+    # the press run never stages the van's search.
+    check("never staged" in CIN.SEQUENCES["LS_Hub_PressRun"]["note"],
+          "press run note does not say the van's search is never staged")
+    # the Moon step is lit by the sun only — the note says so.
+    check("no atmosphere" in CIN.SEQUENCES["LS_Historic_Moon1969"]["note"],
+          "Moon note does not say the step is lit by the sun only")
+    # set pieces deepening 4: 16 pieces, 16 rails, fail fields.
+    check(len(SP.PIECES) == 16, "set pieces deepening 4: %d pieces, expected 16"
+          % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 16, "set pieces deepening 4: %d rails, expected 16"
+          % len(SP.CAMERA_RAILS))
+    for pname in ("wright_liftoff", "moon_step", "press_run"):
+        check(pname in SP.PIECES, "set pieces deepening 4: %s is missing" % pname)
+        fail = SP.PIECES[pname].get("fail")
+        check(fail and len(fail) == 2 and "checkpoint" in fail[1],
+              "set pieces deepening 4: %s has no checkpoint fail state" % pname)
+        piece = SP.SetPiece(pname)
+        events = piece.play_all()
+        check(piece.done and len(events) == len(SP.PIECES[pname]["events"]),
+              "set pieces deepening 4: %s did not play all its events" % pname)
+        check(SP.piece_for_beat(SP.PIECES[pname]["beat"]) is not None,
+              "set pieces deepening 4: piece_for_beat is wrong for %s" % pname)
+    # the three pieces share their cinematic's beat — each piece is the
+    # scripted moment inside the beat its cinematic frames.
+    check(SP.PIECES["wright_liftoff"]["beat"] == CIN.SEQUENCES["LS_Historic_KittyHawk1903"]["beat"],
+          "wright liftoff piece is not on the Kitty Hawk cinematic's beat")
+    check(SP.PIECES["moon_step"]["beat"] == CIN.SEQUENCES["LS_Historic_Moon1969"]["beat"],
+          "moon step piece is not on the Moon cinematic's beat")
+    check(SP.PIECES["press_run"]["beat"] == CIN.SEQUENCES["LS_Hub_PressRun"]["beat"],
+          "press run piece is not on the press run cinematic's beat")
+    # the van's search is never staged — the piece's note says so.
+    check("never staged" in SP.PIECES["press_run"]["note"],
+          "press run piece note does not say the van's search is never staged")
+    # cinematic continuity: every follows reference is an older sequence
+    # whose beat is on the main campaign walk.
+    FAILURES.extend(CC.validate_cinematics_continuity())
+    check(len(CC.CONTINUITY) == 6, "cinematic continuity covers %d sequences, expected 6"
+          % len(CC.CONTINUITY))
+    # design mock: 88 dressing + 121 cameras = 209, budget 250 (raised
+    # from 200 — the 24 new shots outgrew it, hub precedent).
+    check(sum(len(v) for v in VD.DRESSING.values()) == 88,
+          "dressing items are %d, expected 88" % sum(len(v) for v in VD.DRESSING.values()))
+    check(sum(len(CIN.shot_list(n)) for n in CIN.SEQUENCES) == 121,
+          "cinematic cameras are %d, expected 121" % sum(len(CIN.shot_list(n)) for n in CIN.SEQUENCES))
+    check(PF.STAGE_ACTORS["design"] == 209,
+          "design stage actors are %s, expected 209" % PF.STAGE_ACTORS["design"])
+    check(PF.STAGE_BUDGETS["design"] == 250,
+          "design stage budget is %s, expected 250" % PF.STAGE_BUDGETS["design"])
 
 def _audio():
     print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
@@ -3708,7 +3916,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 287, "subtitled beats are %d, expected 287" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 293, "subtitled beats are %d, expected 293" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -4603,7 +4811,7 @@ def _performance():
     check(PF.stage_within_budget("historic") == (2112, 2200, True), "historic stage is not 2112/2200 within budget")
     check(PF.stage_within_budget("josh") == (719, 750, True), "josh stage is not 719/750 within budget")
     check(PF.stage_within_budget("trials") == (654, 700, True), "trials stage is not 654/700 within budget")
-    check(PF.stage_within_budget("design") == (185, 200, True), "design stage is not 185/200 within budget")
+    check(PF.stage_within_budget("design") == (209, 250, True), "design stage is not 209/250 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
 
@@ -4662,8 +4870,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 510,
-              "qa-playtest.md has %d distinct case ids, expected 510 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 519,
+              "qa-playtest.md has %d distinct case ids, expected 519 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -5388,7 +5596,7 @@ def _qa_audit_13():
     if guide is not None:
         check("1032 campaign beats" in guide,
               "build guide header does not say 1032 campaign beats")
-        check("78 local commits" in guide,
+        check("79 local commits" in guide,
               "build guide header does not say 78 local commits")
         check("74 puzzles" in guide,
               "build guide header does not say 74 puzzles")
@@ -5412,7 +5620,7 @@ def _qa_audit_13():
               "Grok handoff does not say 1032 campaign beats")
         check("1,232 triggers" in handoff,
               "Grok handoff does not say 1,232 triggers")
-        check("Every QA case (510" in handoff,
+        check("Every QA case (519" in handoff,
               "Grok handoff does not say 510 QA cases")
         check("253 dialogue beats, 510 options" in handoff,
               "Grok handoff does not say 253 dialogue beats / 510 options")
@@ -5471,9 +5679,9 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("78 local commits" in guide,
+        check("79 local commits" in guide,
               "build guide header does not say 78 local commits")
-        check("sprint 3 of the seventh batch" in guide,
+        check("sprint 4 of the seventh batch" in guide,
               "build guide header does not say sprint 3 of the seventh batch")
         check("qa-audit-14.md" in guide,
               "build guide still references an older QA audit doc")
@@ -5581,6 +5789,8 @@ def main():
     _setpieces()
     _cinematics_deep2()
     _cinematics_deep3()
+    _cinematics_deep4()
+    _cinematics_deep4()
     _packaging()
     _audio()
     _audio_mix()
@@ -5625,7 +5835,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + combat deep 7 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + josh deepening 6 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + combat deep 7 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + josh deepening 6 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3 + cinematics deepening 4")
     return 0
 
 
