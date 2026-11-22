@@ -917,6 +917,55 @@ HUB4_CONVERSATIONS = [
 ]
 CONVERSATIONS.extend(HUB4_CONVERSATIONS)
 
+# --- Hub deepening 5 (Nov 22, 2026, sprint 3 of the fifth 10): 12 new
+# collectibles — 4 Echoes, 4 field notes, 4 walk-and-talks. Echoes and
+# journals live on the hub map; walk-and-talks are conversations.
+# Field notes unlock per chapter (P / 7 / 12 / E), like the HUB4 notes.
+HUB5_ECHOES = [
+    ("echo_hub5_letter", "Postman's Letter", QB.MAP_HUB, (2500, 1900, GROUND), ["S1"],
+     "A letter, never delivered — addressed to a house that is gone, in a hand that is still steady."),
+    ("echo_hub5_thimble", "Tailor's Thimble", QB.MAP_HUB, (900, -1700, GROUND), ["S1a"],
+     "A thimble, worn smooth — the seamstress sews with it still, even when there is nothing left to mend."),
+    ("echo_hub5_lens", "Lighthouse Lens", QB.MAP_HUB, (-2700, -900, GROUND), ["S3"],
+     "A lens from the lighthouse lamp — cold glass that once threw light across the whole harbour."),
+    ("echo_hub5_honey", "Honey Jar", QB.MAP_HUB, (1100, 2600, GROUND), ["S5"],
+     "A jar of honey, sealed and labelled in a careful hand — the first harvest of the city that came back."),
+]
+HUB5_JOURNALS = [
+    ("journal_hub5_letter", "P", QB.MAP_HUB, (2500, 1900, GROUND),
+     "Josh's field note — the postman walks his round still, and the doors still open for him."),
+    ("journal_hub5_thimble", "7", QB.MAP_HUB, (900, -1700, GROUND),
+     "Josh's field note — the seamstress keeps the wedding dress ready, for a wedding that has not happened yet."),
+    ("journal_hub5_lens", "12", QB.MAP_HUB, (-2700, -900, GROUND),
+     "Josh's field note — the lighthouse lamp is dark, but the keeper keeps the oil ready."),
+    ("journal_hub5_honey", "E", QB.MAP_HUB, (1100, 2600, GROUND),
+     "Josh's field note — the bees came back first. The honey is the proof."),
+]
+# id, companion, map, centre, states, expires, prompt, lines.
+HUB5_CONVERSATIONS = [
+    ("conv_hub5_postman", "Dylan", QB.MAP_HUB, (2600, 1900, GROUND), ["S0"], "S0",
+     "Ask Dylan about the postman.",
+     [("Dylan", "The postman walks the same round every day."),
+      ("Josh", "Even now?"),
+      ("Dylan", "Especially now. The letters are the only thing the city still delivers on time.")]),
+    ("conv_hub5_seamstress", "Charlie", QB.MAP_HUB, (900, -1700, GROUND), ["S1a"], "S1a",
+     "Ask Charlie about the seamstress.",
+     [("Charlie", "The wedding dress is still in the window."),
+      ("Josh", "Nobody bought it?"),
+      ("Charlie", "She is not selling it. She is keeping it ready.")]),
+    ("conv_hub5_lighthouse", "Ava", QB.MAP_HUB, (-2700, -900, GROUND), ["S2a"], "S2a",
+     "Ask Ava about the lighthouse keeper.",
+     [("Ava", "He keeps the lamp ready, even dark."),
+      ("Josh", "Why?"),
+      ("Ava", "Because the ships do not care who is on the throne. They care about the light.")]),
+    ("conv_hub5_beekeeper", "FAR leader", QB.MAP_HUB, (1100, 2500, GROUND), ["S5"], "S5",
+     "Ask the FAR leader about the beekeeper.",
+     [("FAR leader", "The bees came back first."),
+      ("Josh", "Before the people?"),
+      ("FAR leader", "Before the people. That is how we knew the city was coming back.")]),
+]
+CONVERSATIONS.extend(HUB5_CONVERSATIONS)
+
 
 
 # Josh deepening 2 (Sprint 8 of 10): 6 more walk-and-talks, one per
@@ -1459,9 +1508,79 @@ def validate_hub4_collectibles():
     return errors
 
 
+def validate_hub5_collectibles():
+    """Hub deepening 5: 4 Echoes, 4 field notes, 4 walk-and-talks.
+    Mirrors validate_hub4_collectibles — unique ids, in-bounds centres,
+    real states, chapter unlocks, expiry after availability, no banned
+    brands."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for eid, name, map_name, centre, states, text in HUB5_ECHOES:
+        if eid in seen:
+            errors.append("hub5 echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub5 echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub5 echo %s centre %s outside %s" % (eid, centre, map_name))
+        for st in states:
+            if st not in TL.STATES:
+                errors.append("hub5 echo %s names unknown state %s" % (eid, st))
+        for brand in banned:
+            if brand.lower() in text.lower() or brand.lower() in name.lower():
+                errors.append("hub5 echo %s uses banned brand %s" % (eid, brand))
+    if len(HUB5_ECHOES) != 4:
+        errors.append("hub5 echoes are %d, expected 4" % len(HUB5_ECHOES))
+    seen = set()
+    for jid, unlock, map_name, centre, text in HUB5_JOURNALS:
+        if jid in seen:
+            errors.append("hub5 journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub5 journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub5 journal %s centre %s outside %s" % (jid, centre, map_name))
+        if not text:
+            errors.append("hub5 journal %s has empty text" % jid)
+    if len(HUB5_JOURNALS) != 4:
+        errors.append("hub5 journals are %d, expected 4" % len(HUB5_JOURNALS))
+    seen = set()
+    for conv in HUB5_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("hub5 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("hub5 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub5 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub5 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for st in states:
+            if st not in TL.STATES:
+                errors.append("hub5 conversation %s names unknown state %s" % (cid, st))
+        if expires not in TL.STATES:
+            errors.append("hub5 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(st) > TL.ORDER.index(expires) for st in states):
+            errors.append("hub5 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("hub5 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("hub5 conversation %s line from unknown speaker %s" % (cid, speaker))
+    if len(HUB5_CONVERSATIONS) != 4:
+        errors.append("hub5 conversations are %d, expected 4" % len(HUB5_CONVERSATIONS))
+    return errors
+
+
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
-    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES:
+    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES:
         if eid != echo_id:
             continue
         if "echo_%s" % echo_id in gs.flags:
@@ -1491,7 +1610,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + DETAIL4_JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + HUB5_JOURNALS + DETAIL4_JOURNALS:
         if entry[0] == jid:
             return entry
     return None
@@ -1581,7 +1700,7 @@ def validate_collectibles():
     except Exception:
         banned = []
     seen = set()
-    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES:
+    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES:
         if eid in seen:
             errors.append("echo %s listed twice" % eid)
         seen.add(eid)

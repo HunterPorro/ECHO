@@ -4945,3 +4945,78 @@ and create the 23 MRQ presets, run CN3-01–CN3-06 and SP4-01–SP4-03
 in PIE (all NOT RUN); MetaHumans, Echo car mesh, weapon meshes,
 NPC Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §70 still stands.
+
+## §72 — Sprint 3 of the fifth 10: hub deepening 5 (Nov 22, 2026)
+
+Same shape as deepening 4: 6 new hub quests, 6 beats each, one per
+timeline era, fictional Lakemont givers, hub consequences.
+
+**Built:** 6 new hub quests in `quests.py` / `quest_beats.py` (45 → 51
+hub quests, 75 → 81 total; 36 new beats, 42 new triggers):
+`Q_S0_POSTMAN` (postman, Downtown), `Q_S1_SEAMSTRESS` (seamstress,
+Riverside), `Q_S2_LIGHTHOUSE` (lighthouse keeper, Harbor; B3 is
+Timeline Sight, looking only), `Q_S3_RUNNER` (runner, Riverside; the
+only FAR chain, +1 trust), `Q_S4_BOOKSELLER` (bookseller, Downtown),
+`Q_S5_BEEKEEPER` (beekeeper, Riverside). Every B5 dialogue option
+sets a real flag (12 new `CHOICE_EFFECTS`, like deepening 3 and 4,
+NOT tone-only). **8 new ambient encounters** (66 → 74, one per state,
+once per state, no quest, no timeline move, no FAR trust): post office
+clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall
+runner, safe house cook, bookshop reader, rooftop gardener. **12 new
+collectibles** (4 Echoes, 4 field notes, 4 walk-and-talks): postman's
+letter, tailor's thimble, lighthouse lens, honey jar. **6 new B5
+dialogues** scripted in `vo_script.py` (12 lines, no recording); new
+cast speakers Seamstress, Lighthouse Keeper, Runner, Bookseller,
+Beekeeper (Postman was already in the cast).
+
+**Validators:** new `_hub_deep5` section in `echo_validate.py`
+(quests 81, quest beats 266, quest triggers 341, encounters 74, max
+FAR trust 22, VO 223/447); pins moved with the content in
+`_hub_deep2`, `_hub_deep4`, `_side_content`, `_collectibles`,
+`_hub_life` (S0 conversations now three), `_performance` (hub
+1014/1100), `_qa_audit_10` (451 cases), `_qa_audit_12` (the `build
+hub` checklist string in `editor_tools.py` now says 1014 actors),
+`_vo_script`. `performance.STAGE_ACTORS` / `STAGE_BUDGETS` and
+`audit6.MEASURED_MOCK` moved together (hub 900 → 1014, budget 950 →
+1100; +114 = 42 quest triggers + 36 beat notes + 36 checkpoint
+TargetPoints, same shape as deepening 4 — mock_run hub measured 1014
+live, 0 failures). `audit6.py` counts + doc-count claims moved to
+912/252/223/218, journal 73/62/78; the current-totals docs
+(`game-systems.md`, `qa-playtest.md`, `vo-script.md`,
+`audio-menus-accessibility.md`, `GROK-HANDOFF.md`,
+`UNREAL-BUILD-GUIDE.md`, `editor_tools.py`) moved with them. Full plan
+in `Docs/hub-deep-5-plan.md`.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_hub_deep5` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 81 quests, 10
+states); `campaign_walk.py` PASSED (202 beats, ending The Witness);
+`Kit/tools/mock_run.py` all / hub 0 failures (hub 1014 live: 341
+TriggerBoxes + 278 TargetPoints + 266 Notes + 122 StaticMeshActors +
+7 lights/starts); `audit6.py` 0 FIX, 18 notes; `deepen_validate` /
+`deepen3_validate` / `deepen4_validate` / `hub_life_validate` all
+PASSED.
+
+**Counts after this tranche:** 912 campaign beats (964 in the data
+with the 52 Rivers interludes), 1092 triggers, 81 quests, 218 dialogue
+beats / 440 options, 252 subtitled, 223 VO beats / 447 lines, 143 Josh
+beats, 21 ending lenses, 78 conversations, 23 cinematics, 13 set
+pieces, 13 camera rails, 4 state machines, 102 texture keys / 30
+models / 14 HDRIs, 28 audio files / 67 SFX / 35 music cues, save v6,
+**451 QA cases all NOT RUN**. 36 new quest beats, no new maps,
+chapters, ripples, or gameplay beyond the six quests.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM). Full plan
+in `Docs/hub-deep-5-plan.md`.
+
+**Still needs the laptop:** push all local commits from his laptop
+(67 commits after this one; no push has ever succeeded from this VM,
+and the fresh bundle is stale — it covers only through d764d00,
+before the fourth batch — so a fresh bundle is due now that the
+fifth batch is underway, on Hunter's go); play HD5-01–HD5-06 in PIE
+(all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
+Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §71 still stands.

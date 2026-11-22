@@ -1057,6 +1057,59 @@ CHOICE_EFFECTS = {
         "followup": "He tells you he straightened the hands himself, and they point to the hour now.",
     },
 
+    # Hub deepening 5 (Nov 22, sprint 3 of the fifth 10): twelve
+    # effects, one per option of the six new hub B5 dialogues. Every
+    # flag is a memory the present carries — none changes a trial
+    # outcome, a ripple, or a fixed point.
+    ("Q_S0_POSTMAN.B5", "ask_letters"): {
+        "flag": "postman_asked_letters",
+        "followup": "He tells you the letters go to every door in Downtown, and he has walked the round for twenty years.",
+    },
+    ("Q_S0_POSTMAN.B5", "ask_route"): {
+        "flag": "postman_asked_route",
+        "followup": "He tells you the route is the same route — north street, the square, the post office steps.",
+    },
+    ("Q_S1_SEAMSTRESS.B5", "ask_dress"): {
+        "flag": "seamstress_asked_dress",
+        "followup": "She tells you the dress was for a wedding that never happened, and she keeps it ready anyway.",
+    },
+    ("Q_S1_SEAMSTRESS.B5", "ask_thread"): {
+        "flag": "seamstress_asked_thread",
+        "followup": "She tells you thread is thread — you pull it through, and the cloth holds.",
+    },
+    ("Q_S2_LIGHTHOUSE.B5", "ask_lamp"): {
+        "flag": "lighthouse_asked_lamp",
+        "followup": "He tells you the lamp burns because somebody has to keep it burning.",
+    },
+    ("Q_S2_LIGHTHOUSE.B5", "ask_sea"): {
+        "flag": "lighthouse_asked_sea",
+        "followup": "He tells you the sea is the same sea, and the light is the only promise the harbour ever kept.",
+    },
+    ("Q_S3_RUNNER.B5", "ask_route"): {
+        "flag": "runner_asked_route",
+        "followup": "He tells you the route is the wall, the alley, the safe house door — twice a day.",
+    },
+    ("Q_S3_RUNNER.B5", "ask_codes"): {
+        "flag": "runner_asked_codes",
+        "followup": "He tells you the codes are in his head, because paper burns.",
+    },
+    ("Q_S4_BOOKSELLER.B5", "ask_books"): {
+        "flag": "bookseller_asked_books",
+        "followup": "He tells you the books are still here — the Squad never found the shelf behind the shelf.",
+    },
+    ("Q_S4_BOOKSELLER.B5", "ask_burned"): {
+        "flag": "bookseller_asked_burned",
+        "followup": "He tells you they burned the poetry first, and that is how you know what they are afraid of.",
+    },
+    ("Q_S5_BEEKEEPER.B5", "ask_bees"): {
+        "flag": "beekeeper_asked_bees",
+        "followup": "She tells you the bees came back before the people did.",
+    },
+    ("Q_S5_BEEKEEPER.B5", "ask_honey"): {
+        "flag": "beekeeper_asked_honey",
+        "followup": "She tells you honey is the city, kept in a jar.",
+    },
+
     # Sprint 5 of the third 10 (Josh deepening 4): twenty effects, one
     # per option of the ten new Josh dialogue beats. Every flag is a
     # memory the present carries — none changes a trial outcome, a

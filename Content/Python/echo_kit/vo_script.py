@@ -55,6 +55,10 @@ VO_SPEAKERS = {
     # Hub deepening 4 (Nov 22, sprint 7 of the third 10): the six new
     # hub quest givers.
     "Florist", "Photographer", "Doctor", "Baker", "Gardener", "Clockmaker",
+    # Hub deepening 5 (Nov 22, sprint 3 of the fifth 10): the six new
+    # hub quest givers. "Postman" is already in the cast (an earlier
+    # quest), so only five names are new here.
+    "Seamstress", "Lighthouse Keeper", "Runner", "Bookseller", "Beekeeper",
     # Josh deepening 4 (Nov 22, sprint 5 of the third 10): mom.
     "Mom",
     # Trials deepening 4 (Nov 22, sprint 6 of the third 10): the
@@ -1396,6 +1400,66 @@ VO_SCRIPT.update({
         {"line_id": "Q_S5_CLOCK.B5.2", "speaker": "Clockmaker",
          "text": "The hands were bent. I straightened them myself. They point to the hour now, and the hour is the one we are living in.",
          "direction": "Polishing the glass. The clock face is lit for the first time in years.",
+         "status": SCRIPTED},
+    ],
+    "Q_S0_POSTMAN.B5": [
+        {"line_id": "Q_S0_POSTMAN.B5.1", "speaker": "Postman",
+         "text": "The letters go to every door in Downtown. I have walked this round for twenty years, and the wall did not change the doors, only the hands that open them.",
+         "direction": "Sorting the mail. Twenty years on the same round, and he still knows every door.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S0_POSTMAN.B5.2", "speaker": "Postman",
+         "text": "The route is the same route. North street, the square, the post office steps. A city is its route, and the route is still mine.",
+         "direction": "Tapping the route on the map. The route has not changed, and neither has he.",
+         "status": SCRIPTED},
+    ],
+    "Q_S1_SEAMSTRESS.B5": [
+        {"line_id": "Q_S1_SEAMSTRESS.B5.1", "speaker": "Seamstress",
+         "text": "The dress was for a wedding that never happened. I keep it anyway. Somebody will marry in this city again, and the dress will be ready.",
+         "direction": "Touching the dress in the window. She is keeping it ready, not selling it.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S1_SEAMSTRESS.B5.2", "speaker": "Seamstress",
+         "text": "Thread is thread. You pull it through, and the cloth holds. That is the whole of it, and the whole of the city too.",
+         "direction": "Pulling a thread through. The cloth holds, and so does she.",
+         "status": SCRIPTED},
+    ],
+    "Q_S2_LIGHTHOUSE.B5": [
+        {"line_id": "Q_S2_LIGHTHOUSE.B5.1", "speaker": "Lighthouse Keeper",
+         "text": "The lamp burns because somebody has to keep it burning. The ships do not care who is on the throne. They care about the light.",
+         "direction": "Looking out at the dark harbour. The lamp is his whole job, and his whole argument.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S2_LIGHTHOUSE.B5.2", "speaker": "Lighthouse Keeper",
+         "text": "The sea is the same sea. It does not change its mind. The light is the only promise the harbour ever kept.",
+         "direction": "Watching the water. The sea does not change its mind, and neither does he.",
+         "status": SCRIPTED},
+    ],
+    "Q_S3_RUNNER.B5": [
+        {"line_id": "Q_S3_RUNNER.B5.1", "speaker": "Runner",
+         "text": "The route is the wall, the alley, the safe house door. I run it twice a day, and the patrol has never once looked at my shoes.",
+         "direction": "Checking his shoes. Twice a day, past the patrol, and they never once looked down.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S3_RUNNER.B5.2", "speaker": "Runner",
+         "text": "The codes are in my head. Paper burns. Heads do not, not unless they catch you, and they have not caught me yet.",
+         "direction": "Tapping his temple. The codes live there, and paper would only burn.",
+         "status": SCRIPTED},
+    ],
+    "Q_S4_BOOKSELLER.B5": [
+        {"line_id": "Q_S4_BOOKSELLER.B5.1", "speaker": "Bookseller",
+         "text": "The books are still here. The Squad burned the ones they could find, but they never found the shelf behind the shelf.",
+         "direction": "Touching the hidden shelf. They burned what they could find, and they did not find this.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S4_BOOKSELLER.B5.2", "speaker": "Bookseller",
+         "text": "They burned the poetry first. They always burn the poetry first. That is how you know what they are afraid of.",
+         "direction": "Holding a book of poems. They burned the poetry first, and he kept it anyway.",
+         "status": SCRIPTED},
+    ],
+    "Q_S5_BEEKEEPER.B5": [
+        {"line_id": "Q_S5_BEEKEEPER.B5.1", "speaker": "Beekeeper",
+         "text": "The bees came back before the people did. That is how I knew the city was coming back too.",
+         "direction": "Watching the hives. The bees came back first, and she took it as a promise.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S5_BEEKEEPER.B5.2", "speaker": "Beekeeper",
+         "text": "Honey is the city, kept in a jar. Sweet, and made by something small that never stopped working.",
+         "direction": "Holding up a jar of honey. Sweet, and made by something small that never stopped.",
          "status": SCRIPTED},
     ],
 })

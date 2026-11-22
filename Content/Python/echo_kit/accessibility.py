@@ -79,6 +79,13 @@ SPEAKERS = {
     "Q_S3_BAKER.B5": "Baker",
     "Q_S4_GARDENER.B5": "Gardener",
     "Q_S5_CLOCK.B5": "Clockmaker",
+    # Hub deepening 5 (Nov 22, sprint 3 of the fifth 10).
+    "Q_S0_POSTMAN.B5": "Postman",
+    "Q_S1_SEAMSTRESS.B5": "Seamstress",
+    "Q_S2_LIGHTHOUSE.B5": "Lighthouse Keeper",
+    "Q_S3_RUNNER.B5": "Runner",
+    "Q_S4_BOOKSELLER.B5": "Bookseller",
+    "Q_S5_BEEKEEPER.B5": "Beekeeper",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -222,6 +229,12 @@ SUBTITLE_STYLE = {
                         "Florist": "#E8A0A0", "Photographer": "#B0B0B0",
                         "Doctor": "#9AC8E8", "Baker": "#E8C8A0",
                         "Gardener": "#A0D8A0", "Clockmaker": "#C9A227",
+                        # Hub deepening 5 speakers (Nov 22, sprint 3
+                        # of the fifth 10; colours reuse values
+                        # already used for other speakers).
+                        "Postman": "#D8D8A0", "Seamstress": "#E8A0A0",
+                        "Lighthouse Keeper": "#9AC8E8", "Runner": "#A0D8A0",
+                        "Bookseller": "#C9A227", "Beekeeper": "#E8B060",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",

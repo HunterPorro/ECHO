@@ -6,10 +6,10 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 2 of the fifth batch of 10):**
-66 local commits, nothing pushed via git. 876 campaign beats (928 in
-the data with the 52 Rivers interludes), 75 quests, 246 subtitled,
-217 VO beats / 435 lines (scripted only — no recording exists).
+**Current state (Nov 22, 2026, after sprint 3 of the fifth batch of 10):**
+67 local commits, nothing pushed via git. 912 campaign beats (964 in
+the data with the 52 Rivers interludes), 81 quests, 252 subtitled,
+223 VO beats / 447 lines (scripted only — no recording exists).
 102 sourced assets / 30 models / 14 HDRIs on disk under
 `Content/ECHO/Imported/` (~402 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (202 beats), 63 combat encounters,
@@ -237,7 +237,7 @@ what is NOT RUN).
   (`LS_Prologue_Unveiling`, `LS_Trial1_Flythrough`,
   `LS_Trial1_Shift`) already have MRQ presets from the original
   build.)
-- **VO recording** — all 217 VO beats / 435 lines are scripted,
+- **VO recording** — all 223 VO beats / 447 lines are scripted,
   none recorded.
 - **Trial 1 look**: `T1_LOOK` is `"night"` in the data; the script
   says 11 AM. That is Hunter's call, not yours (see
@@ -253,10 +253,10 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | Validator | What it guards |
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
-| `intro_validate.py` | Intro: 33 beats, 39 triggers, 75 quests, 10 timeline states |
+| `intro_validate.py` | Intro: 33 beats, 39 triggers, 81 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 129 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 876, subtitled 246, VO 217), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 683, intro 288, design 185, trial1 617, all 492, anchors 369, historic 1817, rivers 167) |
+| `audit6.py` | Counts vs docs (campaign 912, subtitled 252, VO 223), performance budgets, doc-count claims |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 1014, josh 683, intro 288, design 185, trial1 617, all 492, anchors 369, historic 1817, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat
@@ -278,7 +278,7 @@ to the generated material and warns. Find the key in
 uncomment its override line before the instance exists.
 
 **The build is slow** — bake lighting per map, not all maps at
-once; the hub is the heaviest map (900 actors, budget 950).
+once; the hub is the heaviest map (1014 actors, budget 1100).
 
 ## 9. First real screenshot
 

@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 876 beats total —
-intro 33, Trial 1 20, Trials 2–7 129, Josh arc 143, hub quests 230,
-anchors 52, historic 252, rescue 11, epilogue 6. 75 quests (45 hub + 30 historic).
-246 subtitled, 217 VO beats / 435 lines (scripted, no recording).
+Counts (Nov 22, 2026, all validated offline): 912 beats total —
+intro 33, Trial 1 20, Trials 2–7 129, Josh arc 143, hub quests 266,
+anchors 52, historic 252, rescue 11, epilogue 6. 81 quests (51 hub + 30 historic).
+252 subtitled, 223 VO beats / 447 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -220,6 +220,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD4-04 | Hub deepening 4 encounters: 8 new (flower seller, darkroom boy, ferryman's wife, clinic nurse, baker's boy, wall watcher, rooftop lookout, clockmaker's apprentice) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
 | HD4-05 | Hub deepening 4 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub4_lily` in S1, read `journal_hub4_key` at ch. E, open `conv_hub4_florist` in S0; check the Journal shows 64 Echoes / 53 journals / 68 conversations | NOT RUN |
 | HD4-06 | Hub deepening 4 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 201 beats / 403 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD5-01 | Hub deepening 5 quests: 6 new, 6 beats each | Play Q_S0_POSTMAN, Q_S1_SEAMSTRESS, Q_S2_LIGHTHOUSE, Q_S3_RUNNER, Q_S4_BOOKSELLER, Q_S5_BEEKEEPER end to end; check each has 6 beats and the hub consequence lands in the next state | NOT RUN |
+| HD5-02 | Hub deepening 5 quests are one per era | Check Q_S0_POSTMAN is S0-only, Q_S1_SEAMSTRESS S1-only, Q_S2_LIGHTHOUSE S2-only, Q_S3_RUNNER S3-only, Q_S4_BOOKSELLER S4-only, Q_S5_BEEKEEPER S5-only; the runner is the only FAR chain quest | NOT RUN |
+| HD5-03 | Hub deepening 5 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`postman_asked_letters`, `seamstress_asked_dress`, `lighthouse_asked_lamp`, `runner_asked_route`, `bookseller_asked_books`, `beekeeper_asked_bees`) and the follow-up line prints | NOT RUN |
+| HD5-04 | Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
+| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 73 Echoes / 62 journals / 78 conversations | NOT RUN |
+| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 52 beats, 5 maps

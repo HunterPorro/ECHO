@@ -477,6 +477,64 @@ QUESTS = [
                     "Wind the clock, and watch the face from the square"],
      "reward": "Story. The clock face, lit, and the city keeping its time again.",
      "expires_note": "The clock face is lit in S5; the city keeps its time again."},
+    # Hub deepening 5 (Nov 22, 2026, sprint 3 of the fifth 10): 6 new
+    # hub quests, 6 beats each, one per timeline era, fictional
+    # Lakemont givers, hub consequences. No trial content, no fixed
+    # points, no rescues. Only the runner's chain is FAR (+1 trust).
+    {"id": "Q_S0_POSTMAN", "chain": "World", "name": "The Postman's Round",
+     "giver": "The postman, Downtown post office", "available_in": ["S0"],
+     "summary": "The postman walks his round every day, even with the "
+                "wall up. The letters still go to every door in Downtown.",
+     "objectives": ["Reach the post office in Downtown",
+                    "Collect the letters and the parcel",
+                    "Walk the round, and watch the first letter arrive"],
+     "reward": "Story. The round, still running, and a letter that still arrives.",
+     "expires_note": "The round still runs in S1; a letter still arrives in S1."},
+    {"id": "Q_S1_SEAMSTRESS", "chain": "World", "name": "The Seamstress's Dress",
+     "giver": "The seamstress, Riverside tailor shop", "available_in": ["S1"],
+     "summary": "The seamstress keeps a wedding dress in the window, "
+                "for a wedding that never happened. She mends it still.",
+     "objectives": ["Reach the tailor shop in Riverside",
+                    "Collect thread and buttons",
+                    "Mend the dress, and watch the sign from the street"],
+     "reward": "Story. The dress, mended, and the shop's sign still hanging.",
+     "expires_note": "The tailor shop's sign still hangs in S1a."},
+    {"id": "Q_S2_LIGHTHOUSE", "chain": "World", "name": "The Lighthouse Lamp",
+     "giver": "The lighthouse keeper, Harbor lighthouse", "available_in": ["S2"],
+     "summary": "The lighthouse lamp is dark, but the keeper keeps the "
+                "oil ready. The ships do not care who is on the throne.",
+     "objectives": ["Reach the lighthouse in Harbor",
+                    "Collect lamp oil and a wick",
+                    "Ready the lamp, and watch the harbour from the cliff"],
+     "reward": "Story. The lamp, ready, and the light the harbour still trusts.",
+     "expires_note": "The lighthouse lamp still burns in S3."},
+    {"id": "Q_S3_RUNNER", "chain": "FAR", "name": "The Runner's Route",
+     "giver": "The runner, Riverside wall", "available_in": ["S3"],
+     "summary": "The runner carries messages past the patrol, twice a "
+                "day, along the wall. The codes are in his head.",
+     "objectives": ["Reach the wall in Riverside",
+                    "Collect the messages and the codes",
+                    "Run the route, and watch the safe house door from the alley"],
+     "reward": "Story. The route, still running, and the patrol that never looked down.",
+     "expires_note": "The runner's route still runs in S3a."},
+    {"id": "Q_S4_BOOKSELLER", "chain": "World", "name": "The Bookseller's Shelf",
+     "giver": "The bookseller, Downtown bookshop", "available_in": ["S4"],
+     "summary": "The Squad burned the books they could find, but they "
+                "never found the shelf behind the shelf. The poetry is still there.",
+     "objectives": ["Reach the bookshop in Downtown",
+                    "Collect the books and the ledger",
+                    "Hide the books, and watch the door from the square"],
+     "reward": "Story. The books, hidden, and a door that stays unlocked.",
+     "expires_note": "The bookshop's door stays unlocked in S5."},
+    {"id": "Q_S5_BEEKEEPER", "chain": "World", "name": "The Beekeeper's Hives",
+     "giver": "The beekeeper, Riverside rooftop", "available_in": ["S5"],
+     "summary": "The bees came back before the people did. The hives "
+                "stay on the roof, and the honey is the proof.",
+     "objectives": ["Reach the rooftop in Riverside",
+                    "Collect honey and wax",
+                    "Tend the hives, and watch the roof from the street"],
+     "reward": "Story. The beekeeper's hives, kept, and the city coming back.",
+     "expires_note": "The hives stay on the roof in S5."},
 ]
 
 
