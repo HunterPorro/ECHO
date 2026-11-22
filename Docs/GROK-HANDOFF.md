@@ -50,14 +50,14 @@ run has happened yet.
   only), accessibility (subtitles, 4 colour-blind modes, difficulty
   multipliers, high contrast, photosensitivity strict mode).
 - **Assets**: 108 sourced Poly Haven CC0 assets on disk (33 models,
-  15 HDRIs, ~424 MB in `Content/ECHO/Imported/`), catalogue 23/24,
+  15 HDRIs, ~428 MB in `Content/ECHO/Imported/`), catalogue 23/24,
   lighting rigs across the maps (`graphics_detail` 1/3/4/5/6/7/8/9/10),
   34 public-domain OGG/OGA files, 73 SFX events, 41 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), `Docs/qa-audit-14.md` (the QA audit:
+  `UR.write_checklist()`), `Docs/qa-audit-15.md` (the QA audit:
   what was checked, what is NOT RUN, top 10 in-engine risks),
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,

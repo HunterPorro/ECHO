@@ -5596,8 +5596,8 @@ def _qa_audit_13():
     if guide is not None:
         check("1032 campaign beats" in guide,
               "build guide header does not say 1032 campaign beats")
-        check("79 local commits" in guide,
-              "build guide header does not say 78 local commits")
+        check("80 local commits" in guide,
+              "build guide header does not say 79 local commits")
         check("74 puzzles" in guide,
               "build guide header does not say 74 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 67 beats" in guide,
@@ -5612,7 +5612,7 @@ def _qa_audit_13():
               "build guide §6 anchors row does not say 64 beats")
         check("full-campaign walk, 214 beats" in guide,
               "build guide §6 all row does not say 214 beats")
-        check("qa-audit-14.md" in guide,
+        check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
     if handoff is not None:
@@ -5621,10 +5621,10 @@ def _qa_audit_13():
         check("1,232 triggers" in handoff,
               "Grok handoff does not say 1,232 triggers")
         check("Every QA case (519" in handoff,
-              "Grok handoff does not say 510 QA cases")
+              "Grok handoff does not say 519 QA cases")
         check("253 dialogue beats, 510 options" in handoff,
               "Grok handoff does not say 253 dialogue beats / 510 options")
-        check("qa-audit-14.md" in handoff,
+        check("qa-audit-15.md" in handoff,
               "Grok handoff still references an older QA audit doc")
     qa = _read(os.path.join("Docs", "qa-playtest.md"))
     if qa is not None:
@@ -5679,11 +5679,11 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("79 local commits" in guide,
-              "build guide header does not say 78 local commits")
-        check("sprint 4 of the seventh batch" in guide,
-              "build guide header does not say sprint 3 of the seventh batch")
-        check("qa-audit-14.md" in guide,
+        check("80 local commits" in guide,
+              "build guide header does not say 79 local commits")
+        check("sprint 5 of the seventh batch" in guide,
+              "build guide header does not say sprint 4 of the seventh batch")
+        check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
     if handoff is not None:
@@ -5691,7 +5691,7 @@ def _qa_audit_14():
               "Grok handoff breakdown does not say anchors (64)")
         check("`graphics_detail` 1/3/4/5/6/7/8/9/10" in handoff,
               "Grok handoff graphics_detail list stops before pass 10")
-        check("qa-audit-14.md" in handoff,
+        check("qa-audit-15.md" in handoff,
               "Grok handoff still references an older QA audit doc")
     qa = _read(os.path.join("Docs", "qa-playtest.md"))
     if qa is not None:
@@ -5720,6 +5720,105 @@ def _qa_audit_14():
                 check(os.path.exists(os.path.join(repo, rel)),
                       "MANIFEST.json blue_ceramic_tile %s file missing: %s"
                       % (kind, rel))
+
+
+def _qa_audit_15():
+    """QA audit (sprint 5 of the seventh 10): audit 14's guard caught
+    the doc-string drift it was built for, but the audit-15 sweep
+    found stale prose in places no guard read yet — the editor
+    checklist's "build josh" step still said 647 actors (live josh
+    mock is 719 since Josh deepening 6) and its "menus + audio" step
+    still said 28 audio files (live 34 since audio deepening 5);
+    the build guide's §8 table still said subtitled 287 (live 293
+    since cinematics deepening 4) and mock counts josh 683 / design
+    185 (live 719 / 209); its §6 lighting sentence stopped at
+    graphics_detail5 while passes 6-10 exist; the import size was
+    ~424 MB in the guide and handoff and ~187 MB in the assets
+    checklist step 1 (live ~428 MB, 523 files); the QA doc had the
+    CN4/SP5 block twice (9 duplicated rows) and five case texts
+    quoting pre-sprint totals (VO-01 / VO2-01: 114 beats / 229 lines;
+    HD2-06 the same; CN3-06: all 23 sequences; AU4-05: 28 files /
+    35 cues / 67 SFX). This section checks those strings and that
+    the QA inventory has no duplicate case ids, so a future sprint
+    that moves a count must move the string too (or this fails). It
+    re-asserts the register-dependent puzzle/patrol pins (74 / 98,
+    7 "a" keys) and moves the _qa_audit_13/14 commit pins with the
+    commit count, per the audit-13 precedent. File reads skip with
+    a printed note, not a failure, when the doc is missing — e.g.
+    inside the editor (the audit-10 pattern).
+    """
+    print("-- qa audit 15: audit-15 sweep strings + QA inventory vs live counts --")
+    # register-dependent pins (post-register context, same as audit 13/14).
+    check(len(PZ.PUZZLES) == 74, "puzzles are %d, expected 74 (post-register)"
+          % len(PZ.PUZZLES))
+    for bid in ("B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a", "A2B.7b"):
+        check(bid in PZ.PUZZLES, "register-added puzzle %s missing from PUZZLES" % bid)
+    check(len(PT.PATROLS) == 98, "patrols are %d, expected 98 (post-register)"
+          % len(PT.PATROLS))
+    repo = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
+
+    def _read(name):
+        path = os.path.join(repo, name)
+        if not os.path.exists(path):
+            print("   (skipped: %s not found)" % name)
+            return None
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+
+    # Editor checklist: the two strings audit 12 did not cover.
+    steps = {s: e for s, _c, e in ET.checklist()}
+    check("719 actors" in steps["build josh"],
+          "checklist 'build josh' says %r, live josh mock pin is %d"
+          % (steps["build josh"], PF.STAGE_ACTORS["josh"]))
+    check("34 audio files" in steps["menus + audio"],
+          "checklist 'menus + audio' says %r, live sourced audio files are %d"
+          % (steps["menus + audio"], len(AU.SOURCED_AUDIO)))
+    guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
+    if guide is not None:
+        check("subtitled 293" in guide,
+              "build guide §8 audit6 row does not say subtitled 293")
+        check("josh 719" in guide and "design 209" in guide,
+              "build guide §8 mock_run row does not say josh 719 / design 209")
+        check("graphics detail 1/3/4/5/6/7/8/9/10" in guide,
+              "build guide §8 echo_validate row stops before graphics detail 10")
+        check("graphics_detail10.py" in guide,
+              "build guide §6 lighting sentence stops before graphics_detail10")
+        check("~428 MB" in guide,
+              "build guide does not say ~428 MB for the import folder")
+    handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
+    if handoff is not None:
+        check("~428 MB" in handoff,
+              "Grok handoff does not say ~428 MB for the import folder")
+    assets = _read(os.path.join("Docs", "ASSETS-SOURCED.md"))
+    if assets is not None:
+        check("after the tenth pass" in assets and "523 files" in assets,
+              "assets doc §1 totals do not reach the tenth pass (523 files)")
+        check("comes with it — ~428 MB" in assets,
+              "assets doc §4 step 1 does not say ~428 MB")
+    qa = _read(os.path.join("Docs", "qa-playtest.md"))
+    if qa is not None:
+        import re
+        lines = qa.splitlines()
+        vo01 = [l for l in lines if l.startswith("| VO-01 |")]
+        check(len(vo01) == 1 and "258 beats, 517 lines" in vo01[0],
+              "qa-playtest VO-01 does not say 258 beats, 517 lines")
+        vo201 = [l for l in lines if l.startswith("| VO2-01 |")]
+        check(len(vo201) == 1 and "258 beats / 517 lines" in vo201[0],
+              "qa-playtest VO2-01 does not say 258 beats / 517 lines")
+        hd206 = [l for l in lines if l.startswith("| HD2-06 |")]
+        check(len(hd206) == 1 and "covers the 6 new B5 dialogues" in hd206[0],
+              "qa-playtest HD2-06 still quotes the old VO totals")
+        cn306 = [l for l in lines if l.startswith("| CN3-06 |")]
+        check(len(cn306) == 1 and "23 sequences through deepening 3" in cn306[0],
+              "qa-playtest CN3-06 still says all 23 sequences")
+        au405 = [l for l in lines if l.startswith("| AU4-05 |")]
+        check(len(au405) == 1 and "34 files" in au405[0]
+              and "41 cues / 73 SFX / 34 files" in au405[0],
+              "qa-playtest AU4-05 does not say 34 files / 41 cues / 73 SFX")
+        ids = re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", qa)
+        check(len(ids) == 519 and len(set(ids)) == 519,
+              "qa-playtest.md has %d case rows, %d distinct — expected 519 / 519 (no duplicates)"
+              % (len(ids), len(set(ids))))
 
 
 def main():
@@ -5830,12 +5929,13 @@ def main():
     _qa_audit_12()
     _qa_audit_13()
     _qa_audit_14()
+    _qa_audit_15()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + combat deep 7 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + josh deepening 6 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3 + cinematics deepening 4")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + combat deep 7 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + josh deepening 6 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + qa audit 15 + cinematics deepening 3 + cinematics deepening 4")
     return 0
 
 

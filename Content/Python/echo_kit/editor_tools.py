@@ -122,7 +122,7 @@ def checklist():
         ("build hub", "ECHO_STAGES=hub python echo_build_all.py",
          "L_Hub_Lakemont, 1128 actors"),
         ("build josh", "ECHO_STAGES=josh python echo_build_all.py",
-         "5 Josh maps, 647 actors"),
+         "5 Josh maps, 719 actors"),
         ("build slice2", "ECHO_STAGES=slice2 python echo_build_all.py",
          "5 Josh maps (slice 2 plays ch. 7-11b on Riverside + Sewers, 67 beats in play order, vertical_slice_2.py)"),
         ("build slice3", "ECHO_STAGES=slice3 python echo_build_all.py",
@@ -146,7 +146,7 @@ def checklist():
         ("playtest josh", "PIE on L_Josh_Riverside",
          "josh director: D.start() / D.status()"),
         ("menus + audio", "from echo_kit import menus as MN, audio as AU; MN.validate_menus(); AU.validate_audio()",
-         "7 widgets spec'd, 8 screens, 28 audio files on disk, VO covers 258 beats"),
+         "7 widgets spec'd, 8 screens, 34 audio files on disk, VO covers 258 beats"),
         ("render draft", "ET.render_shot('LS_Intro_Funeral')",
          "MRQ Draft frames in Saved/MovieRenders/"),
     ]

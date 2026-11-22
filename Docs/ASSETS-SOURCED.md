@@ -274,7 +274,10 @@ model + 11 HDRI + 18 derived incl. `_generate.py` + 11 audio +
 `MANIFEST.json`). Total import folder after the seventh pass: **~345 MB, 430 files**
 (243 texture + 139 model + 12 HDRI + 18 derived incl. `_generate.py` + 17 audio +
 `MANIFEST.json`). The seventh pass alone added **26 files, ~23 MB** (18 texture +
-7 model + 1 HDRI), all md5/sha256-verified.
+7 model + 1 HDRI), all md5/sha256-verified. Total import folder
+after the tenth pass: **~428 MB, 523 files** (297 texture + 157
+model + 15 HDRI + 34 audio + 18 derived + 2 manifests, measured
+Nov 22, 2026).
 
 ## 2. Derived in-repo textures (made here, not downloaded)
 
@@ -323,7 +326,7 @@ Materials on Fab would still be better for the Echo reveal close-up.
 Do this once, in order. Nothing below was done on this VM.
 
 1. **Pull the repo** (this pass is local-only until pushed; the
-   `Content/ECHO/Imported/` folder comes with it — ~187 MB, so let
+   `Content/ECHO/Imported/` folder comes with it — ~428 MB, so let
    the pull finish).
 2. **Textures:** in the Content Browser, right-click
    `Content/ECHO/Imported/PolyHaven/Textures/<slug>/` → **Import**

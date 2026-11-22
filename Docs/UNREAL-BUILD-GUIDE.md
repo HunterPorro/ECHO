@@ -6,12 +6,12 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 4 of the seventh batch of 10 (cinematics/set pieces deepening 4):**
-79 local commits, nothing pushed via git. 1032 campaign beats (1084 in
+**Current state (Nov 22, 2026, after sprint 5 of the seventh batch of 10 (QA audit 15 + Unreal-ready pack refresh):**
+80 local commits, nothing pushed via git. 1032 campaign beats (1084 in
 the data with the 52 Rivers interludes), 92 quests, 293 subtitled,
 258 VO beats / 517 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
-`Content/ECHO/Imported/` (~424 MB), catalogue 23/24. Three vertical
+`Content/ECHO/Imported/` (~428 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (214 beats), 72 combat encounters,
 16 traversal routes, 74 puzzles, 29 cinematics, 16 set pieces.
 All offline validators pass; every QA case (519) is NOT RUN.
@@ -23,7 +23,7 @@ All offline validators pass; every QA case (519) is NOT RUN.
 - **Unreal Engine 5.8** (the `.uproject` targets 5.8; do not open it
   in 5.9+ and convert — the Python directors and the sequencer work
   were written against 5.8).
-- A Windows or Mac laptop with a GPU. The project is ~424 MB of
+- A Windows or Mac laptop with a GPU. The project is ~428 MB of
 imported assets plus the repo; a full lighting bake of the hub
   (`L_Hub_Lakemont`, 1128 mock actors, budget 1250) is the heaviest
   single step.
@@ -200,10 +200,13 @@ Full-campaign walk spec: `Docs/campaign-walk.md`. Combat deepening:
 `graphics_detail.py` / `graphics_detail3.py` /
 `graphics_detail4.py` / `graphics_detail5.py` (lighting rigs for
 17 + 10 + 10 maps plus the hero-map pass, time-of-day rigs, 30 + 44
-dressing items). Dressing placement:
+dressing items) and `graphics_detail6.py` / `graphics_detail7.py` /
+`graphics_detail8.py` / `graphics_detail9.py` /
+`graphics_detail10.py` (9 + 7 + 5 + 5 + 5 lighting-polish entries,
+30 dressing items each). Dressing placement:
 `visual_design.py` catalogue (23/24 materials) and the
 `ECHO.Dress.<map>.<label>` tags. QA audit for this pack:
-`Docs/qa-audit-14.md` (top 10 in-engine risks, what was checked,
+`Docs/qa-audit-15.md` (top 10 in-engine risks, what was checked,
 what is NOT RUN).
 
 ## 7. What is NOT built yet (do not expect these to work)
@@ -255,11 +258,11 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 
 | Validator | What it guards |
 |---|---|
-| `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
+| `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4/5/6/7/8/9/10, unreal ready |
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 92 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 149 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 1032, subtitled 287, VO 258), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 654, hub 1128, josh 683, intro 288, design 185, trial1 617, all 492, anchors 405, historic 2112, rivers 167) |
+| `audit6.py` | Counts vs docs (campaign 1032, subtitled 293, VO 258), performance budgets, doc-count claims |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 654, hub 1128, josh 719, intro 288, design 209, trial1 617, all 492, anchors 405, historic 2112, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat

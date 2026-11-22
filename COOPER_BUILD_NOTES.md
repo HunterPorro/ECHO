@@ -6110,3 +6110,101 @@ sourced assets and create the 108 Material Instances; run the 12
 Blender scripts and import the FBX props; MetaHumans, Echo car mesh,
 weapon meshes, NPC Blueprints, UMG save-slot screens, VO recording.
 Everything in "Still needs the laptop" from §82 still stands.
+
+
+## §84 — Sprint 5 of the seventh 10: QA audit 15 + Unreal-ready pack refresh (Nov 22, 2026)
+
+Audit + docs + pack refresh only — no new beats, quests, maps, or assets.
+8 stale claims fixed, all in places no guard read, plus a duplicated QA
+block and two stale failure messages inside the guards themselves.
+
+**Drift found and fixed:**
+1. `editor_tools.py` checklist "build josh" still said "647 actors"
+   (live josh mock 719 since Josh deepening 6) — now "5 Josh maps,
+   719 actors". Audit 12 checked the checklist's hub actors, anchor
+   beats, cinematics and VO beats, but not the josh step or the audio
+   file count.
+2. Same checklist "menus + audio" still said "28 audio files on disk"
+   (live 34 since audio deepening 5) — now "34 audio files on disk".
+3. Build guide §8 table: audit6 row "subtitled 287" → 293 (cinematics
+   deepening 4 added 6 narration captions); mock_run row "josh 683,
+   design 185" → 719 / 209. §8 echo_validate row "graphics detail
+   1/3/4" → 1/3/4/5/6/7/8/9/10. §6 lighting sentence stopped at
+   graphics_detail5 — now names passes 6–10 (9 + 7 + 5 + 5 + 5
+   lighting-polish entries, 30 dressing items each, measured live).
+4. Import-folder size: "~424 MB" in the guide header + §0 and the
+   handoff, "~187 MB" in the assets checklist step 1 — live `du -sh`
+   is ~428 MB, 523 files (297 texture + 157 model + 15 HDRI + 34
+   audio + 18 derived + 2 manifests). Assets doc §1 totals paragraph
+   stopped at the seventh pass (~345 MB, 430 files); it now carries
+   the tenth-pass total too. The §1 per-pass lines are dated logs and
+   were left alone.
+5. `Docs/qa-playtest.md` had the CN4/SP5 block twice (lines 691–699
+   and 700–708): 528 case rows, 519 distinct ids. The validator's pin
+   counts distinct ids, so it passed with the duplication in place.
+   Second copy deleted; now 519 rows / 519 distinct, 0 duplicates.
+6. QA case texts quoting pre-sprint totals: VO-01 and VO2-01 "114
+   beats, 229 lines" → 258 / 517; HD2-06 re-scoped to "covers the 6
+   new B5 dialogues"; CN3-06 re-scoped to "the 23 sequences through
+   deepening 3"; AU4-05 "28 files ... 35 cues / 67 SFX / 28 files" →
+   "34 files ... 41 cues / 73 SFX / 34 files". The SHA-1 claim in
+   AU4-05 is untouched (still true).
+7. Guard messages themselves: `_qa_audit_13` checked "79 local
+   commits" but its message said 78, and its handoff message said
+   "510 QA cases" while checking 519. Both now name the count the
+   check pins.
+
+**Guard added:** `echo_validate._qa_audit_15` checks the checklist
+strings (josh 719, 34 audio files), the guide §8 rows (subtitled 293,
+josh 719 / design 209, graphics detail list to 10), the guide §6
+lighting list (reaches graphics_detail10), ~428 MB in the guide /
+handoff / assets checklist, the assets §1 tenth-pass totals (523
+files), the QA case texts (VO-01, VO2-01, HD2-06, CN3-06, AU4-05),
+and 519 QA rows with 519 distinct ids. It re-asserts the
+register-dependent puzzle/patrol pins (74 / 98, 7 "a" keys). The
+`_qa_audit_13` / `_qa_audit_14` commit pins moved 79 → 80, the sprint
+string to "sprint 5 of the seventh batch", and all "qa-audit-14.md"
+references in the guards and the pack to qa-audit-15.md. New
+`Docs/qa-audit-15.md` (supersedes audit 14 as the state of record).
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (incl. new `_qa_audit_15`);
+`intro_validate.py` OK (33 beats, 39 triggers, 92 quests);
+`campaign_walk.py` PASSED (214 beats, ending The Witness);
+`Kit/tools/mock_run.py --all` 0 failures (per-stage: intro 288, hub
+1128, josh 719, trials 654, anchors 405, historic 2112, trial1 617,
+rivers 167, design 209 assets-existing / 121 assets-new, slice 905,
+slice2 719, slice3 719, ripple 728/729);
+`audit6.py` main() exit 0, 0 FIX / 18 notes; `deepen` / `deepen3` /
+`deepen4` / `deepen5` / `deepen6` / `hub_life` / `systems_deep`
+validators all PASSED; slices PASSED (53 / 67 / 35); combat fairness,
+audio mix, Josh continuity, cinematics continuity, trials difficulty,
+hub economy, unreal_ready all `[]` — no errors.
+
+**Counts after this tranche (all re-measured live, unchanged — audit
+sprint):** 1,032 campaign beats (1,084 in the data with the 52 Rivers
+interludes), 1,232 triggers, 92 quests (57 hub + 35 historic), 253
+dialogue beats / 510 options, 293 subtitled, 258 VO beats / 517
+lines, 155 Josh beats, 24 ending lenses, 83 journals, 74 puzzles,
+98 patrols, 72 combat encounters, 14 weapons, 29 cinematics, 16 set
+pieces, 16 camera rails, 4 state machines, 108 texture keys / 33
+models / 15 HDRIs, 34 audio files / 73 SFX / 41 music cues, save v6,
+**519 QA cases all NOT RUN** (except 2 BLOCKED open-decision rows).
+Budgets: josh 719/750, design 209/250, anchors 405/450, historic
+2112/2200, hub 1128/1250.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** push all 80 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through 831bb2b — a fresh
+bundle is due after the seventh batch, on Hunter's go); play the QA
+cases in PIE (all NOT RUN, including the 9 new CN4/SP5 rows now
+deduplicated); import the 108 sourced assets and create the 108
+Material Instances; run the 12 Blender scripts and import the FBX
+props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
+save-slot screens, VO recording. Everything in "Still needs the
+laptop" from §82 still stands.
