@@ -4309,3 +4309,67 @@ from §59 still stands.
 - **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
   name, save-Ava/Isabella branching, ending-lens gating, no 1939 Germany
   content. No Unreal run, PIE, MRQ render, or in-engine screenshot.
+
+## §64 — Sprint 10 of the third 10: QA audit + Unreal-ready pack refresh (Nov 22, 2026)
+
+- **No vacuous pin this time.** `performance.STAGE_ACTORS`,
+  `audit6.MEASURED_MOCK`, and live `mock_run.py` agree exactly for
+  all 10 guarded stages (all 492, intro 288, hub 900, josh 647,
+  trials 590, anchors 369, design 161 = 88 dressing + 73 cameras,
+  historic 1522, trial1 617, rivers 167), and the map budget rows
+  agree too (hub 900/950, rivers office 167/200). The audit-11
+  all-stages guard worked. `echo_validate` PASSED on the first run;
+  audit6 18 findings, 0 FIX, 18 notes.
+- **But the same drift pattern was alive in prose no validator
+  reads.** `editor_tools.py` checklist / stage strings had drifted
+  silently: "70 MIs to create" (pack is 90 since graphics pass 7),
+  "L_Hub_Lakemont, 786 actors" (live hub mock is 900 since hub
+  deepening 4), "5 anchor/rescue maps, 57 beats" (52 + 11 = 63),
+  "Josh arc maps (93 beats, 5 maps)" (Josh is 131 since deepening
+  4), plus design_cine still saying "The three new cinematics" and
+  the cinematics step naming 5 of 17 sequences. All fixed to the
+  live numbers: 90 MIs, 900 actors, 63 beats, 131 beats,
+  17 sequences / MRQ specs for all 17.
+- **Guard added:** `echo_validate._qa_audit_12` checks each of those
+  strings against the live count it names (Josh beats, anchor+rescue
+  beats, hub pin, sourced-key count, cinematic count, VO beats). A
+  future sprint that moves a count must move the string too. The hub
+  check reads the `STAGE_ACTORS` pin, itself guarded live by
+  `_qa_audit_11` — the string is only as true as the pin.
+- **Stale current-state claims fixed:** UNREAL-BUILD-GUIDE header
+  (sprint 9, 58 commits), §6 slice 2 55 → 60 beats, slice 3 30 → 33,
+  full walk 178 → 190, §7 VO 195/391 → 202/405, §8 audit6 subtitled
+  214 → 223, audit ref → qa-audit-12. GROK-HANDOFF QA cases 318 →
+  388, MRQ presets "11 cinematics" → 17, audit ref → qa-audit-12
+  (two places). audit6 doc-counts label editor_tools :147 → :149
+  (the string sits on line 149; pre-existing 2-line label drift,
+  the check never read the file).
+- **QA-case pin verified, not moved:** the validator's regex count
+  of `Docs/qa-playtest.md` is **388 distinct case ids**, matching
+  the pin; no PASS/FAIL recorded anywhere. New families since
+  audit 11: CD5 9, D7 8, CN2 6, JD4 6, TD4 6, AD4 6, EL4 6, SV3 6,
+  HD4 6, AU3 6, SP3 3, DF3 2, WP3 2.
+- **Walk re-measured:** 190 beats, 25 chapters, **63 dialogue
+  picks** (not 53 — sprint 5's choices moved it; audit 11's number
+  was stale), 12 puzzles, 5 live ripples, ending The Witness.
+  Slices 53 / 60 / 33. Ripple mock 728 existing / 729 new (same
+  1-actor ISM variant as audit 11).
+- **New doc `Docs/qa-audit-12.md`:** what was checked, what passed,
+  what is NOT RUN, what still needs Hunter's laptop, top 10
+  in-engine risks — #1 still nothing ever run in Unreal, #2 the 90
+  missing Material Instances, #3 no MetaHuman cast/animations, #9
+  the undecided finale (Q1 open, Trials 2–7 targets unapproved,
+  18 lenses, newest three on second options), #10 save v6's
+  untested slot / quick-save / integrity-report edges.
+- **Totals now:** 824 campaign beats (876 in data with 52 Rivers),
+  988 triggers, 70 quests, 197 dialogue / 398 options, 223
+  subtitled, 202 VO / 405 lines, 58 puzzles, 88 patrols,
+  54 combat encounters, 11 weapons, 17 cinematics, 10 set pieces,
+  10 camera rails, 18 lenses, 31 narration captions, 90 texture
+  keys / 24 models / 12 HDRIs (~355 MB, 436 files), 22 audio files
+  / 61 SFX / 29 music cues, save v6, 388 QA cases all NOT RUN.
+- **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+  High name, save-Ava/Isabella branching, ending-lens gating, no
+  1939 Germany content. No Unreal run, PIE, MRQ render, or
+  in-engine screenshot. Fresh bundle due right after this sprint,
+  per Hunter's Nov 22 instruction — handled by the parent, not here.

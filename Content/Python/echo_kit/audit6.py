@@ -1044,7 +1044,7 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
          subtitled == 223 and len(ALL_DIALOGUE) == 197,
          "measured %d subtitled / %d dialogue beats"
          % (subtitled, len(ALL_DIALOGUE))),
-        ("Content/Python/echo_kit/editor_tools.py:147", "VO covers 202 beats",
+        ("Content/Python/echo_kit/editor_tools.py:149", "VO covers 202 beats",
          vo_beats == 202, "measured %d VO beats" % vo_beats),
         ("Docs/intro-plan.md", "33 beats, 39 triggers (intro)",
          len(IB.BEATS) == 33 and len(IB.TRIGGERS) == 39,
@@ -1080,7 +1080,7 @@ def _doc_counts(subtitled, vo_beats, vo_lines):
     finding("NOTE", "doc-counts",
             "COOPER_BUILD_NOTES.md now has sections for Sprints 4-5 of "
             "10 (§38 combat/weapons/difficulty, §39 traversal/puzzles); "
-            "its latest section is §63 (824 beats, sprint 9 of the third 10). The "
+            "its latest section is §64 (824 beats, sprint 10 of the third 10). The "
             "notes file is a dated log, so older sections keep their "
             "at-the-time totals — only the latest section is current.")
 

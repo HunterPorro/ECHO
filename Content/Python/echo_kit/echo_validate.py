@@ -4386,6 +4386,45 @@ def _josh_deep4():
           "JE.1b gained a lighting entry — the gala has no light label to boost")
 
 
+
+def _qa_audit_12():
+    """QA audit (sprint 10 of the third 10): the editor checklist strings
+    are human-readable count claims, and nothing checked them — this
+    audit found four stale ones (70 MIs, 786 hub actors, 57 anchor
+    beats, 93 Josh beats) that had drifted silently while every
+    validator passed, the same vacuous shape as the audit-10/11 pin
+    drift but in prose instead of pins. This section checks each
+    checklist / stage string against the live count it names, so a
+    future sprint that moves a count must move the string too (or this
+    fails). The hub pin is the STAGE_ACTORS pin, itself guarded live
+    by _qa_audit_11 — the string is only as true as the pin.
+    """
+    print("-- qa audit 12: editor checklist strings vs live counts --")
+    stages = {s: d for s, _m, _v, d in ET.STAGES}
+    check("%d beats" % len(JB.BEATS) in stages["josh"],
+          "STAGES josh says %r, live Josh beats are %d"
+          % (stages["josh"], len(JB.BEATS)))
+    check("17 sequences" in stages["design_cine"],
+          "STAGES design_cine says %r, live cinematics are %d"
+          % (stages["design_cine"], len(CIN.SEQUENCES)))
+    steps = {s: e for s, _c, e in ET.checklist()}
+    check("%d MIs" % len(AS.SOURCED_ASSETS) in steps["unreal ready"],
+          "checklist 'unreal ready' says %r, live sourced keys are %d"
+          % (steps["unreal ready"], len(AS.SOURCED_ASSETS)))
+    check("%d actors" % PF.STAGE_ACTORS["hub"] in steps["build hub"],
+          "checklist 'build hub' says %r, live hub mock pin is %d"
+          % (steps["build hub"], PF.STAGE_ACTORS["hub"]))
+    check("%d beats" % (len(AB.BEATS) + len(RB.BEATS)) in steps["build anchors"],
+          "checklist 'build anchors' says %r, live anchor+rescue beats are %d"
+          % (steps["build anchors"], len(AB.BEATS) + len(RB.BEATS)))
+    check("17 sequences" in steps["cinematics"],
+          "checklist 'cinematics' says %r, live cinematics are %d"
+          % (steps["cinematics"], len(CIN.SEQUENCES)))
+    check("VO covers %d beats" % len(VOS.VO_SCRIPT) in steps["menus + audio"],
+          "checklist 'menus + audio' says %r, live VO beats are %d"
+          % (steps["menus + audio"], len(VOS.VO_SCRIPT)))
+
+
 def main():
     print("== echo_validate: full playable game ==")
     DP.register()
@@ -4476,12 +4515,13 @@ def main():
     _josh_deep4()
     _qa_audit_10()
     _qa_audit_11()
+    _qa_audit_12()
     if FAILURES:
         print("FAILED (%d):" % len(FAILURES))
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12")
     return 0
 
 

@@ -57,12 +57,12 @@ run has happened yet.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
   (`UR.report()`, `UR.missing_material_instances()`,
-  `UR.write_checklist()`), `Docs/qa-audit-11.md` (the QA audit:
+  `UR.write_checklist()`), `Docs/qa-audit-12.md` (the QA audit:
   what was checked, what is NOT RUN, top 10 in-engine risks),
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (318 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (388 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)
@@ -80,7 +80,7 @@ run has happened yet.
    + laser, elevator car, `BP_Convoy`, `BP_RiversCar`,
    `BP_GetawayCar`** — specs/scaffolds only.
 4. **MetaHuman cast, Echo car mesh, Fab downloads, MRQ presets**
-   for the 11 cinematics, **VO recording**.
+   for the 17 cinematics, **VO recording**.
 5. **Playtests**: run every QA case in `Docs/qa-playtest.md` in PIE
    and fix what fails. The validators are the arbiter offline; PIE
    is the arbiter in-engine.
@@ -150,7 +150,7 @@ run has happened yet.
 5. `Docs/vertical-slice.md` — slice 1, your first target.
 6. `Docs/design-doc.md` — the story, timeline states S0–S5, Q1–Q10.
 7. `Docs/qa-playtest.md` — every QA case; all NOT RUN.
-8. `Docs/qa-audit-11.md` — the QA audit: what was checked, what
+8. `Docs/qa-audit-12.md` — the QA audit: what was checked, what
    is NOT RUN, and the top 10 in-engine risks.
 9. `Docs/design-realism.md` + `Docs/design-realism-4.md` — the
    visual bar (lighting, dressing, HDRI, measured stand-ins).
