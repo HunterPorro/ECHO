@@ -134,9 +134,10 @@ MAP_BUDGET = {
 
 # Stage totals, as mock_run reports them (the numbers the validator
 # checks against the stage modules, not per-map). "design" is spawned
-# actors: 88 dressing items + 49 cameras = 137 (cameras grew 23 -> 49
-# with the cinematics deepening in sprint 1 of 10; the old 111 pin was
-# 88 + 23). Trials / anchors / historic were re-measured in the QA
+# actors: 88 dressing items + 73 cameras = 161 (cameras grew 49 -> 73
+# with cinematics deepening 2 in sprint 9 of the third 10: 6 new
+# sequences x 4 shots; the old 137 pin was 88 + 49). Trials / anchors
+# / historic were re-measured in the QA
 # audit (sprint 10 of 10): trials 479 -> 518 (trials deepening 2),
 # anchors 312 -> 333 (anchors deepening 2), historic 926 -> 932
 # (H11-H15), historic 932 -> 1227 (H16-H20, sprint 1 of the second 10),
@@ -153,10 +154,10 @@ MAP_BUDGET = {
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
 STAGE_ACTORS = {"intro": 288, "hub": 900, "josh": 647, "trials": 590,
-                "anchors": 369, "design": 137, "all": 492,
+                "anchors": 369, "design": 161, "all": 492,
                 "historic": 1522, "trial1": 617, "rivers": 167}
 STAGE_BUDGETS = {"intro": 400, "hub": 950, "josh": 700, "trials": 600,
-                 "anchors": 400, "design": 150, "all": 600,
+                 "anchors": 400, "design": 200, "all": 600,
                  "historic": 1600, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).

@@ -95,3 +95,99 @@ machines offline.
   the CineCameraActors on the rails (QA cases SP2-01–SP2-03).
 - No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
   exists for any of this — data + validators only, as before.
+
+
+## Cinematics deepening 2 — 6 new sequences + 3 new set pieces (Nov 22, 2026)
+
+Sprint 9 of the third 10. The first deepening covered ch. 2, 6b, 9, 12,
+14 and 17; this one covers what that pass could not reach: the five
+new H21–H25 historic quests (each gets a field-arrival establishing
+shot) and RV7's ledger decision.
+
+## The six new sequences
+
+All in `cinematics.SEQUENCES` (17 total now). Shot rules are the same
+as before (validator-enforced): shots contiguous from frame 0, every
+camera and target inside the map bounds, focal 14–200 mm, f-stop
+1.2–16, moves static / dolly / crane / arc / handheld. Each sequence
+also has a `CINE_META` entry (music cue from `audio.MUSIC_CUES`,
+narration subtitle beat from `accessibility.NARRATION` — 10 new
+captions were added for this pass, narration total 21 → 31, subtitled
+beats 214 → 223; RV7B.3 is the fifth beat that carries both a dialogue
+line and a narration caption) and an MRQ preset spec in
+`cinematics.MRQ_PRESET_SPECS`.
+
+| Sequence | Ch / beat | Map | Frames / shots | Music cue | Subtitle beat |
+|---|---|---|---|---|---|
+| `LS_Historic_Frombork` | 13b / H21B.1 | `L_Historic_Frombork1543` | 384 / 4 | copernicus | H21B.1 |
+| `LS_Historic_Brno` | 13b / H22B.1 | `L_Historic_Brno1865` | 384 / 4 | mendel | H22B.1 |
+| `LS_Historic_Paris` | 13b / H23B.1 | `L_Historic_Paris1885` | 384 / 4 | pasteur | H23B.1 |
+| `LS_Historic_Gombe` | 13b / H24B.1 | `L_Historic_Gombe1960` | 384 / 4 | goodall | H24B.1 |
+| `LS_Historic_SilverSpring` | 13b / H25B.1 | `L_Historic_SilverSpring1962` | 384 / 4 | carson | H25B.1 |
+| `LS_Rivers_Ledger` | 18 / RV7B.3 | `L_Rivers_Office` | 384 / 4 | rivers | RV7B.3 |
+
+Shot lists:
+
+- **Frombork** — tower crane, study dolly, manuscript (85 mm, Copernicus),
+  astrolabe. The book is the reason the Squad is here.
+- **Brno** — garden crane, beds dolly, notebook (85 mm, Mendel), ratio.
+  A notebook, counted by hand, is a target.
+- **Paris** — lab crane, vial (50 mm, Pasteur), flask (85 mm), needle
+  dolly. The boy (Joseph Meister, 9) is never shown and never in danger
+  on camera — the cinematic holds on Pasteur and the glass, never on
+  him. Validator-enforced: no Paris shot focuses him.
+- **Gombe** — forest crane, clearing dolly, mound (50 mm, Jane), grass
+  blade (85 mm). A tool, stripped, is a target.
+- **Silver Spring** — study crane, desk dolly, manuscript (85 mm, Carson),
+  robin. The robin is a found object from the beat data (H25B.3
+  flicker), shown still — never a staged killing.
+- **Rivers Ledger** — office crane, desk dolly, ledger (85 mm, Rivers),
+  window. The burn-or-keep choice is gameplay (RV7B.3), not staged:
+  the sequence holds on the ledger, never on a fire. It never shows
+  Miami and never decides Q1 (who fires, design-doc Q1, unresolved,
+  Hunter's call) — RV7B.8's return to ch. 18 is gameplay, not staged
+  here. That is the deliberate reading of the brief's "one cinematic
+  for RV7's return": the return itself stays gameplay, the cinematic
+  is the decision that sends him back.
+
+## The three new set pieces
+
+All in `setpieces.PIECES` (10 total now) and `CAMERA_RAILS` (10 total).
+Each new piece carries a `fail` field — the condition and the
+checkpoint reset — which the validator requires. A fail never kills
+the player: it resets to the piece's beat checkpoint.
+
+| Piece | Beat / map | Fail state |
+|---|---|---|
+| `gombe_mound` | H24B.4 / `L_Historic_Gombe1960` | spotted by the Squad's agent → reset to the H24B.4 checkpoint, back behind the trees |
+| `courthouse_swap` | T5B.3 / `L_Trial5_Courthouse1980s` | the clerk turns → reset to the T5B.3 checkpoint, back behind the archive shelf |
+| `ledger_hold` | RV7B.4 / `L_Rivers_Office` | the phone rings → reset to the RV7B.4 checkpoint, back at the desk |
+
+One new state machine, same shape as `PortalSurge` / `BreachRun`:
+
+- **`TermiteWatch`** (Gombe mound): watch → hold → move. Move before
+  the hold and hold before the watch are refused; `spotted()` resets
+  to watch, resets +1. The other two pieces are pure event lists, like
+  `bridge_van` — no machine needed.
+
+The validator now checks camera rails and set-piece beats against the
+intro + Josh + trials + historic + rivers bounds/beat tables
+(previously intro + Josh + trials only — a historic or Rivers piece
+would have failed as "unknown map" / "unknown beat"), and plays all
+three new pieces plus the TermiteWatch offline.
+
+Design-stage consequence, measured live: each new sequence is 4 shots,
+so the design mock grows 137 → 161 actors (88 dressing + 73 cameras),
+which outgrew the 150 budget — budget raised to 200 (hub precedent).
+The `_qa_audit_11` live re-run guards this pin.
+
+## What still needs the laptop
+
+- Build all 17 sequences in the editor (`ET.build_cinematics()`),
+  create the 17 MRQ presets from the specs, render each Draft, and
+  judge framing / focus / lighting in the renders (QA cases CN2-01–CN2-06).
+- Build the 3 new pieces in PIE with their camera rails, Chaos
+  destruction geometry for the mound / archive door / desk, and the
+  CineCameraActors on the rails (QA cases SP3-01–SP3-03).
+- No Unreal Editor run, PIE, MRQ render, or in-engine screenshot
+  exists for any of this — data + validators only, as before.

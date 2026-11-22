@@ -4261,3 +4261,51 @@ from §59 still stands.
 **NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still open. Miami High name, save-Ava/Isabella branching untouched. No 1939 Germany content. No re-order or gating of ending lenses. No VO recorded. The epilogue does not read the RV7 flags yet (same as RV1–RV6 — a future decision, not built here). No key binding for quick-save is specified — the UMG save screen owns the binding.
 
 **Still needs the laptop:** push all local commits from his laptop (57 commits after this one, HEAD will be the RV7/save-deepening-3 commit; no push has ever succeeded from this VM, and the old bundle only covers through 80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle is due after the third batch, per Hunter Nov 22); play RV3-07–RV3-12 and SV3-01–SV3-06 in PIE (all NOT RUN); MetaHuman cast, Echo car mesh, weapon meshes, NPC Blueprints, UMG save-slot screens (including the quick slot + slot labels), MRQ presets, VO recording. Everything in "Still needs the laptop" from §61 still stands.
+
+## §63 — Cinematics + set pieces deepening 2 (Nov 22, 2026, sprint 9 of the third 10)
+
+- **6 new cinematics (11 → 17 sequences, 49 → 73 cameras):** one field-arrival
+  establishing shot per H21–H25 quest (Frombork / Brno / Paris / Gombe /
+  Silver Spring, each 384 frames / 4 shots, music cues copernicus / mendel /
+  pasteur / goodall / carson, subtitle beats H21B.1–H25B.1) plus
+  `LS_Rivers_Ledger` (RV7B.3, office, rivers cue, 384/4). Each has a
+  `CINE_META` entry and an MRQ preset spec (MRQ_<name>_1080p_Draft,
+  1920×1080, 24 fps, EXR, burn-in — specs, not existing presets).
+  `validate_cinematics` now checks historic + rivers map bounds too
+  (previously intro + Josh + trials only).
+- **Rules kept, validator-enforced:** no new sequence shows Miami or decides
+  Q1 — the Rivers cinematic is the ledger decision in the office, not the
+  RV7B.8 return to ch. 18 (the return stays gameplay; that is the deliberate
+  reading of the brief's "one cinematic for RV7's return"). The Paris
+  cinematic never shows Joseph Meister (9) and no shot focuses him; the
+  Silver Spring robin is a found object from H25B.3, shown still, never a
+  staged killing.
+- **10 new narration captions (21 → 31):** H21B.1–H25B.1, RV7B.3, H24B.4,
+  T5B.3, RV7B.4, RV7B.6. Subtitled beats 214 → 223 (RV7B.3 is the fifth
+  beat carrying both a dialogue line and a narration caption:
+  197 + 31 − 5 = 223, re-measured live).
+- **3 new set pieces (7 → 10) + 3 camera rails (7 → 10):** `gombe_mound`
+  (H24B.4), `courthouse_swap` (T5B.3), `ledger_hold` (RV7B.4) — each with
+  a `fail` field (checkpoint reset, never a death). One new state machine,
+  `TermiteWatch` (watch → hold → move, spotted resets), same shape as
+  PortalSurge / BreachRun; the other two are pure event lists like
+  `bridge_van`. The ledger burn itself is never staged (signature, never a
+  scene — the piece's note says so). `validate_setpieces` now checks
+  historic + rivers bounds/beat tables too.
+- **Design-stage consequence, measured live:** 6 sequences × 4 shots = 24
+  new cameras, so the design mock grows 137 → 161 actors (88 dressing +
+  73 cameras), which outgrew the 150 budget — budget raised to 200 (hub
+  precedent). Pins moved together per the audit-11 guard:
+  `performance.STAGE_ACTORS` / `STAGE_BUDGETS`, `audit6.MEASURED_MOCK`
+  (also fixed its stale "88 dressing + 23 cameras = 111" message), and
+  `echo_validate._performance` (161, 200, True). Re-measured, not added.
+- **QA cases 379 → 388:** CN2-01–CN2-06 + SP3-01–SP3-03, all NOT RUN.
+  CN-06 re-pinned to 17 presets.
+- **Totals now:** 17 cinematics, 10 set pieces, 10 camera rails, 3 state
+  machines (ConvoyChase, PortalSurge, BreachRun, TermiteWatch — four
+  machines total), 31 narration captions, 223 subtitled beats. No beats,
+  maps, chapters, ripples, or gameplay added; campaign still 824 beats
+  (876 in data), full-campaign walk still 190 beats ending The Witness.
+- **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+  name, save-Ava/Isabella branching, ending-lens gating, no 1939 Germany
+  content. No Unreal run, PIE, MRQ render, or in-engine screenshot.

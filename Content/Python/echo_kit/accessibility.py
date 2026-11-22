@@ -160,6 +160,18 @@ NARRATION = {
     "J16.2": "[The glass elevator, under fire. Duck the waves, pick a floor.]",
     "J17.4": "[The portal spins up. Dylan in, Charlie hesitating, Josh jumping.]",
     "J19.4": "[The library, in slow motion. Then black. The outcome is not decided.]",
+    # Cinematics deepening 2 (sprint 9 of the third 10): one caption per
+    # new sequence (6), plus one per new set piece (3), plus RV7B.6.
+    "H21B.1": "[Frombork, 1543. A tower, a book, and a canon who has moved the Earth.]",
+    "H22B.1": "[Brno, 1865. A garden, a notebook, and a monk who has counted the world.]",
+    "H23B.1": "[Paris, 1885. A laboratory, a vial, and a chemist who has tamed a disease.]",
+    "H24B.1": "[Gombe, 1960. A forest, a mound, and a woman who watches chimpanzees.]",
+    "H25B.1": "[Silver Spring, 1962. A study, a manuscript, and a woman who has counted the silence.]",
+    "RV7B.3": "[The files. Burn them, and the names are ash. Keep the ledger, and the names stay on paper.]",
+    "H24B.4": "[What the chimps do, and what it proves. The tool is the reason the Squad is here.]",
+    "T5B.3": "[Two files. The ruling, and her notes. Swap both.]",
+    "RV7B.4": "[Pick the file that must not survive. The roster is set aside. The names are the file that matters.]",
+    "RV7B.6": "[Timeline Sight. The Squad, on the wall — the ones you disbanded, or kept.]",
 }
 
 # Caption style. Speaker colours are chosen to survive the three
@@ -617,11 +629,13 @@ def validate_accessibility():
     for sp in sorted(speakers):
         if sp not in SUBTITLE_STYLE["speaker_colours"] and sp != "narrator":
             errors.append("speaker %s has no subtitle colour" % sp)
-    # Narration beats are real beats in the beat tables.
+    # Narration beats are real beats in the beat tables. (Historic,
+    # rescue and epilogue beats count too — the check previously only
+    # listed IB/QB/JB/TRB/AB/TB/RVB, so the H21-H25 captions failed it.)
     from . import rivers_beats as RVB
     from . import trial1_beats as TB
     all_beats = set()
-    for mod in (IB, QB, JB, TRB, AB, TB, RVB):
+    for mod in (IB, QB, JB, TRB, AB, TB, RVB, HB, RB, EP):
         beats = getattr(mod, "BEATS", None)
         if beats:
             all_beats |= {b["id"] for b in beats}

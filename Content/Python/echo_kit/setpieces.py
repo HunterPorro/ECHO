@@ -76,6 +76,24 @@ CAMERA_RAILS = {
                 "guards breach and the portal spins up.",
         "waypoints": [(2000, -500, 300), (2300, -200, 300), (2500, 0, 300)],
     },
+    "gombe_mound_cam": {
+        "map": "L_Historic_Gombe1960",
+        "note": "H24: tracks the clearing from the south side while "
+                "Jane watches the chimpanzee fish for termites.",
+        "waypoints": [(0, -1500, 400), (1000, -1500, 400), (2000, -1500, 400)],
+    },
+    "courthouse_swap_cam": {
+        "map": "L_Trial5_Courthouse1980s",
+        "note": "T5: holds on the archive shelves, then pushes in on "
+                "the desk while Rivers swaps the ruling.",
+        "waypoints": [(0, -1200, 300), (500, -1200, 300), (1000, -1200, 300)],
+    },
+    "ledger_hold_cam": {
+        "map": "L_Rivers_Office",
+        "note": "RV7: holds on the office door, then pushes in on the "
+                "desk while Rivers picks the file that must not survive.",
+        "waypoints": [(-1800, 0, 300), (-1000, 0, 300), (0, 0, 300)],
+    },
 }
 
 EVENT_KINDS = ("destruction", "camera", "slowmo", "shake", "light", "sound", "dialogue")
@@ -211,12 +229,70 @@ PIECES = {
              "He remembers. Finally, he remembers."),
         ],
     },
+    "gombe_mound": {
+        "map": "L_Historic_Gombe1960",
+        "beat": "H24B.4",
+        "note": "H24: the termite mound, in the clearing. Jane watches "
+                "the chimpanzee fish with a blade of grass while the "
+                "Squad's agent closes in. A TermiteWatch state machine: "
+                "watch, hold, move — spotted and the watch resets to "
+                "the H24B.4 checkpoint, never a death.",
+        "fail": ("spotted by the Squad's agent", "reset to the H24B.4 checkpoint, back behind the trees"),
+        "events": [
+            (0.0, "hold on the clearing", "camera", "gombe_mound_cam"),
+            (1.0, "termites in the mound", "sound",
+             "termites, leaves, a chimpanzee fishing with a blade of grass"),
+            (2.0, "slow motion on the tool", "slowmo", (0.4, 1.5)),
+            (3.5, "the agent moves", "shake", 0.5),
+            (4.5, "light: forest dusk up", "light", ("ForestDusk", 1.4)),
+            (5.5, "Jane: 'He made a tool.'", "dialogue",
+             "The tool is the reason the Squad is here — and the reason Josh stays hidden."),
+        ],
+    },
+    "courthouse_swap": {
+        "map": "L_Trial5_Courthouse1980s",
+        "beat": "T5B.3",
+        "note": "T5: the archive, at night. Rivers swaps the ruling for "
+                "a blank while the clerk walks the hall. The clerk turns "
+                "and the piece resets to the T5B.3 checkpoint, never a death.",
+        "fail": ("the clerk turns", "reset to the T5B.3 checkpoint, back behind the archive shelf"),
+        "events": [
+            (0.0, "hold on the archive", "camera", "courthouse_swap_cam"),
+            (1.0, "the ruling, on the desk", "sound",
+             "paper, a pen, the clerk's footsteps in the hall"),
+            (2.0, "slow motion on the swap", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.4),
+            (4.5, "light: desk lamp up", "light", ("CourthouseLamp", 1.5)),
+            (5.5, "Rivers: 'Both copies. Or it does not work.'", "dialogue",
+             "The decree will go through, and no one will know why it did not stop."),
+        ],
+    },
+    "ledger_hold": {
+        "map": "L_Rivers_Office",
+        "beat": "RV7B.4",
+        "note": "RV7: the office, the last night. Rivers picks the file "
+                "that must not survive. The burn itself is never staged — "
+                "it is a signature, never a scene. The phone rings and "
+                "the piece resets to the RV7B.4 checkpoint, never a death.",
+        "fail": ("the phone rings", "reset to the RV7B.4 checkpoint, back at the desk"),
+        "events": [
+            (0.0, "hold on the desk", "camera", "ledger_hold_cam"),
+            (1.0, "the files, in a stack", "sound",
+             "paper, rain on the window, the city below"),
+            (2.0, "slow motion on the roster", "slowmo", (0.4, 1.5)),
+            (3.5, "shake", "shake", 0.3),
+            (4.5, "light: desk lamp up", "light", ("OfficeNight", 1.5)),
+            (5.5, "Rivers: 'The names are the file that matters.'", "dialogue",
+             "The roster is set aside. Burned, or kept — either way, he said it out loud."),
+        ],
+    },
 }
 
 # Set pieces added in the cinematics tranche (Nov 21): each carries a
 # "fail" field — the condition and the checkpoint reset — which the
 # validator requires. The four original pieces predate the field.
-NEW_PIECES = ("lab_portal", "bridge_van", "campus_siege")
+NEW_PIECES = ("lab_portal", "bridge_van", "campus_siege",
+              "gombe_mound", "courthouse_swap", "ledger_hold")
 
 
 class SetPiece:
@@ -444,19 +520,61 @@ class BreachRun:
             self.phase, self.resets, ", DONE" if self.done else "")
 
 
+class TermiteWatch:
+    """The H24 termite-mound watch: watch, hold, move. Spotted by the
+    Squad's agent and the watch resets to the H24B.4 checkpoint."""
+
+    PHASES = ["watch", "hold", "move"]
+
+    def __init__(self):
+        self.phase = "watch"
+        self.resets = 0
+        self.done = False
+
+    def hold(self):
+        """Hold behind the trees while the chimpanzee fishes."""
+        if self.phase != "watch":
+            return False, "nothing to hold against yet"
+        self.phase = "hold"
+        return True, "HOLD — the chimpanzee fishes, the agent waits"
+
+    def move(self):
+        """Slip to the next cover while the agent looks away."""
+        if self.phase != "hold":
+            return False, "cannot move before the hold"
+        self.phase = "move"
+        self.done = True
+        return True, "MOVE — to the next cover, the mound behind you"
+
+    def spotted(self):
+        """Spotted by the Squad's agent: reset to the H24B.4 checkpoint."""
+        self.phase = "watch"
+        self.resets += 1
+        return True, "SPOTTED — reset to the H24B.4 checkpoint, back behind the trees"
+
+    def status(self):
+        return "termite watch: %s, resets %d%s" % (
+            self.phase, self.resets, ", DONE" if self.done else "")
+
+
 def validate_setpieces():
     """Offline checks. Returns a list of error strings (empty = ok)."""
+    from . import historic_beats as HB
     from . import intro_beats as IB
     from . import josh_beats as JB
+    from . import rivers_beats as RVB
     from . import trials_beats as TRB
     errors = []
     bounds_by_map = {}
+    bounds_by_map.update(HB.MAP_BOUNDS)
     bounds_by_map.update(IB.MAP_BOUNDS)
     bounds_by_map.update(JB.MAP_BOUNDS)
+    bounds_by_map.update(RVB.MAP_BOUNDS)
     bounds_by_map.update(TRB.MAP_BOUNDS)
 
     def _beat(beat_id):
-        return IB.beat(beat_id) or JB.beat(beat_id) or TRB.beat(beat_id)
+        return (IB.beat(beat_id) or JB.beat(beat_id) or TRB.beat(beat_id)
+                or HB.beat(beat_id) or RVB.beat(beat_id))
 
     for rid, rail in CAMERA_RAILS.items():
         if rail["map"] not in bounds_by_map:
@@ -591,4 +709,20 @@ def validate_setpieces():
     ok, _msg = run2.caught()
     if not ok or run2.phase != "approach" or run2.resets != 1:
         errors.append("breach run caught did not reset to the J17.1 checkpoint")
+    # TermiteWatch, played offline: watch, hold, move; spotted resets
+    watch = TermiteWatch()
+    ok, _msg = watch.move()
+    if ok:
+        errors.append("termite watch moved before the hold")
+    ok, _msg = watch.hold()
+    if not ok or watch.phase != "hold":
+        errors.append("termite watch did not hold")
+    ok, _msg = watch.move()
+    if not ok or not watch.done:
+        errors.append("termite watch did not move")
+    watch2 = TermiteWatch()
+    watch2.hold()
+    ok, _msg = watch2.spotted()
+    if not ok or watch2.phase != "watch" or watch2.resets != 1:
+        errors.append("termite watch spotted did not reset to the H24B.4 checkpoint")
     return errors

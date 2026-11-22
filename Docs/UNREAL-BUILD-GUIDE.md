@@ -8,13 +8,13 @@ exists yet. The first real screenshot comes from §6.
 
 **Current state (Nov 22, 2026, after sprint 8 of the third 10):**
 57 local commits, nothing pushed via git. 824 campaign beats (876 in
-the data with the 52 Rivers interludes), 70 quests, 214 subtitled,
+the data with the 52 Rivers interludes), 70 quests, 223 subtitled,
 202 VO beats / 405 lines (scripted only — no recording exists).
 90 sourced assets / 24 models / 12 HDRIs on disk under
 `Content/ECHO/Imported/` (~355 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (190 beats), 54 combat encounters,
-16 traversal routes, 58 puzzles, 11 cinematics, 7 set pieces.
-All offline validators pass; every QA case (379) is NOT RUN.
+16 traversal routes, 58 puzzles, 17 cinematics, 10 set pieces.
+All offline validators pass; every QA case (388) is NOT RUN.
 
 ---
 
@@ -221,12 +221,15 @@ what is NOT RUN).
 - **MetaHuman cast, Echo car mesh, Fab downloads** — the cast is
   placeholder mannequins; the Echo is primitives (turntable +
   car parts in `gala.py`); Fab assets were never downloaded.
-- **MRQ presets** for the 11 cinematics (`cinematics.py`:
+- **MRQ presets** for the 17 cinematics (`cinematics.py`:
   `LS_Intro_Funeral`, `LS_Josh_Elevator`, `LS_Miami_Finale`,
   `LS_Josh_Convoy`, `LS_Severed_Line`, plus the 6 from the
   cinematics deepening — `LS_Intro_Board`, `LS_Trial2_Fire`,
   `LS_Josh_Strangers`, `LS_FAR_Bridge`, `LS_Sewer_Rise`,
-  `LS_Portal_Jump`. Specs exist in `cinematics.MRQ_PRESET_SPECS`,
+  `LS_Portal_Jump` — plus the 6 from cinematics deepening 2 —
+  `LS_Historic_Frombork`, `LS_Historic_Brno`, `LS_Historic_Paris`,
+  `LS_Historic_Gombe`, `LS_Historic_SilverSpring`, `LS_Rivers_Ledger`.
+  Specs exist in `cinematics.MRQ_PRESET_SPECS`,
   no preset is built. The gala / Trial 1 sequences
   (`LS_Prologue_Unveiling`, `LS_Trial1_Flythrough`,
   `LS_Trial1_Shift`) already have MRQ presets from the original
@@ -250,7 +253,7 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | `intro_validate.py` | Intro: 33 beats, 39 triggers, 70 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 129 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
 | `audit6.py` | Counts vs docs (campaign 824, subtitled 214, VO 202), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 647, intro 288, design 137, trial1 617, all 492, anchors 369, historic 1522, rivers 167) |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 647, intro 288, design 161, trial1 617, all 492, anchors 369, historic 1522, rivers 167) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat

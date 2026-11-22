@@ -18,7 +18,7 @@ Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 Counts (Nov 22, 2026, all validated offline): 824 beats total —
 intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 230,
 anchors 52, historic 212, rescue 11, epilogue 6. 70 quests (45 hub + 25 historic).
-214 subtitled, 202 VO beats / 405 lines (scripted, no recording).
+223 subtitled, 202 VO beats / 405 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -586,10 +586,19 @@ that caught it.
 | CN-03 | Strangers + FAR Bridge cinematics render | Build `LS_Josh_Strangers` and `LS_FAR_Bridge`, render Draft: strangers 4 shots / 336 frames with the Ava 85 mm shot, bridge 4 shots / 384 frames with the van headlights at 1.5 | NOT RUN |
 | CN-04 | Sewer Rise + Portal Jump cinematics render | Build `LS_Sewer_Rise` and `LS_Portal_Jump`, render Draft: sewer 4 shots / 360 frames, portal 5 shots / 480 frames ending on white portal light — Miami is never shown, Q1 is not decided | NOT RUN |
 | CN-05 | Music cues + narration captions play | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (investigation / war / hope / martial / noir / ripple) and the narration caption shows for the sequence's beat | NOT RUN |
-| CN-06 | MRQ presets exist for all 11 sequences | In the editor, all 11 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
+| CN-06 | MRQ presets exist for all 17 sequences | In the editor, all 17 `MRQ_<sequence>_1080p_Draft` presets exist, each 1920x1080 / 24 fps / EXR / burn-in, each pointed at its own sequence | NOT RUN |
 | SP2-01 | Lab portal set piece in PIE | Play S01: the ring charges, the paper tears, slow motion on the opening, portal core light to 2.0; force an overload: the piece resets to the S01 checkpoint, never a death | NOT RUN |
 | SP2-02 | Bridge van set piece in PIE | Play J12.1: headlights in the snow, the van stops, slow motion on the doors, Dylan's line; get spotted: the piece resets to the J12.1 checkpoint, back under the bridge | NOT RUN |
 | SP2-03 | Campus siege set piece in PIE | Play J17.1: the door comes down, slow motion on the breach, lab glow to 1.6, Rivers' line; get caught in the open: the run resets to the J17.1 checkpoint, back behind the bench | NOT RUN |
+| CN2-01 | Five historic arrival cinematics render | Build `LS_Historic_Frombork`, `LS_Historic_Brno`, `LS_Historic_Paris`, `LS_Historic_Gombe`, `LS_Historic_SilverSpring`, render Draft: each 4 shots / 384 frames, the figure holds the frame, the Paris cinematic never shows the boy | NOT RUN |
+| CN2-02 | Rivers ledger cinematic renders | Build `LS_Rivers_Ledger`, render Draft: 4 shots / 384 frames, the ledger 85 mm shot, the window shot; Miami is never shown, Q1 is not decided | NOT RUN |
+| CN2-03 | Music cues + narration captions play (deepening 2) | In PIE, play each of the 6 new sequences: the music cue from `CINE_META` plays (copernicus / mendel / pasteur / goodall / carson / rivers) and the narration caption shows for the sequence's beat | NOT RUN |
+| CN2-04 | New sequences build in the editor | `ET.build_cinematics()` returns all 17 sequences with the right frame counts (384 each for the 6 new ones) | NOT RUN |
+| CN2-05 | Historic cinematic bounds hold | Offline: every camera and target of the 5 historic sequences sits inside its map bounds (-2500..2500, -2000..2000); validator passes | NOT RUN |
+| CN2-06 | Ledger cinematic bounds hold | Offline: every camera and target of `LS_Rivers_Ledger` sits inside `L_Rivers_Office` bounds (-2000..2000, -1500..1500); validator passes | NOT RUN |
+| SP3-01 | Gombe mound set piece in PIE | Play H24B.4: the clearing holds, slow motion on the tool, forest dusk to 1.4; get spotted: the watch resets to the H24B.4 checkpoint, back behind the trees, never a death | NOT RUN |
+| SP3-02 | Courthouse swap set piece in PIE | Play T5B.3: the archive holds, slow motion on the swap, desk lamp to 1.5; the clerk turns: the piece resets to the T5B.3 checkpoint, back behind the archive shelf | NOT RUN |
+| SP3-03 | Ledger hold set piece in PIE | Play RV7B.4: the desk holds, slow motion on the roster, desk lamp to 1.5; the phone rings: the piece resets to the RV7B.4 checkpoint, back at the desk — the burn itself is never staged | NOT RUN |
 
 | VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 114 beats / 229 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
 | VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |

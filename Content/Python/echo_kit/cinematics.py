@@ -240,12 +240,110 @@ SEQUENCES = {
             ("white", (384, 480), (2500, 0, 220), (2500, 0, 220),
              (2500, 0, 150), (2500, 0, 150), 50, 2.0, "static", None, "PortalCore 2.0"),
         ]},
+    "LS_Historic_Frombork": {
+        "map": "L_Historic_Frombork1543", "chapter": "13b", "beat": "H21B.1",
+        "mockup": "none yet — Frombork 1543, the tower study (H21 arrival)",
+        "note": "H21, ch. 13b: Frombork, 1543. The tower, the study, the "
+                "manuscript, the astrolabe. The book is the reason the "
+                "Squad is here — a printed book is a target.",
+        "shots": [
+            ("tower", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "TowerMoon 1.0"),
+            ("study", (96, 192), (1200, -800, 250), (1000, -400, 220),
+             (800, 0, 150), (800, 0, 150), 35, 2.8, "dolly", None, "StudyCandle 1.2"),
+            ("manuscript", (192, 288), (1000, 200, 220), (900, 100, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Copernicus", "StudyCandle 1.6"),
+            ("astrolabe", (288, 384), (600, -200, 220), (800, 0, 200),
+             (800, 0, 150), (800, 0, 150), 50, 2.0, "static", None, "StudyCandle 1.0"),
+        ]},
+    "LS_Historic_Brno": {
+        "map": "L_Historic_Brno1865", "chapter": "13b", "beat": "H22B.1",
+        "mockup": "none yet — Brno 1865, the monastery garden (H22 arrival)",
+        "note": "H22, ch. 13b: Brno, 1865. The garden, the pea beds, the "
+                "notebook, the ratio. A notebook, counted by hand, is a target.",
+        "shots": [
+            ("garden", (0, 96), (-2000, 1500, 400), (-1500, 1000, 300),
+             (0, 0, 100), (0, 0, 100), 24, 2.8, "crane", None, "GardenSun 1.0"),
+            ("beds", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (800, 0, 100), (800, 0, 100), 35, 2.8, "dolly", None, "GardenSun 1.2"),
+            ("notebook", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Mendel", "GardenSun 1.0"),
+            ("ratio", (288, 384), (600, 200, 220), (800, 0, 200),
+             (800, 0, 100), (800, 0, 100), 50, 2.0, "static", None, "GardenSun 0.8"),
+        ]},
+    "LS_Historic_Paris": {
+        "map": "L_Historic_Paris1885", "chapter": "13b", "beat": "H23B.1",
+        "mockup": "none yet — Paris 1885, the laboratory (H23 arrival)",
+        "note": "H23, ch. 13b: Paris, 1885. The laboratory, the vial, the "
+                "flask, the needle. The boy (Joseph Meister, 9) is never "
+                "shown and never in danger on camera — the cinematic holds "
+                "on Pasteur and the glass, never on him.",
+        "shots": [
+            ("lab", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "LabGlow 1.0"),
+            ("vial", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (800, 0, 120), (800, 0, 120), 50, 2.0, "static", "Pasteur", "LabGlow 1.5"),
+            ("flask", (192, 288), (1000, -400, 220), (900, -100, 200),
+             (800, 0, 100), (800, 0, 100), 85, 2.0, "static", None, "LabGlow 1.2"),
+            ("needle", (288, 384), (600, 200, 220), (800, 0, 200),
+             (800, 0, 120), (800, 0, 120), 35, 2.8, "dolly", None, "LabGlow 1.0"),
+        ]},
+    "LS_Historic_Gombe": {
+        "map": "L_Historic_Gombe1960", "chapter": "13b", "beat": "H24B.1",
+        "mockup": "none yet — Gombe 1960, the forest clearing (H24 arrival)",
+        "note": "H24, ch. 13b: Gombe, 1960. The forest, the clearing, the "
+                "mound, the blade of grass. A tool, stripped, is a target.",
+        "shots": [
+            ("forest", (0, 96), (-2000, 1500, 400), (-1500, 1000, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "ForestDusk 1.0"),
+            ("clearing", (96, 192), (1200, -800, 250), (1000, -400, 220),
+             (800, 0, 100), (800, 0, 100), 35, 2.8, "dolly", None, "ForestDusk 1.2"),
+            ("mound", (192, 288), (1000, 200, 220), (900, 100, 200),
+             (800, 0, 80), (800, 0, 80), 50, 2.0, "static", "Jane", "ForestDusk 1.0"),
+            ("grass", (288, 384), (600, -200, 220), (800, 0, 200),
+             (800, 0, 100), (800, 0, 100), 85, 2.0, "static", None, "ForestDusk 0.8"),
+        ]},
+    "LS_Historic_SilverSpring": {
+        "map": "L_Historic_SilverSpring1962", "chapter": "13b", "beat": "H25B.1",
+        "mockup": "none yet — Silver Spring 1962, the study (H25 arrival)",
+        "note": "H25, ch. 13b: Silver Spring, 1962. The study, the desk, "
+                "the manuscript, the robin on the lawn. The robin is a "
+                "found object from the beat data (H25B.3 flicker), shown "
+                "still — never a staged killing.",
+        "shots": [
+            ("study", (0, 96), (-2000, -1500, 400), (-1500, -1000, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "StudyLamp 1.0"),
+            ("desk", (96, 192), (1200, 800, 250), (1000, 400, 220),
+             (800, 0, 120), (800, 0, 120), 35, 2.8, "dolly", None, "StudyLamp 1.3"),
+            ("manuscript", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Carson", "StudyLamp 1.6"),
+            ("robin", (288, 384), (600, 200, 220), (800, 0, 200),
+             (800, 0, 100), (800, 0, 100), 50, 2.0, "static", None, "StudyLamp 0.8"),
+        ]},
+    "LS_Rivers_Ledger": {
+        "map": "L_Rivers_Office", "chapter": "18", "beat": "RV7B.3",
+        "mockup": "none yet — the office, the ledger, the last night (RV7)",
+        "note": "RV7, ch. 18: the office, the desk, the ledger, the "
+                "window. The burn-or-keep choice is gameplay (RV7B.3) — "
+                "the sequence holds on the ledger, never on a fire, and "
+                "it never shows Miami and never decides Q1. RV7B.8's "
+                "return to ch. 18 is gameplay, not staged here.",
+        "shots": [
+            ("office", (0, 96), (-1800, -1200, 400), (-1400, -800, 300),
+             (0, 0, 150), (0, 0, 150), 24, 2.8, "crane", None, "OfficeNight 1.0"),
+            ("desk", (96, 192), (1200, 600, 250), (1000, 300, 220),
+             (800, 0, 120), (800, 0, 120), 35, 2.8, "dolly", None, "OfficeNight 1.2"),
+            ("ledger", (192, 288), (1000, -200, 220), (900, 0, 200),
+             (800, 0, 120), (800, 0, 120), 85, 2.0, "static", "Rivers", "OfficeNight 1.6"),
+            ("window", (288, 384), (-800, 800, 250), (-1000, 600, 220),
+             (-1000, 600, 150), (-1000, 600, 150), 50, 2.0, "static", None, "OfficeNight 0.8"),
+        ]},
 }
 
 # Per-sequence presentation: the music cue (audio.MUSIC_CUES), the
 # narration subtitle beat (accessibility.NARRATION), and the MRQ
 # preset spec to create on the laptop. Presets do NOT exist yet for
-# any of the 11 sequences in SEQUENCES — the spec is the build
+# any of the 17 sequences in SEQUENCES — the spec is the build
 # instruction (copy MRQ_Gala_1080p_Draft, point it at the sequence,
 # same 1080p / 24 fps / EXR settings). render_shot() in editor_tools
 # already prints the exact command once the preset is created.
@@ -261,6 +359,12 @@ CINE_META = {
     "LS_FAR_Bridge": {"music_cue": "martial", "subtitle_beat": "J12.1"},
     "LS_Sewer_Rise": {"music_cue": "noir", "subtitle_beat": "J14.2"},
     "LS_Portal_Jump": {"music_cue": "ripple", "subtitle_beat": "J17.4"},
+    "LS_Historic_Frombork": {"music_cue": "copernicus", "subtitle_beat": "H21B.1"},
+    "LS_Historic_Brno": {"music_cue": "mendel", "subtitle_beat": "H22B.1"},
+    "LS_Historic_Paris": {"music_cue": "pasteur", "subtitle_beat": "H23B.1"},
+    "LS_Historic_Gombe": {"music_cue": "goodall", "subtitle_beat": "H24B.1"},
+    "LS_Historic_SilverSpring": {"music_cue": "carson", "subtitle_beat": "H25B.1"},
+    "LS_Rivers_Ledger": {"music_cue": "rivers", "subtitle_beat": "RV7B.3"},
 }
 
 MRQ_PRESET_SPECS = {
@@ -336,12 +440,16 @@ def validate_cinematics():
     """Offline checks. Returns a list of error strings (empty = ok)."""
     errors = []
     try:
+        from . import historic_beats as HB
         from . import intro_beats as IB
         from . import josh_beats as JB
+        from . import rivers_beats as RVB
         from . import trials_beats as TRB
         bounds = {}
+        bounds.update(HB.MAP_BOUNDS)
         bounds.update(IB.MAP_BOUNDS)
         bounds.update(JB.MAP_BOUNDS)
+        bounds.update(RVB.MAP_BOUNDS)
         bounds.update(TRB.MAP_BOUNDS)
     except Exception as exc:
         errors.append("cinematic bounds check failed: %s" % exc)

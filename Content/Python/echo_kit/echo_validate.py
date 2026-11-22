@@ -1004,15 +1004,21 @@ def _cinematics():
     check(CIN.sequence_frames("LS_Miami_Finale") == 600, "Miami finale is not 600 frames")
     check(CIN.sequence_frames("LS_Josh_Convoy") == 480, "convoy is not 480 frames")
     check(CIN.sequence_frames("LS_Severed_Line") == 360, "severed line is not 360 frames")
-    check(len(CIN.SEQUENCES) == 11, "cinematics are %d, expected 11" % len(CIN.SEQUENCES))
-    check(len(CIN.CINE_META) == 11 and len(CIN.MRQ_PRESET_SPECS) == 11,
-          "cinematic meta / MRQ specs do not cover all 11 sequences")
+    check(len(CIN.SEQUENCES) == 17, "cinematics are %d, expected 17" % len(CIN.SEQUENCES))
+    check(len(CIN.CINE_META) == 17 and len(CIN.MRQ_PRESET_SPECS) == 17,
+          "cinematic meta / MRQ specs do not cover all 17 sequences")
     check(CIN.sequence_frames("LS_Intro_Board") == 312, "board is not 312 frames")
     check(CIN.sequence_frames("LS_Trial2_Fire") == 456, "trial 2 fire is not 456 frames")
     check(CIN.sequence_frames("LS_Josh_Strangers") == 336, "strangers is not 336 frames")
     check(CIN.sequence_frames("LS_FAR_Bridge") == 384, "FAR bridge is not 384 frames")
     check(CIN.sequence_frames("LS_Sewer_Rise") == 360, "sewer rise is not 360 frames")
     check(CIN.sequence_frames("LS_Portal_Jump") == 480, "portal jump is not 480 frames")
+    check(CIN.sequence_frames("LS_Historic_Frombork") == 384, "Frombork is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Brno") == 384, "Brno is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Paris") == 384, "Paris is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_Gombe") == 384, "Gombe is not 384 frames")
+    check(CIN.sequence_frames("LS_Historic_SilverSpring") == 384, "Silver Spring is not 384 frames")
+    check(CIN.sequence_frames("LS_Rivers_Ledger") == 384, "Rivers ledger is not 384 frames")
     check(CIN.CINE_META["LS_Portal_Jump"]["music_cue"] == "ripple",
           "portal jump does not use the ripple cue")
     check(CIN.MRQ_PRESET_SPECS["LS_Intro_Board"]["preset"] == "MRQ_LS_Intro_Board_1080p_Draft",
@@ -1046,7 +1052,10 @@ def _editor_tools():
                                      "LS_Severed_Line": 360, "LS_Intro_Board": 312,
                                      "LS_Trial2_Fire": 456, "LS_Josh_Strangers": 336,
                                      "LS_FAR_Bridge": 384, "LS_Sewer_Rise": 360,
-                                     "LS_Portal_Jump": 480},
+                                     "LS_Portal_Jump": 480,
+                                     "LS_Historic_Frombork": 384, "LS_Historic_Brno": 384,
+                                     "LS_Historic_Paris": 384, "LS_Historic_Gombe": 384,
+                                     "LS_Historic_SilverSpring": 384, "LS_Rivers_Ledger": 384},
           "offline build_cinematics frame counts wrong")
     check(ET.apply_palette("L_Hub_Lakemont", "S3") == VD.post_process_for("S3"),
           "offline apply_palette does not return the palette spec")
@@ -3000,8 +3009,8 @@ def _traversal():
 def _setpieces():
     print("-- set pieces: convoy chase, Severed Line, camera rails --")
     FAILURES.extend(SP.validate_setpieces())
-    check(len(SP.PIECES) == 7, "set pieces are %d, expected 7" % len(SP.PIECES))
-    check(len(SP.CAMERA_RAILS) == 7, "camera rails are %d, expected 7" % len(SP.CAMERA_RAILS))
+    check(len(SP.PIECES) == 10, "set pieces are %d, expected 10" % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 10, "camera rails are %d, expected 10" % len(SP.CAMERA_RAILS))
     # the convoy chase, played offline: ram, PIT, defib, helicopter, gates
     chase = SP.ConvoyChase()
     check(chase.phase == "approach" and chase.speed == SP.CONVOY_SPEED_START,
@@ -3028,6 +3037,77 @@ def _setpieces():
     check(any(e[2] == "slowmo" for e in events), "severed_line has no slow motion")
     check(piece.done, "severed_line did not finish")
 
+
+
+def _cinematics_deep2():
+    """Cinematics + set pieces deepening 2 (sprint 9 of the third 10):
+    6 new sequences (one per H21-H25 quest + RV7 ledger) and 3 new
+    set pieces (Gombe mound, courthouse swap, ledger hold)."""
+    print("-- cinematics deepening 2: historic arrivals + Rivers ledger --")
+    NEW = ("LS_Historic_Frombork", "LS_Historic_Brno", "LS_Historic_Paris",
+           "LS_Historic_Gombe", "LS_Historic_SilverSpring", "LS_Rivers_Ledger")
+    check(len(CIN.SEQUENCES) == 17, "cinematics deepening 2: %d sequences, expected 17"
+          % len(CIN.SEQUENCES))
+    check(len(AC.NARRATION) == 31, "narration captions are %d, expected 31"
+          % len(AC.NARRATION))
+    for name in NEW:
+        check(name in CIN.CINE_META, "cinematics deepening 2: %s has no CINE_META" % name)
+        check(name in CIN.MRQ_PRESET_SPECS, "cinematics deepening 2: %s has no MRQ spec" % name)
+        check(CIN.sequence_frames(name) == 384, "%s is %d frames, expected 384"
+              % (name, CIN.sequence_frames(name)))
+        check(len(CIN.shot_list(name)) == 4, "%s has %d shots, expected 4"
+              % (name, len(CIN.shot_list(name))))
+    # no new sequence shows Miami or decides Q1 — the Rivers cinematic
+    # is the ledger decision in the office, not the return to ch. 18.
+    for name in NEW:
+        check(CIN.SEQUENCES[name]["map"] != "L_Miami1989",
+              "cinematics deepening 2: %s shows Miami" % name)
+    check(CIN.SEQUENCES["LS_Rivers_Ledger"]["map"] == "L_Rivers_Office",
+          "Rivers ledger cinematic is not on the office map")
+    check(CIN.SEQUENCES["LS_Rivers_Ledger"]["beat"] == "RV7B.3",
+          "Rivers ledger cinematic is not on the burn/keep choice")
+    # the Paris cinematic never shows the boy: no shot focuses him.
+    paris_focus = [s["focus"] for s in CIN.shot_list("LS_Historic_Paris")]
+    check("Joseph Meister" not in paris_focus and "Meister" not in paris_focus
+          and "Boy" not in paris_focus,
+          "Paris cinematic focuses the boy: %s" % paris_focus)
+    # the Silver Spring robin is a found object from the beat data,
+    # shown still — the note says so, so the framing cannot drift.
+    check("found object" in CIN.SEQUENCES["LS_Historic_SilverSpring"]["note"],
+          "Silver Spring note does not say the robin is a found object")
+    # set pieces deepening 2: 10 pieces, 10 rails, fail fields, TermiteWatch.
+    check(len(SP.PIECES) == 10, "set pieces deepening 2: %d pieces, expected 10"
+          % len(SP.PIECES))
+    check(len(SP.CAMERA_RAILS) == 10, "set pieces deepening 2: %d rails, expected 10"
+          % len(SP.CAMERA_RAILS))
+    for pname in ("gombe_mound", "courthouse_swap", "ledger_hold"):
+        check(pname in SP.PIECES, "set pieces deepening 2: %s is missing" % pname)
+        fail = SP.PIECES[pname].get("fail")
+        check(fail and len(fail) == 2 and "checkpoint" in fail[1],
+              "set pieces deepening 2: %s has no checkpoint fail state" % pname)
+        piece = SP.SetPiece(pname)
+        events = piece.play_all()
+        check(piece.done and len(events) == len(SP.PIECES[pname]["events"]),
+              "set pieces deepening 2: %s did not play all its events" % pname)
+        check(SP.piece_for_beat(SP.PIECES[pname]["beat"]) is not None,
+              "set pieces deepening 2: piece_for_beat is wrong for %s" % pname)
+    # the ledger burn itself is never staged — the piece's note says so.
+    check("never staged" in SP.PIECES["ledger_hold"]["note"],
+          "ledger hold note does not say the burn is never staged")
+    watch = SP.TermiteWatch()
+    check(watch.phase == "watch" and watch.resets == 0,
+          "termite watch did not start in watch with 0 resets")
+    _ok, _msg = watch.move()
+    check(not _ok, "termite watch moved before the hold")
+    _ok, _msg = watch.hold()
+    check(_ok and watch.phase == "hold", "termite watch did not hold")
+    _ok, _msg = watch.move()
+    check(_ok and watch.done, "termite watch did not move")
+    watch2 = SP.TermiteWatch()
+    watch2.hold()
+    _ok, _msg = watch2.spotted()
+    check(_ok and watch2.phase == "watch" and watch2.resets == 1,
+          "termite watch spotted did not reset")
 
 def _audio():
     print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
@@ -3084,7 +3164,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 214, "subtitled beats are %d, expected 214" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 223, "subtitled beats are %d, expected 223" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -3769,7 +3849,7 @@ def _performance():
     check(PF.stage_within_budget("historic") == (1522, 1600, True), "historic stage is not 1522/1600 within budget")
     check(PF.stage_within_budget("josh") == (647, 700, True), "josh stage is not 647/700 within budget")
     check(PF.stage_within_budget("trials") == (590, 600, True), "trials stage is not 590/600 within budget")
-    check(PF.stage_within_budget("design") == (137, 150, True), "design stage is not 137/150 within budget")
+    check(PF.stage_within_budget("design") == (161, 200, True), "design stage is not 161/200 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
 
@@ -3828,8 +3908,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 379,
-              "qa-playtest.md has %d distinct case ids, expected 379 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 388,
+              "qa-playtest.md has %d distinct case ids, expected 388 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -4366,6 +4446,7 @@ def main():
     _hub_life()
     _traversal()
     _setpieces()
+    _cinematics_deep2()
     _packaging()
     _audio()
     _vo_script()
@@ -4400,7 +4481,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + qa audit 10 + qa audit 11")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11")
     return 0
 
 
