@@ -15,16 +15,18 @@ the only tolerated lines are the sibling tranches' in-progress ones
 outgrowing), listed, not hidden.
 
 Checks (all data, no editor):
-    1. trials: 141 beats in exact order (74 + 1 Sprint-5 puzzle beat
+    1. trials: 149 beats in exact order (74 + 1 Sprint-5 puzzle beat
        + 12 deepening-2 beats + 12 deepening-3 beats + 12 deepening-4 beats
-       + 12 deepening-5 beats + 18 Sprint-3 beats), chapters 6b/6c
-       28 each, T4 22, T5-T7 21 each; every trigger exists / names its beat /
+       + 12 deepening-5 beats + 8 deepening-6 beats + 18 Sprint-3 beats),
+       chapters 6b 30 / 6c 29, T4 24, T5-T7 22 each; every trigger exists /
+       names its beat /
        sits in bounds; checkpoints in bounds; dialogue beats have
        DIALOGUE entries; puzzle beats have PUZZLES entries; shift ripples
        are FULL_LADDER steps
-    2. anchors: 58 beats in exact order (24 + 9 deepen4 new + 1 Sprint 5
+    2. anchors: 64 beats in exact order (24 + 9 deepen4 new + 1 Sprint 5
        puzzle beat + 6 deepening-2 beats + 6 deepening-3 beats + 6
-       deepening-4 beats + 6 deepening-5 beats), 19 per chapter (A3 20),
+       deepening-4 beats + 6 deepening-5 beats + 6 deepening-6 beats),
+       21 per chapter (A3 22),
        in order; same trigger / checkpoint / dialogue / puzzle checks;
        the new pairs sit just before the return; no new beat touches a
        fixed point or adds a micro-ripple
@@ -41,8 +43,8 @@ Checks (all data, no editor):
     7. combat + traversal: validate_combat() and validate_traversal()
        pass (no new combat/traversal in this sprint — regression only)
     8. mock_run trials: the mock build spawns one TriggerBox per
-       trigger and one Note per beat; the trials hardcode is 141 beats /
-       148 triggers after deepening 5.
+       trigger and one Note per beat; the trials hardcode is 149 beats /
+       160 triggers after deepening 6.
 
 Exit code 0 = all checks pass.
 """
@@ -88,41 +90,41 @@ SIBLING_KNOWN_PREFIXES = ("subtitled beats are ",)
 EXPECTED_TRIALS_BEATS = [
     "T2B.1", "T2B.2", "T2B.3", "T2B.3a", "T2B.4", "T2B.5", "T2B.5a",
     "T2B.6", "T2B.6a", "T2B.6b", "T2B.7", "T2B.8", "T2B.9", "T2B.10",
-    "T2B.10a", "T2B.10b", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b", "T2B.12c",
+    "T2B.10a", "T2B.10b", "T2B.10c", "T2B.10d", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b", "T2B.12c",
     "T2B.12d", "T2B.12e", "T2B.12f", "T2B.12g", "T2B.12h", "T2B.12i", "T2B.12j",
     "T3B.1", "T3B.2", "T3B.2a", "T3B.3", "T3B.4", "T3B.4a", "T3B.5a",
     "T3B.5", "T3B.5b", "T3B.6", "T3B.7", "T3B.7a", "T3B.7b", "T3B.8",
-    "T3B.9", "T3B.9a", "T3B.10", "T3B.11", "T3B.12", "T3B.12b", "T3B.12c",
+    "T3B.9", "T3B.9a", "T3B.10a", "T3B.10", "T3B.11", "T3B.12", "T3B.12b", "T3B.12c",
     "T3B.12d", "T3B.12e", "T3B.12f", "T3B.12g", "T3B.12h", "T3B.12i", "T3B.12j",
     "T4B.1", "T4B.2", "T4B.2b", "T4B.2a", "T4B.3", "T4B.3a", "T4B.4",
-    "T4B.4a", "T4B.5", "T4B.5a", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a",
+    "T4B.4a", "T4B.5", "T4B.5a", "T4B.5b", "T4B.5c", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a",
     "T4B.7b", "T4B.7c", "T4B.7d", "T4B.7e", "T4B.7f", "T4B.7g", "T4B.7h",
     "T4B.7i", "T5B.1", "T5B.2", "T5B.2a", "T5B.3", "T5B.3a", "T5B.4",
-    "T5B.4a", "T5B.5", "T5B.5a", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a",
+    "T5B.4a", "T5B.5", "T5B.5a", "T5B.5b", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a",
     "T5B.7b", "T5B.7c", "T5B.7d", "T5B.7e", "T5B.7f", "T5B.7g", "T5B.7h",
     "T5B.7i", "T6B.1", "T6B.2", "T6B.2a", "T6B.3", "T6B.4", "T6B.4a",
-    "T6B.4b", "T6B.5", "T6B.5a", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a",
+    "T6B.4b", "T6B.5", "T6B.5a", "T6B.5b", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a",
     "T6B.7b", "T6B.7c", "T6B.7d", "T6B.7e", "T6B.7f", "T6B.7g", "T6B.7h",
     "T6B.7i", "T7B.1", "T7B.2", "T7B.2a", "T7B.3", "T7B.4", "T7B.4a",
-    "T7B.4b", "T7B.5", "T7B.5a", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a",
+    "T7B.4b", "T7B.5", "T7B.5a", "T7B.5b", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a",
     "T7B.7b", "T7B.7c", "T7B.7d", "T7B.7e", "T7B.7f", "T7B.7g", "T7B.7h",
     "T7B.7i"
 ]
 EXPECTED_ANCHOR_BEATS = [
     "A2B.1", "A2B.2", "A2B.3", "A2B.4", "A2B.5", "A2B.6", "A2B.7",
     "A2B.7a", "A2B.7b", "A2B.7c", "A2B.7d", "A2B.7e", "A2B.7f", "A2B.7g",
-    "A2B.7h", "A2B.7i", "A2B.7j", "A2B.7k", "A2B.8", "A3B.1", "A3B.2",
+    "A2B.7h", "A2B.7i", "A2B.7j", "A2B.7k", "A2B.7l", "A2B.7m", "A2B.8", "A3B.1", "A3B.2",
     "A3B.3", "A3B.4", "A3B.4a", "A3B.5", "A3B.6", "A3B.7", "A3B.6a",
     "A3B.6b", "A3B.6c", "A3B.6d", "A3B.6e", "A3B.6f", "A3B.6g", "A3B.6h",
-    "A3B.6i", "A3B.6j", "A3B.6k", "A3B.8", "A4B.1", "A4B.2", "A4B.3",
+    "A3B.6i", "A3B.6j", "A3B.6k", "A3B.6l", "A3B.6m", "A3B.8", "A4B.1", "A4B.2", "A4B.3",
     "A4B.4", "A4B.5", "A4B.6", "A4B.7", "A4B.7a", "A4B.7b", "A4B.7c",
     "A4B.7d", "A4B.7e", "A4B.7f", "A4B.7g", "A4B.7h", "A4B.7i", "A4B.7j",
-    "A4B.7k", "A4B.8"
+    "A4B.7k", "A4B.7l", "A4B.7m", "A4B.8"
 ]
 
-EXPECTED_TRIALS_CHAPTERS = {"6b": 28, "6c": 28, "T4": 22, "T5": 21,
-                            "T6": 21, "T7": 21}
-EXPECTED_ANCHOR_CHAPTERS = {"A2": 19, "A3": 20, "A4": 19}
+EXPECTED_TRIALS_CHAPTERS = {"6b": 30, "6c": 29, "T4": 24, "T5": 22,
+                            "T6": 22, "T7": 22}
+EXPECTED_ANCHOR_CHAPTERS = {"A2": 21, "A3": 22, "A4": 21}
 
 # New-beat -> (map, beat) for the patrols this sprint adds. Each patrol
 # starts on its beat's trigger centre (the deepening-3 convention).
@@ -249,7 +251,7 @@ def _check_beats(beats_mod, expected_ids, expected_chapters, label):
 
 
 def _trials():
-    print("-- deepen5 trials: 141 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    print("-- deepen5 trials: 149 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
     _check_beats(TRB, EXPECTED_TRIALS_BEATS, EXPECTED_TRIALS_CHAPTERS, "trials")
     # shift ripples are FULL_LADDER steps (the new beats add no new ripples)
     for tid, (kind, _c, _s, _b, _t, extra) in TRB.TRIGGERS.items():
@@ -269,13 +271,13 @@ def _trials():
 
 
 def _anchors():
-    print("-- deepen5 anchors: 58 beats, observation only, no ripple --")
+    print("-- deepen5 anchors: 64 beats, observation only, no ripple --")
     _check_beats(AB, EXPECTED_ANCHOR_BEATS, EXPECTED_ANCHOR_CHAPTERS, "anchors")
     # the new pairs sit just before the return in each chapter, and the
     # return still closes the chapter (RETURN_TO unchanged)
-    for chapter, ret, close in (("A2", "A2B.8", "A2B.7k"),
-                                ("A3", "A3B.8", "A3B.6k"),
-                                ("A4", "A4B.8", "A4B.7k")):
+    for chapter, ret, close in (("A2", "A2B.8", "A2B.7m"),
+                                ("A3", "A3B.8", "A3B.6m"),
+                                ("A4", "A4B.8", "A4B.7m")):
         beats = AB.beats_for(chapter)
         check(beats[-1]["id"] == ret, "%s does not end on its return beat %s" % (chapter, ret))
         check(beats[-2]["id"] == close, "%s second-to-last beat is %s, expected %s"
@@ -459,8 +461,8 @@ def _mock_trials():
     fails = [ln.strip() for ln in text.splitlines() if "FAIL trials:" in ln]
     check(len(fails) == 0, "mock_run trials has %d FAIL lines, expected 0: %s"
           % (len(fails), fails))
-    check("148 triggers" in text and "141 beats" in text,
-          "mock_run trials did not report 148 triggers / 141 beats")
+    check("160 triggers" in text and "149 beats" in text,
+          "mock_run trials did not report 160 triggers / 149 beats")
 
 
 def main():
@@ -504,7 +506,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: deepen5 trials (141 beats) + anchors (58 beats) + dialogue flags + "
+    print("PASSED: deepen5 trials (149 beats) + anchors (64 beats) + dialogue flags + "
           "puzzles + patrols + lighting + combat/traversal + mock_run trials "
           "(echo_validate clean apart from the tolerated lines above)")
     return 0

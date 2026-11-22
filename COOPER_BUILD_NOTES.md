@@ -5496,3 +5496,94 @@ Blender scripts and import the FBX props; MetaHumans, Echo car
 mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
 recording. Everything in "Still needs the laptop" from §74
 still stands.
+
+## §78 — Sprint 4 of the sixth batch of 10: trials/anchors deepening 6 + trial-difficulty layer (Nov 22, 2026)
+
+Eight new trial beats, one more gameplay beat per trial before its
+Snap-Back — puzzle, stealth, or chase flavour, each with a fail
+state that replays the beat itself (never a death, never a promised
+checkpoint) and a consequence in prose: T2B.10c The Second Man
+(pick — the laundry roof; the water-tank roof is the trap) and
+T2B.10d The Roof Run (stealth); T3B.10a The Second Tail (chase,
+3-turn checklist); T4B.5b The Crane Schedule (link — schedule →
+real, survey → doctored, timetable → decoy) and T4B.5c The Night
+Foreman (stealth); T5B.5b The Judge's Seal (pick — the brass seal;
+the clerk's wax seal is the trap); T6B.5b The Car, Coming Back
+(chase, 3-turn checklist); T7B.5b The Guard's List (pick — the
+typed list; the printed roster is the trap). Six new anchor beats:
+one more real-choice dialogue per anchor plus a Sight close that
+reads the flag — A2B.7l The Boy at the Counter (tell him yes / say
+nothing) + A2B.7m The Question, on the Counter; A3B.6l The Fifth
+Warning (warn her a fifth time / stay silent) + A3B.6m The Door, in
+the Present; A4B.7l The Ledger's Last Page (tell her yes / say
+nothing) + A4B.7m The Name, in the Present. Each flag gets a line
+in the epilogue library (`ANCHOR_LIBRARY_LINES`, read by
+`anchor_lines()` for the JE.5 walk). 8 new patrol routes, each
+starting on its served beat's trigger centre. 4 new trial puzzles
+(ROOF_WATCH, CRANE_PAPERS/CRANE_PROOFS, JUDGE_SEALS, GUARD_LISTS),
+all solving right and wrong. New `trials_difficulty.py`: one honest
+note per trial (hard part, skill tested, retry cost) with
+`validate_trials_difficulty()` pinning one entry per trial and
+retry costs that name only real beats and real autosave checkpoints
+— worst-case resumes T1→S04, T2→B12, T3→T2B.12, T4→T3B.12,
+T5→T4B.7, T6→T5B.7, T7→T6B.7. Honest gap recorded there: the Josh
+arc has no autosave checkpoints between ch. 6c (T3B.12) and ch. 17
+(J17.4), so Trials 4–7 resume a long way back. Difficulty modes and
+save-system behaviour unchanged. No new trial targets, no new anchor
+eras, no 1939 Germany content, no new ripples/shifts/fixed-point
+touches/micro-ripples.
+
+**Bugs found while building:** the new A2B.7m trigger first reused
+`TRG_A2_CounterPresent`, which already belonged to A2B.7g — the new
+entry silently overwrote it; renamed to `TRG_A2_CounterGone`, and
+the beat renamed from "The Counter, in the Present" (a duplicate of
+A2B.7g's name) to "The Question, on the Counter". The part-3 build
+script's `replace` sentinels were note strings, not substrings of
+the inserted text — re-running it duplicated the TD import (4×),
+the whole `_trials_anchors_deep6` function (2×), and the main()
+call (2×); cleaned up by hand, sentinels fixed, script now re-runs
+clean. The anchors mock includes rescue (75 beats / 80 triggers /
+405 actors live, not the 404 in the handoff); anchors budget raised
+400 → 450 on that measurement. The guide's mock row was stale in
+two places (historic 1817 → 2112 live; design's first printed line
+is the assets-new run, 97, not assets-existing, 185). The first
+`echo_validate` run failed 57 times, all pins, no data bugs:
+`echo_validate`'s own deep2/3/4/5 sections pin the same per-chapter
+counts, `deepen4_validate` runs inside it and only knows
+`D4.CHOICE_EFFECTS` (so the 6 deep6 anchor effects are mirrored
+into `deepen4.py`, the deepening-5 shape), and the puzzles /
+performance / QA / unreal-ready pins all had to move too.
+
+**Totals (all re-measured live, not added): 1,020 campaign beats
+(1,072 in data with 52 Rivers), 1,220 triggers, 92 quests (57 hub +
+35 historic), 149 trial beats / 160 triggers, 64 anchor beats / 67
+triggers, 241 dialogue beats / 486 options, 333 choice effects raw
+(361 merged), 275 subtitled, 246 VO beats / 493 lines, 74 puzzles
+(67 bare), 98 patrols (85 bare), trials mock 654 actors (budget
+700), anchors mock 405 actors (budget 450), 480 QA cases all NOT
+RUN, 74 total commits.**
+
+**Validators:** `py_compile` clean; `echo_validate.py` PASSED
+(incl. the new `_trials_anchors_deep6`); `intro_validate.py` OK (92
+quests); `campaign_walk.py` PASSED 202 beats ending The Witness;
+`mock_run.py --all` 0 failures (trials 654, anchors 405, intro 288,
+hub 1128, josh 683, trial1 617, rivers 167, historic 2112, design
+185, all 492); `audit6.py` 0 FIX / 18 notes;
+`deepen/deepen3/deepen4/deepen5/deepen6_validate.py` PASSED;
+`trials_difficulty.py` PASSED (7 trials, one entry each);
+`unreal_ready.validate_unreal_ready()` no errors.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM).
+
+**Still needs the laptop:** push all local commits from his
+laptop (the Nov 22 487 MB bundle covers only through 831bb2b —
+a fresh bundle is due after the sixth batch, on Hunter's go);
+play the QA cases in PIE (all NOT RUN); import the 108 sourced
+assets and create the 108 Material Instances; run the 12
+Blender scripts and import the FBX props; MetaHumans, Echo car
+mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
+recording. Everything in "Still needs the laptop" from §74
+still stands.

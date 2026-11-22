@@ -227,6 +227,26 @@ def library_lines(gs):
     """JE.5 lines for the figures this save actually saved, in quest order."""
     return [LIBRARY_LINES[f] for f in HISTORIC_SAVE_FLAGS if f in gs.flags]
 
+# Anchor library lines (deepening 6): one line per anchor choice flag,
+# read by anchor_lines() for the JE.5 walk. Anchors change what the
+# present remembers, never the trial outcome — so these lines are
+# memories, not ripples: no flag here moves a timeline state.
+ANCHOR_LIBRARY_LINES = {
+    "a2f_told_boy": "A boy at the counter, asking if the shop would still be here tomorrow. Someone told him yes.",
+    "a2f_silent_boy": "A boy at the counter, asking if the shop would still be here tomorrow. No one answered.",
+    "a3f_warned_fifth": "A door, locked a fifth time. The warning never stuck, but the lock did.",
+    "a3f_silent_fifth": "A door, and a porch light left on. The night did not change, and neither did the lock.",
+    "a4f_told_safe": "A name on a ledger page, and a landlady who believes it keeps her boy safe.",
+    "a4f_silent_safe": "A name on a ledger page, and a hallway where the question was never answered.",
+}
+
+
+def anchor_lines(gs):
+    """JE.5 lines for the anchor choices this save actually made, in anchor order."""
+    return [ANCHOR_LIBRARY_LINES[f] for f in
+            ("a2f_told_boy", "a2f_silent_boy", "a3f_warned_fifth", "a3f_silent_fifth",
+             "a4f_told_safe", "a4f_silent_safe") if f in gs.flags]
+
 
 # ---------------------------------------------------------------------------
 # Endings — lenses over the save, not new branches.

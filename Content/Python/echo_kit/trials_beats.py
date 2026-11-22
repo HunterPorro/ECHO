@@ -261,6 +261,22 @@ BEATS = [
        "He is tied up. 'I will tell you his name. But then he will know I talked.'",
        "Choice recorded. A name, or silence. Either way, the landlord will hire another man.",
        (0, 500, GROUND, 0)),
+    # Deepening 6 (Nov 22): T2, +2 beats — the landlord sent a second
+    # man to watch the roof, and the roof run to reach him. Each has a
+    # fail state and a consequence: a fail is a retry, never a death,
+    # and the world reacts (see FAIL_STATES below).
+    _b("T2B.10c", "6b", "The Second Man",
+       "The arsonist says the landlord sent a second man to watch the roof. Pick which roof he is on.",
+       "TRG_T2_SecondMan", "puzzle: pick the roof the second man is watching from (D.pick)",
+       "Three roofs, one sightline. The second man is watching the alley — find his roof before he sees Tyler.",
+       "The roof is right. The second man is up there, watching the alley — and he has not seen Tyler yet.",
+       (0, 0, GROUND, 0)),
+    _b("T2B.10d", "6b", "The Roof Run",
+       "Cross the rooftops to the second man without being seen.",
+       "TRG_T2_RoofRun", "stealth: the rooftops — the second man is watching; seen twice and he raises the alarm (fail: restart the beat)",
+       "The rooftops, in the dark. The second man is watching the alley below.",
+       "Past him. He is watching the alley, and you are already behind him.",
+       (-500, 0, GROUND, 0)),
     _b("T2B.11", "6b", "Snap-Back",
        "The portal pulls you home. S1 -> S1a, live.",
        "TRG_T2_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -466,6 +482,14 @@ BEATS = [
        "The attendant: 'Nice car, sir.' He saw the plates. He saw you, too.",
        "Out. The car is someone else's problem now — and so is the attendant's memory of it.",
        (-500, -1000, GROUND, 0)),
+    # Deepening 6 (Nov 22): T3, +1 beat — a second tail picks Rivers
+    # up on foot after the garage. Lose him in the crowd, three turns.
+    _b("T3B.10a", "6c", "The Second Tail",
+       "A man in a grey coat picks you up on foot, out of the garage. Lose him in the crowd.",
+       "TRG_T3_Tail1", "checklist: 3 turns — lose the second tail, do not be seen standing still (fail: he keeps you in sight to the third turn, restart the beat)",
+       "A grey coat, two people back. He is not shopping.",
+       "Gone. He is three turns behind you, guessing at a crowd.",
+       (1500, 1000, GROUND, 0)),
     _b("T3B.10", "6c", "Snap-Back",
        "The portal pulls you home. S1a -> S1b, live.",
        "TRG_T3_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -618,6 +642,20 @@ BEATS = [
        "The extension, finished — a train, full of supplies, running to the rebels.",
        "That is the last train. After tonight, there is no line for it to run on.",
        (0, -500, GROUND, 0)),
+    # Deepening 6 (Nov 22): T4, +2 beats — link the crane schedule,
+    # the survey and the timetable, then slip past the night foreman.
+    _b("T4B.5b", "T4", "The Crane Schedule",
+       "The crane schedule, the survey, the timetable. Link each paper to what it proves.",
+       "TRG_T4_CraneSchedule", "puzzle: link each paper to what it proves (D.link)",
+       "Three papers, on the site office desk. One of them is the lie.",
+       "Linked. The survey is doctored, the schedule is real, and the last train runs tonight.",
+       (0, 0, GROUND, 0)),
+    _b("T4B.5c", "T4", "The Night Foreman",
+       "The night foreman walks the site. Slip past his round.",
+       "TRG_T4_NightForeman", "stealth: the site, at night — the night foreman walks the floodlights; seen twice and he calls the site office (fail: restart the beat)",
+       "The floodlights sweep the site. The foreman walks his round.",
+       "Past him. The site office is dark, and the survey is still on the desk.",
+       (0, -1000, GROUND, 0)),
     _b("T4B.6", "T4", "Snap-Back",
        "The portal pulls you home. S2 -> S2a, live.",
        "TRG_T4_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -763,6 +801,14 @@ BEATS = [
        "TRG_T5_Note", "dialogue: the judge's note — take it, or leave it",
        "A note, in her hand. 'The decree must not pass. The city is not a courtroom.'",
        "Choice recorded. The note is either in your pocket, or on her desk where she will find it and wonder.",
+       (1000, -500, GROUND, 0)),
+    # Deepening 6 (Nov 22): T5, +1 beat — the swapped decree needs the
+    # judge's own seal to file cleanly. Pick the seal she actually uses.
+    _b("T5B.5b", "T5", "The Judge's Seal",
+       "The decree needs the judge's seal to file. Pick the seal she actually uses.",
+       "TRG_T5_JudgeSeal", "puzzle: pick the seal the judge actually uses (D.pick)",
+       "Three seals, in the chambers drawer. One of them is hers.",
+       "Sealed. The small brass seal, worn smooth — the decree files cleanly.",
        (1000, -500, GROUND, 0)),
     _b("T5B.6", "T5", "Snap-Back",
        "The portal pulls you home. S2a -> S3, live.",
@@ -911,6 +957,14 @@ BEATS = [
        "A sign, in the yard. For Sale.",
        "The sign is the whole edit. A house, a street, a childhood — on the market.",
        (1000, 500, GROUND, 0)),
+    # Deepening 6 (Nov 22): T6, +1 beat — the family's car is coming
+    # back up the street, and Unit 14 has to be gone before it turns in.
+    _b("T6B.5b", "T6", "The Car, Coming Back",
+       "The family's car is coming back up the street. Be gone before it turns in.",
+       "TRG_T6_Street1", "checklist: 3 turns — leave the street before the car turns in (fail: the father sees you at his door, restart the beat)",
+       "Headlights, at the end of the street. The father changed his mind.",
+       "Gone. The car turns into the drive, and the street is empty behind it.",
+       (500, 500, GROUND, 0)),
     _b("T6B.6", "T6", "Snap-Back",
        "The portal pulls you home. S3 -> S3a, live.",
        "TRG_T6_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -1057,6 +1111,14 @@ BEATS = [
        "The aide, crying. 'The deal was real. I held it. Where did it go?'",
        "Choice recorded. She either believes someone cares, or she learns that no one in this building does.",
        (1500, -500, GROUND, 0)),
+    # Deepening 6 (Nov 22): T7, +1 beat — three lists on the sergeant's
+    # desk, and only one of them is tonight's crackdown list.
+    _b("T7B.5b", "T7", "The Guard's List",
+       "Three lists on the sergeant's desk. Pick the one that is tonight's list.",
+       "TRG_T7_GuardList", "puzzle: pick tonight's crackdown list (D.pick)",
+       "Three lists, one desk. The crackdown has a list, and it is tonight's.",
+       "The typed list, fresh ink. The names on it are the crowd on the steps.",
+       (1500, -1000, GROUND, 0)),
     _b("T7B.6", "T7", "Snap-Back",
        "The portal pulls you home. S3a -> S4, live.",
        "TRG_T7_Shift", "shift: the live ripple, 12 s, +25 headache",
@@ -1146,6 +1208,48 @@ BEATS = [
        (0, 500, GROUND, 0),
        reads_flags=("t7e_told_aide", "t7e_lied_aide")),
 ]
+# Fail states for the deepening-6 gameplay beats (Nov 22). A fail is a
+# retry, never a death (the combat_deep convention): the beat restarts
+# from its own start, and the world reacts — the mark gets away, the
+# watch tightens, the wrong file burns. The cost is headache (the Sight
+# flares as you slip away, 0..100 like the rest of the meter) — never a
+# checkpoint, because no trial promises one mid-beat; the only
+# checkpoints are the chapter autosaves in game_state.AUTOSAVE_CHECKPOINTS,
+# and trials_difficulty.py pins that.
+FAIL_STATES = {
+    "T2B.10c": {"fail": "Pick the wrong roof and the second man sees Tyler tying the arsonist up.",
+                "retry_from": "T2B.10c",
+                "consequence": "The second man runs to warn the landlord — the landlord's next arsonist comes sooner, and the block's memorial will carry a second name.",
+                "cost": ("headache", 5)},
+    "T2B.10d": {"fail": "Seen twice on the rooftops and the second man raises the alarm.",
+                "retry_from": "T2B.10d",
+                "consequence": "The alley is watched when you leave — Tyler has to carry the arsonist out the front, past the neighbours.",
+                "cost": ("headache", 5)},
+    "T3B.10a": {"fail": "The man in the grey coat keeps you in sight to the third turn.",
+                "retry_from": "T3B.10a",
+                "consequence": "He sees your face and the car's plates — the councilman's people know a donor was at the garage, and the plaza's cameras know his face a little earlier.",
+                "cost": ("headache", 5)},
+    "T4B.5b": {"fail": "Link the papers wrong and you wait at the wrong crane.",
+               "retry_from": "T4B.5b",
+               "consequence": "The night foreman walks the site and logs a stranger — the Squad's file on the severed line gets a footnote it should not have.",
+               "cost": ("headache", 5)},
+    "T4B.5c": {"fail": "Seen twice in the floodlights and the foreman calls the site office.",
+               "retry_from": "T4B.5c",
+               "consequence": "The survey is locked in the safe — Unit 14 files the report from memory instead, and the condemnation reads thinner.",
+               "cost": ("headache", 5)},
+    "T5B.5b": {"fail": "Pick the wrong seal and the filing clerk rejects the decree.",
+               "retry_from": "T5B.5b",
+               "consequence": "The decree files a day late — the first checkpoint goes up a day late, and the march gets one more night.",
+               "cost": ("headache", 5)},
+    "T6B.5b": {"fail": "The father sees you at his door before the car turns in.",
+               "retry_from": "T6B.5b",
+               "consequence": "The family remembers a man at the door — Josh's mom will one day describe him to a stranger, and the description will be right.",
+               "cost": ("headache", 5)},
+    "T7B.5b": {"fail": "Pick the wrong list and you burn last week's names.",
+               "retry_from": "T7B.5b",
+               "consequence": "The aide's name is on the list you left behind — she will be at the plaza when the Guard moves in.",
+               "cost": ("headache", 5)},
+}
 
 # Dialogue choices for the dialogue beats. Format (tag, line, response)
 # — the quest_beats.DIALOGUE shape ("tag_text_response").
@@ -1467,6 +1571,12 @@ CHECKLIST = {
     "T3B.8": [("TRG_T3_Chase1", "turn 1: the plaza"),
               ("TRG_T3_Chase2", "turn 2: the avenue"),
               ("TRG_T3_Chase3", "turn 3: the garage")],
+    "T3B.10a": [("TRG_T3_Tail1", "turn 1: the fountain"),
+              ("TRG_T3_Tail2", "turn 2: the newsstand"),
+              ("TRG_T3_Tail3", "turn 3: the subway stairs")],
+    "T6B.5b": [("TRG_T6_Street1", "turn 1: the alley"),
+              ("TRG_T6_Street2", "turn 2: the corner store"),
+              ("TRG_T6_Street3", "turn 3: the bus stop")],
     "T4B.3": [("TRG_T4_Plans1", "plan tube 1: the survey"),
               ("TRG_T4_Plans2", "plan tube 2: the extension")],
     "T5B.3": [("TRG_T5_Swap1", "the ruling"),
@@ -1643,6 +1753,20 @@ TRIGGERS = {
     "TRG_T6_Daughter": ("dialogue", (-500, 0, GROUND), (300, 300, 240), "T6B.7h", "", {}),
     "TRG_T6_PorchPresent": ("puzzle", (1000, -500, GROUND), (300, 300, 240), "T6B.7i", "", {"puzzle": "T6B.7i"}),
     "TRG_T7_AideLater": ("dialogue", (-1500, 500, GROUND), (300, 300, 240), "T7B.7h", "", {}),
+    # Deepening 6 (Nov 22): 12 new triggers — one per new beat, plus the
+    # 3-turn checklist triggers for the two chase beats.
+    "TRG_T2_SecondMan": ("puzzle", (0, 0, GROUND), (300, 300, 240), "T2B.10c", "", {"puzzle": "T2B.10c"}),
+    "TRG_T2_RoofRun": ("stealth", (-500, 0, GROUND), (400, 400, 240), "T2B.10d", "The rooftops — the second man is watching", {}),
+    "TRG_T3_Tail1": ("objective", (1500, 1000, GROUND), (240, 240, 240), "T3B.10a", "", {}),
+    "TRG_T3_Tail2": ("objective", (500, 1000, GROUND), (240, 240, 240), "T3B.10a", "", {}),
+    "TRG_T3_Tail3": ("objective", (-500, 1000, GROUND), (240, 240, 240), "T3B.10a", "", {}),
+    "TRG_T4_CraneSchedule": ("puzzle", (0, 0, GROUND), (300, 300, 240), "T4B.5b", "", {"puzzle": "T4B.5b"}),
+    "TRG_T4_NightForeman": ("stealth", (0, -1000, GROUND), (400, 400, 240), "T4B.5c", "The night foreman's round — stay out of the floodlights", {}),
+    "TRG_T5_JudgeSeal": ("puzzle", (1000, -500, GROUND), (300, 300, 240), "T5B.5b", "", {"puzzle": "T5B.5b"}),
+    "TRG_T6_Street1": ("objective", (500, 500, GROUND), (240, 240, 240), "T6B.5b", "", {}),
+    "TRG_T6_Street2": ("objective", (0, 500, GROUND), (240, 240, 240), "T6B.5b", "", {}),
+    "TRG_T6_Street3": ("objective", (-500, 500, GROUND), (240, 240, 240), "T6B.5b", "", {}),
+    "TRG_T7_GuardList": ("puzzle", (1500, -1000, GROUND), (300, 300, 240), "T7B.5b", "", {"puzzle": "T7B.5b"}),
     "TRG_T7_CityHallPresent": ("sight", (0, 500, GROUND), (300, 300, 240), "T7B.7i", "Timeline Sight: City Hall, in the present", {"hold": 3.0}),
 }
 

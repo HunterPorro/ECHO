@@ -15,9 +15,11 @@ The exact fixes are printed by this validator and in the sprint
 report. Any other echo_validate failure IS a failure here.
 
 Checks (all data, no editor):
-    1. trials: 141 beats in exact order (74 + 1 Sprint-5 puzzle beat
-       + 12 deepening-2 beats + 12 deepening-3 beats + 12 deepening-4 beats + 12 deepening-5 beats + 18 Sprint-3 beats), chapters 6b/6c
-       28 each, T4 22, T5-T7 21 each; every trigger exists / names its beat /
+    1. trials: 149 beats in exact order (74 + 1 Sprint-5 puzzle beat
+       + 12 deepening-2 beats + 12 deepening-3 beats + 12 deepening-4 beats
+       + 12 deepening-5 beats + 8 deepening-6 beats + 18 Sprint-3 beats),
+       chapters 6b 30 / 6c 29, T4 24, T5-T7 22 each; every trigger exists /
+       names its beat /
        sits in bounds; checkpoints in bounds; dialogue beats have
        DIALOGUE entries; puzzle beats have PUZZLES entries (after
        register); shift ripples are FULL_LADDER steps
@@ -109,23 +111,23 @@ SIBLING_KNOWN_PREFIXES = ("subtitled beats are ",)
 EXPECTED_TRIALS_BEATS = [
     "T2B.1", "T2B.2", "T2B.3", "T2B.3a", "T2B.4", "T2B.5", "T2B.5a",
     "T2B.6", "T2B.6a", "T2B.6b", "T2B.7", "T2B.8", "T2B.9", "T2B.10", "T2B.10a",
-    "T2B.10b", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b", "T2B.12c", "T2B.12d",
+    "T2B.10b", "T2B.10c", "T2B.10d", "T2B.11", "T2B.12", "T2B.12a", "T2B.12b", "T2B.12c", "T2B.12d",
     "T2B.12e", "T2B.12f", "T2B.12g", "T2B.12h", "T2B.12i", "T2B.12j",
     "T3B.1", "T3B.2", "T3B.2a", "T3B.3", "T3B.4", "T3B.4a", "T3B.5a",
-    "T3B.5", "T3B.5b", "T3B.6", "T3B.7", "T3B.7a", "T3B.7b", "T3B.8", "T3B.9", "T3B.9a",
+    "T3B.5", "T3B.5b", "T3B.6", "T3B.7", "T3B.7a", "T3B.7b", "T3B.8", "T3B.9", "T3B.9a", "T3B.10a",
     "T3B.10", "T3B.11", "T3B.12", "T3B.12b", "T3B.12c", "T3B.12d",
     "T3B.12e", "T3B.12f", "T3B.12g", "T3B.12h", "T3B.12i", "T3B.12j",
     "T4B.1", "T4B.2", "T4B.2b", "T4B.2a", "T4B.3", "T4B.3a", "T4B.4", "T4B.4a", "T4B.5",
-    "T4B.5a", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a", "T4B.7b", "T4B.7c",
+    "T4B.5a", "T4B.5b", "T4B.5c", "T4B.6", "T4B.6a", "T4B.7", "T4B.7a", "T4B.7b", "T4B.7c",
     "T4B.7d", "T4B.7e", "T4B.7f", "T4B.7g", "T4B.7h", "T4B.7i",
     "T5B.1", "T5B.2", "T5B.2a", "T5B.3", "T5B.3a", "T5B.4", "T5B.4a", "T5B.5",
-    "T5B.5a", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a", "T5B.7b", "T5B.7c",
+    "T5B.5a", "T5B.5b", "T5B.6", "T5B.6a", "T5B.7", "T5B.7a", "T5B.7b", "T5B.7c",
     "T5B.7d", "T5B.7e", "T5B.7f", "T5B.7g", "T5B.7h", "T5B.7i",
     "T6B.1", "T6B.2", "T6B.2a", "T6B.3", "T6B.4", "T6B.4a", "T6B.4b", "T6B.5",
-    "T6B.5a", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a", "T6B.7b", "T6B.7c",
+    "T6B.5a", "T6B.5b", "T6B.6", "T6B.6a", "T6B.7", "T6B.7a", "T6B.7b", "T6B.7c",
     "T6B.7d", "T6B.7e", "T6B.7f", "T6B.7g", "T6B.7h", "T6B.7i",
     "T7B.1", "T7B.2", "T7B.2a", "T7B.3", "T7B.4", "T7B.4a", "T7B.4b", "T7B.5",
-    "T7B.5a", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a", "T7B.7b", "T7B.7c",
+    "T7B.5a", "T7B.5b", "T7B.6", "T7B.6a", "T7B.7", "T7B.7a", "T7B.7b", "T7B.7c",
     "T7B.7d", "T7B.7e", "T7B.7f", "T7B.7g", "T7B.7h", "T7B.7i",
 ]
 EXPECTED_JOSH_BEATS = [
@@ -150,8 +152,8 @@ EXPECTED_JOSH_BEATS = [
     "J19.1", "J19.1a", "J19.2", "J19.2a", "J19.3", "J19.3a", "J19.4",
     "JE.1", "JE.1a", "JE.1b", "JE.2", "JE.3",
 ]
-EXPECTED_TRIALS_CHAPTERS = {"6b": 28, "6c": 28, "T4": 22, "T5": 21,
-                            "T6": 21, "T7": 21}
+EXPECTED_TRIALS_CHAPTERS = {"6b": 30, "6c": 29, "T4": 24, "T5": 22,
+                            "T6": 22, "T7": 22}
 EXPECTED_JOSH_CHAPTERS = {"7": 10, "8": 12, "9": 8, "9b": 7, "10": 12,
                           "11": 9, "11b": 8, "12": 7, "13": 9, "13b": 5,
                           "13c": 5, "14": 8, "15": 7, "16": 8, "17": 9,
@@ -252,7 +254,7 @@ def _check_beats(beats_mod, expected_ids, expected_chapters, label):
 
 
 def _trials():
-    print("-- deepen3 trials: 141 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    print("-- deepen3 trials: 149 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
     _check_beats(TRB, EXPECTED_TRIALS_BEATS, EXPECTED_TRIALS_CHAPTERS, "trials")
     # shift ripples are FULL_LADDER steps (the new beats add no new ripples)
     for tid, (kind, _c, _s, _b, _t, extra) in TRB.TRIGGERS.items():
@@ -528,8 +530,8 @@ def _mock_trials():
     fails = [ln.strip() for ln in text.splitlines() if "FAIL trials:" in ln]
     check(len(fails) == 0, "mock_run trials has %d FAIL lines, expected 0 (the 52-count hardcode was fixed to 74, then to 141 in deepening 5): %s"
           % (len(fails), fails))
-    check("148 triggers" in text and "141 beats" in text,
-          "mock_run trials did not report 148 triggers / 141 beats")
+    check("160 triggers" in text and "149 beats" in text,
+          "mock_run trials did not report 160 triggers / 149 beats")
 
 
 def main():
@@ -582,7 +584,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: deepen3 trials (141 beats) + josh (143 beats) + dialogue flags + "
+    print("PASSED: deepen3 trials (149 beats) + josh (143 beats) + dialogue flags + "
           "puzzles + patrols + lighting + combat/traversal + mock_run trials "
           "(echo_validate clean apart from the tolerated lines above)")
     return 0

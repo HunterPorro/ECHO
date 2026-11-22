@@ -453,8 +453,8 @@ def _trials_checks():
     import echo_kit.trials_beats as TB
     import echo_kit.trials_levels as TLv
     bad = []
-    if len(TB.BEATS) != 141:
-        bad.append("%d trial beats (want 141)" % len(TB.BEATS))
+    if len(TB.BEATS) != 149:
+        bad.append("%d trial beats (want 149)" % len(TB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != len(TB.TRIGGERS):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(TB.TRIGGERS)))
     if SPAWNED["unreal.Note"] != len(TB.BEATS):
@@ -485,8 +485,8 @@ def _anchors_checks():
     bad = []
     beats = len(AB.BEATS) + len(RB.BEATS)
     triggers = len(AB.TRIGGERS) + len(RB.TRIGGERS)
-    if len(AB.BEATS) != 58:
-        bad.append("%d anchor beats (want 58)" % len(AB.BEATS))
+    if len(AB.BEATS) != 64:
+        bad.append("%d anchor beats (want 64)" % len(AB.BEATS))
     if len(RB.BEATS) != 11:
         bad.append("%d rescue beats (want 11)" % len(RB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != triggers:

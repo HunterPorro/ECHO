@@ -90,13 +90,13 @@ def _beats():
     print("-- deepen4 beats: %d anchor, %d historic --" % (len(AB.BEATS), len(HB.BEATS)))
     # Sprint 5 added A3B.4a (anchors 33 -> 34) and H2B.4a / H5B.4a
     # (historic H1-H5 50 -> 52); deepening 5 added 6 more anchor beats
-    # (52 -> 58); the deepen4 beats themselves are unchanged — only
-    # the totals moved.
-    check(len(AB.BEATS) == 58, "anchor beats are %d, expected 58" % len(AB.BEATS))
+    # (52 -> 58, deepening 6 -> 64); the deepen4 beats themselves are
+    # unchanged — only the totals moved.
+    check(len(AB.BEATS) == 64, "anchor beats are %d, expected 64" % len(AB.BEATS))
     h1_h5 = sum(len(HB.beats_for(c)) for c in ("H1", "H2", "H3", "H4", "H5"))
     check(h1_h5 == 52, "historic H1-H5 beats are %d, expected 52" % h1_h5)
     for chapter in ("A2", "A3", "A4"):
-        expected = 20 if chapter == "A3" else 19
+        expected = 22 if chapter == "A3" else 21
         check(len(AB.beats_for(chapter)) == expected,
               "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
     for chapter in ("H1", "H2", "H3", "H4", "H5"):
@@ -343,7 +343,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: anchors 58 beats, historic H1-H5 52 beats (H6-H10 40 more), "
+    print("PASSED: anchors 64 beats, historic H1-H5 52 beats (H6-H10 40 more), "
           "8 new micro-ripples, 6 Echoes + 3 anchor notes + 6 conversations, "
           "whole tree green")
     return 0

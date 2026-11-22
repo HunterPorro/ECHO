@@ -174,6 +174,29 @@ PATROLS = {
                              "waypoints": [(1500, 500, 120), (1000, 500, 120), (1500, 0, 120)]},
     "anchors_hallway_watch": {"mode": "loop", "speed": 80.0, "pause": 2.0,
                              "waypoints": [(0, 400, 120), (-200, 400, 120), (-600, -400, 120)]},
+    # Trials / anchors deepening 6 (Nov 22): 8 new trial-map patrols.
+    # Each starts on its beat's trigger centre (the deepening-3
+    # convention): the roof watch on T2B.10d's rooftop, the alley watch
+    # on T2B.10c's arsonist, the plaza tail on T3B.10a's first turn, the
+    # garage watch on T3B.9's garage, the night foreman on T4B.5c's
+    # track, the court steps on T5B.7a's checkpoint, the street watch on
+    # T6B.5b's first turn, the garage guard on T7B.5b's garage.
+    "trials_roof_watch": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                          "waypoints": [(-500, 0, 120), (-500, 500, 120), (-1000, 0, 120)]},
+    "trials_alley_watch": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
+                           "waypoints": [(0, 0, 120), (500, 0, 120)]},
+    "trials_plaza_tail": {"mode": "loop", "speed": 110.0, "pause": 1.0,
+                          "waypoints": [(1500, 1000, 120), (500, 1000, 120), (1500, 500, 120)]},
+    "trials_garage_watch": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                            "waypoints": [(-500, -1000, 120), (0, -1000, 120)]},
+    "trials_site_night": {"mode": "loop", "speed": 90.0, "pause": 2.0,
+                          "waypoints": [(0, -1000, 120), (0, -500, 120), (500, -1000, 120)]},
+    "trials_court_steps": {"mode": "pingpong", "speed": 80.0, "pause": 2.0,
+                           "waypoints": [(-1000, 500, 120), (-500, 500, 120)]},
+    "trials_street_watch": {"mode": "loop", "speed": 100.0, "pause": 2.0,
+                            "waypoints": [(500, 500, 120), (0, 500, 120), (1000, 500, 120)]},
+    "trials_garage_guard": {"mode": "pingpong", "speed": 90.0, "pause": 2.0,
+                            "waypoints": [(1500, -1000, 120), (1000, -1000, 120)]},
 
     # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /
     # L_Anchor_Chicago1900s): the people Josh watches, moving through

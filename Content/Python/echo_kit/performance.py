@@ -181,11 +181,11 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 683, "trials": 626,
-                "anchors": 387, "design": 185, "all": 492,
+STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 683, "trials": 654,
+                "anchors": 405, "design": 185, "all": 492,
                 "historic": 2112, "trial1": 617, "rivers": 167}
 STAGE_BUDGETS = {"intro": 400, "hub": 1250, "josh": 700, "trials": 700,
-                 "anchors": 400, "design": 200, "all": 600,
+                 "anchors": 450, "design": 200, "all": 600,
                  "historic": 2200, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).

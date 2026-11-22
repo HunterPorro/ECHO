@@ -130,7 +130,7 @@ def checklist():
         ("build trials", "ECHO_STAGES=trials python echo_build_all.py",
          "Trials 2-7 maps (separate tranche)"),
         ("build anchors", "ECHO_STAGES=anchors python echo_build_all.py",
-         "5 anchor/rescue maps, 69 beats, lights applied"),
+         "5 anchor/rescue maps, 75 beats, lights applied"),
         ("dress + grade", "from echo_kit import editor_tools as ET; ET.dress_all()",
          "dressing on every existing map, palette notes written"),
         ("cinematics", "ET.build_cinematics()",
@@ -146,7 +146,7 @@ def checklist():
         ("playtest josh", "PIE on L_Josh_Riverside",
          "josh director: D.start() / D.status()"),
         ("menus + audio", "from echo_kit import menus as MN, audio as AU; MN.validate_menus(); AU.validate_audio()",
-         "7 widgets spec'd, 8 screens, 28 audio files on disk, VO covers 243 beats"),
+         "7 widgets spec'd, 8 screens, 28 audio files on disk, VO covers 246 beats"),
         ("render draft", "ET.render_shot('LS_Intro_Funeral')",
          "MRQ Draft frames in Saved/MovieRenders/"),
     ]

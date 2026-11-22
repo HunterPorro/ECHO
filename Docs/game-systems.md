@@ -384,8 +384,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 167 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 1058 beats in the data (1006 campaign + 52
-rivers interludes), 272 subtitled, 243 VO beats / 487 lines. Test
+never death). Counts: 1072 beats in the data (1020 campaign + 52
+rivers interludes), 275 subtitled, 246 VO beats / 493 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -701,7 +701,7 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   harp_harmonics, lab_bubbling, playground_kids, darkroom_pour,
   locker_door_metal; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 238 dialogue beats + 5 encounter barks (243
+  placeholders for all 241 dialogue beats + 5 encounter barks (246
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
   lines for all 201 beats (403 lines; scripted, no recording).

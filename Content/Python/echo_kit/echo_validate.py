@@ -89,6 +89,7 @@ from echo_kit import timeline as TL
 from echo_kit import timeline_runtime as TR
 from echo_kit import trial1_beats as TB
 from echo_kit import trials_beats as TRB
+from echo_kit import trials_difficulty as TD
 from echo_kit import vehicles as VH
 from echo_kit import visual_design as VD
 from echo_kit import anchors_beats as AB
@@ -1186,8 +1187,8 @@ def _editor_tools():
 
 
 def _trials():
-    print("-- trials 2-7: 141 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
-    check(len(TRB.BEATS) == 141, "trials beats are %d, expected 141" % len(TRB.BEATS))
+    print("-- trials 2-7: 149 beats, ch. 6b/6c/T4-T7, triggers in bounds --")
+    check(len(TRB.BEATS) == 149, "trials beats are %d, expected 149" % len(TRB.BEATS))
     ids = [b["id"] for b in TRB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate trials beat ids")
     for chapter, (map_name, sid, _who) in TRB.CHAPTERS.items():
@@ -1884,14 +1885,14 @@ def _trials_levels():
 
 
 def _anchors():
-    print("-- anchors A2/A3/A4: 58 beats, observation only, no ripple --")
-    check(len(AB.BEATS) == 58, "anchor beats are %d, expected 58" % len(AB.BEATS))
+    print("-- anchors A2/A3/A4: 64 beats, observation only, no ripple --")
+    check(len(AB.BEATS) == 64, "anchor beats are %d, expected 64" % len(AB.BEATS))
     ids = [b["id"] for b in AB.BEATS]
     check(len(ids) == len(set(ids)), "duplicate anchor beat ids")
     for chapter, (map_name, sid, _who) in AB.CHAPTERS.items():
         check(map_name in AB.MAP_BOUNDS, "chapter %s names unknown map %s" % (chapter, map_name))
         check(sid in TL.STATES, "chapter %s names unknown state %s" % (chapter, sid))
-        expected = 20 if chapter == "A3" else 19
+        expected = 22 if chapter == "A3" else 21
         check(len(AB.beats_for(chapter)) == expected, "chapter %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), expected))
         check(AB.next_beat(chapter, set()) == AB.beats_for(chapter)[0],
               "%s first beat mismatch" % chapter)
@@ -2765,11 +2766,11 @@ def _trials_anchors_deep2():
     # per-chapter counts after deepening 3: 6b/6c 22 -> 24, T4 16 -> 18,
     # T5-T7 15 -> 17; A2/A4 13 -> 15, A3 14 -> 16. (The deepening-2
     # counts are the same shape, two beats fewer per chapter.)
-    for chapter, want in (("6b", 28), ("6c", 28), ("T4", 22), ("T5", 21),
-                         ("T6", 21), ("T7", 21)):
+    for chapter, want in (("6b", 30), ("6c", 29), ("T4", 24), ("T5", 22),
+                         ("T6", 22), ("T7", 22)):
         check(len(TRB.chapter_beats(chapter)) == want,
               "trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
-    for chapter, want in (("A2", 19), ("A3", 20), ("A4", 19)):
+    for chapter, want in (("A2", 21), ("A3", 22), ("A4", 21)):
         check(len(AB.beats_for(chapter)) == want,
               "anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
     # the new beats are the last beats of their chapters (trials) and
@@ -2853,11 +2854,11 @@ def _trials_anchors_deep3():
     print("-- trials + anchors deepening 3: Trials 105 -> 117, anchors 40 -> 46, 2 puzzles, 2 patrols --")
     # per-chapter counts: 6b/6c 22 -> 24, T4 16 -> 18, T5-T7 15 -> 17;
     # A2/A4 13 -> 15, A3 14 -> 16
-    for chapter, want in (("6b", 28), ("6c", 28), ("T4", 22), ("T5", 21),
-                         ("T6", 21), ("T7", 21)):
+    for chapter, want in (("6b", 30), ("6c", 29), ("T4", 24), ("T5", 22),
+                         ("T6", 22), ("T7", 22)):
         check(len(TRB.chapter_beats(chapter)) == want,
               "deep3 trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
-    for chapter, want in (("A2", 19), ("A3", 20), ("A4", 19)):
+    for chapter, want in (("A2", 21), ("A3", 22), ("A4", 21)):
         check(len(AB.beats_for(chapter)) == want,
               "deep3 anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
     # the new beats are the last beats of their chapters (trials) and
@@ -2872,7 +2873,7 @@ def _trials_anchors_deep3():
     for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
         beats = AB.beats_for(chapter)
         check(beats[-1]["id"] == ret, "deep3 %s does not end on its return beat %s" % (chapter, ret))
-        check(beats[-2]["id"] in ("A2B.7k", "A3B.6k", "A4B.7k"),
+        check(beats[-2]["id"] in ("A2B.7m", "A3B.6m", "A4B.7m"),
               "deep3 %s second-to-last beat is not the new Sight close" % chapter)
     check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
                             "T6": "13c", "T7": "15"},
@@ -2948,11 +2949,11 @@ def _trials_anchors_deep4():
     print("-- trials + anchors deepening 4: Trials 117 -> 129, anchors 46 -> 52, 2 puzzles, 2 patrols --")
     # per-chapter counts: 6b/6c 24 -> 26, T4 18 -> 20, T5-T7 17 -> 19;
     # A2/A4 15 -> 17, A3 16 -> 18
-    for chapter, want in (("6b", 28), ("6c", 28), ("T4", 22), ("T5", 21),
-                         ("T6", 21), ("T7", 21)):
+    for chapter, want in (("6b", 30), ("6c", 29), ("T4", 24), ("T5", 22),
+                         ("T6", 22), ("T7", 22)):
         check(len(TRB.chapter_beats(chapter)) == want,
               "deep4 trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
-    for chapter, want in (("A2", 19), ("A3", 20), ("A4", 19)):
+    for chapter, want in (("A2", 21), ("A3", 22), ("A4", 21)):
         check(len(AB.beats_for(chapter)) == want,
               "deep4 anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
     # the new beats are the last beats of their chapters (trials) and
@@ -2967,7 +2968,7 @@ def _trials_anchors_deep4():
     for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
         beats = AB.beats_for(chapter)
         check(beats[-1]["id"] == ret, "deep4 %s does not end on its return beat %s" % (chapter, ret))
-        check(beats[-2]["id"] in ("A2B.7k", "A3B.6k", "A4B.7k"),
+        check(beats[-2]["id"] in ("A2B.7m", "A3B.6m", "A4B.7m"),
               "deep4 %s second-to-last beat is not the new Sight close" % chapter)
     check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
                             "T6": "13c", "T7": "15"},
@@ -3043,11 +3044,11 @@ def _trials_anchors_deep5():
     print("-- trials + anchors deepening 5: Trials 129 -> 141, anchors 52 -> 58, 2 puzzles, 2 patrols --")
     # per-chapter counts: 6b/6c 26 -> 28, T4 20 -> 22, T5-T7 19 -> 21;
     # A2/A4 17 -> 19, A3 18 -> 20
-    for chapter, want in (("6b", 28), ("6c", 28), ("T4", 22), ("T5", 21),
-                         ("T6", 21), ("T7", 21)):
+    for chapter, want in (("6b", 30), ("6c", 29), ("T4", 24), ("T5", 22),
+                         ("T6", 22), ("T7", 22)):
         check(len(TRB.chapter_beats(chapter)) == want,
               "deep5 trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
-    for chapter, want in (("A2", 19), ("A3", 20), ("A4", 19)):
+    for chapter, want in (("A2", 21), ("A3", 22), ("A4", 21)):
         check(len(AB.beats_for(chapter)) == want,
               "deep5 anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
     # the new beats are the last beats of their chapters (trials) and
@@ -3062,7 +3063,7 @@ def _trials_anchors_deep5():
     for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
         beats = AB.beats_for(chapter)
         check(beats[-1]["id"] == ret, "deep5 %s does not end on its return beat %s" % (chapter, ret))
-        check(beats[-2]["id"] in ("A2B.7k", "A3B.6k", "A4B.7k"),
+        check(beats[-2]["id"] in ("A2B.7m", "A3B.6m", "A4B.7m"),
               "deep5 %s second-to-last beat is not the new Sight close" % chapter)
     check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
                             "T6": "13c", "T7": "15"},
@@ -3132,6 +3133,142 @@ def _trials_anchors_deep5():
                 "A2B.7j", "A3B.6j", "A4B.7j"):
         check(bid in VOS.VO_SCRIPT, "deep5 %s has no VO script entry" % bid)
         check(len(VOS.VO_SCRIPT[bid]) == 2, "deep5 %s VO entry is not 2 lines" % bid)
+
+def _trials_anchors_deep6():
+    print("-- trials + anchors deepening 6: Trials 141 -> 149, anchors 58 -> 64, 4 puzzles, 8 patrols, difficulty layer --")
+    # per-chapter counts: 6b 28 -> 30, 6c 28 -> 29, T4 22 -> 24,
+    # T5-T7 21 -> 22; A2/A4 19 -> 21, A3 20 -> 22
+    for chapter, want in (("6b", 30), ("6c", 29), ("T4", 24), ("T5", 22),
+                         ("T6", 22), ("T7", 22)):
+        check(len(TRB.chapter_beats(chapter)) == want,
+              "deep6 trials ch. %s has %d beats, expected %d" % (chapter, len(TRB.chapter_beats(chapter)), want))
+    for chapter, want in (("A2", 21), ("A3", 22), ("A4", 21)):
+        check(len(AB.beats_for(chapter)) == want,
+              "deep6 anchor ch. %s has %d beats, expected %d" % (chapter, len(AB.beats_for(chapter)), want))
+    # the new trial beats sit just before the Snap-Back in each chapter,
+    # so the chapter still ends on its deepening-5 Sight close; the new
+    # anchor pairs sit just before the return.
+    for chapter, last in (("6b", "T2B.12j"), ("6c", "T3B.12j"), ("T4", "T4B.7i"),
+                         ("T5", "T5B.7i"), ("T6", "T6B.7i"), ("T7", "T7B.7i")):
+        check(TRB.chapter_beats(chapter)[-1]["id"] == last,
+              "deep6 ch. %s does not end on %s" % (chapter, last))
+    for chapter, ret in (("A2", "A2B.8"), ("A3", "A3B.8"), ("A4", "A4B.8")):
+        beats = AB.beats_for(chapter)
+        check(beats[-1]["id"] == ret, "deep6 %s does not end on its return beat %s" % (chapter, ret))
+        check(beats[-2]["id"] in ("A2B.7m", "A3B.6m", "A4B.7m"),
+              "deep6 %s second-to-last beat is not the new Sight close" % chapter)
+    check(TRB.RETURN_TO == {"6b": "6c", "6c": "7", "T4": "11b", "T5": "12",
+                            "T6": "13c", "T7": "15"},
+          "deep6 RETURN_TO changed: %s" % TRB.RETURN_TO)
+    check(AB.RETURN_TO == {"A2": "13b", "A3": "13b", "A4": "13b"},
+          "deep6 anchor RETURN_TO changed: %s" % AB.RETURN_TO)
+    # every new gameplay beat has a fail state, and a fail replays the
+    # beat itself (never a death, never a promised checkpoint)
+    for bid in ("T2B.10c", "T2B.10d", "T3B.10a", "T4B.5b", "T4B.5c",
+                "T5B.5b", "T6B.5b", "T7B.5b"):
+        fs = TRB.FAIL_STATES.get(bid)
+        check(fs is not None, "deep6 %s has no FAIL_STATES entry" % bid)
+        if fs:
+            check(fs["retry_from"] == bid,
+                  "deep6 %s fail retries from %s, not itself" % (bid, fs["retry_from"]))
+            check(fs.get("fail") and fs.get("consequence"),
+                  "deep6 %s fail state has no fail / consequence text" % bid)
+            kind, amount = fs.get("cost", (None, None))
+            check(kind == "headache" and 0 <= amount <= 100,
+                  "deep6 %s fail cost %r is not a headache amount 0..100" % (bid, fs.get("cost")))
+    # the difficulty layer: one entry per trial, retry costs name only
+    # real beats and real autosave checkpoints
+    FAILURES.extend(TD.validate_trials_difficulty())
+    # the four new puzzles solve right and wrong
+    s = PZ.PuzzleSession("T2B.10c")
+    ok, _m = s.pick("roof_tank")
+    check(not ok and s.wrong == 1, "roof puzzle accepted the water-tank roof")
+    ok, _m = s.pick("roof_laundry")
+    check(ok and s.done, "roof puzzle did not complete on the laundry roof")
+    s = PZ.PuzzleSession("T4B.5b")
+    ok, _m = s.link("paper_schedule", "survey_doctored")
+    check(not ok and s.wrong == 1, "crane puzzle accepted the wrong link")
+    for sid, correct in (("paper_schedule", "schedule_real"),
+                         ("paper_survey", "survey_doctored"),
+                         ("paper_timetable", "timetable_decoy")):
+        ok, _m = s.link(sid, correct)
+        check(ok, "crane puzzle did not accept %s -> %s" % (sid, correct))
+    check(s.done, "crane puzzle did not complete on all three links")
+    s = PZ.PuzzleSession("T5B.5b")
+    ok, _m = s.pick("seal_wax")
+    check(not ok and s.wrong == 1, "seal puzzle accepted the clerk's wax seal")
+    ok, _m = s.pick("seal_brass")
+    check(ok and s.done, "seal puzzle did not complete on the brass seal")
+    s = PZ.PuzzleSession("T7B.5b")
+    ok, _m = s.pick("list_roster")
+    check(not ok and s.wrong == 1, "list puzzle accepted the printed roster")
+    ok, _m = s.pick("list_typed")
+    check(ok and s.done, "list puzzle did not complete on the typed list")
+    # every new anchor choice sets its flag in the shared state, and the
+    # Sight close that reads it comes after the choice in the same chapter
+    gs = GS.GameState()
+    for bid, tag, flag in (("A2B.7l", "tell_him", "a2f_told_boy"),
+                           ("A3B.6l", "warn_her", "a3f_warned_fifth"),
+                           ("A4B.7l", "tell_her", "a4f_told_safe")):
+        session = DLG.open_session(bid, AB.DIALOGUE[bid], "tag_text_response")
+        effect = DLG.record_choice(gs, bid, session.pick(tag))
+        check(effect.get("flag") == flag, "deep6 %s/%s set %s, expected %s"
+              % (bid, tag, effect.get("flag"), flag))
+        check(flag in gs.flags, "deep6 %s flag %s not in game state" % (bid, flag))
+    # the anchor flags get epilogue library lines, and anchor_lines()
+    # returns them for a save that made those choices
+    for flag, line in EP.ANCHOR_LIBRARY_LINES.items():
+        check(flag in DLG.CHOICE_EFFECTS.values() and True or any(
+            fx.get("flag") == flag for fx in DLG.CHOICE_EFFECTS.values()),
+            "deep6 anchor line flag %s is produced by no choice" % flag)
+        check(line, "deep6 anchor line for %s is empty" % flag)
+    gs2 = GS.GameState()
+    for flag in ("a2f_told_boy", "a3f_warned_fifth", "a4f_silent_safe"):
+        gs2.flags.add(flag)
+    lines = EP.anchor_lines(gs2)
+    check(len(lines) == 3, "deep6 anchor_lines returned %d lines, expected 3" % len(lines))
+    check(all(EP.ANCHOR_LIBRARY_LINES[f] in lines for f in
+              ("a2f_told_boy", "a3f_warned_fifth", "a4f_silent_safe")),
+          "deep6 anchor_lines did not return the three flagged lines")
+    # the eight new patrols run a full loop, sit inside their maps, and
+    # start on their beats' trigger centres
+    for name, map_name, trig_id in (
+            ("trials_roof_watch", TRB.MAP_T2, "TRG_T2_RoofRun"),
+            ("trials_alley_watch", TRB.MAP_T2, "TRG_T2_SecondMan"),
+            ("trials_plaza_tail", TRB.MAP_T3, "TRG_T3_Tail1"),
+            ("trials_garage_watch", TRB.MAP_T3, "TRG_T3_Park"),
+            ("trials_site_night", TRB.MAP_T4, "TRG_T4_NightForeman"),
+            ("trials_court_steps", TRB.MAP_T5, "TRG_T5_Checkpoint"),
+            ("trials_street_watch", TRB.MAP_T6, "TRG_T6_Street1"),
+            ("trials_garage_guard", TRB.MAP_T7, "TRG_T7_GuardList")):
+        bounds = TRB.MAP_BOUNDS[map_name][:4]
+        for (x, y, _z) in PT.PATROLS[name]["waypoints"]:
+            inside2((x, y), bounds, "deep6 patrol %s waypoint" % name)
+        centre = TRB.TRIGGERS[trig_id][1]
+        first = PT.PATROLS[name]["waypoints"][0]
+        check((first[0], first[1]) == (centre[0], centre[1]),
+              "deep6 patrol %s does not start on %s" % (name, trig_id))
+    # no new trial beat is a shift — deepening 6 adds no new ripples
+    for bid in ("T2B.10c", "T2B.10d", "T3B.10a", "T4B.5b", "T4B.5c",
+                "T5B.5b", "T6B.5b", "T7B.5b"):
+        check(TRB.TRIGGERS[TRB.beat(bid)["trigger"]][0] != "shift",
+              "deep6 %s is a shift — deepening 6 adds no new ripples" % bid)
+    # no new anchor beat touches a fixed point or adds a micro-ripple:
+    # the deepening-6 anchors stay observation-only, like the rest.
+    for bid in ("A2B.7l", "A2B.7m", "A3B.6l", "A3B.6m", "A4B.7l", "A4B.7m"):
+        fx = AB.BEAT_EFFECTS.get(bid, {})
+        check("fixed_point" not in fx, "deep6 %s touches a fixed point" % bid)
+        check("micro_ripple" not in fx, "deep6 %s adds a micro-ripple" % bid)
+    # the three new choice beats are scripted in the VO script, with
+    # speakers in the cast
+    for bid in ("A2B.7l", "A3B.6l", "A4B.7l"):
+        check(bid in VOS.VO_SCRIPT, "deep6 %s has no VO script entry" % bid)
+        check(len(VOS.VO_SCRIPT[bid]) == 2, "deep6 %s VO entry is not 2 lines" % bid)
+    # the fourteen new beat lights boost lights that exist on their maps
+    for bid in ("T2B.10c", "T2B.10d", "T3B.10a", "T4B.5b", "T4B.5c",
+                "T5B.5b", "T6B.5b", "T7B.5b",
+                "A2B.7l", "A2B.7m", "A3B.6l", "A3B.6m", "A4B.7l", "A4B.7m"):
+        check(bid in LT.BEAT_LIGHTS, "deep6 %s has no BEAT_LIGHTS entry" % bid)
 
 
 def _hub_life():
@@ -3415,7 +3552,7 @@ def _cinematics_deep3():
           % len(CIN.SEQUENCES))
     check(len(AC.NARRATION) == 41, "narration captions are %d, expected 41"
           % len(AC.NARRATION))
-    check(len(AC.all_subtitled_beats()) == 272, "subtitled beats are %d, expected 272"
+    check(len(AC.all_subtitled_beats()) == 275, "subtitled beats are %d, expected 275"
           % len(AC.all_subtitled_beats()))
     for name in NEW:
         check(name in CIN.CINE_META, "cinematics deepening 3: %s has no CINE_META" % name)
@@ -3513,8 +3650,8 @@ def _audio():
 def _vo_script():
     print("-- vo script: 237 beats / 475 lines, speakers agree with the registry --")
     FAILURES.extend(VOS.validate_vo_script())
-    check(len(VOS.VO_SCRIPT) == 243, "VO script covers %d beats, expected 243" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 487, "VO script has %d lines, expected 487" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 246, "VO script covers %d beats, expected 246" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 493, "VO script has %d lines, expected 493" % VOS.scripted_lines())
     check(len(VOS.VO_SCRIPT) == len(AU.vo_lines()),
           "VO script does not cover every VO beat in the registry")
     check(VOS.VO_SCRIPT["P02"][0]["speaker"] == "Rivers", "P02.1 is not Rivers")
@@ -3541,7 +3678,7 @@ def _menus():
 def _accessibility():
     print("-- accessibility: subtitles, colour-blind HUD, photosensitivity, difficulty --")
     FAILURES.extend(AC.validate_accessibility())
-    check(len(AC.all_subtitled_beats()) == 272, "subtitled beats are %d, expected 272" % len(AC.all_subtitled_beats()))
+    check(len(AC.all_subtitled_beats()) == 275, "subtitled beats are %d, expected 275" % len(AC.all_subtitled_beats()))
     check(len(AC.FLASH_EVENTS) == 9, "flash events are %d, expected 9" % len(AC.FLASH_EVENTS))
     # Sprint 3 of 10: palette colour-blind report (16 palettes, min pair
     # 0.151 measured, pin 0.10), high contrast, TTS, strict mode.
@@ -3666,7 +3803,7 @@ def _traversal_puzzles_deep3():
     # puzzles: literal 42 (26 canonical + 3 deepen + 3 deepen3 + 1 deepen4
     # + 6 new + 1 rivers RV5B.4 + 2 deepening-3 T2B.12f/T5B.7e) + 7
     # registered by deepen/deepen3/deepen4 = 49 at validate time.
-    check(len(PZ.PUZZLES) == 70, "puzzles are %d, expected 70" % len(PZ.PUZZLES))
+    check(len(PZ.PUZZLES) == 74, "puzzles are %d, expected 74" % len(PZ.PUZZLES))
     new_puzzles = ("H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a")
     for bid in new_puzzles:
         check(bid in PZ.PUZZLES, "new puzzle %s missing from the registry" % bid)
@@ -4138,8 +4275,8 @@ def _hub_deep4():
     check(len(CX.HUB4_ECHOES) == 4, "hub4 echoes are %d, expected 4" % len(CX.HUB4_ECHOES))
     check(len(CX.HUB4_JOURNALS) == 4, "hub4 journals are %d, expected 4" % len(CX.HUB4_JOURNALS))
     check(len(CX.HUB4_CONVERSATIONS) == 4, "hub4 conversations are %d, expected 4" % len(CX.HUB4_CONVERSATIONS))
-    check(len(VOS.VO_SCRIPT) == 243, "VO script covers %d beats, expected 243" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 487, "VO script has %d lines, expected 487" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 246, "VO script covers %d beats, expected 246" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 493, "VO script has %d lines, expected 493" % VOS.scripted_lines())
 
 
 
@@ -4174,8 +4311,8 @@ def _hub_deep5():
     check(len(CX.HUB5_ECHOES) == 4, "hub5 echoes are %d, expected 4" % len(CX.HUB5_ECHOES))
     check(len(CX.HUB5_JOURNALS) == 4, "hub5 journals are %d, expected 4" % len(CX.HUB5_JOURNALS))
     check(len(CX.HUB5_CONVERSATIONS) == 4, "hub5 conversations are %d, expected 4" % len(CX.HUB5_CONVERSATIONS))
-    check(len(VOS.VO_SCRIPT) == 243, "VO script covers %d beats, expected 243" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 487, "VO script has %d lines, expected 487" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 246, "VO script covers %d beats, expected 246" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 493, "VO script has %d lines, expected 493" % VOS.scripted_lines())
 
 
 def _hub_deep6():
@@ -4220,8 +4357,8 @@ def _hub_deep6():
     check(len(CX.HUB6_ECHOES) == 4, "hub6 echoes are %d, expected 4" % len(CX.HUB6_ECHOES))
     check(len(CX.HUB6_JOURNALS) == 4, "hub6 journals are %d, expected 4" % len(CX.HUB6_JOURNALS))
     check(len(CX.HUB6_CONVERSATIONS) == 4, "hub6 conversations are %d, expected 4" % len(CX.HUB6_CONVERSATIONS))
-    check(len(VOS.VO_SCRIPT) == 243, "VO script covers %d beats, expected 243" % len(VOS.VO_SCRIPT))
-    check(VOS.scripted_lines() == 487, "VO script has %d lines, expected 487" % VOS.scripted_lines())
+    check(len(VOS.VO_SCRIPT) == 246, "VO script covers %d beats, expected 246" % len(VOS.VO_SCRIPT))
+    check(VOS.scripted_lines() == 493, "VO script has %d lines, expected 493" % VOS.scripted_lines())
 
 
 def _lab_far_deep2():
@@ -4364,7 +4501,7 @@ def _performance():
     check(PF.stage_within_budget("hub") == (1128, 1250, True), "hub stage is not 1128/1250 within budget")
     check(PF.stage_within_budget("historic") == (2112, 2200, True), "historic stage is not 2112/2200 within budget")
     check(PF.stage_within_budget("josh") == (683, 700, True), "josh stage is not 683/700 within budget")
-    check(PF.stage_within_budget("trials") == (626, 700, True), "trials stage is not 626/700 within budget")
+    check(PF.stage_within_budget("trials") == (654, 700, True), "trials stage is not 654/700 within budget")
     check(PF.stage_within_budget("design") == (185, 200, True), "design stage is not 185/200 within budget")
     check(PF.FPS_TARGETS["radeon_880m"]["target_fps"] == 30, "880M target is not 30 fps")
 
@@ -4424,8 +4561,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 473,
-              "qa-playtest.md has %d distinct case ids, expected 473 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 480,
+              "qa-playtest.md has %d distinct case ids, expected 480 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -4676,7 +4813,7 @@ def _unreal_ready():
           "unreal-ready missing MIs are %d offline, expected 108 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
-    check(UR.stage_readiness("trials")["beats"] == 141, "trials readiness is not 141 beats")
+    check(UR.stage_readiness("trials")["beats"] == 149, "trials readiness is not 149 beats")
 
 
 def _josh_deep2():
@@ -5037,8 +5174,8 @@ def _qa_audit_13():
     inside the editor, where ET.verify() runs this file without a
     repo-root checkout on disk (the audit-10 pattern).
 
-    Two counts are register-dependent: PUZZLES is 58 on a bare import
-    and 65 after DP/D3/D4.register(), PATROLS is 77 / 90 — the 7 "a"
+    Two counts are register-dependent: PUZZLES is 67 on a bare import
+    and 74 after DP/D3/D4.register(), PATROLS is 85 / 98 — the 7 "a"
     puzzles and 13 patrols are registered by the deepen modules, not
     declared in their home modules. This section runs inside main()
     after register(), so it checks the post-register numbers and
@@ -5049,11 +5186,11 @@ def _qa_audit_13():
     print("-- qa audit 13: current-state doc strings vs live counts --")
     # register-dependent pins (post-register context: main() called
     # DP/D3/D4.register() before any section runs).
-    check(len(PZ.PUZZLES) == 70, "puzzles are %d, expected 70 (post-register)"
+    check(len(PZ.PUZZLES) == 74, "puzzles are %d, expected 74 (post-register)"
           % len(PZ.PUZZLES))
     for bid in ("B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a", "A2B.7b"):
         check(bid in PZ.PUZZLES, "register-added puzzle %s missing from PUZZLES" % bid)
-    check(len(PT.PATROLS) == 90, "patrols are %d, expected 90 (post-register)"
+    check(len(PT.PATROLS) == 98, "patrols are %d, expected 98 (post-register)"
           % len(PT.PATROLS))
     repo = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
 
@@ -5067,36 +5204,36 @@ def _qa_audit_13():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("1006 campaign beats" in guide,
-              "build guide header does not say 1006 campaign beats")
-        check("72 local commits" in guide,
-              "build guide header does not say 72 local commits")
-        check("70 puzzles" in guide,
-              "build guide header does not say 70 puzzles")
+        check("1020 campaign beats" in guide,
+              "build guide header does not say 1020 campaign beats")
+        check("74 local commits" in guide,
+              "build guide header does not say 74 local commits")
+        check("74 puzzles" in guide,
+              "build guide header does not say 74 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 66 beats" in guide,
               "build guide §6 slice2 row does not say 66 beats")
         check("slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 34 beats" in guide,
               "build guide §6 slice3 row does not say 34 beats")
-        check("Trials 2–7, 141 beats" in guide,
-              "build guide §6 trials row does not say 141 beats")
+        check("Trials 2–7, 149 beats" in guide,
+              "build guide §6 trials row does not say 149 beats")
         check("Lakemont hub, 57 hub quests" in guide,
               "build guide §6 hub row does not say 57 hub quests")
-        check("Anchors A2–A4, 58 beats" in guide,
-              "build guide §6 anchors row does not say 58 beats")
+        check("Anchors A2–A4, 64 beats" in guide,
+              "build guide §6 anchors row does not say 64 beats")
         check("full-campaign walk, 202 beats" in guide,
               "build guide §6 all row does not say 202 beats")
         check("qa-audit-13.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
     if handoff is not None:
-        check("1006 campaign beats" in handoff,
-              "Grok handoff does not say 1006 campaign beats")
-        check("1,202 triggers" in handoff,
-              "Grok handoff does not say 1,202 triggers")
-        check("Every QA case (473" in handoff,
-              "Grok handoff does not say 473 QA cases")
-        check("238 dialogue beats, 480 options" in handoff,
-              "Grok handoff does not say 238 dialogue beats / 480 options")
+        check("1020 campaign beats" in handoff,
+              "Grok handoff does not say 1020 campaign beats")
+        check("1,220 triggers" in handoff,
+              "Grok handoff does not say 1,220 triggers")
+        check("Every QA case (480" in handoff,
+              "Grok handoff does not say 480 QA cases")
+        check("241 dialogue beats, 486 options" in handoff,
+              "Grok handoff does not say 241 dialogue beats / 486 options")
         check("qa-audit-13.md" in handoff,
               "Grok handoff still references an older QA audit doc")
     qa = _read(os.path.join("Docs", "qa-playtest.md"))
@@ -5107,8 +5244,8 @@ def _qa_audit_13():
               "qa-playtest CW-12 does not say 202 beats")
     vo = _read(os.path.join("Docs", "vo-script.md"))
     if vo is not None:
-        check("243 beats" in vo and "487 lines" in vo,
-              "vo-script header does not say 243 beats / 487 lines")
+        check("246 beats" in vo and "493 lines" in vo,
+              "vo-script header does not say 246 beats / 493 lines")
 
 
 def main():
@@ -5166,6 +5303,7 @@ def main():
     _trials_anchors_deep3()
     _trials_anchors_deep4()
     _trials_anchors_deep5()
+    _trials_anchors_deep6()
     _npc_ai()
     _npc_ai_deep()
     _ambient()

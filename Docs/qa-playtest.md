@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 1006 beats total —
-intro 33, Trial 1 20, Trials 2–7 141, Josh arc 143, hub quests 302,
-anchors 58, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
-272 subtitled, 243 VO beats / 487 lines (scripted, no recording).
+Counts (Nov 22, 2026, all validated offline): 1020 beats total —
+intro 33, Trial 1 20, Trials 2–7 149, Josh arc 143, hub quests 302,
+anchors 64, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
+275 subtitled, 246 VO beats / 493 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -109,6 +109,13 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TD5-04 | Deepening 5: T6B.7i The Porch, in the Present (pick puzzle) | Pick the wrong object first (rejected, 1 wrong), then the plant — the beat completes and the porch shows the plant | NOT RUN |
 | TD5-05 | Deepening 5: new patrols `trials_tenement_roof` (T2 map) and `anchors_hallway_watch` (A4 map) | Walk the block / the hallway; the patrol loops its waypoints and stays inside the map | NOT RUN |
 | TD5-06 | Deepening 5: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
+| TD6-01 | Deepening 6: the 8 new trial beats (T2B.10c, T2B.10d, T3B.10a, T4B.5b, T4B.5c, T5B.5b, T6B.5b, T7B.5b) | Play each; every one has a fail state that replays the beat itself, never a death, and the trial outcome is unchanged | NOT RUN |
+| TD6-02 | Deepening 6: the 6 new anchor beats (A2B.7l, A2B.7m, A3B.6l, A3B.6m, A4B.7l, A4B.7m) | Play each choice; the flag lands, the Sight close reads it, and the epilogue library line appears for that flag | NOT RUN |
+| TD6-03 | Deepening 6: T2B.10c The Second Man (pick puzzle) + T5B.5b The Judge's Seal (pick puzzle) | Pick the wrong item first (rejected, 1 wrong), then the right one — the beat completes | NOT RUN |
+| TD6-04 | Deepening 6: T4B.5b The Crane Schedule (link puzzle) | Link the wrong pair first (rejected, 1 wrong), then link all three right pairs — the beat completes | NOT RUN |
+| TD6-05 | Deepening 6: T7B.5b The Guard's List (pick puzzle) + T3B.10a The Second Tail (chase) + T6B.5b The Car, Coming Back (chase) | Pick the wrong list first (rejected, 1 wrong), then the typed list; run each 3-turn chase checklist to its end | NOT RUN |
+| TD6-06 | Deepening 6: the 8 new patrols (trials_roof_watch, trials_alley_watch, trials_plaza_tail, trials_garage_watch, trials_site_night, trials_court_steps, trials_street_watch, trials_garage_guard) | Walk each patrol's route; it loops its waypoints and stays inside its map | NOT RUN |
+| TD6-07 | Deepening 6: the difficulty layer (trials_difficulty.py) | Read each trial's entry; the retry cost names only real beats and real autosave checkpoints, and no trial promises a checkpoint that does not exist | NOT RUN |
 
 ### Josh arc (ch. 7–19 + E) — 107 beats, 5 maps
 | # | Case | How | Status |
@@ -241,7 +248,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 58 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |

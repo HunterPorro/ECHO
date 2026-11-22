@@ -636,6 +636,31 @@ CHOICE_EFFECTS = {
         "flag": "a4e_silent_page",
         "followup": "The boy keeps waiting at the door.",
     },
+    # Trials / anchors deepening 6 (Nov 22): 6 new anchor choice effects.
+    ("A2B.7l", "tell_him"): {
+        "flag": "a2f_told_boy",
+        "followup": "The boy believes the shop will still be here tomorrow, and the counter keeps the question.",
+    },
+    ("A2B.7l", "say_nothing"): {
+        "flag": "a2f_silent_boy",
+        "followup": "The question stays on the counter, and the boy goes back to stacking shelves.",
+    },
+    ("A3B.6l", "warn_her"): {
+        "flag": "a3f_warned_fifth",
+        "followup": "She locks the door a fifth time, and the warning does not stick, and the night does not change.",
+    },
+    ("A3B.6l", "stay_silent"): {
+        "flag": "a3f_silent_fifth",
+        "followup": "The porch light stays on, and the night does not change.",
+    },
+    ("A4B.7l", "tell_her"): {
+        "flag": "a4f_told_safe",
+        "followup": "The name keeps him safe, and the landlady keeps sweeping.",
+    },
+    ("A4B.7l", "say_nothing"): {
+        "flag": "a4f_silent_safe",
+        "followup": "The question stays in the hallway, and the page stays in your bag.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

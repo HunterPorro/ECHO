@@ -661,6 +661,51 @@ PORCH_OBJECTS = {
     "porch_box": ("A moving box, still taped shut. — The van already left. Wrong porch.", False),
 }
 
+# T2B.10c: the second man's roof — three roofs, one sightline. The
+# laundry roof looks down the alley to the back door; the water-tank
+# roof is too high to see the alley at all; the tenement roof is where
+# Tyler is, tying the arsonist up.
+ROOF_WATCH = {
+    "roof_laundry": ("The laundry roof, across the alley — it looks straight down to the back door. Correct.", True),
+    "roof_tank": ("The water-tank roof — the highest roof, and it cannot see the alley at all. Wrong roof.", False),
+    "roof_tenement": ("The tenement roof — that is where Tyler is, tying the arsonist up. Wrong roof.", False),
+}
+
+# T4B.5b: the crane schedule — link each paper to what it proves. The
+# schedule is real (the last train runs tonight); the survey is doctored
+# (the line is sound, the paper says condemned); the timetable lists a
+# train that never ran, and the sound survey is the decoy that says
+# what the paper does not.
+CRANE_PAPERS = {
+    "paper_schedule": ("Paper 1 — the crane schedule, tonight's lifts", "schedule_real"),
+    "paper_survey": ("Paper 2 — the survey, condemning the line", "survey_doctored"),
+    "paper_timetable": ("Paper 3 — the timetable, a train that never ran", "timetable_decoy"),
+}
+CRANE_PROOFS = {
+    "schedule_real": "Proof — the schedule is real, and the last train runs tonight",
+    "survey_doctored": "Proof — the survey is doctored, the line is sound",
+    "timetable_decoy": "Proof — the timetable lists a train that never ran (a decoy)",
+    "survey_sound": "Proof — the survey says the line is sound (a decoy: the paper says condemned)",
+}
+
+# T5B.5b: the judge's seal — three seals, and only the small brass one
+# is hers. The ceremonial seal has never stamped a filing; the red wax
+# seal is the clerk's, not hers.
+JUDGE_SEALS = {
+    "seal_brass": ("The small brass seal, worn smooth — the one she actually uses. Correct.", True),
+    "seal_ceremonial": ("The large ceremonial seal — it has never stamped a filing. Wrong seal.", False),
+    "seal_wax": ("The red wax seal — the clerk's, not hers. Wrong seal.", False),
+}
+
+# T7B.5b: the Guard's list — three lists, and only the typed one is
+# tonight's. The handwritten list is last week's names; the printed
+# roster is the whole Guard, not tonight's names.
+GUARD_LISTS = {
+    "list_typed": ("The typed list, fresh ink — tonight's names. Correct.", True),
+    "list_handwritten": ("The handwritten list — last week's names. Wrong list.", False),
+    "list_roster": ("The printed roster — the whole Guard, not tonight's names. Wrong list.", False),
+}
+
 # what it proves. The photo and the textbook are J07.1 / J09.2's own
 # evidence; the link is the puzzle, a warm-up for the chalkboard.
 CHANGED_THINGS = {
@@ -889,6 +934,17 @@ PUZZLES = {
                "prompt": "Pick the case the decree kills next. One case is the march's permit."},
     # Trials deepening 5 (Nov 22): two pick puzzles — the plaza's
     # second line (T3) and the porch (T6).
+    # Trials deepening 6 (Nov 22): four gameplay puzzles — the second
+    # man's roof (T2), the crane schedule (T4), the judge's seal (T5),
+    # the Guard's list (T7).
+    "T2B.10c": {"type": "pick", "beat": "T2B.10c",
+                "prompt": "Pick the roof the second man is watching from. One roof has the sightline."},
+    "T4B.5b": {"type": "link", "beat": "T4B.5b",
+               "prompt": "Link each paper to what it proves. One of them is the lie."},
+    "T5B.5b": {"type": "pick", "beat": "T5B.5b",
+               "prompt": "Pick the seal the judge actually uses. One seal files the decree."},
+    "T7B.5b": {"type": "pick", "beat": "T7B.5b",
+               "prompt": "Pick tonight's crackdown list. One list has tonight's names."},
     "T3B.12j": {"type": "pick", "beat": "T3B.12j",
                "prompt": "Pick the second line the plaza's plaque should carry. One line belongs there."},
     "T6B.7i": {"type": "pick", "beat": "T6B.7i",
@@ -918,7 +974,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
                  "RV1B.4": (RIVERS_UNITS, RIVERS_UNIT_TASKS),
-                 "RV6B.4": (RIVERS_POSTS, RIVERS_POST_TASKS)}
+                 "RV6B.4": (RIVERS_POSTS, RIVERS_POST_TASKS),
+                 "T4B.5b": (CRANE_PAPERS, CRANE_PROOFS)}
 # order: beat -> [(id, label), ...] in the right order
 ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAPE_STEPS,
                   "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
@@ -943,6 +1000,8 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "T2B.12f": BLOCK_NAMES, "T5B.7e": JUDGE_RULINGS,
                  "T2B.12h": MEMORIAL_LINES, "T5B.7g": DOCKET_THIRD,
                  "T3B.12j": PLAQUE_LINES, "T6B.7i": PORCH_OBJECTS,
+                 "T2B.10c": ROOF_WATCH, "T5B.5b": JUDGE_SEALS,
+                 "T7B.5b": GUARD_LISTS,
                  "RV7B.4": RIVERS_FILES}
 
 HINT_AFTER_WRONG = 2
@@ -1093,8 +1152,9 @@ def validate_puzzles():
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
-                       "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "T3B.12j", "T6B.7i", "RV6B.4", "RV7B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H31B.4/H32B.4/H33B.4/H34B.4/H35B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/T3B.12j/T6B.7i/RV6B.4/RV7B.4" % sorted(PUZZLES))
+                       "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "T3B.12j", "T6B.7i", "RV6B.4", "RV7B.4",
+                       "T2B.10c", "T4B.5b", "T5B.5b", "T7B.5b"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H31B.4/H32B.4/H33B.4/H34B.4/H35B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/T3B.12j/T6B.7i/RV6B.4/RV7B.4/T2B.10c/T4B.5b/T5B.5b/T7B.5b" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))
