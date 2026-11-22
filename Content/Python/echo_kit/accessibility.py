@@ -86,6 +86,13 @@ SPEAKERS = {
     "Q_S3_RUNNER.B5": "Runner",
     "Q_S4_BOOKSELLER.B5": "Bookseller",
     "Q_S5_BEEKEEPER.B5": "Beekeeper",
+    # Hub deepening 6 (Nov 22, sprint 3 of the sixth 10).
+    "Q_S0_UNDERTAKER.B5": "Undertaker",
+    "Q_S1A_CLOCKMAKER.B5": "Harbour Clockmaker",
+    "Q_S2_CAPTAIN.B5": "Ferry Captain",
+    "Q_S3_APPRENTICE.B5": "Print Apprentice",
+    "Q_S4_ICEHOUSE.B5": "Icehouse Keeper",
+    "Q_S5_DAUGHTER.B5": "Keeper's Daughter",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -239,6 +246,12 @@ SUBTITLE_STYLE = {
                         "Postman": "#D8D8A0", "Seamstress": "#E8A0A0",
                         "Lighthouse Keeper": "#9AC8E8", "Runner": "#A0D8A0",
                         "Bookseller": "#C9A227", "Beekeeper": "#E8B060",
+                        # Hub deepening 6 speakers (Nov 22, sprint 3
+                        # of the sixth 10; colours reuse values
+                        # already used for other speakers).
+                        "Undertaker": "#B0B0B0", "Harbour Clockmaker": "#C9A227",
+                        "Ferry Captain": "#9AC8E8", "Print Apprentice": "#D8D8A0",
+                        "Icehouse Keeper": "#A0D8A0", "Keeper's Daughter": "#E8B060",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",

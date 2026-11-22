@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 970 beats total —
-intro 33, Trial 1 20, Trials 2–7 141, Josh arc 143, hub quests 266,
-anchors 58, historic 292, rescue 11, epilogue 6. 86 quests (51 hub + 35 historic).
-266 subtitled, 237 VO beats / 475 lines (scripted, no recording).
+Counts (Nov 22, 2026, all validated offline): 1006 beats total —
+intro 33, Trial 1 20, Trials 2–7 141, Josh arc 143, hub quests 302,
+anchors 58, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
+272 subtitled, 243 VO beats / 487 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -230,7 +230,14 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-02 | Hub deepening 5 quests are one per era | Check Q_S0_POSTMAN is S0-only, Q_S1_SEAMSTRESS S1-only, Q_S2_LIGHTHOUSE S2-only, Q_S3_RUNNER S3-only, Q_S4_BOOKSELLER S4-only, Q_S5_BEEKEEPER S5-only; the runner is the only FAR chain quest | NOT RUN |
 | HD5-03 | Hub deepening 5 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`postman_asked_letters`, `seamstress_asked_dress`, `lighthouse_asked_lamp`, `runner_asked_route`, `bookseller_asked_books`, `beekeeper_asked_bees`) and the follow-up line prints | NOT RUN |
 | HD5-04 | Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 78 Echoes / 67 journals / 78 conversations | NOT RUN |
+| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 82 Echoes / 71 journals / 82 conversations | NOT RUN |
+| HD6-01 | Hub deepening 6 quests: 6 new, 6 beats each | Play Q_S0_UNDERTAKER, Q_S1A_CLOCKMAKER, Q_S2_CAPTAIN, Q_S3_APPRENTICE, Q_S4_ICEHOUSE, Q_S5_DAUGHTER end to end; check each has 6 beats and the hub consequence lands in the next state | NOT RUN |
+| HD6-02 | Hub deepening 6 quests are one per era | Check Q_S0_UNDERTAKER is S0-only, Q_S1A_CLOCKMAKER S1a-only, Q_S2_CAPTAIN S2-only, Q_S3_APPRENTICE S3-only, Q_S4_ICEHOUSE S4-only, Q_S5_DAUGHTER S5-only; the captain is the only FAR chain quest | NOT RUN |
+| HD6-03 | Hub deepening 6 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`undertaker_asked_dead`, `clockmaker_asked_clock`, `captain_asked_river`, `apprentice_asked_type`, `icehouse_asked_ice`, `daughter_asked_lamp`) and the follow-up line prints | NOT RUN |
+| HD6-04 | Hub deepening 6 encounters: 8 new (mourner, ice carter, ferry clerk, river pilot, print runner, safe house nurse, cold store clerk, harbour widow) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
+| HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 82 Echoes / 71 journals / 82 conversations | NOT RUN |
+| HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 243 beats / 487 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD6-07 | Hub deepening 6 economy ledger: payouts and prices | Offline: `hub_economy.validate_economy()` returns no errors; payouts total 200 scrip, the most expensive item (radio battery, 120) is within that, and no item promises trust, a timeline move, or trial help | NOT RUN |
 | HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 

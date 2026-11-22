@@ -535,6 +535,73 @@ QUESTS = [
                     "Tend the hives, and watch the roof from the street"],
      "reward": "Story. The beekeeper's hives, kept, and the city coming back.",
      "expires_note": "The hives stay on the roof in S5."},
+    # Hub deepening 6 (Nov 22, 2026, sprint 3 of the sixth 10): 6 new
+    # hub quests, 6 beats each, one per era (S0, S1a, S2, S3, S4, S5),
+    # fictional Lakemont givers, hub consequences. The clockmaker here
+    # is the HARBOUR clockmaker (ferry office, S1a) — a different man
+    # from the square clockmaker of Q_S5_CLOCK (S5); the ferry captain
+    # is likewise a different man from the ferryman of Q_S1_FERRY.
+    # Only the captain's chain is FAR (+1 trust).
+    {"id": "Q_S0_UNDERTAKER", "chain": "World", "name": "The Undertaker's Ledger",
+     "giver": "The undertaker, Downtown parlour", "available_in": ["S0"],
+     "summary": "The Squad wants the burial ledger — the names of the "
+                "dead, so the dead can be uncounted. The undertaker keeps "
+                "the names written, and Josh helps him keep them.",
+     "objectives": ["Reach the parlour in Downtown",
+                    "Collect the ledger and the shroud",
+                    "Record the names, and watch the burial ground from the square"],
+     "reward": "Story, and 40 scrip. The dead, still named, and a ledger the Squad did not get.",
+     "expires_note": "The ledger is still kept in S1; the dead are still named."},
+    {"id": "Q_S1A_CLOCKMAKER", "chain": "World", "name": "The Harbour Clock",
+     "giver": "The harbour clockmaker, ferry office", "available_in": ["S1a"],
+     "summary": "The ferry-office clock stopped the night the Squad took "
+                "the river, and the ferry only leaves on the clock. The "
+                "clockmaker winds it, and Josh helps him wind it.",
+     "objectives": ["Reach the ferry office in Harbor",
+                    "Collect the oil can and the key",
+                    "Wind the clock, and watch the pier from the office"],
+     "reward": "Story, and 30 scrip. The clock, ticking, and a ferry that still leaves on time.",
+     "expires_note": "The clock still ticks in S2; the ferry still leaves on time."},
+    {"id": "Q_S2_CAPTAIN", "chain": "FAR", "name": "The Captain's Crossing",
+     "giver": "The ferry captain, Harbor landing", "available_in": ["S2"],
+     "summary": "The captain ferries people across the river under the "
+                "Squad's curfew. His manifest is the FAR's quiet network "
+                "on paper, and the river is not on the Squad's map.",
+     "objectives": ["Reach the landing in Harbor",
+                    "Collect the manifest and the lantern",
+                    "Cross the river, and watch the far bank from the pier"],
+     "reward": "FAR trust +1, and 50 scrip. The crossing, still running, and the river that still carries people.",
+     "expires_note": "The crossing still runs in S3."},
+    {"id": "Q_S3_APPRENTICE", "chain": "World", "name": "The Apprentice's Type",
+     "giver": "The print-shop apprentice, Downtown print shop", "available_in": ["S3"],
+     "summary": "The Squad wants the print shop's type. The apprentice "
+                "prints the FAR paper after dark, and the type is hidden "
+                "where the Squad never looked.",
+     "objectives": ["Reach the print shop in Downtown",
+                    "Collect the type case and the ink",
+                    "Set the type, and watch the press from the alley"],
+     "reward": "Story, and 20 scrip. The type, hidden, and a press that still prints.",
+     "expires_note": "The press still prints in S3a."},
+    {"id": "Q_S4_ICEHOUSE", "chain": "World", "name": "The Icehouse Keeper",
+     "giver": "The icehouse keeper, Riverside icehouse", "available_in": ["S4"],
+     "summary": "The ice keeps the clinic's medicine cold and the safe "
+                "house's food fresh. The Squad cut the ice deliveries, "
+                "but the river still freezes.",
+     "objectives": ["Reach the icehouse in Riverside",
+                    "Collect the saw and the tongs",
+                    "Cut the ice, and watch the icehouse from the yard"],
+     "reward": "Story, and 35 scrip. The ice, cut, and a clinic that stays cold.",
+     "expires_note": "The icehouse still cuts ice in S5."},
+    {"id": "Q_S5_DAUGHTER", "chain": "World", "name": "The Keeper's Daughter",
+     "giver": "The lighthouse keeper's daughter, Harbor cottage", "available_in": ["S5"],
+     "summary": "The keeper's daughter keeps the log and trims the wick. "
+                "The lamp is the harbour's promise, and the log is its "
+                "memory — somebody has to write down that the light was lit.",
+     "objectives": ["Reach the cottage in Harbor",
+                    "Collect the logbook and the wick",
+                    "Trim the wick, and watch the lamp from the cliff"],
+     "reward": "Story, and 25 scrip. The log, still kept, and a lamp whose history is still written.",
+     "expires_note": "The log is still kept in S5."},
 ]
 
 

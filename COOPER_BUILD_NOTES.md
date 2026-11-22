@@ -5371,3 +5371,128 @@ Blender scripts and import the FBX props; MetaHumans, Echo car
 mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
 recording. Everything in "Still needs the laptop" from §74
 still stands.
+
+## §77 — Sprint 3 of the sixth batch of 10: hub deepening 6 + hub-economy ledger (Nov 22, 2026)
+
+Six new hub quests, 6 beats each, one per era (S0, S1a, S2, S3,
+S4, S5), new fictional Lakemont givers only — no reuse of earlier
+givers. The clockmaker here is the HARBOUR clockmaker (ferry
+office, S1a), a different man from the square clockmaker of
+Q_S5_CLOCK; the ferry captain is likewise a different man from
+the ferryman of Q_S1_FERRY. Only the captain's chain is FAR (+1
+trust, max 22 -> 23). Each quest ties into the Death Squad's grip,
+FAR's quiet network, or the Echo car's legend — none is a bare
+fetch. 8 new ambient encounters (one per state), 12 new
+collectibles (4 Echoes, 4 field notes ch. P/7/12/E, 4
+walk-and-talks), 6 new VO dialogues (12 lines). B3 is a 5s hold
+except the lighthouse keeper's daughter (Timeline Sight 3s, same
+as the deepening-5 lighthouse B3).
+
+**Quests:** Q_S0_UNDERTAKER "The Undertaker's Ledger" (S0,
+Downtown, World — the Squad wants the burial ledger so the dead
+can be uncounted; B5 ask about the dead / the ledger, 40 scrip);
+Q_S1A_CLOCKMAKER "The Clockmaker's Key" (S1a, Harbor, World —
+the harbour clock is the ferry's clock; B5 ask about the clock /
+the ferry, 30 scrip); Q_S2_CAPTAIN "The Captain's Manifest"
+(S2, Harbor, FAR — the river is not on the Squad's map; B5 ask
+about the river / the curfew, 50 scrip, +1 FAR trust);
+Q_S3_APPRENTICE "The Apprentice's Type" (S3, Downtown, World —
+the print shop sets the Squad's posters by day and FAR's by
+night; B5 ask about the type / the paper, 20 scrip);
+Q_S4_ICEHOUSE "The Icehouse Keeper's Cold" (S4, Riverside,
+World — ice is the only cold the Squad cannot ration; B5 ask
+about the ice / the cold, 35 scrip); Q_S5_DAUGHTER "The
+Keeper's Daughter's Log" (S5, Harbor, World — daughter of the
+Q_S2_LIGHTHOUSE keeper; the log proves the lamp was lit; B5 ask
+about the lamp / her father, 25 scrip). All six B5s are real
+choices with CHOICE_EFFECTS flags and hub consequences; all six
+B6s close by walking the giver's ground.
+
+**Encounters:** Mourner S0, Ice Carter S1, Ferry Clerk S1a,
+River Pilot S2, Print Runner S3, Safe House Nurse S3a, Cold
+Store Clerk S4, Harbour Widow S5 — once per state, no quest, no
+timeline move, no FAR trust.
+
+**Hub economy (new module `hub_economy.py`, data-level only, no
+shop UI, no currency grind):** FAR scrip. Payouts undertaker 40,
+clockmaker 30, captain 50, apprentice 20, icehouse 35, daughter
+25 = **200 scrip total**. Items: Bandage 15, Painkillers 25,
+Canned food 20 (recovery); Extra cot 80, Blackout curtains 60,
+Radio battery 120 (safe-house upgrades). Max price 120 <= 200
+total payout, validator-enforced in `validate_economy()` (also
+pinned in `echo_validate.py` `_hub_deep6`); no item promises
+trust, timeline, trial, ripple, or fixed-point effects
+(validator-enforced). Scrip is a reward currency only — it
+cannot be earned by grinding; only these six quests pay it.
+
+**Validator work:** new `_hub_deep6()` section in
+`echo_validate.py` (quests, beats, triggers, encounters, max
+trust, VO, subtitles, QA ids, hub budget, conversations, economy
+ledger, collectible counts, per-quest/encounter/economy pins);
+new `validate_hub6_collectibles()` in `collectibles.py`; pins
+moved in `performance.py` (hub 1014 -> 1128 actors, budget
+1100 -> 1250, hub precedent), `audit6.py` (MEASURED_MOCK hub,
+totals, doc-count labels, §76 -> §77 note), `editor_tools.py`
+(hub actors, VO 237 -> 243), `menus.py` (journal pages + journal
+sums for HUB6 echoes/journals); docs re-pinned
+(`UNREAL-BUILD-GUIDE.md`, `GROK-HANDOFF.md`, `qa-playtest.md`
+header + HD5-05 journal totals 78/67/78 -> 82/71/82 + HD6-01–
+HD6-07, `vo-script.md`, `game-systems.md`, `audio-menus-
+accessibility.md`); new `Docs/hub-deep-6-plan.md`.
+
+**Bugs found and fixed during the run (all pins/anchors, no
+content):** the build script's first run failed partway on an
+echoes-loop anchor appearing twice in `collectibles.py`; the
+tree was reset and the script fixed (echoes rep count=2,
+journals rep targets the `journal(jid)` lookup only — the
+`validate_collectibles` journals loop must NOT take HUB6, same
+as HUB3/4/5). Three more split-dict anchor bugs surfaced at
+compile/validate time and were repaired in place (and the
+script's anchors fixed to match): the `ambient.py` ENCOUNTERS
+insert split the rooftop gardener entry; the `quests.py`
+QUESTS insert split the beekeeper entry; the HUB6 validator
+insert orphaned `validate_hub5_collectibles`'s return (its
+tail lines became dead code inside the new function). The
+`echo_validate` run then failed on 3 pins: the S0 conversation
+list (fixed by moving the HUB6 `CONVERSATIONS.extend` to AFTER
+the HUB5 extend, so journal order stays chronological — S0 now
+has exactly four talks: painter, florist, postman, undertaker)
+and two `menus.py` journal sums that did not yet include HUB6.
+The `audit6.py` performance row-count note and the
+`echo_validate.py` line-4467 print label from sprint 1 remain
+stale prose, left as-is (only their conditions matter and those
+pass). HD5-06's case text ("223 beats / 447 lines") is still
+stale historical text, left as-is.
+
+**Measured live totals (not added to doc totals): 1006 campaign
+beats (1058 in data with 52 Rivers), 1202 triggers, 92 quests
+(57 hub + 35 historic), 302 quest beats, 383 quest triggers, 238
+dialogue beats / 480 options, 327 choice effects, 272
+subtitled, 243 VO beats / 487 lines, 90 ambient encounters,
+82 Echoes / 10 Ledger / 71 journals / 82 conversations, hub
+mock 1128 actors (383 TriggerBox, 314 TargetPoint, 302 Note, 122
+StaticMeshActor), 73 total commits, 473 QA cases all NOT RUN.**
+
+**Validators:** `py_compile` clean; `echo_validate.py` PASSED
+(incl. hub deep 6); `intro_validate.py` OK (92 quests);
+`campaign_walk.py` PASSED 202 beats ending The Witness;
+`mock_run.py --all` 0 failures, `mock_run.py hub` 0 failures
+(1128 actors); `audit6.py` 0 FIX / 18 notes;
+`deepen/deepen3/deepen4/deepen5_validate.py` PASSED;
+`unreal_ready.validate_unreal_ready()` no errors; economy
+validator no errors.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM).
+
+**Still needs the laptop:** push all local commits from his
+laptop (the Nov 22 487 MB bundle covers only through 831bb2b —
+a fresh bundle is due after the sixth batch, on Hunter's go);
+play the QA cases in PIE (all NOT RUN); import the 108 sourced
+assets and create the 108 Material Instances; run the 12
+Blender scripts and import the FBX props; MetaHumans, Echo car
+mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
+recording. Everything in "Still needs the laptop" from §74
+still stands.

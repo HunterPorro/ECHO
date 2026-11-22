@@ -59,6 +59,12 @@ VO_SPEAKERS = {
     # hub quest givers. "Postman" is already in the cast (an earlier
     # quest), so only five names are new here.
     "Seamstress", "Lighthouse Keeper", "Runner", "Bookseller", "Beekeeper",
+    # Hub deepening 6 (Nov 22, sprint 3 of the sixth 10): the six new
+    # hub quest givers. "Clockmaker" is already in the cast (the square
+    # clockmaker, Q_S5_CLOCK) — the harbour clockmaker is a different
+    # man, so he gets his own voice.
+    "Undertaker", "Harbour Clockmaker", "Ferry Captain",
+    "Print Apprentice", "Icehouse Keeper", "Keeper's Daughter",
     # Josh deepening 4 (Nov 22, sprint 5 of the third 10): mom.
     "Mom",
     # Trials deepening 4 (Nov 22, sprint 6 of the third 10): the
@@ -1504,6 +1510,66 @@ VO_SCRIPT.update({
         {"line_id": "Q_S4_BOOKSELLER.B5.2", "speaker": "Bookseller",
          "text": "They burned the poetry first. They always burn the poetry first. That is how you know what they are afraid of.",
          "direction": "Holding a book of poems. They burned the poetry first, and he kept it anyway.",
+         "status": SCRIPTED},
+    ],
+    "Q_S0_UNDERTAKER.B5": [
+        {"line_id": "Q_S0_UNDERTAKER.B5.1", "speaker": "Undertaker",
+         "text": "The dead are still the dead. The Squad can burn the names, but they cannot burn the ground they are buried in.",
+         "direction": "Standing by the parlour door. The dead are still the dead, and he says it like a fact.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S0_UNDERTAKER.B5.2", "speaker": "Undertaker",
+         "text": "The ledger is the names. Every burial, every name, in my hand. While it is written, the dead are still counted.",
+         "direction": "Touching the ledger. Every name, in his hand, and still counted.",
+         "status": SCRIPTED},
+    ],
+    "Q_S1A_CLOCKMAKER.B5": [
+        {"line_id": "Q_S1A_CLOCKMAKER.B5.1", "speaker": "Harbour Clockmaker",
+         "text": "The clock stopped the night they took the river. A ferry that leaves on no clock leaves whenever they say, and that is no ferry at all.",
+         "direction": "Looking up at the stopped clock. A ferry with no clock is no ferry at all.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S1A_CLOCKMAKER.B5.2", "speaker": "Harbour Clockmaker",
+         "text": "The ferry leaves on the clock. When the clock ticks, the people know when to come, and the Squad cannot keep them guessing.",
+         "direction": "Winding the clock. When it ticks, the people know when to come.",
+         "status": SCRIPTED},
+    ],
+    "Q_S2_CAPTAIN.B5": [
+        {"line_id": "Q_S2_CAPTAIN.B5.1", "speaker": "Ferry Captain",
+         "text": "The river is the same river. It does not ask who is on the throne. It asks whether you can row.",
+         "direction": "Looking at the river. It asks whether you can row, and nothing else.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S2_CAPTAIN.B5.2", "speaker": "Ferry Captain",
+         "text": "The curfew is a line on a map. The river is not on their map. That is why it still carries people.",
+         "direction": "Pointing at the water. The river is not on their map, and that is why it works.",
+         "status": SCRIPTED},
+    ],
+    "Q_S3_APPRENTICE.B5": [
+        {"line_id": "Q_S3_APPRENTICE.B5.1", "speaker": "Print Apprentice",
+         "text": "The type is the letters. Take the letters and the paper is blank. Hide the letters and the paper can say anything.",
+         "direction": "Holding a piece of type. Hide the letters and the paper can say anything.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S3_APPRENTICE.B5.2", "speaker": "Print Apprentice",
+         "text": "The paper goes out after dark. By morning it is on every door in Downtown, and the Squad cannot collect the morning.",
+         "direction": "Stacking the paper. By morning it is on every door, and they cannot collect the morning.",
+         "status": SCRIPTED},
+    ],
+    "Q_S4_ICEHOUSE.B5": [
+        {"line_id": "Q_S4_ICEHOUSE.B5.1", "speaker": "Icehouse Keeper",
+         "text": "Ice is time. Cut it in winter and it keeps the summer. The clinic's medicine rides on it, and so does the safe house supper.",
+         "direction": "Resting a hand on the ice block. Ice is time, and the medicine rides on it.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S4_ICEHOUSE.B5.2", "speaker": "Icehouse Keeper",
+         "text": "The cold is the only thing they cannot tax. They took the deliveries. They did not take the river, and the river freezes.",
+         "direction": "Looking at the frozen river. They took the deliveries, and they did not take the river.",
+         "status": SCRIPTED},
+    ],
+    "Q_S5_DAUGHTER.B5": [
+        {"line_id": "Q_S5_DAUGHTER.B5.1", "speaker": "Keeper's Daughter",
+         "text": "The lamp is my father's promise. He kept it burning, and I keep the log. The light and the record, together.",
+         "direction": "Holding the logbook. The light and the record, together, like her father kept them.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S5_DAUGHTER.B5.2", "speaker": "Keeper's Daughter",
+         "text": "My father kept the oil ready. I keep the log ready. Somebody has to write down that the light was lit.",
+         "direction": "Writing in the log. Somebody has to write down that the light was lit.",
          "status": SCRIPTED},
     ],
     "Q_S5_BEEKEEPER.B5": [

@@ -984,7 +984,56 @@ HUB5_CONVERSATIONS = [
       ("Josh", "Before the people?"),
       ("FAR leader", "Before the people. That is how we knew the city was coming back.")]),
 ]
+
+# --- Hub deepening 6 (Nov 22, 2026, sprint 3 of the sixth 10): 12 new
+# collectibles — 4 Echoes, 4 field notes, 4 walk-and-talks. Echoes and
+# journals live on the hub map; walk-and-talks are conversations.
+# Field notes unlock per chapter (P / 7 / 12 / E), like the HUB5 notes.
+HUB6_ECHOES = [
+    ("echo_hub6_ledger", "Undertaker's Ledger", QB.MAP_HUB, (1700, 2400, GROUND), ["S1"],
+     "A ledger, kept in a careful hand — every burial, every name, written down so the dead stay counted."),
+    ("echo_hub6_key", "Clockmaker's Key", QB.MAP_HUB, (-1200, -2600, GROUND), ["S2"],
+     "A brass key, worn smooth — the key that winds the ferry-office clock, and the ferry with it."),
+    ("echo_hub6_manifest", "Captain's Manifest", QB.MAP_HUB, (-2200, -1800, GROUND), ["S3"],
+     "A manifest, folded small — the names of everyone the captain carried across the river under curfew."),
+    ("echo_hub6_logbook", "Daughter's Logbook", QB.MAP_HUB, (-2500, -500, GROUND), ["S5"],
+     "A logbook, kept in a young hand — every night the lamp was lit, written down beside her father's name."),
+]
+HUB6_JOURNALS = [
+    ("journal_hub6_ledger", "P", QB.MAP_HUB, (1700, 2400, GROUND),
+     "Josh's field note — the undertaker keeps the ledger, and the dead are still named."),
+    ("journal_hub6_key", "7", QB.MAP_HUB, (-1200, -2600, GROUND),
+     "Josh's field note — the ferry-office clock ticks again, and the ferry leaves on time."),
+    ("journal_hub6_manifest", "12", QB.MAP_HUB, (-2200, -1800, GROUND),
+     "Josh's field note — the captain's crossing still runs, and the river still carries people."),
+    ("journal_hub6_logbook", "E", QB.MAP_HUB, (-2500, -500, GROUND),
+     "Josh's field note — the keeper's daughter keeps the log, and the lamp's history is still written."),
+]
+# id, companion, map, centre, states, expires, prompt, lines.
+HUB6_CONVERSATIONS = [
+    ("conv_hub6_undertaker", "Dylan", QB.MAP_HUB, (1700, 2400, GROUND), ["S0"], "S0",
+     "Ask Dylan about the undertaker.",
+     [("Dylan", "The undertaker writes every name down."),
+      ("Josh", "Even the ones the Squad wants forgotten?"),
+      ("Dylan", "Especially those. That is the whole point of the ledger.")]),
+    ("conv_hub6_clockmaker", "Charlie", QB.MAP_HUB, (-1200, -2600, GROUND), ["S1a"], "S1a",
+     "Ask Charlie about the clockmaker.",
+     [("Charlie", "The ferry-office clock stopped the night they took the river."),
+      ("Josh", "And now?"),
+      ("Charlie", "Now it ticks. The ferry leaves on time, and the people know when to come.")]),
+    ("conv_hub6_captain", "Ava", QB.MAP_HUB, (-2200, -1800, GROUND), ["S2a"], "S2a",
+     "Ask Ava about the ferry captain.",
+     [("Ava", "He carries people across the river under curfew."),
+      ("Josh", "Does the Squad know?"),
+      ("Ava", "The river is not on their map. That is why it works.")]),
+    ("conv_hub6_daughter", "FAR leader", QB.MAP_HUB, (-2500, -500, GROUND), ["S5"], "S5",
+     "Ask the FAR leader about the keeper's daughter.",
+     [("FAR leader", "She keeps the log her father started."),
+      ("Josh", "The lamp and the record?"),
+      ("FAR leader", "Together. The light, and the proof the light was lit.")]),
+]
 CONVERSATIONS.extend(HUB5_CONVERSATIONS)
+CONVERSATIONS.extend(HUB6_CONVERSATIONS)
 
 
 
@@ -1598,9 +1647,77 @@ def validate_hub5_collectibles():
     return errors
 
 
+def validate_hub6_collectibles():
+    """Hub deepening 6 collectibles: 4 Echoes, 4 field notes, 4
+    walk-and-talks. Same shape as validate_hub5_collectibles."""
+    errors = []
+    try:
+        from . import visual_design as VD
+        banned = VD.BANNED_BRANDS
+    except Exception:
+        banned = []
+    seen = set()
+    for eid, name, map_name, centre, states, text in HUB6_ECHOES:
+        if eid in seen:
+            errors.append("hub6 echo %s listed twice" % eid)
+        seen.add(eid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub6 echo %s names unknown map %s" % (eid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub6 echo %s centre %s outside %s" % (eid, centre, map_name))
+        for st in states:
+            if st not in TL.STATES:
+                errors.append("hub6 echo %s names unknown state %s" % (eid, st))
+        for brand in banned:
+            if brand.lower() in text.lower() or brand.lower() in name.lower():
+                errors.append("hub6 echo %s uses banned brand %s" % (eid, brand))
+    if len(HUB6_ECHOES) != 4:
+        errors.append("hub6 echoes are %d, expected 4" % len(HUB6_ECHOES))
+    seen = set()
+    for jid, unlock, map_name, centre, text in HUB6_JOURNALS:
+        if jid in seen:
+            errors.append("hub6 journal %s listed twice" % jid)
+        seen.add(jid)
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub6 journal %s names unknown map %s" % (jid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub6 journal %s centre %s outside %s" % (jid, centre, map_name))
+        if not text:
+            errors.append("hub6 journal %s has empty text" % jid)
+    if len(HUB6_JOURNALS) != 4:
+        errors.append("hub6 journals are %d, expected 4" % len(HUB6_JOURNALS))
+    seen = set()
+    for conv in HUB6_CONVERSATIONS:
+        cid, comp, map_name, centre, states, expires, prompt, lines = conv
+        if cid in seen:
+            errors.append("hub6 conversation %s listed twice" % cid)
+        seen.add(cid)
+        if comp not in COMPANIONS:
+            errors.append("hub6 conversation %s names unknown companion %s" % (cid, comp))
+        if map_name not in MAP_BOUNDS:
+            errors.append("hub6 conversation %s names unknown map %s" % (cid, map_name))
+        elif not _in_bounds(map_name, centre):
+            errors.append("hub6 conversation %s centre %s outside %s" % (cid, centre, map_name))
+        for st in states:
+            if st not in TL.STATES:
+                errors.append("hub6 conversation %s names unknown state %s" % (cid, st))
+        if expires not in TL.STATES:
+            errors.append("hub6 conversation %s expires on unknown state %s" % (cid, expires))
+        elif any(TL.ORDER.index(st) > TL.ORDER.index(expires) for st in states):
+            errors.append("hub6 conversation %s is available after its expiry %s" % (cid, expires))
+        if not prompt or not lines:
+            errors.append("hub6 conversation %s has no prompt/lines" % cid)
+        for speaker, text in lines:
+            if speaker not in COMPANIONS and speaker != "Josh":
+                errors.append("hub6 conversation %s line from unknown speaker %s" % (cid, speaker))
+    if len(HUB6_CONVERSATIONS) != 4:
+        errors.append("hub6 conversations are %d, expected 4" % len(HUB6_CONVERSATIONS))
+    return errors
+
+
 def find_echo(gs, echo_id):
     """Record an Echo as found. Returns (ok, text or reason)."""
-    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES:
+    for eid, _name, _map, _c, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES + HUB6_ECHOES:
         if eid != echo_id:
             continue
         if "echo_%s" % echo_id in gs.flags:
@@ -1630,7 +1747,7 @@ def read_ledger(gs, state):
 
 def journal(jid):
     """A Rivers journal page by id, or None."""
-    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + HUB5_JOURNALS + DETAIL4_JOURNALS:
+    for entry in JOURNALS + HUB_JOURNALS + HUB2_JOURNALS + HUB3_JOURNALS + HUB4_JOURNALS + HUB5_JOURNALS + HUB6_JOURNALS + DETAIL4_JOURNALS:
         if entry[0] == jid:
             return entry
     return None
@@ -1720,7 +1837,7 @@ def validate_collectibles():
     except Exception:
         banned = []
     seen = set()
-    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES:
+    for eid, name, map_name, centre, states, text in ECHOES + HUB_ECHOES + HUB2_ECHOES + HUB3_ECHOES + HUB4_ECHOES + HUB5_ECHOES + HUB6_ECHOES:
         if eid in seen:
             errors.append("echo %s listed twice" % eid)
         seen.add(eid)

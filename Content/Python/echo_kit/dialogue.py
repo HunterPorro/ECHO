@@ -1218,6 +1218,58 @@ CHOICE_EFFECTS = {
         "flag": "beekeeper_asked_bees",
         "followup": "She tells you the bees came back before the people did.",
     },
+    # Hub deepening 6 (Nov 22, sprint 3 of the sixth 10): twelve
+    # effects, one per option of the six new hub B5 dialogues. Every
+    # flag is a memory the present carries — none changes a trial
+    # outcome, a ripple, or a fixed point.
+    ("Q_S0_UNDERTAKER.B5", "ask_dead"): {
+        "flag": "undertaker_asked_dead",
+        "followup": "He tells you the dead are still the dead, and the ground they are buried in cannot be burned.",
+    },
+    ("Q_S0_UNDERTAKER.B5", "ask_ledger"): {
+        "flag": "undertaker_asked_ledger",
+        "followup": "He tells you the ledger is the names, and while it is written the dead are still counted.",
+    },
+    ("Q_S1A_CLOCKMAKER.B5", "ask_clock"): {
+        "flag": "clockmaker_asked_clock",
+        "followup": "He tells you the clock stopped the night they took the river, and a ferry with no clock is no ferry at all.",
+    },
+    ("Q_S1A_CLOCKMAKER.B5", "ask_ferry"): {
+        "flag": "clockmaker_asked_ferry",
+        "followup": "He tells you the ferry leaves on the clock, and when the clock ticks the people know when to come.",
+    },
+    ("Q_S2_CAPTAIN.B5", "ask_river"): {
+        "flag": "captain_asked_river",
+        "followup": "He tells you the river is the same river, and it asks only whether you can row.",
+    },
+    ("Q_S2_CAPTAIN.B5", "ask_curfew"): {
+        "flag": "captain_asked_curfew",
+        "followup": "He tells you the curfew is a line on a map, and the river is not on their map.",
+    },
+    ("Q_S3_APPRENTICE.B5", "ask_type"): {
+        "flag": "apprentice_asked_type",
+        "followup": "He tells you the type is the letters, and hidden letters can still say anything.",
+    },
+    ("Q_S3_APPRENTICE.B5", "ask_paper"): {
+        "flag": "apprentice_asked_paper",
+        "followup": "He tells you the paper goes out after dark, and by morning it is on every door in Downtown.",
+    },
+    ("Q_S4_ICEHOUSE.B5", "ask_ice"): {
+        "flag": "icehouse_asked_ice",
+        "followup": "He tells you ice is time, and the clinic's medicine rides on it.",
+    },
+    ("Q_S4_ICEHOUSE.B5", "ask_cold"): {
+        "flag": "icehouse_asked_cold",
+        "followup": "He tells you the cold is the only thing they cannot tax.",
+    },
+    ("Q_S5_DAUGHTER.B5", "ask_lamp"): {
+        "flag": "daughter_asked_lamp",
+        "followup": "She tells you the lamp is her father's promise, and she keeps the log beside it.",
+    },
+    ("Q_S5_DAUGHTER.B5", "ask_father"): {
+        "flag": "daughter_asked_father",
+        "followup": "She tells you her father kept the oil ready, and she keeps the log ready.",
+    },
     ("Q_S5_BEEKEEPER.B5", "ask_honey"): {
         "flag": "beekeeper_asked_honey",
         "followup": "She tells you honey is the city, kept in a jar.",
