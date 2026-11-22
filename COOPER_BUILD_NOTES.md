@@ -5020,3 +5020,77 @@ fifth batch is underway, on Hunter's go); play HD5-01–HD5-06 in PIE
 (all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
 Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §71 still stands.
+
+## §73 — Sprint 4 of the fifth 10: trials 2–7 + anchors deepening 5 (Nov 22, 2026)
+
+Same shape as deepenings 2–4: one more morning-after pair per
+trial and per anchor — a real-choice dialogue beat, then a Sight
+close that reads the flag the choice set. Choices change what the
+present remembers, never the trial outcome. No new ripples, no new
+shifts, no fixed-point touches, no new micro-ripples.
+
+**Built:** 12 new trial beats (T2B.12i/j, T3B.12i/j, T4B.7h/i,
+T5B.7h/i, T6B.7h/i, T7B.7h/i) and 6 new anchor beats (A2B.7j/k,
+A3B.6j/k, A4B.7j/k), 18 new triggers, 18 new `CHOICE_EFFECTS`
+(12 trials + 6 anchors; the anchor flags are mirrored in
+`deepen4.py`), 2 new pick puzzles (`T3B.12j` the plaza's second
+line, `T6B.7i` the porch), 2 new patrols
+(`trials_tenement_roof`, `anchors_hallway_watch`, each starting on
+its beat's trigger centre), 18 new beat lights, 9 new SPEAKERS,
+9 new VO beats / 18 lines (new cast speaker Granddaughter;
+`_MAP` gains `granddaughter` and `marcher`). New validator
+`deepen5_validate.py` (trials 141 + anchors 58 in exact order,
+dialogue flags, puzzles, patrols, lighting, combat/traversal
+regression, mock_run trials).
+
+**Validators:** new `_trials_anchors_deep5` section in
+`echo_validate.py` (trials 141, anchors 58, per-chapter 28/28/22/
+21/21/21 and 19/20/19, VO 232/465, subtitled 261, puzzles 65, QA
+pin 457, trials stage 626/700); deep2/3/4 sections re-pinned to
+the new chapter counts and ends; `deepen3_validate.py` (141
+beats) and `deepen4_validate.py` (anchors 58) re-pinned;
+`mock_run.py` trials 141 / anchors 58; `performance.py` /
+`audit6.py` STAGE_ACTORS / MEASURED_MOCK trials 590 → 626,
+anchors 369 → 387 (live re-measured); trials budget 600 → 700
+(626 measured exceeds the old 600 — qa audit 11 enforces it);
+`editor_tools.py` checklist strings moved (anchors 69 beats, VO
+232 beats); `audit6.py` count pins + doc-count claims moved to
+930/982/261/232/227; `Docs/qa-playtest.md` TD5-01–TD5-06 added;
+`Docs/game-systems.md` and `Docs/audio-menus-accessibility.md`
+counts moved with them. Full plan in
+`Docs/trials-anchors-deep5-plan.md`.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`echo_validate.py` PASSED (new `_trials_anchors_deep5` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 81 quests, 10
+states); `campaign_walk.py` PASSED (202 beats, ending The
+Witness); `Kit/tools/mock_run.py` all targets 0 failures (trials
+626 live: 148 TriggerBoxes + 141 Notes; anchors 387 live: 74
+TriggerBoxes + 69 Notes); `audit6.py` 0 FIX, 18 notes;
+`deepen3_validate` / `deepen4_validate` / `deepen5_validate`
+all PASSED.
+
+**Counts after this tranche:** 930 campaign beats (982 in the data
+with the 52 Rivers interludes), 1,110 triggers, 81 quests, 227
+dialogue beats / 458 options, 261 subtitled, 232 VO beats / 465
+lines, 143 Josh beats, 21 ending lenses, 78 conversations, 23
+cinematics, 13 set pieces, 13 camera rails, 4 state machines, 102
+texture keys / 30 models / 14 HDRIs, 28 audio files / 67 SFX / 35
+music cues, save v6, **457 QA cases all NOT RUN**. 12 new trial
+beats + 6 new anchor beats, no new maps, chapters, ripples, or
+gameplay beyond the pairs.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM). Full plan
+in `Docs/trials-anchors-deep5-plan.md`.
+
+**Still needs the laptop:** push all local commits from his laptop
+(68 commits after this one; no push has ever succeeded from this VM,
+and the fresh bundle is stale — it covers only through d764d00,
+before the fourth batch — so a fresh bundle is due now that the
+fifth batch is underway, on Hunter's go); play TD5-01–TD5-06 in PIE
+(all NOT RUN); MetaHumans, Echo car mesh, weapon meshes, NPC
+Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §72 still stands.

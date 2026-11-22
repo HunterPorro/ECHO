@@ -15,9 +15,9 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 912 beats total —
-intro 33, Trial 1 20, Trials 2–7 129, Josh arc 143, hub quests 266,
-anchors 52, historic 252, rescue 11, epilogue 6. 81 quests (51 hub + 30 historic).
+Counts (Nov 22, 2026, all validated offline): 930 beats total —
+intro 33, Trial 1 20, Trials 2–7 141, Josh arc 143, hub quests 266,
+anchors 58, historic 252, rescue 11, epilogue 6. 81 quests (51 hub + 30 historic).
 252 subtitled, 223 VO beats / 447 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
@@ -103,6 +103,12 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | TD4-04 | Deepening 4: T5B.7g The Docket's Third Case (pick puzzle) | Pick the wrong case first (rejected, 1 wrong), then the march's permit — the beat completes and the docket shows the case | NOT RUN |
 | TD4-05 | Deepening 4: new patrols `trials_plaza_night` (T3 map) and `anchors_garden_watch` (A3 map) | Walk the plaza / the garden; the patrol loops its waypoints and stays inside the map | NOT RUN |
 | TD4-06 | Deepening 4: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
+| TD5-01 | Deepening 5: each trial's morning-after choice (T2B.12i, T3B.12i, T4B.7h, T5B.7h, T6B.7h, T7B.7h) | Play the choice; check the flag lands and the followup line plays; the trial outcome is unchanged either way | NOT RUN |
+| TD5-02 | Deepening 5: each trial's Sight close reads its choice flag (T2B.12j, T3B.12j, T4B.7i, T5B.7i, T6B.7i, T7B.7i) | Pick one option, then read the close — it must name what you picked; pick the other option on a second run and it must name that one | NOT RUN |
+| TD5-03 | Deepening 5: T3B.12j The Plaza, Years Later (pick puzzle) | Pick the wrong line first (rejected, 1 wrong), then the donor's line — the beat completes and the plaque shows the line | NOT RUN |
+| TD5-04 | Deepening 5: T6B.7i The Porch, in the Present (pick puzzle) | Pick the wrong object first (rejected, 1 wrong), then the plant — the beat completes and the porch shows the plant | NOT RUN |
+| TD5-05 | Deepening 5: new patrols `trials_tenement_roof` (T2 map) and `anchors_hallway_watch` (A4 map) | Walk the block / the hallway; the patrol loops its waypoints and stays inside the map | NOT RUN |
+| TD5-06 | Deepening 5: no new trial beat ripples or shifts the timeline | After each new beat, check the timeline state is unchanged and `gs.chapter` still hands back to the right Josh chapter | NOT RUN |
 
 ### Josh arc (ch. 7–19 + E) — 107 beats, 5 maps
 | # | Case | How | Status |
@@ -228,7 +234,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 223 beats / 447 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
-### Anchors (A2/A3/A4) + rescue (R1–R3) — 52 beats, 5 maps
+### Anchors (A2/A3/A4) + rescue (R1–R3) — 58 beats, 5 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | A-01 | A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`) | Check the present-day store is open afterwards | NOT RUN |

@@ -170,7 +170,7 @@ licence and its status: "to-pull".
 
 ## 3. Accessibility (`accessibility.py`)
 
-- **Subtitles — 252 beats:** all 218 dialogue beats (built from the
+- **Subtitles — 261 beats:** all 227 dialogue beats (built from the
   dialogue tables, with a named speaker per beat) + 41 narration
   captions (the 10 below are the original set — I03 scripted loss, B11
   snap-back, J08.4 Khan flash, J08.8 Isabella lives, J10.5 defib,
@@ -179,7 +179,7 @@ licence and its status: "to-pull".
   cinematics deepening, 10 more with cinematics deepening 2, and 10 more
   with cinematics deepening 3).
   7 beats carry both a dialogue line and a
-  narration caption, so 218 + 41 − 7 = 252.
+  narration caption, so 227 + 41 − 7 = 261.
   Subtitles are ON by default. The speaker NAME is always printed —
   colour is decoration, never information.
 - **Colour-blind-safe HUD:** 4 modes (none / protan / deutan / tritan),

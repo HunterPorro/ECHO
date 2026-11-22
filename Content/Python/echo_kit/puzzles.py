@@ -582,6 +582,23 @@ DOCKET_THIRD = {
     "docket_paper": ("The newspaper's licence, already revoked. — Nothing left to kill. Wrong case.", False),
 }
 
+# T3B.12j: the plaza's second line — three lines, one stone. Only the
+# donor's line belongs there; he paid with a life, and the plaza kept
+# the receipt. The mayor never paid; the city paid to forget.
+PLAQUE_LINES = {
+    "plaque_donor": ("He paid with a life, and the plaza kept the receipt. — The donor's line, and the plaza remembers him. Correct.", True),
+    "plaque_mayor": ("He signed the papers, and the plaza went up. — The mayor never paid. His name is nowhere now. Wrong stone.", False),
+    "plaque_city": ("The city paid, and the plaza forgot. — The city paid to forget. Wrong stone.", False),
+}
+
+# T6B.7i: the porch — three things the new family could leave on the
+# porch, and only the plant says the house is theirs now. A for-sale
+# sign says they are leaving; a moving box says they never arrived.
+PORCH_OBJECTS = {
+    "porch_plant": ("A potted plant, by the door. — They put down roots, and the house keeps them. Correct.", True),
+    "porch_sign": ("A for-sale sign, in the yard. — They are not leaving. Wrong porch.", False),
+    "porch_box": ("A moving box, still taped shut. — The van already left. Wrong porch.", False),
+}
 
 # what it proves. The photo and the textbook are J07.1 / J09.2's own
 # evidence; the link is the puzzle, a warm-up for the chalkboard.
@@ -799,6 +816,12 @@ PUZZLES = {
                 "prompt": "Pick the line the memorial should carry. One line belongs there."},
     "T5B.7g": {"type": "pick", "beat": "T5B.7g",
                "prompt": "Pick the case the decree kills next. One case is the march's permit."},
+    # Trials deepening 5 (Nov 22): two pick puzzles — the plaza's
+    # second line (T3) and the porch (T6).
+    "T3B.12j": {"type": "pick", "beat": "T3B.12j",
+               "prompt": "Pick the second line the plaza's plaque should carry. One line belongs there."},
+    "T6B.7i": {"type": "pick", "beat": "T6B.7i",
+               "prompt": "Pick what the new family leaves on the porch. One thing says the house is theirs."},
 }
 
 # Per-beat datasets, so link / place / pick work for every puzzle:
@@ -844,6 +867,7 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
                  "T2B.12f": BLOCK_NAMES, "T5B.7e": JUDGE_RULINGS,
                  "T2B.12h": MEMORIAL_LINES, "T5B.7g": DOCKET_THIRD,
+                 "T3B.12j": PLAQUE_LINES, "T6B.7i": PORCH_OBJECTS,
                  "RV7B.4": RIVERS_FILES}
 
 HINT_AFTER_WRONG = 2
@@ -993,8 +1017,8 @@ def validate_puzzles():
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
-                       "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "RV6B.4", "RV7B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/RV6B.4/RV7B.4" % sorted(PUZZLES))
+                       "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "T3B.12j", "T6B.7i", "RV6B.4", "RV7B.4"}:
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/T3B.12j/T6B.7i/RV6B.4/RV7B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

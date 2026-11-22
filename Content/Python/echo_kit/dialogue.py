@@ -563,6 +563,79 @@ CHOICE_EFFECTS = {
         "flag": "a4d_silent_home",
         "followup": "The boy keeps waiting at the door.",
     },
+    # Trials / anchors deepening 5 (Nov 22): 18 new choice effects.
+    ("T2B.12i", "tell_her"): {
+        "flag": "t2e_told_granddaughter",
+        "followup": "The granddaughter says she will tell her children, and the block keeps the name.",
+    },
+    ("T2B.12i", "let_family"): {
+        "flag": "t2e_let_family",
+        "followup": "The family tells it their way, and the block keeps the name anyway.",
+    },
+    ("T3B.12i", "keep_name"): {
+        "flag": "t3e_kept_name",
+        "followup": "The name stays on the plaque, and the son tells the city what the plaza cost.",
+    },
+    ("T3B.12i", "rename"): {
+        "flag": "t3e_renamed",
+        "followup": "The city renames the plaza, and the plaque keeps the receipt.",
+    },
+    ("T4B.7h", "tell_her"): {
+        "flag": "t4e_told_daughter",
+        "followup": "The line is gone for good, and the girl walks to the yard with her father.",
+    },
+    ("T4B.7h", "say_nothing"): {
+        "flag": "t4e_silent_daughter",
+        "followup": "The yard stays quiet, and the girl keeps watching the gate.",
+    },
+    ("T5B.7h", "tell_her"): {
+        "flag": "t5e_told_marcher",
+        "followup": "The permit is on the docket, and the marcher knows the march worked.",
+    },
+    ("T5B.7h", "lie_to_her"): {
+        "flag": "t5e_lied_marcher",
+        "followup": "She nods like she already knows the decree never lifted.",
+    },
+    ("T6B.7h", "tell_her"): {
+        "flag": "t6e_told_daughter",
+        "followup": "The house remembers the people who lived there, and the girl asks if it remembers her.",
+    },
+    ("T6B.7h", "say_nothing"): {
+        "flag": "t6e_silent_daughter",
+        "followup": "The girl keeps asking the walls.",
+    },
+    ("T7B.7h", "tell_her"): {
+        "flag": "t7e_told_aide",
+        "followup": "The deal was never signed, and the aide knows she carried papers for nothing.",
+    },
+    ("T7B.7h", "lie_to_her"): {
+        "flag": "t7e_lied_aide",
+        "followup": "She smiles like she has heard the lie before.",
+    },
+    ("A2B.7j", "tell_him"): {
+        "flag": "a2e_told_loaf",
+        "followup": "The bread is the last loaf, and the regular remembers it.",
+    },
+    ("A2B.7j", "lie_to_him"): {
+        "flag": "a2e_lied_loaf",
+        "followup": "The bread has smelled warm since the morning it happened.",
+    },
+    ("A3B.6j", "warn_her"): {
+        "flag": "a3e_warned_fourth",
+        "followup": "She thanks you, and the night does not change. The warning never sticks.",
+    },
+    ("A3B.6j", "stay_silent"): {
+        "flag": "a3e_silent_fourth",
+        "followup": "The porch light stays on.",
+    },
+    ("A4B.7j", "tell_him"): {
+        "flag": "a4e_told_page",
+        "followup": "The page will bring his father home, and the boy keeps the father he remembers.",
+    },
+    ("A4B.7j", "say_nothing"): {
+        "flag": "a4e_silent_page",
+        "followup": "The boy keeps waiting at the door.",
+    },
     # Anchors: A2B.5 warns the shopkeeper (the warned_shopkeeper
     # micro-ripple, time_travel.MICRO_RIPPLES); staying silent is a
     # tone-only pick, recorded but with no flag. A3B.4 / A4B.6 are

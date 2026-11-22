@@ -178,6 +178,32 @@ CHOICE_EFFECTS = {
         "flag": "a4d_silent_home",
         "followup": "The boy keeps waiting at the door.",
     },
+    # Trials / anchors deepening 5 (Nov 22): the six anchor flags,
+    # mirroring dialogue.py — register() merges them idempotently.
+    ("A2B.7j", "tell_him"): {
+        "flag": "a2e_told_loaf",
+        "followup": "The bread is the last loaf, and the regular remembers it.",
+    },
+    ("A2B.7j", "lie_to_him"): {
+        "flag": "a2e_lied_loaf",
+        "followup": "The bread has smelled warm since the morning it happened.",
+    },
+    ("A3B.6j", "warn_her"): {
+        "flag": "a3e_warned_fourth",
+        "followup": "She thanks you, and the night does not change. The warning never sticks.",
+    },
+    ("A3B.6j", "stay_silent"): {
+        "flag": "a3e_silent_fourth",
+        "followup": "The porch light stays on.",
+    },
+    ("A4B.7j", "tell_him"): {
+        "flag": "a4e_told_page",
+        "followup": "The page will bring his father home, and the boy keeps the father he remembers.",
+    },
+    ("A4B.7j", "say_nothing"): {
+        "flag": "a4e_silent_page",
+        "followup": "The boy keeps waiting at the door.",
+    },
 }
 
 

@@ -166,6 +166,14 @@ PATROLS = {
                            "waypoints": [(2000, 1000, 120), (2000, 500, 120), (1500, 1000, 120)]},
     "anchors_garden_watch": {"mode": "loop", "speed": 80.0, "pause": 2.0,
                              "waypoints": [(-1500, -600, 120), (-1200, -600, 120), (-1500, 0, 120)]},
+    # Trials / anchors deepening 5 (Nov 22): one rooftop watch on the
+    # saved block (T2 map, inside its -2500..2500 / -2000..2000 bounds),
+    # one hallway watch after the raid (A4 map, inside its
+    # -2500..2500 / -2000..2000 bounds).
+    "trials_tenement_roof": {"mode": "loop", "speed": 85.0, "pause": 2.0,
+                             "waypoints": [(1500, 500, 120), (1000, 500, 120), (1500, 0, 120)]},
+    "anchors_hallway_watch": {"mode": "loop", "speed": 80.0, "pause": 2.0,
+                             "waypoints": [(0, 400, 120), (-200, 400, 120), (-600, -400, 120)]},
 
     # Anchors (L_Anchor_Bodega2010 / L_Anchor_RobberyNight /
     # L_Anchor_Chicago1900s): the people Josh watches, moving through

@@ -143,6 +143,10 @@ SPEAKERS = {
     "T2B.12g": "Rivers", "T3B.12g": "Rivers", "T4B.7f": "Unit 14",
     "T5B.7f": "Unit 14", "T6B.7f": "Unit 14", "T7B.7f": "Unit 14",
     "A2B.7h": "Josh", "A3B.6h": "Josh", "A4B.7h": "Josh",
+    # Trials / anchors deepening 5 (Nov 22): 9 new dialogue speakers.
+    "T2B.12i": "Rivers", "T3B.12i": "Rivers", "T4B.7h": "Unit 14",
+    "T5B.7h": "Unit 14", "T6B.7h": "Unit 14", "T7B.7h": "Unit 14",
+    "A2B.7j": "Josh", "A3B.6j": "Josh", "A4B.7j": "Josh",
     # Anchors.
     "A2B.5": "Josh", "A3B.4": "Josh", "A4B.6": "Josh",
 }

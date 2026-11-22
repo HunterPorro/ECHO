@@ -65,6 +65,10 @@ VO_SPEAKERS = {
     # donor's son (T3B.12g) and the foreman's son (T4B.7f) share one
     # voice, "Son".
     "Son",
+    # Trials / anchors deepening 5 (Nov 22, sprint 4 of the fifth 10):
+    # the tenant's granddaughter (T2B.12i). "Marcher" is already in
+    # the cast (J14.1a).
+    "Granddaughter",
 }
 
 SCRIPTED = "scripted — no recording yet"
@@ -2196,6 +2200,98 @@ VO_SCRIPT.update({
          "direction": "Warm, certain, kneeling to the boy's height. He means every word.",
          "status": SCRIPTED},
     ],
+    # Trials / anchors deepening 5 (Nov 22): 9 beats, 18 lines. Line 1
+    # is the person Josh is talking to; line 2 is Josh.
+    "T2B.12i": [
+        {"line_id": "T2B.12i.1", "speaker": "Granddaughter",
+         "text": "Grandma told me someone warned the block that night. Was it you?",
+         "direction": "Young, hopeful, holding her grandmother's hand. She wants a name for the stranger.",
+         "status": SCRIPTED},
+        {"line_id": "T2B.12i.2", "speaker": "Josh",
+         "text": "It was your grandmother. She warned the block, and the block lived because of her.",
+         "direction": "Level, certain, looking at the granddaughter, not the stone.",
+         "status": SCRIPTED},
+    ],
+    "T3B.12i": [
+        {"line_id": "T3B.12i.1", "speaker": "Son",
+         "text": "The city wants to rename the plaza. Does the name stay, or do we let them change it?",
+         "direction": "Older now, direct, not accusing yet. He wants the truth more than a fight.",
+         "status": SCRIPTED},
+        {"line_id": "T3B.12i.2", "speaker": "Josh",
+         "text": "The name stays. A life bought this plaza, and the plaque says so.",
+         "direction": "Honest, no softening. He lets the son sit with it.",
+         "status": SCRIPTED},
+    ],
+    "T4B.7h": [
+        {"line_id": "T4B.7h.1", "speaker": "Daughter",
+         "text": "Will the line ever come back? My father still walks to the yard every morning.",
+         "direction": "Young, impatient, hands in her pockets. She already knows the answer.",
+         "status": SCRIPTED},
+        {"line_id": "T4B.7h.2", "speaker": "Josh",
+         "text": "It will not come back. The yard is quiet now, and it will stay quiet.",
+         "direction": "Plain, no comfort in it. He does not lie to a kid.",
+         "status": SCRIPTED},
+    ],
+    "T5B.7h": [
+        {"line_id": "T5B.7h.1", "speaker": "Marcher",
+         "text": "Did the permit ever come through? We marched for a year, and the decree never lifted.",
+         "direction": "Tired, not angry. She has asked this before, and she will ask it again.",
+         "status": SCRIPTED},
+        {"line_id": "T5B.7h.2", "speaker": "Josh",
+         "text": "It came through, in the end. The march is on the docket, and the city remembers it.",
+         "direction": "Firm, tired with her. He does not soften the cost.",
+         "status": SCRIPTED},
+    ],
+    "T6B.7h": [
+        {"line_id": "T6B.7h.1", "speaker": "Daughter",
+         "text": "Did the family before us leave anything behind? I found a nail where a picture hung.",
+         "direction": "Older now, curious, not afraid. She wants a story, not a secret.",
+         "status": SCRIPTED},
+        {"line_id": "T6B.7h.2", "speaker": "Josh",
+         "text": "They left the house, and the house kept them. It will keep you too.",
+         "direction": "Warm, certain. He lets the girl keep the house.",
+         "status": SCRIPTED},
+    ],
+    "T7B.7h": [
+        {"line_id": "T7B.7h.1", "speaker": "Aide",
+         "text": "Was the deal ever signed? I carried the papers, and I never saw the mayor's name.",
+         "direction": "Careful, formal, like she is asking a clerk. She is braver than she sounds.",
+         "status": SCRIPTED},
+        {"line_id": "T7B.7h.2", "speaker": "Josh",
+         "text": "It was never signed. The paper burned, and the city paid for it anyway.",
+         "direction": "Respectful, measured. He gives her the truth in full.",
+         "status": SCRIPTED},
+    ],
+    "A2B.7j": [
+        {"line_id": "A2B.7j.1", "speaker": "Regular",
+         "text": "Is the bread still warm? It smells like the morning it happened.",
+         "direction": "Old, patient, asking the question he asks every time he comes in.",
+         "status": SCRIPTED},
+        {"line_id": "A2B.7j.2", "speaker": "Josh",
+         "text": "It is the last loaf. My dad baked it before he pulled the shutter down.",
+         "direction": "Quiet, looking at the shutter, not the regular. He says it once.",
+         "status": SCRIPTED},
+    ],
+    "A3B.6j": [
+        {"line_id": "A3B.6j.1", "speaker": "Neighbour",
+         "text": "Four times you have warned me now. Is tonight the night it finally happens?",
+         "direction": "Nervous, hopeful, holding the door. She wants someone to tell her it is over.",
+         "status": SCRIPTED},
+        {"line_id": "A3B.6j.2", "speaker": "Josh",
+         "text": "Lock it. The warning never sticks, but the lock does, and the light stays on.",
+         "direction": "Gentle, honest. He does not promise her the night will change.",
+         "status": SCRIPTED},
+    ],
+    "A4B.7j": [
+        {"line_id": "A4B.7j.1", "speaker": "Boy",
+         "text": "Will the page bring my father home? It has his name on it, doesn't it?",
+         "direction": "Young, hopeful, holding the page like it is a ticket. He wants a yes.",
+         "status": SCRIPTED},
+        {"line_id": "A4B.7j.2", "speaker": "Josh",
+         "text": "The page keeps his name safe. He is coming home, and the ledger knows it.",
+         "direction": "Warm, certain, kneeling to the boy's height. He means every word.",
+         "status": SCRIPTED},
+    ],
 })
 
 
@@ -2207,6 +2303,7 @@ def _response_speaker(beat_id, line_id, response):
     _MAP = {"leader": "Squad Leader", "donor": "Donor", "clerk": "Clerk",
             "mother": "Mother", "daughter": "Daughter", "operator": "Operator",
             "son": "Son",
+            "granddaughter": "Granddaughter", "marcher": "Marcher",
             "boy": "Boy", "mayor": "Mayor", "regular": "Regular",
             "landlady": "Landlady",
             "foreman": "Foreman", "driver": "Driver", "aide": "Aide",
