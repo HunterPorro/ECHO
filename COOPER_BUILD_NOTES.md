@@ -5855,3 +5855,102 @@ table into MS_ECHO_Music, trim telephone_ring.ogg to the ring, and
 run AU5-01–AU5-06 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §79 still stands.
+
+## §81 — Sprint 2 of the seventh batch of 10: combat/weapons deepening 7 + combat fairness (Nov 22, 2026)
+
+Full plan: `Docs/gameplay-deep-7.md`.
+
+**Built:** 9 new encounters in `Content/Python/echo_kit/combat_deep7.py`
+(same shape as combat_deep6 — `cover`, `detection`, `checkpoint`,
+`tuned()`, `validate_combat_deep7()`), 18 new cover points in
+`combat.py`, 1 new weapon in `weapons.py` (fireman's axe, melee, 35
+dmg, 150 cm, infinite, unlock J07.3), a `WEAPON_BALANCE` entry for it
+in `difficulty.py`, and the combat-fairness layer in new
+`Content/Python/echo_kit/combat_fairness.py` (72 entries, one per
+encounter across all eight modules; generator kept at
+`/tmp/gen_fairness.py`).
+- Historic: CE7_h31_boston (H31B.4, stealth), CE7_h32_menlo (H32B.4,
+  stealth), CE7_h33_kittyhawk (H33B.4, stealth), CE7_h34_harbour
+  (H34B.4, stealth), CE7_h35_moon (H35B.4, stealth) — stealth
+  overlays on the .4 puzzle beats, same as deepening 5/6. No
+  firefight in the field: a gun in the room with the figure being
+  saved is not the pressure this game wants.
+- Hub (first combat pass to reach the hub quests): CE7_hub_undertaker
+  (Q_S0_UNDERTAKER.B3, stealth), CE7_hub_captain (Q_S2_CAPTAIN.B3,
+  stealth), CE7_hub_apprentice (Q_S3_APPRENTICE.B3, stealth),
+  CE7_hub_icehouse (Q_S4_ICEHOUSE.B3, stealth_to_firefight, Josh's
+  pistol, waves story [1] / normal [1,1] / hard [2,1], 4 Hard rounds
+  vs 3 Hard enemies — the floor holds). A hub encounter's "chapter"
+  is its state (S0 / S2 / S3 / S4), checked against the quest's own
+  `available_in` — no quest was re-chaptered to fit the combat
+  shape. The icehouse fight is avoidable entirely by staying behind
+  the ice block, and ducking ends it; the keeper is never the
+  fight's target and is never in danger on screen.
+- Fairness: the 9 new entries are hand-written from each encounter's
+  own fiction; the 63 earlier entries were derived from each
+  encounter's own data by a fixed per-kind rule (detection-note
+  first sentence or first bark; warning stealth 4.0 / stealth-to-
+  firefight 3.0 / firefight 3.0 / spider 8.0 / elevator 6.0 s;
+  escape route names the encounter's own first cover point and
+  checkpoint). Every warning is a DESIGN-TIME value, not measured —
+  nothing has been played in Unreal. The validator pins the floor:
+  2.0 s. Minimum warning in the table is 3.0 s.
+
+**Validators (all offline, no Unreal):** `py_compile` clean;
+`combat_deep7` PASSED (9 encounters, TAKEN_BEATS cross-checked
+against the seven earlier modules — 62 entries, J15.3 counted once);
+`combat_fairness` PASSED (72 entries, min warning 3.0 s);
+`weapons` PASSED (14 weapons); `difficulty` PASSED;
+`echo_validate.py` PASSED (new `_combat_deep7` section);
+`intro_validate.py` OK (33 beats, 39 triggers, 92 quests);
+`campaign_walk.py` PASSED (202 beats, ending The Witness);
+`mock_run.py --all` — 0 failures; `audit6.py` — exit 0, 0 FIX / 18
+notes.
+- QA cases CD7-01–CD7-09, WP5-01, DF5-01, CF7-01 added, all NOT RUN
+  — **498 distinct QA cases, all NOT RUN**.
+
+**Bugs caught by the validators, all before commit:** the first
+fairness run failed 10 entries — escape routes name cover points by
+their short names ("the workbench", not "Cover_Workbench"), so the
+check now matches the short name with spaces removed, and the spider
+encounter's escape now names its hide spot. Four stale weapons pins
+in `echo_validate.py` (`_combat_deep3/4/5/6` at 13 / 10) moved to
+14 / 11 with the content; `_combat_deep4`'s total-encounter check
+moved 63 → 72; `_combat_deep6`'s weapon-balance pin moved 2 → 3 and
+`difficulty.py`'s own balance-notes pin moved to the three weapons.
+The QA inventory pin moved 486 → 498, the Grok handoff's "Every QA
+case (486" → 498, and the audit-13/14 commit pins moved 76 → 77 with
+the commit count, per the audit-13 precedent (audit-14's sprint
+string moved to "sprint 2 of the seventh batch" with the guide
+header). The build guide header moved to 77 commits / sprint 2 of
+the seventh batch, its combat count 63 → 72 and its QA count
+480 → 498 (the 480 was itself stale since the audio sprint).
+
+**Counts after this tranche:** 1,020 campaign beats (1,072 in the data
+with the 52 Rivers interludes), 1,220 triggers, 92 quests (57 hub +
+35 historic), 241 dialogue beats / 486 options, 275 subtitled, 246 VO
+beats / 493 lines, 143 Josh beats, 21 ending lenses, 82 conversations,
+74 puzzles, 98 patrols, **72 combat encounters, 14 weapons**, 23
+cinematics, 13 set pieces, 13 camera rails, 4 state machines, 108
+texture keys / 33 models / 15 HDRIs, `Imported/` 517 files ~424 MB,
+34 audio files / 73 SFX / 41 music cues, save v6, **498 QA cases all
+NOT RUN**. No new beats, quests, maps, chapters, ripples, or gameplay
+— combat pressure on nine existing beats, one new weapon, and a
+fairness layer over all 72 encounters.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** push all 77 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through 831bb2b — a fresh
+bundle is due after the seventh batch, on Hunter's go); play the QA
+cases in PIE (all NOT RUN, including the 12 new ones); import the 108
+sourced assets and create the 108 Material Instances; run the 12
+Blender scripts and import the FBX props; MetaHumans, Echo car mesh,
+weapon meshes (including the fireman's axe), NPC Blueprints, UMG
+save-slot screens, VO recording. The fairness warnings are design-time
+values — the CD7 and CF7 cases are the in-engine check that they hold.
+Everything in "Still needs the laptop" from §80 still stands.

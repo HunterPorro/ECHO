@@ -125,6 +125,8 @@ from echo_kit import combat_deep3 as CD3
 from echo_kit import combat_deep4 as CD4
 from echo_kit import combat_deep5 as CD5
 from echo_kit import combat_deep6 as CD6
+from echo_kit import combat_deep7 as CD7
+from echo_kit import combat_fairness as CF
 from echo_kit import difficulty as DF
 from echo_kit import weapons as WP
 from echo_kit import deepen as DP
@@ -3853,8 +3855,8 @@ def _combat_deep3():
     FAILURES.extend(DF.validate_difficulty())
     FAILURES.extend(WP.validate_weapons())
     check(len(CD3.ENCOUNTERS) == 9, "combat deep 3 encounters are %d, expected 9" % len(CD3.ENCOUNTERS))
-    check(len(WP.WEAPONS) == 13, "weapons registry is %d, expected 13 (3 registry + 10 new)" % len(WP.WEAPONS))
-    check(len(WP.NEW_WEAPONS) == 10, "new weapons are %d, expected 10" % len(WP.NEW_WEAPONS))
+    check(len(WP.WEAPONS) == 14, "weapons registry is %d, expected 14 (3 registry + 11 new)" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 11, "new weapons are %d, expected 11" % len(WP.NEW_WEAPONS))
     check(len(DF.DIFFICULTY_MODES) == 3, "difficulty modes are %d, expected 3" % len(DF.DIFFICULTY_MODES))
     # Total encounters across the four modules: 10 systems-deep +
     # 8 combat-deep + 9 combat-deep-2 + 9 combat-deep-3 = 36.
@@ -3889,16 +3891,17 @@ def _combat_deep4():
     FAILURES.extend(DF.validate_difficulty())
     FAILURES.extend(WP.validate_weapons())
     check(len(CD4.ENCOUNTERS) == 9, "combat deep 4 encounters are %d, expected 9" % len(CD4.ENCOUNTERS))
-    check(len(WP.WEAPONS) == 13, "weapons registry is %d, expected 13" % len(WP.WEAPONS))
-    check(len(WP.NEW_WEAPONS) == 10, "new weapons are %d, expected 10" % len(WP.NEW_WEAPONS))
+    check(len(WP.WEAPONS) == 14, "weapons registry is %d, expected 14" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 11, "new weapons are %d, expected 11" % len(WP.NEW_WEAPONS))
     check(len(DF.ENCOUNTER_BALANCE) == 3, "balance notes cover %d kinds, expected 3" % len(DF.ENCOUNTER_BALANCE))
-    # Total encounters across the seven modules: 10 systems-deep +
+    # Total encounters across the eight modules: 10 systems-deep +
     # 8 combat-deep + 9 combat-deep-2 + 9 combat-deep-3 + 9
-    # combat-deep-4 + 9 combat-deep-5 + 9 combat-deep-6 = 63.
+    # combat-deep-4 + 9 combat-deep-5 + 9 combat-deep-6 + 9
+    # combat-deep-7 = 72.
     from echo_kit import systems_deep as SD5
-    check(len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS) + len(CD4.ENCOUNTERS) + len(CD5.ENCOUNTERS) + len(CD6.ENCOUNTERS) == 63,
-          "total encounters are %d, expected 63"
-          % (len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS) + len(CD4.ENCOUNTERS) + len(CD5.ENCOUNTERS) + len(CD6.ENCOUNTERS)))
+    check(len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS) + len(CD4.ENCOUNTERS) + len(CD5.ENCOUNTERS) + len(CD6.ENCOUNTERS) + len(CD7.ENCOUNTERS) == 72,
+          "total encounters are %d, expected 72"
+          % (len(SD5.ENCOUNTERS) + len(CD.ENCOUNTERS) + len(CD2.ENCOUNTERS) + len(CD3.ENCOUNTERS) + len(CD4.ENCOUNTERS) + len(CD5.ENCOUNTERS) + len(CD6.ENCOUNTERS) + len(CD7.ENCOUNTERS)))
     # Every combat-deep-4 encounter's tuned Normal values match the
     # combat.py base tunables (suspicion 45 %/s, detection 2000 cm,
     # enemy HP 100, enemy damage 50), and "standard" tunes the same
@@ -3944,8 +3947,8 @@ def _combat_deep5():
     print("-- combat deepening 5: 9 encounters, H21-H25 / T5 / T6 / 13b / 18 + 2 weapons + stealth balance note --")
     FAILURES.extend(CD5.validate_combat_deep5())
     check(len(CD5.ENCOUNTERS) == 9, "combat deep 5 encounters are %d, expected 9" % len(CD5.ENCOUNTERS))
-    check(len(WP.WEAPONS) == 13, "weapons registry is %d, expected 13" % len(WP.WEAPONS))
-    check(len(WP.NEW_WEAPONS) == 10, "new weapons are %d, expected 10" % len(WP.NEW_WEAPONS))
+    check(len(WP.WEAPONS) == 14, "weapons registry is %d, expected 14" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 11, "new weapons are %d, expected 11" % len(WP.NEW_WEAPONS))
     check(len(DF.ENCOUNTER_BALANCE) == 3, "balance notes cover %d kinds, expected 3" % len(DF.ENCOUNTER_BALANCE))
     # Every combat-deep-5 encounter's tuned Normal values match the
     # combat.py base tunables (suspicion 45 %/s, detection 2000 cm,
@@ -4002,9 +4005,9 @@ def _combat_deep6():
     FAILURES.extend(DF.validate_difficulty())
     FAILURES.extend(WP.validate_weapons())
     check(len(CD6.ENCOUNTERS) == 9, "combat deep 6 encounters are %d, expected 9" % len(CD6.ENCOUNTERS))
-    check(len(WP.WEAPONS) == 13, "weapons registry is %d, expected 13" % len(WP.WEAPONS))
-    check(len(WP.NEW_WEAPONS) == 10, "new weapons are %d, expected 10" % len(WP.NEW_WEAPONS))
-    check(len(DF.WEAPON_BALANCE) == 2, "weapon balance notes cover %d weapons, expected 2" % len(DF.WEAPON_BALANCE))
+    check(len(WP.WEAPONS) == 14, "weapons registry is %d, expected 14" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 11, "new weapons are %d, expected 11" % len(WP.NEW_WEAPONS))
+    check(len(DF.WEAPON_BALANCE) == 3, "weapon balance notes cover %d weapons, expected 3" % len(DF.WEAPON_BALANCE))
     # Every combat-deep-6 encounter's tuned Normal values match the
     # combat.py base tunables (suspicion 45 %/s, detection 2000 cm,
     # enemy HP 100, enemy damage 50), and "standard" tunes the same
@@ -4052,6 +4055,76 @@ def _combat_deep6():
           "deep-6 historic chapters are %s, expected H26-H30"
           % sorted(e["chapter"] for e in CD6.ENCOUNTERS.values()
                    if e["chapter"].startswith("H")))
+
+
+def _combat_deep7():
+    print("-- combat deepening 7: 9 encounters, H31-H35 / hub S0 / S2 / S3 / S4 + 1 weapon + combat fairness --")
+    FAILURES.extend(CD7.validate_combat_deep7())
+    FAILURES.extend(CF.validate_combat_fairness())
+    FAILURES.extend(DF.validate_difficulty())
+    FAILURES.extend(WP.validate_weapons())
+    check(len(CD7.ENCOUNTERS) == 9, "combat deep 7 encounters are %d, expected 9" % len(CD7.ENCOUNTERS))
+    check(len(WP.WEAPONS) == 14, "weapons registry is %d, expected 14" % len(WP.WEAPONS))
+    check(len(WP.NEW_WEAPONS) == 11, "new weapons are %d, expected 11" % len(WP.NEW_WEAPONS))
+    check(len(DF.WEAPON_BALANCE) == 3, "weapon balance notes cover %d weapons, expected 3" % len(DF.WEAPON_BALANCE))
+    check(len(CF.FAIRNESS) == 72, "fairness entries are %d, expected 72 (one per encounter)" % len(CF.FAIRNESS))
+    # Every combat-deep-7 encounter's tuned Normal values match the
+    # combat.py base tunables (suspicion 45 %/s, detection 2000 cm,
+    # enemy HP 100, enemy damage 50), and "standard" tunes the same
+    # as "normal" — the legacy name is an alias, not a second mode.
+    # The Hard ammo floor (Hard rounds >= Hard enemies) holds for
+    # the one firefight here (CE7_hub_icehouse).
+    for eid, enc in CD7.ENCOUNTERS.items():
+        t = CD7.tuned(eid, "normal")
+        check(t["suspicion_rate"] == 45.0,
+              "%s normal suspicion is %s, expected 45" % (eid, t["suspicion_rate"]))
+        check(t["detection_range_cm"] == 2000,
+              "%s normal detection range is %s, expected 2000" % (eid, t["detection_range_cm"]))
+        check(t["enemy_health"] == 100.0,
+              "%s normal enemy HP is %s, expected 100" % (eid, t["enemy_health"]))
+        check(t["enemy_damage"] == 50.0,
+              "%s normal enemy damage is %s, expected 50" % (eid, t["enemy_damage"]))
+        check(CD7.tuned(eid, "standard") == t,
+              "%s tunes differently under 'standard' than 'normal'" % eid)
+        check(CD7.tuned(eid, "hard")["enemy_health"] == 125.0,
+              "%s hard enemy HP is %s, expected 125"
+              % (eid, CD7.tuned(eid, "hard")["enemy_health"]))
+        if enc["kind"] in ("firefight", "stealth_to_firefight"):
+            check(CD7.tuned(eid, "hard")["ammo"] >= sum(enc["waves"]["hard"]),
+                  "%s Hard ammo %s does not cover %s Hard enemies"
+                  % (eid, CD7.tuned(eid, "hard")["ammo"],
+                     sum(enc["waves"]["hard"])))
+    # The new weapon is a real registry entry with a distinct unlock
+    # beat, and the weapon balance note reads back. The fairness
+    # floor holds for the new encounters too — the fairness module
+    # already pins it, and this re-asserts the minimum on the nine.
+    check("firemans_axe" in WP.WEAPONS,
+          "deep-7 weapon missing from the registry")
+    check(WP.WEAPONS["firemans_axe"]["unlock"] == "J07.3",
+          "fireman's axe unlocks on %s, expected J07.3"
+          % WP.WEAPONS["firemans_axe"]["unlock"])
+    check(DF.weapon_balance_note("firemans_axe", "hard") ==
+          DF.WEAPON_BALANCE["firemans_axe"]["hard"],
+          "weapon_balance_note does not read back the fireman's axe hard note")
+    check(min(CF.FAIRNESS[eid]["warning_seconds"]
+              for eid in CD7.ENCOUNTERS) >= 2.0,
+          "a deep-7 fairness warning is under the 2.0 s floor")
+    # The five historic encounters name field-rig chapters, not
+    # CHAPTER_MAP chapters — the validator in combat_deep7 already
+    # allows them, and audit6.NON_CHAPTER_MAP_CHAPTERS lists H31-H35.
+    check(sorted(e["chapter"] for e in CD7.ENCOUNTERS.values()
+                 if e["chapter"].startswith("H")) == ["H31", "H32", "H33", "H34", "H35"],
+          "deep-7 historic chapters are %s, expected H31-H35"
+          % sorted(e["chapter"] for e in CD7.ENCOUNTERS.values()
+                   if e["chapter"].startswith("H")))
+    # The four hub encounters name states, not chapters — the
+    # validator in combat_deep7 already checks them against each
+    # quest's own available_in list.
+    check(sorted(e["chapter"] for e in CD7.ENCOUNTERS.values()
+                 if e["chapter"].startswith("S")) == ["S0", "S2", "S3", "S4"],
+          "deep-7 hub states are %s, expected S0 / S2 / S3 / S4"
+          % sorted(e["chapter"] for e in CD7.ENCOUNTERS.values()
+                   if e["chapter"].startswith("S")))
 
 
 def _slice3():
@@ -4587,8 +4660,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 486,
-              "qa-playtest.md has %d distinct case ids, expected 486 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 498,
+              "qa-playtest.md has %d distinct case ids, expected 498 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -5232,8 +5305,8 @@ def _qa_audit_13():
     if guide is not None:
         check("1020 campaign beats" in guide,
               "build guide header does not say 1020 campaign beats")
-        check("76 local commits" in guide,
-              "build guide header does not say 75 local commits")
+        check("77 local commits" in guide,
+              "build guide header does not say 76 local commits")
         check("74 puzzles" in guide,
               "build guide header does not say 74 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 66 beats" in guide,
@@ -5256,7 +5329,7 @@ def _qa_audit_13():
               "Grok handoff does not say 1020 campaign beats")
         check("1,220 triggers" in handoff,
               "Grok handoff does not say 1,220 triggers")
-        check("Every QA case (486" in handoff,
+        check("Every QA case (498" in handoff,
               "Grok handoff does not say 480 QA cases")
         check("241 dialogue beats, 486 options" in handoff,
               "Grok handoff does not say 241 dialogue beats / 486 options")
@@ -5315,10 +5388,10 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("76 local commits" in guide,
-              "build guide header does not say 75 local commits")
-        check("sprint 1 of the seventh batch" in guide,
-              "build guide header does not say sprint 5 of the sixth batch")
+        check("77 local commits" in guide,
+              "build guide header does not say 76 local commits")
+        check("sprint 2 of the seventh batch" in guide,
+              "build guide header does not say sprint 1 of the seventh batch")
         check("qa-audit-14.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
@@ -5450,6 +5523,7 @@ def main():
     _combat_deep4()
     _combat_deep5()
     _combat_deep6()
+    _combat_deep7()
     _traversal_puzzles_deep3()
     _performance()
     _unreal_ready()
@@ -5467,7 +5541,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + audio mix + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + hub deep 6 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + combat deep 7 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + qa audit 14 + cinematics deepening 3")
     return 0
 
 

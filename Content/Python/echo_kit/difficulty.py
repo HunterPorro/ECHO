@@ -196,6 +196,23 @@ WEAPON_BALANCE = {
                 "as a 3 s hold, and the ammo floor does not apply "
                 "to it on any mode.",
     },
+    "firemans_axe": {
+        "story": "Story: melee, never runs out — 35 damage, three "
+                 "swings to drop a Story enemy (75 HP) in 3, so "
+                 "the axe is a last resort even on Story, and the "
+                 "ammo floor does not apply to it on any mode.",
+        "normal": "Normal: the mode the weapon is balanced for — "
+                  "35 damage, 150 cm, never runs out. A Normal "
+                  "enemy (100 HP) takes 3 swings; the range is the "
+                  "limit, not the ammo, and the fight is won by "
+                  "cover, not by swinging.",
+        "hard": "Hard: 35 damage — a Hard enemy (125 HP) takes 4 "
+                "swings, so the axe is one enemy's worth of work "
+                "and then some; the ammo floor does not apply (a "
+                "melee weapon never runs out), and when the swings "
+                "run out the director offers duck / run / hide, "
+                "never a death.",
+    },
 }
 
 
@@ -356,11 +373,13 @@ def validate_difficulty():
         errors.append("balance_note accepted an unknown difficulty")
     except ValueError:
         pass
-    # Weapon balance notes: the two deep-6 weapons, all three modes,
-    # each a usable note, and the accessor refuses unknown
-    # weapons/modes.
-    check(set(WEAPON_BALANCE.keys()) == {"far_shotgun", "lockpick_set"},
-          "weapon balance notes cover %s, expected far_shotgun / lockpick_set"
+    # Weapon balance notes: the two deep-6 weapons plus the deep-7
+    # axe, all three modes, each a usable note, and the accessor
+    # refuses unknown weapons/modes.
+    check(set(WEAPON_BALANCE.keys()) == {"far_shotgun", "lockpick_set",
+                                         "firemans_axe"},
+          "weapon balance notes cover %s, expected far_shotgun / "
+          "lockpick_set / firemans_axe"
           % sorted(WEAPON_BALANCE.keys()))
     for wid, notes in WEAPON_BALANCE.items():
         check(set(notes.keys()) == set(MODES),
@@ -373,6 +392,8 @@ def validate_difficulty():
           "far shotgun hard note does not state the ammo floor binds")
     check("does not apply" in WEAPON_BALANCE["lockpick_set"]["hard"],
           "lockpick set hard note does not state the ammo floor does not apply")
+    check("does not apply" in WEAPON_BALANCE["firemans_axe"]["hard"],
+          "fireman's axe hard note does not state the ammo floor does not apply")
     try:
         weapon_balance_note("josh_pistol", "normal")
         errors.append("weapon_balance_note accepted a weapon with no balance note")

@@ -6,15 +6,15 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 1 of the seventh batch of 10 (audio deepening 5):**
-76 local commits, nothing pushed via git. 1020 campaign beats (1072 in
+**Current state (Nov 22, 2026, after sprint 2 of the seventh batch of 10 (combat/weapons deepening 7):**
+77 local commits, nothing pushed via git. 1020 campaign beats (1072 in
 the data with the 52 Rivers interludes), 92 quests, 275 subtitled,
 246 VO beats / 493 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
 `Content/ECHO/Imported/` (~424 MB), catalogue 23/24. Three vertical
-slices, a full-campaign walk (202 beats), 63 combat encounters,
+slices, a full-campaign walk (202 beats), 72 combat encounters,
 16 traversal routes, 74 puzzles, 23 cinematics, 13 set pieces.
-All offline validators pass; every QA case (480) is NOT RUN.
+All offline validators pass; every QA case (498) is NOT RUN.
 
 ---
 

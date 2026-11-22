@@ -295,6 +295,61 @@ COVER_POINTS = {
         ("Cover_DarkroomTray", (700, 500, 120), "low"),
         ("Cover_Shelf", (1300, 100, 120), "high"),
     ],
+    # Historic Boston 1876 cover (combat deepening 7, Nov 22): the
+    # workbench and the telephone box, for the parts encounter
+    # (CE7_h31_boston). Inside the Boston bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_Boston1876": [
+        ("Cover_Workbench", (700, 500, 120), "low"),
+        ("Cover_TelephoneBox", (1300, 100, 120), "high"),
+    ],
+    # Historic Menlo Park cover (combat deepening 7, Nov 22): the
+    # lab bench and the dynamo, for the filaments encounter
+    # (CE7_h32_menlo). Inside the Menlo Park bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_MenloPark1879": [
+        ("Cover_LabBench", (700, 500, 120), "low"),
+        ("Cover_Dynamo", (1300, 100, 120), "high"),
+    ],
+    # Historic Kitty Hawk cover (combat deepening 7, Nov 22): the
+    # dune and the hangar, for the steps encounter
+    # (CE7_h33_kittyhawk). Inside the Kitty Hawk bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_KittyHawk1903": [
+        ("Cover_Dune", (700, 500, 120), "low"),
+        ("Cover_Hangar", (1300, 100, 120), "high"),
+    ],
+    # Historic Harbour Grace cover (combat deepening 7, Nov 22):
+    # the crate and the fuel drum, for the parts encounter
+    # (CE7_h34_harbour). Inside the Harbour Grace bounds
+    # (-2500..2500, -2000..2000).
+    "L_Historic_HarbourGrace1932": [
+        ("Cover_Crate", (700, 500, 120), "low"),
+        ("Cover_FuelDrum", (1300, 100, 120), "high"),
+    ],
+    # Historic Moon cover (combat deepening 7, Nov 22): the lander
+    # leg and a rock, for the steps encounter (CE7_h35_moon).
+    # Inside the Moon bounds (-2500..2500, -2000..2000).
+    "L_Historic_Moon1969": [
+        ("Cover_LanderLeg", (700, 500, 120), "low"),
+        ("Cover_Rock", (1300, 100, 120), "high"),
+    ],
+    # Hub cover (combat deepening 7, Nov 22): two points per hub
+    # encounter, placed next to each quest beat's own checkpoint
+    # inside the hub bounds (-3000..3000, -3000..3000). Downtown
+    # (parlour counter / headstone, press table / type case),
+    # Harbor (landing crate / pier post), and the yard by the
+    # river (ice block / icehouse door).
+    "L_Hub_Lakemont": [
+        ("Cover_ParlourCounter", (1500, 2200, 120), "low"),
+        ("Cover_Headstone", (2000, 2600, 120), "high"),
+        ("Cover_LandingCrate", (-2000, -1600, 120), "low"),
+        ("Cover_PierPost", (-2400, -2000, 120), "high"),
+        ("Cover_PressTable", (700, 2000, 120), "low"),
+        ("Cover_TypeCase", (300, 2400, 120), "high"),
+        ("Cover_IceBlock", (-700, -2400, 120), "low"),
+        ("Cover_IcehouseDoor", (-300, -2800, 120), "high"),
+    ],
 }
 
 

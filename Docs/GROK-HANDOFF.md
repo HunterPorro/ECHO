@@ -42,8 +42,8 @@ run has happened yet.
   backup rotation, playtime tracking, Rivers autosave checkpoints,
   slot labels, quick slot, integrity report), dialogue choices
   with real flags (241 dialogue beats, 486 options), puzzles (74),
-  patrols (98), combat (63 encounters), traversal (16 routes),
-  weapons (13), difficulty (Story / Normal / Hard), set pieces (13),
+  patrols (98), combat (72 encounters), traversal (16 routes),
+  weapons (14), difficulty (Story / Normal / Hard), set pieces (13),
   cinematics (23 sequences, MRQ specs for all 23), time-travel
   anchors + field rig, New Game+ (21 ending lenses, deterministic
   `ending_for()`), original HUD (no GTA/RDR HUD, fictional brands
@@ -62,7 +62,7 @@ run has happened yet.
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (486 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (498 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)

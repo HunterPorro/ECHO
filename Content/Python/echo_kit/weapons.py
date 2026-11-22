@@ -10,12 +10,13 @@ is the registry, in two halves:
   Rivers' pistol — with the same damage / ammo the shooter profiles
   already use, so nothing already tuned moves.
 
-  New (10): the FAR rifle, the flare gun, the crowbar, and the
+  New (11): the FAR rifle, the flare gun, the crowbar, and the
   smoke canister (combat deepening 3), plus the Death Squad
   pistol and the flashlight (combat deepening 4), plus the squad
   knife and the binoculars (combat deepening 5), plus the FAR
-  shotgun and the lockpick set (combat deepening 6). Six are
-  firearms, two are melee, five are tools — tools do 0 damage and are for
+  shotgun and the lockpick set (combat deepening 6), plus the
+  fireman's axe (combat deepening 7). Six are
+  firearms, three are melee, five are tools — tools do 0 damage and are for
   distraction, cover and light, not for killing. Every weapon
   names its unlock: the beat where the player gets it, so the
   validator can check the beat exists and chapter select can
@@ -217,11 +218,27 @@ WEAPONS = {
                 "runs out; it is not a weapon and never becomes "
                 "one.",
     },
+    # --- new in combat deepening 7 (Nov 22): 1 more ------------------
+    "firemans_axe": {
+        "label": "Fireman's axe", "kind": "melee", "damage": 35.0,
+        "range_cm": 150, "ammo": None, "shooter": "josh",
+        "unlock": "J07.3",
+        "unlock_text": "Ch. 7, the flickering street — pulled from "
+                       "the Riverside firehouse door, where the fire "
+                       "crew left it when the street changed.",
+        "note": "NEW: melee, arm's reach only (150 cm), never runs "
+                "out. 35 damage — three swings to drop an operative, "
+                "so it is a last resort, not a loadout. It also "
+                "pries the firehouse door the J07.3 beat already "
+                "plays with. A tool that doubles as a weapon: it was "
+                "made to open doors, not to fight, and it never "
+                "becomes a loadout.",
+    },
 }
 
 NEW_WEAPONS = ("far_rifle", "flare_gun", "crowbar", "smoke_canister",
                "squad_pistol", "flashlight", "squad_knife", "binoculars",
-               "far_shotgun", "lockpick_set")
+               "far_shotgun", "lockpick_set", "firemans_axe")
 
 
 def weapon_for_beat(beat_id):
@@ -261,8 +278,8 @@ def validate_weapons():
     for mod in (IB, TB, JB):
         for b in mod.BEATS:
             beats[b["id"]] = b
-    check(len(WEAPONS) == 13,
-          "weapons registry has %d entries, expected 13 (3 registry + 10 new)"
+    check(len(WEAPONS) == 14,
+          "weapons registry has %d entries, expected 14 (3 registry + 11 new)"
           % len(WEAPONS))
     check(set(NEW_WEAPONS) <= set(WEAPONS),
           "new weapons %s are not all in the registry" % (NEW_WEAPONS,))
@@ -309,7 +326,7 @@ def validate_weapons():
                   % (wid, w["damage"], w["shooter"],
                      CB.SHOOTERS[w["shooter"]]["damage"]))
     # New weapons only: each unlocks on a different beat.
-    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 10,
+    check(len(set(WEAPONS[w]["unlock"] for w in NEW_WEAPONS)) == 11,
           "new weapons share unlock beats: %s"
           % [WEAPONS[w]["unlock"] for w in NEW_WEAPONS])
     # No weapon unlocks on a forbidden beat.
@@ -373,11 +390,17 @@ def validate_weapons():
           "lockpick set hard ammo is not infinite")
     check(effective_damage("lockpick_set", "hard") == 0.0,
           "lockpick set deals damage on hard")
+    check(effective_ammo("firemans_axe", "hard") is None,
+          "fireman's axe hard ammo is not infinite")
+    check(effective_damage("firemans_axe", "hard") == 35.0,
+          "fireman's axe damage is %s on hard, expected 35 (damage "
+          "never scales with difficulty)"
+          % effective_damage("firemans_axe", "hard"))
     return errors
 
 
 def main():
-    print("== weapons: 3 registry firearms + 10 new ==")
+    print("== weapons: 3 registry firearms + 11 new ==")
     errors = validate_weapons()
     if errors:
         print("FAILED (%d):" % len(errors))
@@ -389,7 +412,7 @@ def main():
         print("  %s%-14s %-8s dmg %-5s range %-5s ammo %-4s unlock %s"
               % (tag, wid, w["kind"], w["damage"], w["range_cm"],
                  w["ammo"], w["unlock"]))
-    print("PASSED: 13 weapons, tools deal 0, melee infinite, unlocks real, "
+    print("PASSED: 14 weapons, tools deal 0, melee infinite, unlocks real, "
           "ammo scales with difficulty")
     return 0
 
