@@ -13,6 +13,10 @@ the free asset sites do not cover, and export FBX for Unreal.
 | `echo_dashboard.py` | Echo car dashboard + centre console — dash slab and cowl, two gauge pods, centre stack with screen, console with shifter, steering wheel (torus, six-spoke bars, hub) on a column | `Content/ECHO/Imported/Blender/echo_dashboard.fbx` |
 | `wall_map_frame.py` | Rivers office wall map — 2.40 x 1.60 m framed map with back board, four rails, map panel, 8 pins marking the Squad's posts, legend plate | `Content/ECHO/Imported/Blender/wall_map_frame.fbx` |
 | `classroom_desk_1989.py` | 1980s classroom desk with attached chair — desk top, modesty panel, book tray, leg panels, chair seat/back/four legs | `Content/ECHO/Imported/Blender/classroom_desk_1989.fbx` |
+| `echo_car_body.py` | Echo car exterior body panels + wheels — 4.60 x 1.90 x 1.35 m low sleek coupe: floor pan, body slab with bevelled nose and tail, glasshouse cabin, hood and trunk lids, front and rear light bars, side skirts, four wheels | `Content/ECHO/Imported/Blender/echo_car_body.fbx` |
+| `convoy_truck.py` | Death Squad convoy truck — 7.00 x 2.50 x 3.20 m boxy troop truck: chassis, cab with windshield slab, grille and front bumper, six wheels, roof light bar | `Content/ECHO/Imported/Blender/convoy_truck.fbx` |
+| `trophy_case.py` | Miami High 1989 hallway trophy case — 1.80 x 0.50 x 2.00 m: plinth, wood frame, glass front slab, three shelves of trophies | `Content/ECHO/Imported/Blender/trophy_case.fbx` |
+| `gala_podium.py` | Gala stage podium — 0.70 x 0.55 x 1.20 m: weighted base, tapered column, slanted reading top, front logo plate, mic head | `Content/ECHO/Imported/Blender/gala_podium.fbx` |
 
 ## How to run (on Hunter's computer, Blender installed)
 
@@ -23,6 +27,10 @@ blender --background --python Kit/blender/locker_row.py
 blender --background --python Kit/blender/echo_dashboard.py
 blender --background --python Kit/blender/wall_map_frame.py
 blender --background --python Kit/blender/classroom_desk_1989.py
+blender --background --python Kit/blender/echo_car_body.py
+blender --background --python Kit/blender/convoy_truck.py
+blender --background --python Kit/blender/trophy_case.py
+blender --background --python Kit/blender/gala_podium.py
 ```
 
 Each script prints `DONE <name> -> <path>` when the FBX is written.
@@ -49,8 +57,11 @@ in metres, nothing is baked wrong.
 Orientations: the locker row and the desk face +Y (front); the wall
 map faces +Z (mount it on the office wall with the front into the
 room); the dashboard faces +Y (driver sits at +Y behind the dash).
-Rotate the actor on Z in the editor if a prop faces the wrong way —
-that is a placement choice, not a script bug.
+The four pass-9 props all face +Y: the car body and the convoy truck
+with the nose/front at +Y, the trophy case with the glass front at
++Y, the podium with the speaker's side at -Y behind it (front plate
+at +Y). Rotate the actor on Z in the editor if a prop faces the wrong
+way — that is a placement choice, not a script bug.
 
 ## Honest status
 

@@ -10,8 +10,8 @@ exists yet. The first real screenshot comes from §6.
 64 local commits, nothing pushed via git. 876 campaign beats (928 in
 the data with the 52 Rivers interludes), 75 quests, 238 subtitled,
 217 VO beats / 435 lines (scripted only — no recording exists).
-96 sourced assets / 27 models / 13 HDRIs on disk under
-`Content/ECHO/Imported/` (~355 MB), catalogue 23/24. Three vertical
+102 sourced assets / 30 models / 14 HDRIs on disk under
+`Content/ECHO/Imported/` (~402 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (202 beats), 63 combat encounters,
 16 traversal routes, 58 puzzles, 17 cinematics, 10 set pieces.
 All offline validators pass; every QA case (428) is NOT RUN.
@@ -73,9 +73,9 @@ UR.report()
 ```
 
 `UR.report()` is the machine-readable version of this guide's
-checklist: sourced assets (96 textures / 27 models / 13 HDRIs),
+checklist: sourced assets (102 textures / 30 models / 14 HDRIs),
 catalogue coverage (23/24 — only `MI_Ripple_Paper` is left, a
-torn-paper edge effect, not a surface), and how many of the 96
+torn-paper edge effect, not a surface), and how many of the 102
 Material Instances exist yet (expect **0/96** on first open — that
 is normal, §4 creates them). To get a writable checklist:
 
@@ -122,9 +122,9 @@ Verify after import: `UR.report()` again — on-disk errors must stay
 0. `ET.verify()` in the editor console (see `editor_tools.py`) runs
 the offline validators from inside the editor.
 
-## 4. Create the 96 Material Instances (the big manual step)
+## 4. Create the 102 Material Instances (the big manual step)
 
-For each catalogue key in `settings.SOURCED_TEXTURES` (96 keys):
+For each catalogue key in `settings.SOURCED_TEXTURES` (102 keys):
 
 1. Create a Material Instance named `MI_<key>` under
    `/Game/ECHO/Imported/PolyHaven/Materials/` (e.g.

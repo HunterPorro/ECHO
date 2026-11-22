@@ -308,7 +308,14 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
  'MI_Sandstone_White': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/white_sandstone_blocks_02/T_white_sandstone_blocks_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/white_sandstone_blocks_02/T_white_sandstone_blocks_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/white_sandstone_blocks_02/T_white_sandstone_blocks_02_Rough'},
  'MI_Tile_Brown_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brown_floor_tiles/T_brown_floor_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brown_floor_tiles/T_brown_floor_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brown_floor_tiles/T_brown_floor_tiles_Rough'},
  'MI_Tile_Dirty': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dirty_tiles/T_dirty_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dirty_tiles/T_dirty_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dirty_tiles/T_dirty_tiles_Rough'},
- 'MI_Wood_Painted_Black': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Rough'}}
+ 'MI_Wood_Painted_Black': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Rough'},
+ 'MI_Terrazzo_Tiles': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Rough'},
+ 'MI_Wood_Floor_Hardwood': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Rough'},
+ 'MI_Brick_Red_Large': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Rough'},
+ 'MI_Plaster_White': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Rough'},
+ 'MI_Tile_Worn_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Rough'},
+ 'MI_Concrete_Tiles': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Rough'},
+}
 
 # Uncomment a line below AFTER creating the Material Instance at that path
 # (Content Browser: right-click > Material > Material Instance, parent = the
@@ -388,7 +395,14 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
 #     "MI_Forest_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Forest_Floor",
 #     "MI_Wood_Paneled_Dark": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Paneled_Dark",
 #     "MI_Linoleum_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Linoleum_Old",
-#     # Pass 8 additions (Nov 22, H26-H30): 6 more keys - the list is now complete (96/96).
+#     # Pass 8 additions (Nov 22, H26-H30): 6 more keys - the list was complete at 96/96 then; pass 9 adds 6 more (102/102).
+#     # Pass 9 additions (Nov 22, hero maps second layer): 6 more keys - the list is now complete (102/102).
+#     "MI_Brick_Red_Large": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Red_Large",
+#     "MI_Concrete_Tiles": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Concrete_Tiles",
+#     "MI_Plaster_White": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Plaster_White",
+#     "MI_Terrazzo_Tiles": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Terrazzo_Tiles",
+#     "MI_Tile_Worn_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_Worn_Floor",
+#     "MI_Wood_Floor_Hardwood": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Floor_Hardwood",
 #     "MI_Brick_Villa": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Villa",
 #     "MI_Mosaic_Old": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Mosaic_Old",
 #     "MI_Sandstone_White": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Sandstone_White",

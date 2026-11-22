@@ -227,6 +227,19 @@
    },
    "use": "Night savanna, stars \u2014 steppe anchor A1100 sky"
   },
+  "modern_evening_street": {
+   "files": {
+    "hdr": {
+     "bytes": 1651202,
+     "file": "modern_evening_street_1k.hdr",
+     "md5": "89a5d4dae860c97e465ca8582ed73737",
+     "sha256": "60a94c41cb1488c7c33c6f65994b31609af95b3f58a857b766a46653fc346270",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/modern_evening_street_1k.hdr"
+    }
+   },
+   "use": "Evening street sky - L_Trial1_Riverside2008, Riverside 2008 night"
+  },
   "preller_drive": {
    "files": {
     "hdr": {
@@ -764,6 +777,26 @@
     }
    }
   },
+  "covered_car": {
+   "files": {
+    "fbx": {
+     "bytes": 422700,
+     "file": "covered_car_1k.fbx",
+     "md5": "ce8496f29ab35b1d31aa5a0eda238d1a",
+     "sha256": "765bbe9634d8dede608e9980ee8e8f706aac874f9aecdc739d43f9e0913bd595",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/covered_car/covered_car_1k.fbx"
+    },
+    "textures/covered_car_diff_1k.jpg": {
+     "bytes": 558004,
+     "file": "covered_car_diff_1k.jpg",
+     "md5": "61c107225ca1cbd523d6d6e9c1775f22",
+     "sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/covered_car/covered_car_diff_1k.jpg"
+    }
+   }
+  },
   "fire_hydrant": {
    "files": {
     "fbx": {
@@ -1214,6 +1247,26 @@
    },
    "use": "Riverside / hub streets"
   },
+  "vintage_grandfather_clock_01": {
+   "files": {
+    "fbx": {
+     "bytes": 349164,
+     "file": "vintage_grandfather_clock_01_1k.fbx",
+     "md5": "ff5af5e771c97b8049aabc98842d1c0a",
+     "sha256": "9abdf80c63c5c716ac2745f3ec50ac0f2651eff34a35ff021fe0ddeabb151d97",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/vintage_grandfather_clock_01/vintage_grandfather_clock_01_1k.fbx"
+    },
+    "textures/vintage_grandfather_clock_01_diff_1k.jpg": {
+     "bytes": 628931,
+     "file": "vintage_grandfather_clock_01_diff_1k.jpg",
+     "md5": "8cbc3cc8f787da9ab3f251ee2be1ad25",
+     "sha256": "2da73ab925dd5c18aa4c428f34519919a115dc45c37cf27976a3a15323ef7d9f",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_grandfather_clock_01/vintage_grandfather_clock_01_diff_1k.jpg"
+    }
+   }
+  },
   "vintage_microscope": {
    "files": {
     "fbx": {
@@ -1610,6 +1663,34 @@
     }
    },
    "use": "FAR warehouse, sewers"
+  },
+  "wooden_display_shelves_01": {
+   "files": {
+    "fbx": {
+     "bytes": 122540,
+     "file": "wooden_display_shelves_01_1k.fbx",
+     "md5": "46fbef666f9548648faef9d82d209eee",
+     "sha256": "3f67888fa441868455820e29b3112eb90d4447173f0ce76090aeeb93abede217",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/wooden_display_shelves_01/wooden_display_shelves_01_1k.fbx"
+    },
+    "textures/wooden_display_shelves_01_diff_1k.jpg": {
+     "bytes": 139254,
+     "file": "wooden_display_shelves_01_diff_1k.jpg",
+     "md5": "b3f7519052957a3f0199e5fcd742a0b6",
+     "sha256": "cb57e90d9588ce81e58ff7300e89956a6a3c45119165b858d921a5a2439cbeaf",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_display_shelves_01/wooden_display_shelves_01_diff_1k.jpg"
+    },
+    "textures/wooden_display_shelves_01_rough_1k.jpg": {
+     "bytes": 158293,
+     "file": "wooden_display_shelves_01_rough_1k.jpg",
+     "md5": "bc99a6f244c3a2a1b9e669c1be1cc722",
+     "sha256": "2341ef9d1037caa8d2e0df2705c46bbf157b65361125e5440c6796cfdd55cbd2",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_display_shelves_01/wooden_display_shelves_01_rough_1k.jpg"
+    }
+   }
   }
  },
  "source": "Poly Haven (https://polyhaven.com)",
@@ -2356,6 +2437,35 @@
     }
    }
   },
+  "concrete_tiles": {
+   "catalogue_key": "MI_Concrete_Tiles",
+   "files": {
+    "diff": {
+     "bytes": 868831,
+     "file": "concrete_tiles_diff_1k.jpg",
+     "md5": "e1036bb4366e86873c886952dd09e756",
+     "sha256": "9a27af696bf55f65dca0c99c1add9c6c785b7d74fa9e6ec81013218776edef9d",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles/concrete_tiles_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 916561,
+     "file": "concrete_tiles_normal_1k.jpg",
+     "md5": "55d649e11386445ee22297c3aadee7b6",
+     "sha256": "34fa8dbecddb604a251d901663cfd9b7f14743bbfba7eaecd7b937e18e9a7ec8",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles/concrete_tiles_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 470959,
+     "file": "concrete_tiles_rough_1k.jpg",
+     "md5": "1c059293b25a6d0087b52e520fe02f56",
+     "sha256": "63533c6837bf2e53c14be2a25c4353970821b70b6ad9c26287a9fd6fb7b9c252",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tiles/concrete_tiles_rough_1k.jpg"
+    }
+   }
+  },
   "concrete_wall_001": {
    "catalogue_key": "MI_Concrete_Rough",
    "files": {
@@ -2916,6 +3026,35 @@
     }
    },
    "use": "Laminate floor \u2014 apartments, offices"
+  },
+  "large_red_bricks": {
+   "catalogue_key": "MI_Brick_Red_Large",
+   "files": {
+    "diff": {
+     "bytes": 616870,
+     "file": "large_red_bricks_diff_1k.jpg",
+     "md5": "d3fd2c63cd49fa3be86e0dd5d4b67b7b",
+     "sha256": "f9f1f0f2c0302c13741b92e2382c5c0e34beee32628fb1d6853a27a3071e05a9",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_red_bricks/large_red_bricks_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 898511,
+     "file": "large_red_bricks_normal_1k.jpg",
+     "md5": "62f5052c1c10e67ad249cf80a9d9ee8f",
+     "sha256": "b974f0b182652f7c6dd00ccdf1e5bca1a7f84ddc362d972cc687765a883abdb5",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_red_bricks/large_red_bricks_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 110868,
+     "file": "large_red_bricks_rough_1k.jpg",
+     "md5": "6895134f0f27b183a6e1d7878a3e4d66",
+     "sha256": "8555f5fec255316e337217ce24d79c287842525eb77f3a3297e15035ed7394e7",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_red_bricks/large_red_bricks_rough_1k.jpg"
+    }
+   }
   },
   "large_sandstone_blocks": {
    "catalogue_key": "MI_Sandstone_Blocks",
@@ -3989,6 +4128,35 @@
    },
    "use": "Terracotta floor tiles \u2014 historic / Miami"
   },
+  "terrazzo_tiles": {
+   "catalogue_key": "MI_Terrazzo_Tiles",
+   "files": {
+    "diff": {
+     "bytes": 4554044,
+     "file": "terrazzo_tiles_diff_2k.jpg",
+     "md5": "b4bfb01525c22e611d9a0651f372ae91",
+     "sha256": "26cc390c19e468de03fc9699198398590a7adc1ddd4972e6d6fb65d76403bb66",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 519217,
+     "file": "terrazzo_tiles_normal_2k.jpg",
+     "md5": "5119c019e7ea4e9b1870c3203a169cfb",
+     "sha256": "92f0b52e617724cfec0de73b0f9d233d15647183d663b75d338c825afd458ab4",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1841962,
+     "file": "terrazzo_tiles_rough_2k.jpg",
+     "md5": "f75be6541a4fa5c8197408224946efb3",
+     "sha256": "23ee634b3550f8e0130406925671a35cc3ebae6be83ee1e543640a19283f64b5",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_rough_2k.jpg"
+    }
+   }
+  },
   "velour_velvet": {
    "catalogue_key": "MI_RedCarpet",
    "files": {
@@ -4015,6 +4183,35 @@
      "sha256": "82b6f22e9a225af76dc8960dab3ed4a936ad8a8061e9272137c3367af2970952",
      "status": "cached",
      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/velour_velvet/velour_velvet_rough_1k.jpg"
+    }
+   }
+  },
+  "white_plaster_02": {
+   "catalogue_key": "MI_Plaster_White",
+   "files": {
+    "diff": {
+     "bytes": 527219,
+     "file": "white_plaster_02_diff_1k.jpg",
+     "md5": "7b10c2686bcfd76d1f309a20fd06b57e",
+     "sha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 667518,
+     "file": "white_plaster_02_normal_1k.jpg",
+     "md5": "8b986d493048f2b6ba0da41f3d8de9fc",
+     "sha256": "cab2dcee73f27885e5abaa05991f8de3279f1e3984d48b6205a83216fe78b552",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 295900,
+     "file": "white_plaster_02_rough_1k.jpg",
+     "md5": "8b28f263360b8c4ddbdc4f7c650c4eeb",
+     "sha256": "4ff1fe957cd161b07f721fe6c28a9459c8c2e8ec65627a26c16e483a07c80d85",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_rough_1k.jpg"
     }
    }
   },
@@ -4107,6 +4304,35 @@
    },
    "use": "Worn wood cabinet \u2014 lab, bodega shelves"
   },
+  "wood_floor": {
+   "catalogue_key": "MI_Wood_Floor_Hardwood",
+   "files": {
+    "diff": {
+     "bytes": 734493,
+     "file": "wood_floor_diff_1k.jpg",
+     "md5": "b7e927d2bf2f8f103820ff3890c8407c",
+     "sha256": "2a1c07687b6dbb214c4b9213739c6d92d425f1f0fc8ab3ac157f105d78240789",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 430270,
+     "file": "wood_floor_normal_1k.jpg",
+     "md5": "bd938eec73ea219a4a394366e0f9ea00",
+     "sha256": "a093cc19cbbcabe7400e33abd1b26e140c3cbc17ba5f50f0df63de845b6896c8",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 527754,
+     "file": "wood_floor_rough_1k.jpg",
+     "md5": "36146634f1dbd1bc30cd071857584c10",
+     "sha256": "061f1e1293251b2d28c76e3fac1ea9452b0e8648bb8f9b3728e09db386166e5c",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor/wood_floor_rough_1k.jpg"
+    }
+   }
+  },
   "wooden_floor_02": {
    "catalogue_key": "MI_Wood_Floor_02",
    "files": {
@@ -4166,6 +4392,35 @@
     }
    },
    "use": "Garage door \u2014 killers' house, FAR warehouse"
+  },
+  "worn_tile_floor": {
+   "catalogue_key": "MI_Tile_Worn_Floor",
+   "files": {
+    "diff": {
+     "bytes": 847890,
+     "file": "worn_tile_floor_diff_1k.jpg",
+     "md5": "ebde65c2e23e9c2d4fb718392b4f4f6a",
+     "sha256": "37ae54f7dc6801cff9024ef8cf5d1b9eb91055743cd3438a45dd01b4cdc9d267",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_tile_floor/worn_tile_floor_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 552665,
+     "file": "worn_tile_floor_normal_1k.jpg",
+     "md5": "09ca608a0ff1c71c8c98edfcc4802cd7",
+     "sha256": "d49b29c183aaf9976abd3384cbe6b45af6e6d706d5c0c119f153136931179ba6",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_tile_floor/worn_tile_floor_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 735655,
+     "file": "worn_tile_floor_rough_1k.jpg",
+     "md5": "31b7877d99ea6e10e655570d3ddb6e5a",
+     "sha256": "92a3cfb1683507f421a699aa0a6c00a2b20ad62c1cd198486ab36555e27ec294",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_tile_floor/worn_tile_floor_rough_1k.jpg"
+    }
+   }
   },
   "yellow_plaster_02": {
    "catalogue_key": "MI_Plaster_Yellow",

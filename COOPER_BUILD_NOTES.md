@@ -4787,3 +4787,74 @@ and EL5-01–EL5-06 in PIE (all NOT RUN); MetaHuman cast, Echo car
 mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
 presets, VO recording. Everything in "Still needs the laptop" from §68
 still stands.
+
+## §70 — Sprint 1 of the fifth 10: graphics pass 9, hero maps second layer (Nov 22, 2026)
+
+The first of the 5 more sprints Hunter asked for on Nov 22 ("do 5
+more", "next sprint focus on detail and visuals"). Passes 2–8
+dressed the base maps, the historic maps, and the H21–H30 maps. This
+pass goes back to the maps that carry the first impression — the
+vertical-slice-1 hero maps (gala, Rivers home, lab, Trial 1
+Riverside 2008) plus Miami High 1989 — and gives them a second
+material layer. Trial 1 IS dressed again here, unlike pass 8: pass 8
+skipped it to avoid duplicate labels, but pass 9 adds new material
+labels (brick bodega wall, tile sidewalk, worn tile floor, hardwood
+flat floor, plaster alley wall, terrazzo step), not duplicates.
+
+**Built:** 6 new Poly Haven CC0 textures (terrazzo_tiles 2k, the rest
+1k: wood_floor, large_red_bricks, white_plaster_02, worn_tile_floor,
+concrete_tiles — 18 files, md5/sha256-checked, no login, no reused
+keys), 3 models (covered_car, vintage_grandfather_clock_01,
+wooden_display_shelves_01 — 7 files), 1 HDRI (modern_evening_street
+— Trial 1 night sky), all in `Content/ECHO/Imported/` (492 files,
+~420 MB). `graphics_detail9.py`: 6-key extended catalogue with
+measured base colours (terrazzo #896C56 warm brown NOT grey, white
+plaster #8D877A grey-beige NOT white, large red brick #A97352
+genuinely redder than villa brick #413222 — pinned in the validator),
+5 lighting-polish entries, 30 dressing items across the 5 hero maps,
+6 model placements (2 covered cars, 2 clocks, 2 shelves). 4 new
+Blender bpy scripts in `Kit/blender/` (echo_car_body 4.60 x 1.90 x
+1.35 m coupe, convoy_truck 7.00 x 2.50 x 3.20 m, trophy_case 1.80 x
+0.50 x 2.00 m, gala_podium 0.70 x 0.55 x 1.20 m — all face +Y,
+headless, global_scale=100, syntax-checked only, never run in
+Blender). `Docs/design-realism-9.md`. Wiring: assets_sourced 96 →
+102 keys / 27 → 30 models / 13 → 14 HDRIs, settings
+SOURCED_TEXTURES 96 → 102, unreal_ready and _unreal_ready pins 96 →
+102 MIs, performance LOD rows for the 3 new models, QA 428 → 436
+(D9-01–D9-08, all NOT RUN).
+
+**Bugs caught by failing runs, not the first pass:** (1) the wiring
+script's `pformat_entry` could not reproduce the file's texture
+entries — the dicts are pass-grouped, not sorted, and the
+continuation columns are fixed per pass (31/20/37 for pass 7/8),
+not plain pprint. The file was built per-pass with a template
+validated against the `MI_Sandstone_White` block, and new entries
+append at the end of each dict. (2) the settings append anchored on
+the first `}\n` after the dict start — but the last entry has no
+trailing comma, so that was the last entry's value close, and the
+new Terrazzo line got glued onto the Wood_Painted_Black line;
+`settings.py` would not compile. Anchor is now the dict's closing
+`}` on its own line. (3) the wiring script updated the `_sourced`
+pins but not the `_unreal_ready` pins in `echo_validate.py` (missing
+MIs still expected 96) and not the hardcoded PASSED string (missing
+"graphics detail 9") — both fixed by hand; the _graphics_detail9
+section itself was running the whole time, it just was not named in
+the PASSED line.
+
+**Validators (all offline, no Unreal):**
+- `python3 -m py_compile Content/Python/echo_kit/*.py Kit/blender/*.py` — clean.
+- `echo_validate.py` — PASSED (new `_graphics_detail9` section; sourced 102 / 30 / 14, unreal-ready 102 MIs).
+- `intro_validate.py` — OK (33 beats, 39 triggers, 75 quests, 10 timeline states).
+- `Kit/tools/mock_run.py` — 0 failures on all 5 targets.
+- `graphics_detail9.validate_graphics_detail9()` — 0 errors.
+
+**Still needs the laptop:** push all local commits from his laptop
+(65 commits after this one; no push has ever succeeded from this VM,
+and the fresh bundle is stale — it covers only through d764d00,
+before the fourth batch — so a fresh bundle is due now that the
+fifth batch is underway, on Hunter's go); import the 102 assets,
+create the 102 Material Instances, run the 4 new Blender scripts
+and import their FBXs, play D9-01–D9-08 in PIE (all NOT RUN);
+MetaHuman cast, Echo car mesh, weapon meshes, NPC Blueprints, UMG
+save-slot screens, MRQ presets, VO recording. Everything in "Still
+needs the laptop" from §69 still stands.

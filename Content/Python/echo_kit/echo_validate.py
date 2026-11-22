@@ -99,6 +99,7 @@ from echo_kit import graphics_detail5 as G5
 from echo_kit import graphics_detail6 as G6
 from echo_kit import graphics_detail7 as G7
 from echo_kit import graphics_detail8 as G8
+from echo_kit import graphics_detail9 as G9
 from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
@@ -886,9 +887,9 @@ def _graphics_detail3():
     # edge effect, not a surface) has no texture, by design.
     got, total = AS.coverage()
     check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
-    check(len(AS.SOURCED_ASSETS) == 96, "sourced asset keys are not 96")
-    check(len(AS.SOURCED_MODELS) == 27, "sourced models are not 27")
-    check(len(AS.SOURCED_HDRIS) == 13, "sourced HDRIs are not 13")
+    check(len(AS.SOURCED_ASSETS) == 102, "sourced asset keys are not 102")
+    check(len(AS.SOURCED_MODELS) == 30, "sourced models are not 30")
+    check(len(AS.SOURCED_HDRIS) == 14, "sourced HDRIs are not 14")
     # One slug, one key: pass 6 re-downloaded corrugated_iron and
     # dark_wooden_planks under new keys before noticing pass 1 had
     # already sourced them (MI_Metal_Corrugated / MI_Wood_Floor).
@@ -1032,6 +1033,38 @@ def _graphics_detail8():
     # The Alexandria library's harbour light comes from the small_harbour_sunset HDRI.
     check(G8.LIGHTING_POLISH_8["L_Historic_Alexandria300"]["hdri"] == "small_harbour_sunset",
           "Alexandria lighting polish does not use the small_harbour_sunset HDRI")
+
+
+
+def _graphics_detail9():
+    print("-- graphics detail pass 9: 6 new hero-map keys (1 at 2k), 1 evening HDRI, 3 models, 30 dressing, 6 placements --")
+    FAILURES.extend(G9.validate_graphics_detail9())
+    check(len(G9.EXTENDED_CATALOGUE_9) == 6, "graphics pass 9 catalogue is not 6 keys")
+    check(len([k for k, v in G9.EXTENDED_CATALOGUE_9.items() if v["res"] == "2k"]) == 1,
+          "graphics pass 9 does not have 1 key at 2k")
+    check(len(G9.HDRI_ENVIRONMENTS_9) == 1, "graphics pass 9 HDRIs are not 1")
+    check(len(G9.HDRI_TO_PULL_9) == 0, "graphics pass 9 still has HDRIs to pull")
+    check(len(G9.LIGHTING_POLISH_9) == 5, "graphics pass 9 lighting polish is not 5 entries")
+    check(sum(len(v) for v in G9.DRESSING_EXTRA_9.values()) == 30,
+          "graphics pass 9 dressing is not 30 items")
+    check(sum(len(v) for v in G9.MODEL_PLACEMENTS_9.values()) == 6,
+          "graphics pass 9 model placements are not 6")
+    # the keys whose names lie about their colour keep their measured
+    # averages — terrazzo is warm brown not grey, the white plaster
+    # is grey-beige not white, the large red brick is genuinely
+    # brick-red brown.
+    check(G9.EXTENDED_CATALOGUE_9["MI_Terrazzo_Tiles"]["tuning"]["base_colour"] == "#896C56",
+          "terrazzo is not the measured #896C56")
+    check(G9.EXTENDED_CATALOGUE_9["MI_Plaster_White"]["tuning"]["base_colour"] == "#8D877A",
+          "white plaster is not the measured #8D877A")
+    check(G9.EXTENDED_CATALOGUE_9["MI_Brick_Red_Large"]["tuning"]["base_colour"] == "#A97352",
+          "large red brick is not the measured #A97352")
+    # Trial 1's night street light comes from the modern_evening_street HDRI.
+    check(G9.LIGHTING_POLISH_9["L_Trial1_Riverside2008"]["hdri"] == "modern_evening_street",
+          "Trial 1 lighting polish does not use the modern_evening_street HDRI")
+    # Miami reuses the venice_sunset sky from pass 5.
+    check(G9.LIGHTING_POLISH_9["L_Miami1989"]["hdri"] == "venice_sunset",
+          "Miami lighting polish does not use the venice_sunset HDRI")
 
 
 
@@ -4052,8 +4085,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 428,
-              "qa-playtest.md has %d distinct case ids, expected 428 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 436,
+              "qa-playtest.md has %d distinct case ids, expected 436 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -4294,14 +4327,14 @@ def _packaging():
 
 
 def _unreal_ready():
-    print("-- unreal ready: 96 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
+    print("-- unreal ready: 102 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
     from echo_kit import unreal_ready as UR
     FAILURES.extend(UR.validate_unreal_ready())
     rep = UR.verify_unreal_ready()
     check(rep["assets"]["coverage"] == (23, 24),
           "unreal-ready coverage is %s, expected (23, 24)" % (rep["assets"]["coverage"],))
-    check(len(rep["missing_material_instances"]) == 96,
-          "unreal-ready missing MIs are %d offline, expected 96 (none created yet)"
+    check(len(rep["missing_material_instances"]) == 102,
+          "unreal-ready missing MIs are %d offline, expected 102 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
     check(UR.stage_readiness("trials")["beats"] == 129, "trials readiness is not 129 beats")
@@ -4683,6 +4716,7 @@ def main():
     _graphics_detail6()
     _graphics_detail7()
     _graphics_detail8()
+    _graphics_detail9()
     _cinematics()
     _editor_tools()
     _trials()
@@ -4750,7 +4784,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12")
     return 0
 
 

@@ -261,6 +261,12 @@ MODEL_LOD = {
                          "note": "Croton school ceramic vase, two instances; glaze detail drops at LOD 1 (eighth graphics pass model)."},
     "Camera_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
                          "note": "Franklin darkroom camera, two instances; lens drops at LOD 1 (eighth graphics pass model)."},
+    "covered_car": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Draped Echo on the gala turntable + covered car in Rivers garage, two instances; cover detail drops at LOD 1 (ninth graphics pass model)."},
+    "vintage_grandfather_clock_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Grandfather clock in Rivers hallway + Miami library, two instances; clock face drops at LOD 1 (ninth graphics pass model)."},
+    "wooden_display_shelves_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Display shelves in the Miami library + Rivers study, two instances; shelf contents drop at LOD 1 (ninth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

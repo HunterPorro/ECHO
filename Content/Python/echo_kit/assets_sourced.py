@@ -1,8 +1,8 @@
 """Sourced assets — what is actually on disk in Content/ECHO/Imported/.
 
 Generated from Content/ECHO/Imported/MANIFEST.json (Nov 21, 2026):
-90 Poly Haven CC0 texture keys + 24 Poly Haven CC0 FBX models + 12 Poly Haven
-CC0 HDRIs + in-repo derived textures (graphics passes 2-7). This module is the wiring record: every sourced
+102 Poly Haven CC0 texture keys + 30 Poly Haven CC0 FBX models + 14 Poly Haven
+CC0 HDRIs + in-repo derived textures (graphics passes 2-9). This module is the wiring record: every sourced
 file, the catalogue key it fills, its licence, and the /Game/... path
 it will have once Hunter imports it in Unreal Editor.
 
@@ -859,7 +859,61 @@ SOURCED_ASSETS = {'MI_ArtDeco_Tile': {'files': {'diff': 'Content/ECHO/Imported/P
                     'source': 'Poly Haven',
                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Diff',
                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Normal',
-                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Rough'}}}
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/black_painted_planks/T_black_painted_planks_Rough'}},
+ 'MI_Terrazzo_Tiles': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/terrazzo_tiles_diff_2k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/terrazzo_tiles_normal_2k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/terrazzo_tiles_rough_2k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'terrazzo_tiles',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/terrazzo_tiles/T_terrazzo_tiles_Rough'}},
+ 'MI_Wood_Floor_Hardwood': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/wood_floor/wood_floor_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/wood_floor/wood_floor_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/wood_floor/wood_floor_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'wood_floor',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/wood_floor/T_wood_floor_Rough'}},
+ 'MI_Brick_Red_Large': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/large_red_bricks/large_red_bricks_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/large_red_bricks/large_red_bricks_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/large_red_bricks/large_red_bricks_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'large_red_bricks',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/large_red_bricks/T_large_red_bricks_Rough'}},
+ 'MI_Plaster_White': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/white_plaster_02/white_plaster_02_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/white_plaster_02/white_plaster_02_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/white_plaster_02/white_plaster_02_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'white_plaster_02',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Rough'}},
+ 'MI_Tile_Worn_Floor': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/worn_tile_floor_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/worn_tile_floor_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/worn_tile_floor_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'worn_tile_floor',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Rough'}},
+ 'MI_Concrete_Tiles': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_tiles/concrete_tiles_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_tiles/concrete_tiles_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/concrete_tiles/concrete_tiles_rough_1k.jpg'},
+                    'licence': 'CC0',
+                    'slug': 'concrete_tiles',
+                    'source': 'Poly Haven',
+                    'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Diff',
+                                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Normal',
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Rough'}}}
 
 
 SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/SchoolChair_01/SchoolChair_01_1k.fbx',
@@ -1121,7 +1175,26 @@ SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Mod
   'files': ['Content/ECHO/Imported/PolyHaven/Models/Camera_01/Camera_01_1k.fbx'],
   'licence': 'CC0',
   'source': 'Poly Haven',
-  'use': 'Franklin darkroom camera, London 1953 (pass 8)'}}
+  'use': 'Franklin darkroom camera, London 1953 (pass 8)'},
+ 'covered_car': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/covered_car/covered_car_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/covered_car/covered_car_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/covered_car/textures/covered_car_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Draped Echo on the gala turntable + covered car in Rivers garage (pass 9)'},
+ 'vintage_grandfather_clock_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/vintage_grandfather_clock_01/vintage_grandfather_clock_01_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/vintage_grandfather_clock_01/vintage_grandfather_clock_01_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/vintage_grandfather_clock_01/textures/vintage_grandfather_clock_01_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Grandfather clock in Rivers home hallway + Miami library (pass 9)'},
+ 'wooden_display_shelves_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/wooden_display_shelves_01/wooden_display_shelves_01_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/wooden_display_shelves_01/wooden_display_shelves_01_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k.jpg',
+            'Content/ECHO/Imported/PolyHaven/Models/wooden_display_shelves_01/textures/wooden_display_shelves_01_rough_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Display shelves in the Miami library + Rivers home study (pass 9)'}}
 
 
 SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/cloudy_vondelpark/cloudy_vondelpark_1k.hdr',
@@ -1186,7 +1259,12 @@ SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/
   'licence': 'CC0',
   'source': 'Poly Haven',
   'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/small_harbour_sunset/T_small_harbour_sunset',
-  'use': 'Harbour sunset sky - Alexandria 300 BCE library (pass 8)'}}
+  'use': 'Harbour sunset sky - Alexandria 300 BCE library (pass 8)'},
+ 'modern_evening_street': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/modern_evening_street/modern_evening_street_1k.hdr',
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/modern_evening_street/T_modern_evening_street',
+  'use': 'Evening street sky - Trial 1 Riverside 2008 night (pass 9)'}}
 
 
 def validate_sourced_assets():
