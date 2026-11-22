@@ -186,6 +186,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A blade of grass, stripped. A chimpanzee's tool — the first one ever seen."),
     ("echo_carson_feather", "A robin's feather, Silver Spring", "L_Historic_SilverSpring1962", (1000, 300, GROUND),
      ["S3"], "A feather, from a robin. The birds came back — the book said they would."),
+    ("echo_euclid_scroll", "A scroll, the Elements, Alexandria", "L_Historic_Alexandria300", (1000, 300, GROUND),
+     ["S3"], "A scroll, the Elements — thirteen books, and the world proved by hand."),
+    ("echo_pythagoras_tablet", "A tablet, the theorem, Croton", "L_Historic_Croton530", (1000, 300, GROUND),
+     ["S3"], "A tablet, the theorem — three, four, five, and the squares add up."),
+    ("echo_fleming_plate", "A petri dish, green, London", "L_Historic_London1928", (1000, 300, GROUND),
+     ["S3"], "A petri dish, gone green — the mould, and the ring where nothing grows."),
+    ("echo_salk_vial", "A vial, the vaccine, Pittsburgh", "L_Historic_Pittsburgh1955", (1000, 300, GROUND),
+     ["S3"], "A vial, the vaccine — grown, killed, tested, and the trial said so."),
+    ("echo_franklin_photo", "A photograph, Photo 51, London", "L_Historic_London1953", (1000, 300, GROUND),
+     ["S3"], "A photograph, Photo 51 — the X, and the helix it proves."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -240,6 +250,16 @@ HISTORIC_NOTES = [
      "Josh, Gombe: 'A chimpanzee fished for termites with a blade of grass, and the world had to admit only humans do not make tools. The Squad wanted the notes. The notes won.'"),
     ("historic_note_25", "H25", "L_Historic_SilverSpring1962", (800, 0, GROUND),
      "Josh, Silver Spring: 'She counted the dead birds and wrote the book anyway, and the chemical companies called her a hysterical woman. The Squad wanted the manuscript. The manuscript won.'"),
+    ("historic_note_26", "H26", "L_Historic_Alexandria300", (800, 0, GROUND),
+     "Josh, Alexandria: 'He proved the world with a straightedge and a compass, and the Squad wanted the scroll. The scroll won.'"),
+    ("historic_note_27", "H27", "L_Historic_Croton530", (800, 0, GROUND),
+     "Josh, Croton: 'He drew a triangle in the sand and proved the world is numbers, and the Squad wanted the tablet. The tablet won.'"),
+    ("historic_note_28", "H28", "L_Historic_London1928", (800, 0, GROUND),
+     "Josh, London: 'He came back from holiday and the plate had gone green, and the green killed the bacteria. The Squad wanted the plate. The plate won.'"),
+    ("historic_note_29", "H29", "L_Historic_Pittsburgh1955", (800, 0, GROUND),
+     "Josh, Pittsburgh: 'He grew the virus, killed it, and tested it on nearly two million children, and the trial said it worked. The Squad wanted the vials. The vials won.'"),
+    ("historic_note_30", "H30", "L_Historic_London1953", (800, 0, GROUND),
+     "Josh, London: 'She took the photograph that showed the double helix, and the men who read it did not ask her. The Squad wanted the film. The film won.'"),
 ]
 
 
@@ -298,8 +318,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 25:
-        errors.append("historic echoes are %d, expected 25" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 30:
+        errors.append("historic echoes are %d, expected 30" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -313,8 +333,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 25:
-        errors.append("historic notes are %d, expected 25" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 30:
+        errors.append("historic notes are %d, expected 30" % len(HISTORIC_NOTES))
     return errors
 
 

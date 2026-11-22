@@ -396,6 +396,69 @@ CARSON_STEPS = [
 ]
 
 # H2B.4a: the conspiracy, in pieces — link each flicker from H2B.3
+# H26B.4: Euclid's axioms — link each axiom to what it proves. The
+# axioms are real (the five postulates of the Elements, c. 300 BCE);
+# the link is the puzzle: a straightedge and a compass prove the world.
+EUCLID_AXIOMS = {
+    "parallel": ("Observation 1 — the parallel lines: two lines, drawn straight, never meet", "parallel_postulate"),
+    "circle": ("Observation 2 — the circle: every point on it is the same distance from the centre", "circle_axiom"),
+    "right_angle": ("Observation 3 — the right angles: all of them, the same, wherever you draw them", "right_angle_axiom"),
+}
+EUCLID_PROOFS = {
+    "parallel_postulate": "Proof — the parallel postulate: through a point, one line, and only one, never meets the given line",
+    "circle_axiom": "Proof — the circle axiom: a circle is drawn by a compass, from a centre and a distance",
+    "right_angle_axiom": "Proof — the right-angle axiom: all right angles are equal, wherever you draw them",
+    "earth_flat": "Proof — the Earth is flat, and geometry is only drawing (a decoy: the Elements says otherwise)",
+}
+
+# H27B.4: Pythagoras's numbers — link each number to what it proves.
+# The numbers are real (the 3-4-5 triangle, 9 + 16 = 25; the octave
+# from halving a lyre string; the tetractys, 1 + 2 + 3 + 4 = 10);
+# the link is the puzzle: number is the order of the world.
+PYTHAGORAS_NUMBERS = {
+    "triangle": ("Observation 1 — the triangle: three, four, five, and the squares add up", "pythagoras_theorem"),
+    "lyre": ("Observation 2 — the lyre: halve the string, and the note rises an octave", "music_ratios"),
+    "tetractys": ("Observation 3 — the tetractys: ten dots, one and two and three and four", "number_order"),
+}
+PYTHAGORAS_PROOFS = {
+    "pythagoras_theorem": "Proof — the theorem: the square on the longest side equals the squares on the other two",
+    "music_ratios": "Proof — number rules music: halve the string, and the note rises an octave",
+    "number_order": "Proof — number is the order of the world: one and two and three and four make ten",
+    "gods_only": "Proof — only the gods know numbers, and men may only guess (a decoy: the triangle says otherwise)",
+}
+
+# H28B.4: Fleming's plates — pick the plate that is the discovery. Only
+# the plate gone green, with a clear ring where nothing grows, is what he
+# found on his return from holiday (September 3, 1928); a clean plate is
+# just staphylococcus growing thick, and plain mould grows without
+# killing anything.
+FLEMING_PLATES = {
+    "mould": ("The plate, gone green — the mould, and a clear ring where nothing grows. Correct.", True),
+    "clean": ("A clean plate — staphylococcus, growing thick. Wrong plate.", False),
+    "plain_mould": ("A plate of plain mould — it grows, and nothing dies. Wrong plate.", False),
+}
+
+# H29B.4: Salk's vaccine — place the 3 steps in order (grow the virus,
+# kill it with formaldehyde, test it). The steps are the real shape of
+# the work: the field trial began April 1954, the results were announced
+# April 12, 1955. The trial children are participants only — the Squad
+# wants the vials, never a child.
+SALK_STEPS = [
+    ("step_grow", "1. Grow — the virus, grown in monkey kidney cells"),
+    ("step_kill", "2. Kill — the virus, killed with formaldehyde"),
+    ("step_test", "3. Test — the vaccine, tested on 1.8 million children"),
+]
+
+# H30B.4: Franklin's photographs — pick the photograph that is the
+# discovery. Only Photo 51, the B-form pattern with an X, shows the
+# double helix (taken May 2, 1952, with Raymond Gosling); the A-form
+# pattern is the dry form with no X, and a blank film shows nothing.
+FRANKLIN_PHOTOS = {
+    "photo51": ("Photo 51 — the B-form pattern, an X of two strands. Correct.", True),
+    "aform": ("An A-form pattern — the dry form, no X. Wrong photograph.", False),
+    "blank": ("A blank film — exposed to nothing. Wrong photograph.", False),
+}
+
 # (a dagger, a letter, a bell) to what it proves. The flickers are
 # H2B.3's own text; the links are the puzzle. The conspiracy is real
 # (Pazzi, Duomo, April 26, 1478 — Giuliano killed, Lorenzo survived);
@@ -684,6 +747,16 @@ PUZZLES = {
               "prompt": "Link each thing the chimps do to what it proves (3 links, any order)."},
     "H25B.4": {"type": "order", "beat": "H25B.4",
               "prompt": "Place the 3 steps of the work in order."},
+    "H26B.4": {"type": "link", "beat": "H26B.4",
+              "prompt": "Link each axiom to what it proves (3 links, any order)."},
+    "H27B.4": {"type": "link", "beat": "H27B.4",
+              "prompt": "Link each number to what it proves (3 links, any order)."},
+    "H28B.4": {"type": "pick", "beat": "H28B.4",
+              "prompt": "Pick the plate that is the discovery. One plate is the right one."},
+    "H29B.4": {"type": "order", "beat": "H29B.4",
+              "prompt": "Place the 3 steps of the work in order."},
+    "H30B.4": {"type": "pick", "beat": "H30B.4",
+              "prompt": "Pick the photograph that is the discovery. One photograph is the right one."},
     "H2B.4a": {"type": "link", "beat": "H2B.4a",
                "prompt": "Link each piece of the conspiracy to what it proves (3 links, any order)."},
     "H5B.4a": {"type": "link", "beat": "H5B.4a",
@@ -743,6 +816,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H19B.4": (NEWTON_OBSERVATIONS, NEWTON_PROOFS),
                  "H21B.4": (COPERNICUS_OBSERVATIONS, COPERNICUS_PROOFS),
                  "H24B.4": (GOODALL_OBSERVATIONS, GOODALL_PROOFS),
+                 "H26B.4": (EUCLID_AXIOMS, EUCLID_PROOFS),
+                 "H27B.4": (PYTHAGORAS_NUMBERS, PYTHAGORAS_PROOFS),
                  "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
@@ -754,6 +829,7 @@ ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAP
                   "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS,
                   "H18B.4": DARWIN_STEPS,
                   "H22B.4": MENDEL_STEPS, "H25B.4": CARSON_STEPS,
+                  "H29B.4": SALK_STEPS,
                   "A3B.4a": NIGHT_SOUNDS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
@@ -762,6 +838,7 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
                  "H17B.4": ANNING_FOSSILS, "H20B.4": TUBMAN_LANDINGS,
                  "H23B.4": PASTEUR_VIALS,
+                 "H28B.4": FLEMING_PLATES, "H30B.4": FRANKLIN_PHOTOS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
@@ -912,11 +989,12 @@ def validate_puzzles():
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
                        "H16B.4", "H17B.4", "H18B.4", "H19B.4", "H20B.4",
                        "H21B.4", "H22B.4", "H23B.4", "H24B.4", "H25B.4",
+                       "H26B.4", "H27B.4", "H28B.4", "H29B.4", "H30B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
                        "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "RV6B.4", "RV7B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/RV6B.4/RV7B.4" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/RV6B.4/RV7B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

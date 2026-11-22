@@ -130,6 +130,16 @@ MAP_BUDGET = {
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H21-H25 sprint)."},
     "L_Historic_SilverSpring1962": {"actors": 59, "actor_budget": 100,
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H21-H25 sprint)."},
+    "L_Historic_Alexandria300": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H26-H30 sprint)."},
+    "L_Historic_Croton530": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H26-H30 sprint)."},
+    "L_Historic_London1928": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H26-H30 sprint)."},
+    "L_Historic_Pittsburgh1955": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H26-H30 sprint)."},
+    "L_Historic_London1953": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H26-H30 sprint)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
@@ -142,6 +152,7 @@ MAP_BUDGET = {
 # anchors 312 -> 333 (anchors deepening 2), historic 926 -> 932
 # (H11-H15), historic 932 -> 1227 (H16-H20, sprint 1 of the second 10),
 # historic 1227 -> 1522 (H21-H25, sprint 1 of the third 10), measured
+# historic 1522 -> 1817 (H26-H30, sprint 1 of the fourth 10), measured
 # live by mock_run.py historic; the pin moves with it (audit 11 guard).
 # hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
 # hub 786 -> 900 (hub deepening 4, sprint 7 of the third 10), measured
@@ -155,10 +166,10 @@ MAP_BUDGET = {
 # pretend the count did not move).
 STAGE_ACTORS = {"intro": 288, "hub": 900, "josh": 647, "trials": 590,
                 "anchors": 369, "design": 161, "all": 492,
-                "historic": 1522, "trial1": 617, "rivers": 167}
+                "historic": 1817, "trial1": 617, "rivers": 167}
 STAGE_BUDGETS = {"intro": 400, "hub": 950, "josh": 700, "trials": 600,
                  "anchors": 400, "design": 200, "all": 600,
-                 "historic": 1600, "trial1": 700, "rivers": 200}
+                 "historic": 2000, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {

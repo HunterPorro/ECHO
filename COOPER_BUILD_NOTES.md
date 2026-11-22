@@ -4373,3 +4373,75 @@ from §59 still stands.
   1939 Germany content. No Unreal run, PIE, MRQ render, or
   in-engine screenshot. Fresh bundle due right after this sprint,
   per Hunter's Nov 22 instruction — handled by the parent, not here.
+
+## §65 — Sprint 1 of the fourth 10: historic quests H26–H30 (Nov 22, 2026)
+
+- **Euclid, Pythagoras, Fleming, Salk, Franklin.** Same shape as
+  H1–H25: field rig ch. 13b, Josh, 8 beats each, intervene
+  `squad_knows_josh` vs distract `squad_blind`, micro-ripple on the
+  `.8` Return beat, never macro/fixed point, no child target, no
+  1939 Germany. Facts verified by web search before use (Elements
+  13 books / 5 postulates / 465 propositions; 3-4-5; St Mary's
+  Sept 3, 1928, Nobel 1945 with Florey/Chain; Pittsburgh field
+  trial April 1954, 1.8M children, results April 12, 1955; Photo 51
+  May 2, 1952 with Gosling, shown to Watson Jan 1953, Nature
+  April 25, 1953). Salk's trial children are participants only —
+  the Squad's agent goes after the vials, never a child. New quest
+  ids carry the year (`Q_HIST_ALEXANDRIA300`, `Q_HIST_CROTON`,
+  `Q_HIST_LONDON1928`, `Q_HIST_PITTSBURGH`, `Q_HIST_LONDON1953`)
+  because `Q_HIST_ALEXANDRIA` / `Q_HIST_LONDON` belong to H6/H8.
+- **Build method:** transform script `/tmp/make_h26.py` rewrites the
+  H21–H25 build script `/tmp/build_final.py` into
+  `/tmp/build_h26.py` (all replacements count-asserted); the
+  transform itself needed three fixes before it ran clean (a
+  backslash-n where the template has a real newline in the QA-pin
+  rep; the hub-deepening-4 print rep targeting repo text instead of
+  build-script text). Data files `/tmp/qs_h26.txt`,
+  `/tmp/pz_h26.txt`, `/tmp/amb_h26.txt` fed it. 5 greybox maps,
+  dialogue/puzzles/collectibles, time_travel / game_state /
+  epilogue wiring, plus 8 new hub ambient encounters (Geometer,
+  Lyre Player, Mould Watcher, Trial Nurse, Darkroom Assistant,
+  Proof Reader, Vaccine Clerk, Helix Reader).
+- **Bugs caught by the validators, all before commit.** H28/H30
+  hold triggers collided with their puzzle triggers (dict dedupe
+  swallowed one each — same class as H23 last sprint); renamed
+  `TRG_H28_PlateHold` / `TRG_H30_PhotoHold`. The dedupe had hidden
+  a TriggerBox each, so the live historic mock moved 1815 → 1817
+  after the rename; the pin was briefly set to 1815 on the first
+  run's word, then moved back to 1817 — the collision, not the pin,
+  was wrong. The HS-10 QA rep never made it into the transform, so
+  the first build added no QA case; the 389 pin caught it (HS-10
+  + HS-03 ripples + header counts added by hand). The audio
+  doc-count claim had its text moved to 228 but its condition left
+  at `subtitled == 223` — caught by audit6. `audit6`
+  NON_CHAPTER_MAP_CHAPTERS lacked H26–H30 — caught by audit6.
+- **Drive-by text fix:** H23B.1 read "The the laboratory is ahead."
+  and H24B.1 "The the clearing is ahead." (same class as the H25B.1
+  fix last sprint). Both fixed; repo-wide grep for `"The the [a-z]`
+  now finds nothing.
+- **Validators:** `echo_validate.py` PASSED (all sections, campaign
+  walk 190 beats ending The Witness); `intro_validate.py` OK (33
+  beats, 39 triggers, 75 quests, 10 states); `mock_run.py` all +
+  ripple 0 failures; `mock_run.py historic` 0 failures: 1817 actors
+  (761 StaticMesh, 372 TargetPoint, 312 TriggerBox, 252 Note, 60
+  PointLight, 30 PlayerStart, 30 DirectionalLight), 252 beats, 312
+  triggers, 30 maps; `audit6.py` exit 0, 0 FIX, 18 notes;
+  `py_compile` clean.
+- **Totals now:** 864 campaign beats (916 in data with 52 Rivers),
+  1038 triggers, 75 quests (45 hub + 30 historic), 202 dialogue /
+  408 options, 228 subtitled, 207 VO / 415 lines, 63 puzzles, 88
+  patrols, 54 combat encounters, 11 weapons, 17 cinematics, 10 set
+  pieces, 10 camera rails, 18 lenses, 31 narration captions, 90
+  texture keys / 24 models / 12 HDRIs, 22 audio files / 61 SFX /
+  29 music cues, save v6, 389 QA cases all NOT RUN. Historic stage
+  1817 actors against a 2000 budget (1600 outgrown; budget follows
+  the measured count, hub precedent). Journal: 69 Echoes / 10 Ledger
+  / 58 journals / 68 conversations. Seeded walk earns 30 library
+  lines.
+- **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+  High name, save-Ava/Isabella branching, ending-lens gating, no
+  1939 Germany content. No Unreal run, PIE, MRQ render, or
+  in-engine screenshot. No push (no git auth on this VM). The fresh
+  439 MB bundle covers through `d764d00` only — this commit is not
+  in it; re-bundle after the fourth batch. Full plan in
+  `Docs/historic-h26-h30-plan.md`.

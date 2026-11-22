@@ -695,7 +695,8 @@ class GameState:
                        "H6", "H7", "H8", "H9", "H10",
                        "H11", "H12", "H13", "H14", "H15",
                        "H16", "H17", "H18", "H19", "H20",
-                       "H21", "H22", "H23", "H24", "H25"):
+                       "H21", "H22", "H23", "H24", "H25",
+                       "H26", "H27", "H28", "H29", "H30"):
             raise ValueError("unknown anchor %s" % aid)
         if self.chapter not in ("13b", "13c", "14", "15", "16", "17", "18", "19", "E") and \
            "field_rig" not in self.flags:
@@ -731,7 +732,12 @@ class GameState:
                 "H22": "L_Historic_Brno1865",
                 "H23": "L_Historic_Paris1885",
                 "H24": "L_Historic_Gombe1960",
-                "H25": "L_Historic_SilverSpring1962"}[aid]
+                "H25": "L_Historic_SilverSpring1962",
+                "H26": "L_Historic_Alexandria300",
+                "H27": "L_Historic_Croton530",
+                "H28": "L_Historic_London1928",
+                "H29": "L_Historic_Pittsburgh1955",
+                "H30": "L_Historic_London1953"}[aid]
 
     def handoff_anchor_to_present(self, aid):
         """An anchor's / historic quest's return shift: back to ch. 13b
@@ -742,7 +748,8 @@ class GameState:
                        "H6", "H7", "H8", "H9", "H10",
                        "H11", "H12", "H13", "H14", "H15",
                        "H16", "H17", "H18", "H19", "H20",
-                       "H21", "H22", "H23", "H24", "H25"):
+                       "H21", "H22", "H23", "H24", "H25",
+                       "H26", "H27", "H28", "H29", "H30"):
             raise ValueError("unknown anchor %s" % aid)
         if aid.startswith("H"):
             self.flags.add("historic_%s_complete" % aid.lower())

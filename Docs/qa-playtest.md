@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 824 beats total —
+Counts (Nov 22, 2026, all validated offline): 864 beats total —
 intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 230,
-anchors 52, historic 212, rescue 11, epilogue 6. 70 quests (45 hub + 25 historic).
-223 subtitled, 202 VO beats / 405 lines (scripted, no recording).
+anchors 52, historic 252, rescue 11, epilogue 6. 75 quests (45 hub + 30 historic).
+228 subtitled, 207 VO beats / 415 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -164,7 +164,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL4-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL4-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
-### Hub + side quests — 70 quests (45 hub + 25 historic), 230 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -233,16 +233,17 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD4-05 | Deepening 4: A4B.7h the boy asks if his father is coming home | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
 | AD4-06 | Deepening 4: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep4`); re-check after any beat edit | NOT RUN |
 
-### Historic quests (H1–H25) — 212 beats, 25 maps
+### Historic quests (H1–H30) — 252 beats, 30 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
 | HS-02 | H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged | Check no death is shown | NOT RUN |
-| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet, Kepler Astronomia Nova, Anning plesiosaur, Darwin Origin, Newton Principia, Tubman lantern, Copernicus book, Mendel paper, Pasteur vaccine, Goodall field notes, Carson book) | NOT RUN |
+| HS-03 | Each quest's final `.8` beat applies its micro-ripple | Check the present-day fact (library paper, Medici wing, Ryoma letter, pyramid plan, circle diagram, Hypatia commentary, Leonardo sketch, Ada Notes, Curie notebook copy, Turing paper, Gutenberg page, Galileo Dialogue, Nightingale rose diagram, bus seat, Johnson trajectory sheet, Kepler Astronomia Nova, Anning plesiosaur, Darwin Origin, Newton Principia, Tubman lantern, Copernicus book, Mendel paper, Pasteur vaccine, Goodall field notes, Carson book, Euclid Elements, Pythagoras theorem, Fleming penicillin, Salk vaccine, Franklin Photo 51) | NOT RUN |
 | HS-06 | H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch | NOT RUN |
 | HS-07 | H11–H15: Gutenberg (1455), Galileo (1633), Nightingale (1854), Parks (1955), Johnson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; H14's refusal is Parks', not Josh's | NOT RUN |
 | HS-08 | H16–H20: Kepler (1609), Anning (1823), Darwin (1859), Newton (1687), Tubman (1863) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Anning is 24); H20's raid is Tubman's, never led by Josh | NOT RUN |
 | HS-09 | H21–H25: Copernicus (1543), Mendel (1865), Pasteur (1885), Goodall (1960), Carson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Meister is 9 and is never a target, never in danger on screen); H25's book is Carson's, never written by Josh | NOT RUN |
+| HS-10 | H26–H30: Euclid (c. 300 BCE), Pythagoras (c. 530 BCE), Fleming (1928), Salk (1955), Franklin (1953) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Salk's trial children are participants only, never targets, never in danger on screen); H30's photograph is Franklin's, never taken by Josh | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 

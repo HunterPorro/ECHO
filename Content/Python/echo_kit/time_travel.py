@@ -201,6 +201,26 @@ ANCHORS = {
             "map": "L_Historic_SilverSpring1962", "chapter": "13b+",
             "summary": "Save Carson and her Silent Spring manuscript in the study.",
             "unlocked_by": "13b"},
+    "H26": {"name": "c. 300 BCE, Alexandria — Euclid", "date": "c. 300 BCE",
+            "map": "L_Historic_Alexandria300", "chapter": "13b+",
+            "summary": "Save Euclid and his Elements scroll in the library.",
+            "unlocked_by": "13b"},
+    "H27": {"name": "c. 530 BCE, Croton — Pythagoras", "date": "c. 530 BCE",
+            "map": "L_Historic_Croton530", "chapter": "13b+",
+            "summary": "Save Pythagoras and his theorem tablet in the school.",
+            "unlocked_by": "13b"},
+    "H28": {"name": "1928, London — Alexander Fleming", "date": "1928",
+            "map": "L_Historic_London1928", "chapter": "13b+",
+            "summary": "Save Fleming and his penicillin plate in the laboratory.",
+            "unlocked_by": "13b"},
+    "H29": {"name": "1955, Pittsburgh — Jonas Salk", "date": "1955",
+            "map": "L_Historic_Pittsburgh1955", "chapter": "13b+",
+            "summary": "Save Salk and his polio vaccine vials in the laboratory.",
+            "unlocked_by": "13b"},
+    "H30": {"name": "1953, London — Rosalind Franklin", "date": "1953",
+            "map": "L_Historic_London1953", "chapter": "13b+",
+            "summary": "Save Franklin and her Photo 51 in the darkroom.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -297,6 +317,16 @@ MICRO_RIPPLES = {
                              "In the present, the Lakemont library holds Goodall's field notes — the chimps make tools, and the notes say so."),
     ("H25", "save_carson"): ("saved_carson",
                              "In the present, the Lakemont library holds Carson's Silent Spring — the birds came back, and the book says so."),
+    ("H26", "save_euclid"): ("saved_euclid",
+                             "In the present, the Lakemont library holds Euclid's Elements — thirteen books, and the world proved by hand."),
+    ("H27", "save_pythagoras"): ("saved_pythagoras",
+                             "In the present, the Lakemont library holds Pythagoras's theorem — three, four, five, and the squares add up."),
+    ("H28", "save_fleming"): ("saved_fleming",
+                             "In the present, the Lakemont library holds Fleming's penicillin plate — the mould, and the ring where nothing grows."),
+    ("H29", "save_salk"): ("saved_salk",
+                             "In the present, the Lakemont library holds Salk's polio vaccine — grown, killed, tested, and the trial said so."),
+    ("H30", "save_franklin"): ("saved_franklin",
+                             "In the present, the Lakemont library holds Franklin's Photo 51 — the X, and the helix it proves."),
 }
 
 
@@ -417,6 +447,9 @@ def validate_time_travel():
                             "L_Historic_Cambridge1687", "L_Historic_Combahee1863",
                             "L_Historic_Frombork1543", "L_Historic_Brno1865",
                             "L_Historic_Paris1885", "L_Historic_Gombe1960",
-                            "L_Historic_SilverSpring1962"):
+                            "L_Historic_SilverSpring1962",
+                            "L_Historic_Alexandria300", "L_Historic_Croton530",
+                            "L_Historic_London1928", "L_Historic_Pittsburgh1955",
+                            "L_Historic_London1953"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

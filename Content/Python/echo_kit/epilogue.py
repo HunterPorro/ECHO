@@ -46,7 +46,9 @@ HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_kepler", "saved_anning", "saved_darwin",
                        "saved_newton", "saved_tubman",
                        "saved_copernicus", "saved_mendel", "saved_pasteur",
-                       "saved_goodall", "saved_carson")
+                       "saved_goodall", "saved_carson",
+                       "saved_euclid", "saved_pythagoras", "saved_fleming",
+                       "saved_salk", "saved_franklin")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -71,7 +73,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_mendel": "Gregor Mendel (Brno, 1865)",
                       "saved_pasteur": "Louis Pasteur (Paris, 1885)",
                       "saved_goodall": "Jane Goodall (Gombe, 1960)",
-                      "saved_carson": "Rachel Carson (Silver Spring, 1962)"}
+                      "saved_carson": "Rachel Carson (Silver Spring, 1962)",
+                      "saved_euclid": "Euclid (Alexandria, c. 300 BCE)",
+                      "saved_pythagoras": "Pythagoras (Croton, c. 530 BCE)",
+                      "saved_fleming": "Alexander Fleming (London, 1928)",
+                      "saved_salk": "Jonas Salk (Pittsburgh, 1955)",
+                      "saved_franklin": "Rosalind Franklin (London, 1953)"}
 
 
 # ---------------------------------------------------------------------------
@@ -189,6 +196,11 @@ LIBRARY_LINES = {
     "saved_pasteur": "Pasteur's vaccine is on the shelf — the first rabies vaccine, and the boy lived.",
     "saved_goodall": "Goodall's field notes are on the shelf — the chimps make tools, and the notes say so.",
     "saved_carson": "Silent Spring is on the shelf — the birds came back, and the book says so.",
+    "saved_euclid": "The Elements is on the shelf — thirteen books, and the world proved by hand.",
+    "saved_pythagoras": "The theorem is on the shelf — three, four, five, and the squares add up.",
+    "saved_fleming": "The penicillin plate is in the museum — the mould, and the ring where nothing grows.",
+    "saved_salk": "The polio vaccine is on the shelf — grown, killed, tested, and the trial said so.",
+    "saved_franklin": "Photo 51 is on the shelf — the X, and the helix it proves.",
 }
 
 

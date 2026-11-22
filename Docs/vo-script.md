@@ -1,8 +1,8 @@
 # VO Script — ECHO
 
 Full spoken lines for the dialogue beats, scripted not recorded.
-Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 202 beats,
-405 lines — every VO beat in the game, scripted). Validator:
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 207 beats,
+415 lines — every VO beat in the game, scripted). Validator:
 `vo_script.validate_vo_script()`, wired into
 `echo_validate.py` as `_vo_script`.
 
