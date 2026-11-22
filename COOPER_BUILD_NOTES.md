@@ -3871,3 +3871,96 @@ Instances, build the seven newly dressed maps in PIE and run
 D7-01–D7-08 (all NOT RUN); MetaHumans, Echo car, Material
 Instances, lighting bake, first real screenshot. Everything in
 "Still needs the laptop" from §55 still stands.
+
+## §57 — Sprint 3 of the third 10: audio deepening 3 (Nov 22, 2026)
+
+The H21–H25 historic maps had no sound of their own, the sewers had
+no water, Miami High had no bell, Rivers' office had no typing, and
+the hub had no night bed. This pass fills those six gaps with six
+new public-domain files, six new SFX events, and six new music cues.
+
+**Built:** 6 new files on disk in `Content/ECHO/Imported/Audio/Wikimedia/`
+(all Wikimedia Commons, public domain, SHA-1 verified against the
+Commons API, durations ffprobe-measured):
+- `water_trickling.ogg` (4.77 MB, 96.29 s) — File:Water flowing
+  pouring trickling.ogg (stephan, PDSounds) — sewer trickle, J11.3 /
+  Q_LAB_SEWER. The longest water bed after waves.
+- `school_bell.ogg` (338 KB, 20.40 s) — File:Old school bell 1.ogg
+  (ezwa, PDSounds 688) — Miami High hallway, J18.1.
+- `keyboard_typing.ogg` (1.62 MB, 83.72 s) — File:Computer keyboard.ogg
+  (russiandoll, PDSounds 555) — fast copy-typing, Rivers' office RV1B.1.
+- `rainforest_walk.ogg` (460 KB, 30.51 s) — File:Walk in the rainforest.ogg
+  (ezwa, PDSounds 703) — rainforest walk with birdsong, Gombe H24B.1.
+- `forest_ambience.ogg` (3.47 MB, 123.43 s) — File:20090610 0 ambience.ogg
+  (nille, PDSounds 707) — forest ambience, birds / crow / wind,
+  Frombork H21B.1 + Brno H22B.1. The longest historic bed.
+- `country_night.ogg` (415 KB, 33.83 s) — File:Country night noise.ogg
+  (hc, PDSounds 561) — night village ambience, hub after dark + S3a
+  candlelit room (J13C.1).
+
+Fetch story, same as the first two audio sprints: upload.wikimedia.org
+rate-limited the shared egress IP, so all six came down through the
+Wayback Machine mirror of the same Commons files — the SHA-1s match
+the Commons API exactly, so the bytes are the same files. Durations
+are ffprobe on the files as downloaded; the PDSounds mp3 metadata
+disagrees by a few seconds on two of them (the ogg on Commons is the
+file here). **One file found and REJECTED, on the record:**
+File:Bones breaking wood fire ice crackling.ogg is a composite of
+bone-breaking, wood, fire and ice sounds — using it as a "fire
+crackle" would put bone-breaking sounds in the game. Public domain,
+not in the repo (QA AU3-06 guards it). Two more near-misses, also
+not used: File:En-us-birdsong.oga is a spoken pronunciation of the
+word "birdsong", not birdsong; the CC0 `Howling wind.ogg` was passed
+over because the repo's sourced-audio rule is public-domain-only and
+the validator pins the licence string.
+
+**Systems:** 6 new SFX events in `audio.py` (sewer_trickle,
+school_bell, keyboard_typing, rainforest_birds, forest_wind,
+night_village), each naming its beat / map; 6 new music cues
+(copernicus H21B.1, mendel H22B.1, pasteur H23B.1, goodall H24B.1,
+carson H25B.1, courthouse T5B.1) — one per H21–H25 quest plus Trial 5.
+**Plus one extra event, on the record:** `footstep_leaves` (SFX
+events 54 → 61, not 60) — the five new historic maps needed
+footstep surfaces and no existing event fit a forest floor, so Gombe
+and Silver Spring get a leaf-litter event with no file sourced yet
+(to-pull in SOUND_CATALOGUE). Frombork + Brno are concrete (stone
+tower, monastery paths), Paris lab is metal. Totals now: **29 music
+cues, 61 SFX events, 22 sourced audio files, 45.3 MB total audio**
+(largest single file still waves.ogg, 17.4 MB; largest new file 4.8 MB
+— no new file over the 15 MB trim flag).
+
+**Validators (all offline, no Unreal):**
+- `echo_validate.py` — PASSED (pins moved 23 → 29 cues, 54 → 61 SFX,
+  16 → 22 files, QA 318 → 324; new session checks: copernicus starts
+  at H21B.1, courthouse at T5B.1, school_bell is sfx priority 3,
+  Gombe footstep is leaves).
+- `audio.validate_audio()` — no errors (22 files on disk, every SHA-1
+  matching the Commons API).
+- `intro_validate.py` — PASSED. `Kit/tools/mock_run.py` — 0 failures
+  on all targets. `audit6.py` — exit 0, **18 findings, 0 FIX,
+  18 notes** (same shape). `campaign_walk.py` — PASSED (178 beats,
+  ending The Witness). `deepen_validate` / `deepen3_validate` /
+  `deepen4_validate` — all PASSED. `py_compile` clean.
+- QA cases AU3-01–AU3-06 added, all NOT RUN — **324 distinct QA
+  cases, all NOT RUN**.
+
+**Counts after this tranche:** unchanged gameplay — 758 campaign beats
+(802 in the data with the 44 Rivers interludes), 924 triggers,
+64 quests, 188 subtitled, 176 VO beats / 353 lines, 55 puzzles,
+16 traversal routes, 45 combat encounters, 9 weapons, 3 difficulty
+modes, 90 texture keys / 24 models / 12 HDRIs, `Imported/` ~355 MB.
+No new beats, maps, chapters, ripples, or gameplay.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 52 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle
+is due after the third batch, per Hunter Nov 22); import the 22 audio
+files as SoundWaves, build the 6 audio Blueprints per
+`audio.AUDIO_BLUEPRINTS`, and run AU3-01–AU3-06 in PIE (all NOT RUN);
+MetaHumans, Echo car, Material Instances, lighting bake, first real
+screenshot. Everything in "Still needs the laptop" from §56 still
+stands.

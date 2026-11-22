@@ -5,12 +5,14 @@ laptop, MetaSounds / Sound Cues) read. Per-state ambience, music cues
 per chapter, SFX hooks for every mechanic that already exists (combat
 noise, traversal grip, the convoy, the spider, the ripple, the defib),
 footstep surfaces, and VO placeholders for every dialogue line in the
-game. Sixteen audio files ARE on disk (see SOURCED_AUDIO below):
+game. Twenty-two audio files ARE on disk (see SOURCED_AUDIO below):
 rain + thunder (two takes), two applause takes, rain, rain on a
 veranda, a squeaky door, paper pages, crowd cheer, a civil-defence
 siren, a rung glass, a ticking clock, fireworks, church bells,
-lake-shore waves, and rain against a window — all public domain
-from Wikimedia Commons, SHA-1 verified. Everything else in
+lake-shore waves, rain against a window, trickling water, an old
+school bell, fast keyboard typing, a rainforest walk with
+birdsong, a forest ambience bed, and a country night bed — all
+public domain from Wikimedia Commons, SHA-1 verified. Everything else in
 SOUND_CATALOGUE is to-pull, and no download was attempted for
 anything login-gated.
 
@@ -158,6 +160,27 @@ MUSIC_CUES = {
     "memorial": {"mood": "a single voice, then the bells", "tempo_bpm": 54,
                  "trigger_beat": "JE.7", "end_beat": None,
                  "note": "The memorial (JE.7): almost nothing, then the church bells from the new file."},
+    # Audio deepening 3 (Nov 22): six more cues — one per H21-H25
+    # historic quest, plus Trial 5. Each starts on its quest's
+    # arrival beat, so the past sounds different quest by quest.
+    "copernicus": {"mood": "a single lute, the stars, no drums", "tempo_bpm": 66,
+                   "trigger_beat": "H21B.1", "end_beat": None,
+                   "note": "Frombork 1543 (H21): the sky, as music — old, patient, unhurried."},
+    "mendel": {"mood": "a garden, a single cello, counting", "tempo_bpm": 60,
+               "trigger_beat": "H22B.1", "end_beat": None,
+               "note": "Brno 1865 (H22): the monastery garden — quiet, ordered, a ratio underneath."},
+    "pasteur": {"mood": "a laboratory, glass, a held note", "tempo_bpm": 64,
+                "trigger_beat": "H23B.1", "end_beat": None,
+                "note": "Paris 1885 (H23): the lab — glass and a held note, then the vial."},
+    "goodall": {"mood": "forest, a single flute, birdsong", "tempo_bpm": 70,
+                "trigger_beat": "H24B.1", "end_beat": None,
+                "note": "Gombe 1960 (H24): the forest — a flute under the real birdsong bed."},
+    "carson": {"mood": "a quiet field, a single piano, no drums", "tempo_bpm": 58,
+               "trigger_beat": "H25B.1", "end_beat": None,
+               "note": "Silver Spring 1962 (H25): a field gone quiet — the piano says what the birds do not."},
+    "courthouse": {"mood": "a gavel, low strings, a held breath", "tempo_bpm": 72,
+                   "trigger_beat": "T5B.1", "end_beat": None,
+                   "note": "Trial 5 (1980s): the courthouse — the room holds its breath until the ruling."},
 }
 
 # ---------------------------------------------------------------------------
@@ -182,6 +205,8 @@ SFX_EVENTS = {
                        "note": "Fire escapes, scaffolding, the L-train girder — rings."},
     "footstep_carpet": {"bus": "sfx", "priority": 5, "source": "diegetic",
                         "note": "Gala aisle — almost silent. Stealth likes carpet."},
+    "footstep_leaves": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                       "note": "Gombe forest floor, Silver Spring field — leaf litter, crunch, muffled. No file sourced yet; to-pull (see SOUND_CATALOGUE)."},
     # Combat / stealth — values match combat.py (glass +40, trip +25, gunshot +100).
     "glass_break": {"bus": "sfx", "priority": 1, "source": "diegetic",
                     "note": "Noise +40 (combat.NOISE_GLASS). The sound that gives you away."},
@@ -284,6 +309,20 @@ SFX_EVENTS = {
                     "note": "Lake-shore water — the hub riverfront (L_Hub_Lakemont), the memorial by the river (JE.7). A long bed (287 s)."},
     "rain_window": {"bus": "ambience", "priority": 3, "source": "diegetic",
                     "note": "Rain against a window — Rivers' home (L_Intro_RiversHome), the candlelit room (S3a). Quieter and closer than rain_roof."},
+    # Audio deepening 3 (Nov 22): six more events, one per new sourced
+    # file below. Each names the beat / map it belongs to.
+    "sewer_trickle": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                      "note": "Trickling water — the sewers (L_Josh_Sewers, J11.3), the storm drain (Q_LAB_SEWER). A 96 s bed, looped."},
+    "school_bell": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                    "note": "An old school bell — the Miami High hallway (L_Miami1989, J18.1). Twenty seconds, rung once, then the hall is quiet."},
+    "keyboard_typing": {"bus": "sfx", "priority": 4, "source": "diegetic",
+                        "note": "Fast copy-typing on a chunky keyboard — Rivers' office (L_Rivers_Office, RV1B.1). The sound of the man working, not thinking."},
+    "rainforest_birds": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                         "note": "A rainforest walk with birdsong — Gombe 1960 (L_Historic_Gombe1960, H24B.1). Thirty seconds, looped under the goodall cue."},
+    "forest_wind": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                    "note": "Forest ambience — birds, crow, wind (L_Historic_Frombork1543, H21B.1; L_Historic_Brno1865, H22B.1). A 123 s bed, the longest historic bed."},
+    "night_village": {"bus": "ambience", "priority": 3, "source": "diegetic",
+                      "note": "Night village ambience — the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1). Thirty-four seconds, looped."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).
@@ -310,6 +349,15 @@ FOOTSTEP_SURFACES = {
     "L_Trial5_Courthouse1980s": "footstep_marble",
     "L_Trial6_Family1990s": "footstep_wood",
     "L_Trial7_CityHall": "footstep_marble",
+    "L_Trial7_CityHall": "footstep_marble",
+    # Historic maps H21-H25 (audio deepening 3): stone tower and
+    # monastery paths are hard surfaces; the Paris lab is metal; the
+    # forest and the field get the new leaf-litter event.
+    "L_Historic_Frombork1543": "footstep_concrete",
+    "L_Historic_Brno1865": "footstep_concrete",
+    "L_Historic_Paris1885": "footstep_metal",
+    "L_Historic_Gombe1960": "footstep_leaves",
+    "L_Historic_SilverSpring1962": "footstep_leaves",
 }
 
 # ---------------------------------------------------------------------------
@@ -431,6 +479,55 @@ SOURCED_AUDIO = [
      "source": "Wikimedia Commons, File:Rain against the window.ogg (cori, PDSounds)",
      "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Rain_against_the_window.ogg",
      "used_for": "Rain against a window — Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)."},
+    # Audio deepening 3 (Nov 22): six more files. Same fetch story as
+    # the first two audio sprints — upload.wikimedia.org rate-limited
+    # the shared egress IP, so all six came down through the Wayback
+    # Machine mirror of the same Commons files; the SHA-1s below match
+    # the Commons API exactly, so the bytes are the same files,
+    # whatever host served them. Durations are ffprobe on the files
+    # as downloaded (the PDSounds mp3 metadata disagrees by a few
+    # seconds on two of them — the ogg on Commons is the file here).
+    # One file the search turned up and REJECTED, on the record:
+    # File:Bones breaking wood fire ice crackling.ogg is a composite
+    # of bone-breaking, wood, fire and ice sounds — using it as a
+    # "fire crackle" would put bone-breaking sounds in the game.
+    # It is public domain, and it is not in the repo.
+    {"file": "water_trickling.ogg", "sfx": "sewer_trickle",
+     "licence": "Public domain", "sha1": "4a302adbb0f1382c2d0d2ce7f13f204f264bc3ea",
+     "size_bytes": 4765503, "duration_s": 96.29,
+     "source": "Wikimedia Commons, File:Water flowing pouring trickling.ogg (stephan, PDSounds)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Water_flowing_pouring_trickling.ogg",
+     "used_for": "Trickling water — the sewers (L_Josh_Sewers, J11.3), the storm drain (Q_LAB_SEWER)."},
+    {"file": "school_bell.ogg", "sfx": "school_bell",
+     "licence": "Public domain", "sha1": "a85b2c0cfc2f60418450b3861dd552fb40d16c9a",
+     "size_bytes": 337619, "duration_s": 20.40,
+     "source": "Wikimedia Commons, File:Old school bell 1.ogg (ezwa, PDSounds 688)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Old_school_bell_1.ogg",
+     "used_for": "An old school bell — the Miami High hallway (L_Miami1989, J18.1)."},
+    {"file": "keyboard_typing.ogg", "sfx": "keyboard_typing",
+     "licence": "Public domain", "sha1": "74eabd77565132444bb40b408f55d95e4f602fe7",
+     "size_bytes": 1615356, "duration_s": 83.72,
+     "source": "Wikimedia Commons, File:Computer keyboard.ogg (russiandoll, PDSounds 555)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Computer_keyboard.ogg",
+     "used_for": "Fast copy-typing — Rivers' office (L_Rivers_Office, RV1B.1)."},
+    {"file": "rainforest_walk.ogg", "sfx": "rainforest_birds",
+     "licence": "Public domain", "sha1": "b41f85c9757c04061b9b4fa264d5fd58d0a29041",
+     "size_bytes": 460110, "duration_s": 30.51,
+     "source": "Wikimedia Commons, File:Walk in the rainforest.ogg (ezwa, PDSounds 703)",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Walk_in_the_rainforest.ogg",
+     "used_for": "A rainforest walk with birdsong — Gombe 1960 (L_Historic_Gombe1960, H24B.1)."},
+    {"file": "forest_ambience.ogg", "sfx": "forest_wind",
+     "licence": "Public domain", "sha1": "981f161f9e1a5749bf5da8e37c7f37b892afe7cc",
+     "size_bytes": 3467115, "duration_s": 123.43,
+     "source": "Wikimedia Commons, File:20090610 0 ambience.ogg (nille, PDSounds 707) — forest ambience, birds / crow / wind",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/20090610_0_ambience.ogg",
+     "used_for": "Forest ambience — Frombork 1543 (H21B.1), Brno 1865 (H22B.1). The longest historic bed at 123 s."},
+    {"file": "country_night.ogg", "sfx": "night_village",
+     "licence": "Public domain", "sha1": "998b4decaa029d8e81edcb8a3b39ee69bfa7da79",
+     "size_bytes": 415104, "duration_s": 33.83,
+     "source": "Wikimedia Commons, File:Country night noise.ogg (hc, PDSounds 561) — ambient night noise of a Taiwanese village",
+     "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Country_night_noise.ogg",
+     "used_for": "Night village ambience — the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)."},
 ]
 
 # ---------------------------------------------------------------------------
@@ -461,6 +558,9 @@ SOUND_CATALOGUE = [
     {"need": "footsteps: marble, wood, wet asphalt, snow, metal", "source": "freesound.org",
      "licence": "CC0 / CC-BY per file — check the file page, attribute CC-BY files",
      "status": "to-pull", "note": "Login-gated download. Do not attempt a login on this VM."},
+    {"need": "footsteps: leaf litter, forest floor", "source": "freesound.org",
+     "licence": "CC0 / CC-BY per file — check the file page, attribute CC-BY files",
+     "status": "to-pull", "note": "Gombe + Silver Spring footstep event (audio.footstep_leaves, audio deepening 3). Login-gated download. Do not attempt a login on this VM."},
     {"need": "paper tear, page turn, ui_select, ui_back", "source": "freesound.org",
      "licence": "CC0 / CC-BY per file — check the file page",
      "status": "to-pull", "note": "The paper motif is the UI sound. Record the file, not the search."},
@@ -645,7 +745,9 @@ def validate_audio():
                                        "T3B.12", "J07.1", "J12.1", "J13C.1", "J15.1",
                                        "J10.1", "J16.1", "J16.2", "J18.1", "JE.1",
                                        "A4B.1", "H1B.1", "RV1B.1", "T2B.1",
-                                       "J14.1", "J17.1", "JE.7"):
+                                       "J14.1", "J17.1", "JE.7", "H21B.1",
+                                       "H22B.1", "H23B.1", "H24B.1", "H25B.1",
+                                       "T5B.1"):
             errors.append("music cue %s trigger beat %s is not a known beat" % (key, cue["trigger_beat"]))
     # Every SFX event has a bus, a priority 1..5, and a note.
     for name, e in SFX_EVENTS.items():

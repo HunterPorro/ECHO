@@ -2789,14 +2789,18 @@ def _audio():
     print("-- audio: ambience per state, music cues, SFX, VO, sourced files --")
     FAILURES.extend(AU.validate_audio())
     check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
-    check(len(AU.MUSIC_CUES) == 23, "music cues are %d, expected 23" % len(AU.MUSIC_CUES))
-    check(len(AU.SFX_EVENTS) == 54, "SFX events are %d, expected 54" % len(AU.SFX_EVENTS))
-    check(len(AU.SOURCED_AUDIO) == 16, "sourced audio files are %d, expected 16" % len(AU.SOURCED_AUDIO))
+    check(len(AU.MUSIC_CUES) == 29, "music cues are %d, expected 29" % len(AU.MUSIC_CUES))
+    check(len(AU.SFX_EVENTS) == 61, "SFX events are %d, expected 61" % len(AU.SFX_EVENTS))
+    check(len(AU.SOURCED_AUDIO) == 22, "sourced audio files are %d, expected 22" % len(AU.SOURCED_AUDIO))
     check(len(AU.VERIFIED_TO_PULL) == 0, "verified to-pull list is %d, expected 0 (all landed)" % len(AU.VERIFIED_TO_PULL))
     # the session: ambience follows the state, the cue follows the chapter
     s = AU.AudioSession()
     check(s.play_cue("historic")["trigger_beat"] == "H1B.1", "historic cue does not start at H1B.1")
     check(s.play_cue("memorial")["trigger_beat"] == "JE.7", "memorial cue does not start at JE.7")
+    check(s.play_cue("copernicus")["trigger_beat"] == "H21B.1", "copernicus cue does not start at H21B.1")
+    check(s.play_cue("courthouse")["trigger_beat"] == "T5B.1", "courthouse cue does not start at T5B.1")
+    check(s.play_sfx("school_bell") == ("sfx", 3), "school bell is not sfx priority 3")
+    check(s.footstep_for_map("L_Historic_Gombe1960") == "footstep_leaves", "Gombe footstep is not leaves")
     check(s.play_sfx("clock_tick") == ("sfx", 3), "clock tick is not sfx priority 3")
     check(s.play_ambience("S2")["bed"] == "war_ruin", "S2 ambience is not war_ruin")
     check(s.play_cue("convoy")["trigger_beat"] == "J10.1", "convoy cue does not start at J10.1")
@@ -3489,8 +3493,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 318,
-              "qa-playtest.md has %d distinct case ids, expected 318 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 324,
+              "qa-playtest.md has %d distinct case ids, expected 324 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 

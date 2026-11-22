@@ -682,27 +682,34 @@ greybox:
 Full plan: `Docs/audio-menus-accessibility.md`.
 
 - **Audio (`audio.py`):** 14 ambience beds (one per timeline state +
-  anchor era), 23 music cues (gala → epilogue; the elevator cue is
-  diegetic, the spider cue is silence + one note; + 6 new this sprint:
-  historic, Rivers, Trial 2, march, confrontation, memorial), 54 SFX events (7
+  anchor era), 29 music cues (gala → epilogue; the elevator cue is
+  diegetic, the spider cue is silence + one note; + 6 in audio deepening 2:
+  historic, Rivers, Trial 2, march, confrontation, memorial; + 6 in audio deepening 3:
+  copernicus, mendel, pasteur, goodall, carson, courthouse), 61 SFX events (8
   footstep surfaces, combat noise matching `combat.py`, ripple tear,
   headache ring, defib, helicopter, crowd; + 6 new this sprint:
   rain_roof, paper_pages, siren_wail, glass_ring, door_squeak,
   crowd_cheer; + 6 more in audio deepening 2: clock_tick,
   fireworks_burst, church_bells, storm_bed, waves_shore,
-  rain_window), mix ducking (dialogue −12 dB / −6 dB), VO
+  rain_window; + 6 more in audio deepening 3: sewer_trickle,
+  school_bell, keyboard_typing, rainforest_birds, forest_wind,
+  night_village; + 1 footstep event: footstep_leaves (leaf litter, no file
+  yet)), mix ducking (dialogue −12 dB / −6 dB), VO
   placeholders for all 171 dialogue beats + 5 encounter barks (176
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
   lines for all 176 beats (353 lines; scripted, no recording).
-  **16 audio files are actually on disk**
+  **22 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow
   applause (37 s), rain 1 (45 s), rain on a veranda (30 s), squeaky
   door (8 s), paper pages (78 s), crowd cheer (12 s), civil-defence
   siren (76 s), glass ring (66 s), clock ticking (18 s), fireworks
   (103 s), church bells (48 s), rain + thunder second take (19 s),
-  lake-shore waves (287 s, 17 MB), rain against a window (82 s). The rest of the catalogue is
+  lake-shore waves (287 s, 17 MB), rain against a window (82 s), trickling
+  water (96 s), old school bell (20 s), keyboard typing (84 s), rainforest walk
+  with birdsong (31 s), forest ambience (123 s), country night noise (34 s).
+  The rest of the catalogue is
   to-pull (freesound is login-gated — no login attempted).
 - **Menus (`menus.py`):** 8 screens, a `MenuState` state machine that
   mirrors the UMG flow, chapter select (locked chapters show their

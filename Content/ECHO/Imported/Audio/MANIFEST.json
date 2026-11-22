@@ -160,10 +160,70 @@
       "sha1": "9d37ead83781913c95c026559a9ea3490c765d72",
       "licence": "Public domain",
       "used_for": "rain_window \u2014 rain against a window, Rivers' home (L_Intro_RiversHome), the candlelit room (S3a)"
+    },
+    {
+      "file": "water_trickling.ogg",
+      "commons_title": "File:Water flowing pouring trickling.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Water_flowing_pouring_trickling.ogg",
+      "duration_s": 96.29,
+      "size_bytes": 4765503,
+      "sha1": "4a302adbb0f1382c2d0d2ce7f13f204f264bc3ea",
+      "licence": "Public domain",
+      "used_for": "sewer_trickle \u2014 trickling water, the sewers (L_Josh_Sewers, J11.3), the storm drain (Q_LAB_SEWER)"
+    },
+    {
+      "file": "school_bell.ogg",
+      "commons_title": "File:Old school bell 1.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Old_school_bell_1.ogg",
+      "duration_s": 20.4,
+      "size_bytes": 337619,
+      "sha1": "a85b2c0cfc2f60418450b3861dd552fb40d16c9a",
+      "licence": "Public domain",
+      "used_for": "school_bell \u2014 an old school bell, the Miami High hallway (L_Miami1989, J18.1)"
+    },
+    {
+      "file": "keyboard_typing.ogg",
+      "commons_title": "File:Computer keyboard.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Computer_keyboard.ogg",
+      "duration_s": 83.72,
+      "size_bytes": 1615356,
+      "sha1": "74eabd77565132444bb40b408f55d95e4f602fe7",
+      "licence": "Public domain",
+      "used_for": "keyboard_typing \u2014 fast copy-typing, Rivers' office (L_Rivers_Office, RV1B.1)"
+    },
+    {
+      "file": "rainforest_walk.ogg",
+      "commons_title": "File:Walk in the rainforest.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Walk_in_the_rainforest.ogg",
+      "duration_s": 30.51,
+      "size_bytes": 460110,
+      "sha1": "b41f85c9757c04061b9b4fa264d5fd58d0a29041",
+      "licence": "Public domain",
+      "used_for": "rainforest_birds \u2014 a rainforest walk with birdsong, Gombe 1960 (L_Historic_Gombe1960, H24B.1)"
+    },
+    {
+      "file": "forest_ambience.ogg",
+      "commons_title": "File:20090610 0 ambience.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg",
+      "duration_s": 123.43,
+      "size_bytes": 3467115,
+      "sha1": "981f161f9e1a5749bf5da8e37c7f37b892afe7cc",
+      "licence": "Public domain",
+      "used_for": "forest_wind \u2014 forest ambience (birds, crow, wind), Frombork 1543 (H21B.1), Brno 1865 (H22B.1). Longest historic bed at 123 s"
+    },
+    {
+      "file": "country_night.ogg",
+      "commons_title": "File:Country night noise.ogg",
+      "commons_url": "https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg",
+      "duration_s": 33.83,
+      "size_bytes": 415104,
+      "sha1": "998b4decaa029d8e81edcb8a3b39ee69bfa7da79",
+      "licence": "Public domain",
+      "used_for": "night_village \u2014 night village ambience, the hub after dark (L_Hub_Lakemont), the S3a candlelit room (J13C.1)"
     }
   ],
-  "licence": "Public domain (all three files)",
-  "licence_verified": "2026-11-21, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
-  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren.",
+  "licence": "Public domain (all 22 files)",
+  "licence_verified": "2026-11-22, via the Commons API (extmetadata LicenseShortName = 'Public domain')",
+  "note": "Downloaded without a login. SHA-1 hashes match the Commons API exactly. OGG Vorbis \u2014 import into Unreal as WAV/SoundWave (the editor converts on import). Audio sprint (Nov 21): 7 more files, all public domain, SHA-1 verified against the Commons API. Wikimedia's upload host rate-limited the shared egress IP (HTTP 429), so 6 of the 7 came down through the Wayback Machine mirror of the same Commons files; the SHA-1s match the Commons API exactly. Audio deepening 2 (Nov 21): 6 more files the same way \u2014 one direct (clock_ticking), five via the Wayback mirror; three direct downloads first came down as 3.4 KB Wikimedia Error pages and were deleted and re-fetched. Two files found and REJECTED: File:Train.ogg is a harmonica blues performance titled 'Train', not a train sound; File:Siren.ogg is a bird call mimicking a siren. Audio deepening 3 (Nov 22): 6 more files the same way \u2014 all six via the Wayback mirror (upload.wikimedia.org rate-limited the shared egress IP again); SHA-1s match the Commons API exactly. One file found and REJECTED: File:Bones breaking wood fire ice crackling.ogg is a composite of bone-breaking, wood, fire and ice sounds \u2014 using it as a 'fire crackle' would put bone-breaking sounds in the game. Largest single new file is 4.8 MB (water_trickling); the 17 MB waves.ogg is still the largest file in the repo and still the first to trim if the audio budget bites.",
   "source": "Wikimedia Commons"
 }

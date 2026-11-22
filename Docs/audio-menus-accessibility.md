@@ -12,24 +12,32 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   and one per anchor era (2008 / 1989 Miami / early-1900s Chicago /
   2010). Bright states are warm and clean; torn states are rain, fire,
   smoke and snow. The rain bed is the most-used sound in the game.
-- **Music cues — 23**, one per story family (gala, funeral,
+- **Music cues — 29**, one per story family (gala, funeral,
   investigation, Trial 1, ripple, hope, surveillance, war, martial,
   no-home, lockdown, convoy, spider, elevator, Miami, epilogue, noir,
-  historic, Rivers, Trial 2, march, confrontation, memorial).
+  historic, Rivers, Trial 2, march, confrontation, memorial,
+  copernicus, mendel, pasteur, goodall, carson, courthouse).
   The elevator cue is diegetic (it comes from the elevator speaker,
   and stops when the doors open); the spider cue is silence with one
   note per sweep; the epilogue reuses the gala theme, slower. The
   six newest cues (historic, Rivers, Trial 2, march, confrontation,
   memorial) were added in the audio deepening 2 sprint, each wired
   to its trigger beat (H1B.1, RV1B.1, T2B.1, J14.1, J17.1, JE.7).
-- **SFX — 54 events**, one per mechanic that already exists: 7 footstep
-  surfaces (one per map), combat noise (glass +40, trip +25, gunshot
-  +100 — the same numbers as `combat.py`), ripple tear, portal hum,
-  snap-back, headache ring (rises with the meter), defib beeps (5),
-  helicopter, ram/PIT, spider scan, train collapse, crowd murmur,
-  protest chant, rain, thunder, camera shutter, applause, door creak,
-  gas hiss, match strike, keycard beep, checkpoint, quest complete /
-  expired, Echo found, UI select/back.
+  The six after that (copernicus, mendel, pasteur, goodall, carson,
+  courthouse) were added in the audio deepening 3 sprint (Nov 22),
+  one per H21–H25 historic quest plus Trial 5, each wired to its
+  quest's arrival beat (H21B.1, H22B.1, H23B.1, H24B.1, H25B.1, T5B.1).
+- **SFX — 61 events**, one per mechanic that already exists: 8 footstep
+  surfaces (one per map — leaf litter is the eighth, Gombe + Silver
+  Spring, no file sourced yet), combat noise (glass +40, trip +25,
+  gunshot +100 — the same numbers as `combat.py`), ripple tear,
+  portal hum, snap-back, headache ring (rises with the meter), defib
+  beeps (5), helicopter, ram/PIT, spider scan, train collapse, crowd
+  murmur, protest chant, rain, thunder, camera shutter, applause,
+  door creak, gas hiss, match strike, keycard beep, checkpoint, quest
+  complete / expired, Echo found, UI select/back, plus the six audio
+  deepening 3 events (sewer trickle, school bell, keyboard typing,
+  rainforest birds, forest wind, night village).
 - **Mixing:** dialogue ducks music −12 dB while a choice is open,
   −6 dB while a line plays; the gala speech ducks the crowd −9 dB.
 - **VO placeholders — 114 beats / 229 lines**, built from the
@@ -44,7 +52,7 @@ anything Hunter has not decided (T1_LOOK stays "night", Q1–Q10 open).
   `MS_ECHO_Music`, `SC_ECHO_Footsteps`, `SC_ECHO_Combat`,
   `MS_ECHO_Ripple`, `MS_ECHO_Headache` (MetaSounds / Sound Cues).
 
-### Actually sourced audio — 16 files, on disk
+### Actually sourced audio — 22 files, on disk
 
 `Content/ECHO/Imported/Audio/Wikimedia/`, public domain, SHA-1
 verified against the Commons API, full record in
@@ -68,6 +76,12 @@ verified against the Commons API, full record in
 | `rain_thunder_2.ogg` | Rain + thunder, second take (S2 storm variation, B01) | 18.90 s |
 | `waves.ogg` | Lake-shore water (hub riverfront, memorial JE.7) | 287.00 s |
 | `rain_against_window.ogg` | Rain against a window (Rivers' home, candlelit room S3a) | 81.66 s |
+| `water_trickling.ogg` | Trickling water — the sewers (J11.3), the storm drain (Q_LAB_SEWER) | 96.29 s |
+| `school_bell.ogg` | An old school bell — the Miami High hallway (J18.1) | 20.40 s |
+| `keyboard_typing.ogg` | Fast copy-typing — Rivers' office (RV1B.1) | 83.72 s |
+| `rainforest_walk.ogg` | A rainforest walk with birdsong — Gombe 1960 (H24B.1) | 30.51 s |
+| `forest_ambience.ogg` | Forest ambience, birds + crow + wind — Frombork (H21B.1), Brno (H22B.1) | 123.43 s |
+| `country_night.ogg` | Night village ambience — the hub after dark, the S3a candlelit room (J13C.1) | 33.83 s |
 
 Downloaded from Wikimedia Commons without a login. One file
 (`applause.ogg`) first came down as an HTML error page — it was
@@ -84,10 +98,24 @@ mirror, all SHA-1s matching the Commons API. Two files the search
 turned up and **rejected**: `File:Train.ogg` is a harmonica blues
 performance titled "Train", not a train sound, and `File:Siren.ogg`
 is a bird call mimicking a siren — both public domain, neither what
-its name says, neither in the repo. OGG Vorbis: the editor converts
+its name says, neither in the repo. Audio deepening 3 (Nov 22): the
+same rate-limit again — all six files came down through the Wayback
+Machine mirror of the same Commons files, SHA-1s matching the
+Commons API exactly. One file found and **rejected**:
+`File:Bones breaking wood fire ice crackling.ogg` is a composite of
+bone-breaking, wood, fire and ice sounds — using it as a fire
+crackle would put bone-breaking sounds in the game; public domain,
+not in the repo. Durations in the table are ffprobe on the files
+as downloaded (the PDSounds mp3 metadata disagrees by a few seconds
+on two of them — the ogg on Commons is the file here). The five new
+H21–H25 historic maps now have footstep surfaces (Frombork and Brno:
+concrete; Paris lab: metal; Gombe and Silver Spring: the new
+`footstep_leaves` event, no file sourced yet). OGG Vorbis: the editor converts
 on import. The 17 MB `waves.ogg` (287 s) is the largest audio file
 in the repo; if the packaged build's audio budget bites, it is the
-first file to trim or loop-cut, not a file to re-source.
+first file to trim or loop-cut, not a file to re-source. Largest new
+file this pass is 4.8 MB (`water_trickling.ogg`); total sourced audio
+is now 45.3 MB across 22 files.
 
 ### Still to pull (not downloaded, not claimed)
 
