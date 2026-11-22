@@ -415,6 +415,68 @@ QUESTS = [
                     "Reshelve the archive, and report back"],
      "reward": "Story. The archive, whole, and two files that remember.",
      "expires_note": "Never erased - the reset keeps the files."},
+
+    {"id": "Q_S0_FLOWERS", "chain": "World", "name": "The Flowers",
+     "giver": "The florist, Downtown plaza", "available_in": ["S0"],
+     "summary": "The morning of the gala, the florist's stall needs its "
+                "order filled - white lilies and red roses - before the "
+                "press crowd arrives.",
+     "objectives": ["Reach the florist's stall on the plaza",
+                    "Collect white lilies and red roses",
+                    "Tie the bouquet, and carry it to the hall"],
+     "reward": "Story. The bouquet on the gala table, and a lily pressed in the book.",
+     "expires_note": "The bouquet is on the gala table in S0; a white lily is still pressed in the book in S1."},
+    {"id": "Q_S1_PHOTOS", "chain": "World", "name": "The Photographs",
+     "giver": "The press photographer, Downtown darkroom", "available_in": ["S1"],
+     "summary": "The press photographer has two negatives - the gala and "
+                "the march - and one print to develop before the patrol "
+                "passes the darkroom door.",
+     "objectives": ["Reach the darkroom",
+                    "Collect the gala and march negatives",
+                    "Develop the print, and carry it to the market"],
+     "reward": "Story. The gala print, pinned at the market stall.",
+     "expires_note": "The print is pinned at the market stall in S1; a copy still hangs in the darkroom in S1a."},
+    {"id": "Q_S2_DOCTOR", "chain": "World", "name": "The Doctor",
+     "giver": "The doctor, Harbour clinic", "available_in": ["S2"],
+     "summary": "The harbour clinic is a borrowed room above the water - "
+                "a cot, a lamp, and a queue that never gets shorter. "
+                "Bandages, saline, and one steady hand with the lamp.",
+     "objectives": ["Reach the clinic at the harbour",
+                    "Collect bandages and saline",
+                    "Hold the lamp while the doctor tends the wound"],
+     "reward": "Story. The clinic door, left open for the next patient.",
+     "expires_note": "The clinic door is open in S2; the lamp is still lit in the window in S3."},
+    {"id": "Q_S3_BAKER", "chain": "FAR", "name": "The Baker",
+     "giver": "FAR baker, Riverside bakery", "available_in": ["S3"],
+     "summary": "The FAR baker feeds the people hiding upstairs - flour, "
+                "yeast, and one quiet hour while the sweep passes the "
+                "bakery. The oven has been lit since before the wall.",
+     "objectives": ["Reach the bakery in Riverside",
+                    "Collect flour and yeast",
+                    "Knead the dough, and carry the loaves to the safe house"],
+     "reward": "FAR trust +1, the loaves at the safe house (story)",
+     "expires_note": "The loaves are at the safe house in S3; the bakery's oven is still warm in S3a."},
+    {"id": "Q_S4_GARDENER", "chain": "World", "name": "The Gardener",
+     "giver": "The gardener, Riverside garden", "available_in": ["S4"],
+     "summary": "The garden is the only green thing left in the torn city "
+                "- a walled plot, tended by one old man who keeps "
+                "planting because the city will need a garden when it "
+                "comes back. Look at what it was, through Sight.",
+     "objectives": ["Reach the garden in Riverside",
+                    "Collect seeds and a trowel",
+                    "Use Timeline Sight on the garden - look only"],
+     "reward": "Story. The garden gate, left open for the next gardener.",
+     "expires_note": "The garden gate is open in S4; a seedling still grows in the window box in S5."},
+    {"id": "Q_S5_CLOCK", "chain": "World", "name": "The Clock",
+     "giver": "The clockmaker, Downtown clock tower", "available_in": ["S5"],
+     "summary": "The clock tower has been silent since the night the wall "
+                "went up. A gear, a key, and one winding - the first tick "
+                "in years.",
+     "objectives": ["Reach the clock tower in Downtown",
+                    "Collect a gear and a key",
+                    "Wind the clock, and watch the face from the square"],
+     "reward": "Story. The clock face, lit, and the city keeping its time again.",
+     "expires_note": "The clock face is lit in S5; the city keeps its time again."},
 ]
 
 

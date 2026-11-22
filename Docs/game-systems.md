@@ -381,8 +381,8 @@ as collectibles in the module. RV3B.6 reports the shot, never stages it. One new
 mock rivers 117 actors, 0 failures); RV3/RV4 reuse the robbery-night
 and lab maps. Director `rivers_runtime.py` mirrors
 `anchors_runtime.py` (Slate tick, stealth resets to checkpoint,
-never death). Counts: 832 beats in the data (788 campaign + 44
-rivers interludes), 207 subtitled, 195 VO beats / 391 lines. Test
+never death). Counts: 868 beats in the data (824 campaign + 44
+rivers interludes), 213 subtitled, 201 VO beats / 403 lines. Test
 cases RV-01–RV-05, RV2-01–RV2-06 and RV3-01–RV3-06 in `Docs/qa-playtest.md`, all
 NOT RUN.
 
@@ -402,7 +402,7 @@ walk never changes the ending — it reads the save:
 - **JE.8 The Known Face** — dialogue, 2 tone-only options; variant
   when `squad_knows_josh` (the Squad saw his face in a historic
   quest), default otherwise. Subtitled and VO-covered like every
-  other dialogue beat (207 subtitled / 195 VO total).
+  other dialogue beat (213 subtitled / 201 VO total).
 - **JE.9 The Unveiling, Again** — the Echo, unveiled by Josh.
 
 **9 ending lenses** in priority order (`ending_for(gs)` is
@@ -615,8 +615,8 @@ triggers, 5 maps (312 actors, 0 failures), the observation-only rule
 (no ripple, no chapter set, no timeline move — enforced by the
 validator), the A3B.7 fixed-point snap-back (+25 headache), 33 Echoes
 / 10 Ledger pages / 24 journals / 30 conversations at that point
-(55 Echoes / 10 Ledger pages / 44 journals / 64 conversations after
-the Josh-deepening-4 sprint, Nov 22, 2026), and 4 more hub
+(64 Echoes / 10 Ledger pages / 53 journals / 68 conversations after
+the hub-deepening-4 sprint, Nov 22, 2026), and 4 more hub
 quests (Two Dads, Survivors, Recruit the March, The Boxed-In).
 
 **Not verified here, needs the laptop:** that the Unreal API names used
@@ -695,10 +695,10 @@ Full plan: `Docs/audio-menus-accessibility.md`.
   school_bell, keyboard_typing, rainforest_birds, forest_wind,
   night_village; + 1 footstep event: footstep_leaves (leaf litter, no file
   yet)), mix ducking (dialogue −12 dB / −6 dB), VO
-  placeholders for all 190 dialogue beats + 5 encounter barks (195
+  placeholders for all 196 dialogue beats + 5 encounter barks (201
   beats total; no recording exists), 6 audio Blueprints. The VO
   *script* (`vo_script.py`, `Docs/vo-script.md`) writes full spoken
-  lines for all 195 beats (391 lines; scripted, no recording).
+  lines for all 201 beats (403 lines; scripted, no recording).
   **22 audio files are actually on disk**
   (`Content/ECHO/Imported/Audio/Wikimedia/`, public domain,
   SHA-1 verified): rain + thunder (60 s), applause (17 s), slow

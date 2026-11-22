@@ -378,7 +378,7 @@ def autosave(gs, directory):
 def journal_pages(gs):
     """The Journal's tabs, each a list of {id, title, text, found}."""
     echoes = [{"id": e[0], "title": e[1], "text": e[5], "found": ("echo_%s" % e[0]) in gs.flags}
-              for e in CX.ECHOES + CX.HUB_ECHOES + CX.HUB2_ECHOES + CX.HUB3_ECHOES + CX.DEEPEN4_ECHOES + CX.HISTORIC_ECHOES + CX.DETAIL4_ECHOES]
+              for e in CX.ECHOES + CX.HUB_ECHOES + CX.HUB2_ECHOES + CX.HUB3_ECHOES + CX.HUB4_ECHOES + CX.DEEPEN4_ECHOES + CX.HISTORIC_ECHOES + CX.DETAIL4_ECHOES]
     # A Ledger page is "found" when it has been read (flag ledger_<state>,
     # set by CX.read_ledger); the current state's page is always readable.
     ledger = [{"id": sid, "title": page[0], "text": page[1],
@@ -396,6 +396,9 @@ def journal_pages(gs):
               + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
                   "found": ("journal_%s" % j[0]) in gs.flags}
                  for j in CX.HUB3_JOURNALS]
+              + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
+                  "found": ("journal_%s" % j[0]) in gs.flags}
+                 for j in CX.HUB4_JOURNALS]
               + [{"id": j[0], "title": "Josh's field note — ch. %s" % j[1], "text": j[4],
                   "found": ("journal_%s" % j[0]) in gs.flags}
                  for j in CX.DETAIL4_JOURNALS]
@@ -714,12 +717,12 @@ def validate_menus():
     pages = journal_pages(GS.GameState())
     if set(pages) != {"echoes", "ledger", "rivers_journals", "field_notes", "conversations", "erased"}:
         errors.append("journal tabs are %s" % sorted(pages))
-    if len(pages["echoes"]) != len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.HUB2_ECHOES) + len(CX.HUB3_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES) + len(CX.DETAIL4_ECHOES):
-        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.HUB2_ECHOES) + len(CX.HUB3_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES) + len(CX.DETAIL4_ECHOES)))
+    if len(pages["echoes"]) != len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.HUB2_ECHOES) + len(CX.HUB3_ECHOES) + len(CX.HUB4_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES) + len(CX.DETAIL4_ECHOES):
+        errors.append("journal echoes are %d, expected %d" % (len(pages["echoes"]), len(CX.ECHOES) + len(CX.HUB_ECHOES) + len(CX.HUB2_ECHOES) + len(CX.HUB3_ECHOES) + len(CX.HUB4_ECHOES) + len(CX.DEEPEN4_ECHOES) + len(CX.HISTORIC_ECHOES) + len(CX.DETAIL4_ECHOES)))
     if len(pages["ledger"]) != len(CX.LEDGER_PAGES):
         errors.append("journal ledger pages are %d, expected %d" % (len(pages["ledger"]), len(CX.LEDGER_PAGES)))
-    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS):
-        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS)))
+    if len(pages["rivers_journals"]) != len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS):
+        errors.append("journal rivers journals are %d, expected %d" % (len(pages["rivers_journals"]), len(CX.JOURNALS) + len(CX.HUB_JOURNALS) + len(CX.HUB2_JOURNALS) + len(CX.HUB3_JOURNALS) + len(CX.HUB4_JOURNALS) + len(CX.ANCHOR_NOTES) + len(CX.HISTORIC_NOTES) + len(CX.DETAIL4_JOURNALS)))
     from .systems_deep import JOURNAL_DEEP
     if len(pages["field_notes"]) != len(JOURNAL_DEEP):
         errors.append("journal field notes are %d, expected %d" % (len(pages["field_notes"]), len(JOURNAL_DEEP)))

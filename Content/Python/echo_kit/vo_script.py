@@ -52,6 +52,9 @@ VO_SPEAKERS = {
     # hub quest givers.
     "Sign Painter", "Stallholder", "Bridge Keeper", "Wire-Runner",
     "Shopkeeper", "Archivist",
+    # Hub deepening 4 (Nov 22, sprint 7 of the third 10): the six new
+    # hub quest givers.
+    "Florist", "Photographer", "Doctor", "Baker", "Gardener", "Clockmaker",
     # Josh deepening 4 (Nov 22, sprint 5 of the third 10): mom.
     "Mom",
     # Trials deepening 4 (Nov 22, sprint 6 of the third 10): the
@@ -1178,6 +1181,72 @@ VO_SCRIPT.update({
          "status": SCRIPTED},
     ],
 })
+
+# Hub deepening 4 (Nov 22, sprint 7 of the third 10): the six new B5
+# dialogues — 6 beats, 12 lines, scripted, no recording.
+VO_SCRIPT.update({
+    "Q_S0_FLOWERS.B5": [
+        {"line_id": "Q_S0_FLOWERS.B5.1", "speaker": "Florist",
+         "text": "The lilies were Isabella's. She bought them every Friday, and I kept growing them after she was gone, because somebody had to.",
+         "direction": "Quiet, tying the bouquet. The lilies are the only thing she has left of her.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S0_FLOWERS.B5.2", "speaker": "Florist",
+         "text": "The roses are for the hall. A gala needs roses, even a gala that ends the way this one does.",
+         "direction": "Wrapping the roses. She does not look up from the stems.",
+         "status": SCRIPTED},
+    ],
+    "Q_S1_PHOTOS.B5": [
+        {"line_id": "Q_S1_PHOTOS.B5.1", "speaker": "Photographer",
+         "text": "The gala photo is the last picture of the city before the wall. I print it because somebody has to remember what it looked like.",
+         "direction": "Holding the print up to the red light. The city in the picture is already gone.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S1_PHOTOS.B5.2", "speaker": "Photographer",
+         "text": "The march negative is the first picture of the city after. I keep it in the drawer. Some pictures you do not print until the city is ready for them.",
+         "direction": "Closing the drawer. He keeps the negative where the patrol cannot find it.",
+         "status": SCRIPTED},
+    ],
+    "Q_S2_DOCTOR.B5": [
+        {"line_id": "Q_S2_DOCTOR.B5.1", "speaker": "Doctor",
+         "text": "I stay because nobody else will. The harbour has no hospital. It has me. That is not enough, but it is what there is.",
+         "direction": "Washing her hands. She has said this before, to people who did not stay.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S2_DOCTOR.B5.2", "speaker": "Doctor",
+         "text": "The supplies come from the market. From people who give a little and pretend it is nothing. It is not nothing. It is everything.",
+         "direction": "Counting bandages. Every one of them came from somebody's pocket.",
+         "status": SCRIPTED},
+    ],
+    "Q_S3_BAKER.B5": [
+        {"line_id": "Q_S3_BAKER.B5.1", "speaker": "Baker",
+         "text": "The bread is for the people hiding upstairs. They cannot go to the market, so the market comes to them, one loaf at a time.",
+         "direction": "Sliding the loaves into the oven. The people upstairs are listening.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S3_BAKER.B5.2", "speaker": "Baker",
+         "text": "The oven has been lit since before the wall. I keep it lit because a dark bakery is a bakery that has given up. This one has not.",
+         "direction": "Feeding the fire. The oven has not gone out in years.",
+         "status": SCRIPTED},
+    ],
+    "Q_S4_GARDENER.B5": [
+        {"line_id": "Q_S4_GARDENER.B5.1", "speaker": "Gardener",
+         "text": "I plant because the city will need a garden when it comes back. Somebody has to keep the ground ready. That somebody is me.",
+         "direction": "Kneeling in the soil. The garden is the only green thing left in the city.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S4_GARDENER.B5.2", "speaker": "Gardener",
+         "text": "The boy was my son. He watered the rows every morning. I plant them still, because the rows remember him even when the city does not.",
+         "direction": "Touching the soil where his son used to kneel. He does not cry. He plants.",
+         "status": SCRIPTED},
+    ],
+    "Q_S5_CLOCK.B5": [
+        {"line_id": "Q_S5_CLOCK.B5.1", "speaker": "Clockmaker",
+         "text": "The clock is the city's memory. It stopped the night the wall went up, and it starts again today. A city that keeps its time is a city that is alive.",
+         "direction": "Watching the hands move. The first tick in years.",
+         "status": SCRIPTED},
+        {"line_id": "Q_S5_CLOCK.B5.2", "speaker": "Clockmaker",
+         "text": "The hands were bent. I straightened them myself. They point to the hour now, and the hour is the one we are living in.",
+         "direction": "Polishing the glass. The clock face is lit for the first time in years.",
+         "status": SCRIPTED},
+    ],
+})
+
 VO_SCRIPT.update({
     "Q_FAR_POSTERS.B5": [
         {"line_id": "Q_FAR_POSTERS.B5.1", "speaker": "Josh",

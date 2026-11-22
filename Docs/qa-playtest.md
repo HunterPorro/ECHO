@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 788 beats total —
-intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 194,
-anchors 52, historic 212, rescue 11, epilogue 6. 64 quests (39 hub + 25 historic).
-207 subtitled, 195 VO beats / 391 lines (scripted, no recording).
+Counts (Nov 22, 2026, all validated offline): 824 beats total —
+intro 33, Trial 1 20, Trials 2–7 129, Josh arc 131, hub quests 230,
+anchors 52, historic 212, rescue 11, epilogue 6. 70 quests (45 hub + 25 historic).
+213 subtitled, 201 VO beats / 403 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -164,7 +164,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | EL4-05 | Full-campaign walk ending is still The Witness (main path only) | The three new lens flags sit on the SECOND option of their beats, so the first-option walk earns none of them; the ending is unchanged by this sprint | NOT RUN |
 | EL4-06 | Slice-3 cold walk ending is still The Quiet Return | The cold walk takes first options only, so it earns none of the three new lenses; it still earns only `quiet_return` | NOT RUN |
 
-### Hub + side quests — 59 quests (39 hub + 20 historic), 194 quest beats, map L_Hub_Lakemont
+### Hub + side quests — 70 quests (45 hub + 25 historic), 230 quest beats, map L_Hub_Lakemont
 | # | Case | How | Status |
 |---|---|---|---|
 | H-01 | Quest list: `D.quests()` shows all 47 with availability by state | Check a quest in the wrong state shows as expired/erased, not available | NOT RUN |
@@ -197,6 +197,14 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD3-04 | Hub deepening 3 encounters: 8 new (painter, market crier, ferry singer, bridge lamp, radio listener, night watch, reader, returner) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
 | HD3-05 | Hub deepening 3 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_gold_banner` in S1, read `hub3_note_archive` at ch. E, open `hub3_talk_archivist` in S5; check the Journal shows 55 Echoes / 44 journals / 58 conversations | NOT RUN |
 | HD3-06 | Hub deepening 3 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 171 beats / 343 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+
+| HD4-01 | Hub deepening 4 quests: 6 new, 6 beats each | Play Q_S0_FLOWERS, Q_S1_PHOTOS, Q_S2_DOCTOR, Q_S3_BAKER, Q_S4_GARDENER, Q_S5_CLOCK end to end; check each has 6 beats and the hub consequence lands in the next state | NOT RUN |
+| HD4-02 | Hub deepening 4 quests are one per era | Check Q_S0_FLOWERS is S0-only, Q_S1_PHOTOS S1-only, Q_S2_DOCTOR S2-only, Q_S3_BAKER S3-only, Q_S4_GARDENER S4-only, Q_S5_CLOCK S5-only; the baker is the only FAR chain quest | NOT RUN |
+| HD4-03 | Hub deepening 4 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`flowers_asked_lilies`, `photos_asked_gala`, `doctor_asked_stay`, `baker_asked_bread`, `gardener_asked_plant`, `clock_asked_clock`) and the follow-up line prints | NOT RUN |
+| HD4-04 | Hub deepening 4 encounters: 8 new (flower seller, darkroom boy, ferryman's wife, clinic nurse, baker's boy, wall watcher, rooftop lookout, clockmaker's apprentice) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
+| HD4-05 | Hub deepening 4 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub4_lily` in S1, read `journal_hub4_key` at ch. E, open `conv_hub4_florist` in S0; check the Journal shows 64 Echoes / 53 journals / 68 conversations | NOT RUN |
+| HD4-06 | Hub deepening 4 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 201 beats / 403 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 52 beats, 5 maps
 | # | Case | How | Status |

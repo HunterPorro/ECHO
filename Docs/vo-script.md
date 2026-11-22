@@ -38,7 +38,7 @@ claims a recording exists, and the validator enforces that.
 | Anchors | A2B.5, A2B.7c, A2B.7d, A2B.7f, A2B.7h, A3B.4, A3B.6d, A3B.6f, A3B.6h, A4B.6, A4B.7b, A4B.7d, A4B.7f, A4B.7h | 28 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
 | Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3, RV6B.3, RV6B.5 | 14 |
-| Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_RECRUIT.B5, Q_HUB_RESCUE.B5, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_LAB_SEWER.B3, Q_S0_BANNERS.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S1_MARKET.B5, Q_S2_BRIDGE.B5, Q_S2_SHELTER.B5, Q_S3_CARAVAN.B2, Q_S3_CARAVAN.B5, Q_S3_CHECKPOINT.B5, Q_S3_PRINT.B5, Q_S3_WIRE.B5, Q_S4_SHOP.B5, Q_S4_WINDOW.B5, Q_S5_ARCHIVE.B5, Q_S5_LIBRARY.B5 | 64 |
+| Side quests | Q_FAR_CONVOY.B2, Q_FAR_POSTERS.B5, Q_FAR_WALL.B5, Q_HUB_RECRUIT.B2, Q_HUB_RECRUIT.B5, Q_HUB_RESCUE.B5, Q_HUB_SURVIVORS.B2, Q_LAB_CAMPUS.B5, Q_LAB_COURIER.B5, Q_LAB_GHOST.B5, Q_LAB_HARBOR.B5, Q_LAB_MEDIC.B5, Q_LAB_SEWER.B3, Q_S0_BANNERS.B5, Q_S0_FLOWERS.B5, Q_S0_GALA.B5, Q_S0_INVESTOR.B2, Q_S0_TIPLINE.B1, Q_S0_WITMORE.B3, Q_S1A_FAMILIES.B2, Q_S1_FERRY.B5, Q_S1_MARKET.B5, Q_S1_PHOTOS.B5, Q_S2_BRIDGE.B5, Q_S2_DOCTOR.B5, Q_S2_SHELTER.B5, Q_S3_BAKER.B5, Q_S3_CARAVAN.B2, Q_S3_CARAVAN.B5, Q_S3_CHECKPOINT.B5, Q_S3_PRINT.B5, Q_S3_WIRE.B5, Q_S4_GARDENER.B5, Q_S4_SHOP.B5, Q_S4_WINDOW.B5, Q_S5_ARCHIVE.B5, Q_S5_CLOCK.B5, Q_S5_LIBRARY.B5 | 70 |
 | Historic quests | H1B.5, H1B.7b, H2B.4, H2B.5, H3B.5, H3B.7b, H4B.4, H4B.5, H5B.4, H5B.5, H5B.7b, H6B.5, H7B.5, H8B.5, H9B.5, H10B.5, H11B.5, H12B.5, H13B.5, H14B.5, H15B.5, H16B.5, H17B.5, H18B.5, H19B.5, H20B.5 | 52 |
 | Rescue anchors | R1B.2, R2B.2 | 4 |
 | Rivers interludes | RV1B.3, RV2B.2, RV3B.4, RV4B.3, RV5B.3, RV6B.3, RV6B.5 | 14 |
@@ -49,6 +49,7 @@ same shape as the first 40, plus the 6 hub-deepening-2 dialogue beats
 (12 lines) scripted in the same shape, plus the 5 lab / FAR
 deepening 2 dialogue beats (10 lines) scripted in the same shape,
 plus the 6 hub-deepening-3 dialogue beats (12 lines) scripted in
+the same shape, plus the 6 hub-deepening-4 dialogue beats (12 lines) scripted in
 the same shape, plus the 2 Rivers deepening 2 dialogue beats
 (4 lines) scripted in the same shape.
 The validator enforces coverage: any

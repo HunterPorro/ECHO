@@ -6,10 +6,10 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 6 of the third 10):**
-55 local commits, nothing pushed via git. 788 campaign beats (832 in
-the data with the 44 Rivers interludes), 64 quests, 207 subtitled,
-195 VO beats / 391 lines (scripted only — no recording exists).
+**Current state (Nov 22, 2026, after sprint 7 of the third 10):**
+56 local commits, nothing pushed via git. 824 campaign beats (868 in
+the data with the 44 Rivers interludes), 70 quests, 213 subtitled,
+201 VO beats / 403 lines (scripted only — no recording exists).
 90 sourced assets / 24 models / 12 HDRIs on disk under
 `Content/ECHO/Imported/` (~355 MB), catalogue 23/24. Three vertical
 slices, a full-campaign walk (190 beats), 54 combat encounters,
@@ -25,7 +25,7 @@ All offline validators pass; every QA case (361) is NOT RUN.
   were written against 5.8).
 - A Windows or Mac laptop with a GPU. The project is ~345 MB of
 imported assets plus the repo; a full lighting bake of the hub
-  (`L_Hub_Lakemont`, 786 mock actors, budget 850) is the heaviest
+  (`L_Hub_Lakemont`, 900 mock actors, budget 950) is the heaviest
   single step.
 - Git. Python 3 (for the offline validators only — the editor runs
   its own Python).
@@ -189,7 +189,7 @@ one unblocks the next:
 | slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 55 beats, 2 maps | VS2-01–VS2-12, CE-01–CE-08 (combat) |
 | slice3 | `ECHO_STAGES=slice3 python echo_build_all.py` | Miami 1989 finale + epilogue walk, 30 beats, 4 maps | VS3-01–VS3-12 |
 | trials | `ECHO_STAGES=trials python echo_build_all.py` | Trials 2–7, 129 beats, 6 maps | deepen3_validate pins + mock_run trials |
-| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 39 hub quests | SC-01–SC-06 (side chains) |
+| hub | `ECHO_STAGES=hub python echo_build_all.py` | Lakemont hub, 45 hub quests | SC-01–SC-06 (side chains) |
 | anchors | `ECHO_STAGES=anchors python echo_build_all.py` | Anchors A2–A4, 52 beats | AD2-01–AD2-06 |
 | historic | `ECHO_STAGES=historic python echo_build_all.py` | H1–H25, 212 beats | HS-01–HS-09 |
 | rivers | `ECHO_STAGES=rivers python echo_build_all.py` | Rivers interludes RV1–RV6, 44 beats | RV-01–RV-05, RV2-01–RV2-06 |
@@ -247,10 +247,10 @@ without a note in `COOPER_BUILD_NOTES.md` saying why.
 | Validator | What it guards |
 |---|---|
 | `echo_validate.py` | Everything: intro, Trial 1, handoffs, ripple, quests, hub, dialogue, puzzles, patrols, lighting, vehicles, Josh, trials, save, HUD, ladder, levels, anchors, Rivers, historic, NPC AI, ambient, side content, rescue, collectibles, traversal, set pieces, packaging, audio, menus, accessibility, epilogue, slices 1–3, side deepening, campaign walk, combat deep, performance, graphics detail 1/3/4, unreal ready |
-| `intro_validate.py` | Intro: 33 beats, 39 triggers, 64 quests, 10 timeline states |
+| `intro_validate.py` | Intro: 33 beats, 39 triggers, 70 quests, 10 timeline states |
 | `deepen3_validate.py` | Trials 2–7: 129 beats, chapter order, dialogue flags, puzzles, patrols, lighting, combat/traversal, mock_run trials |
-| `audit6.py` | Counts vs docs (campaign 788, subtitled 207, VO 195), performance budgets, doc-count claims |
-| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 786, josh 647, intro 288, design 137, trial1 617, all 492, anchors 369, historic 1522, rivers 142) |
+| `audit6.py` | Counts vs docs (campaign 824, subtitled 213, VO 201), performance budgets, doc-count claims |
+| `mock_run.py` | Simulated spawns per stage: 0 failures, actor counts per stage (trials 590, hub 900, josh 647, intro 288, design 137, trial1 617, all 492, anchors 369, historic 1522, rivers 142) |
 
 **A QA case fails in PIE** — first check the beat's trigger volume
 exists on the right map (`mock_run.py <stage>` prints per-beat
@@ -272,7 +272,7 @@ to the generated material and warns. Find the key in
 uncomment its override line before the instance exists.
 
 **The build is slow** — bake lighting per map, not all maps at
-once; the hub is the heaviest map (786 actors, budget 850).
+once; the hub is the heaviest map (900 actors, budget 950).
 
 ## 9. First real screenshot
 

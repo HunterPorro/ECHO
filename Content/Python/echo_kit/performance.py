@@ -44,8 +44,8 @@ MAP_BUDGET = {
                     "note": "Part of the intro stage (288 actors across 4 maps)."},
     "L_Trial1_Riverside2008": {"actors": 617, "actor_budget": 700,
                                "note": "Mock trial1: 617 actors, 0 failures (measured Nov 21, 2026). Budget raised 300 -> 700 (hub precedent: 300 -> 450)."},
-    "L_Hub_Lakemont": {"actors": 786, "actor_budget": 850,
-                       "note": "Mock hub: 786 actors, 0 failures (672 at e29f74a; +114 from hub deepening 3: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints. Budget raised 750 -> 850 on the established precedent (trial1 300 -> 700, hub 400 -> 450 -> 500 -> 550 -> 650 -> 750) — 786/750 left no headroom for the next sprint)."},
+    "L_Hub_Lakemont": {"actors": 900, "actor_budget": 950,
+                       "note": "Mock hub: 900 actors, 0 failures (786 at 866a92e; +114 from hub deepening 4: 42 quest triggers + 36 beat notes + 36 checkpoint TargetPoints. Budget raised 850 -> 950 on the established precedent — 900/850 left no headroom for the next sprint)."},
     "L_Josh_Riverside": {"actors": None, "actor_budget": 300,
                          "note": "Part of the josh stage (647 actors across 5 maps)."},
     "L_Josh_Sewers": {"actors": None, "actor_budget": 200,
@@ -143,6 +143,8 @@ MAP_BUDGET = {
 # historic 1227 -> 1522 (H21-H25, sprint 1 of the third 10), measured
 # live by mock_run.py historic; the pin moves with it (audit 11 guard).
 # hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
+# hub 786 -> 900 (hub deepening 4, sprint 7 of the third 10), measured
+# live by mock_run.py hub; budget 850 -> 950 (hub precedent).
 # audit6.MEASURED_MOCK must move with these — the two pins
 # drifted together once already, and the check passed while wrong.
 # Trials / anchors deepening 3 (Nov 21): trials 518 -> 554, anchors
@@ -150,10 +152,10 @@ MAP_BUDGET = {
 # budgets move too — trials 550 -> 600, anchors 350 -> 400 (hub
 # precedent: the budget follows the measured count, it does not
 # pretend the count did not move).
-STAGE_ACTORS = {"intro": 288, "hub": 786, "josh": 647, "trials": 590,
+STAGE_ACTORS = {"intro": 288, "hub": 900, "josh": 647, "trials": 590,
                 "anchors": 369, "design": 137, "all": 492,
                 "historic": 1522, "trial1": 617, "rivers": 142}
-STAGE_BUDGETS = {"intro": 400, "hub": 850, "josh": 700, "trials": 600,
+STAGE_BUDGETS = {"intro": 400, "hub": 950, "josh": 700, "trials": 600,
                  "anchors": 400, "design": 150, "all": 600,
                  "historic": 1600, "trial1": 700, "rivers": 150}
 

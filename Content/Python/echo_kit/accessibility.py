@@ -73,6 +73,12 @@ SPEAKERS = {
     "Q_S3_WIRE.B5": "Wire-Runner",
     "Q_S4_SHOP.B5": "Shopkeeper",
     "Q_S5_ARCHIVE.B5": "Archivist",
+    "Q_S0_FLOWERS.B5": "Florist",
+    "Q_S1_PHOTOS.B5": "Photographer",
+    "Q_S2_DOCTOR.B5": "Doctor",
+    "Q_S3_BAKER.B5": "Baker",
+    "Q_S4_GARDENER.B5": "Gardener",
+    "Q_S5_CLOCK.B5": "Clockmaker",
     # Josh arc.
     "J08.5": "Squad Leader", "J09.1": "Dylan", "J09.3": "Ava",
     "J10.8": "Squad Medic", "J11.3": "FAR Leader", "J12.3": "FAR Leader",
@@ -178,6 +184,12 @@ SUBTITLE_STYLE = {
                         "Sign Painter": "#E8B060", "Stallholder": "#A0D8A0",
                         "Bridge Keeper": "#E8C8A0", "Wire-Runner": "#A0D8A0",
                         "Shopkeeper": "#E8C8A0", "Archivist": "#C9A227",
+                        # Hub deepening 4 speakers (Nov 22, sprint 7
+                        # of the third 10; colours reuse values
+                        # already used for other speakers).
+                        "Florist": "#E8A0A0", "Photographer": "#B0B0B0",
+                        "Doctor": "#9AC8E8", "Baker": "#E8C8A0",
+                        "Gardener": "#A0D8A0", "Clockmaker": "#C9A227",
                         "Squad Leader": "#B0C8D8", "Squad Medic": "#B0C8D8",
                         "Councilman": "#D8C8A0", "Unit 14": "#B0C8D8",
                         "Tip Caller": "#D8D8A0", "Investor": "#C9A227",

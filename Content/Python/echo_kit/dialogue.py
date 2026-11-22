@@ -959,6 +959,56 @@ CHOICE_EFFECTS = {
         "flag": "archive_asked_file",
         "followup": "He tells you the file remembers a fire, and a boy saved from it.",
     },
+
+    ("Q_S0_FLOWERS.B5", "ask_lilies"): {
+        "flag": "flowers_asked_lilies",
+        "followup": "She tells you the lilies were Isabella's, and she kept growing them after she was gone.",
+    },
+    ("Q_S0_FLOWERS.B5", "ask_roses"): {
+        "flag": "flowers_asked_roses",
+        "followup": "She tells you the roses are for the hall — a gala needs roses, even one that ends the way this one does.",
+    },
+    ("Q_S1_PHOTOS.B5", "ask_gala"): {
+        "flag": "photos_asked_gala",
+        "followup": "He tells you the gala photo is the last picture of the city before the wall.",
+    },
+    ("Q_S1_PHOTOS.B5", "ask_march"): {
+        "flag": "photos_asked_march",
+        "followup": "He tells you the march negative stays in the drawer until the city is ready for it.",
+    },
+    ("Q_S2_DOCTOR.B5", "ask_stay"): {
+        "flag": "doctor_asked_stay",
+        "followup": "She tells you she stays because nobody else will.",
+    },
+    ("Q_S2_DOCTOR.B5", "ask_supplies"): {
+        "flag": "doctor_asked_supplies",
+        "followup": "She tells you the supplies come from people who give a little and pretend it is nothing.",
+    },
+    ("Q_S3_BAKER.B5", "ask_bread"): {
+        "flag": "baker_asked_bread",
+        "followup": "He tells you the bread is for the people hiding upstairs.",
+    },
+    ("Q_S3_BAKER.B5", "ask_oven"): {
+        "flag": "baker_asked_oven",
+        "followup": "He tells you the oven has been lit since before the wall, and he keeps it lit because a dark bakery has given up.",
+    },
+    ("Q_S4_GARDENER.B5", "ask_plant"): {
+        "flag": "gardener_asked_plant",
+        "followup": "He tells you he plants because the city will need a garden when it comes back.",
+    },
+    ("Q_S4_GARDENER.B5", "ask_boy"): {
+        "flag": "gardener_asked_boy",
+        "followup": "He tells you the boy was his son, and he plants the rows still because they remember him.",
+    },
+    ("Q_S5_CLOCK.B5", "ask_clock"): {
+        "flag": "clock_asked_clock",
+        "followup": "He tells you the clock is the city's memory — it stopped the night the wall went up, and it starts again today.",
+    },
+    ("Q_S5_CLOCK.B5", "ask_hands"): {
+        "flag": "clock_asked_hands",
+        "followup": "He tells you he straightened the hands himself, and they point to the hour now.",
+    },
+
     # Sprint 5 of the third 10 (Josh deepening 4): twenty effects, one
     # per option of the ten new Josh dialogue beats. Every flag is a
     # memory the present carries — none changes a trial outcome, a

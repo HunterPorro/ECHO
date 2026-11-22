@@ -4223,3 +4223,24 @@ AD4-06 in PIE (all NOT RUN); MetaHuman cast, Echo car mesh,
 weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ
 presets, VO recording. Everything in "Still needs the laptop"
 from §59 still stands.
+
+
+## §61 — Hub deepening 4 (Nov 22, 2026, sprint 7 of the third 10)
+
+**What changed:** 6 new hub quests, 6 beats each (36 beats) — Q_S0_FLOWERS (florist, plaza), Q_S1_PHOTOS (press photographer, darkroom), Q_S2_DOCTOR (doctor, harbour clinic), Q_S3_BAKER (FAR baker, Riverside bakery — FAR chain, +1 trust on completion), Q_S4_GARDENER (gardener, Riverside garden — B3 is Timeline Sight, looking only, like Q_S4_SHOP B3), Q_S5_CLOCK (clockmaker, Downtown tower). One per era, fictional Lakemont givers, hub consequences. Every B5 dialogue option sets a real flag (12 CHOICE_EFFECTS, like hub deepening 3, NOT tone-only). 8 new ambient encounters (50 → 58), once per state, no quest, no timeline move, no FAR trust. 12 new collectibles (4 Echoes, 4 field notes, 4 walk-and-talks). 6 new B5 dialogues scripted in vo_script.py (12 lines, no recording). Max FAR trust 20 → 21 (baker completes a FAR chain quest); trust-gated thresholds unchanged.
+
+**Counts after this tranche:** 824 campaign beats (868 in the data with the 44 Rivers interludes), 988 triggers, 70 quests (45 hub + 25 historic), 230 quest beats, 299 quest triggers, 213 subtitled, 201 VO beats / 403 lines, 196 dialogue beats / 396 options, 57 puzzles (unchanged), 88 patrols (unchanged), 58 ambient encounters, 64 Echoes / 10 Ledger / 53 journals / 68 conversations, hub mock 900 actors (budget 950; live mock_run hub: 299 TriggerBox + 242 TargetPoint + 230 Note + 122 StaticMeshActor + 4 PointLight + 1 PlayerStart + 1 SpotLight + 1 DirectionalLight, 0 failures). Full-campaign walk 190 beats, ending The Witness (unchanged — no new Josh beats, no new lenses). QA cases HD4-01–HD4-06 added, all NOT RUN — **367 distinct QA cases, all NOT RUN**.
+
+**Real bugs found while building (all fixed before commit):**
+1. Build script wrote the ambient encounters in a made-up schema (state/where, no npc/centre) — `validate_ambient` needs district/states/npc/centre. Rewrote all 8 in the real schema. Lesson: read the module's own validator before inventing a shape.
+2. HUB4_CONVERSATIONS used a 6-field shape; the shared layer unpacks 8 (id, companion, map, centre, states, expires, prompt, lines). Rewrote all 4 in the 8-field shape.
+3. HUB4_ECHOES / HUB4_JOURNALS used map "hub" — not in KNOWN_MAPS / MAP_BOUNDS. The hub map is QB.MAP_HUB ("L_Hub_Lakemont"). Fixed.
+4. validate_hub4_collectibles used KNOWN_MAPS (not defined in collectibles.py) and a one-arg _in_bounds — rewrote it as a mirror of validate_hub3_collectibles (MAP_BOUNDS, COMPANIONS, expiry, banned brands).
+5. Six new speakers had no subtitle colour — added Florist/Photographer/Doctor/Baker/Gardener/Clockmaker to accessibility.py, reusing existing values per the deepening-3 precedent.
+6. Two stale pins the content moved past: echo_validate._performance hub pin (786, 850) → (900, 950), and the S0 conversations pin (now two S0 talks: hub3_talk_painter + conv_hub4_florist). Both moved with the content, not around it.
+7. The build script's `\"` escapes inside a non-raw triple-quoted string were consumed, producing a SyntaxError in ambient.py — the encounters block is now a raw string. Lesson: any generated Python containing escaped quotes must be written as a raw string.
+8. Audit6 claim strings were re-typed from the summary, not read from the file — four reps failed on wrong anchors. Lesson: read the claim block before re-pinning it; the line numbers in the claims are approximate labels, the conditions are what matter.
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still open. Miami High name, save-Ava/Isabella branching untouched. No 1939 Germany content. No re-order or gating of ending lenses. No VO recorded.
+
+**Still needs the laptop:** push all local commits from his laptop (56 commits after this one, HEAD will be the deepening-4 commit; no push has ever succeeded from this VM, and the old bundle only covers through 80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle is due after the third batch, per Hunter Nov 22); play HD4-01–HD4-06 in PIE (all NOT RUN); MetaHuman cast, Echo car mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, MRQ presets, VO recording. Everything in "Still needs the laptop" from §60 still stands.
