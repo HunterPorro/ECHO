@@ -1,8 +1,8 @@
 # VO Script — ECHO
 
 Full spoken lines for the dialogue beats, scripted not recorded.
-Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 171 beats,
-343 lines — every VO beat in the game, scripted). Validator:
+Module: `Content/Python/echo_kit/vo_script.py` (`VO_SCRIPT`, 176 beats,
+353 lines — every VO beat in the game, scripted). Validator:
 `vo_script.validate_vo_script()`, wired into
 `echo_validate.py` as `_vo_script`.
 
@@ -27,7 +27,7 @@ voice, with a one-line direction for the actor:
 Every entry has status `scripted — no recording yet`. Nothing here
 claims a recording exists, and the validator enforces that.
 
-## Coverage — 171 beats, 343 lines (complete)
+## Coverage — 176 beats, 353 lines (complete)
 
 | Group | Beats | Lines |
 |---|---|---|

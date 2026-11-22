@@ -139,7 +139,7 @@ licence and its status: "to-pull".
 
 ## 3. Accessibility (`accessibility.py`)
 
-- **Subtitles — 183 beats:** all 166 dialogue beats (built from the
+- **Subtitles — 188 beats:** all 171 dialogue beats (built from the
   dialogue tables, with a named speaker per beat) + 21 narration
   captions (the 10 below are the original set — I03 scripted loss, B11
   snap-back, J08.4 Khan flash, J08.8 Isabella lives, J10.5 defib,

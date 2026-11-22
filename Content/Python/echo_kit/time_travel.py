@@ -181,6 +181,26 @@ ANCHORS = {
             "map": "L_Historic_Combahee1863", "chapter": "13b+",
             "summary": "Save Harriet Tubman and the Combahee landing. The raid is hers.",
             "unlocked_by": "13b"},
+    "H21": {"name": "1543, Frombork — Nicolaus Copernicus", "date": "1543",
+            "map": "L_Historic_Frombork1543", "chapter": "13b+",
+            "summary": "Save Copernicus and his De revolutionibus manuscript in the study.",
+            "unlocked_by": "13b"},
+    "H22": {"name": "1865, Brno — Gregor Mendel", "date": "1865",
+            "map": "L_Historic_Brno1865", "chapter": "13b+",
+            "summary": "Save Mendel and his pea records in the garden.",
+            "unlocked_by": "13b"},
+    "H23": {"name": "1885, Paris — Louis Pasteur", "date": "1885",
+            "map": "L_Historic_Paris1885", "chapter": "13b+",
+            "summary": "Save Pasteur and his rabies vaccine in the laboratory.",
+            "unlocked_by": "13b"},
+    "H24": {"name": "1960, Gombe — Jane Goodall", "date": "1960",
+            "map": "L_Historic_Gombe1960", "chapter": "13b+",
+            "summary": "Save Goodall and her field notes in the clearing.",
+            "unlocked_by": "13b"},
+    "H25": {"name": "1962, Silver Spring — Rachel Carson", "date": "1962",
+            "map": "L_Historic_SilverSpring1962", "chapter": "13b+",
+            "summary": "Save Carson and her Silent Spring manuscript in the study.",
+            "unlocked_by": "13b"},
 }
 
 # Fixed points (design doc ch. 5): interfering with one of these snaps
@@ -267,6 +287,16 @@ MICRO_RIPPLES = {
                              "In the present, the Lakemont library holds Newton's Principia — one law, for the apple and the Moon alike."),
     ("H20", "save_tubman"): ("saved_tubman",
                              "In the present, the Lakemont museum keeps a lantern from the Combahee — the night the river carried more than seven hundred people to freedom."),
+    ("H21", "save_copernicus"): ("saved_copernicus",
+                             "In the present, the Lakemont library holds Copernicus's De revolutionibus — the Earth moves, and the book says so."),
+    ("H22", "save_mendel"): ("saved_mendel",
+                             "In the present, the Lakemont library holds Mendel's paper — three to one, and the hidden trait, counted by hand."),
+    ("H23", "save_pasteur"): ("saved_pasteur",
+                             "In the present, the Lakemont library holds Pasteur's vaccine — the first rabies vaccine, and the boy lived."),
+    ("H24", "save_goodall"): ("saved_goodall",
+                             "In the present, the Lakemont library holds Goodall's field notes — the chimps make tools, and the notes say so."),
+    ("H25", "save_carson"): ("saved_carson",
+                             "In the present, the Lakemont library holds Carson's Silent Spring — the birds came back, and the book says so."),
 }
 
 
@@ -384,6 +414,9 @@ def validate_time_travel():
                             "L_Historic_Scutari1854", "L_Historic_Montgomery1955",
                             "L_Historic_Langley1962", "L_Historic_Prague1609",
                             "L_Historic_Lyme1823", "L_Historic_Downe1859",
-                            "L_Historic_Cambridge1687", "L_Historic_Combahee1863"):
+                            "L_Historic_Cambridge1687", "L_Historic_Combahee1863",
+                            "L_Historic_Frombork1543", "L_Historic_Brno1865",
+                            "L_Historic_Paris1885", "L_Historic_Gombe1960",
+                            "L_Historic_SilverSpring1962"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

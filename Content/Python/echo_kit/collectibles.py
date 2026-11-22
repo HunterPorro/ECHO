@@ -176,6 +176,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A prism, from the sill. White light goes in, and colour comes out."),
     ("echo_tubman_lantern", "A lantern, shuttered", "L_Historic_Combahee1863", (1000, 300, GROUND),
      ["S3"], "A lantern, shuttered. It signalled the boats, and the river carried them out."),
+    ("echo_copernicus_book", "A book, De revolutionibus, Frombork", "L_Historic_Frombork1543", (1000, 300, GROUND),
+     ["S3"], "A book, printed — the Earth moves, and it says so in print."),
+    ("echo_mendel_peas", "A pea pod, split open, Brno", "L_Historic_Brno1865", (1000, 300, GROUND),
+     ["S3"], "A pea pod, split open. Tall and short, three to one — the hidden trait, counted by hand."),
+    ("echo_pasteur_vial", "A vial, of weakened rabies, Paris", "L_Historic_Paris1885", (1000, 300, GROUND),
+     ["S3"], "A vial, of weakened rabies. Dried fourteen days, and a boy lived because of it."),
+    ("echo_goodall_grass", "A blade of grass, stripped, Gombe", "L_Historic_Gombe1960", (1000, 300, GROUND),
+     ["S3"], "A blade of grass, stripped. A chimpanzee's tool — the first one ever seen."),
+    ("echo_carson_feather", "A robin's feather, Silver Spring", "L_Historic_SilverSpring1962", (1000, 300, GROUND),
+     ["S3"], "A feather, from a robin. The birds came back — the book said they would."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -220,6 +230,16 @@ HISTORIC_NOTES = [
      "Josh, Cambridge: 'One law, for the apple and the Moon. Halley had to talk him into printing it, and the world has run on it ever since.'"),
     ("historic_note_20", "H20", "L_Historic_Combahee1863", (800, 0, GROUND),
      "Josh, Combahee: 'She scouted the river herself, and the boats came in on her lantern. The raid was hers. I only stopped the man who wanted to stop her.'"),
+    ("historic_note_21", "H21", "L_Historic_Frombork1543", (800, 0, GROUND),
+     "Josh, Frombork: 'He moved the Earth and put the Sun at the centre, and the Squad wanted the book. The book won.'"),
+    ("historic_note_22", "H22", "L_Historic_Brno1865", (800, 0, GROUND),
+     "Josh, Brno: 'He counted peas in their thousands, and the answer was three to one. The Squad wanted the notebook. The notebook won.'"),
+    ("historic_note_23", "H23", "L_Historic_Paris1885", (800, 0, GROUND),
+     "Josh, Paris: 'He held a needle no one had ever tried, and a boy lived. The Squad wanted the vial. The vial won.'"),
+    ("historic_note_24", "H24", "L_Historic_Gombe1960", (800, 0, GROUND),
+     "Josh, Gombe: 'A chimpanzee fished for termites with a blade of grass, and the world had to admit only humans do not make tools. The Squad wanted the notes. The notes won.'"),
+    ("historic_note_25", "H25", "L_Historic_SilverSpring1962", (800, 0, GROUND),
+     "Josh, Silver Spring: 'She counted the dead birds and wrote the book anyway, and the chemical companies called her a hysterical woman. The Squad wanted the manuscript. The manuscript won.'"),
 ]
 
 
@@ -278,8 +298,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 20:
-        errors.append("historic echoes are %d, expected 20" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 25:
+        errors.append("historic echoes are %d, expected 25" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -293,8 +313,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 20:
-        errors.append("historic notes are %d, expected 20" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 25:
+        errors.append("historic notes are %d, expected 25" % len(HISTORIC_NOTES))
     return errors
 
 

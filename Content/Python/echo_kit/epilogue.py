@@ -44,7 +44,9 @@ HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_turing", "saved_gutenberg", "saved_galileo",
                        "saved_nightingale", "saved_parks", "saved_johnson",
                        "saved_kepler", "saved_anning", "saved_darwin",
-                       "saved_newton", "saved_tubman")
+                       "saved_newton", "saved_tubman",
+                       "saved_copernicus", "saved_mendel", "saved_pasteur",
+                       "saved_goodall", "saved_carson")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -64,7 +66,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_anning": "Mary Anning (Lyme Regis, 1823)",
                       "saved_darwin": "Charles Darwin (Down House, 1859)",
                       "saved_newton": "Isaac Newton (Cambridge, 1687)",
-                      "saved_tubman": "Harriet Tubman (Combahee River, 1863)"}
+                      "saved_tubman": "Harriet Tubman (Combahee River, 1863)",
+                      "saved_copernicus": "Nicolaus Copernicus (Frombork, 1543)",
+                      "saved_mendel": "Gregor Mendel (Brno, 1865)",
+                      "saved_pasteur": "Louis Pasteur (Paris, 1885)",
+                      "saved_goodall": "Jane Goodall (Gombe, 1960)",
+                      "saved_carson": "Rachel Carson (Silver Spring, 1962)"}
 
 
 # ---------------------------------------------------------------------------
@@ -177,6 +184,11 @@ LIBRARY_LINES = {
     "saved_darwin": "The Origin is on the shelf — first printing, 1,250 copies, sold out on the day.",
     "saved_newton": "The Principia is on the shelf — one law, for the apple and the Moon alike.",
     "saved_tubman": "A lantern from the Combahee hangs by the door — the night the river carried more than seven hundred people to freedom.",
+    "saved_copernicus": "The De revolutionibus is on the shelf — the Earth moves, and the book says so.",
+    "saved_mendel": "Mendel's paper is on the shelf — three to one, and the hidden trait, counted by hand.",
+    "saved_pasteur": "Pasteur's vaccine is on the shelf — the first rabies vaccine, and the boy lived.",
+    "saved_goodall": "Goodall's field notes are on the shelf — the chimps make tools, and the notes say so.",
+    "saved_carson": "Silent Spring is on the shelf — the birds came back, and the book says so.",
 }
 
 

@@ -31,9 +31,9 @@ Rules, same as slices 1-2:
     flags. A cold save earns only the Quiet Return, and JE.5's
     library is empty — that is the honest outcome for a save that
     skipped the historic quests. validate_slice3() also runs a
-    SEEDED walk (all ten historic saves + squad_knows_josh + the
+    SEEDED walk (all twenty-five historic saves + squad_knows_josh + the
     1978 child + caravan + convoy) to prove JE.5 / JE.8 / ending_for
-    read the save: fifteen library lines, primary lens The Known Face.
+    read the save: twenty-five library lines, primary lens The Known Face.
 
 Gaps this slice found and fixed (see COOPER_BUILD_NOTES.md §26):
   GAP-5: the epilogue walk JE.4-JE.9 had NO in-editor driver. The
@@ -506,13 +506,13 @@ def validate_slice3():
 
     # 9. The seeded walk: every historic save + the Squad knowing Josh
     #    + the 1978 child + caravan + convoy — the epilogue reads the
-    #    save: fifteen library lines, primary lens The Known Face.
+    #    save: twenty-five library lines, primary lens The Known Face.
     try:
         seeded = walk_slice3(seed=SEED_FLAGS)
-        check(seeded["saved_count"] == 20,
-              "seeded walk saved %d, expected 20" % seeded["saved_count"])
-        check(seeded["library_lines"] == 20,
-              "seeded walk library lines are %d, expected 20" % seeded["library_lines"])
+        check(seeded["saved_count"] == 25,
+              "seeded walk saved %d, expected 25" % seeded["saved_count"])
+        check(seeded["library_lines"] == 25,
+              "seeded walk library lines are %d, expected 25" % seeded["library_lines"])
         check(seeded["ending_primary"] == "The Known Face",
               "seeded walk ending is %s, expected The Known Face" % seeded["ending_primary"])
         for lens in ("known_face", "remembered", "family", "caravan", "convoy"):

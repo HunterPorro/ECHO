@@ -3733,3 +3733,68 @@ unchanged (The Witness, per §42 — no lenses re-ordered or gated).
 and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
 Material Instances, lighting bake, first real screenshot.
 Everything in "Still needs the laptop" from §53 still stands.
+
+## §55 — Sprint 1 of the third 10: historic quests H21–H25 (Nov 22, 2026)
+
+Copernicus (Frombork 1543), Mendel (Brno 1865), Pasteur (Paris
+1885), Goodall (Gombe 1960), Carson (Silver Spring 1962). Same shape
+as H1–H20: field rig ch. 13b, Josh, 8 beats each, intervene
+`squad_knows_josh` vs distract `squad_blind`, micro-ripple only,
+never macro/fixed point, no child target (Meister is 9 and is never
+a target, never in danger on screen), no 1939 Germany. Dates/facts
+checked by web search before use; full plan in
+`Docs/historic-h21-h25-plan.md`. 5 greybox maps, 5 quests, 40 beats,
+50 triggers, 5 puzzles (link/order/pick/link/order), 5 Echoes + 5
+field notes, 5 epilogue save flags (seeded walk now earns 25 library
+lines), 8 new hub ambient encounters (42 → 50), 5 VO beats / 10 lines.
+
+Bugs found and fixed before commit (all caught by the validators or
+by `py_compile`, none shipped): the build script's `ins` helper was
+not idempotent — the anchor survives insertion, so re-running it
+duplicated blocks; recovered by resetting the tree to `f0c438e` and
+re-running a fixed script once (`/tmp/build_final.py`, which now
+checks text presence first and is reproducible from a clean tree).
+`epilogue.py` names landed after the dict's closing `}`; the
+`historic_levels.py` PROPS anchor split the H20 block (anchor was
+only its first line). `Q_HIST_PARIS` collided with H9's quest id →
+`Q_HIST_PARIS1885`. H23's hold trigger `TRG_H23_Vial` collided with
+its puzzle trigger — a dict dedupe swallowed one, hiding a
+TriggerBox; renamed `TRG_H23_Hold`, live historic mock 1521 → 1522,
+pin follows the live count (audit 11 guard). H24/H25 prop districts
+were swapped against their coordinates. `echo_validate._quests`
+`_hist_ch`, `audit6._HIST_MAP`, and `time_travel`'s anchor-map
+allowlist all needed the five new entries.
+
+Validator results (all green): `echo_validate.py` PASSED (all
+sections, campaign walk 178 beats ending The Witness, slices 1/2/3);
+`intro_validate.py` OK (33 beats, 39 triggers, 64 quests);
+`Kit/tools/mock_run.py` 0 failures on every target (historic 1522
+actors: 636 StaticMesh, 312 TargetPoint, 262 TriggerBox, 212 Note,
+50 PointLight, 25 PlayerStart, 25 DirectionalLight; 212 beats, 262
+triggers, 25 maps); `audit6.py` exit 0, 0 FIX / 18 notes;
+`py_compile` clean.
+
+**Counts after this tranche:** 758 campaign beats (802 in the data
+with the 44 Rivers interludes), 924 triggers, 64 quests (39 hub +
+25 historic), 171 dialogue beats / 346 options, 188 subtitled, 176
+VO beats / 353 lines, 55 puzzles, 16 traversal routes, 45 combat
+encounters, 9 weapons, 3 difficulty modes, 84 texture keys / 21
+models / 11 HDRIs. Journal 60 Echoes / 10 Ledger / 49 journals /
+58 conversations. Historic stage mock 1522 actors (budget 1600).
+**310 distinct QA cases, all NOT RUN** — no PASS / FAIL result has
+ever been recorded. Top 10 in-engine risks are in
+`Docs/qa-audit-11.md` §7 (a fresh audit is due after the third batch).
+
+**NOT decided here:** T1_LOOK untouched ("night"). Q1–Q10 still
+open. Miami High name, save-Ava/Isabella branching untouched.
+No 1939 Germany content. No VO recorded. The default ending is
+unchanged (The Witness, per §42 — no lenses re-ordered or gated).
+
+**Still needs the laptop:** push all local commits from his laptop
+(now 50 after this commit — the Nov 21 bundle covers only through
+80ef2d3, and its part links expire Nov 23, 07:26 UTC; a fresh bundle
+is due after the third batch, per Hunter Nov 22); import the
+84 assets, create the 84 Material Instances, build slice 1 first
+and run VS-01–VS-12 in PIE (all NOT RUN); MetaHumans, Echo car,
+Material Instances, lighting bake, first real screenshot.
+Everything in "Still needs the laptop" from §54 still stands.

@@ -334,6 +334,67 @@ TUBMAN_LANDINGS = {
     "ferry_dock": ("Ferry dock — watched, every night. Wrong landing.", False),
 }
 
+# H21B.4: Copernicus — link each observation of the sky to what it
+# proves. The observations are real (Mars walking backwards, the Sun
+# rising and setting, the seasons); the link is the puzzle: the Earth
+# moves, turns, and leans around the Sun (De revolutionibus, 1543).
+COPERNICUS_OBSERVATIONS = {
+    "retrograde": ("Observation 1 — Mars: it walks backwards in the sky, then forwards again", "earth_moves"),
+    "sunrise": ("Observation 2 — the Sun: it rises in the east and sets in the west, every day", "earth_turns"),
+    "seasons": ("Observation 3 — the seasons: the Sun stands higher in summer than in winter", "earth_tilts"),
+}
+COPERNICUS_PROOFS = {
+    "earth_moves": "Proof — the Earth moves around the Sun: that is why Mars walks backwards",
+    "earth_turns": "Proof — the Earth turns, once a day: that is why the Sun rises and sets",
+    "earth_tilts": "Proof — the Earth leans, as it goes around: that is why the year has seasons",
+    "earth_still": "Proof — the Earth stands still at the centre (a decoy: the sky says otherwise)",
+}
+
+# H22B.4: Mendel's ratio — place the 3 steps in order (cross the peas,
+# count the children, work out the ratio). The steps are the real shape
+# of the paper: read to the Natural History Society of Brno in 1865,
+# published 1866, ignored for thirty-five years.
+MENDEL_STEPS = [
+    ("step_cross", "1. Cross — the peas, tall and short, crossed by hand"),
+    ("step_count", "2. Count — the children, tall and short, counted in their thousands"),
+    ("step_ratio", "3. Work out — the ratio, three to one, and the hidden trait"),
+]
+
+# H23B.4: Pasteur's vials — pick the vial that is the vaccine. Only the
+# cord dried fourteen days, the weakest dose, is what he gives first
+# (July 6, 1885); the one-day cord is nearly full strength, and salt
+# water would do nothing at all. Joseph Meister is 9 and is never a
+# target — the Squad wants the vial, not the boy.
+PASTEUR_VIALS = {
+    "attenuated": ("The cord, dried fourteen days — the weakest dose, first. Correct.", True),
+    "strong": ("The cord, dried one day — nearly full strength. Wrong vial.", False),
+    "saline": ("Salt water — it would do nothing at all. Wrong vial.", False),
+}
+
+# H24B.4: Goodall's chimps — link each thing the chimps do to what it
+# proves. The observations are real (termite fishing, November 4, 1960;
+# grooming; meat sharing); the link is the puzzle: they make tools.
+GOODALL_OBSERVATIONS = {
+    "termite": ("Observation 1 — the termite mound: a chimpanzee strips a blade of grass and fishes with it", "chimps_make_tools"),
+    "grooming": ("Observation 2 — the grooming: two chimpanzees sit together, picking through each other's hair", "chimps_have_bonds"),
+    "sharing": ("Observation 3 — the meat: a chimpanzee shares what it caught, hand to hand", "chimps_share_food"),
+}
+GOODALL_PROOFS = {
+    "chimps_make_tools": "Proof — chimpanzees make tools: a blade of grass, stripped, is a tool",
+    "chimps_have_bonds": "Proof — chimpanzees keep their bonds: grooming is how they say it",
+    "chimps_share_food": "Proof — chimpanzees share food: meat, passed hand to hand",
+    "humans_only": "Proof — only humans make tools (a decoy: David Greybeard says otherwise)",
+}
+
+# H25B.4: Carson's silence — place the 3 steps in order (count the dead
+# birds, trace the poison, write the book). The steps are the real shape
+# of Silent Spring: published September 27, 1962.
+CARSON_STEPS = [
+    ("step_count", "1. Count — the dead birds, counted on the lawn"),
+    ("step_trace", "2. Trace — the poison, from the sprayer to the food chain"),
+    ("step_write", "3. Write — the book, Silent Spring, September 1962"),
+]
+
 # H2B.4a: the conspiracy, in pieces — link each flicker from H2B.3
 # (a dagger, a letter, a bell) to what it proves. The flickers are
 # H2B.3's own text; the links are the puzzle. The conspiracy is real
@@ -563,6 +624,16 @@ PUZZLES = {
               "prompt": "Link each observation to what it proves (3 links, any order)."},
     "H20B.4": {"type": "pick", "beat": "H20B.4",
               "prompt": "Pick the landing the boats can use. One landing is the right one."},
+    "H21B.4": {"type": "link", "beat": "H21B.4",
+              "prompt": "Link each observation of the sky to what it proves (3 links, any order)."},
+    "H22B.4": {"type": "order", "beat": "H22B.4",
+              "prompt": "Place the 3 steps of the work in order."},
+    "H23B.4": {"type": "pick", "beat": "H23B.4",
+              "prompt": "Pick the vial that is the vaccine. One vial is the right one."},
+    "H24B.4": {"type": "link", "beat": "H24B.4",
+              "prompt": "Link each thing the chimps do to what it proves (3 links, any order)."},
+    "H25B.4": {"type": "order", "beat": "H25B.4",
+              "prompt": "Place the 3 steps of the work in order."},
     "H2B.4a": {"type": "link", "beat": "H2B.4a",
                "prompt": "Link each piece of the conspiracy to what it proves (3 links, any order)."},
     "H5B.4a": {"type": "link", "beat": "H5B.4a",
@@ -612,6 +683,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H14B.4": (BOYCOTT_ROLES, BOYCOTT_OUTCOMES),
                  "H16B.4": (KEPLER_OBSERVATIONS, KEPLER_PROOFS),
                  "H19B.4": (NEWTON_OBSERVATIONS, NEWTON_PROOFS),
+                 "H21B.4": (COPERNICUS_OBSERVATIONS, COPERNICUS_PROOFS),
+                 "H24B.4": (GOODALL_OBSERVATIONS, GOODALL_PROOFS),
                  "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
@@ -622,6 +695,7 @@ ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAP
                   "H8B.4": ADA_PROGRAM, "RV4B.4": RIVERS_LAB_STEPS,
                   "H11B.4": PRINT_STEPS, "H15B.4": TRAJECTORY_STEPS,
                   "H18B.4": DARWIN_STEPS,
+                  "H22B.4": MENDEL_STEPS, "H25B.4": CARSON_STEPS,
                   "A3B.4a": NIGHT_SOUNDS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
@@ -629,6 +703,7 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H7B.4": LEONARDO_SKETCHES, "H10B.4": TURING_TABLES,
                  "H13B.4": NIGHTINGALE_DIAGRAMS,
                  "H17B.4": ANNING_FOSSILS, "H20B.4": TUBMAN_LANDINGS,
+                 "H23B.4": PASTEUR_VIALS,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
@@ -776,11 +851,12 @@ def validate_puzzles():
                        "H6B.4", "H7B.4", "H8B.4", "H9B.4", "H10B.4",
                        "H11B.4", "H12B.4", "H13B.4", "H14B.4", "H15B.4",
                        "H16B.4", "H17B.4", "H18B.4", "H19B.4", "H20B.4",
+                       "H21B.4", "H22B.4", "H23B.4", "H24B.4", "H25B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
                        "T2B.12f", "T5B.7e", "RV6B.4"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e/RV6B.4" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T5B.7e/RV6B.4" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

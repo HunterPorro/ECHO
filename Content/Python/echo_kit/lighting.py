@@ -46,7 +46,8 @@ DIRECTIONAL_LABELS = {"Overcast", "StreetMoon", "BridgeMoon", "MiamiSun",
                       "LibrarySun", "WorkshopSun", "StudySun", "ShedSun", "CollegeSun",
                       "TerraceMoon", "MainzSun", "RomeSun", "ScutariMoon",
                       "MontgomerySun", "LangleySun", "PragueSun", "LymeMoon",
-                      "DowneSun", "CambridgeSun1687", "CombaheeMoon"}
+                      "DowneSun", "CambridgeSun1687", "CombaheeMoon",
+                      "FromborkSun", "BrnoSun", "ParisSun", "GombeSun", "SilverSpringSun"}
 SPOT_LABELS = {"PortalCore", "WallFlood"}
 
 # Beat -> {light label: intensity multiplier}. Only beats that change
