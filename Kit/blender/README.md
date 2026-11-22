@@ -17,6 +17,10 @@ the free asset sites do not cover, and export FBX for Unreal.
 | `convoy_truck.py` | Death Squad convoy truck — 7.00 x 2.50 x 3.20 m boxy troop truck: chassis, cab with windshield slab, grille and front bumper, six wheels, roof light bar | `Content/ECHO/Imported/Blender/convoy_truck.fbx` |
 | `trophy_case.py` | Miami High 1989 hallway trophy case — 1.80 x 0.50 x 2.00 m: plinth, wood frame, glass front slab, three shelves of trophies | `Content/ECHO/Imported/Blender/trophy_case.fbx` |
 | `gala_podium.py` | Gala stage podium — 0.70 x 0.55 x 1.20 m: weighted base, tapered column, slanted reading top, front logo plate, mic head | `Content/ECHO/Imported/Blender/gala_podium.fbx` |
+| `wright_flyer.py` | Wright Flyer biplane, simplified — 6.00 m span (the real Flyer spanned 12.3 m; half-scale stand-in so it fits the greybox dune): two wings, struts, canard, rudder, two props | `Content/ECHO/Imported/Blender/wright_flyer.fbx` |
+| `telephone_box.py` | 1876 wall telephone box — 0.50 x 0.28 x 0.75 m: wooden box, slanted top, receiver hook, handset, crank | `Content/ECHO/Imported/Blender/telephone_box.fbx` |
+| `edison_lab_bench.py` | Edison lab bench with bulb rig — 2.00 x 0.80 x 0.90 m: bench top and legs, glass bulb sphere on a socket, two battery jars | `Content/ECHO/Imported/Blender/edison_lab_bench.fbx` |
+| `lunar_module_leg.py` | 1969 lunar module leg section — 2.20 m: ascent stage box, main leg at 30 degrees, secondary strut, footpad disc (leg lower end lands at z = 0.064, the footpad centre) | `Content/ECHO/Imported/Blender/lunar_module_leg.fbx` |
 
 ## How to run (on Hunter's computer, Blender installed)
 
@@ -31,6 +35,10 @@ blender --background --python Kit/blender/echo_car_body.py
 blender --background --python Kit/blender/convoy_truck.py
 blender --background --python Kit/blender/trophy_case.py
 blender --background --python Kit/blender/gala_podium.py
+blender --background --python Kit/blender/wright_flyer.py
+blender --background --python Kit/blender/telephone_box.py
+blender --background --python Kit/blender/edison_lab_bench.py
+blender --background --python Kit/blender/lunar_module_leg.py
 ```
 
 Each script prints `DONE <name> -> <path>` when the FBX is written.
@@ -63,6 +71,13 @@ with the nose/front at +Y, the trophy case with the glass front at
 at +Y). Rotate the actor on Z in the editor if a prop faces the wrong
 way — that is a placement choice, not a script bug.
 
+The four pass-10 props: the Wright Flyer faces +Y (nose/canard at
++Y, props at the rear); the telephone box faces +Y (receiver and
+crank on the front face); the lab bench faces +Y (bulb rig at the
+back edge, jars on top); the lunar module leg stands on the floor
+with the leg splaying toward +X — rotate on Z so the leg points
+away from the player path, it is a section, not a full lander.
+
 ## Honest status
 
 **These scripts have never run in Blender.** No Blender is installed
@@ -76,7 +91,9 @@ written against the Blender 4.x `bpy.ops.export_scene.fbx` call with
 argument — fix that argument, not the geometry.
 
 The props are simple greybox-plus geometry (boxes, cylinders, one
-torus, eight spheres) with bevel modifiers — good enough to dress
-the maps and to stand in until a final art pass. They are NOT
-textured: assign the sourced materials in Unreal (dark wood for the
-desk, painted metal for the lockers, glass for the dash screen).
+torus, nine spheres — the Edison bulb adds one — plus wing slabs
+and a bevelled nose on the Flyer and car body) with bevel modifiers
+— good enough to dress the maps and to stand in until a final art
+pass. They are NOT textured: assign the sourced materials in Unreal
+(dark wood for the desk, painted metal for the lockers, glass for the
+dash screen).

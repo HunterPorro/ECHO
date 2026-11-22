@@ -1,8 +1,8 @@
 """Sourced assets — what is actually on disk in Content/ECHO/Imported/.
 
 Generated from Content/ECHO/Imported/MANIFEST.json (Nov 21, 2026):
-102 Poly Haven CC0 texture keys + 30 Poly Haven CC0 FBX models + 14 Poly Haven
-CC0 HDRIs + in-repo derived textures (graphics passes 2-9). This module is the wiring record: every sourced
+108 Poly Haven CC0 texture keys + 33 Poly Haven CC0 FBX models + 15 Poly Haven
+CC0 HDRIs + in-repo derived textures (graphics passes 2-10). This module is the wiring record: every sourced
 file, the catalogue key it fills, its licence, and the /Game/... path
 it will have once Hunter imports it in Unreal Editor.
 
@@ -913,7 +913,62 @@ SOURCED_ASSETS = {'MI_ArtDeco_Tile': {'files': {'diff': 'Content/ECHO/Imported/P
                     'source': 'Poly Haven',
                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Diff',
                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Normal',
-                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Rough'}}}
+                                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Rough'}},
+ 'MI_Sand_Coast': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/coast_sand_01/coast_sand_01_diff_2k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/coast_sand_01/coast_sand_01_normal_2k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/coast_sand_01/coast_sand_01_rough_2k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'coast_sand_01',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Rough'}},
+ 'MI_Moon_Regolith': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/moon_01/moon_01_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/moon_01/moon_01_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/moon_01/moon_01_rough_1k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'moon_01',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Rough'}},
+ 'MI_Brick_Wall_1876': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/brick_wall_001/brick_wall_001_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/brick_wall_001/brick_wall_001_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/brick_wall_001/brick_wall_001_rough_1k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'brick_wall_001',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Rough'}},
+ 'MI_Wood_Planks_Brown': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/brown_planks_03/brown_planks_03_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/brown_planks_03/brown_planks_03_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/brown_planks_03/brown_planks_03_rough_1k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'brown_planks_03',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Rough'}},
+ 'MI_Grass_Sparse': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/sparse_grass/sparse_grass_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/sparse_grass/sparse_grass_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/sparse_grass/sparse_grass_rough_1k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'sparse_grass',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Rough'}},
+ 'MI_Dirt_Floor': {'files': {'diff': 'Content/ECHO/Imported/PolyHaven/Textures/dirt_floor/dirt_floor_diff_1k.jpg',
+                               'normal': 'Content/ECHO/Imported/PolyHaven/Textures/dirt_floor/dirt_floor_normal_1k.jpg',
+                               'rough': 'Content/ECHO/Imported/PolyHaven/Textures/dirt_floor/dirt_floor_rough_1k.jpg'},
+                     'licence': 'CC0',
+                     'slug': 'dirt_floor',
+                     'source': 'Poly Haven',
+                     'unreal_paths': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Diff',
+                                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Normal',
+                                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Rough'}},
+}
 
 
 SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/SchoolChair_01/SchoolChair_01_1k.fbx',
@@ -1194,7 +1249,25 @@ SOURCED_MODELS = {'SchoolChair_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Mod
             'Content/ECHO/Imported/PolyHaven/Models/wooden_display_shelves_01/textures/wooden_display_shelves_01_rough_1k.jpg'],
   'licence': 'CC0',
   'source': 'Poly Haven',
-  'use': 'Display shelves in the Miami library + Rivers home study (pass 9)'}}
+  'use': 'Display shelves in the Miami library + Rivers home study (pass 9)'},
+ 'vintage_telephone_wall_clock': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/vintage_telephone_wall_clock/vintage_telephone_wall_clock_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/vintage_telephone_wall_clock/vintage_telephone_wall_clock_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/vintage_telephone_wall_clock/textures/vintage_telephone_wall_clock_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Wall telephone in Bell workshop, Boston 1876 (pass 10)'},
+ 'lightbulb_01': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/lightbulb_01/lightbulb_01_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/lightbulb_01/lightbulb_01_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/lightbulb_01/textures/lightbulb_01_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Light bulb in Edison lab, Menlo Park 1879 (pass 10)'},
+ 'binoculars': {'fbx': 'Content/ECHO/Imported/PolyHaven/Models/binoculars/binoculars_1k.fbx',
+  'files': [            'Content/ECHO/Imported/PolyHaven/Models/binoculars/binoculars_1k.fbx',
+            'Content/ECHO/Imported/PolyHaven/Models/binoculars/textures/binoculars_diff_1k.jpg'],
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'use': 'Binoculars on Kitty Hawk dunes + Harbour Grace field (pass 10)'},}
 
 
 SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/cloudy_vondelpark/cloudy_vondelpark_1k.hdr',
@@ -1264,7 +1337,12 @@ SOURCED_HDRIS = {'cloudy_vondelpark': {'file': 'Content/ECHO/Imported/PolyHaven/
   'licence': 'CC0',
   'source': 'Poly Haven',
   'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/modern_evening_street/T_modern_evening_street',
-  'use': 'Evening street sky - Trial 1 Riverside 2008 night (pass 9)'}}
+  'use': 'Evening street sky - Trial 1 Riverside 2008 night (pass 9)'},
+ 'derelict_airfield_01': {'file': 'Content/ECHO/Imported/PolyHaven/HDRIs/derelict_airfield_01/derelict_airfield_01_1k.hdr',
+  'licence': 'CC0',
+  'source': 'Poly Haven',
+  'unreal_path': '/Game/ECHO/Imported/PolyHaven/HDRIs/derelict_airfield_01/T_derelict_airfield_01',
+  'use': 'Derelict airfield sky - Harbour Grace 1932, overcast morning over the field (pass 10)'}}
 
 
 def validate_sourced_assets():

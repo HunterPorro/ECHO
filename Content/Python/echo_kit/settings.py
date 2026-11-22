@@ -315,6 +315,24 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
  'MI_Plaster_White': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/white_plaster_02/T_white_plaster_02_Rough'},
  'MI_Tile_Worn_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/worn_tile_floor/T_worn_tile_floor_Rough'},
  'MI_Concrete_Tiles': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Diff', 'normal': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Normal', 'rough': '/Game/ECHO/Imported/PolyHaven/Textures/concrete_tiles/T_concrete_tiles_Rough'},
+ 'MI_Sand_Coast': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Diff',
+                   'normal': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Normal',
+                   'rough': '/Game/ECHO/Imported/PolyHaven/Textures/coast_sand_01/T_coast_sand_01_Rough'},
+ 'MI_Moon_Regolith': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Diff',
+                      'normal': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Normal',
+                      'rough': '/Game/ECHO/Imported/PolyHaven/Textures/moon_01/T_moon_01_Rough'},
+ 'MI_Brick_Wall_1876': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Diff',
+                        'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Normal',
+                        'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brick_wall_001/T_brick_wall_001_Rough'},
+ 'MI_Wood_Planks_Brown': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Diff',
+                          'normal': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Normal',
+                          'rough': '/Game/ECHO/Imported/PolyHaven/Textures/brown_planks_03/T_brown_planks_03_Rough'},
+ 'MI_Grass_Sparse': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Diff',
+                     'normal': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Normal',
+                     'rough': '/Game/ECHO/Imported/PolyHaven/Textures/sparse_grass/T_sparse_grass_Rough'},
+ 'MI_Dirt_Floor': {'diff': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Diff',
+                   'normal': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Normal',
+                   'rough': '/Game/ECHO/Imported/PolyHaven/Textures/dirt_floor/T_dirt_floor_Rough'},
 }
 
 # Uncomment a line below AFTER creating the Material Instance at that path
@@ -409,6 +427,13 @@ SOURCED_TEXTURES = {'MI_ArtDeco_Tile': {'diff': '/Game/ECHO/Imported/PolyHaven/T
 #     "MI_Tile_Brown_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_Brown_Floor",
 #     "MI_Tile_Dirty": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Tile_Dirty",
 #     "MI_Wood_Painted_Black": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Painted_Black",
+#     # Pass 10 additions (Nov 22, H31-H35): 6 more keys - the list is now complete (108/108).
+#     "MI_Sand_Coast": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Sand_Coast",
+#     "MI_Moon_Regolith": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Moon_Regolith",
+#     "MI_Brick_Wall_1876": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Brick_Wall_1876",
+#     "MI_Wood_Planks_Brown": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Wood_Planks_Brown",
+#     "MI_Grass_Sparse": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Grass_Sparse",
+#     "MI_Dirt_Floor": "/Game/ECHO/Imported/PolyHaven/Materials/MI_Dirt_Floor",
 #     # Pass 6 additions (Nov 21, remaining maps): 8 more keys - the list is now complete (84/84).
 #     # Pass 7 additions (Nov 22, H21-H25 + Trial 5/6): 6 more keys - the list was complete at 90/90 then; pass 8 adds 6 more (96/96).
 #     # Pass 3/4 additions (Nov 21, Unreal-ready pack): these 19 sourced

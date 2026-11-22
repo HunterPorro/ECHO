@@ -282,6 +282,12 @@ MODEL_LOD = {
                          "note": "Grandfather clock in Rivers hallway + Miami library, two instances; clock face drops at LOD 1 (ninth graphics pass model)."},
     "wooden_display_shelves_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
                          "note": "Display shelves in the Miami library + Rivers study, two instances; shelf contents drop at LOD 1 (ninth graphics pass model)."},
+    "vintage_telephone_wall_clock": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Wall telephone in Bell workshop + attic, two instances; receiver detail drops at LOD 1 (tenth graphics pass model)."},
+    "lightbulb_01": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Light bulb in Edison lab, two instances; filament detail drops at LOD 1 (tenth graphics pass model)."},
+    "binoculars": {"lod_count": 2, "screen_size": [1.0, 0.3],
+                         "note": "Binoculars on Kitty Hawk dunes + Harbour Grace field, two instances; lens detail drops at LOD 1 (tenth graphics pass model)."},
 }
 
 # Streaming guidance (design doc §11.2): World Partition cells per

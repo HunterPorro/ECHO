@@ -5266,3 +5266,108 @@ bundle is due after the sixth batch, on Hunter's go); play the QA
 cases in PIE (all NOT RUN); MetaHumans, Echo car mesh, weapon
 meshes, NPC Blueprints, UMG save-slot screens, VO recording.
 Everything in "Still needs the laptop" from §74 still stands.
+
+## §76 — Sprint 2 of the sixth batch of 10: graphics pass 10, detail/visuals (Nov 22, 2026)
+
+Dressed the five H31–H35 maps (Boston 1876, Menlo Park 1879, Kitty
+Hawk 1903, Harbour Grace 1932, Moon 1969). The Trial maps were NOT
+re-dressed — passes 6–7 already covered them and none was thin
+enough to need it; all 30 dressing items went to the five new
+historic maps.
+
+**Sourced (all Poly Haven CC0, md5/sha256-checked, no login, no
+reused keys):** 6 textures, 18 files (1 at 2k — coast sand; 5 at
+1k): `coast_sand_01` → `MI_Sand_Coast`, `moon_01` →
+`MI_Moon_Regolith`, `brick_wall_001` → `MI_Brick_Wall_1876`,
+`brown_planks_03` → `MI_Wood_Planks_Brown`, `sparse_grass` →
+`MI_Grass_Sparse`, `dirt_floor` → `MI_Dirt_Floor`. 3 models, 6
+files: `vintage_telephone_wall_clock`, `lightbulb_01`,
+`binoculars`. 1 HDRI: `derelict_airfield_01` (Harbour Grace
+overcast morning). Near-misses avoided: `sand_01`,
+`grass_ground`, `metal_plate` were already on disk since asset
+pass 1 — different slugs used instead; the one-slug-one-key check
+in `_sourced` passes.
+
+**Honest measured colours (64x64 downsample avg of the diff),
+pinned in the validator:** coast sand #81725B warm mid-brown
+grey (not pale sand); moon regolith #7D766C mid grey-BROWN (not
+grey); 1876 brick #644A3B dark warm brown (not red); brown planks
+#6B6359 mid grey-brown (not brown); sparse grass #4F3D15 dark
+olive-brown (not green); dirt floor #B68B63 warm tan (honest).
+Open needs left: pale sand, cold grey moon, warm brown planks,
+green field.
+
+**New module `graphics_detail10.py`:** 6-key catalogue, 1 HDRI
+env, 5 lighting-polish entries (Moon fill is near-black 8.0 lux
+on purpose — no atmosphere), 30 dressing items across the 5
+maps, 6 model placements (2 telephones, 2 bulbs, 2 binoculars).
+Validates clean, 0 errors, on first run.
+
+**Blender — 4 new scripts (12 total), `Kit/blender/`:** 
+`wright_flyer.py` (simplified biplane, 6.00 m span — the real
+Flyer spanned 12.3 m, noted in the script), `telephone_box.py`
+(0.50 x 0.28 x 0.75 m wall telephone), `edison_lab_bench.py`
+(2.00 x 0.80 x 0.90 m bench + bulb rig + battery jars),
+`lunar_module_leg.py` (2.20 m LM leg section, 30-degree leg
+angle). Syntax-checked only, never run in Blender — no Blender
+on this VM, said plainly in the README and the plan doc. One
+geometry bug caught by hand before commit: the first draft put
+the leg's lower end below the floor (z = -0.086); the leg top
+was raised to z = 1.45 so the lower end lands at z = 0.064, the
+footpad centre.
+
+**Wiring:** settings.py SOURCED_TEXTURES 102 → 108 keys,
+commented MATERIAL_OVERRIDES 102 → 108 lines; assets_sourced.py
+108 / 33 / 15; performance.py LOD rows for the 3 new models;
+echo_validate.py new `_graphics_detail10()` section, `_sourced`
+pins 108 / 33 / 15, `_unreal_ready` pins 108 MIs, QA pin 458 →
+466, `_qa_audit_13` guard pins moved the same way (71 local
+commits, 466 QA cases — per the guard's own docstring, a sprint
+that moves a count must move the string too; the H31 sprint did
+the same 69 → 70); editor_tools.py "unreal ready" step 108 MIs;
+Docs re-pinned (UNREAL-BUILD-GUIDE, GROK-HANDOFF,
+ASSETS-SOURCED — including ~402 MB → ~424 MB). D10-01–D10-08
+added to qa-playtest.md, all NOT RUN.
+
+**Wiring-script notes (for the next sprint):** the wiring script
+at /tmp/wire_graphics10.py is idempotent (skips steps whose new
+text is already present) but the first run tripped on three
+anchors that did not match the file: settings.py
+SOURCED_TEXTURES entries are single-line, not multi-line;
+SOURCED_MATERIAL_OVERRIDES is not in the same order as
+SOURCED_TEXTURES and ends at MI_Wood_Painted_Black, not
+MI_Concrete_Tiles; assets_sourced.py's last texture entry ends
+with '}}}' and no comma. The `_qa_audit_13` guide/handoff
+checks use 8-space indent, not 4. Check anchors with grep
+before writing the script, not after.
+
+Validators: echo_validate PASSED (all sections, incl.
+_graphics_detail10 and _qa_audit_13); intro_validate OK (33
+beats, 39 triggers, 86 quests); campaign_walk PASSED 202 beats
+ending The Witness; mock_run all targets 0 failures; audit6 0
+FIX (18 NOTEs). py_compile clean (all kit modules + the 4 new
+Blender scripts).
+
+**Counts after this tranche:** 970 campaign beats (1022 in the
+data with the 52 Rivers interludes), 1,160 triggers, 86 quests
+(51 hub + 35 historic), 232 dialogue beats / 468 options, 266
+subtitled, 237 VO beats / 475 lines, 70 puzzles, 90 patrols, 63
+combat encounters, 13 weapons, 23 cinematics, 13 set pieces, 13
+camera rails, 4 state machines, **108 texture keys / 33 models /
+15 HDRIs**, `Imported/` 517 files ~424 MB, 28 audio files / 67
+SFX / 35 music cues, save v6, **466 QA cases all NOT RUN**.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami
+High name, save-Ava/Isabella branching, ending-lens gating, no
+1939 Germany content. No Unreal run, PIE, MRQ render, or
+in-engine screenshot. No push (no git auth on this VM).
+
+**Still needs the laptop:** push all local commits from his
+laptop (the Nov 22 487 MB bundle covers only through 831bb2b —
+a fresh bundle is due after the sixth batch, on Hunter's go);
+play the QA cases in PIE (all NOT RUN); import the 108 sourced
+assets and create the 108 Material Instances; run the 12
+Blender scripts and import the FBX props; MetaHumans, Echo car
+mesh, weapon meshes, NPC Blueprints, UMG save-slot screens, VO
+recording. Everything in "Still needs the laptop" from §74
+still stands.

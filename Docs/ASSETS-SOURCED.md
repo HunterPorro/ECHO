@@ -306,9 +306,10 @@ ceramic tile. The extended catalogues in
 `graphics_detail6.EXTENDED_CATALOGUE_6` (6 keys) and
 `graphics_detail7.EXTENDED_CATALOGUE_7` (6 keys) and
 `graphics_detail8.EXTENDED_CATALOGUE_8` (6 keys) and
-`graphics_detail9.EXTENDED_CATALOGUE_9` (6 keys) plus the derived
-textures mean **102 material keys have source files on disk in total**
-(96 was the pass-8 count, 90 the pass-7 count).
+`graphics_detail9.EXTENDED_CATALOGUE_9` (6 keys) and
+`graphics_detail10.EXTENDED_CATALOGUE_10` (6 keys) plus the derived
+textures mean **108 material keys have source files on disk in total**
+(102 was the pass-9 count, 96 the pass-8 count).
 
 **Still not sourced as a texture (1 of 24) — and honestly not
 texture-shaped:** `MI_Ripple_Paper` (already in-repo procedural,
@@ -381,8 +382,8 @@ Do this once, in order. Nothing below was done on this VM.
   `validate_sourced_assets()`, which checks every file exists on
   disk, is non-empty, is a readable image / FBX, and has a licence
   record. Run it standalone: `python3 assets_sourced.py`.
-- `settings.py`: `SOURCED_TEXTURES` now has **102 keys** (was 96)
-  and the commented `MATERIAL_OVERRIDES` lines cover all 102, to
+- `settings.py`: `SOURCED_TEXTURES` now has **108 keys** (was 102)
+  and the commented `MATERIAL_OVERRIDES` lines cover all 108, to
   uncomment after step 3 above. `ECHO_CAR_MESH`,
   `CAST_BLUEPRINTS` and `IDLE_ANIM` are untouched (still empty —
   no car, no MetaHumans, no Mixamo clips were sourced here).
@@ -488,7 +489,11 @@ Do this once, in order. Nothing below was done on this VM.
   `_graphics_detail9()` section (6 new keys / 1 at 2k / 1 HDRI /
   5 polish / 30 dressing / 6 placements); the `_sourced` section
   now pins 102 / 30 / 14 and the `_unreal_ready` section now pins 102
-  Material Instances to create (was 96).
+  Material Instances to create (was 96). Pass 10 adds a new
+  `_graphics_detail10()` section (6 new keys / 1 at 2k / 1 HDRI /
+  5 polish / 30 dressing / 6 placements); the `_sourced` section
+  now pins 108 / 33 / 15 and the `_unreal_ready` section now pins 108
+  Material Instances to create (was 102).
 
 ## 6. What is still NOT in the repo (needs Hunter in Unreal / Fab)
 

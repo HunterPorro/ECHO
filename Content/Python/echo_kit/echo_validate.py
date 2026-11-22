@@ -100,6 +100,7 @@ from echo_kit import graphics_detail6 as G6
 from echo_kit import graphics_detail7 as G7
 from echo_kit import graphics_detail8 as G8
 from echo_kit import graphics_detail9 as G9
+from echo_kit import graphics_detail10 as G10
 from echo_kit import assets_sourced as AS
 from echo_kit import historic_beats as HB
 from echo_kit import collectibles as CX
@@ -890,9 +891,9 @@ def _graphics_detail3():
     # edge effect, not a surface) has no texture, by design.
     got, total = AS.coverage()
     check((got, total) == (23, 24), "base catalogue coverage is %s/%s, not 23/24" % (got, total))
-    check(len(AS.SOURCED_ASSETS) == 102, "sourced asset keys are not 102")
-    check(len(AS.SOURCED_MODELS) == 30, "sourced models are not 30")
-    check(len(AS.SOURCED_HDRIS) == 14, "sourced HDRIs are not 14")
+    check(len(AS.SOURCED_ASSETS) == 108, "sourced asset keys are not 108")
+    check(len(AS.SOURCED_MODELS) == 33, "sourced models are not 33")
+    check(len(AS.SOURCED_HDRIS) == 15, "sourced HDRIs are not 15")
     # One slug, one key: pass 6 re-downloaded corrugated_iron and
     # dark_wooden_planks under new keys before noticing pass 1 had
     # already sourced them (MI_Metal_Corrugated / MI_Wood_Floor).
@@ -1069,6 +1070,43 @@ def _graphics_detail9():
     check(G9.LIGHTING_POLISH_9["L_Miami1989"]["hdri"] == "venice_sunset",
           "Miami lighting polish does not use the venice_sunset HDRI")
 
+
+
+def _graphics_detail10():
+    print("-- graphics detail pass 10: 6 new H31-H35 keys (1 at 2k), 1 airfield HDRI, 3 models, 30 dressing, 6 placements --")
+    FAILURES.extend(G10.validate_graphics_detail10())
+    check(len(G10.EXTENDED_CATALOGUE_10) == 6, "graphics pass 10 catalogue is not 6 keys")
+    check(len([k for k, v in G10.EXTENDED_CATALOGUE_10.items() if v["res"] == "2k"]) == 1,
+          "graphics pass 10 does not have 1 key at 2k")
+    check(len(G10.HDRI_ENVIRONMENTS_10) == 1, "graphics pass 10 HDRIs are not 1")
+    check(len(G10.HDRI_TO_PULL_10) == 0, "graphics pass 10 still has HDRIs to pull")
+    check(len(G10.LIGHTING_POLISH_10) == 5, "graphics pass 10 lighting polish is not 5 entries")
+    check(sum(len(v) for v in G10.DRESSING_EXTRA_10.values()) == 30,
+          "graphics pass 10 dressing is not 30 items")
+    check(sum(len(v) for v in G10.MODEL_PLACEMENTS_10.values()) == 6,
+          "graphics pass 10 model placements are not 6")
+    # the keys whose names lie about their colour keep their measured
+    # averages — the moon is grey-brown not grey, the 1876 brick is
+    # dark brown not red, the brown planks are grey-brown not brown,
+    # the sparse grass is olive-brown not green.
+    check(G10.EXTENDED_CATALOGUE_10["MI_Moon_Regolith"]["tuning"]["base_colour"] == "#7D766C",
+          "moon regolith is not the measured #7D766C")
+    check(G10.EXTENDED_CATALOGUE_10["MI_Brick_Wall_1876"]["tuning"]["base_colour"] == "#644A3B",
+          "1876 brick is not the measured #644A3B")
+    check(G10.EXTENDED_CATALOGUE_10["MI_Wood_Planks_Brown"]["tuning"]["base_colour"] == "#6B6359",
+          "brown planks are not the measured #6B6359")
+    check(G10.EXTENDED_CATALOGUE_10["MI_Grass_Sparse"]["tuning"]["base_colour"] == "#4F3D15",
+          "sparse grass is not the measured #4F3D15")
+    check(G10.EXTENDED_CATALOGUE_10["MI_Sand_Coast"]["tuning"]["base_colour"] == "#81725B",
+          "coast sand is not the measured #81725B")
+    check(G10.EXTENDED_CATALOGUE_10["MI_Dirt_Floor"]["tuning"]["base_colour"] == "#B68B63",
+          "dirt floor is not the measured #B68B63")
+    # Harbour Grace's overcast morning comes from the airfield HDRI.
+    check(G10.LIGHTING_POLISH_10["L_Historic_HarbourGrace1932"]["hdri"] == "derelict_airfield_01",
+          "Harbour Grace lighting polish does not use the derelict_airfield_01 HDRI")
+    # The Moon's fill is near-black on purpose (no atmosphere).
+    check(G10.LIGHTING_POLISH_10["L_Historic_Moon1969"]["fill_lux"] == 8.0,
+          "Moon lighting polish fill is not the near-black 8.0 lux")
 
 
 def _cinematics():
@@ -4334,8 +4372,8 @@ def _qa_audit_10():
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
         ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 458,
-              "qa-playtest.md has %d distinct case ids, expected 458 (pin must move when cases are added)" % len(ids))
+        check(len(ids) == 466,
+              "qa-playtest.md has %d distinct case ids, expected 466 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -4576,14 +4614,14 @@ def _packaging():
 
 
 def _unreal_ready():
-    print("-- unreal ready: 102 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
+    print("-- unreal ready: 108 material instances to create, 23/24 coverage, stages slice/slice2/slice3/trials --")
     from echo_kit import unreal_ready as UR
     FAILURES.extend(UR.validate_unreal_ready())
     rep = UR.verify_unreal_ready()
     check(rep["assets"]["coverage"] == (23, 24),
           "unreal-ready coverage is %s, expected (23, 24)" % (rep["assets"]["coverage"],))
-    check(len(rep["missing_material_instances"]) == 102,
-          "unreal-ready missing MIs are %d offline, expected 102 (none created yet)"
+    check(len(rep["missing_material_instances"]) == 108,
+          "unreal-ready missing MIs are %d offline, expected 108 (none created yet)"
           % len(rep["missing_material_instances"]))
     check(UR.stage_readiness("slice")["beats"] == 53, "slice readiness is not 53 beats")
     check(UR.stage_readiness("trials")["beats"] == 141, "trials readiness is not 141 beats")
@@ -4979,8 +5017,8 @@ def _qa_audit_13():
     if guide is not None:
         check("970 campaign beats" in guide,
               "build guide header does not say 970 campaign beats")
-        check("70 local commits" in guide,
-              "build guide header does not say 70 local commits")
+        check("71 local commits" in guide,
+              "build guide header does not say 71 local commits")
         check("70 puzzles" in guide,
               "build guide header does not say 70 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 66 beats" in guide,
@@ -5003,8 +5041,8 @@ def _qa_audit_13():
               "Grok handoff does not say 970 campaign beats")
         check("1,160 triggers" in handoff,
               "Grok handoff does not say 1,160 triggers")
-        check("Every QA case (458" in handoff,
-              "Grok handoff does not say 458 QA cases")
+        check("Every QA case (466" in handoff,
+              "Grok handoff does not say 466 QA cases")
         check("232 dialogue beats, 468 options" in handoff,
               "Grok handoff does not say 232 dialogue beats / 468 options")
         check("qa-audit-13.md" in handoff,
@@ -5054,6 +5092,7 @@ def main():
     _graphics_detail7()
     _graphics_detail8()
     _graphics_detail9()
+    _graphics_detail10()
     _cinematics()
     _editor_tools()
     _trials()
@@ -5125,7 +5164,7 @@ def main():
         for f in FAILURES:
             print("  - " + f)
         return 1
-    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + cinematics deepening 3")
+    print("PASSED: intro + trial1 + handoffs + ripple + quests + hub + dialogue + puzzles + patrols + lighting + vehicles + josh + state diffs + combat + time travel + trials + full campaign + save + save deepening + save deepening 2 + save deepening 3 + hud + full ladder + trials levels + anchors + rivers + rivers deepening 2 + historic + deepen4 + trials anchors deepening 2 + trials anchors deepening 3 + npc ai + npc ai deepening + ambient + side content + rescue + collectibles + hub life + traversal + setpieces + packaging + audio + menus + accessibility + epilogue + slice + slice2 + slice3 + side deep + side deep 2 + hub deep 2 + hub deep 3 + hub deep 4 + hub deep 5 + lab far deep 2 + campaign walk + combat deep + combat deep 2 + combat deep 3 + combat deep 4 + combat deep 5 + combat deep 6 + traversal puzzles deep 3 + performance + graphics detail + graphics detail 3 + graphics detail 4 + graphics detail 5 + graphics detail 6 + graphics detail 7 + graphics detail 8 + graphics detail 9 + graphics detail 10 + unreal ready + vo script + cinematics deepening + setpieces deepening + josh deepening 2 + josh deepening 3 + josh deepening 4 + josh deepening 5 + cinematics deepening 2 + setpieces deepening 2 + qa audit 10 + qa audit 11 + qa audit 12 + qa audit 13 + cinematics deepening 3")
     return 0
 
 

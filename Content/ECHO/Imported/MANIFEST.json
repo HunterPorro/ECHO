@@ -214,6 +214,14 @@
    },
    "use": "Cobblestone street at night \u2014 Riverside / hub night"
   },
+  "derelict_airfield_01": {
+   "bytes": 1422472,
+   "file": "derelict_airfield_01_1k.hdr",
+   "md5": "c5930799e64722d1f06b157b0a2a7014",
+   "sha256": "3a4d32069cec6fa1cdeb29dda6a71e06a1a654d1600f125b8745fdc436ced3bc",
+   "status": "downloaded",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/derelict_airfield_01_1k.hdr"
+  },
   "dikhololo_night": {
    "files": {
     "hdr": {
@@ -708,6 +716,26 @@
     }
    }
   },
+  "binoculars": {
+   "files": {
+    "fbx": {
+     "bytes": 589340,
+     "file": "binoculars_1k.fbx",
+     "md5": "17bccb4647e6416a4c33acdf944166f1",
+     "sha256": "faf321e31c5c995ea0300986d4c1cd7898a4fc3fc4ce2ec673610e3be5221bf3",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/binoculars/binoculars_1k.fbx"
+    },
+    "textures/binoculars_diff_1k.jpg": {
+     "bytes": 313026,
+     "file": "binoculars_diff_1k.jpg",
+     "md5": "4d61b8ef8ab8fe2af6dfe2bb9caa5a30",
+     "sha256": "a17d09d2a70d05efb9a7b5367e8d6e0672bf35fe0698617a59dfbf54f782da92",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/binoculars/binoculars_diff_1k.jpg"
+    }
+   }
+  },
   "book_encyclopedia_set_01": {
    "files": {
     "fbx": {
@@ -873,6 +901,26 @@
     }
    },
    "use": "Riverside streets"
+  },
+  "lightbulb_01": {
+   "files": {
+    "fbx": {
+     "bytes": 156460,
+     "file": "lightbulb_01_1k.fbx",
+     "md5": "5804bc31141bda6f4d85a3c1db938808",
+     "sha256": "031d36b89d82b0fe2f4e0f859406715d71f21bb1eceadc5204bf485ab27c45ab",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/lightbulb_01/lightbulb_01_1k.fbx"
+    },
+    "textures/lightbulb_01_diff_1k.jpg": {
+     "bytes": 310075,
+     "file": "lightbulb_01_diff_1k.jpg",
+     "md5": "754718705441e6924a6a8c72d0de88a6",
+     "sha256": "8b11885644f5c1d08eb142974ceb8e43edfe7585042fa1e45ff86e79e3569863",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lightbulb_01/lightbulb_01_diff_1k.jpg"
+    }
+   }
   },
   "metal_trash_can": {
    "files": {
@@ -1411,6 +1459,26 @@
     }
    },
    "use": "FAR warehouse radio, lab bench"
+  },
+  "vintage_telephone_wall_clock": {
+   "files": {
+    "fbx": {
+     "bytes": 493852,
+     "file": "vintage_telephone_wall_clock_1k.fbx",
+     "md5": "8835b6c6b37a3053a88de8cc2661a427",
+     "sha256": "84bf980bee60c717ba23d8d4ae155773db3fc29ae5c5f25aebdd8c4ed13643fe",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/vintage_telephone_wall_clock/vintage_telephone_wall_clock_1k.fbx"
+    },
+    "textures/vintage_telephone_wall_clock_diff_1k.jpg": {
+     "bytes": 528779,
+     "file": "vintage_telephone_wall_clock_diff_1k.jpg",
+     "md5": "115bd86db45e48fb912fa0908c625b31",
+     "sha256": "38a0259b52f8507f475c588fff1238926f9118054acf8133c4444cfac87fa1ff",
+     "status": "downloaded",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_telephone_wall_clock/vintage_telephone_wall_clock_diff_1k.jpg"
+    }
+   }
   },
   "wall_clock": {
    "files": {
@@ -2050,6 +2118,35 @@
     }
    }
   },
+  "brick_wall_001": {
+   "catalogue_key": "MI_Brick_Wall_1876",
+   "files": {
+    "diff": {
+     "bytes": 574381,
+     "file": "brick_wall_001_diff_1k.jpg",
+     "md5": "955d2d4500eb549be0f2873305782798",
+     "sha256": "6a1233ec0186703de830354d89f122991e61e67fb67e0846c7eaf6c5aefea902",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_001/brick_wall_001_diffuse_1k.jpg"
+    },
+    "normal": {
+     "bytes": 295464,
+     "file": "brick_wall_001_normal_1k.jpg",
+     "md5": "11cef145def0b0c298dd94f33b7a2b0b",
+     "sha256": "650f397ca1e08d5cdfb951c58b6fc4a0be9d5c710950e4e160d80e2c03dc6459",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_001/brick_wall_001_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 211093,
+     "file": "brick_wall_001_rough_1k.jpg",
+     "md5": "618ceca60a4321aecc6d61eebe53d551",
+     "sha256": "a23342b02e6c5af106aaece16130aa9153a801cb1a84d5f3e0d06ce248677f38",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brick_wall_001/brick_wall_001_rough_1k.jpg"
+    }
+   }
+  },
   "brown_floor_tiles": {
    "catalogue_key": "MI_Tile_Brown_Floor",
    "files": {
@@ -2108,6 +2205,35 @@
     }
    },
    "use": "Brown leather - gala seating, home armchairs"
+  },
+  "brown_planks_03": {
+   "catalogue_key": "MI_Wood_Planks_Brown",
+   "files": {
+    "diff": {
+     "bytes": 570668,
+     "file": "brown_planks_03_diff_1k.jpg",
+     "md5": "6c9fdc21afcdf171d0a39999392a70f4",
+     "sha256": "8dfae22286fa9bb0ed62ce7326e8bc14c284e567d38fd64b5a453838080ecf19",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_03/brown_planks_03_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 501862,
+     "file": "brown_planks_03_normal_1k.jpg",
+     "md5": "6606177d0b58d86f1c87753a2edf9031",
+     "sha256": "fe98958fee26ac43756da774faf2f4534152d2cf2f8bf55530dfc18011c5fbb2",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_03/brown_planks_03_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 222197,
+     "file": "brown_planks_03_rough_1k.jpg",
+     "md5": "7c205220c96d8fc72b1fae2ae8d7ccb6",
+     "sha256": "0395027c927a48b62c5d0615a055a369e5718c01b11189f53aaac5ff5879c05a",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_planks_03/brown_planks_03_rough_1k.jpg"
+    }
+   }
   },
   "castle_brick_01": {
    "catalogue_key": "MI_Brick_Castle",
@@ -2257,6 +2383,35 @@
     }
    },
    "use": "Miami / Riverside roofs"
+  },
+  "coast_sand_01": {
+   "catalogue_key": "MI_Sand_Coast",
+   "files": {
+    "diff": {
+     "bytes": 3552676,
+     "file": "coast_sand_01_diff_2k.jpg",
+     "md5": "bde59bb3bcdd8d4e9d6fcadc19f038fa",
+     "sha256": "e1c37ea8b4282fda612b0584d864ca4eef2da28c2fa9f3930cad9209414eb979",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_diff_2k.jpg"
+    },
+    "normal": {
+     "bytes": 4628392,
+     "file": "coast_sand_01_normal_2k.jpg",
+     "md5": "3d1d29dbb0e7ddf90e6d2380bf905090",
+     "sha256": "c0cdddb10542448d04f520691e32754c3a6f3c8c98ae374bb4b3dbbaf20cfaac",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_nor_dx_2k.jpg"
+    },
+    "rough": {
+     "bytes": 1389332,
+     "file": "coast_sand_01_rough_2k.jpg",
+     "md5": "66e3bcd9f7158cd8919487afb51eabf2",
+     "sha256": "93caeb7332d1593702d97a59040ce178a27c9d705b30c55413e0d2507e09a762",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/coast_sand_01/coast_sand_01_rough_2k.jpg"
+    }
+   }
   },
   "cobblestone_floor_03": {
    "catalogue_key": "MI_Cobblestone",
@@ -2641,6 +2796,35 @@
     }
    },
    "use": "Diagonal parquet \u2014 gala side rooms, Rivers home"
+  },
+  "dirt_floor": {
+   "catalogue_key": "MI_Dirt_Floor",
+   "files": {
+    "diff": {
+     "bytes": 903417,
+     "file": "dirt_floor_diff_1k.jpg",
+     "md5": "8cc8bfdfb74fd7761c6d518d13dc4e45",
+     "sha256": "6c2e7f1c5eab8239fec561f255c607d0e3a86046925ba3a8b9340805efc1ab62",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1167211,
+     "file": "dirt_floor_normal_1k.jpg",
+     "md5": "dea7f77016536217d816b2d7ac303d05",
+     "sha256": "4c0e1534a143f78efe8e5fc36fd6d9967f0602bd4ce94226f997a7173572c00b",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 389725,
+     "file": "dirt_floor_rough_1k.jpg",
+     "md5": "b227b1c9150be1e4303d6a45f757a990",
+     "sha256": "093166ffda063b8fcf04ec645e1e12c24811f614468ba378437a3535c3c53f57",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirt_floor/dirt_floor_rough_1k.jpg"
+    }
+   }
   },
   "dirty_carpet": {
    "catalogue_key": "MI_Carpet_Dirty",
@@ -3354,6 +3538,35 @@
    },
    "use": "Brushed metal plate - lab benches, portal rig"
   },
+  "moon_01": {
+   "catalogue_key": "MI_Moon_Regolith",
+   "files": {
+    "diff": {
+     "bytes": 328631,
+     "file": "moon_01_diff_1k.jpg",
+     "md5": "edaf25012d783909bfc93946ee0b9628",
+     "sha256": "ebe99635c8babc05620fb532eba8459b9168b5b09f9704e320938c231900ed62",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_01/moon_01_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1298704,
+     "file": "moon_01_normal_1k.jpg",
+     "md5": "785d31398f0a7153013912e3208e7dd6",
+     "sha256": "7b45c7012f045493c4667ebdf175c84c4b534257bea1d946c30c4be2eed0b916",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_01/moon_01_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 111333,
+     "file": "moon_01_rough_1k.jpg",
+     "md5": "cd4bda7f80fcd981cf4d2df3cc8e1be3",
+     "sha256": "483d2254502ddfd8a2310ec623418477e8a55e4d150717aef049ab3588506ba6",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/moon_01/moon_01_rough_1k.jpg"
+    }
+   }
+  },
   "mossy_brick": {
    "catalogue_key": "MI_Brick_Mossy",
    "files": {
@@ -4037,6 +4250,35 @@
     }
    },
    "use": "Fresh snow - FAR camp ground, snowy bridge"
+  },
+  "sparse_grass": {
+   "catalogue_key": "MI_Grass_Sparse",
+   "files": {
+    "diff": {
+     "bytes": 955945,
+     "file": "sparse_grass_diff_1k.jpg",
+     "md5": "5d0aba796e1b5882555161c16b10ee9d",
+     "sha256": "ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg"
+    },
+    "normal": {
+     "bytes": 1432599,
+     "file": "sparse_grass_normal_1k.jpg",
+     "md5": "6d46e58a63e593210c91af626515e8bf",
+     "sha256": "52bf18e78e2b24c9d0900012ba4c70ee1805fa2ddd32dfc87a7bcc127324af33",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_dx_1k.jpg"
+    },
+    "rough": {
+     "bytes": 463340,
+     "file": "sparse_grass_rough_1k.jpg",
+     "md5": "acf2fd7e352e7635f67f24ecda01e485",
+     "sha256": "9ebe6d03a9551c17d1802835c92c1442acb8f5d38d4874ee8c37770f11c4bed1",
+     "status": "cached",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_rough_1k.jpg"
+    }
+   }
   },
   "stone_tiles_03": {
    "catalogue_key": "MI_Stone_Tiles",
