@@ -150,7 +150,9 @@ run has happened yet.
   the GameInstance home, and load-side checksum verification
   (code sprint 14), and the incapacitated fall-down, lockpick
   movement cancellation, the wider Timeline Sight highlight set,
-  and the flare/smoke audio hooks (code sprint 15); all fifteen
+  and the flare/smoke audio hooks (code sprint 15), and the MRQ
+  presets, the fall montage, and the Niagara smoke hook
+  (code sprint 16); all sixteen
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
@@ -159,8 +161,10 @@ run has happened yet.
   `Docs/cpp-anchor-jump.md`, `Docs/cpp-cinematics.md`,
   `Docs/cpp-hud-menus.md`,
   `Docs/cpp-levels-statemachines.md`,
-  `Docs/cpp-pause-savewriter.md`, and
-  `Docs/cpp-visuals-gameinstance.md` before
+  `Docs/cpp-pause-savewriter.md`,
+  `Docs/cpp-visuals-gameinstance.md`,
+  `Docs/cpp-polish-sprint15.md`, and
+  `Docs/cpp-mrq-montage-niagara.md` before
   touching them. Blueprints are binary: edit them in the editor,
   do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run

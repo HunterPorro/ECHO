@@ -2521,6 +2521,200 @@ def validate_polish_sprint15_classes():
               "Docs/cpp-polish-sprint15.md must say plainly that audio.py has no matching SFX_EVENTS entries yet")
 
 
+def validate_mrq_montage_niagara_classes():
+    """Code sprint 16: the MRQ presets for the 29 sequences (with
+    the generated preset table), the fall montage hook, and the
+    Niagara smoke hook (ECHO-CODE-16).
+
+    Checks the generated MRQ table (29 presets against the Python
+    directors — the test hook), the director apply step
+    (ApplyMRQPreset, OnMRQPresetApplied, GetActiveMRQPreset, the
+    PlaySequence call, the reset in RestoreGameplay), the fall
+    montage (FallMontage, PlayFallMontage, HandleFallMontageEnded,
+    ApplyFallDown, bFallMontagePlayed, the ragdoll / lying pose
+    still in the fall-down), the Niagara smoke (SmokeNiagaraSystem,
+    SpawnSystemAtLocation, the Cascade fallback, NiagaraEmitter
+    on the visual, the Tick deactivate / destroy, the Niagara
+    module in ECHO.Build.cs), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-16) in Source or the new doc).
+    """
+    mrq_h = os.path.join(SOURCE_DIR, "Public", "EchoMRQData.h")
+    mrq_cpp = os.path.join(SOURCE_DIR, "Private", "EchoMRQData.cpp")
+    generator = os.path.join(REPO_ROOT, "Kit", "tools", "gen_mrq_data.py")
+    cine_h = os.path.join(SOURCE_DIR, "Public", "EchoCinematicDirector.h")
+    cine_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCinematicDirector.cpp")
+    enemy_h = os.path.join(SOURCE_DIR, "Public", "EchoEnemy.h")
+    enemy_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEnemy.cpp")
+    tools_h = os.path.join(SOURCE_DIR, "Public", "EchoToolEffects.h")
+    tools_cpp = os.path.join(SOURCE_DIR, "Private", "EchoToolEffects.cpp")
+    build_cs = os.path.join(SOURCE_DIR, "ECHO.Build.cs")
+
+    for path in (mrq_h, mrq_cpp, generator, cine_h, cine_cpp,
+                 enemy_h, enemy_cpp, tools_h, tools_cpp, build_cs):
+        check(os.path.exists(path), "missing MRQ/montage/Niagara file %s" % path)
+
+    # 1. The generated MRQ table: the struct, the lookups, and
+    # the spec fields the Python directors define.
+    if os.path.exists(mrq_h):
+        text = read_text(mrq_h)
+        check("FEchoMRQPreset" in text,
+              "EchoMRQData.h must declare FEchoMRQPreset")
+        check("FEchoMRQData" in text,
+              "EchoMRQData.h must declare FEchoMRQData")
+        check("GetAllPresets" in text and "FindPresetForSequence" in text
+              and "FindPreset" in text,
+              "EchoMRQData.h must declare GetAllPresets / FindPresetForSequence / FindPreset")
+        for field in ("SequenceId", "PresetName", "ResolutionX",
+                      "ResolutionY", "FrameRate", "OutputFormat",
+                      "bBurnIn", "SourcePreset", "SequencePath"):
+            check(field in text,
+                  "EchoMRQData.h must carry the %s preset field" % field)
+    if os.path.exists(mrq_cpp):
+        text = read_text(mrq_cpp)
+        check(text.count("Preset.SequenceId = FName(TEXT(") == 29,
+              "EchoMRQData.cpp must hold 29 generated presets, found %d"
+              % text.count("Preset.SequenceId = FName(TEXT("))
+        check("implementation (generated)" in text,
+              "EchoMRQData.cpp must say it is generated")
+
+    # Test hook: the generated table matches the Python
+    # MRQ_PRESET_SPECS exactly — every preset name, resolution,
+    # fps, format, burn-in, and sequence path.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import cinematics as _cin
+        _specs = _cin.MRQ_PRESET_SPECS
+        check(len(_specs) == 29,
+              "MRQ hook: expected 29 preset specs in the Python directors, found %d"
+              % len(_specs))
+        if os.path.exists(mrq_cpp):
+            text = read_text(mrq_cpp)
+            for _name, _spec in sorted(_specs.items()):
+                check('Preset.SequenceId = FName(TEXT("%s"));' % _name in text,
+                      "EchoMRQData.cpp is missing the preset for %s" % _name)
+                check('Preset.PresetName = FName(TEXT("%s"));' % _spec["preset"] in text,
+                      "EchoMRQData.cpp must carry preset name %s for %s"
+                      % (_spec["preset"], _name))
+                check("Preset.ResolutionX = %d;" % _spec["resolution"][0] in text,
+                      "EchoMRQData.cpp must carry resolution %r for %s"
+                      % (_spec["resolution"], _name))
+                check("Preset.FrameRate = %d;" % _spec["fps"] in text,
+                      "EchoMRQData.cpp must carry fps %d for %s"
+                      % (_spec["fps"], _name))
+                check('Preset.OutputFormat = TEXT("%s");' % _spec["format"] in text,
+                      "EchoMRQData.cpp must carry format %s for %s"
+                      % (_spec["format"], _name))
+                check('Preset.SequencePath = TEXT("/Game/ECHO/Cinematics/%s");' % _name in text,
+                      "EchoMRQData.cpp must carry the sequence path for %s" % _name)
+    except Exception as exc:
+        check(False, "could not run the MRQ test hook: %s" % exc)
+
+    # 2. The director apply step: the method, the delegate, the
+    # active preset, the PlaySequence call, the reset on restore.
+    if os.path.exists(cine_h):
+        text = read_text(cine_h)
+        check("ApplyMRQPreset" in text,
+              "EchoCinematicDirector.h must declare ApplyMRQPreset")
+        check("OnMRQPresetApplied" in text and "FOnMRQPresetApplied" in text,
+              "EchoCinematicDirector.h must declare the OnMRQPresetApplied event")
+        check("GetActiveMRQPreset" in text,
+              "EchoCinematicDirector.h must declare GetActiveMRQPreset")
+        check("ActiveMRQPreset" in text,
+              "EchoCinematicDirector.h must carry ActiveMRQPreset")
+        check("EchoMRQData.h" in text,
+              "EchoCinematicDirector.h must include EchoMRQData.h")
+    if os.path.exists(cine_cpp):
+        text = read_text(cine_cpp)
+        check("ApplyMRQPreset(SequenceId)" in text,
+              "EchoCinematicDirector.cpp must call ApplyMRQPreset from PlaySequence")
+        check("FindPresetForSequence" in text,
+              "EchoCinematicDirector.cpp must look the preset up in the generated table")
+        check("OnMRQPresetApplied.Broadcast" in text,
+              "EchoCinematicDirector.cpp must broadcast OnMRQPresetApplied")
+        check("ActiveMRQPreset = FEchoMRQPreset();" in text,
+              "EchoCinematicDirector.cpp must reset the active preset in RestoreGameplay")
+
+    # 3. The fall montage: the slot, the play, the end handler,
+    # the shared fall-down — and the ragdoll / lying pose still
+    # in it.
+    if os.path.exists(enemy_h):
+        text = read_text(enemy_h)
+        check("FallMontage" in text,
+              "EchoEnemy.h must declare the FallMontage slot")
+        check("bFallMontagePlayed" in text,
+              "EchoEnemy.h must carry bFallMontagePlayed")
+        check("PlayFallMontage" in text,
+              "EchoEnemy.h must declare PlayFallMontage")
+        check("HandleFallMontageEnded" in text,
+              "EchoEnemy.h must declare HandleFallMontageEnded")
+        check("ApplyFallDown" in text,
+              "EchoEnemy.h must declare ApplyFallDown")
+    if os.path.exists(enemy_cpp):
+        text = read_text(enemy_cpp)
+        check("Montage_Play(FallMontage)" in text,
+              "EchoEnemy.cpp must play the fall montage with Montage_Play")
+        check("OnMontageEnded.AddDynamic" in text,
+              "EchoEnemy.cpp must bind the montage-ended handler")
+        check("OnMontageEnded.RemoveDynamic" in text,
+              "EchoEnemy.cpp must unbind the montage-ended handler")
+        check("if (!PlayFallMontage())" in text,
+              "EchoEnemy.cpp must fall down immediately when there is no montage")
+        check("void AEchoEnemy::ApplyFallDown()" in text,
+              "EchoEnemy.cpp must define ApplyFallDown")
+        check("SetSimulatePhysics" in text and "WakeAllRigidBodies" in text,
+              "EchoEnemy.cpp must still ragdoll the mesh in the fall-down")
+        check("SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f))" in text,
+              "EchoEnemy.cpp must still pitch the mesh flat in the fall-down")
+
+    # 4. The Niagara smoke: the system slot, the Niagara spawn,
+    # the Cascade fallback, the visual's second emitter, the
+    # Tick deactivate / destroy, and the module dependency.
+    if os.path.exists(tools_h):
+        text = read_text(tools_h)
+        check("SmokeNiagaraSystem" in text,
+              "EchoToolEffects.h must declare the SmokeNiagaraSystem slot")
+        check("NiagaraEmitter" in text,
+              "EchoToolEffects.h must carry NiagaraEmitter on the smoke visual")
+    if os.path.exists(tools_cpp):
+        text = read_text(tools_cpp)
+        check("SpawnSystemAtLocation" in text,
+              "EchoToolEffects.cpp must spawn the Niagara smoke with SpawnSystemAtLocation")
+        check("SpawnEmitterAtLocation" in text,
+              "EchoToolEffects.cpp must keep the Cascade fallback for smoke")
+        check("NiagaraEmitter->Deactivate()" in text,
+              "EchoToolEffects.cpp must deactivate the Niagara emitter when the cloud clears")
+        check("NiagaraFunctionLibrary.h" in text,
+              "EchoToolEffects.cpp must include NiagaraFunctionLibrary.h")
+    if os.path.exists(build_cs):
+        text = read_text(build_cs)
+        check('"Niagara"' in text,
+              "ECHO.Build.cs must list the Niagara module")
+
+    # 5. The doc.
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-mrq-montage-niagara.md")
+    check(os.path.exists(doc), "missing Docs/cpp-mrq-montage-niagara.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("FEchoMRQData", "ApplyMRQPreset",
+                     "OnMRQPresetApplied", "FallMontage",
+                     "HandleFallMontageEnded", "ApplyFallDown",
+                     "SmokeNiagaraSystem", "NS_Smoke",
+                     "M_EnemyFall", "MRQ_Gala_1080p_Draft"):
+            check(name in text,
+                  "Docs/cpp-mrq-montage-niagara.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-mrq-montage-niagara.md must say the C++ is NOT compiled")
+
+    # 6. The ticket is closed: no TODO (ECHO-CODE-16) may remain
+    # in Source or in the new doc.
+    for path in (mrq_h, mrq_cpp, cine_h, cine_cpp, enemy_h, enemy_cpp,
+                 tools_h, tools_cpp, doc):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-16)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-16)"
+                  % os.path.basename(path))
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -2541,6 +2735,7 @@ def main():
     validate_pause_savewriter_classes()
     validate_visuals_gameinstance_classes()
     validate_polish_sprint15_classes()
+    validate_mrq_montage_niagara_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

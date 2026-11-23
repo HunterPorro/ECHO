@@ -314,10 +314,23 @@ chapter gate is not met, and never rewrites a fixed point.
   slots — S_FlareIgnition / S_FlareBurnLoop / S_SmokePop /
   S_SmokeHiss — one-shots + loops, stopped when their visual
   expires; `audio.py` has no matching `SFX_EVENTS` entries yet),
-  see `Docs/cpp-polish-sprint15.md`. The UMG layouts themselves,
-  MRQ presets, the **M_SightOutline** post-process material, the
-  **P_Smoke** particle system, and the four tool sound assets are
-  still laptop / designer steps.
+  see `Docs/cpp-polish-sprint15.md`.
+- ECHO-CODE-16: (done in code sprint 16) MRQ presets for the 29
+  sequences (`FEchoMRQData`, generated from
+  `cinematics.py MRQ_PRESET_SPECS` by `Kit/tools/gen_mrq_data.py`;
+  `AEchoCinematicDirector::ApplyMRQPreset` applies the spec at
+  play time and broadcasts `OnMRQPresetApplied` — the 29 preset
+  *assets* are still laptop steps), the fall montage hook
+  (`AEchoEnemy::FallMontage`, played first on incapacitation with
+  the ragdoll / lying pose taking over when it ends), and the
+  Niagara smoke hook (`UEchoToolEffects::SmokeNiagaraSystem`,
+  Niagara first with the Cascade template as fallback; `"Niagara"`
+  added to `ECHO.Build.cs`), see
+  `Docs/cpp-mrq-montage-niagara.md`. The UMG layouts themselves,
+  the **M_SightOutline** post-process material, the **P_Smoke**
+  particle system, **NS_Smoke**, the 29 MRQ preset assets,
+  **M_EnemyFall**, and the four tool sound assets are still
+  laptop / designer steps.
 - ECHO-CODE-14: (done in code sprint 14) the Timeline Sight
   visual + flare/smoke visuals + the GameInstance home +
   load-side checksum verification — `UEchoTimelineSightEffect`

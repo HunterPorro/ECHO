@@ -28,7 +28,15 @@ public class ECHO : ModuleRules
 			"GameplayTasks",
 			"AIModule",
 			"UMG",
-			"Json"
+			"Json",
+			// Niagara (code sprint 16): the smoke hook spawns a
+			// UNiagaraComponent when a Niagara system is assigned
+			// (the Cascade UParticleSystem is the fallback). The
+			// Niagara plugin must be enabled in the project — it
+			// is on by default in UE 5.8 template projects; if
+			// the editor reports the module missing, enable the
+			// Niagara plugin and regenerate project files.
+			"Niagara"
 		});
 
 		// No private-only dependencies yet. Slate/SlateCore get added

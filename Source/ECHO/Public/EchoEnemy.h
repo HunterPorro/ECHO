@@ -38,8 +38,8 @@
 // or the fall-down animation for a knocked-out enemy —
 // SetIncapacitated stops the body and the thinking and drops it
 // (ragdoll with a physics asset, a code-driven lying pose without
-// one, since code sprint 15); a proper fall animation / montage is
-// still a laptop step.
+// one, since code sprint 15; a fall montage plays first when one
+// is assigned, since code sprint 16 — see FallMontage).
 
 #pragma once
 
@@ -50,6 +50,7 @@
 
 class AEchoEncounterDirector;
 class UEchoPatrolComponent;
+class UAnimMontage;
 struct FEchoPatrolRoute;
 
 UCLASS()
@@ -143,6 +144,31 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|AI")
 	bool bLyingPose = false;
 
+	// -- Fall montage (code sprint 16, ECHO-CODE-16) ---------------------
+	// A proper fall animation for the takedown: when assigned,
+	// SetIncapacitated plays this montage first (the body folds
+	// on its way down) and the ragdoll / lying pose takes over
+	// when the montage ends, so the body stays lying in the
+	// world. Null until assigned: with no montage the ragdoll /
+	// lying pose runs immediately, exactly as in code sprint 15
+	// — the montage is the animation, the fall-down is the
+	// resting state, and neither depends on the other.
+	// What the designer must build (on the enemy Blueprint
+	// child, field FallMontage):
+	//   M_EnemyFall — a UAnimMontage on the enemy's skeletal
+	//   mesh: the body folding forward to the ground, ~0.6 s,
+	//   root motion off (the body stays where it was knocked
+	//   out), ending in a lying pose the ragdoll / lying pose
+	//   then holds.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|AI")
+	TObjectPtr<UAnimMontage> FallMontage = nullptr;
+
+	// True when the fall montage played for this takedown
+	// (false when it ran with no montage — ragdoll / lying
+	// pose straight away — or when the montage failed to play).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|AI")
+	bool bFallMontagePlayed = false;
+
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AI")
 	bool IsIncapacitated() const { return bIncapacitated; }
 
@@ -162,4 +188,29 @@ protected:
 	// encounter): log and destroy, so a director-less enemy can
 	// still die instead of standing at 0 health.
 	void HandleDeathWithoutDirector();
+
+	// Play the fall montage for a takedown (code sprint 16).
+	// Returns true when a montage is assigned and started
+	// playing — the ragdoll / lying pose then runs from
+	// HandleFallMontageEnded, not here. Returns false when
+	// there is no montage, no mesh, no anim instance, or the
+	// play failed — SetIncapacitated falls down immediately
+	// instead (the sprint-15 behaviour).
+	bool PlayFallMontage();
+
+	// The fall montage ended (or was interrupted): the body
+	// still has to end up lying down, so the ragdoll / lying
+	// pose takes over now. Only fires for this enemy's own
+	// FallMontage — another montage ending is ignored.
+	UFUNCTION()
+	void HandleFallMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+
+	// The fall-down itself (code sprint 15, refactored into
+	// its own function in sprint 16): ragdoll when the mesh
+	// has a physics asset, the code-driven lying pose when it
+	// does not. Called immediately by SetIncapacitated when
+	// there is no montage, or from HandleFallMontageEnded
+	// when the montage finishes. Idempotent — a body already
+	// lying down does not fall twice.
+	void ApplyFallDown();
 };

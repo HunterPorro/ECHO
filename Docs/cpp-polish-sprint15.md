@@ -293,11 +293,16 @@ yet (see `Docs/cpp-pause-savewriter.md`).
   **P_Smoke** (the smoke particle system) — the two assets
   sprint 14 named. The wider highlight set reuses the same
   outline material (stencil 1) — no new material needed.
-- MRQ presets for the 29 sequences.
-- A proper fall animation / montage for the takedown (the ragdoll
-  and the lying pose are code-driven; a montage would drive the
-  mesh while the code drives the capsule).
-- A Niagara version of the smoke spawn hook (see
-  `Docs/cpp-visuals-gameinstance.md` §2).
+- The 29 **MRQ_\<SequenceId\>_1080p_Draft** preset assets —
+  in C++ since code sprint 16 (`FEchoMRQData` + the director's
+  `ApplyMRQPreset`; see `Docs/cpp-mrq-montage-niagara.md`).
+- **M_EnemyFall** (the fall montage) — in C++ since code
+  sprint 16 (`AEchoEnemy::FallMontage`, played first on
+  incapacitation with the ragdoll / lying pose taking over
+  when it ends; see `Docs/cpp-mrq-montage-niagara.md`).
+- **NS_Smoke** (the Niagara smoke system) — in C++ since code
+  sprint 16 (`UEchoToolEffects::SmokeNiagaraSystem`, Niagara
+  first with the Cascade template as fallback; see
+  `Docs/cpp-mrq-montage-niagara.md`).
 - The `audio.py` `SFX_EVENTS` entries for the four tool sounds
   (see §5) and the `.ogg` files behind them.

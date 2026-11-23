@@ -13,12 +13,14 @@
 //     FlareDurationSeconds, then destroyed. The light is spawned
 //     from code — no asset needed.
 //   - Smoke: a particle emitter spawned at the cloud location for
-//     the cloud's lifetime, from SmokeParticleTemplate — a
-//     UParticleSystem assigned in the editor (P_Smoke, see the
-//     doc). Null until assigned: the cloud still works
-//     mechanically (the sight cap is the contract) and the log
-//     says the visual is missing, once per cloud. The emitter is
-//     deactivated and destroyed when the cloud expires.
+//     the cloud's lifetime — a Niagara component from
+//     SmokeNiagaraSystem when one is assigned (code sprint 16,
+//     NS_Smoke), the Cascade emitter from SmokeParticleTemplate
+//     otherwise (P_Smoke, see the doc). Null until assigned:
+//     the cloud still works mechanically (the sight cap is the
+//     contract) and the log says the visual is missing, once per
+//     cloud. The emitter is deactivated and destroyed when the
+//     cloud expires.
 //
 //   - Audio (code sprint 15, ECHO-CODE-15): the same two calls
 //     play the tools' sounds — a flare ignition one-shot plus a
@@ -47,6 +49,8 @@
 class APointLight;
 class UParticleSystem;
 class UParticleSystemComponent;
+class UNiagaraSystem;
+class UNiagaraComponent;
 class USoundBase;
 class UAudioComponent;
 
@@ -89,6 +93,14 @@ struct FEchoSmokeVisual
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
 	TObjectPtr<UParticleSystemComponent> Emitter = nullptr;
 
+	// The spawned Niagara component, or nullptr when the cloud
+	// runs on the Cascade emitter instead (code sprint 16:
+	// the Niagara system is the first choice, the Cascade
+	// template the fallback — exactly one of Emitter /
+	// NiagaraEmitter is set for a cloud with a visual).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UNiagaraComponent> NiagaraEmitter = nullptr;
+
 	// Seconds until the cloud clears.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
 	float RemainingSeconds = 0.0f;
@@ -119,10 +131,13 @@ public:
 	bool SpawnFlareVisual(FVector Location);
 
 	// Spawn the smoke emitter at Location for DurationSeconds
-	// (EchoCombat::SmokeDurationSeconds, 20 s). Returns false
-	// when there is no world, or when no particle template is
-	// assigned — the mechanical cloud still works then (the
-	// sight cap is the contract, the emitter is the picture).
+	// (EchoCombat::SmokeDurationSeconds, 20 s). The Niagara
+	// system is the first choice when assigned (code sprint
+	// 16 — NS_Smoke, see SmokeNiagaraSystem); the Cascade
+	// template is the fallback. Returns false when there is no
+	// world, or when neither system is assigned — the mechanical
+	// cloud still works then (the sight cap is the contract,
+	// the emitter is the picture).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Tools")
 	bool SpawnSmokeVisual(FVector Location, float DurationSeconds = 20.0f);
 
@@ -165,9 +180,31 @@ public:
 
 	// The particle template for a smoke cloud, assigned in the
 	// editor (P_Smoke — see the doc). Null until assigned: the
-	// cloud still caps sight, it just has no picture.
+	// cloud still caps sight, it just has no picture. The
+	// fallback when no Niagara system is assigned (code
+	// sprint 16): a cloud with a Niagara system never spawns
+	// this template.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
 	TObjectPtr<UParticleSystem> SmokeParticleTemplate = nullptr;
+
+	// -- Niagara smoke (code sprint 16, ECHO-CODE-16) ------------------
+	// The Niagara system for a smoke cloud, assigned in the
+	// editor. First choice when assigned: the cloud spawns a
+	// UNiagaraComponent from this system and never touches the
+	// Cascade template. Null until assigned — the Cascade
+	// template is the fallback, and a cloud with neither still
+	// caps sight, it just has no picture.
+	// What the designer must build (on the encounter director
+	// Blueprint child, field ToolEffects → SmokeNiagaraSystem):
+	//   NS_Smoke — a Niagara system: a smoke-puff emitter,
+	//   lifetime ~20 s (the cloud duration), covering roughly
+	//   the 800 cm cloud radius, looping for the cloud's life
+	//   (the component is deactivated and destroyed when the
+	//   cloud clears — the system itself does not need to
+	//   self-terminate, but it must not keep emitting after
+	//   deactivation).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UNiagaraSystem> SmokeNiagaraSystem = nullptr;
 
 	// -- Audio (code sprint 15, ECHO-CODE-15) -------------------------
 	// The four sound slots for the tools, assigned in the editor.

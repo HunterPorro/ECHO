@@ -7,6 +7,9 @@
 #include "Engine/PointLight.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
 #include "Sound/SoundBase.h"
@@ -89,29 +92,48 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 			TEXT("UEchoToolEffects: no world — cannot spawn the smoke emitter."));
 		return false;
 	}
-	if (!SmokeParticleTemplate)
-	{
-		// No template assigned yet: the cloud still works
-		// mechanically (the director's FEchoSmokeCloud caps sight
-		// at 800 cm either way) — it just has no picture. Say so
-		// once per cloud, not once per tick.
-		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: no smoke particle template assigned — the cloud caps sight but has no visual. Assign P_Smoke on the director's ToolEffects."));
-		return false;
-	}
 
-	UParticleSystemComponent* Emitter = UGameplayStatics::SpawnEmitterAtLocation(
-		World, SmokeParticleTemplate, Location, FRotator::ZeroRotator, true);
-	if (!Emitter)
+	// The visual, two paths (code sprint 16, ECHO-CODE-16):
+	// the Niagara system is the first choice when assigned
+	// (NS_Smoke), the Cascade template the fallback (P_Smoke).
+	// Exactly one emitter is spawned; a cloud with neither
+	// still caps sight, it just has no picture. Say so once
+	// per cloud, not once per tick.
+	UNiagaraComponent* NiagaraEmitter = nullptr;
+	UParticleSystemComponent* CascadeEmitter = nullptr;
+	if (SmokeNiagaraSystem)
+	{
+		NiagaraEmitter = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
+			World, SmokeNiagaraSystem, Location, FRotator::ZeroRotator,
+			FVector::OneVector, true, true, ENCPoolMethod::None, true);
+		if (!NiagaraEmitter)
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("UEchoToolEffects: failed to spawn the Niagara smoke emitter at %s — falling back to the Cascade template."),
+				*Location.ToString());
+		}
+	}
+	if (!NiagaraEmitter && SmokeParticleTemplate)
+	{
+		CascadeEmitter = UGameplayStatics::SpawnEmitterAtLocation(
+			World, SmokeParticleTemplate, Location, FRotator::ZeroRotator, true);
+		if (!CascadeEmitter)
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("UEchoToolEffects: failed to spawn the smoke emitter at %s."),
+				*Location.ToString());
+		}
+	}
+	if (!NiagaraEmitter && !CascadeEmitter)
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: failed to spawn the smoke emitter at %s."),
-			*Location.ToString());
+			TEXT("UEchoToolEffects: no smoke system assigned — the cloud caps sight but has no visual. Assign NS_Smoke (Niagara) or P_Smoke (Cascade) on the director's ToolEffects."));
 		return false;
 	}
 
 	FEchoSmokeVisual Visual;
-	Visual.Emitter = Emitter;
+	Visual.Emitter = CascadeEmitter;
+	Visual.NiagaraEmitter = NiagaraEmitter;
 	Visual.RemainingSeconds = DurationSeconds;
 	Visual.DurationSeconds = DurationSeconds;
 
@@ -120,6 +142,8 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 	// and stops when the cloud clears (Tick). A missing slot is
 	// best-effort, like the smoke template: the cloud still caps
 	// sight, silently, and the log says so once per cloud.
+	// The loop attaches to whichever emitter the cloud has
+	// (Niagara or Cascade — both are scene components).
 	if (SmokePopSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(World, SmokePopSound, Location);
@@ -131,8 +155,11 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 	}
 	if (SmokeHissLoopSound)
 	{
+		USceneComponent* AttachTarget = NiagaraEmitter
+			? static_cast<USceneComponent*>(NiagaraEmitter)
+			: static_cast<USceneComponent*>(CascadeEmitter);
 		Visual.HissAudio = UGameplayStatics::SpawnSoundAttached(
-			SmokeHissLoopSound, Emitter, NAME_None, FVector::ZeroVector,
+			SmokeHissLoopSound, AttachTarget, NAME_None, FVector::ZeroVector,
 			EAttachLocation::KeepRelativeOffset, true);
 	}
 	else
@@ -181,16 +208,26 @@ void UEchoToolEffects::Tick(float DeltaTime)
 	// Smoke: when the cloud's time is up, stop the emitter and
 	// destroy the component. An emitter destroyed from outside
 	// is dropped, never touched. The hiss loop stops with the
-	// cloud (code sprint 15).
+	// cloud (code sprint 15). A Niagara emitter is deactivated
+	// (UNiagaraComponent::Deactivate) and destroyed; a Cascade
+	// emitter is deactivated through its own system call
+	// (DeactivateSystem) and destroyed — same shape, different
+	// API (code sprint 16).
 	for (int32 i = ActiveSmokeVisuals.Num() - 1; i >= 0; --i)
 	{
 		FEchoSmokeVisual& Visual = ActiveSmokeVisuals[i];
 		Visual.RemainingSeconds -= DeltaTime;
-		if (!IsValid(Visual.Emitter) || Visual.RemainingSeconds <= 0.0f)
+		if ((!IsValid(Visual.Emitter) && !IsValid(Visual.NiagaraEmitter)) ||
+			Visual.RemainingSeconds <= 0.0f)
 		{
 			if (IsValid(Visual.HissAudio))
 			{
 				Visual.HissAudio->Stop();
+			}
+			if (IsValid(Visual.NiagaraEmitter))
+			{
+				Visual.NiagaraEmitter->Deactivate();
+				Visual.NiagaraEmitter->DestroyComponent();
 			}
 			if (IsValid(Visual.Emitter))
 			{

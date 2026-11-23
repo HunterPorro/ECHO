@@ -29,6 +29,17 @@
 //     actor with that tag) logs a warning and the shot plays on
 //     its camera move alone — the sequence never stalls on a
 //     missing actor.
+//   - the MRQ preset (code sprint 16, ECHO-CODE-16): when a
+//     sequence starts, the director applies its preset spec from
+//     the generated table (Kit/tools/gen_mrq_data.py — the same
+//     29 specs cinematics.py MRQ_PRESET_SPECS holds) and
+//     broadcasts OnMRQPresetApplied. The preset is the render
+//     instruction, not the asset: an MRQ preset is an editor
+//     asset (UMoviePipelineMasterConfig), so the C++ holds the
+//     spec and hands it to the render pipeline — creating the
+//     asset (copy MRQ_Gala_1080p_Draft, point it at
+//     /Game/ECHO/Cinematics/<SequenceId>) is a laptop step.
+//     The 4 referenced sequences have no preset and no apply.
 //
 // What it deliberately does NOT own: the 4 referenced sequences
 // (LS_Prologue_Unveiling, LS_Trial1_Shift, LS_Trial1_Flythrough,
@@ -45,6 +56,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "EchoCinematicData.h"
+#include "EchoMRQData.h"
 #include "EchoCinematicDirector.generated.h"
 
 class ACineCameraActor;
@@ -55,6 +67,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicFinished, FName, Sequenc
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicSkipped, FName, SequenceId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCinematicShotChanged, FName, SequenceId, FName, ShotLabel);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCinematicSubtitle, FName, SubtitleBeat, FName, FocusActor);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnMRQPresetApplied, FName, SequenceId, FName, PresetName);
 
 UENUM(BlueprintType)
 enum class EEchoCinematicState : uint8
@@ -110,9 +123,39 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
 	float GetElapsedSeconds() const;
 
+	// Apply a sequence's MRQ preset (code sprint 16,
+	// ECHO-CODE-16): look the preset spec up in the generated
+	// table (EchoMRQData — cinematics.py MRQ_PRESET_SPECS),
+	// remember it as the active preset, and broadcast
+	// OnMRQPresetApplied with the preset asset name. Returns
+	// false for an unknown sequence (or one of the 4 referenced
+	// sequences, which have no preset). The preset is the
+	// render instruction, not the asset: an MRQ preset is an
+	// editor asset (UMoviePipelineMasterConfig), so this does
+	// not create it — the laptop creates it (copy
+	// MRQ_Gala_1080p_Draft, point it at
+	// /Game/ECHO/Cinematics/<SequenceId>). PlaySequence calls
+	// this for every sequence it starts.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	bool ApplyMRQPreset(FName SequenceId);
+
+	// The MRQ preset applied to the sequence currently playing
+	// (a copy of the generated spec), or a default preset when
+	// idle. The HUD / render pipeline reads the preset name
+	// from here.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	FEchoMRQPreset GetActiveMRQPreset() const { return ActiveMRQPreset; }
+
 	// Fired when a sequence starts playing.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
 	FOnCinematicStarted OnCinematicStarted;
+
+	// Fired when a sequence's MRQ preset is applied (at play
+	// time, before the first shot). The render pipeline listens
+	// for the preset asset name here; the preset asset itself
+	// is a laptop step (see ApplyMRQPreset).
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnMRQPresetApplied OnMRQPresetApplied;
 
 	// Fired when a sequence plays to its last frame.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
@@ -146,6 +189,10 @@ private:
 
 	// The sequence playing now (a copy of the generated spec).
 	FEchoCinematicSpec CurrentSpec;
+
+	// The MRQ preset applied to the sequence playing now (a
+	// copy of the generated spec). Default when idle.
+	FEchoMRQPreset ActiveMRQPreset;
 
 	// Seconds since the sequence started.
 	float ElapsedSeconds = 0.0f;

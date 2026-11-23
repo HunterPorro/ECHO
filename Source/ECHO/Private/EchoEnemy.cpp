@@ -5,6 +5,8 @@
 #include "EchoEncounterDirector.h"
 #include "EchoPatrolComponent.h"
 #include "EchoPatrolData.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -137,6 +139,95 @@ void AEchoEnemy::SetIncapacitated()
 		Movement->StopMovementImmediately();
 	}
 
+	// The fall-down (code sprint 15, ECHO-CODE-15; the montage
+	// first, since code sprint 16, ECHO-CODE-16): a proper fall
+	// animation plays first when one is assigned (FallMontage),
+	// and the body lies down when it ends. With no montage the
+	// body falls down immediately — the sprint-15 behaviour.
+	// Either way the body ends up lying in the world, still
+	// counting toward wave clears.
+	if (!PlayFallMontage())
+	{
+		ApplyFallDown();
+	}
+	// Health is deliberately left as it was — the enemy was not
+	// hurt, it was knocked out.
+	UE_LOG(LogTemp, Log, TEXT("AEchoEnemy: '%s' incapacitated (non-lethal takedown)."), *GetName());
+}
+
+bool AEchoEnemy::PlayFallMontage()
+{
+	if (!FallMontage)
+	{
+		return false;
+	}
+	USkeletalMeshComponent* Mesh = GetMesh();
+	if (!Mesh)
+	{
+		return false;
+	}
+	UAnimInstance* AnimInstance = Mesh->GetAnimInstance();
+	if (!AnimInstance)
+	{
+		return false;
+	}
+
+	// The montage plays on the mesh that is about to fall.
+	// Montage_Play returns the length played (0 when it could
+	// not start — a montage with no slots, or an anim instance
+	// that refused it), so a 0 is a failed play, not a play.
+	const float PlayedLength = AnimInstance->Montage_Play(FallMontage);
+	if (PlayedLength <= 0.0f)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoEnemy: '%s' fall montage '%s' failed to play — falling down without it."),
+			*GetName(), *FallMontage->GetName());
+		return false;
+	}
+	AnimInstance->OnMontageEnded.AddDynamic(this, &AEchoEnemy::HandleFallMontageEnded);
+	bFallMontagePlayed = true;
+	UE_LOG(LogTemp, Log,
+		TEXT("AEchoEnemy: '%s' playing fall montage '%s' (%.2fs) — the body lies down when it ends."),
+		*GetName(), *FallMontage->GetName(), PlayedLength);
+	return true;
+}
+
+void AEchoEnemy::HandleFallMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (Montage != FallMontage)
+	{
+		// Another montage ended (a patrol animation, a hit
+		// reaction) — not the fall. The body is not ours to
+		// drop on that event.
+		return;
+	}
+	if (USkeletalMeshComponent* Mesh = GetMesh())
+	{
+		if (UAnimInstance* AnimInstance = Mesh->GetAnimInstance())
+		{
+			AnimInstance->OnMontageEnded.RemoveDynamic(this, &AEchoEnemy::HandleFallMontageEnded);
+		}
+	}
+	if (bInterrupted)
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("AEchoEnemy: '%s' fall montage interrupted — the body still lies down."),
+			*GetName());
+	}
+	// The montage is over either way: the body ends up lying
+	// down, by ragdoll or by the code-driven pose.
+	ApplyFallDown();
+}
+
+void AEchoEnemy::ApplyFallDown()
+{
+	// Idempotent: a body already lying down does not fall
+	// twice (the montage end and a second SetIncapacitated
+	// both route here, and the second call is a no-op).
+	if (bRagdolled || bLyingPose)
+	{
+		return;
+	}
 	// The fall-down (code sprint 15, ECHO-CODE-15): the body
 	// lies down where it was knocked out, instead of standing
 	// there until the animation step. Two paths, both
@@ -160,9 +251,9 @@ void AEchoEnemy::SetIncapacitated()
 	// a felled-tree fall, rotating about the mesh origin at
 	// the feet, so the head ends at ground level in front of
 	// the body. It reads as knocked out, not standing, and it
-	// needs no asset at all. A proper fall animation / montage
-	// is still a laptop step; this is the honest placeholder
-	// for a mesh with no physics asset.
+	// needs no asset at all. The fall montage (code sprint 16)
+	// is the animation on top of this: it plays first, and
+	// this is the resting state it hands over to.
 	if (USkeletalMeshComponent* Mesh = GetMesh())
 	{
 		if (Mesh->GetPhysicsAsset())
@@ -192,9 +283,6 @@ void AEchoEnemy::SetIncapacitated()
 				*GetName());
 		}
 	}
-	// Health is deliberately left as it was — the enemy was not
-	// hurt, it was knocked out.
-	UE_LOG(LogTemp, Log, TEXT("AEchoEnemy: '%s' incapacitated (non-lethal takedown)."), *GetName());
 }
 
 void AEchoEnemy::HandleDeathWithoutDirector()

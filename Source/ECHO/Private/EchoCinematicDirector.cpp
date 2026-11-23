@@ -109,6 +109,14 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	PlayingController = Controller;
 	SavedViewTarget = Controller->GetViewTarget();
 
+	// The MRQ preset for this sequence (code sprint 16,
+	// ECHO-CODE-16): the render instruction for the sequence
+	// about to play — 1920x1080 / 24 fps / EXR / burn-in, from
+	// the generated table. A missing preset only logs (the
+	// sequence still plays; the preset asset is a laptop
+	// step, not a playback gate).
+	ApplyMRQPreset(SequenceId);
+
 	CinematicCamera = World->SpawnActor<ACineCameraActor>(
 		ACineCameraActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!CinematicCamera)
@@ -131,6 +139,39 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	OnCinematicShotChanged.Broadcast(CurrentSpec.SequenceId, FirstShot.Label);
 	OnCinematicSubtitle.Broadcast(CurrentSpec.SubtitleBeat, FirstShot.FocusActor);
 	UpdateCamera();
+	return true;
+}
+
+bool AEchoCinematicDirector::ApplyMRQPreset(FName SequenceId)
+{
+	const FEchoMRQPreset* Preset = FEchoMRQData::FindPresetForSequence(SequenceId);
+	if (!Preset)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoCinematicDirector: no MRQ preset spec for sequence '%s' — the sequence plays without one. The 4 referenced sequences have no preset; for a director-played sequence, re-run Kit/tools/gen_mrq_data.py."),
+			*SequenceId.ToString());
+		return false;
+	}
+
+	// The spec is the render instruction: 1920x1080, 24 fps,
+	// EXR, burn-in — the values cinematics.py MRQ_PRESET_SPECS
+	// holds. The preset ASSET (UMoviePipelineMasterConfig,
+	// MRQ_<SequenceId>_1080p_Draft, copied from
+	// MRQ_Gala_1080p_Draft and pointed at
+	// /Game/ECHO/Cinematics/<SequenceId>) is a laptop step:
+	// this remembers the spec and hands the name to the
+	// render pipeline through OnMRQPresetApplied. It does not
+	// create the asset, and a sequence whose asset does not
+	// exist yet still plays — the render just has no preset
+	// to queue against.
+	ActiveMRQPreset = *Preset;
+	OnMRQPresetApplied.Broadcast(SequenceId, Preset->PresetName);
+	UE_LOG(LogTemp, Log,
+		TEXT("AEchoCinematicDirector: MRQ preset '%s' applied to sequence '%s' (%dx%d, %d fps, %s, burn-in %s) — render with /Game/ECHO/Cinematics/%s."),
+		*Preset->PresetName.ToString(), *SequenceId.ToString(),
+		Preset->ResolutionX, Preset->ResolutionY, Preset->FrameRate,
+		*Preset->OutputFormat, Preset->bBurnIn ? TEXT("on") : TEXT("off"),
+		*Preset->SequencePath);
 	return true;
 }
 
@@ -276,6 +317,10 @@ void AEchoCinematicDirector::RestoreGameplay()
 	CinematicState = EEchoCinematicState::Idle;
 	CurrentShotIndex = INDEX_NONE;
 	ElapsedSeconds = 0.0f;
+	// The active preset goes back to default with the
+	// sequence: GetActiveMRQPreset reads the preset of the
+	// sequence currently playing, and nothing is playing now.
+	ActiveMRQPreset = FEchoMRQPreset();
 }
 
 void AEchoCinematicDirector::FinishSequence()

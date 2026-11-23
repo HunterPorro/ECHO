@@ -132,9 +132,11 @@ Python's `status()`. No vehicle asset is needed to drive it.
 ## What is NOT in C++ yet
 
 - Playing the 4 referenced sequences (ULevelSequencePlayer
-  wiring), MRQ presets for the 29 sequences (the specs exist in
-  `MRQ_PRESET_SPECS`; creating the presets is a laptop step),
-  music / lighting / sound wiring for the broadcast hooks,
+  wiring), the 29 MRQ preset *assets* (the spec table and the
+  apply step are C++ since code sprint 16 — see
+  `Docs/cpp-mrq-montage-niagara.md`; creating the preset assets
+  is a laptop step), music / lighting / sound wiring for the
+  broadcast hooks,
   Chaos destruction geometry and the paper-tear ripple material,
   BP_Convoy / BP_RamCar and the helicopter mesh + rotor Niagara,
   menus / UMG (including a skip prompt during cinematics), the

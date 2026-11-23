@@ -95,11 +95,12 @@ convoy chase and the manager's level loader), called from
   field `ToolEffects → SmokeParticleTemplate`):
   - **P_Smoke** — a Cascade particle system (`UParticleSystem`):
     a smoke-puff sprite, lifetime ~20 s (the cloud duration),
-    covering roughly the 800 cm cloud radius.
-  - Niagara is enabled in the project, but this hook spawns a
-    Cascade `UParticleSystemComponent`. If the smoke is built in
-    Niagara instead, the spawn hook needs a `UNiagaraComponent`
-    version — a follow-up, not done here.
+    covering roughly the 800 cm cloud radius. This is the
+    fallback when no Niagara system is assigned.
+  - The Niagara version of the hook is in C++ since code sprint
+    16 (`UEchoToolEffects::SmokeNiagaraSystem`, NS_Smoke —
+    Niagara first, Cascade as fallback; see
+    `Docs/cpp-mrq-montage-niagara.md`).
 - **The visuals are best-effort, never the contract.** A flare with
   no light still pulls patrols; smoke with no emitter still caps
   sight. And the visuals are spawned *before* the active-encounter
@@ -203,13 +204,19 @@ load.
   `WBP_PauseMenu`) — designer/laptop step; the HUD now exposes the
   sight intensity event the widget binds.
 - **M_SightOutline** (the post-process outline material) and
-  **P_Smoke** (the smoke particle system) — the two assets §1–§2 name.
-- MRQ presets for the 29 sequences.
+  **P_Smoke** (the smoke particle system — the Cascade fallback
+  when no Niagara system is assigned) — the two assets §1–§2 name.
+- The 29 **MRQ_\<SequenceId\>_1080p_Draft** preset assets —
+  in C++ since code sprint 16 (`FEchoMRQData` + the director's
+  `ApplyMRQPreset`; see `Docs/cpp-mrq-montage-niagara.md`).
 - The incapacitated fall-down pose / ragdoll — in C++ since code
   sprint 15 (`AEchoEnemy::SetIncapacitated` ragdolls the mesh
   when it has a physics asset, pitches it flat by code when it
   does not — see `Docs/cpp-polish-sprint15.md`). A proper fall
-  animation / montage is still a laptop step.
+  animation / montage is in C++ since code sprint 16
+  (`AEchoEnemy::FallMontage`, played first with the ragdoll /
+  lying pose taking over when it ends — see
+  `Docs/cpp-mrq-montage-niagara.md`).
 - Lockpick movement cancellation — in C++ since code sprint 15
   (the combat component ticks while a hold runs and cancels on
   mantle / moved 25 cm / unfocused, with `OnLockpickCancelled` —
@@ -224,7 +231,10 @@ load.
   loops, stopped on expiry — see `Docs/cpp-polish-sprint15.md`).
   The four sound assets and the matching `audio.py` `SFX_EVENTS`
   entries are still laptop / audio-pass steps.
-- A Niagara version of the smoke spawn hook (see §2).
+- A Niagara version of the smoke spawn hook — in C++ since code
+  sprint 16 (`UEchoToolEffects::SmokeNiagaraSystem`, Niagara
+  first with the Cascade template as fallback — see
+  `Docs/cpp-mrq-montage-niagara.md`).
 
 ## 7. Lines to check first on compile
 
