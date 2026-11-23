@@ -1,7 +1,9 @@
 // Tool visuals — implementation.
 
 #include "EchoToolEffects.h"
+#include "EchoAudioDirector.h"
 #include "EchoCombatTypes.h"
+#include "EchoGameMode.h"
 #include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
@@ -50,21 +52,40 @@ bool UEchoToolEffects::SpawnFlareVisual(FVector Location)
 	Visual.RemainingSeconds = FlareDurationSeconds;
 	Visual.DurationSeconds = FlareDurationSeconds;
 
-	// Audio (code sprint 15): the ignition one-shot, then the
-	// burn loop attached to the light — it burns with the light
-	// and stops when the light goes out (Tick). A missing slot
-	// is best-effort, like the smoke template: the flare still
-	// burns, silently, and the log says so once per flare.
-	if (FlareIgnitionSound)
+	// Audio (code sprint 15, wired through the audio director
+	// in code sprint 18): the ignition one-shot, then the burn
+	// loop attached to the light — it burns with the light and
+	// stops when the light goes out (Tick). The director plays
+	// each sound when it has one assigned for the event (at the
+	// settings' SFX volume); the slot below is the fallback
+	// when the level runs the template game mode or the
+	// director has no sound for the event. A missing sound
+	// everywhere is best-effort, like the smoke template: the
+	// flare still burns, silently, and the log says so once
+	// per flare.
+	if (UEchoAudioDirector* Audio = FindAudioDirector();
+		Audio && Audio->HasSfxSound(FName(TEXT("S_FlareIgnition"))))
+	{
+		Audio->PlaySfx(FName(TEXT("S_FlareIgnition")), Location);
+	}
+	else if (FlareIgnitionSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(World, FlareIgnitionSound, Location);
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: no flare ignition sound assigned — the flare burns silently. Assign S_FlareIgnition on the director's ToolEffects."));
+			TEXT("UEchoToolEffects: no flare ignition sound assigned — the flare burns silently. Assign SfxSounds['S_FlareIgnition'] on the game mode's audio director, or the slot on the director's ToolEffects."));
 	}
-	if (FlareBurnLoopSound)
+	if (UEchoAudioDirector* Audio = FindAudioDirector();
+		Audio && Audio->HasSfxSound(FName(TEXT("S_FlareBurnLoop"))))
+	{
+		if (USceneComponent* Root = Light->GetRootComponent())
+		{
+			Visual.BurnAudio = Audio->PlaySfxLoopAttached(FName(TEXT("S_FlareBurnLoop")), Root);
+		}
+	}
+	else if (FlareBurnLoopSound)
 	{
 		if (USceneComponent* Root = Light->GetRootComponent())
 		{
@@ -76,7 +97,7 @@ bool UEchoToolEffects::SpawnFlareVisual(FVector Location)
 	else
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: no flare burn loop assigned — the flare burns silently after ignition. Assign S_FlareBurnLoop on the director's ToolEffects."));
+			TEXT("UEchoToolEffects: no flare burn loop assigned — the flare burns silently after ignition. Assign SfxSounds['S_FlareBurnLoop'] on the game mode's audio director, or the slot on the director's ToolEffects."));
 	}
 
 	ActiveFlareVisuals.Add(Visual);
@@ -137,23 +158,41 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 	Visual.RemainingSeconds = DurationSeconds;
 	Visual.DurationSeconds = DurationSeconds;
 
-	// Audio (code sprint 15): the pop one-shot, then the hiss
-	// loop attached to the emitter — it hisses with the cloud
-	// and stops when the cloud clears (Tick). A missing slot is
-	// best-effort, like the smoke template: the cloud still caps
-	// sight, silently, and the log says so once per cloud.
-	// The loop attaches to whichever emitter the cloud has
-	// (Niagara or Cascade — both are scene components).
-	if (SmokePopSound)
+	// Audio (code sprint 15, wired through the audio director
+	// in code sprint 18): the pop one-shot, then the hiss loop
+	// attached to the emitter — it hisses with the cloud and
+	// stops when the cloud clears (Tick). The director plays
+	// each sound when it has one assigned for the event; the
+	// slot below is the fallback when the level runs the
+	// template game mode or the director has no sound for the
+	// event. A missing sound everywhere is best-effort, like
+	// the smoke template: the cloud still caps sight,
+	// silently, and the log says so once per cloud. The loop
+	// attaches to whichever emitter the cloud has (Niagara or
+	// Cascade — both are scene components).
+	if (UEchoAudioDirector* Audio = FindAudioDirector();
+		Audio && Audio->HasSfxSound(FName(TEXT("S_SmokePop"))))
+	{
+		Audio->PlaySfx(FName(TEXT("S_SmokePop")), Location);
+	}
+	else if (SmokePopSound)
 	{
 		UGameplayStatics::PlaySoundAtLocation(World, SmokePopSound, Location);
 	}
 	else
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: no smoke pop sound assigned — the cloud pops silently. Assign S_SmokePop on the director's ToolEffects."));
+			TEXT("UEchoToolEffects: no smoke pop sound assigned — the cloud pops silently. Assign SfxSounds['S_SmokePop'] on the game mode's audio director, or the slot on the director's ToolEffects."));
 	}
-	if (SmokeHissLoopSound)
+	if (UEchoAudioDirector* Audio = FindAudioDirector();
+		Audio && Audio->HasSfxSound(FName(TEXT("S_SmokeHiss"))))
+	{
+		USceneComponent* AttachTarget = NiagaraEmitter
+			? static_cast<USceneComponent*>(NiagaraEmitter)
+			: static_cast<USceneComponent*>(CascadeEmitter);
+		Visual.HissAudio = Audio->PlaySfxLoopAttached(FName(TEXT("S_SmokeHiss")), AttachTarget);
+	}
+	else if (SmokeHissLoopSound)
 	{
 		USceneComponent* AttachTarget = NiagaraEmitter
 			? static_cast<USceneComponent*>(NiagaraEmitter)
@@ -165,7 +204,7 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 	else
 	{
 		UE_LOG(LogTemp, Warning,
-			TEXT("UEchoToolEffects: no smoke hiss loop assigned — the cloud hisses silently after the pop. Assign S_SmokeHiss on the director's ToolEffects."));
+			TEXT("UEchoToolEffects: no smoke hiss loop assigned — the cloud hisses silently after the pop. Assign SfxSounds['S_SmokeHiss'] on the game mode's audio director, or the slot on the director's ToolEffects."));
 	}
 
 	ActiveSmokeVisuals.Add(Visual);
@@ -237,4 +276,22 @@ void UEchoToolEffects::Tick(float DeltaTime)
 			ActiveSmokeVisuals.RemoveAt(i);
 		}
 	}
+}
+
+UEchoAudioDirector* UEchoToolEffects::FindAudioDirector() const
+{
+	// Same shape as AEchoSetPieceDirector::FindAudioDirector:
+	// the game mode's audio director, or nullptr when the level
+	// runs the template game mode (no audio director) — the
+	// tool sounds then play through the slots above.
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		return GameMode->GetAudioDirector();
+	}
+	return nullptr;
 }

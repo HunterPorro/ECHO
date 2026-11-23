@@ -178,15 +178,19 @@ looping assets (a `USoundWave` with looping enabled, or a Sound
 Cue set to loop) — a one-shot asset in a loop slot would play
 once and go quiet.
 
-**One honest gap, stated plainly:** there are **no matching
-`SFX_EVENTS` entries in `audio.py` yet**. The Python table has no
-flare or smoke events — the closest are the `fire_crackle` bed and
-the `gas_hiss` event — so these four names are the spec the audio
-pass must add, not entries that already exist. The C++ slot names
-are the contract; the audio deepening adds the events (and the
-`.ogg` files) to match. Volumes are the sounds' own: the
-player-settings SFX volume has no C++ audio session to apply to
-yet (see `Docs/cpp-pause-savewriter.md`).
+**One honest gap, stated plainly — now closed in code sprint
+18:** there were **no matching `SFX_EVENTS` entries in `audio.py`
+yet**. The Python table had no flare or smoke events — the
+closest were the `fire_crackle` bed and the `gas_hiss` event —
+so these four names were the spec the audio pass had to add, not
+entries that already existed. Code sprint 18 added them
+(`S_FlareIgnition` / `S_FlareBurnLoop` / `S_SmokePop` /
+`S_SmokeHiss`, 77 SFX events now) and wired them through the
+audio director — see `Docs/cpp-destruction-vehicles.md` §3. The
+`.ogg` files are still to-pull. Volumes were the sounds' own
+here: the player-settings SFX volume had no C++ audio session
+to apply to yet (see `Docs/cpp-pause-savewriter.md`) — the
+director path in sprint 18 applies it.
 
 ## 6. Wiring summary
 
@@ -271,11 +275,12 @@ yet (see `Docs/cpp-pause-savewriter.md`).
   route with the binoculars, then hold the sight — its waypoints
   should appear; walk out of range and confirm the list empties.
 - Assign the four sound assets (S_FlareIgnition, S_FlareBurnLoop,
-  S_SmokePop, S_SmokeHiss) on the director's `ToolEffects`, then
-  PIE a flare and a smoke cloud: ignition + burn loop for 30 s,
-  pop + hiss loop for 20 s, both stopping when their visual ends.
-  Add the four matching `SFX_EVENTS` entries (and the `.ogg`
-  files) in the audio pass — the C++ names are the spec.
+  S_SmokePop, S_SmokeHiss) on the audio director's `SfxSounds`
+  map (or the director's `ToolEffects` slots as the fallback),
+  then PIE a flare and a smoke cloud: ignition + burn loop for
+  30 s, pop + hiss loop for 20 s, both stopping when their
+  visual ends. The four matching `SFX_EVENTS` entries are in
+  since code sprint 18 — the `.ogg` files are still to-pull.
 - Push all 96 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
 - Play the QA cases in PIE (all NOT RUN). Import the 108 sourced
@@ -304,5 +309,7 @@ yet (see `Docs/cpp-pause-savewriter.md`).
   sprint 16 (`UEchoToolEffects::SmokeNiagaraSystem`, Niagara
   first with the Cascade template as fallback; see
   `Docs/cpp-mrq-montage-niagara.md`).
-- The `audio.py` `SFX_EVENTS` entries for the four tool sounds
-  (see §5) and the `.ogg` files behind them.
+- The four tool sound assets (S_FlareIgnition / S_FlareBurnLoop
+  / S_SmokePop / S_SmokeHiss) — the `audio.py` `SFX_EVENTS`
+  entries are in since code sprint 18 (see §5); the `.ogg`
+  files behind them are still to-pull.

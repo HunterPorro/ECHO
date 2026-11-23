@@ -399,7 +399,43 @@ const TArray<FEchoSfxEvent>& FEchoAudioData::GetAllSfxEvents()
 	static const TArray<FEchoSfxEvent> Events = []
 	{
 		TArray<FEchoSfxEvent> Out;
-		Out.Reserve(73);
+		Out.Reserve(77);
+		{
+			FEchoSfxEvent Event;
+			Event.EventId = FName(TEXT("S_FlareBurnLoop"));
+			Event.Bus = FName(TEXT("sfx"));
+			Event.Priority = 3;
+			Event.Source = FName(TEXT("diegetic"));
+			Event.Note = TEXT("A road flare burning — looping, 30 s (EchoCombat.FlareDurationSeconds), attached to the flare light. Red-orange hiss and crackle; stops when the light goes out.");
+			Out.Add(Event);
+		}
+		{
+			FEchoSfxEvent Event;
+			Event.EventId = FName(TEXT("S_FlareIgnition"));
+			Event.Bus = FName(TEXT("sfx"));
+			Event.Priority = 2;
+			Event.Source = FName(TEXT("diegetic"));
+			Event.Note = TEXT("A road flare struck — the flare gun (weapons.py flare_gun), Trial 1 / the hub streets. A strike, then the burn loop takes over.");
+			Out.Add(Event);
+		}
+		{
+			FEchoSfxEvent Event;
+			Event.EventId = FName(TEXT("S_SmokeHiss"));
+			Event.Bus = FName(TEXT("sfx"));
+			Event.Priority = 3;
+			Event.Source = FName(TEXT("diegetic"));
+			Event.Note = TEXT("A smoke cloud hissing — looping, 20 s (EchoCombat.SmokeDurationSeconds), attached to the cloud emitter. Stops when the cloud clears.");
+			Out.Add(Event);
+		}
+		{
+			FEchoSfxEvent Event;
+			Event.EventId = FName(TEXT("S_SmokePop"));
+			Event.Bus = FName(TEXT("sfx"));
+			Event.Priority = 2;
+			Event.Source = FName(TEXT("diegetic"));
+			Event.Note = TEXT("A smoke canister popping — the smoke canister (weapons.py smoke_canister), the 800 cm cloud. A hiss-burst, then the hiss loop takes over.");
+			Out.Add(Event);
+		}
 		{
 			FEchoSfxEvent Event;
 			Event.EventId = FName(TEXT("airplane_cabin"));

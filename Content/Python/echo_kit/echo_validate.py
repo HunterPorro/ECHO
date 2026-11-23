@@ -3870,7 +3870,7 @@ def _audio():
     FAILURES.extend(AU.validate_audio())
     check(len(AU.AMBIENCE) == 14, "ambience covers %d states, expected 14" % len(AU.AMBIENCE))
     check(len(AU.MUSIC_CUES) == 41, "music cues are %d, expected 41" % len(AU.MUSIC_CUES))
-    check(len(AU.SFX_EVENTS) == 73, "SFX events are %d, expected 73" % len(AU.SFX_EVENTS))
+    check(len(AU.SFX_EVENTS) == 77, "SFX events are %d, expected 77" % len(AU.SFX_EVENTS))
     check(len(AU.SOURCED_AUDIO) == 34, "sourced audio files are %d, expected 34" % len(AU.SOURCED_AUDIO))
     check(len(AU.VERIFIED_TO_PULL) == 0, "verified to-pull list is %d, expected 0 (all landed)" % len(AU.VERIFIED_TO_PULL))
     # the session: ambience follows the state, the cue follows the chapter
@@ -5630,7 +5630,7 @@ def _qa_audit_13():
     if guide is not None:
         check("1072 campaign beats" in guide,
               "build guide header does not say 1072 campaign beats")
-        check("98 local commits" in guide,
+        check("99 local commits" in guide,
               "build guide header does not say 89 local commits")
         check("79 puzzles" in guide,
               "build guide header does not say 79 puzzles")
@@ -5713,9 +5713,9 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("98 local commits" in guide,
+        check("99 local commits" in guide,
               "build guide header does not say 89 local commits")
-        check("code sprint 17" in guide,
+        check("code sprint 18" in guide,
               "build guide header does not say code sprint 8")
         check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")
@@ -5847,8 +5847,8 @@ def _qa_audit_15():
               "qa-playtest CN3-06 still says all 23 sequences")
         au405 = [l for l in lines if l.startswith("| AU4-05 |")]
         check(len(au405) == 1 and "34 files" in au405[0]
-              and "41 cues / 73 SFX / 34 files" in au405[0],
-              "qa-playtest AU4-05 does not say 34 files / 41 cues / 73 SFX")
+              and "41 cues / 77 SFX / 34 files" in au405[0],
+              "qa-playtest AU4-05 does not say 34 files / 41 cues / 77 SFX")
         ids = re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", qa)
         check(len(ids) == 520 and len(set(ids)) == 520,
               "qa-playtest.md has %d case rows, %d distinct — expected 520 / 520 (no duplicates)"

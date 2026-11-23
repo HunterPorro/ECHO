@@ -46,7 +46,16 @@ public class ECHO : ModuleRules
 			// module missing, enable the LevelSequence plugin
 			// and regenerate project files.
 			"LevelSequence",
-			"MovieScene"
+			"MovieScene",
+			// GeometryCollectionEngine (code sprint 18): the
+			// set-piece destruction hook fractures
+			// UGeometryCollectionComponent actors. The Chaos /
+			// Geometry Collection plugin must be enabled in
+			// the project — it is on by default in UE 5.8
+			// template projects; if the editor reports the
+			// module missing, enable the Geometry Collection
+			// plugin and regenerate project files.
+			"GeometryCollectionEngine"
 		});
 
 		// No private-only dependencies yet. Slate/SlateCore get added

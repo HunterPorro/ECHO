@@ -3,6 +3,8 @@
 #include "EchoSetPieceDirector.h"
 #include "CineCameraActor.h"
 #include "EchoAudioDirector.h"
+#include "EchoConvoyVehicles.h"
+#include "EchoDestruction.h"
 #include "EchoGameMode.h"
 #include "EchoStateMachines.h"
 #include "Engine/World.h"
@@ -22,6 +24,11 @@ bool UEchoConvoyChase::Advance()
 	{
 		Phase = FName(TEXT("gates"));
 		bDone = true;
+		// The convoy reached the gates — the lead car stops.
+		if (LeadCar)
+		{
+			LeadCar->StopDriving();
+		}
 		return true;
 	}
 	RouteIndex += 1;
@@ -29,6 +36,15 @@ bool UEchoConvoyChase::Advance()
 	// The phase follows the waypoint: approach, ram, pit, heli,
 	// defib, gates — the same order as the Python's CONVOY_PHASES.
 	Phase = Phases[FMath::Min(RouteIndex, Phases.Num() - 1)];
+	// The lead car drives to the new waypoint (code sprint 18,
+	// ECHO-CODE-18): with no car assigned the chase still
+	// advances — the car is the picture, not the state machine.
+	if (LeadCar)
+	{
+		LeadCar->SetSpeed(Speed);
+		LeadCar->SetActorLocation(GetLocation());
+		LeadCar->StartDriving();
+	}
 	return true;
 }
 
@@ -45,6 +61,14 @@ bool UEchoConvoyChase::Ram()
 	{
 		Phase = FName(TEXT("ram"));
 	}
+	// The ram car shows the hit (code sprint 18): its own
+	// speed drops 300 too, and OnRamHit broadcasts for the
+	// slow-mo shot. With no ram car assigned the chase still
+	// rams — the car is the picture, not the state machine.
+	if (RamCar)
+	{
+		RamCar->Ram();
+	}
 	return true;
 }
 
@@ -56,6 +80,13 @@ bool UEchoConvoyChase::Pit()
 	}
 	Pits += 1;
 	Phase = FName(TEXT("pit"));
+	// The ram car shows the PIT (code sprint 18): it flips and
+	// stops, while the convoy keeps moving. With no ram car
+	// assigned the chase still PITs — the flip is the picture.
+	if (RamCar)
+	{
+		RamCar->Pit();
+	}
 	return true;
 }
 
@@ -79,7 +110,23 @@ bool UEchoConvoyChase::Heli()
 		return false;
 	}
 	Phase = FName(TEXT("heli"));
+	// The helicopter flies ahead of the convoy and hovers there
+	// (code sprint 18): 500 cm ahead along the road, 300 cm up
+	// (design values — the Python directors give no offset).
+	// With no helicopter assigned the chase still calls the
+	// heli — the aircraft is the picture, not the state machine.
+	if (Helicopter)
+	{
+		Helicopter->HoverAt(GetLocation() + FVector(500.0f, 0.0f, 300.0f));
+	}
 	return true;
+}
+
+void UEchoConvoyChase::SetVehicles(AEchoConvoyCar* InLeadCar, AEchoConvoyCar* InRamCar, AEchoHelicopter* InHelicopter)
+{
+	LeadCar = InLeadCar;
+	RamCar = InRamCar;
+	Helicopter = InHelicopter;
 }
 
 FVector UEchoConvoyChase::GetLocation() const
@@ -113,6 +160,10 @@ AEchoSetPieceDirector::AEchoSetPieceDirector()
 	BreachRun = CreateDefaultSubobject<UEchoBreachRun>(TEXT("BreachRun"));
 	TermiteWatch = CreateDefaultSubobject<UEchoTermiteWatch>(TEXT("TermiteWatch"));
 	LockHold = CreateDefaultSubobject<UEchoLockHold>(TEXT("LockHold"));
+
+	// The destruction hook (ECHO-CODE-18): created with the
+	// director, so it exists before any level's BeginPlay runs.
+	Destruction = CreateDefaultSubobject<UEchoDestruction>(TEXT("Destruction"));
 }
 
 void AEchoSetPieceDirector::BeginPlay()
@@ -344,13 +395,28 @@ void AEchoSetPieceDirector::FireEvent(const FEchoSetPieceEvent& Event)
 		}
 		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
 	}
-	else if (Event.Kind == FName(TEXT("destruction"))
-		|| Event.Kind == FName(TEXT("dialogue")))
+	else if (Event.Kind == FName(TEXT("destruction")))
 	{
-		// Hooks, unchanged: the level acts on these (Chaos
-		// geometry for destruction, the subtitle HUD for
-		// dialogue). The director never spawns destruction or
-		// plays VO itself — those assets do not exist yet.
+		// Destruction (code sprint 18, ECHO-CODE-18): the
+		// destruction hook fractures the geometry the event
+		// names — the per-label collection first, then every
+		// collection on the actors tagged
+		// "Destruction_<PieceId>" — and falls back to the
+		// paper-tear ripple material broadcast when there is
+		// no geometry at all. The event still broadcasts
+		// below, so a level that already acts on the hook
+		// keeps working.
+		if (Destruction)
+		{
+			Destruction->ApplyDestruction(CurrentSpec.PieceId, Event.Label, Event.Detail);
+		}
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else if (Event.Kind == FName(TEXT("dialogue")))
+	{
+		// Hook, unchanged: the level acts on it (the subtitle
+		// HUD for dialogue). The director never plays VO itself
+		// — those assets do not exist yet.
 		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
 	}
 	else

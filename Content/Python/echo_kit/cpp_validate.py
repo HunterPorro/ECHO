@@ -2720,7 +2720,7 @@ def validate_sequences_audio_classes():
     ULevelSequencePlayer + the music / lighting / sound wiring
     (ECHO-CODE-17).
 
-    Checks the generated audio table (41 music cues, 73 SFX
+    Checks the generated audio table (41 music cues, 77 SFX
     events, 14 ambience beds, 5 ducking contexts — every field
     against the Python directors, the test hook), the audio
     director (music / SFX / ambience / ducking / lighting /
@@ -2779,8 +2779,8 @@ def validate_sequences_audio_classes():
         check(text.count("Cue.CueId = FName(TEXT(") == 41,
               "EchoAudioData.cpp must hold 41 music cues, found %d"
               % text.count("Cue.CueId = FName(TEXT("))
-        check(text.count("Event.EventId = FName(TEXT(") == 73,
-              "EchoAudioData.cpp must hold 73 SFX events, found %d"
+        check(text.count("Event.EventId = FName(TEXT(") == 77,
+              "EchoAudioData.cpp must hold 77 SFX events, found %d"
               % text.count("Event.EventId = FName(TEXT("))
         check(text.count("Bed.StateId = FName(TEXT(") == 14,
               "EchoAudioData.cpp must hold 14 ambience beds, found %d"
@@ -2804,8 +2804,8 @@ def validate_sequences_audio_classes():
         check(len(_cues) == 41,
               "audio hook: expected 41 music cues in the Python directors, found %d"
               % len(_cues))
-        check(len(_events) == 73,
-              "audio hook: expected 73 SFX events in the Python directors, found %d"
+        check(len(_events) == 77,
+              "audio hook: expected 77 SFX events in the Python directors, found %d"
               % len(_events))
         check(len(_beds) == 14,
               "audio hook: expected 14 ambience beds in the Python directors, found %d"
@@ -3006,6 +3006,240 @@ def validate_sequences_audio_classes():
                   % os.path.basename(path))
 
 
+def validate_destruction_vehicles_classes():
+    """Code sprint 18: the Chaos destruction hook, the convoy /
+    helicopter vehicle actors, and the four tool sound events in
+    the Python audio data (ECHO-CODE-18).
+
+    Checks the destruction hook (UEchoDestruction: the
+    per-label map, the tag fallback, the fracture call, the two
+    delegates, the director ownership, the FireEvent branch),
+    the vehicle actors (AEchoConvoyCar / AEchoHelicopter: the
+    mesh slots, the drive / flip / fly entry points, the chase
+    wiring), the four new SFX events (audio.py shape, the
+    regenerated 77-event table, the generator assert, the audio
+    director's loop-attached play + HasSfxSound, the tool
+    effects' director-first wiring with the slot fallback),
+    the Build.cs module (GeometryCollectionEngine), the doc,
+    and the closed-ticket check (no TODO (ECHO-CODE-18) in
+    Source or the new doc).
+    """
+    dest_h = os.path.join(SOURCE_DIR, "Public", "EchoDestruction.h")
+    dest_cpp = os.path.join(SOURCE_DIR, "Private", "EchoDestruction.cpp")
+    veh_h = os.path.join(SOURCE_DIR, "Public", "EchoConvoyVehicles.h")
+    veh_cpp = os.path.join(SOURCE_DIR, "Private", "EchoConvoyVehicles.cpp")
+    audio_py = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit", "audio.py")
+    audio_h = os.path.join(SOURCE_DIR, "Public", "EchoAudioData.h")
+    audio_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioData.cpp")
+    audio_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoAudioDirector.h")
+    audio_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioDirector.cpp")
+    generator = os.path.join(REPO_ROOT, "Kit", "tools", "gen_audio_data.py")
+    tools_h = os.path.join(SOURCE_DIR, "Public", "EchoToolEffects.h")
+    tools_cpp = os.path.join(SOURCE_DIR, "Private", "EchoToolEffects.cpp")
+    piece_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoSetPieceDirector.h")
+    piece_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSetPieceDirector.cpp")
+    build_cs = os.path.join(SOURCE_DIR, "ECHO.Build.cs")
+
+    for path in (dest_h, dest_cpp, veh_h, veh_cpp, audio_py,
+                 audio_h, audio_cpp, audio_dir_h, audio_dir_cpp,
+                 generator, tools_h, tools_cpp, piece_dir_h,
+                 piece_dir_cpp, build_cs):
+        check(os.path.exists(path), "missing destruction/vehicles file %s" % path)
+
+    # 1. The destruction hook.
+    if os.path.exists(dest_h):
+        text = read_text(dest_h)
+        for name in ("UEchoDestruction", "ApplyDestruction",
+                     "FractureCollection", "OnDestructionFractured",
+                     "OnDestructionFallback", "DestructionCollections",
+                     "FracturedCollections"):
+            check(name in text,
+                  "EchoDestruction.h must declare %s" % name)
+        check("Destruction_" in text,
+              "EchoDestruction.h must document the Destruction_<PieceId> tag fallback")
+    if os.path.exists(dest_cpp):
+        text = read_text(dest_cpp)
+        for name in ("CrumbleActiveClusters", "SetSimulatePhysics",
+                     "GetAllActorsWithTag",
+                     "GetComponents<UGeometryCollectionComponent>",
+                     "OnDestructionFractured.Broadcast",
+                     "OnDestructionFallback.Broadcast"):
+            check(name in text,
+                  "EchoDestruction.cpp must use %s" % name)
+        check("GeometryCollection/GeometryCollectionComponent.h" in text,
+              "EchoDestruction.cpp must include the geometry collection header")
+
+    # Test hook: the 9 destruction events in the Python
+    # directors, and the doc naming every one of them.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import setpieces as _sp
+        _destruct = []
+        for _piece in _sp.PIECES.values():
+            for _event in _piece.get("events", []):
+                if len(_event) >= 4 and _event[2] == "destruction":
+                    _destruct.append(_event)
+        check(len(_destruct) == 9,
+              "destruction hook: expected 9 destruction events in the Python directors, found %d"
+              % len(_destruct))
+        _labels = sorted(e[1] for e in _destruct)
+        check(_labels == sorted(["the tear reaches the station",
+                                 "the platform shreds",
+                                 "the roof collapses",
+                                 "the line is gone",
+                                 "the door comes down",
+                                 "the escort flips",
+                                 "paper tears around the ring",
+                                 "the doors open",
+                                 "the door comes down"]),
+              "destruction hook: the 9 destruction labels are not the ones the Python directors hold: %r"
+              % _labels)
+    except ImportError as exc:
+        check(False, "destruction hook: could not import the Python set-piece directors: %s" % exc)
+
+    # 2. The vehicle actors.
+    if os.path.exists(veh_h):
+        text = read_text(veh_h)
+        for name in ("AEchoConvoyCar", "AEchoHelicopter",
+                     "MeshAsset", "RotorMeshAsset", "RotorMesh",
+                     "SetSpeed", "SetRouteDirection",
+                     "StartDriving", "StopDriving", "Ram", "Pit",
+                     "OnRamHit", "OnPitted", "IsFlipped",
+                     "SetRotorSpeed", "MoveTo", "HoverAt",
+                     "StartRotor", "StopRotor", "OnArrived",
+                     "IsRotorSpinning", "IsMoving"):
+            check(name in text,
+                  "EchoConvoyVehicles.h must declare %s" % name)
+    if os.path.exists(veh_cpp):
+        text = read_text(veh_cpp)
+        for name in ("SetStaticMesh", "SetRelativeRotation",
+                     "AddLocalRotation", "PrimaryActorTick"):
+            check(name in text,
+                  "EchoConvoyVehicles.cpp must use %s" % name)
+
+    # 3. The chase drives the vehicles when assigned.
+    if os.path.exists(piece_dir_h):
+        text = read_text(piece_dir_h)
+        for name in ("SetVehicles", "LeadCar", "RamCar",
+                     "Helicopter", "UEchoDestruction", "Destruction",
+                     "GetDestruction"):
+            check(name in text,
+                  "EchoSetPieceDirector.h must declare %s" % name)
+    if os.path.exists(piece_dir_cpp):
+        text = read_text(piece_dir_cpp)
+        check('CreateDefaultSubobject<UEchoDestruction>(TEXT("Destruction"))' in text,
+              "EchoSetPieceDirector.cpp must create the Destruction subobject")
+        check("ApplyDestruction" in text,
+              "EchoSetPieceDirector.cpp must call ApplyDestruction for destruction events")
+        for name in ("LeadCar->SetSpeed", "LeadCar->StartDriving",
+                     "LeadCar->StopDriving", "RamCar->Ram()",
+                     "RamCar->Pit()", "Helicopter->HoverAt"):
+            check(name in text,
+                  "EchoSetPieceDirector.cpp must drive the vehicles with %s" % name)
+        check(text.count("OnSetPieceEvent.Broadcast") >= 5,
+              "EchoSetPieceDirector.cpp must still broadcast every event kind, found %d broadcasts"
+              % text.count("OnSetPieceEvent.Broadcast"))
+
+    # 4. The four tool sound events: the Python entries, the
+    # regenerated table, and the generator assert.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import audio as _aud
+        _events = _aud.SFX_EVENTS
+        check(len(_events) == 77,
+              "audio hook: expected 77 SFX events in the Python directors, found %d"
+              % len(_events))
+        for _name in ("S_FlareIgnition", "S_FlareBurnLoop",
+                      "S_SmokePop", "S_SmokeHiss"):
+            check(_name in _events,
+                  "audio.py must carry the tool SFX event %s" % _name)
+            if _name in _events:
+                _e = _events[_name]
+                check(_e["bus"] == "sfx",
+                      "tool event %s must be on the sfx bus, found %r" % (_name, _e["bus"]))
+                check(1 <= _e["priority"] <= 5,
+                      "tool event %s must have a priority 1..5, found %r" % (_name, _e["priority"]))
+                check(_e["source"] == "diegetic",
+                      "tool event %s must be diegetic, found %r" % (_name, _e["source"]))
+        if os.path.exists(audio_cpp):
+            text = read_text(audio_cpp)
+            check(text.count("Event.EventId = FName(TEXT(") == 77,
+                  "EchoAudioData.cpp must hold 77 SFX events, found %d"
+                  % text.count("Event.EventId = FName(TEXT("))
+            for _name in ("S_FlareIgnition", "S_FlareBurnLoop",
+                          "S_SmokePop", "S_SmokeHiss"):
+                check('Event.EventId = FName(TEXT("%s"));' % _name in text,
+                      "EchoAudioData.cpp is missing the tool SFX event %s" % _name)
+    except ImportError as exc:
+        check(False, "tool audio hook: could not import the Python audio directors: %s" % exc)
+    if os.path.exists(generator):
+        text = read_text(generator)
+        check("assert len(events) == 77," in text,
+              "gen_audio_data.py must assert 77 SFX events")
+
+    # 5. The audio director's loop-attached play + HasSfxSound,
+    # and the tool effects' director-first wiring.
+    if os.path.exists(audio_dir_h):
+        text = read_text(audio_dir_h)
+        for name in ("PlaySfxLoopAttached", "HasSfxSound"):
+            check(name in text,
+                  "EchoAudioDirector.h must declare %s" % name)
+    if os.path.exists(audio_dir_cpp):
+        text = read_text(audio_dir_cpp)
+        for name in ("PlaySfxLoopAttached", "HasSfxSound",
+                     "SpawnSoundAttached"):
+            check(name in text,
+                  "EchoAudioDirector.cpp must use %s" % name)
+    if os.path.exists(tools_h):
+        text = read_text(tools_h)
+        check("FindAudioDirector" in text,
+              "EchoToolEffects.h must declare FindAudioDirector")
+    if os.path.exists(tools_cpp):
+        text = read_text(tools_cpp)
+        for name in ("FindAudioDirector", "HasSfxSound",
+                     'PlaySfx(FName(TEXT("S_FlareIgnition"))',
+                     'PlaySfx(FName(TEXT("S_SmokePop"))',
+                     'PlaySfxLoopAttached(FName(TEXT("S_FlareBurnLoop"))',
+                     'PlaySfxLoopAttached(FName(TEXT("S_SmokeHiss"))',
+                     "FlareIgnitionSound", "FlareBurnLoopSound",
+                     "SmokePopSound", "SmokeHissLoopSound"):
+            check(name in text,
+                  "EchoToolEffects.cpp must use %s" % name)
+
+    # 6. The Build.cs module.
+    if os.path.exists(build_cs):
+        text = read_text(build_cs)
+        check('"GeometryCollectionEngine"' in text,
+              "ECHO.Build.cs must list the GeometryCollectionEngine module")
+
+    # 7. The doc.
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-destruction-vehicles.md")
+    check(os.path.exists(doc), "missing Docs/cpp-destruction-vehicles.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("UEchoDestruction", "ApplyDestruction",
+                     "AEchoConvoyCar", "AEchoHelicopter",
+                     "SetVehicles", "S_FlareIgnition",
+                     "S_FlareBurnLoop", "S_SmokePop", "S_SmokeHiss",
+                     "PlaySfxLoopAttached", "HasSfxSound",
+                     "CrumbleActiveClusters", "Destruction_"):
+            check(name in text,
+                  "Docs/cpp-destruction-vehicles.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-destruction-vehicles.md must say the C++ is NOT compiled")
+
+    # 8. The ticket is closed: no TODO (ECHO-CODE-18) may remain
+    # in Source or in the new doc.
+    for path in (dest_h, dest_cpp, veh_h, veh_cpp, audio_py,
+                 audio_h, audio_cpp, audio_dir_h, audio_dir_cpp,
+                 generator, tools_h, tools_cpp, piece_dir_h,
+                 piece_dir_cpp, build_cs, doc):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-18)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-18)"
+                  % os.path.basename(path))
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -3028,6 +3262,7 @@ def main():
     validate_polish_sprint15_classes()
     validate_mrq_montage_niagara_classes()
     validate_sequences_audio_classes()
+    validate_destruction_vehicles_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -152,7 +152,11 @@ run has happened yet.
   movement cancellation, the wider Timeline Sight highlight set,
   and the flare/smoke audio hooks (code sprint 15), and the MRQ
   presets, the fall montage, and the Niagara smoke hook
-  (code sprint 17); all seventeen
+  (code sprint 16), and the 4 referenced sequences via
+  `ULevelSequencePlayer` + the music / lighting / sound wiring
+  (code sprint 17), and the Chaos destruction hook, the convoy
+  vehicles, and the four tool sounds in the Python audio data
+  (code sprint 18); all eighteen
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
@@ -163,8 +167,10 @@ run has happened yet.
   `Docs/cpp-levels-statemachines.md`,
   `Docs/cpp-pause-savewriter.md`,
   `Docs/cpp-visuals-gameinstance.md`,
-  `Docs/cpp-polish-sprint15.md`, and
-  `Docs/cpp-mrq-montage-niagara.md` before
+  `Docs/cpp-polish-sprint15.md`,
+  `Docs/cpp-mrq-montage-niagara.md`,
+  `Docs/cpp-sequences-audio.md`, and
+  `Docs/cpp-destruction-vehicles.md` before
   touching them. Blueprints are binary: edit them in the editor,
   do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run

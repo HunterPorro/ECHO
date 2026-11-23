@@ -183,6 +183,54 @@ bool UEchoAudioDirector::PlaySfx2D(FName EventId)
 	return true;
 }
 
+UAudioComponent* UEchoAudioDirector::PlaySfxLoopAttached(FName EventId, USceneComponent* AttachTo)
+{
+	const FEchoSfxEvent* Event = FEchoAudioData::FindSfxEvent(EventId);
+	if (!Event)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("UEchoAudioDirector: unknown SFX event '%s' — check audio.py SFX_EVENTS."),
+			* EventId.ToString());
+		return nullptr;
+	}
+	if (!AttachTo)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoAudioDirector: no component to attach SFX loop '%s' to."),
+			* EventId.ToString());
+		return nullptr;
+	}
+
+	TObjectPtr<USoundBase> Sound = SfxSounds.FindRef(EventId);
+	if (!Sound)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoAudioDirector: no sound assigned for SFX event '%s' (%s, priority %d) — assign SfxSounds['%s'] on the game mode's audio director, or bind OnSfxRequested."),
+			* EventId.ToString(), *Event->Note, Event->Priority, *EventId.ToString());
+		OnSfxRequested.Broadcast(EventId);
+		return nullptr;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	// Attached, and stopped when the component is destroyed —
+	// the caller also stops it explicitly when the visual
+	// expires (the tool effects stop their loops in Tick).
+	// The volume is the settings' SFX volume times master.
+	return UGameplayStatics::SpawnSoundAttached(
+		Sound, AttachTo, NAME_None, FVector::ZeroVector,
+		EAttachLocation::KeepRelativeOffset, true, GetSfxVolumeFactor());
+}
+
+bool UEchoAudioDirector::HasSfxSound(FName EventId) const
+{
+	const TObjectPtr<USoundBase> Sound = SfxSounds.FindRef(EventId);
+	return Sound != nullptr;
+}
+
 bool UEchoAudioDirector::PlayAmbience(FName StateId)
 {
 	const FEchoAmbienceBed* Bed = FEchoAudioData::FindAmbienceBed(StateId);

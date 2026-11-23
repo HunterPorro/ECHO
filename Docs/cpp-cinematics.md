@@ -144,9 +144,13 @@ Python's `status()`. No vehicle asset is needed to drive it.
   is a laptop step), the per-id sound assets for the music cues /
   SFX events / ambience beds (the audio director is C++ since
   code sprint 17 — see `Docs/cpp-sequences-audio.md`; assigning
-  the sounds is a laptop step), Chaos destruction geometry and
-  the paper-tear ripple material,
-  BP_Convoy / BP_RamCar and the helicopter mesh + rotor Niagara,
+  the sounds is a laptop step), Chaos destruction geometry (the
+  hook is C++ since code sprint 18 — `UEchoDestruction`, see
+  `Docs/cpp-destruction-vehicles.md`; the geometry-collection
+  assets and the paper-tear ripple material are laptop steps),
+  BP_Convoy / BP_RamCar and the helicopter mesh + rotor Niagara
+  (the actors are C++ since code sprint 18, same doc; the meshes
+  and the rotor Niagara are laptop steps),
   menus / UMG (including a skip prompt during cinematics), the
   Timeline Sight visual effect, flare / smoke visuals, and level
   loading for anchor maps (now in C++ — `UEchoLevelLoader`,

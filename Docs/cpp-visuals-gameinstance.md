@@ -228,9 +228,11 @@ load.
   `Docs/cpp-polish-sprint15.md`).
 - Flare / smoke audio — in C++ since code sprint 15 (four
   `USoundBase` slots on the director's `ToolEffects`, one-shots +
-  loops, stopped on expiry — see `Docs/cpp-polish-sprint15.md`).
-  The four sound assets and the matching `audio.py` `SFX_EVENTS`
-  entries are still laptop / audio-pass steps.
+  loops, stopped on expiry — see `Docs/cpp-polish-sprint15.md`)
+  and wired through the audio director since code sprint 18
+  (see `Docs/cpp-destruction-vehicles.md` §3). The four sound
+  assets and the `.ogg` files behind them are still laptop /
+  audio-pass steps.
 - A Niagara version of the smoke spawn hook — in C++ since code
   sprint 16 (`UEchoToolEffects::SmokeNiagaraSystem`, Niagara
   first with the Cascade template as fallback — see

@@ -22,14 +22,21 @@
 //     cloud. The emitter is deactivated and destroyed when the
 //     cloud expires.
 //
-//   - Audio (code sprint 15, ECHO-CODE-15): the same two calls
-//     play the tools' sounds — a flare ignition one-shot plus a
-//     burn loop attached to the light, a smoke pop one-shot plus
-//     a hiss loop attached to the emitter. Four USoundBase slots,
-//     null until assigned (S_FlareIgnition / S_FlareBurnLoop /
-//     S_SmokePop / S_SmokeHiss — see the doc; audio.py has no
-//     matching SFX_EVENTS entries yet). A tool with no sound
-//     still does its fiction, silently.
+//   - Audio (code sprint 15, ECHO-CODE-15; wired through the
+//     audio director in code sprint 18, ECHO-CODE-18): the same
+//     two calls play the tools' sounds — a flare ignition
+//     one-shot plus a burn loop attached to the light, a smoke
+//     pop one-shot plus a hiss loop attached to the emitter.
+//     The four events are SFX_EVENTS keys now (audio.py,
+//     code sprint 18 — S_FlareIgnition / S_FlareBurnLoop /
+//     S_SmokePop / S_SmokeHiss), so the sounds play through
+//     the game mode's audio director (UEchoAudioDirector) when
+//     it has a sound assigned for the event — at the settings'
+//     SFX volume — and the four USoundBase slots below are the
+//     fallback when the level runs the template game mode (no
+//     audio director) or the director has no sound for the
+//     event. A tool with no sound anywhere still does its
+//     fiction, silently.
 //
 // The visuals are best-effort, never the contract: a flare with
 // no light still pulls patrols, smoke with no emitter still caps
@@ -47,12 +54,13 @@
 #include "EchoToolEffects.generated.h"
 
 class APointLight;
+class UAudioComponent;
+class UEchoAudioDirector;
 class UParticleSystem;
 class UParticleSystemComponent;
 class UNiagaraSystem;
 class UNiagaraComponent;
 class USoundBase;
-class UAudioComponent;
 
 // One burning flare: the spawned light and how long it has left.
 // The intensity is FlareLightIntensity * (Remaining / Duration).
@@ -208,20 +216,20 @@ public:
 
 	// -- Audio (code sprint 15, ECHO-CODE-15) -------------------------
 	// The four sound slots for the tools, assigned in the editor.
-	// Null until assigned: a tool with no sound still does its
-	// fiction (the light still burns, the cloud still caps
-	// sight) and the log says the sound is missing, once per
-	// use — the same best-effort rule as the smoke template.
-	// There are NO matching SFX_EVENTS entries in audio.py yet:
-	// the Python table has no flare or smoke events (the
-	// closest are the fire_crackle bed and the gas_hiss event),
-	// so these four names are the spec the audio pass must add
-	// — S_FlareIgnition / S_FlareBurnLoop / S_SmokePop /
-	// S_SmokeHiss, as USoundBase assets on the director's
-	// ToolEffects (see Docs/cpp-polish-sprint15.md). Volumes
-	// are the sounds' own: the player-settings SFX volume has
-	// no C++ audio session to apply to yet (see
-	// Docs/cpp-pause-savewriter.md).
+	// Since code sprint 18 (ECHO-CODE-18) these are the
+	// FALLBACK: the sounds play through the game mode's audio
+	// director (its SfxSounds map, at the settings' SFX volume)
+	// whenever it has a sound assigned for the event — the four
+	// events are SFX_EVENTS keys now (audio.py: S_FlareIgnition
+	// / S_FlareBurnLoop / S_SmokePop / S_SmokeHiss). The slots
+	// below play only when the level runs the template game mode
+	// (no audio director) or the director has no sound for the
+	// event. Null until assigned: a tool with no sound anywhere
+	// still does its fiction (the light still burns, the cloud
+	// still caps sight) and the log says the sound is missing,
+	// once per use — the same best-effort rule as the smoke
+	// template. The `.ogg` files themselves are still a laptop
+	// step (no file sourced yet; see audio.py SOUND_CATALOGUE).
 	//
 	// Flare ignition: a one-shot strike, played at the flare
 	// location when the light spawns.
@@ -248,6 +256,13 @@ public:
 	TObjectPtr<USoundBase> SmokeHissLoopSound = nullptr;
 
 private:
+	// The game mode's audio director (UEchoAudioDirector,
+	// ECHO-CODE-17), or nullptr when the level runs the template
+	// game mode (no audio director) — the tool sounds then play
+	// through the slots below, and the tools still work.
+	// Same shape as AEchoSetPieceDirector::FindAudioDirector.
+	UEchoAudioDirector* FindAudioDirector() const;
+
 	// The visuals currently burning / clearing.
 	UPROPERTY()
 	TArray<FEchoFlareVisual> ActiveFlareVisuals;

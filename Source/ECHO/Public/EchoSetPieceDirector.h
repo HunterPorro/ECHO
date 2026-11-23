@@ -39,7 +39,21 @@
 //     vision from 0.2 to 1.0). The chase is driven by level /
 //     quest code calling Advance / Ram / Pit / Defib / Heli; the
 //     convoy_ram piece's timed events fire through the normal
-//     event path.
+//     event path. Since code sprint 18 (ECHO-CODE-18) the chase
+//     also drives the vehicle actors when the level assigns
+//     them through SetVehicles — the lead car (BP_Convoy),
+//     the ram car (BP_RamCar), and the helicopter — so Advance
+//     moves the lead car to the next waypoint, Ram drops the
+//     ram car's speed, Pit flips it, and Heli flies the
+//     helicopter ahead. With no vehicles assigned the chase
+//     works exactly as before (a walk objective in PIE).
+//   - the destruction hook (UEchoDestruction, ECHO-CODE-18):
+//     a destruction event fractures the geometry the event
+//     names — the per-label collection first, then every
+//     collection on the actors tagged "Destruction_<PieceId>"
+//     — and falls back to the paper-tear ripple material
+//     broadcast when there is no geometry at all. The piece
+//     still plays either way.
 //   - the four set-piece state machines (ECHO-CODE-12, code
 //     sprint 12): UEchoPortalSurge (lab_portal), UEchoBreachRun
 //     (campus_siege), UEchoTermiteWatch (gombe_mound),
@@ -48,17 +62,22 @@
 //     fresh run; a machine reset fails the piece through
 //     FailPiece with the spec's checkpoint reset text.
 //
-// What it deliberately does NOT own: the destruction itself
-// (Chaos geometry or the paper-tear ripple material on the props
-// — a laptop step; destruction events broadcast OnSetPieceEvent
-// for the level to act on), the sound assets (a set-piece sound
-// event's detail is free text, not an SFX_EVENTS key — the audio
-// director plays it only on an exact key match and otherwise
-// broadcasts OnSetPieceSoundUnresolved for the level), the
-// dialogue lines (broadcast for the subtitle HUD; no VO is keyed
-// by line), or the timed events' staging beyond firing them in
-// order (the machines are the interactive state; the events are
-// the staging). The light and sound events ARE wired since code
+// What it deliberately does NOT own: the destruction's
+// geometry-collection assets (UEchoDestruction, code sprint 18,
+// fractures what the designer assigns — the collections
+// themselves are still the laptop step; a destruction event
+// with no geometry fires the fallback broadcast and the piece
+// still plays), the vehicle meshes (the chase drives the cars
+// and the helicopter since code sprint 18 — the BP_Convoy /
+// BP_RamCar / helicopter meshes are still the laptop step), the
+// sound assets (a set-piece sound event's detail is free text,
+// not an SFX_EVENTS key — the audio director plays it only on
+// an exact key match and otherwise broadcasts
+// OnSetPieceSoundUnresolved for the level), the dialogue lines
+// (broadcast for the subtitle HUD; no VO is keyed by line), or
+// the timed events' staging beyond firing them in order (the
+// machines are the interactive state; the events are the
+// staging). The light and sound events ARE wired since code
 // sprint 17 (ECHO-CODE-17): they call into the game mode's
 // audio director (UEchoAudioDirector), which scales the tagged
 // lights and plays the matched sounds — the assets themselves
@@ -73,9 +92,12 @@
 #include "EchoSetPieceDirector.generated.h"
 
 class ACineCameraActor;
+class AEchoConvoyCar;
+class AEchoHelicopter;
 class APlayerController;
 class UEchoAudioDirector;
 class UEchoBreachRun;
+class UEchoDestruction;
 class UEchoLockHold;
 class UEchoPortalSurge;
 class UEchoStateMachine;
@@ -162,6 +184,35 @@ public:
 	// One-line status, mirroring ConvoyChase.status().
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
 	FString Status() const;
+
+	// Assign the vehicle actors the chase drives (code sprint
+	// 18, ECHO-CODE-18): the lead car (BP_Convoy — the
+	// ambulance), the ram car (BP_RamCar — the German escort
+	// car), and the helicopter covering the convoy. Level code
+	// calls this after placing the actors (or in the level
+	// Blueprint); any of the three may be null — the chase
+	// drives only the ones it has, and works exactly as before
+	// with none assigned.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
+	void SetVehicles(AEchoConvoyCar* InLeadCar, AEchoConvoyCar* InRamCar, AEchoHelicopter* InHelicopter);
+
+	// The lead car (BP_Convoy), or nullptr when none is
+	// assigned. Advance moves it to the next waypoint and
+	// drives it at the chase speed; reaching the gates stops it.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<AEchoConvoyCar> LeadCar = nullptr;
+
+	// The ram car (BP_RamCar), or nullptr when none is
+	// assigned. Ram() drops its speed 300 and broadcasts;
+	// Pit() flips it and stops it.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<AEchoConvoyCar> RamCar = nullptr;
+
+	// The helicopter covering the convoy, or nullptr when none
+	// is assigned. Heli() flies it 500 cm ahead of the convoy
+	// and 300 cm up, and hovers it there.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<AEchoHelicopter> Helicopter = nullptr;
 };
 
 UENUM(BlueprintType)
@@ -230,10 +281,12 @@ public:
 	FOnSetPieceFailed OnSetPieceFailed;
 
 	// Fired for every staged event as it comes due: the piece id,
-	// the event label, its kind, and its detail. Destruction,
-	// light, sound and dialogue events are hooks — the level acts
-	// on them; the director never spawns Chaos geometry or plays
-	// audio itself.
+	// the event label, its kind, and its detail. Light, sound,
+	// and destruction events are wired since code sprints 17–18
+	// (the audio director scales the lights and plays the
+	// matched sounds; the destruction hook fractures the
+	// geometry) — but the broadcast still fires for every kind,
+	// so a level that already acts on the hook keeps working.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|SetPiece")
 	FOnSetPieceEvent OnSetPieceEvent;
 
@@ -251,6 +304,18 @@ public:
 	// the director, so it exists before any level's BeginPlay runs.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
 	TObjectPtr<UEchoConvoyChase> ConvoyChase = nullptr;
+
+	// The destruction hook this director owns (code sprint 18,
+	// ECHO-CODE-18). Created with the director, so it exists
+	// before any level's BeginPlay runs. FireEvent calls it for
+	// destruction events; the level reads it for the fractured
+	// / fallback delegates.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<UEchoDestruction> Destruction = nullptr;
+
+	// The destruction hook (code sprint 18).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoDestruction* GetDestruction() const { return Destruction; }
 
 	// The four set-piece state machines (ECHO-CODE-12), created
 	// with the director like the convoy chase. Level / quest code

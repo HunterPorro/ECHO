@@ -3,7 +3,7 @@
 // GENERATED FILE — do not hand-edit. Regenerate with:
 //   python3 Kit/tools/gen_audio_data.py
 // The Python directors are the source of truth
-// (audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 73 SFX
+// (audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 77 SFX
 // events; AMBIENCE — 14 timeline-state ambience beds;
 // MIX_DUCKING — 5 ducking contexts). This file mirrors all of
 // them, so the C++ audio director (code sprint 17) plays the
@@ -145,7 +145,7 @@ struct FEchoDuckingContext
 	float CrowdDb = 0.0f;
 };
 
-// The generated audio tables: 41 music cues, 73 SFX events,
+// The generated audio tables: 41 music cues, 77 SFX events,
 // 14 ambience beds, 5 ducking contexts.
 USTRUCT(BlueprintType)
 struct FEchoAudioData
@@ -158,7 +158,7 @@ struct FEchoAudioData
 	// One music cue, or nullptr for an unknown cue id.
 	static const FEchoMusicCue* FindMusicCue(FName CueId);
 
-	// All 73 SFX events, in event-id order.
+	// All 77 SFX events, in event-id order.
 	static const TArray<FEchoSfxEvent>& GetAllSfxEvents();
 
 	// One SFX event, or nullptr for an unknown event id.

@@ -401,6 +401,20 @@ SFX_EVENTS = {
                     "note": "Radio beeps — the lunar module's radio (L_Historic_Moon1969, H35B.2). Six seconds: the beeps literally spell \"morse code\" — used as radio beeps, not as a message."},
     "fireplace_burning": {"bus": "ambience", "priority": 3, "source": "diegetic",
                           "note": "Dry grass burning in an open fireplace — the safe-house hearth (L_Josh_FAR). Twenty-five seconds, looped under the safehouse cue. The fuel is dry grass, not logs; the crackle is the point."},
+    # Code sprint 18 (Nov 22): the four tool sounds — the C++
+    # tool effects (EchoToolEffects, code sprints 15-16) already
+    # play them through four USoundBase slots, and the audio
+    # director (code sprint 17) plays them through its SfxSounds
+    # map once assigned. No file sourced yet; to-pull (see
+    # SOUND_CATALOGUE). Each names the tool / beat it belongs to.
+    "S_FlareIgnition": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                        "note": "A road flare struck — the flare gun (weapons.py flare_gun), Trial 1 / the hub streets. A strike, then the burn loop takes over."},
+    "S_FlareBurnLoop": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                        "note": "A road flare burning — looping, 30 s (EchoCombat.FlareDurationSeconds), attached to the flare light. Red-orange hiss and crackle; stops when the light goes out."},
+    "S_SmokePop": {"bus": "sfx", "priority": 2, "source": "diegetic",
+                   "note": "A smoke canister popping — the smoke canister (weapons.py smoke_canister), the 800 cm cloud. A hiss-burst, then the hiss loop takes over."},
+    "S_SmokeHiss": {"bus": "sfx", "priority": 3, "source": "diegetic",
+                    "note": "A smoke cloud hissing — looping, 20 s (EchoCombat.SmokeDurationSeconds), attached to the cloud emitter. Stops when the cloud clears."},
 }
 
 # Footstep surface per map (the level builders' floors, in one place).

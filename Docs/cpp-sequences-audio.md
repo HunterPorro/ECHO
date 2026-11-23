@@ -87,7 +87,7 @@ still plays.
 The data is generated, not hand-transcribed:
 `Kit/tools/gen_audio_data.py` mirrors `audio.py` into
 `Source/ECHO/Public/EchoAudioData.h` + `Private/EchoAudioData.cpp` —
-**41 music cues** (MUSIC_CUES), **73 SFX events** (SFX_EVENTS), **14
+**41 music cues** (MUSIC_CUES), **77 SFX events** (SFX_EVENTS), **14
 ambience beds** (AMBIENCE), **5 ducking contexts** (MIX_DUCKING). The
 generator asserts the counts and the structure (every bed's `music_key` is
 a real cue, every event's bus is one of music / sfx / vo / ambience / ui,
@@ -205,7 +205,7 @@ still laptop steps; the director never spawns destruction or plays VO).
   LS_Trial1_Flythrough, LS_Ripple_Demo) — the assets this sprint names;
   the C++ is the player and the hook.
 - **The per-id sound assets** — a `USoundBase` per music cue (41),
-  per SFX event (73), and per ambience state (14), assigned in the
+  per SFX event (77), and per ambience state (14), assigned in the
   `MusicCueSounds` / `SfxSounds` / `AmbienceSounds` maps on the game
   mode's audio director. Until one is assigned, its cue or event logs
   and broadcasts its request delegate — the sequence or piece still plays.
@@ -216,9 +216,10 @@ still laptop steps; the director never spawns destruction or plays VO).
   this director's own music component and broadcast for the mix; the
   SoundMix that ducks the rest is a laptop step.
 - The four tool sound assets (S_FlareIgnition / S_FlareBurnLoop /
-  S_SmokePop / S_SmokeHiss) and their `audio.py` `SFX_EVENTS` entries —
-  the audio pass still owns those (see `Docs/cpp-polish-sprint15.md` §5).
-  (The audio director now exists to play them through once they exist.)
+  S_SmokePop / S_SmokeHiss) — the `audio.py` `SFX_EVENTS`
+  entries and the audio-director wiring are in since code
+  sprint 18 (see `Docs/cpp-destruction-vehicles.md` §3); the
+  `.ogg` files are still to-pull.
 - **M_SightOutline** (the post-process outline material) and **P_Smoke**
   (the Cascade smoke particle system) — the two assets sprint 14 named.
 - **NS_Smoke** (the Niagara smoke system), **M_EnemyFall** (the fall
@@ -297,7 +298,7 @@ still laptop steps; the director never spawns destruction or plays VO).
   exact-key detail and confirm it plays at the player.
 - PIE the ducking: `ApplyDucking("dialogue_choice_open")` should drop the
   music by 12 dB and broadcast; `ClearDucking` should restore it.
-- Assign the per-id sounds (41 music cues, 73 SFX events, 14 ambience
+- Assign the per-id sounds (41 music cues, 77 SFX events, 14 ambience
   states) and the 14 light tags; build the 4 LevelSequence assets.
 - Push all 98 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
@@ -310,7 +311,7 @@ still laptop steps; the director never spawns destruction or plays VO).
 ## 8. Validator
 
 `cpp_validate.py` gains `validate_sequences_audio_classes()`:
-the generated audio table (41 cues, 73 events, 14 beds, 5 contexts,
+the generated audio table (41 cues, 77 events, 14 beds, 5 contexts,
 every field against the Python directors — the test hook), the audio
 director (music / SFX / ambience / ducking / lighting / set-piece
 sound, the three sound maps, the game-mode ownership + getter, the

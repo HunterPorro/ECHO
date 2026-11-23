@@ -193,9 +193,10 @@ Blueprint child, field `ToolEffects → SmokeNiagaraSystem`):
 - **M_EnemyFall** (the fall montage) — the asset this sprint
   names; the C++ is the hook and the resting state.
 - The four tool sound assets (S_FlareIgnition / S_FlareBurnLoop /
-  S_SmokePop / S_SmokeHiss) and their `audio.py` `SFX_EVENTS`
-  entries — the audio pass still owns those (see
-  `Docs/cpp-polish-sprint15.md` §5).
+  S_SmokePop / S_SmokeHiss) — the `audio.py` `SFX_EVENTS`
+  entries and the audio-director wiring are in since code
+  sprint 18 (see `Docs/cpp-destruction-vehicles.md` §3); the
+  `.ogg` files are still to-pull.
 - Playing the 4 referenced sequences (ULevelSequencePlayer
   wiring), music / lighting / sound wiring for the broadcast
   hooks, Chaos destruction geometry, BP_Convoy / BP_RamCar

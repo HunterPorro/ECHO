@@ -116,9 +116,12 @@ component — it never teleports.
   particle template — see `Docs/cpp-visuals-gameinstance.md`).
   Their audio is in C++ since code sprint 15 (four `USoundBase`
   slots on the director's `ToolEffects` — see
-  `Docs/cpp-polish-sprint15.md`); the four sound assets and the
-  matching `audio.py` `SFX_EVENTS` entries are still laptop /
-  audio-pass steps.
+  `Docs/cpp-polish-sprint15.md`) and wired through the audio
+  director since code sprint 18 (the four events are
+  `SFX_EVENTS` keys now — see
+  `Docs/cpp-destruction-vehicles.md` §3); the four sound assets
+  and the `.ogg` files behind them are still laptop / audio-pass
+  steps.
 
 ## First-compile steps (on Hunter's laptop)
 

@@ -3,7 +3,7 @@
 // ECHO-CODE-17. The one place that plays music, SFX, ambience,
 // and drives the lighting rig for the set-piece hooks. The
 // Python directors are the source of truth for the data
-// (audio.py MUSIC_CUES — 41 cues; SFX_EVENTS — 73 events;
+// (audio.py MUSIC_CUES — 41 cues; SFX_EVENTS — 77 events;
 // AMBIENCE — 14 beds; MIX_DUCKING — 5 contexts), mirrored by
 // Kit/tools/gen_audio_data.py into EchoAudioData. The director
 // reads those tables and plays the sound the designer assigned
@@ -19,6 +19,9 @@
 //   - SFX: PlaySfx. Diegetic events play at a location
 //     (SpawnSoundAtLocation); UI events play 2D (SpawnSound2D).
 //     The volume is the settings' SFX volume times master.
+//     PlaySfxLoopAttached (code sprint 18, ECHO-CODE-18) plays
+//     a looping event attached to a component — the tool burn /
+//     hiss loops, which stop when their visual is destroyed.
 //   - ambience: PlayAmbience / StopAmbience. A bed is the room
 //     tone for a timeline state: the director starts the bed's
 //     music cue (the bed's music_key) and broadcasts
@@ -61,6 +64,10 @@
 // (the set-piece destruction events stay a broadcast), or
 // dialogue lines (a set-piece dialogue event stays a broadcast
 // — the HUD subtitle system shows it; no VO is keyed by line).
+// (Code sprint 18, ECHO-CODE-18: the destruction itself is now
+// UEchoDestruction, owned by the set-piece director — this
+// director still does not own it; see
+// Docs/cpp-destruction-vehicles.md.)
 
 #pragma once
 
@@ -69,6 +76,7 @@
 #include "EchoAudioDirector.generated.h"
 
 class UAudioComponent;
+class USceneComponent;
 class USoundBase;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMusicCueRequested, FName, CueId);
@@ -120,6 +128,33 @@ public:
 	// events and for callers with no location to give.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
 	bool PlaySfx2D(FName EventId);
+
+	// Play one SFX event by id as a loop attached to a
+	// component (code sprint 18, ECHO-CODE-18): the tool burn /
+	// hiss loops. Returns the audio component playing the loop,
+	// or nullptr when the id is unknown, no sound is assigned,
+	// or there is no world. The loop stops when the component
+	// it is attached to is destroyed
+	// (bStopWhenAttachedToDestroyed) — the caller also stops it
+	// explicitly when the visual expires, the same way the tool
+	// effects stop their loops in Tick. The volume is the
+	// settings' SFX volume times master, like PlaySfx. The
+	// sound must be a looping asset (a USoundWave with looping
+	// enabled, or a Sound Cue set to loop) — a one-shot asset
+	// here would play once and go quiet. An event with no
+	// sound assigned logs, broadcasts OnSfxRequested, and
+	// returns nullptr — the event fired, the asset is the
+	// missing piece, not the call.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
+	UAudioComponent* PlaySfxLoopAttached(FName EventId, USceneComponent* AttachTo);
+
+	// True when a sound is assigned for an SFX event id in
+	// SfxSounds (code sprint 18). Callers that have their own
+	// fallback sound (the tool effects' slots) check this first,
+	// so a director that exists but has no sound for the event
+	// does not swallow the caller's fallback.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	bool HasSfxSound(FName EventId) const;
 
 	// Start the ambience bed for a timeline state (audio.
 	// AMBIENCE). Returns false when the state is unknown. The

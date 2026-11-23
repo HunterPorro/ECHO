@@ -3,7 +3,7 @@
     python3 Kit/tools/gen_audio_data.py
 
 The Python directors are the source of truth for audio
-(audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 73 SFX
+(audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 77 SFX
 events; AMBIENCE — 14 timeline-state ambience beds; MIX_DUCKING
 — 5 ducking contexts). This script mirrors them into
 Source/ECHO/Public/EchoAudioData.h and
@@ -24,7 +24,7 @@ The generated files use plain member assignment (not aggregate
 initialisation) so they do not depend on USTRUCT aggregate rules.
 Re-run after any audio director change and re-run
 cpp_validate.py; the validator counts the generated entries
-(41 cues, 73 events, 14 beds, 5 contexts) and checks every
+(41 cues, 77 events, 14 beds, 5 contexts) and checks every
 field against the Python tables.
 """
 
@@ -52,8 +52,8 @@ def main():
 
     assert len(cues) == 41, \
         "expected 41 music cues, found %d" % len(cues)
-    assert len(events) == 73, \
-        "expected 73 SFX events, found %d" % len(events)
+    assert len(events) == 77, \
+        "expected 77 SFX events, found %d" % len(events)
     assert len(beds) == 14, \
         "expected 14 ambience beds, found %d" % len(beds)
     assert len(ducking) == 5, \
@@ -87,7 +87,7 @@ def main():
 // GENERATED FILE — do not hand-edit. Regenerate with:
 //   python3 Kit/tools/gen_audio_data.py
 // The Python directors are the source of truth
-// (audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 73 SFX
+// (audio.py MUSIC_CUES — 41 music cues; SFX_EVENTS — 77 SFX
 // events; AMBIENCE — 14 timeline-state ambience beds;
 // MIX_DUCKING — 5 ducking contexts). This file mirrors all of
 // them, so the C++ audio director (code sprint 17) plays the
@@ -229,7 +229,7 @@ struct FEchoDuckingContext
 \tfloat CrowdDb = 0.0f;
 };
 
-// The generated audio tables: 41 music cues, 73 SFX events,
+// The generated audio tables: 41 music cues, 77 SFX events,
 // 14 ambience beds, 5 ducking contexts.
 USTRUCT(BlueprintType)
 struct FEchoAudioData
@@ -242,7 +242,7 @@ struct FEchoAudioData
 \t// One music cue, or nullptr for an unknown cue id.
 \tstatic const FEchoMusicCue* FindMusicCue(FName CueId);
 
-\t// All 73 SFX events, in event-id order.
+\t// All 77 SFX events, in event-id order.
 \tstatic const TArray<FEchoSfxEvent>& GetAllSfxEvents();
 
 \t// One SFX event, or nullptr for an unknown event id.
