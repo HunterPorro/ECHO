@@ -6,8 +6,8 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after sprint 1 of the eighth batch of 10 (historic quests H36-H40):**
-82 local commits, nothing pushed via git. 1072 campaign beats (1124 in
+**Current state (Nov 22, 2026, after code sprint 2 (combat in C++):**
+83 local commits, nothing pushed via git. 1072 campaign beats (1124 in
 the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 263 VO beats / 527 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
@@ -15,6 +15,10 @@ the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 slices, a full-campaign walk (214 beats), 72 combat encounters,
 16 traversal routes, 79 puzzles, 29 cinematics, 16 set pieces.
 All offline validators pass; every QA case (520) is NOT RUN.
+The C++ module (`Source/ECHO/`, code sprints 1–2: core + combat)
+is written and validator-checked, NOT compiled — see
+`Docs/cpp-module.md` and `Docs/cpp-combat.md` for the first-compile
+steps and the lines to check first.
 
 ---
 
@@ -48,9 +52,9 @@ path setup in `Content/Python/echo_build_all.py` will not match.
 
 Open `ECHO.uproject` in UE 5.8. On first open, let it compile the
 shaders and copy the Third Person template content in (the stock
-`BP_ThirdPersonCharacter` is the only movement code — there is no
-custom C++ and no `Source/` directory; `Kit/setup.ps1` does the
-template copy). If the editor warns that Manny/Quinn are missing,
+`BP_ThirdPersonCharacter` is the fallback for movement until the
+C++ character is proven in PIE — see `Docs/cpp-module.md`;
+`Kit/setup.ps1` does the template copy). If the editor warns that Manny/Quinn are missing,
 that is the template copy, not a project error — see §8.
 
 ## 2. Check readiness first (5 minutes, before importing anything)
@@ -60,6 +64,7 @@ Offline, from the repo root:
 ```bash
 python3 Content/Python/echo_kit/echo_validate.py     # must print PASSED
 python3 Content/Python/echo_kit/intro_validate.py    # must print OK
+python3 Content/Python/echo_kit/cpp_validate.py      # C++ module, must print PASSED
 python3 Content/Python/echo_kit/deepen3_validate.py  # trials + josh pins
 python3 Content/Python/echo_kit/audit6.py            # expect 18 findings, 0 FIX, 18 notes
 python3 Kit/tools/mock_run.py                        # 0 failures on every target

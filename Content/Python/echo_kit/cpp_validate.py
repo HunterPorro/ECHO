@@ -16,6 +16,11 @@ What it checks:
   6. The module class is declared and IMPLEMENT_MODULE is present.
   7. No banned pattern in Source/: hard-coded absolute paths, or a
      TODO that does not carry an ECHO-CODE ticket reference.
+  8. (Code sprint 2) The combat classes exist and mirror the Python
+     directors: AEchoWeapon's registry holds all 14 weapons, the
+     generated encounter table holds all 72 specs / 72 cover points
+     / 28 maps, the character is wired to the combat component, and
+     Docs/cpp-combat.md documents the three classes.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -38,6 +43,18 @@ REQUIRED_MODULES = ["Core", "CoreUObject", "Engine", "InputCore",
 # A TODO without a ticket reference is a promise nobody can find again.
 TODO_RE = re.compile(r"TODO(?!\s*\(ECHO-CODE-\d+\))")
 ABSOLUTE_PATH_RE = re.compile(r"(/Users/|/home/|C:\\|D:\\|E:\\)")
+
+# The 14 weapons in weapons.py WEAPONS (3 registry + 11 new).
+WEAPON_IDS = ("josh_pistol", "squad_rifle", "rivers_pistol",
+              "far_rifle", "flare_gun", "crowbar", "smoke_canister",
+              "squad_pistol", "flashlight", "squad_knife", "binoculars",
+              "far_shotgun", "lockpick_set", "firemans_axe")
+
+# The generated encounter table must mirror the Python directors:
+# 72 encounter specs, 72 cover points, 28 maps.
+EXPECTED_ENCOUNTER_SPECS = 72
+EXPECTED_COVER_POINTS = 72
+EXPECTED_COVER_MAPS = 28
 
 ERRORS = []
 
@@ -139,6 +156,95 @@ def validate_module_registration():
               "ECHO.cpp must call IMPLEMENT_MODULE(FEchoModule, ECHO)")
 
 
+def validate_combat_classes():
+    """Code sprint 2: the combat classes mirror the Python directors.
+
+    Checks the class declarations, the 14-weapon registry, the
+    generated 72-spec / 72-cover-point encounter table, the
+    character wiring, and the combat doc. It does NOT re-check the
+    Python counts themselves (weapons.py / combat_fairness.py do
+    that) — it checks the C++ mirror agrees with them.
+    """
+    types = os.path.join(SOURCE_DIR, "Public", "EchoCombatTypes.h")
+    weapon_h = os.path.join(SOURCE_DIR, "Public", "EchoWeapon.h")
+    weapon_cpp = os.path.join(SOURCE_DIR, "Private", "EchoWeapon.cpp")
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    data_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterData.cpp")
+    component_h = os.path.join(SOURCE_DIR, "Public", "EchoCombatComponent.h")
+    character_h = os.path.join(SOURCE_DIR, "Public", "EchoCharacter.h")
+
+    for path in (types, weapon_h, weapon_cpp, director_h, data_cpp,
+                 component_h):
+        check(os.path.exists(path), "missing combat file %s" % path)
+
+    if os.path.exists(types):
+        text = read_text(types)
+        for enum_name in ("EEchoDifficultyMode", "EEchoWeaponKind",
+                          "EEchoEncounterKind", "EEchoEncounterState",
+                          "EEchoAlertLevel"):
+            check("enum class %s" % enum_name in text,
+                  "EchoCombatTypes.h must declare enum class %s" % enum_name)
+        for struct_name in ("FEchoWeaponData", "FEchoCoverPoint",
+                            "FEchoEncounterFairness", "FEchoEncounterSpec"):
+            check("struct %s" % struct_name in text,
+                  "EchoCombatTypes.h must declare struct %s" % struct_name)
+
+    if os.path.exists(weapon_h):
+        check("class ECHO_API AEchoWeapon" in read_text(weapon_h),
+              "EchoWeapon.h must declare 'class ECHO_API AEchoWeapon'")
+    if os.path.exists(director_h):
+        check("class ECHO_API AEchoEncounterDirector" in read_text(director_h),
+              "EchoEncounterDirector.h must declare AEchoEncounterDirector")
+        check("OnEncounterFailed" in read_text(director_h),
+              "EchoEncounterDirector.h must expose the OnEncounterFailed delegate")
+    if os.path.exists(component_h):
+        check("class ECHO_API UEchoCombatComponent" in read_text(component_h),
+              "EchoCombatComponent.h must declare UEchoCombatComponent")
+
+    if os.path.exists(weapon_cpp):
+        text = read_text(weapon_cpp)
+        for wid in WEAPON_IDS:
+            check('FName(TEXT("%s"))' % wid in text,
+                  "EchoWeapon.cpp registry is missing weapon %s" % wid)
+        check(text.count("Registry.Add(") == len(WEAPON_IDS),
+              "EchoWeapon.cpp registry has %d entries, expected %d"
+              % (text.count("Registry.Add("), len(WEAPON_IDS)))
+
+    if os.path.exists(data_cpp):
+        text = read_text(data_cpp)
+        check(text.count("Specs.Add(") == EXPECTED_ENCOUNTER_SPECS,
+              "EchoEncounterData.cpp has %d encounter specs, expected %d"
+              % (text.count("Specs.Add("), EXPECTED_ENCOUNTER_SPECS))
+        check(text.count("Points.Add(Point)") == EXPECTED_COVER_POINTS,
+              "EchoEncounterData.cpp has %d cover points, expected %d"
+              % (text.count("Points.Add(Point)"), EXPECTED_COVER_POINTS))
+        check(text.count("Cover.Add(") == EXPECTED_COVER_MAPS,
+              "EchoEncounterData.cpp covers %d maps, expected %d"
+              % (text.count("Cover.Add("), EXPECTED_COVER_MAPS))
+        check("GENERATED FILE" in text,
+              "EchoEncounterData.cpp must say it is generated")
+
+    if os.path.exists(character_h):
+        text = read_text(character_h)
+        check("CombatComponent" in text,
+              "EchoCharacter.h must declare the CombatComponent")
+        check("AttackAction" in text,
+              "EchoCharacter.h must declare the AttackAction input")
+        check("EquipDefaultWeapon" in text,
+              "EchoCharacter.h must declare EquipDefaultWeapon")
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-combat.md")
+    check(os.path.exists(doc), "missing Docs/cpp-combat.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("AEchoWeapon", "AEchoEncounterDirector",
+                     "UEchoCombatComponent"):
+            check(name in text,
+                  "Docs/cpp-combat.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-combat.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -161,6 +267,7 @@ def main():
     validate_build_cs()
     validate_headers_and_sources()
     validate_module_registration()
+    validate_combat_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

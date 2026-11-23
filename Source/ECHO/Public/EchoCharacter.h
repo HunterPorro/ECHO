@@ -22,9 +22,11 @@
 //     TODO (ECHO-CODE-2); sprint 1 only answers "is there a
 //     mantleable ledge in front of me".
 //
-// What it deliberately does NOT own yet: combat, weapons, Timeline
-// Sight (hold-breath input), noise propagation, cover/lean. Those are
-// later code sprints; the Python directors still describe them.
+// What it deliberately does NOT own yet: Timeline Sight
+// (hold-breath input), noise propagation, cover/lean. Combat and
+// weapons live in UEchoCombatComponent (code sprint 2) — this class
+// owns the component and the attack input binding, not the combat
+// logic itself.
 
 #pragma once
 
@@ -36,6 +38,7 @@ class UCameraComponent;
 class USpringArmComponent;
 class UInputAction;
 class UInputMappingContext;
+class UEchoCombatComponent;
 class UEchoInteractionComponent;
 struct FInputActionValue;
 
@@ -112,6 +115,25 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Interaction")
 	TObjectPtr<UEchoInteractionComponent> InteractionComponent = nullptr;
 
+	// -- Combat (code sprint 2) -------------------------------------------
+	// The combat component owns weapons, hit detection, and damage.
+	// This class owns the component and the attack input binding.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	TObjectPtr<UEchoCombatComponent> CombatComponent = nullptr;
+
+	// Weapon equipped on spawn, by registry id (weapons.py). Defaults
+	// to none: the unlock system equips weapons at their unlock beats
+	// (josh_pistol at J08.1), and a Blueprint child can set a
+	// starting weapon here for a later chapter. Nothing here
+	// hard-equips a weapon before its unlock beat.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Combat")
+	FName StartingWeaponId;
+
+	// Equip StartingWeaponId, if one is set. Called in BeginPlay; the
+	// game mode / director calls EquipWeapon for unlock beats.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
+	void EquipDefaultWeapon();
+
 	// -- Camera -----------------------------------------------------------
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom = nullptr;
@@ -144,6 +166,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
 	TObjectPtr<UInputAction> MantleAction = nullptr;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
+	TObjectPtr<UInputAction> AttackAction = nullptr;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -151,6 +176,7 @@ protected:
 	void Move(const FInputActionValue& Value);
 	void Look(const FInputActionValue& Value);
 	void InteractPressed();
+	void AttackPressed();
 
 	// Input wrapper for the mantle: Enhanced Input bindings need a
 	// void handler, and TryMantle() returns a bool, so the binding

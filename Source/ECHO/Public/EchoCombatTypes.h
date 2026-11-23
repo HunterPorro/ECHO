@@ -1,0 +1,278 @@
+// Shared combat types for ECHO (Unreal 5.8).
+//
+// This header is the C++ mirror of the Python directors' shared combat
+// data:
+//   - combat.py       : detection constants, ALERT_LEVELS, ENEMY_HEALTH,
+//                       COVER_POINTS shape, SHOOTERS profiles
+//   - difficulty.py   : MODES, DIFFICULTY_MODES multipliers, the ammo
+//                       floor, ENCOUNTER_BALANCE / WEAPON_BALANCE notes
+//   - weapons.py      : WEAPONS registry (kind / damage / range / ammo)
+//   - combat_fairness.py: FAIRNESS entries (cue / warning / escape)
+//
+// Rule for this file: it may only restate what the Python directors
+// already say. If the design changes a weapon, a multiplier, or a
+// detection constant, change the Python first, then mirror it here,
+// then re-run Content/Python/echo_kit/cpp_validate.py.
+//
+// What is deliberately NOT in here: fire rates. The Python directors
+// have no swing/fire rate per weapon, so AEchoWeapon carries a
+// per-kind default (melee 0.6 s, firearm 0.25 s, tool 1.0 s) as an
+// editable property — a design value, not a mirror. It is flagged
+// in Docs/cpp-combat.md.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "EchoCombatTypes.generated.h"
+
+// Detection + combat constants (combat.py, verbatim).
+namespace EchoCombat
+{
+	// Suspicion gained per second while seen (Trial 1, settings T1_*).
+	constexpr float SuspicionRate = 45.0f;
+	// Suspicion lost per second while hidden.
+	constexpr float SuspicionDecay = 6.0f;
+	// Alert lost per second while calm.
+	constexpr float AlertDecay = 6.0f;
+	// Noise magnitudes: stepping on glass, Charlie tripping, a shot.
+	constexpr float NoiseGlass = 40.0f;
+	constexpr float NoiseTrip = 25.0f;
+	constexpr float NoiseGunshot = 100.0f;
+	// A guard's sight range in the open, in cm.
+	constexpr float DetectionRange = 2000.0f;
+	// Half-angle of a guard's sight cone, in degrees.
+	constexpr float DetectionHalfAngle = 55.0f;
+	// Base enemy health (difficulty.py scales it per mode).
+	constexpr float EnemyHealth = 100.0f;
+	// Fairness floor (combat_fairness.py): a warning under 2.0 s means
+	// the player is seen before they can react, which is never fair.
+	// At 45 %/s a player standing in the open is fully seen in ~2.2 s.
+	constexpr float MinFairWarningSeconds = 2.0f;
+	// Approximate capsule half-height used only when spawning a
+	// director enemy whose pawn class is not set yet — the real value
+	// comes from the enemy pawn class (TODO (ECHO-CODE-5)).
+	constexpr float ApproxCapsuleHalfHeight = 88.0f;
+}
+
+// Difficulty modes (difficulty.py MODES). "standard" is an alias for
+// Normal in the Python and is not a mode here.
+UENUM(BlueprintType)
+enum class EEchoDifficultyMode : uint8
+{
+	Story UMETA(DisplayName = "Story"),
+	Normal UMETA(DisplayName = "Normal"),
+	Hard UMETA(DisplayName = "Hard")
+};
+
+// Weapon kinds (weapons.py WEAPON_KINDS).
+UENUM(BlueprintType)
+enum class EEchoWeaponKind : uint8
+{
+	Firearm UMETA(DisplayName = "Firearm"),
+	Melee UMETA(DisplayName = "Melee"),
+	Tool UMETA(DisplayName = "Tool")
+};
+
+// Encounter kinds (the "kind" field of every ENCOUNTERS entry).
+UENUM(BlueprintType)
+enum class EEchoEncounterKind : uint8
+{
+	Stealth UMETA(DisplayName = "Stealth"),
+	StealthToFirefight UMETA(DisplayName = "Stealth to Firefight"),
+	Firefight UMETA(DisplayName = "Firefight"),
+	Spider UMETA(DisplayName = "Spider"),
+	Elevator UMETA(DisplayName = "Elevator")
+};
+
+// Encounter state, as driven by AEchoEncounterDirector.
+UENUM(BlueprintType)
+enum class EEchoEncounterState : uint8
+{
+	Inactive UMETA(DisplayName = "Inactive"),
+	Active UMETA(DisplayName = "Active"),
+	Failed UMETA(DisplayName = "Failed"),
+	Cleared UMETA(DisplayName = "Cleared")
+};
+
+// Alert levels (combat.py ALERT_LEVELS).
+UENUM(BlueprintType)
+enum class EEchoAlertLevel : uint8
+{
+	Calm UMETA(DisplayName = "Calm"),
+	Suspicious UMETA(DisplayName = "Suspicious"),
+	Alerted UMETA(DisplayName = "Alerted"),
+	Hunting UMETA(DisplayName = "Hunting")
+};
+
+// One weapon (weapons.py WEAPONS). MagazineSize -1 means infinite
+// (melee and some tools never run out).
+USTRUCT(BlueprintType)
+struct FEchoWeaponData
+{
+	GENERATED_BODY()
+
+	// Registry id, e.g. "josh_pistol".
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName WeaponId;
+
+	// Display label, e.g. "Josh's pistol".
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FString Label;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	EEchoWeaponKind Kind = EEchoWeaponKind::Tool;
+
+	// Damage per hit. Tools deal 0 — they cannot kill.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	float Damage = 0.0f;
+
+	// Effective range in cm (melee <= 300).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	float RangeCm = 0.0f;
+
+	// Rounds per magazine, -1 = infinite.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	int32 MagazineSize = -1;
+
+	// combat.py SHOOTERS key, or NAME_None for a tool nobody aims.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName ShooterProfile;
+
+	// Beat where the player gets this weapon, e.g. "J08.1".
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName UnlockBeat;
+
+	// True when the weapon can be used non-lethally (a takedown
+	// instead of a kill). Firearms never support it; melee and tools
+	// do. A tool still deals 0 damage — non-lethal for a tool means
+	// distraction / light, never a kill.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	bool bSupportsNonLethal = true;
+};
+
+// One cover point (combat.py COVER_POINTS: label, centre, kind).
+USTRUCT(BlueprintType)
+struct FEchoCoverPoint
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName Label;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FVector Location = FVector::ZeroVector;
+
+	// True for "high" cover (stand), false for "low" (crouch).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	bool bHigh = false;
+};
+
+// One fairness entry (combat_fairness.py FAIRNESS). WarningSeconds is
+// a DESIGN-TIME value, not a measured one — no encounter has been
+// played in Unreal yet. The QA cases (CF7-01, CD7 family) verify
+// them in PIE.
+USTRUCT(BlueprintType)
+struct FEchoEncounterFairness
+{
+	GENERATED_BODY()
+
+	// What the player can see before the fight starts.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FString VisibleCue;
+
+	// Seconds of warning. Never under EchoCombat::MinFairWarningSeconds.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	float WarningSeconds = 4.0f;
+
+	// Where to run.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FString EscapeRoute;
+};
+
+// One encounter spec (the ENCOUNTERS tables, generated — see
+// Kit/tools/gen_encounter_data.py). Waves are enemy counts per wave;
+// stealth encounters have empty waves and spawn one patrolling agent
+// instead (see AEchoEncounterDirector).
+USTRUCT(BlueprintType)
+struct FEchoEncounterSpec
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName EncounterId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName BeatId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName MapName;
+
+	// Chapter id, or a timeline state (S0/S2/S3/S4) for hub quests,
+	// which have no chapter.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName Chapter;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	EEchoEncounterKind Kind = EEchoEncounterKind::Stealth;
+
+	// combat.py SHOOTERS key, or NAME_None when nobody shoots.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName ShooterProfile;
+
+	// weapons.py id, or NAME_None for a stealth overlay with no weapon.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName WeaponId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	TArray<int32> StoryWaves;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	TArray<int32> NormalWaves;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	TArray<int32> HardWaves;
+
+	// Cover point labels on the encounter's map.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	TArray<FName> CoverPoints;
+
+	// Per-encounter detection, or the combat.py globals (2000 cm /
+	// 55 deg) for the 10 oldest encounters, which predate this data.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	float DetectionRangeCm = EchoCombat::DetectionRange;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	float DetectionConeDeg = EchoCombat::DetectionHalfAngle;
+
+	// Beat the encounter resets to when the player is seen, or
+	// NAME_None for the 10 oldest encounters (no checkpoint data).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName CheckpointBeat;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FEchoEncounterFairness Fairness;
+};
+
+// Per-mode multipliers (difficulty.py DIFFICULTY_MODES).
+struct FEchoDifficultyMultipliers
+{
+	float EnemyHealth = 1.0f;
+	float EnemyDamage = 1.0f;
+	float DetectionRange = 1.0f;
+	float DetectionRate = 1.0f;
+	float Ammo = 1.0f;
+	float TimedSeconds = 1.0f;
+};
+
+// Static helpers mirroring difficulty.py exactly. EffectiveAmmo
+// keeps the Python floor: at least 1 round on Hard, and -1
+// (infinite) stays infinite. Enemy health/damage use round(), as
+// the Python does.
+struct FEchoDifficulty
+{
+	static FEchoDifficultyMultipliers GetMultipliers(EEchoDifficultyMode Mode);
+	static int32 GetEffectiveAmmo(EEchoDifficultyMode Mode, int32 BaseAmmo);
+	static float GetEffectiveEnemyHealth(EEchoDifficultyMode Mode, float BaseHealth = EchoCombat::EnemyHealth);
+	static float GetEffectiveDetectionRange(EEchoDifficultyMode Mode, float BaseRange = EchoCombat::DetectionRange);
+	static float GetEffectiveSuspicionRate(EEchoDifficultyMode Mode, float BaseRate = EchoCombat::SuspicionRate);
+};

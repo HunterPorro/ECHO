@@ -164,7 +164,10 @@ else if the first build fails:
 
 ## What is NOT in C++ yet
 
-- Combat (encounters, weapons, fairness) — still Python directors.
+- Combat is now in C++ (code sprint 2 — see `Docs/cpp-combat.md`):
+  weapons, encounters, fairness, and the combat component. Enemy AI
+  movement / patrols are still Python directors, and the fail-state
+  listener (replay the checkpoint beat) does not exist yet.
 - AI patrols / NPC behaviour — still Python directors (`npc_ai.py`).
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
@@ -189,3 +192,13 @@ chapter gate is not met, and never rewrites a fixed point.
   (`ATimeTravelManager::CanShiftTo`).
 - ECHO-CODE-4: (next sprint candidate) Python JSON save <-> C++
   USaveGame converter.
+- ECHO-CODE-5: enemy AI pawn class + patrol movement + tool effects
+  on the encounter director (code sprint 2 leaves data-only enemies
+  standing at cover; `AEchoEncounterDirector::EnemyClass` is the
+  hook).
+- ECHO-CODE-6: non-lethal takedown target state (incapacitated) on
+  the enemy pawn (`AEchoEncounterDirector::ApplyNonLethalToEnemy`,
+  `UEchoCombatComponent::TryNonLethalTakedown`).
+- ECHO-CODE-7: encounter fail-state listener — the game mode /
+  level Blueprint that hears `OnEncounterFailed` and replays the
+  checkpoint beat (`AEchoEncounterDirector::TriggerFailState`).

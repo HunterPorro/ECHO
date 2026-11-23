@@ -134,9 +134,12 @@ run has happened yet.
   Tribune) must never ship.
 - **Original HUD only** (`hud.py`). The GTA/RDR-style HUD in the
   mockups must never ship.
-- **No C++ unless you add it deliberately** — the project has none;
-  movement is the stock Third Person Blueprint. Blueprints are
-  binary: edit them in the editor, do not hand-edit `.uasset` files.
+- **C++ is real code now, not a plan** — `Source/ECHO/` holds the
+  core module (code sprint 1) and combat (code sprint 2); both are
+  written and validator-checked, NOT compiled. See
+  `Docs/cpp-module.md` and `Docs/cpp-combat.md` before touching
+  them. Blueprints are binary: edit them in the editor, do not
+  hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run
   PIE, say so. The validators are offline checks, not playtests.
 

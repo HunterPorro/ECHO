@@ -4,8 +4,9 @@
 // Python directors (data + scripting) driving the stock Third Person
 // Blueprint. This module owns the gameplay code: character movement,
 // interaction, the game mode / timeline state machine, the C++ save,
-// and the time-travel manager. Combat, AI patrols and cinematics stay
-// Python directors until later code sprints (see Docs/cpp-module.md).
+// the time-travel manager, and combat (code sprint 2 — see
+// Docs/cpp-combat.md). AI patrols and cinematics stay Python
+// directors until later code sprints (see Docs/cpp-module.md).
 
 using UnrealBuildTool;
 

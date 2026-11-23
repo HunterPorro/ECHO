@@ -6265,3 +6265,116 @@ Material Instances; run the 12 Blender scripts and import the FBX
 props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
 save-slot screens, VO recording. Everything in "Still needs the
 laptop" from §84 still stands.
+
+## §86 — Code sprint 2: combat in C++ (Nov 22, 2026)
+
+Hunter asked for more real code, not scripting. Sprint 1 built the
+core module; this sprint builds combat in C++: weapons, the
+encounter director, and the combat component — the runtime mirror
+of combat.py / combat_deep*.py / combat_fairness.py / weapons.py /
+difficulty.py. Written and validator-checked, NOT compiled (no
+Unreal toolchain on this VM). Full doc: `Docs/cpp-combat.md`.
+
+**New files:**
+- `Source/ECHO/Public/EchoCombatTypes.h` + `Private/EchoCombatTypes.cpp`
+  — shared types: difficulty / weapon / encounter / alert enums,
+  FEchoWeaponData / FEchoCoverPoint / FEchoEncounterFairness /
+  FEchoEncounterSpec, detection constants (45 %/s, 6 %/s decay,
+  2000 cm, 55 deg, enemy HP 100), difficulty multipliers + effective
+  ammo/health/range/rate helpers mirroring difficulty.py exactly
+  (Story x2 ammo, Hard x0.75 floored at 1, round() for health).
+- `Source/ECHO/Public/EchoWeapon.h` + `Private/EchoWeapon.cpp` —
+  AEchoWeapon actor + the 14-weapon registry, exact values from
+  weapons.py (josh_pistol 34, squad_rifle 50, rivers_pistol 50 are
+  the combat.py shooter profiles, unchanged; fireman's axe melee
+  35 dmg / 150 cm). Firearms never support non-lethal mode; melee
+  and tools do. Fire rate is a per-kind default (melee 0.6 s,
+  firearm 0.25 s, tool 1.0 s) — a design value, NOT in the Python
+  data, flagged in the doc.
+- `Source/ECHO/Public/EchoEncounterData.h` + `Private/EchoEncounterData.cpp`
+  — GENERATED (Kit/tools/gen_encounter_data.py): all 72 encounter
+  specs, 72 cover points, 28 maps, one fairness entry each.
+- `Source/ECHO/Public/EchoEncounterDirector.h` + `Private/EchoEncounterDirector.cpp`
+  — AEchoEncounterDirector: state machine (Inactive -> Active ->
+  Cleared / Failed), waves (firefights spawn wave 0 then advance;
+  stealth spawns ONE patrolling agent; spider/elevator spawn none),
+  detection mirroring combat.py Detection exactly (range + cone +
+  line trace; cover hides; sprinting is 25/s noise, a design value),
+  fail state broadcasts OnEncounterFailed with the checkpoint beat
+  (being seen resets the beat, never a death; the listener that
+  replays the checkpoint does not exist yet — TODO (ECHO-CODE-7)).
+- `Source/ECHO/Public/EchoCombatComponent.h` + `Private/EchoCombatComponent.cpp`
+  — UEchoCombatComponent: equip/unequip (hand_r socket, mesh-root
+  fallback), attack rate-limited by FireIntervalSeconds, melee
+  sphere sweep (radius half the range, centred half a range ahead,
+  so every hit is within takedown range), ranged line trace from
+  the camera, damage via the director when the target is a director
+  enemy else UGameplayStatics::ApplyDamage, non-lethal takedown
+  path, tool use broadcasts OnToolUsed.
+- `Kit/tools/gen_encounter_data.py` — generator, committed so the
+  table is reproducible. Two director quirks it handles: 27
+  encounters key the middle difficulty "standard" (alias for
+  "normal"), and the 10 oldest encounters (systems_deep) have
+  detection None + no checkpoint/cover — they fall back to the
+  combat.py globals (2000 cm / 55 deg) and NAME_None / empty cover,
+  and the director treats those enemies as position-unknown.
+- `Docs/cpp-combat.md` — class docs, encounter runtime flow, first
+  compile steps, 12 lines to check first.
+
+**Character wiring:** AEchoCharacter gains CombatComponent,
+AttackAction (seventh Input Action, null-guarded like the other
+six), StartingWeaponId (default none — nothing hard-equips before
+its unlock beat; josh_pistol unlocks at J08.1), and
+EquipDefaultWeapon() called in BeginPlay.
+
+**Validator:** cpp_validate.py gains validate_combat_classes()
+(14 weapon ids + 14 Registry.Add, 72 Specs.Add, 72 Points.Add,
+28 Cover.Add, class declarations, character wiring, cpp-combat.md
+exists and says NOT compiled). One failure on first run: a TODO
+whose ticket wrapped to the next line in EchoCombatTypes.h — fixed
+by putting the ticket on the same line.
+
+**Pins moved with the commit count (audit-13/14 precedent):**
+echo_validate _qa_audit_13/_qa_audit_14 "82 local commits" → 83,
+and the audit-14 sprint string "sprint 1 of the eighth batch" →
+"code sprint 2". Build guide header now says 83 local commits /
+code sprint 2, §1's stale "no custom C++ and no Source/ directory"
+fixed, §2 now lists cpp_validate.py. GROK-HANDOFF.md's stale "No
+C++ unless you add it deliberately — the project has none" fixed.
+Docs/cpp-module.md "What is NOT in C++ yet" combat line updated;
+tickets ECHO-CODE-5 (enemy AI pawn + patrols + tool effects),
+ECHO-CODE-6 (non-lethal takedown target state), ECHO-CODE-7
+(fail-state listener) added.
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 520 QA cases all NOT RUN (except 2 BLOCKED
+open-decision rows). C++ module now 13 headers / 13 sources
+(8 sprint 1 + 5 sprint 2, incl. the generated data pair).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new combat section); echo_validate
+PASSED; intro_validate OK (33 beats, 39 triggers, 97 quests);
+campaign_walk PASSED (214 beats ending The Witness); mock_run 0
+failures; audit6 0 FIX / 18 notes. Brace/paren balance checked
+on all 10 new C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+Docs/cpp-combat.md; create the Attack Input Action and assign it
+on a Blueprint child of AEchoCharacter; place encounter directors
+(EnemyClass unset until the AI sprint); push all 83 local commits
+from his laptop (the Nov 22 487 MB bundle covers only through
+831bb2b — a fresh bundle is due after the eighth batch, on his go);
+play the QA cases in PIE (all NOT RUN); import the 108 sourced
+assets and create the 108 Material Instances; run the 12 Blender
+scripts and import the FBX props; MetaHumans, Echo car mesh, weapon
+meshes, NPC Blueprints, UMG save-slot screens, VO recording.
+Everything in "Still needs the laptop" from §85 still stands.

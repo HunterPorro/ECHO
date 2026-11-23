@@ -1,6 +1,7 @@
 // Player character — implementation.
 
 #include "EchoCharacter.h"
+#include "EchoCombatComponent.h"
 #include "EchoInteractionComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -44,6 +45,8 @@ AEchoCharacter::AEchoCharacter()
 
 	InteractionComponent = CreateDefaultSubobject<UEchoInteractionComponent>(TEXT("InteractionComponent"));
 
+	CombatComponent = CreateDefaultSubobject<UEchoCombatComponent>(TEXT("CombatComponent"));
+
 	CurrentStamina = MaxStamina;
 }
 
@@ -65,6 +68,11 @@ void AEchoCharacter::BeginPlay()
 			}
 		}
 	}
+
+	// Equip the starting weapon, if the Blueprint child sets one.
+	// StartingWeaponId defaults to none: unlock beats equip weapons
+	// through the combat component, not here.
+	EquipDefaultWeapon();
 }
 
 void AEchoCharacter::Tick(float DeltaTime)
@@ -113,6 +121,10 @@ void AEchoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	{
 		EnhancedInput->BindAction(MantleAction, ETriggerEvent::Started, this, &AEchoCharacter::MantlePressed);
 	}
+	if (AttackAction)
+	{
+		EnhancedInput->BindAction(AttackAction, ETriggerEvent::Started, this, &AEchoCharacter::AttackPressed);
+	}
 }
 
 void AEchoCharacter::Move(const FInputActionValue& Value)
@@ -145,6 +157,23 @@ void AEchoCharacter::InteractPressed()
 	{
 		InteractionComponent->TryInteract();
 	}
+}
+
+void AEchoCharacter::AttackPressed()
+{
+	if (CombatComponent)
+	{
+		CombatComponent->Attack();
+	}
+}
+
+void AEchoCharacter::EquipDefaultWeapon()
+{
+	if (StartingWeaponId.IsNone() || !CombatComponent)
+	{
+		return;
+	}
+	CombatComponent->EquipWeapon(StartingWeaponId);
 }
 
 void AEchoCharacter::MantlePressed()
