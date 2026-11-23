@@ -5,9 +5,14 @@
 #include "EchoCinematicDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
+#include "EchoHUD.h"
 #include "EchoSaveGame.h"
+#include "EchoSaveLoader.h"
+#include "EchoSaveMenu.h"
 #include "EchoSetPieceDirector.h"
+#include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 
 AEchoGameMode::AEchoGameMode()
@@ -18,6 +23,10 @@ AEchoGameMode::AEchoGameMode()
 	// character stays in the project as a fallback until this class
 	// is proven in PIE (see Docs/cpp-module.md).
 	DefaultPawnClass = AEchoCharacter::StaticClass();
+
+	// The HUD is the C++ code-behind (ECHO-CODE-11): the game mode
+	// spawns AEchoHUD, and the WBP_HUD widget binds to its events.
+	HUDClass = AEchoHUD::StaticClass();
 
 	// The fail-state listener (ECHO-CODE-7): a component on the
 	// game mode, so it exists before any level's BeginPlay and can
@@ -208,7 +217,104 @@ bool AEchoGameMode::SaveToSlot(const FString& SlotName, int32 UserIndex)
 
 	CurrentSave->SlotName = SlotName;
 	CurrentSave->SlotLabel = CurrentSave->BuildSlotLabel();
-	return UGameplayStatics::SaveGameToSlot(CurrentSave, SlotName, UserIndex);
+	const bool bSaved = UGameplayStatics::SaveGameToSlot(CurrentSave, SlotName, UserIndex);
+	if (!bSaved)
+	{
+		return false;
+	}
+
+	// Dual-format save (ECHO-CODE-11): the USaveGame slot above is
+	// the C++ runtime's format, and the JSON slot file is the
+	// Python directors' format (game_state.py SLOT_FILENAMES).
+	// Writing both here — the one place every save goes through —
+	// keeps them in sync, so the save menu lists what the game
+	// actually saved and the Python directors can read it back.
+	// A JSON write failure is a warning, not a failed save: the
+	// USaveGame slot is authoritative for the C++ game.
+	if (!UEchoSaveLoader::SaveToFile(CurrentSave, UEchoSaveMenu::GetSlotFilePath(SlotName)))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: saved slot '%s' as a USaveGame, but the JSON sidecar failed to write."), *SlotName);
+	}
+	return true;
+}
+
+bool AEchoGameMode::AdoptLoadedSave(UEchoSaveGame* LoadedSave, const FString& SlotName, int32 UserIndex)
+{
+	if (!LoadedSave)
+	{
+		return false;
+	}
+	CurrentSave = LoadedSave;
+	CurrentSave->SlotName = SlotName;
+	CurrentSave->SlotLabel = CurrentSave->BuildSlotLabel();
+
+	// Persist it through SaveToSlot, so the USaveGame slot and
+	// the JSON sidecar are both written from this same save.
+	return SaveToSlot(SlotName, UserIndex);
+}
+
+bool AEchoGameMode::ShowSaveMenu()
+{
+	if (ActiveSaveMenu)
+	{
+		return true;
+	}
+	if (!SaveMenuClass)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AEchoGameMode: no save menu class assigned (SaveMenuClass) — assign a WBP_SaveMenu Blueprint child of UEchoSaveMenu in the editor."));
+		return false;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	APlayerController* PlayerController = World->GetFirstPlayerController();
+	if (!PlayerController)
+	{
+		return false;
+	}
+
+	UEchoSaveMenu* Menu = CreateWidget<UEchoSaveMenu>(PlayerController, SaveMenuClass);
+	if (!Menu)
+	{
+		return false;
+	}
+	ActiveSaveMenu = Menu;
+	ActiveSaveMenu->AddToViewport();
+	ActiveSaveMenu->RefreshSlotList();
+
+	// UI-only input while the menu is open, and the game paused
+	// (this menu IS the pause behaviour — there is no separate
+	// pause screen yet; see Docs/cpp-hud-menus.md).
+	FInputModeUIOnly InputMode;
+	InputMode.SetWidgetToFocus(ActiveSaveMenu->TakeWidget());
+	PlayerController->SetInputMode(InputMode);
+	PlayerController->bShowMouseCursor = true;
+	UGameplayStatics::SetGamePaused(World, true);
+	return true;
+}
+
+bool AEchoGameMode::HideSaveMenu()
+{
+	if (!ActiveSaveMenu)
+	{
+		return false;
+	}
+	ActiveSaveMenu->RemoveFromParent();
+	ActiveSaveMenu = nullptr;
+
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		if (APlayerController* PlayerController = World->GetFirstPlayerController())
+		{
+			PlayerController->SetInputMode(FInputModeGameOnly());
+			PlayerController->bShowMouseCursor = false;
+		}
+		UGameplayStatics::SetGamePaused(World, false);
+	}
+	return true;
 }
 
 bool AEchoGameMode::QuickSave(int32 UserIndex)

@@ -1,0 +1,343 @@
+// In-game HUD for ECHO (Unreal 5.8) — code sprint 11 (ECHO-CODE-11).
+//
+// The HUD is the code-behind for the in-game UMG widget: it owns the
+// DATA and the EVENTS, the widget Blueprint owns the LOOK. Nothing
+// here draws on the canvas — AHUD's DrawHUD is deliberately not
+// overridden, because the torn-paper HUD from hud.py is a widget
+// layout (WBP_HUD), not canvas text. A designer wires WBP_HUD to
+// the BlueprintImplementableEvents below; the C++ only ever says
+// "this value changed" and the widget decides how it looks.
+//
+// What this class owns:
+//   - the live meters: stamina (character) and headache (save game),
+//     polled every tick and broadcast only when they change.
+//   - the interaction prompt: from the interaction component's
+//     OnFocusedInteractableChanged (the focused actor + its prompt
+//     text), so the widget shows "Hold E — Pick the lock" and hides
+//     it when nothing is in focus.
+//   - the Timeline Sight indicator: the character's
+//     OnTimelineSightChanged / bIsTimelineSightActive. The visual
+//     highlight (post-process / outline) is still a Blueprint step
+//     — this class only says whether the sight is on.
+//   - the encounter readout: the highest suspicion across the
+//     active encounter director's living enemies, mapped to the
+//     director's own alert thresholds (30 / 60 / 100), plus the
+//     spec's warning seconds, visible cue, and escape route.
+//   - the cinematic subtitle line: the cinematic director's
+//     OnCinematicSubtitle (subtitle beat id + focus actor). The
+//     caption TEXT lives in accessibility.py NARRATION — the HUD
+//     hands the widget the beat id and the widget looks the
+//     caption up. The HUD never prints captions itself.
+//   - the checkpoint-replay notice: the fail-state listener's
+//     OnCheckpointReplayed ("Seen — back to the checkpoint").
+//   - cinematic started / finished / skipped: so the widget can
+//     hide the gameplay HUD while a sequence plays.
+//
+// What it deliberately does NOT own:
+//   - a HEALTH meter. There is no player health system in ECHO
+//     (ECHO-CODE-7 design: being seen resets the beat, never a
+//     death — there is nothing to damage the player with). The
+//     HUD exposes stamina and headache as the two live meters;
+//     if a health system is designed later, it plugs into the
+//     same event pattern (a getter + an OnHealthChanged event).
+//     No health value is invented here.
+//   - the widget layout itself (WBP_HUD), the Timeline Sight
+//     visual effect, flare / smoke visuals, or any canvas drawing.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "EchoCombatTypes.h"
+#include "EchoTimelineTypes.h"
+#include "EchoHUD.generated.h"
+
+class AEchoCharacter;
+class AEchoCinematicDirector;
+class AEchoEncounterDirector;
+class AEchoGameMode;
+class UEchoFailStateListener;
+class UEchoInteractionComponent;
+class UUserWidget;
+
+UCLASS()
+class ECHO_API AEchoHUD : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	AEchoHUD();
+
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
+
+	// The UMG widget class for this HUD (WBP_HUD), assigned in the
+	// editor on a Blueprint child of this HUD. Null until a
+	// designer assigns it — the HUD works without it (data +
+	// events only), it just has nothing on screen. The widget
+	// binds to the events below in its own Event Construct.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|HUD")
+	TSubclassOf<UUserWidget> HUDWidgetClass = nullptr;
+
+	// The widget instance, or nullptr when no class is assigned.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|HUD")
+	TObjectPtr<UUserWidget> HUDWidget = nullptr;
+
+	// -- Live meters (polled, broadcast on change) -----------------------
+	// Stamina 0..MaxStamina, from the player character. 0 when there
+	// is no character yet (level loading).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetStamina() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetMaxStamina() const;
+
+	// Headache 0..100, from the game mode's current save. 0 when
+	// there is no save yet. Shared by Timeline Sight and time
+	// travel (game_state.py add_headache).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetHeadache() const;
+
+	// -- Interaction prompt ----------------------------------------------
+	// Prompt text for the focused interactable, or empty when none.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FText GetInteractionPrompt() const;
+
+	// The interactable currently in focus, or nullptr.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AActor* GetFocusedInteractable() const;
+
+	// -- Timeline state / chapter -----------------------------------------
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	ETimelineState GetTimelineState() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentChapter() const;
+
+	// True while Timeline Sight is held (the character's flag).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsTimelineSightActive() const;
+
+	// -- Encounter readout --------------------------------------------------
+	// Highest suspicion across the living enemies of the active
+	// encounter director, 0..100. 0 when no encounter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetHighestSuspicion() const;
+
+	// Alert level from the highest suspicion, using the director's
+	// own thresholds (30 Suspicious / 60 Alerted / 100 Hunting).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	EEchoAlertLevel GetAlertLevel() const;
+
+	// Warning seconds from the active encounter's fairness spec
+	// (combat_fairness.py). 0 when no encounter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetWarningSeconds() const;
+
+	// Encounter id of the active encounter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetActiveEncounterId() const;
+
+	// The active encounter's visible cue ("what the player can see
+	// before the fight starts") and escape route, from its fairness
+	// spec. Empty when no encounter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEncounterVisibleCue() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEncounterEscapeRoute() const;
+
+	// -- Cinematics ---------------------------------------------------------
+	// True while a cinematic sequence is playing.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsCinematicPlaying() const;
+
+	// Sequence currently playing, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentCinematicId() const;
+
+	// Last narration subtitle beat broadcast by the cinematic
+	// director, and its focus actor. NAME_None when no shot has
+	// played yet. The widget looks the caption up in
+	// accessibility.NARRATION by this beat id.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentSubtitleBeat() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetSubtitleFocusActor() const;
+
+	// -- Fail state -----------------------------------------------------------
+	// How many times any encounter has failed since this session
+	// began (a failed stealth run — not a death counter, there
+	// are no deaths). Read off the game mode's fail-state listener.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetFailCount() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetLastFailedEncounterId() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetLastCheckpointBeat() const;
+
+	// -- Widget events (the WBP_HUD bindings) ------------------------------
+	// Fired when stamina changes (throttled: only on a real change).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnStaminaChanged(float CurrentStamina, float MaxStamina);
+
+	// Fired when the headache meter changes.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHeadacheChanged(float Headache);
+
+	// Fired when the focused interactable changes (including to
+	// none): show the prompt, or hide it.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnInteractionPromptChanged(FText Prompt, AActor* Target);
+
+	// Fired when Timeline Sight starts (true) or stops (false).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTimelineSightChanged(bool bActive);
+
+	// Fired when the alert level, the highest suspicion, or the
+	// warning seconds change.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAlertLevelChanged(EEchoAlertLevel NewLevel, float HighestSuspicion, float WarningSeconds);
+
+	// Fired when an encounter starts, clears, or fails.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEncounterStarted(FName EncounterId);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEncounterCleared(FName EncounterId);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEncounterFailed(FName EncounterId, FName CheckpointBeat);
+
+	// Fired when a cinematic starts, finishes, or is skipped, and
+	// when the shot changes. The widget hides the gameplay HUD
+	// while a sequence plays and shows it again on finish / skip.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCinematicStarted(FName SequenceId);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCinematicFinished(FName SequenceId);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCinematicSkipped(FName SequenceId);
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCinematicShotChanged(FName SequenceId, FName ShotLabel);
+
+	// Fired when the cinematic director broadcasts a narration
+	// subtitle beat: the widget looks the caption up by beat id.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCinematicSubtitle(FName SubtitleBeat, FName FocusActor);
+
+	// Fired after a checkpoint replay completes (player restored,
+	// encounter re-armed). The widget shows "Seen — back to the
+	// checkpoint" (or the checkpoint beat's own text).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
+
+protected:
+	// Resolve the game mode / character / interaction component.
+	// Called from BeginPlay and re-tried in Tick while anything
+	// is null (the HUD can exist before the pawn spawns).
+	void ResolveReferences();
+
+	// Bind to the placed directors and the fail-state listener.
+	// Called from BeginPlay and re-tried in Tick while anything
+	// is unbound — a director placed after the HUD's BeginPlay
+	// still gets bound. Each source is bound exactly once
+	// (AddDynamic does not dedupe, so a second bind would fire
+	// the handler twice); the encounter-director list grows as
+	// new directors appear in the world.
+	void BindWorldActors();
+
+	// Poll the meters and the alert state; fire the change events.
+	void UpdateMeters();
+	void UpdateAlertState();
+
+	// The active encounter director in this world (first one in
+	// Active state), or nullptr. Mirrors
+	// AEchoGameMode::IsInDanger, which scans the same way.
+	AEchoEncounterDirector* FindActiveDirector() const;
+
+	// Delegate handlers (bound with AddDynamic — they must be
+	// UFUNCTIONs, and they forward to the Blueprint events above).
+	UFUNCTION()
+	void HandleFocusedInteractableChanged(AActor* NewFocusedInteractable);
+
+	UFUNCTION()
+	void HandleTimelineSightChanged(bool bActive);
+
+	UFUNCTION()
+	void HandleCinematicStarted(FName SequenceId);
+
+	UFUNCTION()
+	void HandleCinematicFinished(FName SequenceId);
+
+	UFUNCTION()
+	void HandleCinematicSkipped(FName SequenceId);
+
+	UFUNCTION()
+	void HandleCinematicShotChanged(FName SequenceId, FName ShotLabel);
+
+	UFUNCTION()
+	void HandleCinematicSubtitle(FName SubtitleBeat, FName FocusActor);
+
+	UFUNCTION()
+	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
+
+	UFUNCTION()
+	void HandleEncounterStarted(FName EncounterId);
+
+	UFUNCTION()
+	void HandleEncounterFailed(FName EncounterId, FName CheckpointBeat);
+
+	UFUNCTION()
+	void HandleEncounterCleared(FName EncounterId);
+
+	// Cached references (re-resolved while null).
+	UPROPERTY()
+	TObjectPtr<AEchoGameMode> CachedGameMode = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<AEchoCharacter> CachedCharacter = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UEchoInteractionComponent> CachedInteraction = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<UEchoFailStateListener> CachedFailListener = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<AEchoCinematicDirector> CachedCinematicDirector = nullptr;
+
+	// Encounter directors this HUD is already bound to. The list
+	// grows as new directors appear in the world (BindWorldActors
+	// binds each one exactly once — AddDynamic does not dedupe).
+	UPROPERTY()
+	TArray<TObjectPtr<AEchoEncounterDirector>> BoundEncounterDirectors;
+
+	// Last broadcast values, so the change events fire only on a
+	// real change (not every tick).
+	float LastStamina = -1.0f;
+	float LastMaxStamina = -1.0f;
+	float LastHeadache = -1.0f;
+	FText LastPrompt;
+	ETimelineState LastTimelineState = ETimelineState::Invalid;
+	FName LastChapter;
+	EEchoAlertLevel LastAlertLevel = EEchoAlertLevel::Calm;
+	float LastHighestSuspicion = -1.0f;
+	float LastWarningSeconds = -1.0f;
+
+	// Last subtitle beat / focus actor from the cinematic director.
+	FName LastSubtitleBeat;
+	FName LastSubtitleFocusActor;
+
+	// Bind-once flags, one per source (AddDynamic does not dedupe).
+	bool bBoundFailListener = false;
+	bool bBoundCinematicDirector = false;
+	bool bBoundTimelineSight = false;
+	bool bBoundInteractionPrompt = false;
+};

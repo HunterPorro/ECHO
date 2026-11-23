@@ -60,6 +60,17 @@ What it checks:
      encounter director hands spider / elevator encounters to
      the set-piece director; Docs/cpp-cinematics.md documents
      both pieces.
+ 13. (Code sprint 11) The HUD + save/load menus (ECHO-CODE-11):
+     the AHUD code-behind polls the meters and binds to the
+     directors / listener / character exactly once, firing
+     widget events on change (and documenting that there is no
+     player health system to show), the UUserWidget save menu
+     lists the five slots from their JSON files with labels and
+     validity and loads / saves through the loader + the game
+     mode, the game mode spawns the HUD and owns the menu
+     show/hide + AdoptLoadedSave, and SaveToSlot writes both
+     the USaveGame slot and the JSON sidecar;
+     Docs/cpp-hud-menus.md documents both pieces.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -1382,6 +1393,195 @@ def validate_cinematic_classes():
                   "Docs/cpp-cinematics.md must document %s" % name)
 
 
+def validate_hud_menu_classes():
+    """Code sprint 11: HUD + save/load menus (ECHO-CODE-11).
+
+    Checks the HUD code-behind (AHUD subclass: meters, prompt,
+    Timeline Sight, alert readout, cinematic subtitle, checkpoint
+    notice, widget events, bind-once), the save menu code-behind
+    (UUserWidget subclass: five slots with the Python slot names
+    and filenames, slot rows with labels + validity, load / save
+    through the loader + the game mode), the game-mode wiring
+    (HUDClass, SaveMenuClass + Show/HideSaveMenu, AdoptLoadedSave,
+    the dual-format write in SaveToSlot), and the doc. It also
+    checks the ticket is closed: no TODO (ECHO-CODE-11) may remain
+    in Source or in the HUD/menus doc.
+    """
+    hud_h = os.path.join(SOURCE_DIR, "Public", "EchoHUD.h")
+    hud_cpp = os.path.join(SOURCE_DIR, "Private", "EchoHUD.cpp")
+    menu_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveMenu.h")
+    menu_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveMenu.cpp")
+    game_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    game_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+
+    for path in (hud_h, hud_cpp, menu_h, menu_cpp):
+        check(os.path.exists(path), "missing HUD/menu file %s" % path)
+
+    # The HUD: AHUD subclass, widget creation, getters, events.
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        check("class ECHO_API AEchoHUD : public AHUD" in text,
+              "EchoHUD.h must declare AEchoHUD as an AHUD subclass")
+        check("HUDWidgetClass" in text and "TSubclassOf<UUserWidget>" in text,
+              "EchoHUD.h must declare HUDWidgetClass (the WBP_HUD class)")
+        for name in ("GetStamina", "GetMaxStamina", "GetHeadache",
+                     "GetInteractionPrompt", "GetFocusedInteractable",
+                     "GetTimelineState", "GetCurrentChapter",
+                     "IsTimelineSightActive", "GetHighestSuspicion",
+                     "GetAlertLevel", "GetWarningSeconds",
+                     "GetActiveEncounterId", "GetEncounterVisibleCue",
+                     "GetEncounterEscapeRoute", "IsCinematicPlaying",
+                     "GetCurrentCinematicId", "GetCurrentSubtitleBeat",
+                     "GetSubtitleFocusActor", "GetFailCount",
+                     "GetLastFailedEncounterId", "GetLastCheckpointBeat"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+        for name in ("OnStaminaChanged", "OnHeadacheChanged",
+                     "OnInteractionPromptChanged", "OnTimelineSightChanged",
+                     "OnAlertLevelChanged", "OnEncounterStarted",
+                     "OnEncounterCleared", "OnEncounterFailed",
+                     "OnCinematicStarted", "OnCinematicFinished",
+                     "OnCinematicSkipped", "OnCinematicShotChanged",
+                     "OnCinematicSubtitle", "OnCheckpointReplayed"):
+            check(name in text,
+                  "EchoHUD.h must declare the %s widget event" % name)
+        check("BlueprintImplementableEvent" in text,
+              "EchoHUD.h must use BlueprintImplementableEvent for the widget events")
+        # Bind-once: AddDynamic must not be called on the same
+        # source twice, so the header carries one flag per source.
+        for name in ("bBoundFailListener", "bBoundCinematicDirector",
+                     "bBoundTimelineSight", "bBoundInteractionPrompt",
+                     "BoundEncounterDirectors"):
+            check(name in text,
+                  "EchoHUD.h must carry the bind-once state %s" % name)
+        # No health meter: there is no player health system, so
+        # the HUD must say so instead of inventing one.
+        check("no player health" in text.lower() or "no health" in text.lower(),
+              "EchoHUD.h must document that there is no player health system")
+
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check('#include "EchoHUD.h"' in text,
+              "EchoHUD.cpp must include its own header first")
+        check("CreateWidget<UUserWidget>" in text,
+              "EchoHUD.cpp must create the HUD widget from HUDWidgetClass")
+        check("AddToViewport" in text,
+              "EchoHUD.cpp must add the HUD widget to the viewport")
+        for name in ("HandleFocusedInteractableChanged",
+                     "HandleTimelineSightChanged",
+                     "HandleCinematicStarted", "HandleCinematicFinished",
+                     "HandleCinematicSkipped", "HandleCinematicShotChanged",
+                     "HandleCinematicSubtitle", "HandleCheckpointReplayed",
+                     "HandleEncounterStarted", "HandleEncounterFailed",
+                     "HandleEncounterCleared"):
+            check(name in text,
+                  "EchoHUD.cpp must implement the %s handler" % name)
+        check("OnStaminaChanged(" in text and "OnHeadacheChanged(" in text,
+              "EchoHUD.cpp must fire the meter change events")
+        check("OnAlertLevelChanged(" in text,
+              "EchoHUD.cpp must fire the alert-level change event")
+        # The alert thresholds are the director's own (30 / 60 / 100).
+        check("100.0f" in text and "60.0f" in text and "30.0f" in text,
+              "EchoHUD.cpp must use the director's 30 / 60 / 100 alert thresholds")
+
+    # The save menu: UUserWidget subclass, five slots, rows, load/save.
+    if os.path.exists(menu_h):
+        text = read_text(menu_h)
+        check("class ECHO_API UEchoSaveMenu : public UUserWidget" in text,
+              "EchoSaveMenu.h must declare UEchoSaveMenu as a UUserWidget subclass")
+        check("FEchoSaveSlotInfo" in text,
+              "EchoSaveMenu.h must declare FEchoSaveSlotInfo")
+        for name in ("SlotName", "SlotLabel", "bIsEmpty", "bIsValid",
+                     "Chapter", "TimelineState", "BeatsDone", "QuestsDone",
+                     "ErasedCount", "Headache", "PlaytimeSeconds",
+                     "ErrorMessage"):
+            check(name in text,
+                  "FEchoSaveSlotInfo must carry the %s field" % name)
+        for name in ("GetSlotNames", "GetSlotFileName", "GetSaveDirectory",
+                     "GetSlotFilePath", "RefreshSlotList", "GetSlotInfo",
+                     "LoadSlot", "SaveSlot", "OnSlotListRefreshed",
+                     "OnSlotLoaded", "OnSlotSaved"):
+            check(name in text,
+                  "EchoSaveMenu.h must declare %s" % name)
+        # The five slot names, mirrored from game_state.py
+        # SAVE_SLOTS. The filenames live in the .cpp (see below).
+        for name in ("slot_1", "slot_2", "slot_3", "autosave", "quick"):
+            check('"%s"' % name in text,
+                  "EchoSaveMenu.h must name the slot %s" % name)
+
+    if os.path.exists(menu_cpp):
+        text = read_text(menu_cpp)
+        check('#include "EchoSaveMenu.h"' in text,
+              "EchoSaveMenu.cpp must include its own header first")
+        for name in ("LoadFromFile", "ValidateJsonString", "IsValidSlotName",
+                     "AdoptLoadedSave", "ProjectSavedDir", "FileExists"):
+            check(name in text,
+                  "EchoSaveMenu.cpp must use %s" % name)
+        check("BuildSlotLabel" in text,
+              "EchoSaveMenu.cpp must build the row label with BuildSlotLabel")
+        # The five filenames, mirrored from game_state.py
+        # SLOT_FILENAMES (the .cpp is where GetSlotFileName
+        # returns them).
+        for name in ("ECHO_save_slot1.json", "ECHO_save_slot2.json",
+                     "ECHO_save_slot3.json", "ECHO_save_autosave.json",
+                     "ECHO_save_quick.json"):
+            check(name in text,
+                  "EchoSaveMenu.cpp must mirror the filename %s" % name)
+
+    # The game mode: HUD class, save-menu show/hide, adopt, dual write.
+    if os.path.exists(game_h):
+        text = read_text(game_h)
+        check("SaveMenuClass" in text and "TSubclassOf<UEchoSaveMenu>" in text,
+              "EchoGameMode.h must declare SaveMenuClass")
+        check("ActiveSaveMenu" in text,
+              "EchoGameMode.h must declare ActiveSaveMenu")
+        for name in ("AdoptLoadedSave", "ShowSaveMenu", "HideSaveMenu",
+                     "IsSaveMenuOpen"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(game_cpp):
+        text = read_text(game_cpp)
+        check("HUDClass = AEchoHUD::StaticClass()" in text,
+              "EchoGameMode.cpp must set HUDClass to AEchoHUD")
+        check("AdoptLoadedSave" in text and "SaveToSlot(SlotName" in text,
+              "EchoGameMode.cpp must implement AdoptLoadedSave through SaveToSlot")
+        check("SaveToFile" in text,
+              "EchoGameMode.cpp must write the JSON sidecar in SaveToSlot")
+        check("CreateWidget<UEchoSaveMenu>" in text,
+              "EchoGameMode.cpp must create the save menu widget")
+        check("SetGamePaused" in text,
+              "EchoGameMode.cpp must pause while the save menu is open")
+        check("FInputModeUIOnly" in text and "FInputModeGameOnly" in text,
+              "EchoGameMode.cpp must switch input modes for the save menu")
+
+    # The ticket is closed: no TODO (ECHO-CODE-11) anywhere in
+    # Source or in the HUD/menus doc.
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if not (name.endswith(".h") or name.endswith(".cpp")):
+                continue
+            path = os.path.join(dirpath, name)
+            check("TODO (ECHO-CODE-11)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-11)" % name)
+    for doc_name in ("cpp-hud-menus.md", "cpp-module.md"):
+        doc = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(doc):
+            check("TODO (ECHO-CODE-11)" not in read_text(doc),
+                  "Docs/%s must not still carry TODO (ECHO-CODE-11)" % doc_name)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-hud-menus.md")
+    check(os.path.exists(doc), "missing Docs/cpp-hud-menus.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-11", "AEchoHUD", "UEchoSaveMenu",
+                     "FEchoSaveSlotInfo", "OnSlotListRefreshed",
+                     "OnCinematicSubtitle", "OnCheckpointReplayed",
+                     "dual-format", "no player health", "NOT compiled",
+                     "HUDWidgetClass", "SaveMenuClass", "AdoptLoadedSave"):
+            check(name in text,
+                  "Docs/cpp-hud-menus.md must document %s" % name)
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -1413,6 +1613,7 @@ def main():
     validate_tools_companions_classes()
     validate_anchor_jump_classes()
     validate_cinematic_classes()
+    validate_hud_menu_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

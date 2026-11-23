@@ -1,0 +1,413 @@
+// In-game HUD — implementation (code sprint 11, ECHO-CODE-11).
+//
+// The HUD polls the live values every tick and broadcasts only on
+// change; the delegate handlers forward director / listener events
+// straight to the widget events. It never draws anything itself —
+// the UMG widget (WBP_HUD) owns the look.
+
+#include "EchoHUD.h"
+#include "EchoCharacter.h"
+#include "EchoCinematicDirector.h"
+#include "EchoEncounterDirector.h"
+#include "EchoFailStateListener.h"
+#include "EchoGameMode.h"
+#include "EchoInteractionComponent.h"
+#include "EchoSaveGame.h"
+#include "Blueprint/UserWidget.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
+
+AEchoHUD::AEchoHUD()
+{
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void AEchoHUD::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Create the UMG widget (WBP_HUD) when a class is assigned.
+	// The widget binds to this HUD's events in its own Event
+	// Construct; the HUD never lays the widget out itself.
+	if (HUDWidgetClass && !HUDWidget)
+	{
+		if (APlayerController* PlayerController = GetOwningPlayerController())
+		{
+			HUDWidget = CreateWidget<UUserWidget>(PlayerController, HUDWidgetClass);
+			if (HUDWidget)
+			{
+				HUDWidget->AddToViewport();
+			}
+		}
+	}
+
+	ResolveReferences();
+	BindWorldActors();
+}
+
+void AEchoHUD::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// The HUD can exist before the pawn spawns, and a director can
+	// be placed after this HUD's BeginPlay — keep resolving and
+	// binding until everything is found.
+	ResolveReferences();
+	BindWorldActors();
+
+	UpdateMeters();
+	UpdateAlertState();
+}
+
+void AEchoHUD::ResolveReferences()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	if (!CachedGameMode)
+	{
+		CachedGameMode = Cast<AEchoGameMode>(UGameplayStatics::GetGameMode(World));
+	}
+	if (!CachedCharacter)
+	{
+		CachedCharacter = Cast<AEchoCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0));
+	}
+	if (!CachedInteraction && CachedCharacter)
+	{
+		CachedInteraction = CachedCharacter->InteractionComponent;
+	}
+	if (!CachedFailListener && CachedGameMode)
+	{
+		CachedFailListener = CachedGameMode->FailStateListener;
+	}
+}
+
+void AEchoHUD::BindWorldActors()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	// Fail-state listener: one binding, from the game mode.
+	if (CachedFailListener && !bBoundFailListener)
+	{
+		CachedFailListener->OnCheckpointReplayed.AddDynamic(this, &AEchoHUD::HandleCheckpointReplayed);
+		bBoundFailListener = true;
+	}
+
+	// Cinematic director: bind to the first placed one.
+	if (!CachedCinematicDirector && !bBoundCinematicDirector)
+	{
+		for (TActorIterator<AEchoCinematicDirector> It(World); It; ++It)
+		{
+			CachedCinematicDirector = *It;
+			CachedCinematicDirector->OnCinematicStarted.AddDynamic(this, &AEchoHUD::HandleCinematicStarted);
+			CachedCinematicDirector->OnCinematicFinished.AddDynamic(this, &AEchoHUD::HandleCinematicFinished);
+			CachedCinematicDirector->OnCinematicSkipped.AddDynamic(this, &AEchoHUD::HandleCinematicSkipped);
+			CachedCinematicDirector->OnCinematicShotChanged.AddDynamic(this, &AEchoHUD::HandleCinematicShotChanged);
+			CachedCinematicDirector->OnCinematicSubtitle.AddDynamic(this, &AEchoHUD::HandleCinematicSubtitle);
+			bBoundCinematicDirector = true;
+			break;
+		}
+	}
+
+	// Encounter directors: bind to every placed one. The list
+	// grows as new directors appear — each is bound exactly once.
+	for (TActorIterator<AEchoEncounterDirector> It(World); It; ++It)
+	{
+		AEchoEncounterDirector* Director = *It;
+		if (!Director || BoundEncounterDirectors.Contains(Director))
+		{
+			continue;
+		}
+		Director->OnEncounterStarted.AddDynamic(this, &AEchoHUD::HandleEncounterStarted);
+		Director->OnEncounterFailed.AddDynamic(this, &AEchoHUD::HandleEncounterFailed);
+		Director->OnEncounterCleared.AddDynamic(this, &AEchoHUD::HandleEncounterCleared);
+		BoundEncounterDirectors.Add(Director);
+	}
+
+	// Character delegates: Timeline Sight + interaction focus.
+	// Each bound once, when its source first resolves.
+	if (CachedCharacter && !bBoundTimelineSight)
+	{
+		CachedCharacter->OnTimelineSightChanged.AddDynamic(this, &AEchoHUD::HandleTimelineSightChanged);
+		bBoundTimelineSight = true;
+	}
+	if (CachedInteraction && !bBoundInteractionPrompt)
+	{
+		CachedInteraction->OnFocusedInteractableChanged.AddDynamic(this, &AEchoHUD::HandleFocusedInteractableChanged);
+		bBoundInteractionPrompt = true;
+	}
+}
+
+void AEchoHUD::UpdateMeters()
+{
+	const float Stamina = GetStamina();
+	const float MaxStamina = GetMaxStamina();
+	const float Headache = GetHeadache();
+
+	if (!FMath::IsNearlyEqual(Stamina, LastStamina, 0.01f) ||
+		!FMath::IsNearlyEqual(MaxStamina, LastMaxStamina, 0.01f))
+	{
+		LastStamina = Stamina;
+		LastMaxStamina = MaxStamina;
+		OnStaminaChanged(Stamina, MaxStamina);
+	}
+	if (!FMath::IsNearlyEqual(Headache, LastHeadache, 0.01f))
+	{
+		LastHeadache = Headache;
+		OnHeadacheChanged(Headache);
+	}
+
+	// Timeline state / chapter are cheap reads; the widget may
+	// show them, so keep the cached copies fresh. No event fires
+	// for them here — the game mode already broadcasts
+	// OnTimelineStateChanged, and the widget reads the getters.
+	if (CachedGameMode)
+	{
+		LastTimelineState = CachedGameMode->GetTimelineState();
+		LastChapter = CachedGameMode->GetCurrentChapter();
+	}
+}
+
+void AEchoHUD::UpdateAlertState()
+{
+	const float HighestSuspicion = GetHighestSuspicion();
+	const EEchoAlertLevel Level = GetAlertLevel();
+	const float WarningSeconds = GetWarningSeconds();
+
+	if (Level != LastAlertLevel ||
+		!FMath::IsNearlyEqual(HighestSuspicion, LastHighestSuspicion, 0.01f) ||
+		!FMath::IsNearlyEqual(WarningSeconds, LastWarningSeconds, 0.01f))
+	{
+		LastAlertLevel = Level;
+		LastHighestSuspicion = HighestSuspicion;
+		LastWarningSeconds = WarningSeconds;
+		OnAlertLevelChanged(Level, HighestSuspicion, WarningSeconds);
+	}
+}
+
+AEchoEncounterDirector* AEchoHUD::FindActiveDirector() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoEncounterDirector> It(World); It; ++It)
+	{
+		if (It->EncounterState == EEchoEncounterState::Active)
+		{
+			return *It;
+		}
+	}
+	return nullptr;
+}
+
+float AEchoHUD::GetStamina() const
+{
+	return CachedCharacter ? CachedCharacter->CurrentStamina : 0.0f;
+}
+
+float AEchoHUD::GetMaxStamina() const
+{
+	return CachedCharacter ? CachedCharacter->MaxStamina : 0.0f;
+}
+
+float AEchoHUD::GetHeadache() const
+{
+	if (CachedGameMode && CachedGameMode->CurrentSave)
+	{
+		return CachedGameMode->CurrentSave->Headache;
+	}
+	return 0.0f;
+}
+
+FText AEchoHUD::GetInteractionPrompt() const
+{
+	return CachedInteraction ? CachedInteraction->GetFocusedPrompt() : FText::GetEmpty();
+}
+
+AActor* AEchoHUD::GetFocusedInteractable() const
+{
+	return CachedInteraction ? CachedInteraction->GetFocusedInteractable() : nullptr;
+}
+
+ETimelineState AEchoHUD::GetTimelineState() const
+{
+	return CachedGameMode ? CachedGameMode->GetTimelineState() : ETimelineState::S0;
+}
+
+FName AEchoHUD::GetCurrentChapter() const
+{
+	return CachedGameMode ? CachedGameMode->GetCurrentChapter() : TEXT("P");
+}
+
+bool AEchoHUD::IsTimelineSightActive() const
+{
+	return CachedCharacter ? CachedCharacter->bIsTimelineSightActive : false;
+}
+
+float AEchoHUD::GetHighestSuspicion() const
+{
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	if (!Director)
+	{
+		return 0.0f;
+	}
+	float Highest = 0.0f;
+	for (const FEchoEnemyState& Enemy : Director->Enemies)
+	{
+		if (Enemy.bAlive)
+		{
+			Highest = FMath::Max(Highest, Enemy.Suspicion);
+		}
+	}
+	return Highest;
+}
+
+EEchoAlertLevel AEchoHUD::GetAlertLevel() const
+{
+	// The director's own thresholds (EchoEncounterDirector.cpp
+	// UpdateEnemyDetection): 100 Hunting, 60 Alerted, 30
+	// Suspicious. The HUD restates them, it does not re-decide
+	// them — the director is the single source of truth for
+	// detection, and this is the same mapping it uses.
+	const float Suspicion = GetHighestSuspicion();
+	if (Suspicion >= 100.0f)
+	{
+		return EEchoAlertLevel::Hunting;
+	}
+	if (Suspicion >= 60.0f)
+	{
+		return EEchoAlertLevel::Alerted;
+	}
+	if (Suspicion >= 30.0f)
+	{
+		return EEchoAlertLevel::Suspicious;
+	}
+	return EEchoAlertLevel::Calm;
+}
+
+float AEchoHUD::GetWarningSeconds() const
+{
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	return Director ? Director->GetWarningSeconds() : 0.0f;
+}
+
+FName AEchoHUD::GetActiveEncounterId() const
+{
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	return Director ? Director->EncounterId : NAME_None;
+}
+
+FString AEchoHUD::GetEncounterVisibleCue() const
+{
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	return Director ? Director->GetFairness().VisibleCue : FString();
+}
+
+FString AEchoHUD::GetEncounterEscapeRoute() const
+{
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	return Director ? Director->GetFairness().EscapeRoute : FString();
+}
+
+bool AEchoHUD::IsCinematicPlaying() const
+{
+	return CachedCinematicDirector ? CachedCinematicDirector->IsPlaying() : false;
+}
+
+FName AEchoHUD::GetCurrentCinematicId() const
+{
+	return CachedCinematicDirector ? CachedCinematicDirector->GetCurrentSequenceId() : NAME_None;
+}
+
+FName AEchoHUD::GetCurrentSubtitleBeat() const
+{
+	return LastSubtitleBeat;
+}
+
+FName AEchoHUD::GetSubtitleFocusActor() const
+{
+	return LastSubtitleFocusActor;
+}
+
+int32 AEchoHUD::GetFailCount() const
+{
+	return CachedFailListener ? CachedFailListener->FailCount : 0;
+}
+
+FName AEchoHUD::GetLastFailedEncounterId() const
+{
+	return CachedFailListener ? CachedFailListener->LastFailedEncounterId : NAME_None;
+}
+
+FName AEchoHUD::GetLastCheckpointBeat() const
+{
+	return CachedFailListener ? CachedFailListener->LastCheckpointBeat : NAME_None;
+}
+
+void AEchoHUD::HandleFocusedInteractableChanged(AActor* NewFocusedInteractable)
+{
+	const FText Prompt = GetInteractionPrompt();
+	LastPrompt = Prompt;
+	OnInteractionPromptChanged(Prompt, NewFocusedInteractable);
+}
+
+void AEchoHUD::HandleTimelineSightChanged(bool bActive)
+{
+	OnTimelineSightChanged(bActive);
+}
+
+void AEchoHUD::HandleCinematicStarted(FName SequenceId)
+{
+	OnCinematicStarted(SequenceId);
+}
+
+void AEchoHUD::HandleCinematicFinished(FName SequenceId)
+{
+	OnCinematicFinished(SequenceId);
+}
+
+void AEchoHUD::HandleCinematicSkipped(FName SequenceId)
+{
+	OnCinematicSkipped(SequenceId);
+}
+
+void AEchoHUD::HandleCinematicShotChanged(FName SequenceId, FName ShotLabel)
+{
+	OnCinematicShotChanged(SequenceId, ShotLabel);
+}
+
+void AEchoHUD::HandleCinematicSubtitle(FName SubtitleBeat, FName FocusActor)
+{
+	LastSubtitleBeat = SubtitleBeat;
+	LastSubtitleFocusActor = FocusActor;
+	OnCinematicSubtitle(SubtitleBeat, FocusActor);
+}
+
+void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)
+{
+	OnCheckpointReplayed(EncounterId, CheckpointBeat);
+}
+
+void AEchoHUD::HandleEncounterStarted(FName EncounterId)
+{
+	OnEncounterStarted(EncounterId);
+}
+
+void AEchoHUD::HandleEncounterFailed(FName EncounterId, FName CheckpointBeat)
+{
+	OnEncounterFailed(EncounterId, CheckpointBeat);
+}
+
+void AEchoHUD::HandleEncounterCleared(FName EncounterId)
+{
+	OnEncounterCleared(EncounterId);
+}

@@ -285,3 +285,15 @@ chapter gate is not met, and never rewrites a fixed point.
   LevelSequence assets, and the four Python-only state machines
   (PortalSurge, BreachRun, TermiteWatch, LockHold) are still
   open for a later code sprint.
+- ECHO-CODE-11: (done in code sprint 11) HUD + save/load menus
+  code-behind — `AEchoHUD` (meters, interaction prompt, Timeline
+  Sight indicator, alert readout, cinematic subtitle, checkpoint
+  notice; widget events only, no canvas drawing, no health meter
+  because there is no player health system) and `UEchoSaveMenu`
+  (five slots from their JSON files, labels + validity, load /
+  save through the loader + the game mode), the game mode spawns
+  the HUD (`HUDClass`) and owns the menu show/hide +
+  `AdoptLoadedSave`, and `SaveToSlot` writes both the USaveGame
+  slot and the JSON sidecar, see `Docs/cpp-hud-menus.md`. The
+  widget layouts themselves (WBP_HUD, WBP_SaveMenu) and the
+  dedicated pause menu are still laptop / designer steps.

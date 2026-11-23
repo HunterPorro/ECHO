@@ -5630,7 +5630,7 @@ def _qa_audit_13():
     if guide is not None:
         check("1072 campaign beats" in guide,
               "build guide header does not say 1072 campaign beats")
-        check("91 local commits" in guide,
+        check("92 local commits" in guide,
               "build guide header does not say 89 local commits")
         check("79 puzzles" in guide,
               "build guide header does not say 79 puzzles")
@@ -5713,9 +5713,9 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("91 local commits" in guide,
+        check("92 local commits" in guide,
               "build guide header does not say 89 local commits")
-        check("code sprint 10" in guide,
+        check("code sprint 11" in guide,
               "build guide header does not say code sprint 8")
         check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")

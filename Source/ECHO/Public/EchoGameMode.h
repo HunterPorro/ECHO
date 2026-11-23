@@ -34,6 +34,7 @@ class AEchoCinematicDirector;
 class AEchoSetPieceDirector;
 class UEchoFailStateListener;
 class UEchoSaveGame;
+class UEchoSaveMenu;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnTimelineStateChanged, ETimelineState, OldState, ETimelineState, NewState);
 
@@ -69,6 +70,14 @@ public:
 	// Quick-load from the dedicated quick slot.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	bool QuickLoad(int32 UserIndex = 0);
+
+	// Adopt a save loaded from outside the USaveGame slots (the
+	// save menu's UEchoSaveLoader path): make it the CurrentSave
+	// and persist it to the USaveGame slot of the same name, so
+	// the JSON file and the USaveGame slot agree afterwards.
+	// Returns false on a null save (nothing is adopted).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool AdoptLoadedSave(UEchoSaveGame* LoadedSave, const FString& SlotName, int32 UserIndex = 0);
 
 	// Start over: fresh save in the default slot.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Game")
@@ -167,6 +176,39 @@ public:
 	// staged for that beat.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
 	bool PlaySetPieceForBeat(FName BeatId);
+
+	// -- HUD + save menu (ECHO-CODE-11) ----------------------------------
+	// The HUD class this game mode spawns: AEchoHUD (the in-game
+	// HUD code-behind). Set in the constructor — a Blueprint child
+	// of this game mode can override HUDClass with a WBP_HUD
+	// subclass if it needs a different HUD.
+	//
+	// The save menu widget class, assigned in the editor (a
+	// Blueprint child of UEchoSaveMenu, e.g. WBP_SaveMenu).
+	// Null until a designer assigns it — ShowSaveMenu logs and
+	// returns false then, it never creates a bare UUserWidget.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Menu")
+	TSubclassOf<UEchoSaveMenu> SaveMenuClass = nullptr;
+
+	// The save menu currently open, or nullptr.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Menu")
+	TObjectPtr<UEchoSaveMenu> ActiveSaveMenu = nullptr;
+
+	// Open the save menu: create the widget from SaveMenuClass,
+	// add it to the viewport, switch input to UI-only, and pause
+	// the game. False when no menu class is assigned or there is
+	// no player controller. Opening it twice is a no-op (true).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
+	bool ShowSaveMenu();
+
+	// Close the save menu: remove it from the viewport, restore
+	// game-only input, unpause. False when no menu is open.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
+	bool HideSaveMenu();
+
+	// True while the save menu is open.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Menu")
+	bool IsSaveMenuOpen() const { return ActiveSaveMenu != nullptr; }
 
 	// Chapter -> (map, entry state), mirroring game_state.py
 	// CHAPTER_MAP. Convenience accessor for Blueprint / level code.
