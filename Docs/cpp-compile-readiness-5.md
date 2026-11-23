@@ -20,8 +20,8 @@ module (it supersedes `Docs/cpp-compile-readiness-4.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-34 and
 sprint-22 records).
 
-**Current state:** 125 total commits (124 Cooper + Hunter's initial
-repo commit), tree clean, `Source/ECHO/` 73 headers / 73 sources.
+**Current state:** 126 total commits (125 Cooper + Hunter's initial
+repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
 encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
@@ -1903,7 +1903,7 @@ table is `EchoCollectiblesData`, 276 `\u2014` escapes).
 
 ## 5. Per-file findings table
 
-73 headers / 73 sources. "Fwd" = forward-declared types in that
+75 headers / 75 sources. "Fwd" = forward-declared types in that
 header (the module-wide pattern — see §4 #4 for the `TMap` subset
 that is actually risky). "New" = added in sprints 35–43.
 "Changed" = touched by sprints 35–43. Everything not listed here

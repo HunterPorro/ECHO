@@ -916,6 +916,40 @@ chapter gate is not met, and never rewrites a fixed point.
   (scrip shop, sprint 42; quest journal, sprint 36; epilogue,
   sprint 35), and the epilogue doc's escape count is corrected
   38 -> 39. See `Docs/cpp-compile-readiness-5.md`.
+- ECHO-CODE-45: (done in code sprint 45) the packaging +
+  staging config (ECHO_STAGES) — the standing laptop step is
+  now defined: the staged-build configuration is generated
+  from the live C++ data tables, not hand-kept.
+  `Kit/tools/gen_staging_data.py` parses the 14 data tables
+  (anchor, chapter map, historic / trials / hub / campaign /
+  intro / epilogue + return maps, cinematic, encounter,
+  set-piece, collectible) and emits `FEchoStagingData` (65
+  staged maps, staged order, per-map provenance tags);
+  `Config/DefaultGame.ini` carries the same 65 maps as
+  `MapsToCook` plus the Shipping packaging settings
+  (`BuildConfiguration=PPBC_Shipping`, `BuildTarget=ECHO`);
+  the Game/Editor target files already existed and already
+  cover Shipping (a configuration, not a target);
+  `Kit/BuildStaged.bat` runs the RunUAT BuildCookRun command
+  for the 65 maps (engine found via `%UE_PATH%` or the 5.8
+  registry key, output to `Saved\StagedBuilds\Windows`); and
+  `UEchoStagingCheck` (a `UBlueprintFunctionLibrary`) walks
+  the staged list at runtime with
+  `FPackageName::DoesPackageExist` on `/Game/ECHO/Maps/` and
+  reports present / missing per map. The Python-only names
+  (`L_Historic_Saqqara`, `L_Hub`, `L_Trial1`,
+  `L_Trial2_1978`–`L_Trial6_1990s`) are runtime keys / editor
+  shorthand, not levels, and are pinned NOT staged. The
+  first-compile risks are the new API shapes
+  (`DoesPackageExist` signature/include, static `UFUNCTION`s
+  returning a USTRUCT) and the two least-sure `.ini` keys
+  (`Build`, `bSkipEditorContent`). Stale pins refreshed
+  (audit 3's + audit 4's + audit 5's docs 125 -> 126 commits /
+  73 -> 75 headers/sources, the build guide 125 -> 126
+  commits / sprint 44 -> 45, the Grok handoff forty-four ->
+  forty-five, `echo_validate.py`'s build-guide pins 125 -> 126
+  / sprint 44 -> 45, `cpp_validate.py`'s audit live-count
+  checks 73 -> 75). See `Docs/cpp-packaging-stages.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

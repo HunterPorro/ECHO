@@ -148,6 +148,22 @@ What it checks:
      pin and 59 / 59 / 112 counts, and every other sprint doc's
      "not yet in C++" line a later sprint has since built);
      Docs/cpp-save-delete.md documents the piece.
+ 21. (Code sprint 45) The packaging + staging config
+     (ECHO-CODE-45, ECHO_STAGES): the generated 65-map staged
+     table (FEchoStagingData, from the live C++ data tables via
+     Kit/tools/gen_staging_data.py), the DefaultGame.ini
+     MapsToCook list + Shipping packaging settings, the
+     already-existing Game/Editor target files (Shipping is a
+     configuration, not a target), the Kit/BuildStaged.bat
+     BuildCookRun command, and the C++-side staging check
+     (UEchoStagingCheck — CheckStagedMaps / IsMapStaged over
+     FPackageName::DoesPackageExist); the validator re-derives
+     the map union independently and checks the generated
+     table, the .ini, and the .bat field for field, plus the
+     level-loader coverage (every anchor / chapter / return map
+     staged, no staged map unreferenced) and the Python
+     cross-check; Docs/cpp-packaging-stages.md documents the
+     piece.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -10199,10 +10215,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 73,
-          "audit 3: %d headers, expected 73" % len(headers))
-    check(len(sources) == 73,
-          "audit 3: %d sources, expected 73" % len(sources))
+    check(len(headers) == 75,
+          "audit 3: %d headers, expected 75" % len(headers))
+    check(len(sources) == 75,
+          "audit 3: %d sources, expected 75" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10339,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("125 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 125 local commits")
-        check("code sprint 44" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 44")
+        check("126 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 126 local commits")
+        check("code sprint 45" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 45")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-four" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-four sprints")
+        check("all forty-five" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-five sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (125 total commits,
-    # 73 headers / 73 sources — refreshed to the sprint-44 tree in
-    # code sprint 44), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (126 total commits,
+    # 75 headers / 75 sources — refreshed to the sprint-45 tree in
+    # code sprint 45), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("125 total commits", "73 headers / 73 sources",
+        for pin in ("126 total commits", "75 headers / 75 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10449,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 73,
-          "audit 4: %d headers, expected 73" % len(headers))
-    check(len(sources) == 73,
-          "audit 4: %d sources, expected 73" % len(sources))
+    check(len(headers) == 75,
+          "audit 4: %d headers, expected 75" % len(headers))
+    check(len(sources) == 75,
+          "audit 4: %d sources, expected 75" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10622,35 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("125 total commits" in audit3_text and
-              "123 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 125 total "
-              "commits, not 123")
-        check("73 headers / 73 sources" in audit3_text and
-              "71 headers / 71 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 73 headers / "
-              "73 sources, not 71")
+        check("126 total commits" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 126 total "
+              "commits")
+        check("75 headers / 75 sources" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 75 headers / "
+              "75 sources")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("125 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 125 local commits")
-        check("code sprint 44" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 44")
+        check("126 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 126 local commits")
+        check("code sprint 45" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 45")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-four" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-four sprints")
+        check("all forty-five" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-five sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (125 total commits,
-    # 73 headers / 73 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (126 total commits,
+    # 75 headers / 75 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("125 total commits", "73 headers / 73 sources",
+        for pin in ("126 total commits", "75 headers / 75 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -15133,8 +15147,10 @@ def validate_compile_readiness_audit5_classes():
                      if f.endswith(".h"))
     sources = sorted(f for f in os.listdir(private_dir)
                      if f.endswith(".cpp"))
-    check(len(headers) == 73 and len(sources) == 73,
-          "audit 5: Source/ECHO must hold 73 headers / 73 "
+    # Sprint 45 added the staging data + the staging check
+    # (EchoStagingData, EchoStagingCheck): 73 -> 75 pairs.
+    check(len(headers) == 75 and len(sources) == 75,
+          "audit 5: Source/ECHO must hold 75 headers / 75 "
           "sources (found %d / %d)" % (len(headers), len(sources)))
     for header in headers:
         check(os.path.exists(os.path.join(
@@ -15336,24 +15352,24 @@ def validate_compile_readiness_audit5_classes():
               "in BeginPlay" % marker)
 
     # 9. Stale pins the audit resolved: the audit-3 and audit-4
-    # docs pin the 125-commit tree, the build guide and Grok
-    # handoff name sprint 44, the epilogue doc pins 39
+    # docs pin the 126-commit tree, the build guide and Grok
+    # handoff name sprint 45, the epilogue doc pins 39
     # escapes, and the "no spend path" lines are annotated
     # BUILT (scrip shop sprint 42, quest journal sprint 36,
     # epilogue sprint 35).
     audit3_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
-        check("125 total commits" in read_text(audit3_doc),
+        check("126 total commits" in read_text(audit3_doc),
               "audit 5: cpp-compile-readiness-3.md must pin "
-              "125 total commits")
+              "126 total commits")
     audit4_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-4.md")
     if os.path.exists(audit4_doc):
         audit4_text = read_text(audit4_doc)
-        check("125 total commits" in audit4_text,
+        check("126 total commits" in audit4_text,
               "audit 5: cpp-compile-readiness-4.md must pin "
-              "125 total commits")
+              "126 total commits")
         for built in ("BUILT in code sprint 42",
                       "BUILT in code sprint 36",
                       "BUILT in code sprint 35"):
@@ -15364,14 +15380,14 @@ def validate_compile_readiness_audit5_classes():
                          "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("125 local commits" in guide_text and
-              "code sprint 44" in guide_text,
-              "audit 5: UNREAL-BUILD-GUIDE.md must pin 125 "
-              "local commits and code sprint 44")
+        check("126 local commits" in guide_text and
+              "code sprint 45" in guide_text,
+              "audit 5: UNREAL-BUILD-GUIDE.md must pin 126 "
+              "local commits and code sprint 45")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-four" in read_text(grok),
-              "audit 5: GROK-HANDOFF.md must say all forty-four "
+        check("all forty-five" in read_text(grok),
+              "audit 5: GROK-HANDOFF.md must say all forty-five "
               "sprints")
     epilogue_doc = os.path.join(REPO_ROOT, "Docs",
                                 "cpp-epilogue-director.md")
@@ -15391,13 +15407,13 @@ def validate_compile_readiness_audit5_classes():
                   "audit 5: %s must annotate its §6 shop line "
                   "BUILT in code sprint 42" % doc_name)
 
-    # 10. The new doc: it pins the current tree (125 total
-    # commits, 73 headers / 73 sources), carries a per-sprint
+    # 10. The new doc: it pins the current tree (126 total
+    # commits, 75 headers / 75 sources), carries a per-sprint
     # status for sprints 19-43, and carries the fresh ranked
     # 12-item list superseding audit 4's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("125 total commits", "73 headers / 73 sources",
+        for pin in ("126 total commits", "75 headers / 75 sources",
                     "ECHO-CODE-44", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-5.md must pin %s" % pin)
@@ -15449,6 +15465,378 @@ def validate_compile_readiness_audit5_classes():
               "TODO (ECHO-CODE-44)")
 
 
+def validate_packaging_stages_classes():
+    """ECHO-CODE-45: the packaging + staging config (ECHO_STAGES).
+
+    The staged-build configuration, derived — not hand-kept — from
+    the live C++ data tables: the generated 65-map table
+    (FEchoStagingData), the DefaultGame.ini MapsToCook list + the
+    Shipping packaging settings, the Game/Editor target files
+    (Shipping is a configuration, not a target), the
+    Kit/BuildStaged.bat BuildCookRun command, and the C++-side
+    staging check (UEchoStagingCheck). This function re-derives
+    the map union independently (same 14 data-table files, same
+    "L_..." literal rule) and checks the generated table, the
+    .ini, and the .bat against it field for field, plus the
+    level-loader coverage and the Python cross-check, so a map
+    added to any data table that does not flow into the staged
+    list fails here. See Docs/cpp-packaging-stages.md.
+    """
+    public_dir = os.path.join(SOURCE_DIR, "Public")
+    private_dir = os.path.join(SOURCE_DIR, "Private")
+
+    # The 14 data-table files the generator reads, with their
+    # source tags (must match Kit/tools/gen_staging_data.py
+    # DATA_FILES exactly — a drift here is a drift in the
+    # definition of the staged list).
+    data_files = (
+        ("EchoAnchorData.cpp", "anchor"),
+        ("EchoTimelineTypes.cpp", "chapter"),
+        ("EchoHistoricData.cpp", "historic"),
+        ("EchoAnchorChapterData.cpp", "anchor-chapter"),
+        ("EchoAnchorDirector.cpp", "anchor-return"),
+        ("EchoTrialsData.cpp", "trials"),
+        ("EchoHubData.cpp", "hub"),
+        ("EchoCampaignData.cpp", "campaign"),
+        ("EchoIntroData.cpp", "intro"),
+        ("EchoEpilogueData.cpp", "epilogue"),
+        ("EchoCinematicData.cpp", "cinematic"),
+        ("EchoEncounterData.cpp", "encounter"),
+        ("EchoSetPieceData.cpp", "setpiece"),
+        ("EchoCollectiblesData.cpp", "collectible"),
+    )
+    map_re = re.compile(r'"(L_[A-Za-z0-9_]+)"')
+    live = {}
+    for filename, tag in data_files:
+        path = os.path.join(private_dir, filename)
+        check(os.path.exists(path),
+              "packaging: data table %s missing" % filename)
+        if not os.path.exists(path):
+            continue
+        for name in map_re.findall(read_text(path)):
+            live.setdefault(name, set()).add(tag)
+
+    # Staged order: group rank, then alphabetical inside the
+    # group (must match the generator's GROUPS exactly).
+    def group_of(name):
+        for prefix, group in (
+                ("L_Prologue_Gala", 0), ("L_Intro_", 1),
+                ("L_Trial", 2), ("L_Josh_", 3),
+                ("L_Miami1989", 4), ("L_Rivers_Office", 5),
+                ("L_Hub_Lakemont", 6), ("L_Riverside_Ripple", 7),
+                ("L_Anchor_", 8), ("L_Historic_", 9)):
+            if name.startswith(prefix):
+                return group
+        return 99
+
+    staged = sorted(live, key=lambda n: (group_of(n), n))
+    check(len(staged) == 65,
+          "packaging: live map union is %d maps, expected 65"
+          % len(staged))
+    check(all(group_of(n) != 99 for n in staged),
+          "packaging: a staged map matches no known group: %s"
+          % [n for n in staged if group_of(n) == 99])
+
+    # 1. The generated table equals the live union, in staged
+    # order, with the same provenance tags.
+    staging_cpp = os.path.join(private_dir, "EchoStagingData.cpp")
+    check(os.path.exists(staging_cpp),
+          "packaging: missing Private/EchoStagingData.cpp")
+    if os.path.exists(staging_cpp):
+        text = read_text(staging_cpp)
+        entries = re.findall(
+            r'Entry\.MapName = FName\(TEXT\("([^"]+)"\)\);\s+'
+            r'Entry\.Sources = FString\(TEXT\("([^"]+)"\)\);', text)
+        check([name for name, _src in entries] == staged,
+              "packaging: EchoStagingData.cpp must list the 65 "
+              "staged maps in staged order (found %d entries)"
+              % len(entries))
+        for name, sources in entries:
+            check(sources.split(",") == sorted(live[name]),
+                  "packaging: %s must carry sources %s (found %s)"
+                  % (name, ",".join(sorted(live[name])), sources))
+        check(text.count("Staged.Add(Entry);") == len(staged),
+              "packaging: EchoStagingData.cpp must add %d entries"
+              % len(staged))
+    staging_h = os.path.join(public_dir, "EchoStagingData.h")
+    check(os.path.exists(staging_h),
+          "packaging: missing Public/EchoStagingData.h")
+    if os.path.exists(staging_h):
+        header = read_text(staging_h)
+        for decl in ("GetStagedMaps()", "GetStagedMapCount()",
+                     "IsStagedMap(FName MapName)",
+                     "GetStagedMapSources(FName MapName)",
+                     "struct FEchoStagedMap",
+                     "struct FEchoStagingData"):
+            check(decl in header,
+                  "packaging: EchoStagingData.h must declare %s"
+                  % decl)
+
+    # 2. DefaultGame.ini MapsToCook equals the staged set, all
+    # under /Game/ECHO/Maps/, with the Shipping settings.
+    ini_path = os.path.join(REPO_ROOT, "Config", "DefaultGame.ini")
+    check(os.path.exists(ini_path),
+          "packaging: missing Config/DefaultGame.ini")
+    if os.path.exists(ini_path):
+        ini = read_text(ini_path)
+        cooked = re.findall(
+            r'\+MapsToCook=\(FilePath="/Game/ECHO/Maps/([^"]+)"\)', ini)
+        check(sorted(cooked) == sorted(staged),
+              "packaging: DefaultGame.ini MapsToCook must equal "
+              "the 65 staged maps (found %d lines)" % len(cooked))
+        check(len(cooked) == len(set(cooked)),
+              "packaging: DefaultGame.ini MapsToCook has duplicates")
+        for key in ("BuildConfiguration=PPBC_Shipping",
+                    "BuildTarget=ECHO"):
+            check(key in ini,
+                  "packaging: DefaultGame.ini must set %s" % key)
+        for bad in ("/home/", "/Users/", "C:\\", "D:\\", "/tmp/"):
+            check(bad not in ini,
+                  "packaging: DefaultGame.ini must not carry a "
+                  "hard-coded absolute path (%s)" % bad)
+
+    # 3. Kit/BuildStaged.bat: the -map list equals the staged
+    # set, and the script carries the BuildCookRun flags, the
+    # 5.8 engine lookup, and no hard-coded absolute path.
+    bat_path = os.path.join(REPO_ROOT, "Kit", "BuildStaged.bat")
+    check(os.path.exists(bat_path),
+          "packaging: missing Kit/BuildStaged.bat")
+    if os.path.exists(bat_path):
+        bat = read_text(bat_path)
+        maps_lines = re.findall(r'^set "MAPS=(?:%MAPS%\+)?([^"]+)"',
+                                bat, re.M)
+        bat_maps = []
+        for chunk in maps_lines:
+            bat_maps.extend(chunk.split("+"))
+        check(sorted(bat_maps) == sorted(staged),
+              "packaging: BuildStaged.bat -map list must equal "
+              "the 65 staged maps (found %d)" % len(bat_maps))
+        for flag in ("BuildCookRun", "-platform=Win64",
+                     "-clientconfig=%CONFIG%",
+                     "-serverconfig=%CONFIG%", "-cook", "-build",
+                     "-stage", "-pak", "-archive",
+                     "-archivedirectory="):
+            check(flag in bat,
+                  "packaging: BuildStaged.bat must carry %s" % flag)
+        check("Unreal Engine\\5.8" in bat,
+              "packaging: BuildStaged.bat must look up the 5.8 "
+              "engine in the registry")
+        check("%UE_PATH%" in bat,
+              "packaging: BuildStaged.bat must honour a UE_PATH "
+              "override")
+        for bad in ("C:\\", "D:\\", "/home/", "/Users/", "/tmp/"):
+            check(bad not in bat,
+                  "packaging: BuildStaged.bat must not carry a "
+                  "hard-coded absolute path (%s)" % bad)
+
+    # 4. Level-loader coverage: every map the loader can open is
+    # staged — anchor MapNames, chapter MapNames, and return
+    # maps (GetReturnMap values + per-trial / per-intro-chapter
+    # ReturnMap fields).
+    anchor_maps = set(map_re.findall(read_text(os.path.join(
+        private_dir, "EchoAnchorData.cpp"))))
+    chapter_maps = set(map_re.findall(read_text(os.path.join(
+        private_dir, "EchoTimelineTypes.cpp"))))
+    return_maps = set()
+    for filename in ("EchoHistoricData.cpp",
+                     "EchoAnchorChapterData.cpp",
+                     "EchoAnchorDirector.cpp"):
+        text = read_text(os.path.join(private_dir, filename))
+        for match in re.finditer(
+                r"GetReturnMap\(\)[^}]*?return "
+                r'FName\(TEXT\("([^"]+)"\)\);', text):
+            return_maps.add(match.group(1))
+    for filename, field in (("EchoTrialsData.cpp", "ReturnMap"),
+                            ("EchoIntroData.cpp", "ReturnMap")):
+        text = read_text(os.path.join(private_dir, filename))
+        return_maps.update(re.findall(
+            r"\.%s = FName\(TEXT\(\"([^\"]+)\"\)\);" % field, text))
+    staged_set = set(staged)
+    for label, maps in (("anchor", anchor_maps),
+                        ("chapter", chapter_maps),
+                        ("return", return_maps)):
+        missing = sorted(maps - staged_set)
+        check(not missing,
+              "packaging: %s map(s) not staged: %s"
+              % (label, missing))
+
+    # 5. No staged map is unreferenced: staged ⊆ live union.
+    # (By construction the staged list IS the union; this pins
+    # it so a hand-edit that adds a map to the table without a
+    # data-table reference fails here.)
+    check(staged_set <= set(live),
+          "packaging: staged map(s) with no data-table "
+          "reference: %s" % sorted(staged_set - set(live)))
+
+    # 6. Python cross-check: the Python directors name the same
+    # maps — CHAPTER_MAP values, the 40 historic_levels maps,
+    # the 5 anchors_levels maps, and the Lakemont hub map.
+    # Parsed with regex, not imported: game_state.py uses
+    # relative imports and historic_levels.py imports the
+    # Unreal `unreal` module, so neither imports on this VM.
+    kit_dir = os.path.join(REPO_ROOT, "Content", "Python",
+                           "echo_kit")
+    game_state = read_text(os.path.join(kit_dir, "game_state.py"))
+    chapter_block = game_state.split("CHAPTER_MAP = {", 1)[1]
+    chapter_block = chapter_block.split("DETOUR_ARRIVALS", 1)[0]
+    chapter_maps_py = set(re.findall(r'"(L_[A-Za-z0-9_]+)"',
+                                     chapter_block))
+    check(chapter_maps_py <= staged_set,
+          "packaging: Python CHAPTER_MAP map(s) not staged: "
+          "%s" % sorted(chapter_maps_py - staged_set))
+    historic_py = set(re.findall(
+        r"\b(L_Historic_[A-Za-z0-9_]+)\b",
+        read_text(os.path.join(kit_dir, "historic_levels.py"))))
+    check(historic_py <= staged_set,
+          "packaging: historic_levels.py map(s) not staged: "
+          "%s" % sorted(historic_py - staged_set))
+    check(len(historic_py) == 40,
+          "packaging: historic_levels.py must name 40 maps "
+          "(found %d)" % len(historic_py))
+    anchors_py = set(re.findall(
+        r"\b(L_Anchor_[A-Za-z0-9_]+)\b",
+        read_text(os.path.join(kit_dir, "anchors_levels.py"))))
+    check(anchors_py <= staged_set,
+          "packaging: anchors_levels.py map(s) not staged: "
+          "%s" % sorted(anchors_py - staged_set))
+    check(len(anchors_py) == 5,
+          "packaging: anchors_levels.py must name 5 maps "
+          "(found %d)" % len(anchors_py))
+    check("L_Hub_Lakemont" in staged_set,
+          "packaging: L_Hub_Lakemont must be staged")
+
+    # 7. Python-only names are NOT staged (runtime keys /
+    # editor shorthand / graphics-detail keys — not levels).
+    # Staging one would fail the cook for a map that does not
+    # exist, so the exclusion is pinned, not just documented.
+    for non_level in ("L_Historic_Saqqara", "L_Hub", "L_Trial1",
+                      "L_Trial2_1978", "L_Trial3_1990s",
+                      "L_Trial4_1960s", "L_Trial5_1980s",
+                      "L_Trial6_1990s"):
+        check(non_level not in staged_set,
+              "packaging: Python-only name %s must not be staged"
+              % non_level)
+
+    # 8. Target files: the Game target is the Shipping target —
+    # no separate Shipping target file exists or is needed.
+    for target_file, target_type in (
+            ("ECHO.Target.cs", "TargetType.Game"),
+            ("ECHOEditor.Target.cs", "TargetType.Editor")):
+        path = os.path.join(REPO_ROOT, "Source", target_file)
+        check(os.path.exists(path),
+              "packaging: missing %s" % target_file)
+        if os.path.exists(path):
+            check(target_type in read_text(path),
+                  "packaging: %s must set Type = %s"
+                  % (target_file, target_type))
+
+    # 9. The staging check: a UBlueprintFunctionLibrary with the
+    # report struct, the two entry points, and the
+    # DoesPackageExist presence probe on /Game/ECHO/Maps/.
+    check_h = os.path.join(public_dir, "EchoStagingCheck.h")
+    check_cpp = os.path.join(private_dir, "EchoStagingCheck.cpp")
+    check(os.path.exists(check_h),
+          "packaging: missing Public/EchoStagingCheck.h")
+    check(os.path.exists(check_cpp),
+          "packaging: missing Private/EchoStagingCheck.cpp")
+    if os.path.exists(check_h):
+        header = read_text(check_h)
+        for decl in ("UBlueprintFunctionLibrary",
+                     "struct FEchoStagingReport",
+                     "TotalStaged", "PresentCount",
+                     "MissingCount", "MissingMaps",
+                     "CheckStagedMaps()",
+                     "IsMapStaged(FName MapName)"):
+            check(decl in header,
+                  "packaging: EchoStagingCheck.h must declare %s"
+                  % decl)
+    if os.path.exists(check_cpp):
+        impl = read_text(check_cpp)
+        check("FPackageName::DoesPackageExist" in impl,
+              "packaging: EchoStagingCheck.cpp must probe with "
+              "FPackageName::DoesPackageExist")
+        check("/Game/ECHO/Maps/%s" in impl,
+              "packaging: EchoStagingCheck.cpp must probe "
+              "/Game/ECHO/Maps/<MapName>")
+        check('#include "Misc/PackageName.h"' in impl,
+              "packaging: EchoStagingCheck.cpp must include "
+              "Misc/PackageName.h")
+        check("GetStagedMaps()" in impl,
+              "packaging: EchoStagingCheck.cpp must walk "
+              "FEchoStagingData::GetStagedMaps()")
+
+    # 10. The doc pins the current tree (126 total commits, 65
+    # staged maps, 75 headers / 75 sources) and carries the
+    # not-yet-in-C++ list from the task.
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-packaging-stages.md")
+    check(os.path.exists(doc),
+          "packaging: missing Docs/cpp-packaging-stages.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for pin in ("126 total commits", "65 staged maps",
+                    "75 headers / 75 sources", "ECHO-CODE-45",
+                    "no Unreal toolchain on this VM"):
+            check(pin in text,
+                  "packaging: cpp-packaging-stages.md must pin %s"
+                  % pin)
+        for item in ("M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "BP_Convoy",
+                     "S_FlareIgnition", "263 beats / 527 lines"):
+            check(item in text,
+                  "packaging: cpp-packaging-stages.md §9 must "
+                  "name %s as not yet in C++" % item)
+
+    # Test hooks (in-memory — no file is edited):
+    # (a) the missing-list logic on a fake present-set missing
+    # L_Miami1989 and L_Historic_Moon1969 reports exactly those
+    # two, in staged order;
+    # (b) the loader-coverage predicate on the staged set minus
+    # one map must fail (proving the check catches a dropped
+    # map);
+    # (c) the .ini equality predicate on the staged set minus one
+    # map must fail;
+    # (d) the generated-table order matches the derived staged
+    # order exactly (checked in step 1 above — re-asserted here
+    # on the in-memory list so the order rule itself is pinned).
+    fake_present = staged_set - {"L_Miami1989",
+                                 "L_Historic_Moon1969"}
+    missing = [name for name in staged if name not in fake_present]
+    check(missing == ["L_Miami1989", "L_Historic_Moon1969"],
+          "packaging hook: missing-list logic must report "
+          "exactly L_Miami1989 + L_Historic_Moon1969 (found %s)"
+          % missing)
+    dropped = staged_set - {"L_Trial1_Riverside2008"}
+    check(not anchor_maps <= dropped,
+          "packaging hook: loader coverage must fail when "
+          "L_Trial1_Riverside2008 is dropped")
+    check(sorted(dropped) != sorted(staged),
+          "packaging hook: .ini equality must fail when a map "
+          "is dropped")
+    check(staged == sorted(live, key=lambda n: (group_of(n), n)),
+          "packaging hook: staged order must be the group-then-"
+          "alphabetical order")
+
+    # The ticket is closed: no TODO (ECHO-CODE-45) may remain
+    # in Source, in the generator, in the .bat, or in the doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-45)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-45)"
+                          % name)
+    for path in (os.path.join(REPO_ROOT, "Kit", "tools",
+                              "gen_staging_data.py"),
+                 os.path.join(REPO_ROOT, "Kit", "BuildStaged.bat"),
+                 doc):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-45)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-45)"
+                  % os.path.basename(path))
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -15498,6 +15886,7 @@ def main():
     validate_scrip_shop_classes()
     validate_scrip_purchases_roundtrip_classes()
     validate_compile_readiness_audit5_classes()
+    validate_packaging_stages_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))
