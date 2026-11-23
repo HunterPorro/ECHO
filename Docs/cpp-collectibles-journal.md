@@ -20,7 +20,7 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 121 total commits (120 Cooper + Hunter's
+**Current state:** 122 total commits (121 Cooper + Hunter's
 initial repo commit), tree clean, `Source/ECHO/` 71 headers / 71
 sources. No gameplay counts changed (an award path + wiring
 sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers, 97
@@ -492,8 +492,10 @@ Check these first when UBT/UHT reports an error.
   collectible mapping (0 rows — no Python beat awards a journal
   collectible; the three orphan `echo_*` beat flags are story
   flags, not journal awards). The Timeline Sight hold that
-  reveals an Echo still has no completion hook into the award
-  path. The C++ conversation session is BUILT in code sprint 39
+  reveals an Echo — BUILT in code sprint 41
+  (`Docs/cpp-sight-reveal-hook.md`): the sight effect owns the
+  3 s hold on the focused Echo and calls the award path on
+  completion. The C++ conversation session is BUILT in code sprint 39
   (`Docs/cpp-conversation-session.md`): `UEchoConversationSession`
   walks the lines and finishes through the award path.
 - The scrip shop: the quest journal already shows the balance,

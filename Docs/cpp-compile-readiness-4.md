@@ -18,7 +18,7 @@ module (it supersedes `Docs/cpp-compile-readiness-3.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-29 and
 sprint-22 records).
 
-**Current state:** 121 total commits (120 Cooper + Hunter's initial
+**Current state:** 122 total commits (121 Cooper + Hunter's initial
 repo commit), tree clean, `Source/ECHO/` 71 headers / 71 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72

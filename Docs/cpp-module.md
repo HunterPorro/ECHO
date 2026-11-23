@@ -800,6 +800,28 @@ chapter gate is not met, and never rewrites a fixed point.
   `echo_validate.py`'s build-guide pins 120 -> 121 / sprint 39 ->
   40, `cpp_validate.py`'s audit live-count checks 120 -> 121 /
   70 -> 71). See `Docs/cpp-ripple-erasure.md`.
+- ECHO-CODE-41: (done in code sprint 41) the Timeline Sight hold
+  completion hook into the award path: `UEchoTimelineSightEffect`
+  owns the 3 s hold on the focused Echo (the Python value —
+  `collectibles.py` "visible only with Timeline Sight (hold 3
+  s)"; the 16 quest echoes hold 2.0 s but are quest beats, not
+  journal awards, and stay with the quest director) and calls
+  the game mode's `AwardCollectible` on completion — the award
+  path is the one writer of found flags, and the effect never
+  writes one; the hold cancels in the lockpick's shape
+  (released / unfocused / moved 25 cm / mantle / unavailable,
+  plus the silent end when the Echo was awarded by another
+  path mid-hold), resets on cancel, and adds no headache on
+  completion (the sight's 2/s drain is already the cost); the
+  character forwards the progress and the Echo id, and the HUD
+  polls the progress in `UpdateMeters` and fires
+  `OnSightRevealProgressChanged` (0–1, no widget layout — a
+  designer step). The stale pins refreshed (audit 3's + audit
+  4's docs 121 -> 122 commits, the build guide 121 -> 122
+  commits / sprint 40 -> 41, the Grok handoff forty -> forty-one,
+  `echo_validate.py`'s build-guide pins 121 -> 122 / sprint 40 ->
+  41, `cpp_validate.py`'s audit live-count checks 121 -> 122).
+  See `Docs/cpp-sight-reveal-hook.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

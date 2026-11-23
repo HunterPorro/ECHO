@@ -511,6 +511,16 @@ float AEchoCharacter::GetTimelineSightIntensity() const
 	return TimelineSightEffect ? TimelineSightEffect->GetIntensity() : 0.0f;
 }
 
+float AEchoCharacter::GetSightRevealHoldProgress() const
+{
+	return TimelineSightEffect ? TimelineSightEffect->GetRevealHoldProgress() : 0.0f;
+}
+
+FName AEchoCharacter::GetSightRevealHoldCollectibleId() const
+{
+	return TimelineSightEffect ? TimelineSightEffect->GetRevealHoldCollectibleId() : NAME_None;
+}
+
 void AEchoCharacter::UpdateTimelineSight(float DeltaTime)
 {
 	if (!bIsTimelineSightActive)

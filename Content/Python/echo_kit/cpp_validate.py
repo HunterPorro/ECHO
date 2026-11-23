@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("121 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 121 local commits")
-        check("code sprint 40" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 40")
+        check("122 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 122 local commits")
+        check("code sprint 41" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 41")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty sprints")
+        check("all forty-one" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-one sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (121 total commits,
-    # 71 headers / 71 sources — refreshed to the sprint-40 tree in
-    # code sprint 40), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (122 total commits,
+    # 71 headers / 71 sources — refreshed to the sprint-41 tree in
+    # code sprint 41), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("121 total commits", "71 headers / 71 sources",
+        for pin in ("122 total commits", "71 headers / 71 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10606,10 +10606,10 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("121 total commits" in audit3_text and
-              "119 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 121 total "
-              "commits, not 119")
+        check("122 total commits" in audit3_text and
+              "120 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 122 total "
+              "commits, not 120")
         check("71 headers / 71 sources" in audit3_text and
               "69 headers / 69 sources" not in audit3_text,
               "cpp-compile-readiness-3.md must pin 71 headers / "
@@ -10617,26 +10617,26 @@ def validate_compile_readiness_audit4_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("121 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 121 local commits")
-        check("code sprint 40" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 40")
+        check("122 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 122 local commits")
+        check("code sprint 41" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 41")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty sprints")
+        check("all forty-one" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-one sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (121 total commits,
+    # 10. The new doc: it pins the current tree (122 total commits,
     # 71 headers / 71 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("121 total commits", "71 headers / 71 sources",
+        for pin in ("122 total commits", "71 headers / 71 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -13861,6 +13861,440 @@ def validate_ripple_erasure_classes():
               "TODO (ECHO-CODE-40)")
 
 
+def validate_sight_reveal_hook_classes():
+    """Code sprint 41: the Timeline Sight hold completion hook
+    into the award path (ECHO-CODE-41).
+
+    Checks the hold on the sight effect (the 3 s duration from
+    collectibles.py, the 25 cm cancel distance borrowed from
+    the lockpick, the progress / cancel delegates, the getters,
+    the tick: release / unfocus / moved / mantle / unavailable
+    cancellations in the lockpick's shape, the Echo-only type
+    check, the found-first silent end, the every-tick state
+    gate, the reset-on-cancel, the completion through the award
+    path with no flag written here), the character forwards, the
+    HUD hook (the getters, the progress event, the UpdateMeters
+    polling), the Python ground truth (the 3 s docstring, the
+    four find functions' already-found-then-state order, the
+    2.0 s quest echoes vs the 3 s journal Echoes, the 87-Echo
+    total), the test hook (the hold rules match the Python
+    directors for a sample save), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-41) in Source or the new doc).
+    The pairing / own-header-first / TODO-ticket /
+    absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-sight-reveal-hook.md")
+    check(os.path.exists(doc), "missing sight reveal hook doc %s" % doc)
+
+    # The pieces: the sight effect (the hold lives there), the
+    # character forwards, the HUD hook, the award path (its
+    # header comment must no longer call the hook a later step).
+    sight_h = os.path.join(pub_dir, "EchoTimelineSightEffect.h")
+    sight_cpp = os.path.join(priv_dir, "EchoTimelineSightEffect.cpp")
+    char_h = os.path.join(pub_dir, "EchoCharacter.h")
+    char_cpp = os.path.join(priv_dir, "EchoCharacter.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    award_h = os.path.join(pub_dir, "EchoCollectibleAward.h")
+    for path in (sight_h, sight_cpp, char_h, char_cpp, hud_h,
+                hud_cpp, award_h):
+        check(os.path.exists(path),
+              "missing sight reveal hook file %s" % path)
+
+    # The sight effect header: the duration (the Python value),
+    # the cancel distance (the lockpick's value), the delegates,
+    # the getters, the public cancel, the tick + completion +
+    # cancel + clear, and the hold state.
+    if os.path.exists(sight_h):
+        text = read_text(sight_h)
+        for name in ("FOnSightRevealProgressChanged",
+                     "FOnSightRevealCancelled",
+                     "SightRevealHoldSeconds = 3.0f",
+                     "SightRevealCancelDistanceCm = 25.0f",
+                     "OnSightRevealProgressChanged",
+                     "OnSightRevealCancelled",
+                     "GetRevealHoldProgress",
+                     "GetRevealHoldCollectibleId",
+                     "IsRevealHoldActive",
+                     "CancelSightRevealHold",
+                     "UpdateRevealHold",
+                     "CompleteRevealHold",
+                     "CancelRevealHoldWithReason",
+                     "ClearRevealHold",
+                     "BroadcastRevealProgress",
+                     "FindEchoGameMode",
+                     "RevealHoldTarget",
+                     "RevealHoldCollectibleId",
+                     "RevealHoldElapsed",
+                     "RevealHoldStartLocation",
+                     "bRevealHoldActive"):
+            check(name in text,
+                  "EchoTimelineSightEffect.h must declare %s" % name)
+        for reason in ("\"released\"", "\"unfocused\"", "\"moved\"",
+                       "\"mantle\"", "\"unavailable\"",
+                       "\"cancelled\""):
+            check(reason in text,
+                  "EchoTimelineSightEffect.h must name the %s "
+                  "cancel reason" % reason)
+
+    # The sight effect implementation: the tick runs after the
+    # sight update; the release cancels at once in SetSightActive
+    # and on the next tick as a backstop; the hold reads the
+    # focus, the collectible id, and the generated table; the
+    # found-first silent end runs before the focus checks; the
+    # state gate cancels as "unavailable"; completion clears
+    # first and awards through the game mode; no flag is written
+    # here (the award path is the one writer).
+    if os.path.exists(sight_cpp):
+        text = read_text(sight_cpp)
+        check("UpdateRevealHold(DeltaTime)" in text,
+              "EchoTimelineSightEffect.cpp must tick the reveal hold")
+        tick_at = text.find("void UEchoTimelineSightEffect::TickComponent")
+        sight_at = text.find("UpdateSight(DeltaTime)", tick_at)
+        hold_at = text.find("UpdateRevealHold(DeltaTime)", tick_at)
+        check(0 <= sight_at < hold_at,
+              "EchoTimelineSightEffect.cpp must tick the reveal hold "
+              "after UpdateSight (the focus it reads is the one "
+              "UpdateHighlight just settled)")
+        check("CancelRevealHoldWithReason(FName(TEXT(\"released\")))"
+              in text,
+              "EchoTimelineSightEffect.cpp must cancel the hold as "
+              "\"released\" when the sight stops")
+        check("GetFocusedInteractable()" in text,
+              "EchoTimelineSightEffect.cpp must read the reveal hold "
+              "off the interaction focus")
+        check("Implements<UEchoCollectibleInteractable>()" in text,
+              "EchoTimelineSightEffect.cpp must check the focused "
+              "actor for the collectible interface")
+        check("Execute_GetCollectibleId(Focused)" in text,
+              "EchoTimelineSightEffect.cpp must read the focused "
+              "Echo's id through the interface")
+        check("FEchoCollectiblesData::FindCollectible(FocusedId)"
+              in text,
+              "EchoTimelineSightEffect.cpp must look the focused id "
+              "up in the generated collectibles table")
+        check("Spec->Type != EEchoCollectibleType::Echo" in text,
+              "EchoTimelineSightEffect.cpp must run the hold only "
+              "for Echo-type collectibles")
+        # The found-first silent end: the hold target's found
+        # check sits before the focus read in UpdateRevealHold.
+        hold_fn = text.find("void UEchoTimelineSightEffect::UpdateRevealHold")
+        found_at = text.find(
+            "IsCollectibleFound(RevealHoldCollectibleId)", hold_fn)
+        focus_at = text.find("GetFocusedInteractable()", hold_fn)
+        check(0 <= found_at < focus_at,
+              "EchoTimelineSightEffect.cpp must end a hold whose "
+              "Echo was awarded by another path before checking "
+              "the focus (the silent end, not a cancel)")
+        check("IsCollectibleAvailableNow(FocusedId)" in text,
+              "EchoTimelineSightEffect.cpp must check the state "
+              "gate every tick")
+        check("CancelRevealHoldWithReason(FName(TEXT(\"unavailable\")))"
+              in text,
+              "EchoTimelineSightEffect.cpp must cancel the hold as "
+              "\"unavailable\" when the state gate closes mid-hold")
+        check("CancelRevealHoldWithReason(FName(TEXT(\"moved\")))"
+              in text,
+              "EchoTimelineSightEffect.cpp must cancel the hold as "
+              "\"moved\" past the cancel distance")
+        check("CancelRevealHoldWithReason(FName(TEXT(\"mantle\")))"
+              in text,
+              "EchoTimelineSightEffect.cpp must cancel the hold as "
+              "\"mantle\" on a vault")
+        check("CancelRevealHoldWithReason(FName(TEXT(\"unfocused\")))"
+              in text,
+              "EchoTimelineSightEffect.cpp must cancel the hold as "
+              "\"unfocused\" when the focus is lost")
+        check("AwardCollectible(CompletedId)" in text,
+              "EchoTimelineSightEffect.cpp must award the Echo "
+              "through the game mode on hold completion")
+        check("Flags.Add" not in text,
+              "EchoTimelineSightEffect.cpp must never write a "
+              "collectible flag itself (the award path is the one "
+              "writer)")
+        check("BroadcastRevealProgress(0.0f)" in text,
+              "EchoTimelineSightEffect.cpp must broadcast progress "
+              "0 when the hold clears")
+        check("IsNearlyEqual(Progress, LastBroadcastRevealProgress, "
+              "0.01f)" in text,
+              "EchoTimelineSightEffect.cpp must throttle the "
+              "progress broadcast to a 0.01 change")
+        check("RevealHoldElapsed = 0.0f" in text,
+              "EchoTimelineSightEffect.cpp must reset the hold "
+              "elapsed time when the hold clears (a cancel resets, "
+              "never pauses)")
+
+    # The character forwards (the GetTimelineSightIntensity shape).
+    if os.path.exists(char_h):
+        text = read_text(char_h)
+        for name in ("GetSightRevealHoldProgress",
+                     "GetSightRevealHoldCollectibleId"):
+            check(name in text,
+                  "EchoCharacter.h must declare %s" % name)
+    if os.path.exists(char_cpp):
+        text = read_text(char_cpp)
+        check("TimelineSightEffect->GetRevealHoldProgress()" in text,
+              "EchoCharacter.cpp must forward the hold progress "
+              "from the sight effect")
+        check("TimelineSightEffect->GetRevealHoldCollectibleId()"
+              in text,
+              "EchoCharacter.cpp must forward the hold Echo id "
+              "from the sight effect")
+
+    # The HUD hook: the getters, the progress event, the
+    # UpdateMeters polling (the sight-intensity shape).
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetSightRevealHoldProgress",
+                     "GetSightRevealHoldCollectibleId",
+                     "OnSightRevealProgressChanged",
+                     "LastSightRevealHoldProgress"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("CachedCharacter->GetSightRevealHoldProgress()" in text,
+              "EchoHUD.cpp must read the hold progress through "
+              "the character")
+        check("CachedCharacter->GetSightRevealHoldCollectibleId()"
+              in text,
+              "EchoHUD.cpp must read the hold Echo id through "
+              "the character")
+        meters_at = text.find("void AEchoHUD::UpdateMeters()")
+        poll_at = text.find("GetSightRevealHoldProgress()", meters_at)
+        fire_at = text.find("OnSightRevealProgressChanged("
+                            "RevealHoldProgress)", meters_at)
+        check(0 <= poll_at < fire_at,
+              "EchoHUD.cpp must poll the hold progress in "
+              "UpdateMeters and fire OnSightRevealProgressChanged "
+              "on a real change")
+
+    # The award path header must no longer call the hook a later
+    # step — this sprint built it.
+    if os.path.exists(award_h):
+        text = read_text(award_h)
+        check("still a later step" not in text,
+              "EchoCollectibleAward.h must not still call the "
+              "sight-hold hook a later step")
+        check("ECHO-CODE-41" in text,
+              "EchoCollectibleAward.h must name the sprint that "
+              "built the hook (ECHO-CODE-41)")
+
+    # The Python ground truth, re-measured: the 3 s docstring,
+    # the four find functions' already-found-then-state order,
+    # the 2.0 s quest echoes vs the 3 s journal Echoes, the
+    # 87-Echo total. The deepen registers merge data at import
+    # time — call them first, before reading any Python table.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import deepen as _D1S
+        from echo_kit import deepen3 as _D3S
+        from echo_kit import deepen4 as _D4S
+        from echo_kit import systems_deep as _SD5S
+        _D1S.register()
+        _D3S.register()
+        _D4S.register()
+        _SD5S.register()
+        from echo_kit import collectibles as _CXS
+        from echo_kit import game_state as _GSS
+        from echo_kit import quest_beats as _QBS
+
+        _cx_path = os.path.join(REPO_ROOT, "Content", "Python",
+                                "echo_kit", "collectibles.py")
+        _cx_text = read_text(_cx_path)
+        check("hold 3 s" in _cx_text,
+              "collectibles.py must carry the journal-Echo hold "
+              "duration (\"hold 3 s\" in its docstring)")
+        _echo_total = (len(_CXS.ECHOES) + len(_CXS.HUB_ECHOES)
+                       + len(_CXS.HUB2_ECHOES) + len(_CXS.HUB3_ECHOES)
+                       + len(_CXS.HUB4_ECHOES) + len(_CXS.HUB5_ECHOES)
+                       + len(_CXS.HUB6_ECHOES)
+                       + len(_CXS.HISTORIC_ECHOES)
+                       + len(_CXS.DEEPEN4_ECHOES)
+                       + len(_CXS.DETAIL4_ECHOES))
+        check(_echo_total == 87,
+              "sight reveal: the journal Echo total must be 87 "
+              "(got %d)" % _echo_total)
+        # The quest echoes: 10 Q_WORLD_ECHO + 6 Q_WORLD_ECHO2
+        # sight triggers, every one holding 2.0 s — the split
+        # the doc pins (quest beats, not journal awards).
+        _qe = sorted(k for k, v in _QBS.TRIGGERS.items()
+                     if k.startswith("TRG_QE_Echo")
+                     or k.startswith("TRG_QE2_Echo"))
+        check(len(_qe) == 16,
+              "sight reveal: the quest-echo sight triggers must "
+              "be 16 (10 Q_WORLD_ECHO + 6 Q_WORLD_ECHO2, got %d)"
+              % len(_qe))
+        for _tid in _qe:
+            check(_QBS.TRIGGERS[_tid][5].get("hold") == 2.0,
+                  "sight reveal: quest echo trigger %s must hold "
+                  "2.0 s (got %r)"
+                  % (_tid, _QBS.TRIGGERS[_tid][5].get("hold")))
+        _sight_holds = sorted({_trig[5].get("hold") for _trig in
+                               _QBS.TRIGGERS.values()
+                               if _trig[0] == "sight"})
+        check(_sight_holds == [2.0, 3.0],
+              "sight reveal: the quest sight triggers must hold "
+              "only 2.0 or 3.0 s (got %r)" % (_sight_holds,))
+
+        # The four find functions share the order: already-found
+        # first, then the state gate. Behaviour, not source
+        # parsing — a found Echo in the wrong state refuses as
+        # already-found, and an unfound one in the wrong state
+        # refuses as not-visible.
+        _gs = _GSS.GameState("7", "S1")
+        _ok, _msg = _CXS.find_echo(_gs, "echo_bodega_menu")
+        check(_ok, "sight reveal: find_echo must award "
+              "echo_bodega_menu at S1 (got %r)" % (_msg,))
+        _gs.timeline_sid = "S3"
+        _ok, _msg = _CXS.find_echo(_gs, "echo_bodega_menu")
+        check(not _ok and "Already found" in _msg,
+              "sight reveal: find_echo must refuse an "
+              "already-found Echo before the state gate "
+              "(got %r)" % (_msg,))
+        _gs2 = _GSS.GameState("7", "S3")
+        _ok, _msg = _CXS.find_echo(_gs2, "echo_bodega_menu")
+        check(not _ok and "not visible" in _msg,
+              "sight reveal: find_echo must refuse echo_bodega_menu "
+              "in S3 (got %r)" % (_msg,))
+        _ok, _msg = _CXS.find_historic_echo(_gs2, "echo_paper_sheet")
+        check(_ok, "sight reveal: find_historic_echo must award "
+              "echo_paper_sheet at S3 (got %r)" % (_msg,))
+        _ok, _msg = _CXS.find_deepen4_echo(_gs, "echo_bodega_receipt")
+        check(not _ok and "not visible" in _msg,
+              "sight reveal: find_deepen4_echo must refuse "
+              "echo_bodega_receipt in S3 (got %r)" % (_msg,))
+        _ok, _msg = _CXS.find_detail4_echo(_gs, "echo_deli_receipt")
+        check(not _ok and "not visible" in _msg,
+              "sight reveal: find_detail4_echo must refuse "
+              "echo_deli_receipt in S3 (got %r)" % (_msg,))
+    except ImportError as exc:
+        check(False, "sight reveal: cannot import echo_kit for "
+              "the Python ground-truth checks (%s)" % exc)
+
+    # Test hook — the hold rules match the Python directors for
+    # a sample save. The hold is mirrored in pure Python
+    # (accumulate while in, reset when out, complete at the
+    # need, award through find_echo): at S1, 1.0 s in, release
+    # (reset), 2.9 s in — nothing awarded; 0.1 s more (3.0 s
+    # total) — awarded. At S3 the same 3.0 s hold refuses (the
+    # state gate). Holding again on an already-found Echo
+    # refuses. The C++ side is checked by source inspection
+    # above (the 3.0 s duration, the reset-on-cancel, the award
+    # call, and the state-gate check).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import collectibles as _CXS2
+        from echo_kit import game_state as _GSS2
+
+        def _hold(_gs, _echo_id, _need=3.0):
+            """The quest_runtime sight tick, mirrored: h += dt
+            while in, h = 0 when out, find_echo at h >= need."""
+            _h = 0.0
+
+            def _tick(_dt, _inside):
+                nonlocal _h
+                if not _inside:
+                    _h = 0.0
+                    return False
+                _h += _dt
+                if _h >= _need:
+                    _h = 0.0
+                    return _CXS2.find_echo(_gs, _echo_id)[0]
+                return False
+            return _tick
+
+        _gs = _GSS2.GameState("7", "S1")
+        _tick = _hold(_gs, "echo_bodega_menu")
+        # 0.25 s ticks (exact in binary — 0.1 s ticks would sum
+        # to 2.9999999999999996 over 30 ticks and never reach
+        # the 3.0 s need).
+        for _i in range(4):
+            check(not _tick(0.25, True),
+                  "sight reveal: 1.0 s of hold must not award "
+                  "echo_bodega_menu")
+        _tick(0.0, False)  # release: the hold resets
+        check("echo_echo_bodega_menu" not in _gs.flags,
+              "sight reveal: releasing the hold early must award "
+              "nothing")
+        for _i in range(11):
+            check(not _tick(0.25, True),
+                  "sight reveal: 2.75 s of hold after a release "
+                  "must not award echo_bodega_menu")
+        check("echo_echo_bodega_menu" not in _gs.flags,
+              "sight reveal: 2.75 s of hold must award nothing")
+        check(_tick(0.25, True),
+              "sight reveal: the full 3.0 s hold must award "
+              "echo_bodega_menu")
+        check("echo_echo_bodega_menu" in _gs.flags,
+              "sight reveal: the 3.0 s hold must record "
+              "echo_echo_bodega_menu")
+        _gs3 = _GSS2.GameState("7", "S3")
+        _tick3 = _hold(_gs3, "echo_bodega_menu")
+        for _i in range(12):
+            _tick3(0.25, True)
+        check("echo_echo_bodega_menu" not in _gs3.flags,
+              "sight reveal: a full 3.0 s hold in the wrong state "
+              "must award nothing (S3)")
+        _tick_again = _hold(_gs, "echo_bodega_menu")
+        for _i in range(12):
+            _tick_again(0.25, True)
+        check(len([_f for _f in _gs.flags
+                   if _f == "echo_echo_bodega_menu"]) == 1,
+              "sight reveal: holding again on a found Echo must "
+              "not re-award it")
+    except ImportError as exc:
+        check(False, "sight reveal: cannot import echo_kit for "
+              "the test hook (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # wiring, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-41", "3.0", "2.0", "25 cm",
+                     "220 cm", "87 Echoes", "echo_bodega_menu",
+                     "SightRevealHoldSeconds",
+                     "SightRevealCancelDistanceCm",
+                     "GetRevealHoldProgress",
+                     "GetSightRevealHoldProgress",
+                     "OnSightRevealProgressChanged",
+                     "OnSightRevealCancelled", "released",
+                     "unfocused", "unavailable", "mantle",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-sight-reveal-hook.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-41" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-41 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-41) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-41)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-41)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-41)" not in read_text(doc),
+              "cpp-sight-reveal-hook.md must not still carry "
+              "TODO (ECHO-CODE-41)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -13906,6 +14340,7 @@ def main():
     validate_collection_path_classes()
     validate_conversation_session_classes()
     validate_ripple_erasure_classes()
+    validate_sight_reveal_hook_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

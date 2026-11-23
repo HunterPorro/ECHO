@@ -202,6 +202,19 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
 	float GetTimelineSightIntensity() const;
 
+	// The Echo reveal-hold progress, 0..1 (code sprint 41,
+	// ECHO-CODE-41): 0 when no hold is running, 1 when the hold
+	// has run SightRevealHoldSeconds on one Echo. The HUD polls
+	// this for its hold ring.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	float GetSightRevealHoldProgress() const;
+
+	// The Echo the running reveal hold is on, or NAME_None when
+	// no hold is running. The HUD reads the journal row off this
+	// id to name the Echo under the hold ring.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	FName GetSightRevealHoldCollectibleId() const;
+
 	// The sight visual (code sprint 14): grade + focused
 	// interactable highlight + outline material. Created with the
 	// character, so it exists before BeginPlay.

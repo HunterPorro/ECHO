@@ -58,9 +58,12 @@
 //     the sight hold is the actor's visibility rule (the Echo
 //     is hidden until Sight is held), not the award
 //     function's — the award enforces the state half, and the
-//     level / sight system enforces the hold. A Sight-hold
-//     completion hook that calls this class is still a later
-//     step; today the interactable actor is the entry point.
+//     level / sight system enforces the hold. The hold's
+//     completion hook is in C++ since code sprint 41
+//     (ECHO-CODE-41): UEchoTimelineSightEffect owns the 3 s
+//     hold on the focused Echo and calls AwardCollectible on
+//     completion (see Docs/cpp-sight-reveal-hook.md); today
+//     the interactable actor is the other entry point.
 //   - the conversation walk itself (the lines, in order) —
 //     that is UEchoConversationSession (code sprint 39,
 //     ECHO-CODE-39), owned by the game mode like this class.

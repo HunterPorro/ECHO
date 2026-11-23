@@ -2,6 +2,9 @@
 
 #include "EchoTimelineSightEffect.h"
 #include "EchoCharacter.h"
+#include "EchoCollectibleInteractable.h"
+#include "EchoCollectiblesData.h"
+#include "EchoCollectiblesJournal.h"
 #include "EchoCombatComponent.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFlickerData.h"
@@ -81,6 +84,12 @@ void UEchoTimelineSightEffect::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	HighlightedEnemies.Empty();
 	VisibleSightPoints.Empty();
+	// The hold dies with the component: clear it silently (no
+	// cancel reason — the listeners are going away too). The
+	// progress still goes to 0 through ClearRevealHold, so a
+	// live HUD clears its ring; the HUD reads the progress
+	// through the character, which is going away with it.
+	ClearRevealHold();
 	if (SightCamera && bCapturedBaseSettings)
 	{
 		SightCamera->PostProcessSettings.ColorSaturation = BaseSaturation;
@@ -99,6 +108,10 @@ void UEchoTimelineSightEffect::TickComponent(float DeltaTime, ELevelTick TickTyp
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	UpdateSight(DeltaTime);
+	// The reveal hold runs after the sight update, so the focus
+	// it reads is the one UpdateHighlight just settled — a focus
+	// change and a hold tick never disagree for a frame.
+	UpdateRevealHold(DeltaTime);
 }
 
 void UEchoTimelineSightEffect::SetSightActive(bool bActive)
@@ -115,6 +128,15 @@ void UEchoTimelineSightEffect::SetSightActive(bool bActive)
 	if (!bSightActive)
 	{
 		UpdateHighlight();
+		// Releasing the sight cancels a running reveal hold
+		// now, not on the next tick — the player let go, the
+		// hold is over ("released"). The tick's !bSightActive
+		// check is the backstop, for a hold started the same
+		// frame the sight stops.
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("released")));
+		}
 	}
 	else
 	{
@@ -496,5 +518,320 @@ void UEchoTimelineSightEffect::UpdateSightPoints()
 	{
 		VisibleSightPoints = Wanted;
 		OnSightPointsChanged.Broadcast();
+	}
+}
+
+// -- Echo reveal hold (code sprint 41, ECHO-CODE-41) --------------------
+// The Python rules mirrored here, exactly:
+//   - collectibles.py: an Echo is "visible only with Timeline
+//     Sight (hold 3 s)". find_echo / find_historic_echo /
+//     find_deepen4_echo / find_detail4_echo all check the same
+//     two things, in the same order: already-found first, then
+//     the current state in the entry's VisibleStates — and
+//     record "echo_<id>".
+//   - quest_runtime.py's sight tick: the hold accumulates while
+//     the player is on the trigger and RESETS (not pauses) when
+//     they leave it; a sight hold adds headache equal to its
+//     duration on completion. The C++ hold resets on cancel
+//     the same way — but it adds NO headache on completion:
+//     the character already drains 2/s continuously while the
+//     sight is held (code sprint 6), so a 3 s hold costs ~6
+//     through the drain, and a +3 completion charge on top
+//     would double-count the same hold.
+//   - The award itself is never done here: the game mode's
+//     AwardCollectible is the one writer of found flags, and
+//     it enforces the state half (find_echo's rule, read
+//     through the journal's IsCollectibleAvailableNow) and
+//     the idempotency (an already-found Echo refuses). This
+//     component only decides WHEN the sight has been held
+//     long enough, and hands the id over.
+
+float UEchoTimelineSightEffect::GetRevealHoldProgress() const
+{
+	if (!bRevealHoldActive)
+	{
+		return 0.0f;
+	}
+	// A 0 / negative duration completes on the next tick
+	// (the divisor guard keeps this from dividing by zero);
+	// a designer sets 3.0 s, the Python value.
+	const float Need = FMath::Max(SightRevealHoldSeconds, 0.001f);
+	return FMath::Clamp(RevealHoldElapsed / Need, 0.0f, 1.0f);
+}
+
+void UEchoTimelineSightEffect::CancelSightRevealHold()
+{
+	CancelRevealHoldWithReason(FName(TEXT("cancelled")));
+}
+
+AEchoGameMode* UEchoTimelineSightEffect::FindEchoGameMode() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	return World->GetAuthGameMode<AEchoGameMode>();
+}
+
+void UEchoTimelineSightEffect::UpdateRevealHold(float DeltaTime)
+{
+	AEchoCharacter* Character = Cast<AEchoCharacter>(GetOwner());
+	if (!Character)
+	{
+		// No character, no hold: clear silently (nothing to
+		// cancel — there is no player holding anything).
+		if (bRevealHoldActive)
+		{
+			ClearRevealHold();
+		}
+		return;
+	}
+
+	// The hold's target was awarded by another path mid-hold
+	// (an Interact press awards through the same award path):
+	// the hold ends silently, first, before any focus check
+	// — the focus has already dropped (a found collectible
+	// stops being focusable), and a "cancelled" reason for an
+	// Echo that WAS found would be wrong. The found event
+	// already fired; there is nothing to announce.
+	AEchoGameMode* GameMode = FindEchoGameMode();
+	if (bRevealHoldActive && GameMode &&
+		GameMode->IsCollectibleFound(RevealHoldCollectibleId))
+	{
+		ClearRevealHold();
+		return;
+	}
+
+	// Sight released: the hold is over ("released"). The
+	// SetSightActive(false) call cancels immediately; this is
+	// the backstop for a hold started the same frame.
+	if (!bSightActive)
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("released")));
+		}
+		return;
+	}
+
+	// A vault cancels the hold (the lockpick's mantle rule):
+	// a vault moves the player by definition.
+	if (Character->bIsMantling)
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("mantle")));
+		}
+		return;
+	}
+
+	// Moved: further than SightRevealCancelDistanceCm from
+	// where the hold started (the lockpick's moved rule — 3D,
+	// so a drop off a ledge counts, and 25 cm is a shuffle,
+	// not a step).
+	if (bRevealHoldActive &&
+		FVector::Dist(Character->GetActorLocation(), RevealHoldStartLocation) >
+			SightRevealCancelDistanceCm)
+	{
+		CancelRevealHoldWithReason(FName(TEXT("moved")));
+		return;
+	}
+
+	// The focused Echo: the interaction component's focus,
+	// carrying a collectible id. Looking away, or the Echo
+	// leaving the interaction range (220 cm — the focus
+	// drops either way), both land here as "unfocused":
+	// the lockpick uses the same one reason for the same
+	// observable, and the sight's own 2000 / 2500 cm ranges
+	// are for enemy / flicker highlights, not the hold.
+	AActor* Focused = nullptr;
+	if (Character->InteractionComponent)
+	{
+		Focused = Character->InteractionComponent->GetFocusedInteractable();
+	}
+	if (!IsValid(Focused) || !Focused->Implements<UEchoCollectibleInteractable>())
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("unfocused")));
+		}
+		return;
+	}
+	const FName FocusedId = IEchoCollectibleInteractable::Execute_GetCollectibleId(Focused);
+	if (FocusedId.IsNone())
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("unfocused")));
+		}
+		return;
+	}
+
+	// Only Echoes reveal on a sight hold. A Ledger page, a
+	// journal, a field note, or a conversation is read /
+	// talked to through Interact — holding the sight on one
+	// starts no hold, and a focus that moved from an Echo to
+	// one of those cancels the old hold ("unfocused": the
+	// player looked at something else).
+	const FEchoCollectibleSpec* Spec = FEchoCollectiblesData::FindCollectible(FocusedId);
+	if (!Spec || Spec->Type != EEchoCollectibleType::Echo)
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("unfocused")));
+		}
+		return;
+	}
+
+	// A different Echo took the focus: the old hold is over
+	// (looked away from the first Echo).
+	if (bRevealHoldActive &&
+		(Focused != RevealHoldTarget || FocusedId != RevealHoldCollectibleId))
+	{
+		CancelRevealHoldWithReason(FName(TEXT("unfocused")));
+		return;
+	}
+
+	// No game mode (a test level on the template game mode)
+	// or no journal: there is no award path and no state
+	// gate to read, so no hold starts — the sight still
+	// works, there is just nothing to reveal into. A hold
+	// already running when the game mode goes away ends
+	// silently (level travel destroys this component
+	// anyway).
+	if (!GameMode)
+	{
+		if (bRevealHoldActive)
+		{
+			ClearRevealHold();
+		}
+		return;
+	}
+	UEchoCollectiblesJournal* Journal = GameMode->GetCollectiblesJournal();
+	if (!Journal)
+	{
+		if (bRevealHoldActive)
+		{
+			ClearRevealHold();
+		}
+		return;
+	}
+
+	// Already found: the backstop for an Echo that was
+	// awarded between the top-of-tick check and here (the
+	// top check is the normal path; this one covers a
+	// same-tick award). Silent, like the top check.
+	if (GameMode->IsCollectibleFound(FocusedId))
+	{
+		if (bRevealHoldActive)
+		{
+			ClearRevealHold();
+		}
+		return;
+	}
+
+	// State gate, every tick: the Echo must be visible in
+	// the current timeline state (find_echo's rule, read
+	// through the journal's IsCollectibleAvailableNow — the
+	// same gate the award path enforces on completion). A
+	// timeline shift mid-hold cancels ("unavailable") rather
+	// than running out a hold the award would refuse.
+	if (!Journal->IsCollectibleAvailableNow(FocusedId))
+	{
+		if (bRevealHoldActive)
+		{
+			CancelRevealHoldWithReason(FName(TEXT("unavailable")));
+		}
+		return;
+	}
+
+	// Start the hold on first sight of this Echo.
+	if (!bRevealHoldActive)
+	{
+		bRevealHoldActive = true;
+		RevealHoldTarget = Focused;
+		RevealHoldCollectibleId = FocusedId;
+		RevealHoldStartLocation = Character->GetActorLocation();
+		RevealHoldElapsed = 0.0f;
+	}
+
+	// Advance. The hold resets on cancel, never pauses — the
+	// Python sight tick pops the hold when the player leaves
+	// the trigger, so a half-hold earns nothing.
+	RevealHoldElapsed += DeltaTime;
+	const float Progress = GetRevealHoldProgress();
+	if (Progress >= 1.0f)
+	{
+		CompleteRevealHold();
+		return;
+	}
+	BroadcastRevealProgress(Progress);
+}
+
+void UEchoTimelineSightEffect::CompleteRevealHold()
+{
+	const FName CompletedId = RevealHoldCollectibleId;
+	ClearRevealHold();
+
+	// The award path is the one writer of found flags — the
+	// hold hands the id over and never touches the save
+	// itself. It enforces the state gate and the idempotency
+	// a final time, so a race between the tick's
+	// availability check and this call can only refuse,
+	// never double-award. The journal's OnCollectibleFound
+	// (id + type) is the completion announcement.
+	AEchoGameMode* GameMode = FindEchoGameMode();
+	if (!GameMode)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoTimelineSightEffect: the reveal hold on '%s' completed with no game mode — nothing was awarded."),
+			*CompletedId.ToString());
+		return;
+	}
+	if (GameMode->AwardCollectible(CompletedId))
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("UEchoTimelineSightEffect: Timeline Sight revealed Echo '%s'."),
+			*CompletedId.ToString());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoTimelineSightEffect: the reveal hold on '%s' completed but the award was refused (state gate or already found)."),
+			*CompletedId.ToString());
+	}
+}
+
+void UEchoTimelineSightEffect::CancelRevealHoldWithReason(FName Reason)
+{
+	if (!bRevealHoldActive)
+	{
+		return;
+	}
+	const FName CancelledId = RevealHoldCollectibleId;
+	// Progress to 0 first (the widget clears its ring), then
+	// the reason — the same order as the lockpick, which
+	// clears its timer before broadcasting.
+	ClearRevealHold();
+	OnSightRevealCancelled.Broadcast(Reason, CancelledId);
+}
+
+void UEchoTimelineSightEffect::ClearRevealHold()
+{
+	bRevealHoldActive = false;
+	RevealHoldTarget = nullptr;
+	RevealHoldCollectibleId = NAME_None;
+	RevealHoldElapsed = 0.0f;
+	RevealHoldStartLocation = FVector::ZeroVector;
+	BroadcastRevealProgress(0.0f);
+}
+
+void UEchoTimelineSightEffect::BroadcastRevealProgress(float Progress)
+{
+	if (!FMath::IsNearlyEqual(Progress, LastBroadcastRevealProgress, 0.01f))
+	{
+		LastBroadcastRevealProgress = Progress;
+		OnSightRevealProgressChanged.Broadcast(Progress);
 	}
 }

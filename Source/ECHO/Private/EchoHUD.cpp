@@ -392,6 +392,18 @@ void AEchoHUD::UpdateMeters()
 		OnTimelineSightIntensityChanged(SightIntensity);
 	}
 
+	// The Echo reveal-hold progress (code sprint 41): polled
+	// like the intensity, fired on a real change, so the widget
+	// drives its hold ring from this. The progress goes to 0 on
+	// completion and on cancel — the ring clears either way,
+	// and the completion toast comes from OnCollectibleFound.
+	const float RevealHoldProgress = GetSightRevealHoldProgress();
+	if (!FMath::IsNearlyEqual(RevealHoldProgress, LastSightRevealHoldProgress, 0.01f))
+	{
+		LastSightRevealHoldProgress = RevealHoldProgress;
+		OnSightRevealProgressChanged(RevealHoldProgress);
+	}
+
 	// Timeline state / chapter are cheap reads; the widget may
 	// show them, so keep the cached copies fresh. No event fires
 	// for them here — the game mode already broadcasts
@@ -484,6 +496,16 @@ bool AEchoHUD::IsTimelineSightActive() const
 float AEchoHUD::GetTimelineSightIntensity() const
 {
 	return CachedCharacter ? CachedCharacter->GetTimelineSightIntensity() : 0.0f;
+}
+
+float AEchoHUD::GetSightRevealHoldProgress() const
+{
+	return CachedCharacter ? CachedCharacter->GetSightRevealHoldProgress() : 0.0f;
+}
+
+FName AEchoHUD::GetSightRevealHoldCollectibleId() const
+{
+	return CachedCharacter ? CachedCharacter->GetSightRevealHoldCollectibleId() : NAME_None;
 }
 
 float AEchoHUD::GetHighestSuspicion() const

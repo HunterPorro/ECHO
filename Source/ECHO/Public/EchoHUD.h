@@ -220,6 +220,24 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	float GetTimelineSightIntensity() const;
 
+	// The Echo reveal-hold progress, 0..1 (code sprint 41,
+	// ECHO-CODE-41): 0 when no hold is running, 1 when the hold
+	// has run its 3 s on one Echo. The widget draws its hold
+	// ring from this — the ring layout itself is a designer
+	// step, this is the value it binds. 0 when there is no
+	// character yet, and 0 again the moment a hold completes
+	// or cancels (the completion itself is announced by the
+	// journal's OnCollectibleFound, which this HUD already
+	// forwards).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetSightRevealHoldProgress() const;
+
+	// The Echo the running reveal hold is on, or NAME_None when
+	// no hold is running. The widget reads the journal row off
+	// this id to name the Echo under the hold ring.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetSightRevealHoldCollectibleId() const;
+
 	// -- Encounter readout --------------------------------------------------
 	// Highest suspicion across the living enemies of the active
 	// encounter director, 0..100. 0 when no encounter is active.
@@ -968,6 +986,15 @@ public:
 	// on/off event above.
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnTimelineSightIntensityChanged(float Intensity);
+
+	// Fired when the Echo reveal-hold progress changes (code
+	// sprint 41, ECHO-CODE-41 — 0.01 epsilon, the same
+	// throttling as the meters). The widget drives its hold
+	// ring from this; the ring layout itself is a designer
+	// step. The progress goes to 0 on completion (the found
+	// toast comes from OnCollectibleFound) and on cancel.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnSightRevealProgressChanged(float Progress);
 
 	// Fired when the alert level, the highest suspicion, or the
 	// warning seconds change.
@@ -1765,6 +1792,7 @@ protected:
 	float LastMaxStamina = -1.0f;
 	float LastHeadache = -1.0f;
 	float LastTimelineSightIntensity = -1.0f;
+	float LastSightRevealHoldProgress = -1.0f;
 	FText LastPrompt;
 	ETimelineState LastTimelineState = ETimelineState::Invalid;
 	FName LastChapter;

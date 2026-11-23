@@ -18,7 +18,7 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 121 total commits (120 Cooper + Hunter's
+**Current state:** 122 total commits (121 Cooper + Hunter's
 initial repo commit), tree clean, `Source/ECHO/` 71 headers / 71
 sources. No gameplay counts changed (an award path + wiring
 sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers,
@@ -492,13 +492,15 @@ Check these first when UBT/UHT reports an error.
   the single-row getter, the per-type counts, the lock /
   availability state, the erased list, and all four events
   (plus the found event, which now actually fires).
-- The Timeline Sight hold that reveals an Echo. The award
-  path enforces the state half (`find_echo`'s rule); the hold
-  itself — hiding the Echo actor until Sight is held 3 s,
-  then calling the award — has no completion hook yet. The
-  sight visuals exist (sprints 6 / 14); wiring the hold's
-  completion into `AwardCollectible` is the next
-  interaction-component step, not this one.
+- The Timeline Sight hold that reveals an Echo — BUILT in code
+  sprint 41 (`Docs/cpp-sight-reveal-hook.md`):
+  `UEchoTimelineSightEffect` owns the 3 s hold on the focused
+  Echo (lockpick-shaped cancellation: released / unfocused /
+  moved / mantle / unavailable) and calls `AwardCollectible`
+  on completion; the HUD gets the hold-progress hook
+  (0–1). The award path still enforces the state half
+  (`find_echo`'s rule); the hold is the sight system's
+  enforcement of the visibility half.
 - The C++ conversation session — BUILT in code sprint 39
   (`Docs/cpp-conversation-session.md`): `UEchoConversationSession`
   (owned by the game mode, created in `BeginPlay` right after the

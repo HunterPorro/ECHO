@@ -36,6 +36,18 @@
 // movement speed (TimelineSightSpeedMultiplier). The wider
 // highlight set — enemies, spotted patrol routes, flickers —
 // is in C++ since code sprint 15 (ECHO-CODE-15): see below.
+//
+// The Echo reveal hold (code sprint 41, ECHO-CODE-41): holding
+// the sight on a focused Echo completes the reveal. The sight
+// effect owns the hold timer (UpdateRevealHold, ticked after
+// UpdateSight): 3 s on one Echo (collectibles.py — "visible
+// only with Timeline Sight (hold 3 s)"), then the award path
+// (UEchoCollectibleAward, via the game mode) records the Echo —
+// the effect never writes a flag itself. The hold cancels the
+// way the lockpick hold does (code sprint 15): sight released,
+// focus lost (looked away or out of the interaction range),
+// moved more than 25 cm, or a vault started. The grade shift /
+// outline behaviour above is untouched by the hold.
 
 #pragma once
 
@@ -44,6 +56,7 @@
 #include "EchoTimelineSightEffect.generated.h"
 
 class AEchoCharacter;
+class AEchoGameMode;
 class UCameraComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
@@ -90,6 +103,33 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTimelineSightIntensityChanged, fl
 // GetVisibleSightPoints on this event — the list itself is not
 // passed, so the delegate stays a plain no-param broadcast.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSightPointsChanged);
+
+// Fired when the Echo reveal-hold progress changes (code sprint
+// 41, ECHO-CODE-41): the hold progress 0..1, throttled to a 0.01
+// change like the intensity. The HUD polls the same value, so
+// the widget can bind here or read the HUD — one value, two
+// paths, like the sight intensity.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSightRevealProgressChanged, float, Progress);
+
+// A running Echo reveal hold was cancelled before its 3 s
+// finished (code sprint 41, ECHO-CODE-41). Reason is one of
+// "released" (the player let go of Timeline Sight), "unfocused"
+// (the Echo stopped being the interaction focus — the player
+// looked away, or it left the interaction range), "moved" (the
+// player moved further than SightRevealCancelDistanceCm from
+// where the hold started), "mantle" (the player vaulted),
+// "unavailable" (the Echo stopped being visible in the current
+// timeline state mid-hold), or "cancelled"
+// (CancelSightRevealHold called directly). The lockpick's
+// FOnLockpickCancelled is the model — same shape, same reasons
+// where the two holds share one, plus "released" (the lockpick
+// is not tied to a held input) and "unavailable" (a door does
+// not stop being visible in a state). The HUD reads the
+// progress going to 0 on a cancel; level code reads the reason
+// here. A hold that ends because the Echo was awarded by
+// another path mid-hold (an Interact press) is NOT a cancel —
+// it ends silently, because the found event already fired.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnSightRevealCancelled, FName, Reason, FName, CollectibleId);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class ECHO_API UEchoTimelineSightEffect : public UActorComponent
@@ -209,6 +249,79 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
 	TArray<FEchoSightPoint> GetVisibleSightPoints() const { return VisibleSightPoints; }
 
+	// -- Echo reveal hold (code sprint 41, ECHO-CODE-41) ------------
+	// Holding Timeline Sight on a focused Echo reveals it: the
+	// hold runs while the sight is held, the Echo stays the
+	// interaction focus, the player stays still, and the Echo
+	// stays visible in the current state; at
+	// SightRevealHoldSeconds the award path records the Echo
+	// (the game mode's AwardCollectible — the one writer of
+	// found flags; this component never writes one). The grade
+	// shift / outline behaviour above is untouched — the hold
+	// is a timer on the focus, not a second visual.
+
+	// Seconds of held sight on one Echo to complete the reveal.
+	// NOT a design value: collectibles.py says the Echoes are
+	// "visible only with Timeline Sight (hold 3 s)", and the
+	// quest directors' sight triggers carry their own hold
+	// (the Q_WORLD_ECHO quest echoes hold 2.0 s — but those
+	// are quest beats, not journal awards, and the quest
+	// director owns them; this hold is the journal Echoes').
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float SightRevealHoldSeconds = 3.0f;
+
+	// How far the player may move from where the reveal hold
+	// started before the hold cancels. Borrowed from the
+	// lockpick (code sprint 15, LockpickCancelDistanceCm):
+	// 25 cm is a shuffle, not a step, so any real movement
+	// cancels while a breath or a camera turn does not. The
+	// Python directors define no distance — the lockpick's
+	// value is the in-module precedent, not a new invention.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float SightRevealCancelDistanceCm = 25.0f;
+
+	// Fired when the reveal-hold progress changes (0.01
+	// epsilon — the same throttling as the intensity).
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimelineSight")
+	FOnSightRevealProgressChanged OnSightRevealProgressChanged;
+
+	// Fired when a running reveal hold is cancelled (see the
+	// delegate — reason + collectible id). No completion
+	// delegate: completion awards through the award path,
+	// and the journal's OnCollectibleFound (id + type) is
+	// the completion announcement — a second one would be a
+	// duplicate "Echo found" event.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimelineSight")
+	FOnSightRevealCancelled OnSightRevealCancelled;
+
+	// The reveal-hold progress, 0..1: 0 when no hold is
+	// running, 1 when the hold has run SightRevealHoldSeconds.
+	// The HUD polls this (AEchoHUD::GetSightRevealHoldProgress)
+	// and fires its own event on a real change, so the widget
+	// draws its hold ring from the HUD, like the sight
+	// intensity. No widget layout lives here — the ring itself
+	// is a designer step.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	float GetRevealHoldProgress() const;
+
+	// The Echo the running hold is on, or NAME_None when no
+	// hold is running. The widget reads the journal row off
+	// this id to name the Echo under the hold ring.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	FName GetRevealHoldCollectibleId() const { return RevealHoldCollectibleId; }
+
+	// True while a reveal hold is running on an Echo.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	bool IsRevealHoldActive() const { return bRevealHoldActive; }
+
+	// Cancel a running reveal hold (reason "cancelled").
+	// No-op when no hold is running. The tick cancels on its
+	// own for release / unfocus / move / mantle /
+	// unavailable — this is the explicit call, for level code
+	// that starts a cutscene or a dialogue over a hold.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|TimelineSight")
+	void CancelSightRevealHold();
+
 protected:
 	// The follow camera, and the post-process settings it had
 	// before the sight ever ran — captured once in BeginPlay so
@@ -246,11 +359,75 @@ protected:
 	UPROPERTY()
 	TArray<FEchoSightPoint> VisibleSightPoints;
 
+	// The reveal hold's running state (code sprint 41,
+	// ECHO-CODE-41): the Echo being held on, the actor it
+	// sits on, how far through the 3 s the hold is, and
+	// where the player stood when the hold started (the
+	// moved-cancellation baseline, the lockpick's shape).
+	// All four reset together when the hold ends, completes,
+	// or cancels — never one without the others.
+	UPROPERTY()
+	TObjectPtr<AActor> RevealHoldTarget = nullptr;
+
+	FName RevealHoldCollectibleId = NAME_None;
+	float RevealHoldElapsed = 0.0f;
+	FVector RevealHoldStartLocation = FVector::ZeroVector;
+	bool bRevealHoldActive = false;
+	float LastBroadcastRevealProgress = 0.0f;
+
 	// The anchor the player is in right now (the time-travel
 	// manager's CurrentAnchorId, NAME_None in the present).
 	// Flickers are per-anchor, so this decides which of the
 	// 125 generated points can show.
 	FName GetCurrentAnchorId() const;
+
+	// The game mode, or nullptr with no world / the template
+	// game mode. The hold reads the award path and the
+	// journal's gates through it; with no game mode there is
+	// no hold to run (a test level still shows the sight).
+	AEchoGameMode* FindEchoGameMode() const;
+
+	// Advance the Echo reveal hold one tick (code sprint 41):
+	// start it when the sight is held on a focused, unfound,
+	// currently-visible Echo; advance it while the sight
+	// stays held, the focus stays on that Echo, and the
+	// player stays still; complete it at
+	// SightRevealHoldSeconds (the award path records the
+	// Echo); cancel it on release / unfocus / move / mantle /
+	// unavailable. A hold that ends because the Echo was
+	// awarded by another path mid-hold ends silently (the
+	// found event already fired). Called from TickComponent
+	// after UpdateSight, so the focus the hold reads is the
+	// one UpdateHighlight just settled.
+	void UpdateRevealHold(float DeltaTime);
+
+	// The hold ran its 3 s: clear the hold state, then award
+	// the Echo through the game mode's award path (the one
+	// writer of found flags). The award is idempotent — an
+	// already-found Echo refuses — and enforces the state
+	// gate, so a race between the tick's availability check
+	// and the award can only refuse, never double-award.
+	// The journal's OnCollectibleFound is the completion
+	// announcement; there is no second event here.
+	void CompleteRevealHold();
+
+	// Cancel a running hold with a reason (see the
+	// FOnSightRevealCancelled delegate). No-op when no hold
+	// is running. The progress goes to 0 first (the widget
+	// clears its ring), then the reason broadcasts.
+	void CancelRevealHoldWithReason(FName Reason);
+
+	// Clear the hold state without broadcasting a cancel
+	// reason: the progress still goes to 0 (the widget clears
+	// its ring either way, and the HUD polls the value), but
+	// no OnSightRevealCancelled fires — the silent end (the
+	// Echo was awarded by another path mid-hold, or the
+	// component is ending play).
+	void ClearRevealHold();
+
+	// Broadcast the reveal progress when it really changed
+	// (0.01 epsilon — the same throttling as the intensity).
+	void BroadcastRevealProgress(float Progress);
 
 	// Ramp one tick toward the target (1 when active, 0 when
 	// not), then apply the grade + highlight at the new value.
