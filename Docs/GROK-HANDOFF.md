@@ -171,7 +171,10 @@ run has happened yet.
   27), and the first C++ anchor-chapter director (code sprint
   28), and the third full-module compile-readiness audit (code
   sprint 29), and the first C++ hub director (code sprint 30), and
-  the first C++ campaign director (code sprint 31); all thirty-one
+  the first C++ campaign director (code sprint 31), and the first
+  C++ intro director (code sprint 32), and the save-slot delete
+  (code sprint 33), and the fourth full-module compile-readiness
+  audit (code sprint 34); all thirty-four
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

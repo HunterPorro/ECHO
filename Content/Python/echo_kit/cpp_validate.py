@@ -10174,10 +10174,15 @@ def validate_compile_readiness_audit3_classes():
     the live TrialProgress and the B12 detour flag, and a hub
     beat's newly earned ending lens lands before the autosave),
     the stale doc pins it corrects (the dialogue doc's 242 -> 244 em-dash
-    escapes, the build guide's 110 -> 111 local commits, the
-    Grok handoff's twenty-nine -> thirty), and that the new
+    escapes, the build guide's 112 -> 115 local commits, the
+    Grok handoff's thirty-one -> thirty-four), and that the new
     doc carries a per-sprint status for sprints 19-28 plus the
     fresh ranked 12-item first-compile list superseding audit 2's.
+    (The doc pins this function checks were refreshed to the
+    audit-4 tree in code sprint 34 — see
+    validate_compile_readiness_audit4_classes — because audit 4
+    supersedes audit 3; the per-sprint status text in the audit-3
+    doc itself is still the audit-3-time record.)
     The pairing / own-header-first / TODO-ticket / absolute-path
     checks for the new work also ride on
     validate_compile_readiness_audit and validate_banned_patterns,
@@ -10318,26 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("112 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 112 local commits")
-        check("code sprint 31" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 31")
+        check("115 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 115 local commits")
+        check("code sprint 34" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 34")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty sprints")
+        check("all thirty-four" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-four sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (110 total commits,
-    # 55 headers / 55 sources), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (115 total commits,
+    # 61 headers / 61 sources — refreshed to the audit-4 tree in
+    # code sprint 34), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("110 total commits", "55 headers / 55 sources",
+        for pin in ("115 total commits", "61 headers / 61 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10387,6 +10393,301 @@ def validate_compile_readiness_audit3_classes():
               "TODO (ECHO-CODE-29)")
 
 
+def validate_compile_readiness_audit4_classes():
+    """Code sprint 34: the fourth full-module compile-readiness
+    audit (ECHO-CODE-34).
+
+    Checks the audit itself: every .h has a matching .cpp and
+    vice versa, every .cpp includes its own header first, no
+    hard-coded absolute path and no unticketed TODO in Source,
+    the sprint-19 fixes still in place (the PlaySoundAtLocation
+    Rotator fix, the DamageType.h include, the removed unused
+    patrol-data include), the sprint-29 autosave fix still in
+    place with all SEVEN director forwards now (quest, historic,
+    trials, anchor-chapter, hub, intro, campaign — the autosave
+    must fire AFTER every one of them), the one old item this
+    audit resolves by reading (ResetSessionPlaytimeClock on
+    every CurrentSave assignment path), the two new FName inline
+    builders the hub data adds (GetRiversOpenFlag /
+    GetRiversCompleteFlag, listed in the new doc's ranked list),
+    the intro_complete flag write before the beat report, the
+    stale doc pins it corrects (the audit-3 doc's 110 -> 115
+    total commits / 55 -> 61 headers/sources, the build guide's
+    112 -> 115 local commits, the Grok handoff's thirty-one ->
+    thirty-four), and that the new doc carries a per-sprint
+    status for sprints 19-33 plus the fresh ranked 12-item
+    first-compile list superseding audit 3's. The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work also ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-compile-readiness-4.md")
+    check(os.path.exists(doc), "missing compile-readiness-4 doc %s" % doc)
+
+    headers = sorted(f for f in os.listdir(pub_dir) if f.endswith(".h"))
+    sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
+
+    # 1. Every .h has a matching .cpp and vice versa (live counts).
+    check(len(headers) == 61,
+          "audit 4: %d headers, expected 61" % len(headers))
+    check(len(sources) == 61,
+          "audit 4: %d sources, expected 61" % len(sources))
+    for h in headers:
+        check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
+              "header %s has no matching .cpp" % h)
+    for cpp in sources:
+        check(os.path.exists(os.path.join(pub_dir, cpp[:-4] + ".h")),
+              "source %s has no matching .h" % cpp)
+
+    # 2. Every .cpp includes its own header first.
+    for cpp in sources:
+        path = os.path.join(priv_dir, cpp)
+        text = read_text(path)
+        first = None
+        for line in text.splitlines():
+            m = re.match(r'\s*#include\s+"([^"]+)"', line)
+            if m:
+                first = m.group(1)
+                break
+        check(first == cpp[:-4] + ".h",
+              "%s must include its own header first (found %s)"
+              % (cpp, first))
+
+    # 3. No hard-coded absolute path and no unticketed TODO in
+    # Source (the audit's own pass over the whole module).
+    ticket = re.compile(r"TODO \(ECHO-CODE-\d+\)")
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                for lineno, line in enumerate(
+                        read_text(path).splitlines(), 1):
+                    if "TODO" in line and not ticket.search(line):
+                        check(False,
+                              "%s:%d TODO without an ECHO-CODE ticket: %s"
+                              % (name, lineno, line.strip()[:80]))
+                    if ABSOLUTE_PATH_RE.search(line):
+                        check(False,
+                              "%s:%d hard-coded absolute path: %s"
+                              % (name, lineno, line.strip()[:80]))
+
+    # 4. The sprint-19 fixes are still in place.
+    audio_cpp = os.path.join(priv_dir, "EchoAudioDirector.cpp")
+    if os.path.exists(audio_cpp):
+        text = read_text(audio_cpp)
+        check("FRotator::ZeroRotator, GetSfxVolumeFactor()" in text,
+              "EchoAudioDirector.cpp must pass FRotator::ZeroRotator "
+              "before the volume in PlaySoundAtLocation")
+        check("Location, GetSfxVolumeFactor())" not in text,
+              "EchoAudioDirector.cpp still has the old 4-arg "
+              "PlaySoundAtLocation call (float where a Rotator "
+              "belongs)")
+    combat_cpp = os.path.join(priv_dir, "EchoCombatComponent.cpp")
+    if os.path.exists(combat_cpp):
+        check('#include "GameFramework/DamageType.h"' in
+              read_text(combat_cpp),
+              "EchoCombatComponent.cpp must include "
+              "GameFramework/DamageType.h for UDamageType::StaticClass")
+    director_cpp = os.path.join(priv_dir, "EchoEncounterDirector.cpp")
+    if os.path.exists(director_cpp):
+        check('#include "EchoPatrolData.h"' not in
+              read_text(director_cpp),
+              "EchoEncounterDirector.cpp still includes the unused "
+              "EchoPatrolData.h")
+
+    # 5. The autosave fix, with all seven forwards: in
+    # OnBeatCompleted, the TriggerAutosaveForBeat call must come
+    # AFTER every director forward, exactly once, and after
+    # MarkBeatComplete.
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        m = re.search(r"void AEchoGameMode::OnBeatCompleted\(FName BeatId\)"
+                      r"(.*?)\n\}\n", text, re.S)
+        check(m is not None,
+              "EchoGameMode.cpp must define OnBeatCompleted")
+        if m is not None:
+            body = m.group(1)
+            mark = body.find("CurrentSave->MarkBeatComplete(BeatId);")
+            trig = body.find("TriggerAutosaveForBeat(BeatId);")
+            check(mark >= 0 and trig > mark,
+                  "OnBeatCompleted must mark the beat before it "
+                  "autosaves")
+            check(body.count("TriggerAutosaveForBeat(BeatId);") == 1,
+                  "OnBeatCompleted must autosave exactly once "
+                  "(found %d)"
+                  % body.count("TriggerAutosaveForBeat(BeatId);"))
+            forwards = (
+                "QuestDirector->NotifyBeatCompleted(BeatId);",
+                "HistoricDirector->NotifyBeatCompleted(BeatId);",
+                "TrialsDirector->NotifyBeatCompleted(BeatId);",
+                "AnchorChapterDirector->NotifyBeatCompleted(BeatId);",
+                "HubDirector->NotifyBeatCompleted(BeatId);",
+                "IntroDirector->NotifyBeatCompleted(BeatId);",
+                "CampaignDirector->NotifyBeatCompleted(BeatId);",
+            )
+            for name in forwards:
+                pos = body.find(name)
+                check(pos >= 0,
+                      "OnBeatCompleted must forward to %s" % name)
+                check(trig > pos,
+                      "OnBeatCompleted must autosave AFTER the %s "
+                      "forward, so the autosave captures the "
+                      "director's notify-path writes" % name)
+            # The forwards must run in the uniform order
+            # (quest -> historic -> trials -> anchor chapter ->
+            # hub -> intro -> campaign).
+            positions = [body.find(n) for n in forwards]
+            check(positions == sorted(positions),
+                  "OnBeatCompleted forwards are out of order: %s"
+                  % positions)
+            # The old early call (mark, then autosave, then the
+            # forwards) must be gone: the autosave line must not
+            # sit between the mark and the first forward.
+            first_forward = min(positions)
+            check(not (mark < trig < first_forward),
+                  "OnBeatCompleted still autosaves before the "
+                  "director forwards (the audit-29 bug)")
+
+    # 6. The one old item this audit resolves by reading:
+    # ResetSessionPlaytimeClock() must follow every CurrentSave
+    # assignment in the game mode, so the playtime clock cannot
+    # start from a stale value on any save-load path.
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        assigns = [m.start() for m in
+                   re.finditer(r"CurrentSave\s*=", text)]
+        resets = [m.start() for m in
+                  re.finditer(r"ResetSessionPlaytimeClock\(\);", text)]
+        check(len(assigns) >= 5,
+              "EchoGameMode.cpp must have at least 5 CurrentSave "
+              "assignments (found %d)" % len(assigns))
+        for pos in assigns:
+            after = [r for r in resets if r > pos]
+            check(after and min(after) - pos < 400,
+                  "EchoGameMode.cpp: a CurrentSave assignment at "
+                  "offset %d is not followed by "
+                  "ResetSessionPlaytimeClock()" % pos)
+
+    # 7. The two new FName inline builders the hub data adds
+    # (sprint 30) exist in the header and are listed in the new
+    # doc's ranked list.
+    hub_data_h = os.path.join(pub_dir, "EchoHubData.h")
+    if os.path.exists(hub_data_h):
+        hub_text = read_text(hub_data_h)
+        check("GetRiversOpenFlag" in hub_text and
+              "GetRiversCompleteFlag" in hub_text,
+              "EchoHubData.h must declare GetRiversOpenFlag / "
+              "GetRiversCompleteFlag")
+        check(hub_text.count("FName(*FString::Printf") >= 2,
+              "EchoHubData.h must carry the two FName inline "
+              "builders")
+
+    # 8. The intro_complete flag write sits before the beat report
+    # in the intro director's AdvanceBeatInternal, so the S04
+    # checkpoint autosave captures it.
+    intro_cpp = os.path.join(priv_dir, "EchoIntroDirector.cpp")
+    if os.path.exists(intro_cpp):
+        text = read_text(intro_cpp)
+        flag = text.find('Save->Flags.Add(FName(TEXT("intro_complete")));')
+        report = text.find("ReportBeatCompleted(BeatId);",
+                           flag if flag >= 0 else 0)
+        check(flag >= 0 and report > flag,
+              "EchoIntroDirector.cpp must write intro_complete "
+              "before the beat report")
+
+    # 9. The stale doc pins this sprint corrects.
+    audit3_doc = os.path.join(REPO_ROOT, "Docs",
+                              "cpp-compile-readiness-3.md")
+    if os.path.exists(audit3_doc):
+        audit3_text = read_text(audit3_doc)
+        check("115 total commits" in audit3_text and
+              "110 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 115 total "
+              "commits, not 110")
+        check("61 headers / 61 sources" in audit3_text and
+              "55 headers / 55 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 61 headers / "
+              "61 sources, not 55")
+    guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
+    if os.path.exists(guide):
+        guide_text = read_text(guide)
+        check("115 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 115 local commits")
+        check("code sprint 34" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 34")
+    grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
+    if os.path.exists(grok):
+        check("all thirty-four" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-four sprints")
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-34" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
+
+    # 10. The new doc: it pins the current tree (115 total commits,
+    # 61 headers / 61 sources), carries a per-sprint status for
+    # sprints 19-33, and carries the fresh ranked 12-item list
+    # superseding audit 3's.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for pin in ("115 total commits", "61 headers / 61 sources",
+                    "ECHO-CODE-34", "no Unreal toolchain on this VM"):
+            check(pin in text,
+                  "cpp-compile-readiness-4.md must pin %s" % pin)
+        for sprint in range(19, 34):
+            check("Sprint %d (" % sprint in text,
+                  "cpp-compile-readiness-4.md must carry the status "
+                  "for sprint %d" % sprint)
+        for item in ("FString(1,",
+                     "Payload->Values.Add",
+                     "SoundClassEffects",
+                     "TMap<FName, TObjectPtr",
+                     "PostProcessSettings",
+                     "CreateLevelSequencePlayer",
+                     "FString::Printf",
+                     "CheckpointBeats",
+                     "GetAvailableChoices",
+                     "IsAutosaveCheckpointBeat",
+                     "FindMantleTarget",
+                     "Montage_Play",
+                     "TriggerAutosaveForBeat",
+                     "trials_2_3_open",
+                     "GetRiversOpenFlag",
+                     "ResetSessionPlaytimeClock"):
+            check(item in text,
+                  "cpp-compile-readiness-4.md must cover %s in its "
+                  "first-compile list" % item)
+        # The ranked list itself: twelve numbered items in §4.
+        section = text.split("## 4. Consolidated ranked list")[1] \
+            if "## 4. Consolidated ranked list" in text else ""
+        section = section.split("Also watch")[0]
+        numbered = re.findall(r"^(\d+)\.\s+\*\*", section, re.M)
+        check(numbered == [str(n) for n in range(1, 13)],
+              "cpp-compile-readiness-4.md §4 must carry a ranked "
+              "12-item list (found items %s)" % numbered)
+
+    # The ticket is closed: no TODO (ECHO-CODE-34) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-34)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-34)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-34)" not in read_text(doc),
+              "cpp-compile-readiness-4.md must not still carry "
+              "TODO (ECHO-CODE-34)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -10425,6 +10726,7 @@ def main():
     validate_campaign_director_classes()
     validate_intro_director_classes()
     validate_save_delete_classes()
+    validate_compile_readiness_audit4_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

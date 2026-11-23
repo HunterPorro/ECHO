@@ -623,6 +623,21 @@ chapter gate is not met, and never rewrites a fixed point.
   after a delete. `CreateFreshSave` leaves `SlotName` empty now,
   so a fresh game refuses no delete. See
   `Docs/cpp-save-delete.md`.
+- ECHO-CODE-34: (done in code sprint 34) the fourth full-module
+  compile-readiness audit: the whole module (61 headers / 61
+  sources) re-checked against the flagged lines from sprints
+  19–33, the seven `OnBeatCompleted` forwards, the
+  broadcast-mid-`OnBeatCompleted` chains, the delegate
+  signatures across all nine directors, the generated-table
+  pointer returns, and the static initializer lists. No new real
+  compile bugs found; one old item resolved by reading
+  (`ResetSessionPlaytimeClock` on all five `CurrentSave` paths);
+  the sprint-19 and sprint-29 fixes verified still in place; the
+  stale pins refreshed (audit 3's doc 110 -> 115 commits /
+  55 -> 61 headers/sources, the build guide 112 -> 115 commits,
+  the Grok handoff thirty-one -> thirty-four); a fresh ranked
+  12-item first-compile list superseding audit 3's. See
+  `Docs/cpp-compile-readiness-4.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
