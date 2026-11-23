@@ -372,7 +372,7 @@ def _tick(dt):
         # convoy choice is the game's first branch (ambush / sabotage).
         if b["trigger"] in entered and STATE["choice"] is None:
             raw = QB.DIALOGUE.get(b["id"], [])
-            STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response")
+            STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response", far_trust=GS.get_state().far_trust)
             for line in STATE["choice"].present_lines():
                 _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
         return

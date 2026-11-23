@@ -13,8 +13,16 @@
 //   A save with a version NEWER than this build is refused (logged,
 //   fresh game started) — the Python's tolerant-load rule: never
 //   crash the game on a bad save, just say so.
-// Playtime accrues every tick while a save is loaded, matching the
-// Python's record_playtime() on save.
+// Playtime accrues from the session clock on save (ECHO-CODE-21):
+// RecordSessionPlaytime() adds the real time since the session
+// started (or was last recorded) into the save — mirroring the
+// Python's record_playtime() on save — and SaveToSlot calls it
+// before writing, so a saved slot's label reflects real playtime.
+// The clock is real time (FPlatformTime::Seconds), so time spent
+// in a paused menu still counts; the old per-tick accrual stopped
+// while paused and is gone. A crash still loses everything since
+// the last save either way — the accrual only matters when a save
+// is actually written.
 //
 // Fail state (ECHO-CODE-7): the game mode owns the
 // UEchoFailStateListener component, which binds to every encounter
@@ -74,6 +82,59 @@ public:
 	// Quick-load from the dedicated quick slot.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	bool QuickLoad(int32 UserIndex = 0);
+
+	// Accrue this session's elapsed playtime into CurrentSave
+	// (ECHO-CODE-21): the real time since the session clock
+	// started (or was last recorded), added through
+	// UEchoSaveGame::AddPlaytime — the C++ mirror of
+	// game_state.py record_playtime, so the same rules apply
+	// (negative input ignored, total never goes backwards).
+	// Restarts the clock, so no session minute is ever counted
+	// twice; a second call at once accrues ~0. No-op with no
+	// save loaded. SaveToSlot and WritePythonSaveToSlot call
+	// this before writing, so a saved slot's label reflects
+	// real playtime; the clock resets whenever a save is loaded
+	// or a new game starts.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void RecordSessionPlaytime();
+
+	// -- Autosave checkpoints (ECHO-CODE-21) -------------------------
+	// The checkpoint beats are game_state.py
+	// AUTOSAVE_CHECKPOINTS + AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY +
+	// AUTOSAVE_CHECKPOINTS_RIVERS, copied verbatim into
+	// IsAutosaveCheckpointBeat: one per handoff (S04, B12,
+	// T2B.12, T3B.12, T4B.7, T5B.7, T6B.7, T7B.7, J17.4, J19.4),
+	// one per Trials 4-7 entry beat (T4B.1, T5B.1, T6B.1,
+	// T7B.1 — the gap this sprint closes: before it, a player
+	// who quit mid-trial resumed at ch. 6c, T3B.12), and one
+	// per Rivers interlude return beat (RV1B.7 .. RV7B.8). The
+	// autosave writes the "autosave" slot through SaveToSlot —
+	// the same tolerant contract as any save (USaveGame slot +
+	// JSON sidecar; a JSON write failure is a warning, not a
+	// failed save). No beat content or story changes here —
+	// only where autosaves fire.
+
+	// True when BeatId is an autosave checkpoint beat.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	static bool IsAutosaveCheckpointBeat(FName BeatId);
+
+	// Write the autosave slot when BeatId is a checkpoint beat;
+	// false when it is not (nothing is written) or the save
+	// itself failed. Directors call this on beat completion —
+	// or call OnBeatCompleted, which does the marking too.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool TriggerAutosaveForBeat(FName BeatId);
+
+	// The beat-completion hook for C++ directors (ECHO-CODE-21):
+	// mark BeatId complete on CurrentSave, then trigger the
+	// autosave check for it. No-op with no save loaded. This is
+	// the one place a director reports a finished beat to the
+	// save — the encounter director's MarkBeatComplete only
+	// clears its own encounter state and does not touch the
+	// save, so a director that completes a beat through the
+	// encounter director alone never autosaves.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void OnBeatCompleted(FName BeatId);
 
 	// Adopt a save loaded from outside the USaveGame slots (the
 	// save menu's UEchoSaveLoader path): make it the CurrentSave
@@ -367,4 +428,18 @@ protected:
 	// Fresh save with the prologue defaults.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	UEchoSaveGame* CreateFreshSave();
+
+private:
+	// Session clock (ECHO-CODE-21): FPlatformTime::Seconds() at
+	// the last record (or load / new game). Plain member, not a
+	// UPROPERTY — it is session state, never saved. 0.0 means
+	// "no session started yet" (RecordSessionPlaytime starts
+	// the clock then instead of accruing from 0).
+	double SessionPlaytimeStartSeconds = 0.0;
+
+	// Restart the session clock at "now". Called whenever a save
+	// is loaded or a new game starts, so the next record accrues
+	// only the time played on the new save — never time played
+	// on the save that was just replaced.
+	void ResetSessionPlaytimeClock();
 };

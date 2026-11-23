@@ -1613,10 +1613,11 @@ CHOICE_EFFECTS = {
 
 # Trust-gated choices: (beat, tag) -> minimum FAR trust to be offered.
 # The gated option is always the SECOND option, never the only one, so
-# a low-trust player still gets a real choice. The director is expected
-# to offer available_choices(beat, raw, order, gs.far_trust) instead of
-# normalize_choices when the beat is gated; the offline validator
-# checks both sides of the gate.
+# a low-trust player still gets a real choice. The directors offer
+# available_choices(beat, raw, order, gs.far_trust) through
+# open_session(..., far_trust=gs.far_trust); the offline validator
+# checks both sides of the gate. The C++ side mirrors this table in
+# UEchoSaveGame::GetTrustGateThreshold (see Docs/cpp-director-hooks.md).
 TRUST_GATED_CHOICES = {
     ("Q_HUB_RECRUIT.B5", "speak"): 2,
     ("Q_HUB_RESCUE.B5", "lead"): 3,
@@ -1751,9 +1752,17 @@ class ChoiceSession:
         return None
 
 
-def open_session(beat_id, raw, order, now_fn=None):
-    """Build a ChoiceSession from a DIALOGUE entry. Timed beats get a deadline."""
-    choices = normalize_choices(beat_id, raw, order)
+def open_session(beat_id, raw, order, far_trust=0, now_fn=None):
+    """Build a ChoiceSession from a DIALOGUE entry. Timed beats get a deadline.
+
+    The offered list is available_choices, not normalize_choices: a
+    trust-gated option the player has not earned yet is hidden from
+    the session entirely (it cannot be picked by index, and the
+    session never shows it). Callers that know the save pass
+    far_trust=gs.far_trust; the default 0 is the low-trust list,
+    which always still offers a real choice (the gated option is
+    never the first one)."""
+    choices = available_choices(beat_id, raw, order, far_trust)
     timed = TIMED_SECONDS.get(beat_id)
     return ChoiceSession(beat_id, choices, timed_seconds=timed, now_fn=now_fn)
 

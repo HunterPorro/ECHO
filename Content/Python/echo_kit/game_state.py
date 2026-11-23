@@ -27,6 +27,7 @@ file is simply never written — nothing crashes.
 import hashlib
 import json
 import os
+import time
 
 from . import quests as Q
 from . import timeline as TL
@@ -217,6 +218,13 @@ def start_new_game_plus(gs):
 # autosave_points() lists the checkpoints a save has already passed,
 # autosave_due() is the per-beat check. A checkpoint is a beat id, so
 # a renamed beat fails validation instead of silently never firing.
+# The gap the handoff checkpoints leave: Trials 4-7 are long
+# sequences, and the only checkpoint in each was its snap-back beat
+# (T4B.7 .. T7B.7), so a player who quit mid-trial resumed at ch. 6c
+# (T3B.12). AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY (below) adds one
+# checkpoint per trial at its ENTRY beat, so each trial resumes at
+# its own front door instead of three chapters back. Neither dict
+# changes any beat content or story — only where autosaves fire.
 AUTOSAVE_CHECKPOINTS = {
     "5": ("S04", "intro complete — portal crossed"),
     "6": ("B12", "Trial 1 aftermath"),
@@ -228,6 +236,23 @@ AUTOSAVE_CHECKPOINTS = {
     "T7": ("T7B.7", "Trial 7 snap-back"),
     "17": ("J17.4", "portal jump to Miami"),
     "19": ("J19.4", "final ripple"),
+}
+
+
+# Autosave checkpoints for the Trials 4-7 ENTRY beats: one per trial,
+# on its arrival beat (T4B.1 .. T7B.1 — "Arrival", the hold that hides
+# the suits). A separate dict because the entry beat and the snap-back
+# beat complete in the SAME chapter (T4 .. T7), and
+# AUTOSAVE_CHECKPOINTS holds one beat per chapter key. Same shape,
+# same contract: autosave_due() checks this dict too, and
+# autosave_points() lists the entry checkpoints after the handoff
+# ones. The C++ game mode mirrors the union of all three checkpoint
+# dicts (see Docs/cpp-director-hooks.md).
+AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY = {
+    "T4": ("T4B.1", "Trial 4 arrival"),
+    "T5": ("T5B.1", "Trial 5 arrival"),
+    "T6": ("T6B.1", "Trial 6 arrival"),
+    "T7": ("T7B.1", "Trial 7 arrival"),
 }
 
 
@@ -250,10 +275,14 @@ AUTOSAVE_CHECKPOINTS_RIVERS = {
 
 def autosave_points(gs):
     """[(chapter, beat, label)] for the autosave checkpoints this save
-    has already passed, in campaign order, then interlude order."""
+    has already passed, in campaign order, then trial-entry order,
+    then interlude order."""
     points = [(ch, beat, label)
               for ch, (beat, label) in AUTOSAVE_CHECKPOINTS.items()
               if beat in gs.completed_beats]
+    points += [(ch, beat, label)
+               for ch, (beat, label) in AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY.items()
+               if beat in gs.completed_beats]
     points += [(ch, beat, label)
                for ch, (beat, label) in AUTOSAVE_CHECKPOINTS_RIVERS.items()
                if beat in gs.completed_beats]
@@ -264,6 +293,7 @@ def autosave_due(gs, beat_id):
     """Is `beat_id` an autosave checkpoint (whether or not this save
     has reached it yet)? The directors call this on beat completion."""
     return beat_id in ({beat for beat, _label in AUTOSAVE_CHECKPOINTS.values()} |
+                       {beat for beat, _label in AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY.values()} |
                        {beat for beat, _label in AUTOSAVE_CHECKPOINTS_RIVERS.values()})
 
 
@@ -571,6 +601,16 @@ class GameState:
         # directors, which call record_playtime() on save; the menus
         # show it in the slot summary. 0.0 means "unknown" on a v4 save.
         self.playtime_seconds = 0.0
+        # Session clock (not saved): the monotonic time this session
+        # started, or was last recorded. record_session_playtime()
+        # accrues the elapsed time into playtime_seconds on save and
+        # restarts the clock, so a save written after a play session
+        # carries the real playtime. A loaded save starts a fresh
+        # session clock (from_dict builds through __init__).
+        self._session_started = time.monotonic()
+        # True when a checkpoint beat completed since the last shared
+        # save: the next save_shared() writes the autosave slot too.
+        self._autosave_pending = False
         self.dialogue_log = []   # [{beat, tag, timed_out}] — the picks, in order
         # New Game+ (epilogue.py): a NG+ run keeps found flags and the
         # chapters reached in earlier cycles, and replays from the
@@ -585,6 +625,14 @@ class GameState:
         self.completed_beats.add(beat_id)
         if choice is not None:
             self.choices[beat_id] = choice
+        # An autosave checkpoint beat arms the autosave: the next
+        # save_shared() writes the autosave slot as well as the
+        # shared save, then disarms it. Arm here, not in the
+        # directors, so every director gets the checkpoint for free
+        # and a renamed checkpoint beat fails validation instead of
+        # silently never firing (autosave_due names real beats).
+        if autosave_due(self, beat_id):
+            self._autosave_pending = True
 
     def record_choice(self, beat_id, tag, timed_out=False):
         """A dialogue pick, with whether it was a timed-out default."""
@@ -872,6 +920,20 @@ class GameState:
             self.playtime_seconds += seconds
         return self.playtime_seconds
 
+    def record_session_playtime(self):
+        """Accrue this session's elapsed time into playtime_seconds
+        (via record_playtime, so the same rules apply: negative
+        input ignored, total never goes backwards) and restart the
+        session clock. The directors' save path — save_shared() —
+        calls this on every save, so a saved slot's label reflects
+        real playtime. Returns the new total. A second call at once
+        accrues ~0: the clock restarts on every call, so no session
+        minute is ever counted twice."""
+        elapsed = time.monotonic() - self._session_started
+        total = self.record_playtime(elapsed)
+        self._session_started = time.monotonic()
+        return total
+
     # -- serialisation ---------------------------------------------------------
     def to_dict(self):
         payload = {"save_version": SAVE_VERSION,
@@ -1022,9 +1084,25 @@ def saved_path():
 
 
 def save_shared():
-    """Persist the shared state to the Saved dir (editor only)."""
+    """Persist the shared state to the Saved dir (editor only).
+
+    The directors' save path: every director calls this after a beat
+    completes, so it is the one place that accrues session playtime
+    (record_session_playtime, before the write, so the saved label
+    reflects real playtime) and fires a pending autosave (a
+    checkpoint beat completed since the last save writes the
+    autosave slot too, from the same state). The autosave fires at
+    most once per checkpoint: the flag clears when it fires, and a
+    failed shared save leaves it armed for the next save."""
     path = saved_path()
-    return STATE.save(path) if path else False
+    if not path:
+        return False
+    STATE.record_session_playtime()
+    ok = STATE.save(path)
+    if ok and STATE._autosave_pending:
+        STATE._autosave_pending = False
+        save_to_slot(STATE, "autosave", os.path.dirname(path))
+    return ok
 
 
 def load_shared():

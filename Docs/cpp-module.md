@@ -342,6 +342,23 @@ chapter gate is not met, and never rewrites a fixed point.
   spawned when assigned and driven with the rotor speed, code
   spin as the fallback),
   see `Docs/cpp-mix-ripple-rotor.md`.
+- ECHO-CODE-21: (done in code sprint 21) the director hooks —
+  record_playtime on save (the game mode's session clock:
+  `RecordSessionPlaytime()` accrues real time into the save
+  before `SaveToSlot` / `WritePythonSaveToSlot` write, and the
+  Python directors accrue through `record_session_playtime()`
+  in `save_shared()`; the old per-tick accrual is gone, one
+  path, no double counting), far_trust in available_choices
+  (`dialogue.open_session` takes `far_trust` and offers
+  `available_choices`, all nine directors pass live trust, and
+  the C++ side mirrors the two gates in
+  `UEchoSaveGame::IsTrustGatedChoiceAvailable`), and the
+  autosave checkpoint gap (Trials 4–7 entry beats T4B.1–T7B.1
+  added as checkpoints; the Python firing arms in
+  `complete_beat` and fires in `save_shared()`, the C++ firing
+  is `OnBeatCompleted` / `TriggerAutosaveForBeat` on the
+  21-beat checkpoint table),
+  see `Docs/cpp-director-hooks.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

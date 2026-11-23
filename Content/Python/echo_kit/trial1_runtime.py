@@ -487,7 +487,7 @@ def _tick(dt):
         session = STATE["choice"]
         if session is None:
             raw = TB.DIALOGUE.get(b["id"], [])
-            session = STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response")
+            session = STATE["choice"] = DLG.open_session(b["id"], raw, "tag_text_response", far_trust=GS.get_state().far_trust)
             for line in session.present_lines():
                 _say(w, line, 6.0, (0.85, 0.9, 1.0))
             return

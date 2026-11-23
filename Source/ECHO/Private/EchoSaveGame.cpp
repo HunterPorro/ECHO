@@ -83,3 +83,32 @@ bool UEchoSaveGame::CanEnterS3a() const
 	// game_state.py can_enter_s3a: far_trust >= FAR_TRUST_FOR_S3A.
 	return GetFarTrust() >= FEchoTimelineData::GetFarTrustThreshold();
 }
+
+int32 UEchoSaveGame::GetTrustGateThreshold(FName BeatId, FName ChoiceTag)
+{
+	// dialogue.py TRUST_GATED_CHOICES, copied verbatim:
+	// (Q_HUB_RECRUIT.B5, "speak") needs 2, (Q_HUB_RESCUE.B5,
+	// "lead") needs 3. Everything else is ungated (0). The
+	// two gated beats are quest beats (quest_beats.py DIALOGUE);
+	// no other beat gates an option today.
+	if (BeatId == TEXT("Q_HUB_RECRUIT.B5") && ChoiceTag == TEXT("speak"))
+	{
+		return 2;
+	}
+	if (BeatId == TEXT("Q_HUB_RESCUE.B5") && ChoiceTag == TEXT("lead"))
+	{
+		return 3;
+	}
+	return 0;
+}
+
+bool UEchoSaveGame::IsTrustGatedChoiceAvailable(FName BeatId, FName ChoiceTag) const
+{
+	// dialogue.py available_choices: an option is offered when
+	// it is ungated, or when the save's FAR trust meets its
+	// threshold. Never returns "no choice at all" for a real
+	// beat — the gated option is never the first one, so the
+	// widget always has the ungated option to offer.
+	const int32 Threshold = GetTrustGateThreshold(BeatId, ChoiceTag);
+	return Threshold <= 0 || GetFarTrust() >= Threshold;
+}

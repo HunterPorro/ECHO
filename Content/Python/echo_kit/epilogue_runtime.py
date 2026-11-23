@@ -198,7 +198,7 @@ def _tick(dt):
     if trig[0] == "dialogue":
         if b["trigger"] in entered and STATE["choice"] is None:
             raw = EP.DIALOGUE.get(b["id"], [])
-            session = DLG.open_session(b["id"], raw, "tag_text_response")
+            session = DLG.open_session(b["id"], raw, "tag_text_response", far_trust=GS.get_state().far_trust)
             STATE["choice"] = session
             for line in session.present_lines():
                 _say(w, line, 6.0, color=(0.85, 0.9, 1.0))

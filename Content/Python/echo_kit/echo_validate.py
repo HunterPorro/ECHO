@@ -1517,16 +1517,44 @@ def _save_deep():
     for ch, (beat, _label) in GS.AUTOSAVE_CHECKPOINTS.items():
         check(ch in GS.CHAPTERS, "autosave checkpoint names unknown chapter %s" % ch)
         check(beat in known_beats, "autosave checkpoint %s names unknown beat %s" % (ch, beat))
+    # Trials 4-7 entry checkpoints: one per trial, on its arrival
+    # beat — the same chapter/beat checks, and no beat may appear
+    # in two checkpoint dicts (an entry beat is not a snap-back).
+    for ch, (beat, _label) in GS.AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY.items():
+        check(ch in GS.CHAPTERS, "trial-entry checkpoint names unknown chapter %s" % ch)
+        check(beat in known_beats, "trial-entry checkpoint %s names unknown beat %s" % (ch, beat))
+    _all_checkpoint_beats = (
+        [b for _c, (b, _l) in GS.AUTOSAVE_CHECKPOINTS.items()] +
+        [b for _c, (b, _l) in GS.AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY.items()] +
+        [b for _c, (b, _l) in GS.AUTOSAVE_CHECKPOINTS_RIVERS.items()])
+    check(len(_all_checkpoint_beats) == len(set(_all_checkpoint_beats)),
+          "a beat is an autosave checkpoint twice: %s" % _all_checkpoint_beats)
     check(GS.autosave_due(gs, "B12") and GS.autosave_due(gs, "J17.4"),
           "autosave_due missed a handoff beat")
+    check(all(GS.autosave_due(gs, b) for b in ("T4B.1", "T5B.1", "T6B.1", "T7B.1")),
+          "autosave_due missed a Trials 4-7 entry beat")
     check(not GS.autosave_due(gs, "J12.1"), "autosave_due fired on a non-checkpoint beat")
     done = GS.GameState(chapter="7", timeline_sid="S1")
     done.complete_beat("S04")
     done.complete_beat("B12")
     check([p[0] for p in GS.autosave_points(done)] == ["5", "6"],
           "autosave_points listed the wrong checkpoints: %s" % GS.autosave_points(done))
+    done_entry = GS.GameState(chapter="T4", timeline_sid="S2")
+    done_entry.complete_beat("T4B.1")
+    check([p[0] for p in GS.autosave_points(done_entry)] == ["T4"],
+          "autosave_points missed the Trial 4 entry checkpoint: %s" % GS.autosave_points(done_entry))
     check(GS.autosave_points(GS.GameState()) == [],
           "a fresh save already passed an autosave checkpoint")
+    # Completing a checkpoint beat arms the autosave; completing a
+    # non-checkpoint beat does not. (The firing itself — save_shared
+    # writing the autosave slot — needs the editor's Saved dir, so
+    # it is covered by the C++ validator's contract check, not here.)
+    _armed = GS.GameState()
+    _armed.complete_beat("T5B.1")
+    check(_armed._autosave_pending, "completing T5B.1 did not arm the autosave")
+    _unarmed = GS.GameState()
+    _unarmed.complete_beat("J12.1")
+    check(not _unarmed._autosave_pending, "completing J12.1 armed the autosave")
     # --- save deepening 2 (Nov 21, 2026, sprint 9 of the second 10):
     # named save slots, backup rotation, playtime tracking, Rivers
     # autosave checkpoints. The slot contract lives in game_state
@@ -1617,6 +1645,20 @@ def _save_deep():
     check(pt.record_playtime(60) == 180, "record_playtime(60) is not 180")
     check(pt.record_playtime(-30) == 180, "negative playtime was not ignored")
     check(pt.record_playtime("not a number") == 180, "non-numeric playtime was not ignored")
+    # Session playtime: accrues the elapsed session time and restarts
+    # the clock, so a second call at once accrues ~0 and no minute is
+    # ever counted twice. The clock is forced back 120 s here instead
+    # of sleeping — the validator must stay fast and deterministic.
+    _sess = GS.GameState()
+    _sess._session_started = _sess._session_started - 120.0
+    check(abs(_sess.record_session_playtime() - 120.0) < 0.5,
+          "record_session_playtime did not accrue the session: %s" % _sess.playtime_seconds)
+    check(abs(_sess.record_session_playtime() - 120.0) < 0.5,
+          "a second record_session_playtime accrued time twice: %s" % _sess.playtime_seconds)
+    # A save written after the accrual carries the accrued playtime.
+    _sess.save(path)
+    check(abs(GS.GameState.load(path).playtime_seconds - 120.0) < 0.5,
+          "playtime did not survive save/load after a session accrual")
     check(pt.save(path), "a save with playtime did not write")
     check(abs(GS.GameState.load(path).playtime_seconds - 180) < 0.01,
           "playtime did not survive save/load")
@@ -4769,6 +4811,17 @@ def _lab_far_deep2():
         check(tag in [c["tag"] for c in high],
               "%s/%s not offered at trust %d" % (bid, tag, need))
         check(need <= max_trust, "%s gate %d exceeds max FAR trust %d" % (bid, need, max_trust))
+        # The same gate through the directors' entry point:
+        # open_session hides the gated option at trust 0 and shows
+        # it at the threshold — the session never offers a pick the
+        # player has not earned.
+        low_session = DLG.open_session(bid, QB.DIALOGUE[bid], "tag_text_response", far_trust=0)
+        check(tag not in [c["tag"] for c in low_session.choices],
+              "open_session offered %s/%s at trust 0" % (bid, tag))
+        check(len(low_session.choices) >= 1, "open_session offered no choice at trust 0 for %s" % bid)
+        high_session = DLG.open_session(bid, QB.DIALOGUE[bid], "tag_text_response", far_trust=need)
+        check(tag in [c["tag"] for c in high_session.choices],
+              "open_session hid %s/%s at trust %d" % (bid, tag, need))
     # The new lab raises trust by exactly 1 (the +2 quests are
     # RADIO / CONVOY / WALL only) — the S3a gate still needs 3.
     check(Q.far_trust(["Q_LAB_SEWER"]) == 1, "Q_LAB_SEWER gives the wrong FAR trust")

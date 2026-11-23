@@ -3474,6 +3474,212 @@ def validate_mix_ripple_rotor_classes():
               "TODO (ECHO-CODE-20)")
 
 
+def validate_director_hooks_classes():
+    """Code sprint 21: record_playtime on save + far_trust in
+    available_choices + the autosave checkpoint gap (ECHO-CODE-21).
+
+    Checks the Python side (the session clock and its accrual, the
+    autosave-pending arm, the trial-entry checkpoints, open_session
+    gating through the directors' entry point), the C++ side (the
+    game mode's session clock + RecordSessionPlaytime on both save
+    paths, the autosave checkpoint table against the Python
+    directors, the trust-gate mirror against dialogue.py), the
+    doc, and the closed-ticket check (no TODO (ECHO-CODE-21) in
+    Source or the new doc).
+    """
+    gm_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    gm_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    save_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveGame.h")
+    save_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveGame.cpp")
+    gs_py = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit", "game_state.py")
+    dlg_py = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit", "dialogue.py")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-director-hooks.md")
+
+    for path in (gm_h, gm_cpp, save_h, save_cpp, gs_py, dlg_py, doc):
+        check(os.path.exists(path), "missing director-hooks file %s" % path)
+
+    # 1. The Python side: the session clock, the accrual, the
+    # autosave arm, the trial-entry checkpoints.
+    if os.path.exists(gs_py):
+        text = read_text(gs_py)
+        for name in ("AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY",
+                     "record_session_playtime",
+                     "_session_started", "_autosave_pending",
+                     "import time"):
+            check(name in text,
+                  "game_state.py must carry %s" % name)
+        check("STATE.record_session_playtime()" in text,
+              "save_shared must accrue the session playtime before writing")
+        check('save_to_slot(STATE, "autosave"' in text,
+              "save_shared must fire a pending autosave into the autosave slot")
+
+    # Test hook 1: a save written after a playtime accrual carries
+    # the accrued playtime — via the session clock (forced back
+    # 120 s, no sleeping) and through save/load.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import game_state as _GS
+        _sess = _GS.GameState()
+        _sess._session_started = _sess._session_started - 120.0
+        _total = _sess.record_session_playtime()
+        check(abs(_total - 120.0) < 0.5,
+              "director hook: record_session_playtime accrued %s, expected ~120" % _total)
+        check(abs(_sess.record_session_playtime() - 120.0) < 0.5,
+              "director hook: a second record_session_playtime accrued time twice")
+        import tempfile
+        _path = os.path.join(tempfile.mkdtemp(), "ECHO_hook_save.json")
+        _sess.save(_path)
+        check(abs(_GS.GameState.load(_path).playtime_seconds - 120.0) < 0.5,
+              "director hook: a save written after the accrual did not carry it")
+        # Test hook 2: the Trials 4-7 entry beats each trigger an
+        # autosave — due on the beat, armed on completion.
+        for _beat in ("T4B.1", "T5B.1", "T6B.1", "T7B.1"):
+            check(_GS.autosave_due(_GS.GameState(), _beat),
+                  "director hook: %s is not an autosave checkpoint" % _beat)
+            _armed = _GS.GameState()
+            _armed.complete_beat(_beat)
+            check(_armed._autosave_pending,
+                  "director hook: completing %s did not arm the autosave" % _beat)
+        _unarmed = _GS.GameState()
+        _unarmed.complete_beat("J12.1")
+        check(not _unarmed._autosave_pending,
+              "director hook: a non-checkpoint beat armed the autosave")
+    except ImportError as exc:
+        check(False, "director hook: cannot import echo_kit.game_state: %s" % exc)
+
+    # 2. The Python side: open_session gates through
+    # available_choices, and every director passes live trust.
+    if os.path.exists(dlg_py):
+        text = read_text(dlg_py)
+        check("choices = available_choices(beat_id, raw, order, far_trust)" in text,
+              "dialogue.open_session must offer available_choices, not normalize_choices")
+        check("def open_session(beat_id, raw, order, far_trust=0" in text,
+              "dialogue.open_session must take a far_trust parameter")
+    for _runtime in ("intro_runtime", "trial1_runtime", "trials_runtime",
+                     "josh_runtime", "quest_runtime", "anchors_runtime",
+                     "historic_runtime", "rivers_runtime", "epilogue_runtime"):
+        _path = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit", _runtime + ".py")
+        if os.path.exists(_path):
+            check("far_trust=GS.get_state().far_trust" in read_text(_path),
+                  "%s must pass live FAR trust to open_session" % _runtime)
+
+    # Test hook 3: a choice list at low far_trust excludes the
+    # gated choices — through the directors' entry point, both
+    # sides of each gate.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import dialogue as _DLG
+        from echo_kit import quest_beats as _QB
+        for (_bid, _tag), _need in sorted(_DLG.TRUST_GATED_CHOICES.items()):
+            _low = _DLG.open_session(_bid, _QB.DIALOGUE[_bid], "tag_text_response", far_trust=0)
+            check(_tag not in [c["tag"] for c in _low.choices],
+                  "director hook: open_session offered %s/%s at trust 0" % (_bid, _tag))
+            check(len(_low.choices) >= 1,
+                  "director hook: open_session offered no choice at trust 0 for %s" % _bid)
+            _high = _DLG.open_session(_bid, _QB.DIALOGUE[_bid], "tag_text_response", far_trust=_need)
+            check(_tag in [c["tag"] for c in _high.choices],
+                  "director hook: open_session hid %s/%s at trust %d" % (_bid, _tag, _need))
+    except ImportError as exc:
+        check(False, "director hook: cannot import echo_kit.dialogue: %s" % exc)
+
+    # 3. The C++ side: the game mode's session clock and the
+    # record-on-save wiring. Tick must NOT accrue playtime any
+    # more — one accrual path, no double counting.
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("RecordSessionPlaytime", "IsAutosaveCheckpointBeat",
+                     "TriggerAutosaveForBeat", "OnBeatCompleted",
+                     "SessionPlaytimeStartSeconds",
+                     "ResetSessionPlaytimeClock"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("AddPlaytime(DeltaTime)" not in text,
+              "EchoGameMode.cpp must not accrue playtime per tick any more")
+        check("RecordSessionPlaytime();" in text,
+              "EchoGameMode.cpp must call RecordSessionPlaytime on the save path")
+        check('#include "HAL/PlatformTime.h"' in text,
+              "EchoGameMode.cpp must include HAL/PlatformTime.h for the session clock")
+        check("FPlatformTime::Seconds()" in text,
+              "EchoGameMode.cpp must read the session clock from FPlatformTime::Seconds()")
+        check('SaveToSlot(TEXT("autosave"))' in text,
+              "TriggerAutosaveForBeat must write the autosave slot through SaveToSlot")
+        check("CurrentSave->MarkBeatComplete(BeatId)" in text,
+              "OnBeatCompleted must mark the beat complete on the save")
+        # The C++ checkpoint table is the Python directors' three
+        # checkpoint dicts, copied verbatim — the generated set is
+        # the arbiter, and any drift fails here.
+        try:
+            sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+            from echo_kit import game_state as _GS2
+            _py_beats = ({b for _c, (b, _l) in _GS2.AUTOSAVE_CHECKPOINTS.items()} |
+                         {b for _c, (b, _l) in _GS2.AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY.items()} |
+                         {b for _c, (b, _l) in _GS2.AUTOSAVE_CHECKPOINTS_RIVERS.items()})
+            check(len(_py_beats) == 21,
+                  "director hook: expected 21 Python checkpoint beats, found %d" % len(_py_beats))
+            for _beat in sorted(_py_beats):
+                check('TEXT("%s")' % _beat in text,
+                      "EchoGameMode.cpp checkpoint table is missing %s" % _beat)
+            _cpp_beats = set(re.findall(r'TEXT\("((?:S04|B12|T\dB\.\d+|J\d+\.\d+|RV\dB\.\d+))"\)', text))
+            check(_cpp_beats == _py_beats,
+                  "director hook: the C++ checkpoint table drifted from the Python directors: %s"
+                  % sorted(_cpp_beats ^ _py_beats))
+        except ImportError as exc:
+            check(False, "director hook: cannot import echo_kit.game_state: %s" % exc)
+
+    # 4. The C++ side: the trust-gate mirror on the save. The
+    # thresholds are dialogue.py's — the generated table is the
+    # arbiter, and any drift fails here.
+    if os.path.exists(save_h):
+        text = read_text(save_h)
+        for name in ("GetTrustGateThreshold", "IsTrustGatedChoiceAvailable"):
+            check(name in text,
+                  "EchoSaveGame.h must declare %s" % name)
+    if os.path.exists(save_cpp):
+        text = read_text(save_cpp)
+        try:
+            sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+            from echo_kit import dialogue as _DLG2
+            for (_bid, _tag), _need in sorted(_DLG2.TRUST_GATED_CHOICES.items()):
+                check('TEXT("%s")' % _bid in text and 'TEXT("%s")' % _tag in text,
+                      "EchoSaveGame.cpp must mirror the %s/%s gate" % (_bid, _tag))
+                check("return %d;" % _need in text,
+                      "EchoSaveGame.cpp must mirror the %s/%s threshold %d" % (_bid, _tag, _need))
+        except ImportError as exc:
+            check(False, "director hook: cannot import echo_kit.dialogue: %s" % exc)
+
+    # 5. The doc: the three pieces, the exact Python rules, and
+    # the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-21", "RecordSessionPlaytime",
+                     "IsTrustGatedChoiceAvailable",
+                     "IsAutosaveCheckpointBeat", "TriggerAutosaveForBeat",
+                     "OnBeatCompleted", "AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY",
+                     "T4B.1", "WBP_DialogueChoice", "M_SightOutline",
+                     "P_Smoke", "NS_Smoke", "M_EnemyFall", "M_ECHO_Mix",
+                     "M_RippleTear", "NS_RotorWash",
+                     "Unreal toolchain on the VM"):
+            check(item in text,
+                  "cpp-director-hooks.md must cover %s" % item)
+
+    # 6. The ticket is closed: no TODO (ECHO-CODE-21) may
+    # remain in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-21)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-21)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-21)" not in read_text(doc),
+              "cpp-director-hooks.md must not still carry "
+              "TODO (ECHO-CODE-21)")
+
+
 def validate_compile_readiness_audit():
     """Code sprint 19: the full-module compile-readiness audit
     (ECHO-CODE-19).
@@ -3648,6 +3854,7 @@ def main():
     validate_destruction_vehicles_classes()
     validate_compile_readiness_audit()
     validate_mix_ripple_rotor_classes()
+    validate_director_hooks_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

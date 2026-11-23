@@ -153,4 +153,29 @@ public:
 	// can_enter_s3a): FAR trust >= 3 (quests.py FAR_TRUST_FOR_S3A).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
 	bool CanEnterS3a() const;
+
+	// -- Trust-gated dialogue choices (ECHO-CODE-21) ------------------
+	// Mirrors dialogue.py TRUST_GATED_CHOICES / available_choices:
+	// a (beat, option-tag) pair needs a minimum FAR trust to be
+	// offered at all. The gated option is always the SECOND
+	// option, never the only one, so a low-trust player still
+	// gets a real choice — the dialogue widget (WBP_DialogueChoice,
+	// still a designer step) asks per option and hides the ones
+	// this returns false for; it never hides the first option.
+	// There is no C++ dialogue director yet, so this is the
+	// surface the widget reads — the choice list itself still
+	// lives in the Python directors (dialogue.py DIALOGUE).
+
+	// The minimum FAR trust to offer (BeatId, ChoiceTag), or 0
+	// when the option is not gated. The table is copied verbatim
+	// from dialogue.py TRUST_GATED_CHOICES — if Python changes a
+	// threshold, this table is wrong and must be re-mirrored.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	static int32 GetTrustGateThreshold(FName BeatId, FName ChoiceTag);
+
+	// True when (BeatId, ChoiceTag) may be offered to this save:
+	// ungated options are always offered; a gated option is
+	// offered only when GetFarTrust() >= its threshold.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	bool IsTrustGatedChoiceAvailable(FName BeatId, FName ChoiceTag) const;
 };

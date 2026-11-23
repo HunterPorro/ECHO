@@ -446,7 +446,7 @@ def _tick(dt):
         if b["trigger"] in entered and STATE["choice"] is None:
             raw = JB.DIALOGUE.get(b["id"], [])
             timed = (trig[5] or {}).get("timed")
-            session = DLG.open_session(b["id"], raw, "tag_text_response")
+            session = DLG.open_session(b["id"], raw, "tag_text_response", far_trust=GS.get_state().far_trust)
             if timed:
                 session.timed_seconds = float(timed)
             STATE["choice"] = session

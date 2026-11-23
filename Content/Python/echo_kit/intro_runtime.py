@@ -476,7 +476,7 @@ def _tick(dt):
         session = STATE["choice"]
         if session is None:
             raw = IB.DIALOGUE.get(b["id"], [])
-            session = STATE["choice"] = DLG.open_session(b["id"], raw, "text_response_tag")
+            session = STATE["choice"] = DLG.open_session(b["id"], raw, "text_response_tag", far_trust=GS.get_state().far_trust)
             for line in session.present_lines():
                 _say(w, line, 6.0, color=(0.85, 0.9, 1.0))
             return

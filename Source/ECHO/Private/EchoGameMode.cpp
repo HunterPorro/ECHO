@@ -17,6 +17,7 @@
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 
 AEchoGameMode::AEchoGameMode()
@@ -79,19 +80,17 @@ void AEchoGameMode::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// Playtime accrues while a save is loaded (game_state.py
-	// record_playtime, called on save there; here it accrues live so
-	// a crash still leaves the last written total close to true).
+	// Headache recovery (ECHO-CODE-3) — the only thing Tick
+	// accrues now. Playtime used to accrue here too (one
+	// DeltaTime per tick), but that stopped while the game was
+	// paused and never matched the Python rule
+	// (record_playtime, called on save); since ECHO-CODE-21
+	// the session clock accrues it on save instead
+	// (RecordSessionPlaytime, called by SaveToSlot), so Tick
+	// no longer touches playtime at all — one accrual path,
+	// no double counting.
 	if (CurrentSave && DeltaTime > 0.0f)
 	{
-		CurrentSave->AddPlaytime(DeltaTime);
-
-		// Headache recovery (ECHO-CODE-3): the meter drains back
-		// slowly, but only out of danger — not while Timeline Sight
-		// is held (it is draining the meter) and not while an
-		// encounter is active. AddHeadache clamps at 0, so a
-		// negative amount is a recovery. A meter at 100 still
-		// needs ~100 s of calm play to clear at the default rate.
 		if (CurrentSave->Headache > 0.0f && !IsInDanger() && !IsTimelineSightActive())
 		{
 			CurrentSave->AddHeadache(-HeadacheRecoveryRate * DeltaTime);
@@ -255,6 +254,78 @@ UEchoSaveGame* AEchoGameMode::CreateFreshSave()
 void AEchoGameMode::StartNewGame()
 {
 	CurrentSave = CreateFreshSave();
+	ResetSessionPlaytimeClock();
+}
+
+void AEchoGameMode::RecordSessionPlaytime()
+{
+	if (!CurrentSave)
+	{
+		return;
+	}
+	const double NowSeconds = FPlatformTime::Seconds();
+	if (SessionPlaytimeStartSeconds <= 0.0)
+	{
+		// No session started yet — start the clock, accrue nothing.
+		SessionPlaytimeStartSeconds = NowSeconds;
+		return;
+	}
+	// game_state.py record_playtime, same rules: AddPlaytime
+	// ignores a negative or zero elapsed time, and the total
+	// never goes backwards. The clock restarts here, so the
+	// next record accrues only the time since this one.
+	CurrentSave->AddPlaytime(static_cast<float>(NowSeconds - SessionPlaytimeStartSeconds));
+	SessionPlaytimeStartSeconds = NowSeconds;
+}
+
+void AEchoGameMode::ResetSessionPlaytimeClock()
+{
+	SessionPlaytimeStartSeconds = FPlatformTime::Seconds();
+}
+
+bool AEchoGameMode::IsAutosaveCheckpointBeat(FName BeatId)
+{
+	// game_state.py AUTOSAVE_CHECKPOINTS +
+	// AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY +
+	// AUTOSAVE_CHECKPOINTS_RIVERS, copied verbatim. If Python
+	// adds, renames, or removes a checkpoint, this table is
+	// wrong and must be re-mirrored (cpp_validate.py compares
+	// the two sets and fails on any drift).
+	static const TSet<FName> CheckpointBeats = {
+		// Handoff checkpoints (AUTOSAVE_CHECKPOINTS).
+		TEXT("S04"), TEXT("B12"), TEXT("T2B.12"), TEXT("T3B.12"),
+		TEXT("T4B.7"), TEXT("T5B.7"), TEXT("T6B.7"), TEXT("T7B.7"),
+		TEXT("J17.4"), TEXT("J19.4"),
+		// Trials 4-7 entry checkpoints
+		// (AUTOSAVE_CHECKPOINTS_TRIAL_ENTRY, ECHO-CODE-21).
+		TEXT("T4B.1"), TEXT("T5B.1"), TEXT("T6B.1"), TEXT("T7B.1"),
+		// Rivers interlude return checkpoints
+		// (AUTOSAVE_CHECKPOINTS_RIVERS).
+		TEXT("RV1B.7"), TEXT("RV2B.7"), TEXT("RV3B.7"), TEXT("RV4B.7"),
+		TEXT("RV5B.8"), TEXT("RV6B.8"), TEXT("RV7B.8")
+	};
+	return CheckpointBeats.Contains(BeatId);
+}
+
+bool AEchoGameMode::TriggerAutosaveForBeat(FName BeatId)
+{
+	if (!IsAutosaveCheckpointBeat(BeatId))
+	{
+		return false;
+	}
+	// SaveToSlot records the session playtime first, so the
+	// autosave's label carries the real playtime too.
+	return SaveToSlot(TEXT("autosave"));
+}
+
+void AEchoGameMode::OnBeatCompleted(FName BeatId)
+{
+	if (!CurrentSave)
+	{
+		return;
+	}
+	CurrentSave->MarkBeatComplete(BeatId);
+	TriggerAutosaveForBeat(BeatId);
 }
 
 bool AEchoGameMode::LoadSaveFromSlot(const FString& SlotName, int32 UserIndex)
@@ -269,6 +340,7 @@ bool AEchoGameMode::LoadSaveFromSlot(const FString& SlotName, int32 UserIndex)
 		// falling back through the backup chain to a fresh state.
 		UE_LOG(LogTemp, Warning, TEXT("ECHO: no usable save in slot '%s'; starting fresh."), *SlotName);
 		CurrentSave = CreateFreshSave();
+		ResetSessionPlaytimeClock();
 		return false;
 	}
 
@@ -280,11 +352,13 @@ bool AEchoGameMode::LoadSaveFromSlot(const FString& SlotName, int32 UserIndex)
 		UE_LOG(LogTemp, Warning, TEXT("ECHO: save in slot '%s' is version %d, newer than this build (%d); starting fresh."),
 			*SlotName, EchoSave->SaveFileVersion, UEchoSaveGame::SaveVersion);
 		CurrentSave = CreateFreshSave();
+		ResetSessionPlaytimeClock();
 		return false;
 	}
 
 	CurrentSave = EchoSave;
 	CurrentSave->SlotName = SlotName;
+	ResetSessionPlaytimeClock();
 	return true;
 }
 
@@ -295,6 +369,13 @@ bool AEchoGameMode::SaveToSlot(const FString& SlotName, int32 UserIndex)
 		return false;
 	}
 
+	// Record the session playtime BEFORE building the label
+	// (ECHO-CODE-21): the label is built from the live fields,
+	// so recording first is what makes it reflect real
+	// playtime. Recording here — the one place every save goes
+	// through — also covers QuickSave, the save menu, autosaves
+	// (TriggerAutosaveForBeat), and AdoptLoadedSave.
+	RecordSessionPlaytime();
 	CurrentSave->SlotName = SlotName;
 	CurrentSave->SlotLabel = CurrentSave->BuildSlotLabel();
 	const bool bSaved = UGameplayStatics::SaveGameToSlot(CurrentSave, SlotName, UserIndex);
@@ -326,6 +407,10 @@ bool AEchoGameMode::AdoptLoadedSave(UEchoSaveGame* LoadedSave, const FString& Sl
 	}
 	CurrentSave = LoadedSave;
 	CurrentSave->SlotName = SlotName;
+	// Restart the session clock on the ADOPTED save, before
+	// SaveToSlot records: the time played on the save this one
+	// replaces must not accrue into it.
+	ResetSessionPlaytimeClock();
 	CurrentSave->SlotLabel = CurrentSave->BuildSlotLabel();
 
 	// Persist it through SaveToSlot, so the USaveGame slot and
@@ -530,6 +615,12 @@ bool AEchoGameMode::WritePythonSaveToSlot(const FString& SlotName)
 		UE_LOG(LogTemp, Warning, TEXT("ECHO: unknown save slot '%s' — refusing to write a Python save."), *SlotName);
 		return false;
 	}
+	// The C++ save writer path records the session playtime
+	// too (ECHO-CODE-21): WritePythonSave builds the Python
+	// label from the live fields, so recording first is what
+	// makes the exported file's label and playtime_seconds
+	// reflect real playtime.
+	RecordSessionPlaytime();
 	// The Python directors read this exact path (SLOT_FILENAMES).
 	return UEchoSaveLoader::WritePythonSaveToFile(CurrentSave, UEchoSaveMenu::GetSlotFilePath(SlotName));
 }
