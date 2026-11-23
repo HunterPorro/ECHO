@@ -6506,3 +6506,142 @@ assets and create the 108 Material Instances; run the 12 Blender
 scripts and import the FBX props; MetaHumans, Echo car mesh, weapon
 meshes, NPC Blueprints, UMG save-slot screens, VO recording.
 Everything in "Still needs the laptop" from §85 still stands.
+
+## §88 — Code sprint 4: save converter (ECHO-CODE-4, Nov 22, 2026)
+
+Hunter asked for more real code, not scripting. Sprints 1–3 built
+the core module, combat, and enemy AI; this sprint bridges the two
+save worlds: the Python directors' JSON save (save v6) and the C++
+USaveGame. Written and validator-checked, NOT compiled (no Unreal
+toolchain on this VM). Full doc: `Docs/cpp-save-converter.md`.
+
+**New files:**
+- `Content/Python/echo_kit/save_convert.py` — the converter:
+  `python_to_ue(d, slot)` / `ue_to_python(d)` / `round_trip(d)` /
+  `validate_ue_dict(d)` / `build_sample_save()` /
+  `validate_round_trip()` / `convert_file()` + CLI (`--to-ue`,
+  `--to-python`, `--round-trip`, `--sample`, `--slot`).
+- `Source/ECHO/Public/EchoSaveLoader.h` +
+  `Private/EchoSaveLoader.cpp` — `UEchoSaveLoader`, a UObject with
+  static functions only: `LoadFromJsonString` / `SaveToJsonString` /
+  `LoadFromFile` / `SaveToFile` / `ValidateJsonString` /
+  `IsValidSlotName`.
+- `Docs/cpp-save-converter.md` — the field map, both directions,
+  the round-trip test, and what each side ignores.
+
+**Edited:** `Source/ECHO/ECHO.Build.cs` (adds the `Json` module —
+FJsonObject / FJsonSerializer — and updates the module comment),
+`Content/Python/echo_kit/cpp_validate.py` (new
+`validate_save_converter()` + round-trip hook, `REQUIRED_MODULES`
+gains `Json`), `Docs/cpp-module.md` (ECHO-CODE-4 done; the "No
+converter exists yet" note updated), `Docs/UNREAL-BUILD-GUIDE.md`
+(header: 85 local commits / code sprint 4),
+`Docs/GROK-HANDOFF.md` (C++ line lists all four sprints),
+`Content/Python/echo_kit/echo_validate.py` (audit-13/14 pins:
+"84 local commits" → 85, "code sprint 3" → "code sprint 4").
+
+**The two formats:** the Python save (`game_state.to_dict`) and
+the UE JSON use the SAME keys (save_version, chapter, timeline_sid,
+completed_beats, choices, quests_done, erased_log, flags, headache,
+playtime_seconds, dialogue_log, ngplus, ngplus_cycles,
+ngplus_chapters, label, checksum) plus `slot_name` on the UE side.
+Four UE-only fields are DERIVED on the Python side, so the
+converter computes them going Python -> UE and drops them going
+back (the directors re-derive them on demand):
+ending_lenses_earned (`epilogue.ending_for`), trial_progress
+(beats counted per trial: T1 = B01..B12, T2..T7 = T2B..T7B),
+anchor_progress (A2 = A2B., A3 = A3B., A4 = A4B.), scrip
+(`hub_economy.PAYOUTS` summed over completed quests — scrip
+EARNED, not the current balance, because the Python save records
+no spending).
+
+**Honest correction to the sprint brief, found by reading the
+code:** the brief said the Python save includes lenses, trial /
+anchor progress, and scrip. It does not — `GameState.to_dict()`
+serialises none of those (lenses are derived by `epilogue.py`,
+trial/anchor progress is not stored anywhere in Python, scrip has
+no stored balance in `game_state.py`). The converter derives all
+four from the stored fields instead, and the doc says so plainly.
+There is no `save_system.py` in the kit (the brief named it); the
+save logic lives in `game_state.py`.
+
+**Rules both directions share (tolerant load):** a save NEWER than
+version 6 is REFUSED, never a crash (same rule as
+`AEchoGameMode::LoadSaveFromSlot`); a bad checksum on the Python
+side is refused the same way; unknown chapters / states fall back
+to the prologue (P / S0); headache is clamped 0..100; missing
+fields get defaults. The label is a derived field, not
+round-tripped (Python "Chapter 12 — S3 — 6h 12m" vs C++ "Ch. 12 —
+S3 — 6h 12m"); the checksum is per-format, recomputed on every
+conversion.
+
+**The checksum asymmetry, stated plainly:** the Python checksum is
+SHA-256, which is not in UE's public crypto API, so the C++ loader
+reads the checksum but does NOT verify it — the Python converter
+verifies it before writing UE JSON, and the loader validates
+structure instead (version, chapter, state, ranges, types). A UE
+JSON written by the loader carries NO checksum field; the
+converter adds one when converting back.
+
+**Bugs found and fixed before commit:**
+- The `--sample` CLI flag took its output path as `src`, not
+  `dst` — the sample branch read `args.dst` (None) and died.
+  Fixed to use `args.src`.
+- My first `ValidateJsonString` had a dead block calling
+  `TryGetStringField` with a `TArray<FString>&` out parameter,
+  which cannot compile, and list-field checks that could not fire
+  (a non-array field made `TryGetArrayField` return false instead
+  of raising the error). Rewrote the section: `HasField` + failed
+  `TryGetArrayField` = error, plus per-element string checks.
+- `Save->Choices[Key]` and `Map[Key]` on const TMaps do not
+  compile (`operator[]` is non-const) — switched to `Find()`.
+- `TJsonReaderFactory<>::Create` / `TJsonWriterFactory<>::Create`
+  need the explicit `TCHAR` template argument.
+
+**Validator:** cpp_validate.py gains `validate_save_converter()`
+(loader declarations, FJsonSerializer use, newer-version refusal,
+`StateFromString` mapping, `GetTransientPackage`, FFileHelper
+file functions, no-checksum note, `Json` in Build.cs, the
+converter doc) plus the round-trip hook
+(`save_convert.validate_round_trip` — zero diffs, UE dict valid,
+T1 = 12, T2 = 5, A2 = 3, scrip = 70, eight lenses incl.
+`quiet_return`). Brace/paren balance checked on both new C++ files
+(all 0). The round-trip was also run by hand on a sample save
+(`--sample` / `--to-ue` / `--round-trip`): PASSED; the refusal
+paths were tested live (v7 refused, bad checksum refused,
+unknown chapter -> P, UE -> Python drops the derived fields and
+recomputes a valid label + checksum).
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 98 patrol routes, 520 QA cases all NOT RUN
+(except 2 BLOCKED open-decision rows). C++ module now 18 headers /
+18 sources (17 sprint 1–3 + EchoSaveLoader).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new save-converter section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run 0 failures; audit6 0 FIX / 18 notes. Brace/paren balance
+checked on all new C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 10 lines in
+`Docs/cpp-save-converter.md`; try the round-trip in the editor
+(convert a Python save, `UEchoSaveLoader::LoadFromFile`, adopt as
+`CurrentSave`, check chapter / state / beats / trial progress in
+the Output Log); push all 85 local commits from his laptop (the
+Nov 22 487 MB bundle covers only through 831bb2b — a fresh bundle
+is due after the eighth batch, on his go); play the QA cases in PIE
+(all NOT RUN); import the 108 sourced assets and create the 108
+Material Instances; run the 12 Blender scripts and import the FBX
+props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints,
+UMG save-slot screens, VO recording. Everything in "Still needs
+the laptop" from §87 still stands.

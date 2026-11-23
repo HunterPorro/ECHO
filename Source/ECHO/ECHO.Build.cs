@@ -3,10 +3,12 @@
 // This is the first real C++ in the project. Everything before it was
 // Python directors (data + scripting) driving the stock Third Person
 // Blueprint. This module owns the gameplay code: character movement,
-// interaction, the game mode / timeline state machine, the C++ save,
+// interaction, the game mode / timeline state machine, the C++ save
+// and its JSON loader (code sprint 4 — see Docs/cpp-save-converter.md),
 // the time-travel manager, and combat (code sprint 2 — see
-// Docs/cpp-combat.md). AI patrols and cinematics stay Python
-// directors until later code sprints (see Docs/cpp-module.md).
+// Docs/cpp-combat.md). Enemy AI is in C++ too (code sprint 3 — see
+// Docs/cpp-ai.md); cinematics stay Python directors until later code
+// sprints (see Docs/cpp-module.md).
 
 using UnrealBuildTool;
 
@@ -25,7 +27,8 @@ public class ECHO : ModuleRules
 			"EnhancedInput",
 			"GameplayTasks",
 			"AIModule",
-			"UMG"
+			"UMG",
+			"Json"
 		});
 
 		// No private-only dependencies yet. Slate/SlateCore get added

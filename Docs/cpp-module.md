@@ -75,6 +75,17 @@ the author is least sure about.
   They describe the same campaign with the same field/slot names on
   purpose, so a converter is writable — that is a later sprint.
 
+  **Update (code sprint 4): the converter now exists** — see
+  `Docs/cpp-save-converter.md`. `save_convert.py` converts a Python
+  save v6 JSON to UE JSON and back (round-trip clean), and
+  `UEchoSaveLoader` loads / writes / validates the UE JSON in C++.
+  A Python save still does not load into this class directly (the
+  loader reads the UE JSON form, not the Python file), and a C++
+  slot still does not load into the Python directors directly (the
+  converter is the way back). The Python checksum is SHA-256, which
+  UE cannot verify — the converter checks it, the loader validates
+  structure instead.
+
 ### ATimeTravelManager
 - `CanShiftTo` validates: known state, forward in the story order,
   chapter gate met (S1→6b, S1a→6c, S1b→7, S2→8, S2a→T5, S3→12,
@@ -177,7 +188,15 @@ else if the first build fails:
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation, cover/lean.
-- The Python JSON save <-> C++ USaveGame converter.
+- The Python JSON save <-> C++ USaveGame converter. The save
+  converter is done (code sprint 4 — see
+  `Docs/cpp-save-converter.md`): `save_convert.py` converts a
+  save v6 JSON to UE JSON and back (round-trip clean on a sample
+  save), and `UEchoSaveLoader` loads / writes / validates the UE
+  JSON in C++. The Python checksum is SHA-256, which UE cannot
+  verify — the converter checks it, the loader validates
+  structure instead. A UE JSON written by the loader carries no
+  checksum; the converter adds one going back.
 - The full mantle vault (detection only in this sprint).
 
 ## Open decisions (unchanged by this sprint)
@@ -195,8 +214,9 @@ chapter gate is not met, and never rewrites a fixed point.
   move onto the ledge (`AEchoCharacter::TryMantle`).
 - ECHO-CODE-3: beat-level time-travel gate from `CompletedBeats`
   (`ATimeTravelManager::CanShiftTo`).
-- ECHO-CODE-4: (next sprint candidate) Python JSON save <-> C++
-  USaveGame converter.
+- ECHO-CODE-4: (done in code sprint 4) Python JSON save <-> C++
+  USaveGame converter — `save_convert.py` + `UEchoSaveLoader`,
+  see `Docs/cpp-save-converter.md`.
 - ECHO-CODE-5: enemy AI pawn class + patrol movement + tool effects
   on the encounter director. The pawn and the patrols are done in
   code sprint 3 (`AEchoEnemy`, `UEchoPatrolComponent`,

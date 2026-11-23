@@ -30,6 +30,15 @@ What it checks:
      the director is wired (PatrolRouteId, stimulus record,
      per-enemy getters), and Docs/cpp-ai.md documents the three
      classes.
+ 10. (Code sprint 4) The save converter exists in both halves: the
+     Python converter (save_convert.py) converts a save v6 JSON to
+     UE JSON and back, with a clean round-trip on a sample save
+     (derived lenses / trial / anchor progress / scrip checked
+     against the live sources), and the C++ loader
+     (UEchoSaveLoader) declares the load / save / validate
+     functions, uses the Json module (added to ECHO.Build.cs), and
+     Docs/cpp-save-converter.md documents the field map and the
+     round-trip.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -47,7 +56,8 @@ UPROJECT = os.path.join(REPO_ROOT, "ECHO.uproject")
 
 # Modules the C++ code actually #includes from (Build.cs must list them).
 REQUIRED_MODULES = ["Core", "CoreUObject", "Engine", "InputCore",
-                    "EnhancedInput", "GameplayTasks", "AIModule", "UMG"]
+                    "EnhancedInput", "GameplayTasks", "AIModule", "UMG",
+                    "Json"]
 
 # A TODO without a ticket reference is a promise nobody can find again.
 TODO_RE = re.compile(r"TODO(?!\s*\(ECHO-CODE-\d+\))")
@@ -402,6 +412,97 @@ def validate_ai_classes():
               "Docs/cpp-ai.md must say the C++ is NOT compiled")
 
 
+def validate_save_converter():
+    """Code sprint 4: the save converter exists in both halves.
+
+    Checks the Python converter (field map, both directions, the
+    round-trip test on the sample save with derived fields checked
+    against the live sources), the C++ loader class (declarations,
+    tolerant-load refusal, Json includes, file functions), the Json
+    module in ECHO.Build.cs, and the converter doc. It runs the
+    round-trip hook (save_convert.validate_round_trip) — the one
+    place in this validator that executes converter logic instead
+    of only reading files.
+    """
+    converter = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit",
+                             "save_convert.py")
+    loader_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveLoader.h")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveLoader.cpp")
+    build_cs = os.path.join(SOURCE_DIR, "ECHO.Build.cs")
+
+    for path in (converter, loader_h, loader_cpp, build_cs):
+        check(os.path.exists(path), "missing save-converter file %s" % path)
+
+    if os.path.exists(converter):
+        text = read_text(converter)
+        for fn in ("def python_to_ue", "def ue_to_python", "def round_trip",
+                   "def validate_ue_dict", "def build_sample_save",
+                   "def validate_round_trip", "def convert_file"):
+            check(fn in text,
+                  "save_convert.py must define %s" % fn)
+        for field in ("ending_lenses_earned", "trial_progress",
+                      "anchor_progress", "scrip"):
+            check('"%s"' % field in text,
+                  "save_convert.py must handle derived field %s" % field)
+        check("SAVE_VERSION" in text and "newer than this build" in text,
+              "save_convert.py must refuse a newer-than-v6 save")
+
+    if os.path.exists(loader_h):
+        text = read_text(loader_h)
+        check("class ECHO_API UEchoSaveLoader" in text,
+              "EchoSaveLoader.h must declare 'class ECHO_API UEchoSaveLoader'")
+        for fn in ("LoadFromJsonString", "SaveToJsonString",
+                   "LoadFromFile", "SaveToFile", "ValidateJsonString",
+                   "IsValidSlotName"):
+            check(fn in text,
+                  "EchoSaveLoader.h must declare %s" % fn)
+        check("NOT verified" in text or "not verified" in text,
+              "EchoSaveLoader.h must say the checksum is not verified")
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check("FJsonSerializer::Deserialize" in text,
+              "EchoSaveLoader.cpp must parse JSON with FJsonSerializer")
+        check("FJsonSerializer::Serialize" in text,
+              "EchoSaveLoader.cpp must write JSON with FJsonSerializer")
+        check("newer than this build" in text,
+              "EchoSaveLoader.cpp must refuse a newer-than-v6 save")
+        check("StateFromString" in text,
+              "EchoSaveLoader.cpp must map timeline_sid with StateFromString")
+        check("GetTransientPackage" in text,
+              "EchoSaveLoader.cpp must create the save with GetTransientPackage")
+        check("FFileHelper::LoadFileToString" in text,
+              "EchoSaveLoader.cpp must read files with FFileHelper")
+        check("FFileHelper::SaveStringToFile" in text,
+              "EchoSaveLoader.cpp must write files with FFileHelper")
+        check("No checksum field" in text,
+              "EchoSaveLoader.cpp must say it writes no checksum field")
+
+    if os.path.exists(build_cs):
+        check('"Json"' in read_text(build_cs),
+              "ECHO.Build.cs must list the Json dependency module")
+
+    # Round-trip hook: run the converter's own test on its sample
+    # save (Python -> UE -> Python, zero diffs, UE dict valid,
+    # derived fields checked against the live sources).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import save_convert as _sc
+        for error in _sc.validate_round_trip():
+            check(False, "save round-trip: %s" % error)
+    except Exception as exc:
+        check(False, "could not run the save round-trip hook: %s" % exc)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-save-converter.md")
+    check(os.path.exists(doc), "missing Docs/cpp-save-converter.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("UEchoSaveLoader", "save_convert.py"):
+            check(name in text,
+                  "Docs/cpp-save-converter.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-save-converter.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -426,6 +527,7 @@ def main():
     validate_module_registration()
     validate_combat_classes()
     validate_ai_classes()
+    validate_save_converter()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

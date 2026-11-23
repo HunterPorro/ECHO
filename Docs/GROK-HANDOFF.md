@@ -135,10 +135,11 @@ run has happened yet.
 - **Original HUD only** (`hud.py`). The GTA/RDR-style HUD in the
   mockups must never ship.
 - **C++ is real code now, not a plan** — `Source/ECHO/` holds the
-  core module (code sprint 1), combat (code sprint 2), and enemy
-  AI (code sprint 3); all three are written and validator-checked,
+  core module (code sprint 1), combat (code sprint 2), enemy
+  AI (code sprint 3), and the save converter (code sprint 4);
+  all four are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
-  and `Docs/cpp-ai.md` before touching them. Blueprints are
+  `Docs/cpp-ai.md`, and `Docs/cpp-save-converter.md` before touching them. Blueprints are
   binary: edit them in the editor, do not hand-edit `.uasset`
   files.
 - **Do not claim an editor run you did not do.** If you did not run

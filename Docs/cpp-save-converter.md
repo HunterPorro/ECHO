@@ -1,0 +1,268 @@
+# ECHO Save Converter — Code Sprint 4 (ECHO-CODE-4, Nov 22, 2026)
+
+The Python directors save the campaign as JSON in the Saved dir
+(`game_state.py`, SAVE_VERSION 6). The C++ game saves as a USaveGame
+through `UGameplayStatics`. They describe the SAME campaign with the
+same field and slot names on purpose — this sprint is the bridge
+between them, in both directions.
+
+**Status: written and validator-checked, NOT compiled.** There is no
+Unreal toolchain on the VM that wrote this, so nothing here has been
+through UBT/UHT. The first compile happens on Hunter's laptop — see
+"Lines to check first" below.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `Content/Python/echo_kit/save_convert.py` | The converter: Python save <-> UE JSON, round-trip test, sample save, CLI |
+| `Source/ECHO/Public/EchoSaveLoader.h` + `Private/EchoSaveLoader.cpp` | `UEchoSaveLoader` — UObject with static load / save / validate functions for the UE JSON |
+| `Source/ECHO/ECHO.Build.cs` | Adds the `Json` module (FJsonObject / FJsonSerializer), which the loader needs |
+| `Content/Python/echo_kit/cpp_validate.py` | New `validate_save_converter()` section + round-trip hook |
+
+## The two formats
+
+**Python save** (`game_state.GameState.to_dict`):
+
+    save_version, chapter, timeline_sid, completed_beats, choices,
+    quests_done, erased_log, flags, headache, playtime_seconds,
+    dialogue_log, ngplus, ngplus_cycles, ngplus_chapters, label,
+    checksum
+
+`checksum` is SHA-256 (first 16 hex) over the canonical JSON of the
+payload without the checksum field. Slot files are
+`ECHO_save_slot1.json` / `slot2` / `slot3` / `autosave` / `quick`
+(`SLOT_FILENAMES`); the save dict itself carries NO slot name — the
+slot comes from the filename.
+
+**UE JSON** (what `UEchoSaveLoader` reads and writes): the same keys,
+plus `slot_name`, plus four fields the Python save does NOT store:
+
+| UE-only field | Where it comes from |
+|---|---|
+| `ending_lenses_earned` | Derived: `epilogue.ending_for(gs)["earned"]` — deterministic from flags / quests / erased log. `quiet_return` is always earned, so never empty. |
+| `trial_progress` | Derived: completed beats counted per trial — T1 = `B01`..`B12`, T2..T7 = `T2B.`..`T7B.` |
+| `anchor_progress` | Derived: completed beats counted per anchor — A2 = `A2B.`, A3 = `A3B.`, A4 = `A4B.` |
+| `scrip` | Derived: `hub_economy.PAYOUTS` summed over completed quests. This is scrip EARNED, not the current balance — the Python save records no spending, so a converted save starts the C++ balance at everything the quests ever paid (200 total). |
+
+Going UE -> Python the four derived fields are DROPPED (the Python
+directors re-derive them on demand) and the label + checksum are
+recomputed in the Python format. The UE checksum is stripped first:
+it was computed over the UE payload, so it would fail the Python
+check — `from_dict` would refuse the file as corrupt.
+
+## Field map (Python -> UE)
+
+| Python key | UE key | Notes |
+|---|---|---|
+| `save_version` | `save_version` | 6 both ways; newer refused |
+| — | `slot_name` | From the `--slot` argument / filename; default `slot_1` |
+| `label` | `label` | Recomputed each direction — different formats, see below |
+| `chapter` | `chapter` | Unknown -> `P` (tolerant load) |
+| `timeline_sid` | `timeline_sid` | Unknown -> `S0` |
+| `completed_beats` | `completed_beats` | Sorted list both ways |
+| `choices` | `choices` | `{beat: tag}` object |
+| `quests_done` | `quests_done` | Sorted list |
+| `erased_log` | `erased_log` | `[[quest, from_state, to_state], ...]` |
+| `flags` | `flags` | Sorted list |
+| `headache` | `headache` | Clamped 0..100 |
+| `playtime_seconds` | `playtime_seconds` | Rounded to 1 dp; never negative |
+| `dialogue_log` | `dialogue_log` | `[{beat, tag, timed_out}, ...]` in order |
+| `ngplus` | `ngplus` | bool |
+| `ngplus_cycles` | `ngplus_cycles` | int |
+| `ngplus_chapters` | `ngplus_chapters` | Sorted list, known chapters only |
+| — | `ending_lenses_earned` | Derived (see above) |
+| — | `trial_progress` | Derived: `{"T1": n, ... "T7": n}` |
+| — | `anchor_progress` | Derived: `{"A2": n, "A3": n, "A4": n}` |
+| — | `scrip` | Derived: total payouts earned |
+| `checksum` | `checksum` | Recomputed over each format's own payload |
+
+**The label is a derived field, not round-tripped.** The Python
+label reads `Chapter 12 — S3 — 6h 12m`; the C++ label
+(`UEchoSaveGame::BuildSlotLabel`) reads `Ch. 12 — S3 — 6h 12m`.
+Same numbers, different prefix. Each direction recomputes its own
+format, so a round-trip changes the label and that is not a diff.
+
+**The checksum is per-format, not round-tripped.** Each format's
+checksum covers its own payload (the UE payload has `slot_name`
+and the four derived fields; the Python payload does not). The
+converter recomputes it on every conversion.
+
+## What each piece owns
+
+### save_convert.py (Python)
+
+- `python_to_ue(d, slot="slot_1")` — the forward conversion.
+  Refuses (ValueError) a newer-than-v6 save and a bad checksum;
+  loads tolerantly through `GameState.from_dict` (unknown chapter /
+  state -> prologue, headache clamped, defaults for missing fields);
+  derives the four UE-only fields; recomputes the C++-format label
+  and the checksum.
+- `ue_to_python(d)` — the reverse. Refuses a newer-than-v6 save;
+  strips the checksum and the derived fields; loads through
+  `from_dict`; writes a clean Python save via `to_dict()` (label +
+  checksum recomputed in the Python format).
+- `round_trip(d)` — Python -> UE -> Python; returns the UE dict, the
+  round-tripped Python dict, and the list of core fields that did
+  NOT survive. Label, checksum, slot_name, and the derived fields
+  are expected to differ / be absent and are not diffs.
+- `validate_ue_dict(d)` — the UE-side mirror of
+  `validate_save_dict`: version, slot, chapter, state, headache /
+  playtime ranges, list and map types, dialogue / erased-log entry
+  shapes, derived-field types, checksum when present.
+- `build_sample_save()` — a mid-campaign sample (ch. 12, S3,
+  Trial 1 done, Trial 2 half done, Anchor 2 part done, two
+  scrip-paying hub quests, flags for seven lenses) built through
+  `GameState`, so its label + checksum are the real format.
+- `validate_round_trip(sample=None)` — the round-trip test
+  `cpp_validate.py` calls: zero diffs, UE dict valid, and the
+  sample's derived fields checked against the live sources
+  (T1 = 12, T2 = 5, A2 = 3, scrip = 70 = 40 + 30, eight lenses
+  incl. `quiet_return`).
+- `convert_file(src, dst, direction, slot)` + CLI (`--to-ue`,
+  `--to-python`, `--round-trip`, `--sample`, `--slot`).
+
+### UEchoSaveLoader (C++)
+
+A UObject with static functions only — no instance state, so a
+Blueprint or the game mode can call it anywhere:
+
+- `LoadFromJsonString(JsonString, bOutSuccess, OutError)` — parses
+  with `FJsonSerializer`, refuses a newer-than-v6 save (null +
+  error, never a crash), builds a `UEchoSaveGame` (transient outer)
+  field by field. Unknown chapter / state -> prologue; headache
+  clamped; missing fields default; a malformed dialogue / erased
+  entry is skipped, not fatal. The checksum is READ but NOT
+  verified (see below); the label is kept when present, else
+  rebuilt via `BuildSlotLabel()`.
+- `SaveToJsonString(Save, OutJson)` — writes the UE JSON. The label
+  is rebuilt from the live fields (playtime accrues), matching what
+  `AEchoGameMode::SaveToSlot` writes. No checksum field is written.
+- `LoadFromFile` / `SaveToFile` — the file versions (plain text
+  JSON, e.g. in the project's Saved dir). A missing / unreadable
+  file is refused the same way as a bad save.
+- `ValidateJsonString(JsonString, OutError)` — structural validation
+  mirroring `validate_ue_dict`, returning the first problem found.
+- `IsValidSlotName(SlotName)` — the five slot names from
+  `SAVE_SLOTS`.
+
+**Why the C++ loader does not verify the checksum:** the Python
+checksum is SHA-256, which is not in UE's public crypto API
+(`FSHAHash` is SHA-1). The Python converter verifies the checksum
+before writing UE JSON, and the loader validates structure instead
+(version, chapter, state, ranges, types). The checksum still
+travels in converter-written UE JSON, recomputed over the UE
+payload, so the Python side can verify a converted file again.
+
+## What the Python save contains that the C++ side ignores
+
+- The Python `checksum` — read, never verified (see above).
+- The Python `label` — kept when present, rebuilt on the next
+  C++ save; the two formats spell it differently anyway.
+- Any unknown fields — ignored on load, both directions
+  (`from_dict` ignores them; the loader only reads keys it knows).
+
+## What the C++ save contains that the Python side ignores
+
+- `slot_name` — the Python save has no slot name (it comes from
+  the filename); `ue_to_python` drops it.
+- The four derived fields — dropped on the way back; the Python
+  directors re-derive them from beats / quests / flags whenever
+  they need them. Nothing is lost: lenses, trial/anchor progress,
+  and earned scrip are all functions of the stored fields.
+
+## First compile (Hunter's laptop)
+
+1. Pull the repo (this commit is local-only on the VM until the next
+   bundle/push — it is NOT in the bundle-70 parts).
+2. Open `ECHO.uproject` in Unreal Engine 5.8 and build the
+   `ECHOEditor` target. Fix whatever UBT/UHT reports, starting with
+   "Lines to check first" below.
+3. To try the round-trip in the editor: convert a Python save with
+   `python3 -m echo_kit.save_convert --to-ue Saved/ECHO_game_state.json Saved/ECHO_save_ue.json`,
+   then in a Blueprint (or the game mode) call
+   `UEchoSaveLoader::LoadFromFile` on it and adopt the result as
+   `CurrentSave`. Check the chapter, state, beats, and the derived
+   trial progress in the Output Log.
+4. To go back: `SaveToJsonString` (or `SaveToFile`), then
+   `python3 -m echo_kit.save_convert --to-python` on the result and
+   diff it against the original Python save — only the label and
+   checksum should differ.
+
+## Lines to check first
+
+These are the lines the author is least sure will compile as written
+in UE 5.8 (no toolchain here to verify). Check them before anything
+else if the first build fails:
+
+1. `Source/ECHO/Private/EchoSaveLoader.cpp` —
+   `TJsonReaderFactory<TCHAR>::Create(JsonString)` and
+   `FJsonSerializer::Deserialize(Reader, JsonObject)`. The factory
+   / serializer signatures are the part most likely to be spelled
+   differently in 5.8.
+2. `Source/ECHO/Private/EchoSaveLoader.cpp` —
+   `JsonObject->TryGetArrayField(Field, Array)` with
+   `const TArray<TSharedPtr<FJsonValue>>*` as the out parameter,
+   and `TryGetObjectField` with `const TSharedPtr<FJsonObject>*`.
+   The const-pointer out-param spellings are the risky part.
+3. `Source/ECHO/Private/EchoSaveLoader.cpp` —
+   `TJsonWriterFactory<TCHAR>::Create(&OutJson)` and
+   `FJsonSerializer::Serialize(JsonObject, Writer)` in
+   `SaveToJsonString`.
+4. `Source/ECHO/Private/EchoSaveLoader.cpp` — `FJsonValueString` /
+   `FJsonValueNumber` / `FJsonValueBoolean` / `FJsonValueArray` /
+   `FJsonValueObject` constructors via `MakeShareable(new ...)`.
+5. `Source/ECHO/Private/EchoSaveLoader.cpp` —
+   `NewObject<UEchoSaveGame>(GetTransientPackage())` inside a
+   static UObject function.
+6. `Source/ECHO/Private/EchoSaveLoader.cpp` —
+   `FFileHelper::LoadFileToString(JsonString, *FilePath)` and
+   `FFileHelper::SaveStringToFile(JsonString, *FilePath)`.
+7. `Source/ECHO/Public/EchoSaveLoader.h` — static `UFUNCTION`s with
+   a `bool& bOutSuccess` out parameter plus a `UEchoSaveGame*`
+   return value. Static BlueprintCallable functions are fine, but
+   confirm UHT accepts the out-ref + object-return combination.
+8. `Source/ECHO/Private/EchoSaveLoader.cpp` — iterating
+   `(*Object)->Values` (`TMap<FString, TSharedPtr<FJsonValue>>`)
+   to read the `choices` / `trial_progress` / `anchor_progress`
+   objects.
+9. `Source/ECHO/Private/EchoSaveLoader.cpp` — `TSet<FName>::Array()`
+   in the `NameArray` helper (used to sort set members for
+   deterministic output).
+10. `Source/ECHO/ECHO.Build.cs` — `"Json"` in
+    `PublicDependencyModuleNames`. The Json module must be public
+    because the loader header's functions are called from the game
+    mode / Blueprints; if UBT complains, it can move to private —
+    but then nothing outside the module may include the loader
+    header.
+
+## What is NOT in C++ yet
+
+- The fail-state listener (ECHO-CODE-7): the game mode / level
+  Blueprint that hears `OnEncounterFailed` and replays the
+  checkpoint beat.
+- The non-lethal takedown target state (ECHO-CODE-6): the
+  incapacitated enemy.
+- Tool effects on the encounter director (ECHO-CODE-5, remainder):
+  flare / smoke.
+- The full mantle vault (ECHO-CODE-2): detection only.
+- Follow / escort / courier behaviours (`Follow`, `Escort`,
+  `CourierWalk` in `patrols.py` — companions and the courier, not
+  enemies) — still Python directors.
+- Cinematics / set pieces / camera rails, menus / UMG save-slot
+  screens, Timeline Sight — still Python directors.
+- The C++ loader does not yet WRITE a Python save directly — the
+  Python converter is the way back. A future sprint could teach
+  the loader to write the Python format (drop `slot_name` + the
+  derived fields, recompute label + checksum) — but the checksum
+  needs a SHA-256 implementation first, so that stays a Python job
+  until then.
+
+## Open decisions (unchanged by this sprint)
+
+T1_LOOK stays "night". Design-doc Q1–Q10, Miami High name,
+save-Ava/Isabella branching, and ending-lens gating are still
+Hunter's calls. No 1939 Germany content. No fixed point is touched
+by any C++ here — the converter only moves save data between two
+representations of the same campaign; it never changes a chapter,
+a state, or a flag.
