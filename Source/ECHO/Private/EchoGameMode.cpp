@@ -1,6 +1,7 @@
 // Game mode — implementation.
 
 #include "EchoGameMode.h"
+#include "EchoAnchorChapterDirector.h"
 #include "EchoAnchorDirector.h"
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
@@ -311,6 +312,37 @@ AEchoTrialsDirector* AEchoGameMode::GetTrialsDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartAnchorChapter(FName ChapterId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoAnchorChapterDirector> It(World); It; ++It)
+	{
+		return It->EnterChapter(ChapterId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no anchor-chapter director is placed in the level — cannot enter chapter '%s'."),
+		*ChapterId.ToString());
+	return false;
+}
+
+AEchoAnchorChapterDirector* AEchoGameMode::GetAnchorChapterDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoAnchorChapterDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -506,6 +538,23 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	if (AEchoTrialsDirector* TrialsDirector = GetTrialsDirector())
 	{
 		TrialsDirector->NotifyBeatCompleted(BeatId);
+	}
+	// An anchor chapter beat completed by another director
+	// advances the chapter (ECHO-CODE-28): the placed
+	// anchor-chapter director picks it up through
+	// NotifyBeatCompleted — which advances WITHOUT re-reporting
+	// the beat (it is already marked), so this cannot loop. No
+	// director placed, or the beat belongs to no anchor chapter,
+	// is a silent no-op there. The trials director above runs
+	// first, so the order stays uniform across directors (quest
+	// -> historic -> trials -> anchor chapter); an anchor beat
+	// is a no-op in the first three, and there is no quest link
+	// for it to disturb. The arrival beat the anchor director
+	// reports on NotifyAnchorArrived arrives here too, and the
+	// chapter advances on it.
+	if (AEchoAnchorChapterDirector* AnchorChapterDirector = GetAnchorChapterDirector())
+	{
+		AnchorChapterDirector->NotifyBeatCompleted(BeatId);
 	}
 }
 

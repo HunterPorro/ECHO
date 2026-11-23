@@ -477,6 +477,32 @@ chapter gate is not met, and never rewrites a fixed point.
   director, and the HUD gains the trials-progress binding,
   getters, and forwarded events),
   see `Docs/cpp-trials-director.md`.
+- ECHO-CODE-28: (done in code sprint 28) the first C++ anchor-chapter
+  director (`AEchoAnchorChapterDirector`: enter / leave / advance /
+  choice / notify from the generated table of all 3 anchor chapters /
+  64 beats / 34 choice effects / 6 beat effects, parsed back and
+  checked field-for-field against the Python directors; the chapter
+  walk derives the current beat from the save's `CompletedBeats`, so
+  no new save field; the enter gate is the field rig (current chapter
+  13b..19/E or the `field_rig` flag — the entry state S1/S0/S1 is the
+  era the anchor is set in, never a gate); the A2B.5 warn choice sets
+  `warned_shopkeeper` and A2B.7c take sets `spare_key_2010` (both
+  ripple flags, set directly by the choice, never through
+  `ApplyMicroRipple`); beat effects apply in the Python's order
+  (fixed point, then micro-ripple, then flag) and A3B.7 touches
+  `isabella_death` for +25 headache and the snap-back message with
+  no teleport — the manager's fixed-point call is deliberately not
+  used there; completion is DETECTED from `CompletedBeats` while the
+  `anchor_<chapter>_complete` flag stays the anchor director's write
+  (`MarkAnchorComplete`, best effort) and `QuestsDone` is never
+  touched — there is no quest link (zero overlap between the quest /
+  historic stage beats and the 64 anchor beats), enforced by source
+  inspection; the game mode gains `StartAnchorChapter` /
+  `GetAnchorChapterDirector` and forwards every completed beat to
+  `NotifyBeatCompleted` after the trials director, and the HUD gains
+  the anchor-chapter-progress binding, getters, and forwarded
+  events),
+  see `Docs/cpp-anchor-chapter-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

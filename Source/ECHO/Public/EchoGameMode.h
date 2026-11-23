@@ -39,6 +39,7 @@
 #include "EchoGameMode.generated.h"
 
 class AEchoCharacter;
+class AEchoAnchorChapterDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -346,6 +347,30 @@ public:
 	// beat text + counts).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Trials")
 	AEchoTrialsDirector* GetTrialsDirector();
+
+	// -- Anchor chapters (ECHO-CODE-28) --------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed anchor-chapter director in the world and enters
+	// the chapter on it. False when no director is placed (the
+	// level never placed one) or the chapter cannot be entered
+	// (unknown id, already complete, or travel not unlocked —
+	// the field rig, ch. 13b) — the log says which. Entering a
+	// chapter best-efforts the anchor director's open-flag mark,
+	// so the handoff flag tracks the chapter being walked. No
+	// quest is accepted on entry — the data gives no quest link
+	// (no anchor beat is a quest stage beat). The jump to the
+	// chapter's map is NOT done here: level code calls
+	// TravelToAnchor first.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|AnchorChapter")
+	bool StartAnchorChapter(FName ChapterId);
+
+	// The placed anchor-chapter director, or nullptr when the
+	// level placed none. Level code and the HUD use this to
+	// drive the chapter walk (EnterChapter / AdvanceBeat /
+	// RecordAnchorChoice) and to read the progress (chapter
+	// name + current beat text + counts).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AnchorChapter")
+	AEchoAnchorChapterDirector* GetAnchorChapterDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

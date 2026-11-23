@@ -102,6 +102,7 @@
 #include "EchoHUD.generated.h"
 
 class AEchoCharacter;
+class AEchoAnchorChapterDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -426,6 +427,45 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetTrialsProgressTotalBeats() const;
 
+	// -- Anchor-chapter progress (code sprint 28) ----------------------
+	// The placed anchor-chapter director, or nullptr when the
+	// level placed none. The widget calls EnterChapter /
+	// AdvanceBeat / RecordAnchorChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoAnchorChapterDirector* GetAnchorChapterDirector() const { return CachedAnchorChapterDirector; }
+
+	// The active anchor chapter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetAnchorChapterProgressChapterId() const;
+
+	// The active chapter's display name ("The Robbery Day"),
+	// or empty when no chapter is active. The WBP_HUD
+	// anchor-chapter-progress panel shows this with the beat
+	// text below it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetAnchorChapterProgressChapterName() const;
+
+	// "Beat 3 of 21 — Three Flickers": the active chapter's
+	// current beat line, or empty when no chapter is active.
+	// This is the progress line — the layout (where it sits,
+	// the font) is the designer's WBP_HUD step, this is only
+	// the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetAnchorChapterProgressBeatText() const;
+
+	// The active chapter's current beat objective, or empty
+	// when no chapter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetAnchorChapterProgressStageText() const;
+
+	// How many of the active chapter's beats are complete, and
+	// how many the chapter has (0 when no chapter is active).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetAnchorChapterProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetAnchorChapterProgressTotalBeats() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -645,6 +685,45 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount);
 
+	// -- Anchor-chapter progress events (code sprint 28) --------------
+	// Fired when an anchor chapter is entered: the chapter id.
+	// The widget reads the chapter name and beat text off the
+	// getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterStarted(FName ChapterId);
+
+	// Fired when an anchor chapter beat completes: the chapter
+	// and the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterBeatCompleted(FName ChapterId, FName BeatId);
+
+	// Fired when an anchor chapter's last beat completes: the
+	// chapter.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterCompleted(FName ChapterId);
+
+	// Fired when an anchor choice is recorded: the beat, the
+	// tag, the flag set (NAME_None for A2B.5 stay_silent),
+	// and the follow-up line. The widget shows the follow-up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired when a beat touches a fixed point (A3B.7 only):
+	// the beat, the fixed point, and the snap-back message.
+	// The widget shows the message; the beat still completes
+	// and the chapter continues.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterFixedPointTouched(FName BeatId, FName FixedPoint, FString Message);
+
+	// Fired whenever the anchor-chapter progress changes
+	// (chapter entered / left, beat completed, choice made):
+	// the active chapter (NAME_None when none is active),
+	// the current beat's 0-based index (-1 when none), and
+	// the chapter's beat count. The widget re-reads the
+	// progress getters on this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -765,6 +844,24 @@ protected:
 	void HandleTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount);
 
 	UFUNCTION()
+	void HandleAnchorChapterStarted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleAnchorChapterBeatCompleted(FName ChapterId, FName BeatId);
+
+	UFUNCTION()
+	void HandleAnchorChapterCompleted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleAnchorChapterChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleAnchorChapterFixedPointTouched(FName BeatId, FName FixedPoint, FString Message);
+
+	UFUNCTION()
+	void HandleAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -807,6 +904,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoTrialsDirector> CachedTrialsDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoAnchorChapterDirector> CachedAnchorChapterDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -844,6 +944,7 @@ protected:
 	bool bBoundAnchorDirector = false;
 	bool bBoundHistoricDirector = false;
 	bool bBoundTrialsDirector = false;
+	bool bBoundAnchorChapterDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

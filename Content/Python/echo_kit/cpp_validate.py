@@ -6487,6 +6487,665 @@ def validate_trials_director_classes():
               "cpp-trials-director.md must not still carry "
               "TODO (ECHO-CODE-27)")
 
+def validate_anchor_chapter_director_classes():
+    """Code sprint 28: the first C++ anchor-chapter director (ECHO-CODE-28).
+
+    Checks the director (field-rig enter gate / beat-order rule /
+    choice record with the warn / spare-key flags / beat effects
+    in the Python's order — fixed point first, then micro-ripple,
+    then flag — with A3B.7's +25 headache and snap-back message
+    but no teleport / beat report / re-entrancy guard /
+    completion DETECTION from CompletedBeats with the
+    anchor_<chapter>_complete flag written by the anchor
+    director's MarkAnchorComplete, best effort), the generated
+    3-chapter / 64-beat / 34-choice-effect / 6-beat-effect table
+    (parsed back from the generated .cpp and compared
+    field-for-field against the Python directors: every
+    chapter's name / map / entry state / play-as / return
+    chapter / map / open flag / complete flag, every beat's id /
+    name / objective / trigger / mechanic / on_start / on_done /
+    checkpoint / reads_flags / checklist, every choice's tag /
+    flag / followup, and every beat effect's ripple anchor / act
+    / flag / fixed point), the wiring (game mode
+    StartAnchorChapter / GetAnchorChapterDirector,
+    OnBeatCompleted forwarding every completed beat to
+    NotifyBeatCompleted after the trials director, HUD binding +
+    progress getters + events), the chapter-completion test hook
+    (a chapter whose beats are all complete sets
+    anchor_<chapter>_complete through the anchor director, never
+    QuestsDone — simulated in Python, and the C++ split checked
+    by source inspection), the doc, and the closed-ticket check
+    (no TODO (ECHO-CODE-28) in Source or the new doc). The
+    pairing / own-header-first / TODO-ticket / absolute-path
+    checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-anchor-chapter-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_anchor_chapter_data.py")
+    check(os.path.exists(doc), "missing anchor-chapter director doc %s" % doc)
+    check(os.path.exists(gen), "missing anchor-chapter data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_CHAPTERS = 3",
+                    "EXPECTED_BEATS = 64",
+                    "EXPECTED_CHOICE_EFFECTS = 34",
+                    "EXPECTED_BEAT_EFFECTS = 6",
+                    "EXPECTED_CHECKLIST_BEATS = 2",
+                    "EXPECTED_CHECKLIST_ITEMS = 5"):
+            check(pin in text,
+                  "gen_anchor_chapter_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_anchor_chapter_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("CHAPTER_NAMES", "CHAPTER_FLAGS",
+                     "TONE_ONLY_BEATS"):
+            check(name in text,
+                  "gen_anchor_chapter_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoAnchorChapterDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoAnchorChapterDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoAnchorChapterData.h")
+    data_cpp = os.path.join(priv_dir, "EchoAnchorChapterData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing anchor-chapter file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoAnchorChapterDirector",
+                     "EnterChapter", "LeaveChapter", "AdvanceBeat",
+                     "RecordAnchorChoice", "NotifyBeatCompleted",
+                     "IsChapterKnown", "GetChapterIds",
+                     "GetActiveChapterId", "GetCurrentBeat",
+                     "GetCurrentBeatObjective", "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetActiveChapterName", "GetChapterName",
+                     "GetChapterMap", "GetChapterEntryState",
+                     "GetChapterPlayAs", "GetChapterBeatCount",
+                     "GetCompletedBeatCount", "IsChapterComplete",
+                     "IsChapterOpen", "GetAvailableChapters",
+                     "GetCompletedChapters", "GetChoiceTags",
+                     "GetChoiceFlag", "GetChoiceFollowup",
+                     "GetBeatMicroRippleAnchor",
+                     "GetBeatMicroRippleAct", "GetBeatFlag",
+                     "GetBeatFixedPoint",
+                     "GetBeatCheckpointLocation",
+                     "GetBeatCheckpointYaw", "GetBeatReadsFlags",
+                     "GetBeatChecklistTriggers",
+                     "GetBeatChecklistLabels", "GetReturnChapter",
+                     "GetReturnMap",
+                     "FOnAnchorChapterStarted",
+                     "FOnAnchorChapterBeatCompleted",
+                     "FOnAnchorChapterCompleted",
+                     "FOnAnchorChapterChoiceMade",
+                     "FOnAnchorChapterFixedPointTouched",
+                     "FOnAnchorChapterProgressChanged",
+                     "FinishChapter", "AdvanceBeatInternal",
+                     "ResumeStartedChapter",
+                     "BroadcastProgressChanged",
+                     "ReportBeatCompleted", "bReportingBeat",
+                     "GetBeatIndexFromSave", "ApplyBeatEffect",
+                     "IsTravelUnlocked", "FindAnchorDirector"):
+            check(name in text,
+                  "EchoAnchorChapterDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoAnchorChapterBeatSpec",
+                     "struct FEchoAnchorChapterSpec",
+                     "struct FEchoAnchorChapterChoiceEffect",
+                     "struct FEchoAnchorChapterBeatEffect",
+                     "struct FEchoAnchorChapterData",
+                     "GetChapters", "GetChapterOrder", "FindChapter",
+                     "FindChapterForBeat", "GetReturnChapter",
+                     "GetReturnMap", "GetChoiceEffects",
+                     "FindChoiceEffect", "GetChoiceTags",
+                     "GetBeatEffects", "FindBeatEffect",
+                     "GetArrivalBeatId", "GetCompletionBeatId",
+                     "FindBeat", "GetAnchorOpenFlag",
+                     "GetAnchorCompleteFlag"):
+            check(name in text,
+                  "EchoAnchorChapterData.h must declare %s" % name)
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ("IsTravelUnlocked()",
+                 "EnterChapter must gate on the field rig (the handoff_to_anchor rule)"),
+                ("AnchorDirector->MarkAnchorOpen(ChapterId)",
+                 "EnterChapter must mark the chapter open through the anchor director (best effort)"),
+                ("AnchorDirector->MarkAnchorComplete(Spec.ChapterId)",
+                 "FinishChapter must ask the anchor director to write the completion flag"),
+                ("OnAnchorChapterBeatCompleted.Broadcast(ActiveChapterId, BeatId)",
+                 "AdvanceBeatInternal must broadcast OnAnchorChapterBeatCompleted"),
+                ("OnAnchorChapterCompleted.Broadcast(Spec.ChapterId)",
+                 "FinishChapter must broadcast OnAnchorChapterCompleted with the chapter"),
+                ("OnAnchorChapterChoiceMade.Broadcast(BeatId, Tag, Effect->Flag, Effect->Followup)",
+                 "RecordAnchorChoice must broadcast OnAnchorChapterChoiceMade with the flag and followup"),
+                ("OnAnchorChapterFixedPointTouched.Broadcast(BeatId, Effect->FixedPoint, Message)",
+                 "ApplyBeatEffect must broadcast OnAnchorChapterFixedPointTouched with the snap-back message"),
+                ("Save->AddHeadache(Cost)",
+                 "ApplyBeatEffect must apply the fixed-point +25 headache cost to the save"),
+                ("AnchorDirector->ApplyMicroRipple(Effect->MicroRippleAnchor, Effect->MicroRippleAct)",
+                 "ApplyBeatEffect must apply a micro-ripple through the anchor director when one is placed"),
+                ("if (bReportingBeat)",
+                 "NotifyBeatCompleted must skip the nested notification while this director is reporting"),
+                ("ReportBeatCompleted(BeatId)",
+                 "AdvanceBeatInternal must report the beat to the game mode on the report path"),
+                ("GetBeatIndexFromSave(*Spec) < 0",
+                 "IsChapterComplete / the finish check must derive completion from CompletedBeats (next_beat is None)"),
+                ("Save->Flags.Add(Effect->Flag)",
+                 "RecordAnchorChoice / ApplyBeatEffect must set the choice / beat flag on the save"),
+                ("ResumeStartedChapter()",
+                 "BeginPlay must resume the first started-but-unfinished chapter")):
+            check(snippet in text,
+                  "EchoAnchorChapterDirector.cpp must carry %s: %s" % (snippet, why))
+        # The split, enforced: this director never accepts a
+        # quest and never touches QuestsDone (there is no quest
+        # link — zero overlap between the quest / historic stage
+        # beats and the 64 anchor beats), never jumps to a map
+        # and never sets the chapter (the return shift is level
+        # code's job), never writes the handoff flags directly
+        # (the anchor director owns them), and never calls the
+        # time-travel manager's fixed-point call (A3B.7's
+        # snap-back is a message + headache, never a teleport
+        # out of the chapter).
+        check("StartQuest" not in text,
+              "EchoAnchorChapterDirector.cpp must never call StartQuest (no anchor beat is a quest stage beat)")
+        check("QuestsDone" not in text,
+              "EchoAnchorChapterDirector.cpp must never touch QuestsDone (there is no quest link)")
+        check("JumpToAnchor" not in text,
+              "EchoAnchorChapterDirector.cpp must never call JumpToAnchor (the manager owns the jump)")
+        check("SetChapter" not in text,
+              "EchoAnchorChapterDirector.cpp must never set the chapter (the return shift is level code's job)")
+        check("TouchFixedPoint" not in text,
+              "EchoAnchorChapterDirector.cpp must never call the manager's fixed-point call (A3B.7 never teleports)")
+        check("Save->Flags.Add(Spec.OpenFlag)" not in text
+              and "Save->Flags.Add(Spec.CompleteFlag)" not in text,
+              "EchoAnchorChapterDirector.cpp must never write the handoff flags directly (the anchor director owns them)")
+
+    # The wiring: game mode finder + entry point + the beat
+    # forward, HUD binding + progress getters + events.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartAnchorChapter", "GetAnchorChapterDirector",
+                     "class AEchoAnchorChapterDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        for snippet, why in (
+                ("#include \"EchoAnchorChapterDirector.h\"",
+                 "EchoGameMode.cpp must include the anchor-chapter director header"),
+                ("It->EnterChapter(ChapterId)",
+                 "StartAnchorChapter must enter the chapter on the placed director"),
+                ("AnchorChapterDirector->NotifyBeatCompleted(BeatId)",
+                 "OnBeatCompleted must forward every completed beat to the anchor-chapter director"),
+                ("TActorIterator<AEchoAnchorChapterDirector>",
+                 "GetAnchorChapterDirector must use the TActorIterator finder pattern")):
+            check(snippet in text,
+                  "EchoGameMode.cpp must carry %s: %s" % (snippet, why))
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetAnchorChapterDirector",
+                     "GetAnchorChapterProgressChapterId",
+                     "GetAnchorChapterProgressChapterName",
+                     "GetAnchorChapterProgressBeatText",
+                     "GetAnchorChapterProgressStageText",
+                     "GetAnchorChapterProgressCompletedBeats",
+                     "GetAnchorChapterProgressTotalBeats",
+                     "OnAnchorChapterStarted",
+                     "OnAnchorChapterBeatCompleted",
+                     "OnAnchorChapterCompleted",
+                     "OnAnchorChapterChoiceMade",
+                     "OnAnchorChapterFixedPointTouched",
+                     "OnAnchorChapterProgressChanged",
+                     "HandleAnchorChapterStarted",
+                     "HandleAnchorChapterBeatCompleted",
+                     "HandleAnchorChapterCompleted",
+                     "HandleAnchorChapterChoiceMade",
+                     "HandleAnchorChapterFixedPointTouched",
+                     "HandleAnchorChapterProgressChanged",
+                     "CachedAnchorChapterDirector",
+                     "bBoundAnchorChapterDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for snippet, why in (
+                ("#include \"EchoAnchorChapterDirector.h\"",
+                 "EchoHUD.cpp must include the anchor-chapter director header"),
+                ("CachedAnchorChapterDirector->OnAnchorChapterStarted.AddDynamic",
+                 "BindWorldActors must bind the anchor-chapter director's chapter-started event"),
+                ("CachedAnchorChapterDirector->OnAnchorChapterProgressChanged.AddDynamic",
+                 "BindWorldActors must bind the anchor-chapter director's progress event"),
+                ("GetCurrentBeatProgressText()",
+                 "GetAnchorChapterProgressBeatText must read the director's progress text"),
+                ("GetActiveChapterName()",
+                 "GetAnchorChapterProgressChapterName must read the director's chapter name")):
+            check(snippet in text,
+                  "EchoHUD.cpp must carry %s: %s" % (snippet, why))
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per chapter, one sub-block per beat, one
+    # block per choice effect, one block per beat effect; the
+    # \u escapes are decoded first) and every field is
+    # compared against the live Python tables: every chapter's
+    # name / map / entry state / play-as / return chapter /
+    # map / open flag / complete flag, every beat's id / name /
+    # objective / trigger / mechanic / on_start / on_done /
+    # checkpoint / reads_flags / checklist, every choice's tag /
+    # flag / followup, and every beat effect's ripple anchor /
+    # act / flag / fixed point.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import anchors_beats as _AB
+        from echo_kit import dialogue as _DLG
+        from echo_kit import game_state as _GS
+        from echo_kit import time_travel as _TT
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_anchor_chapter_data import (CHAPTER_NAMES as _NAMES,
+                                             CHAPTER_FLAGS as _FLAGS,
+                                             TONE_ONLY_BEATS as _TONE_ONLY)
+        _chapters = {}
+        for _chapter in ("A2", "A3", "A4"):
+            _map, _entry, _who = _AB.CHAPTERS[_chapter]
+            _chapters[_chapter] = {
+                "name": _NAMES[_chapter],
+                "map": _map, "entry": _entry, "who": _who,
+                "return_chapter": _AB.RETURN_TO[_chapter],
+                "return_map": _AB.RETURN_MAP,
+                "open_flag": _FLAGS[_chapter][0],
+                "complete_flag": _FLAGS[_chapter][1],
+                "beats": _AB.beats_for(_chapter),
+            }
+        check(len(_chapters) == 3,
+              "anchor chapters: expected 3 live chapters, found %d" % len(_chapters))
+        _total = sum(len(v["beats"]) for v in _chapters.values())
+        check(_total == 64,
+              "anchor chapters: expected 64 live beats, found %d" % _total)
+        _is_anchor_beat = lambda _bid: (
+            re.match(r"^A[234]B\.", _bid) is not None)
+        _choices = {}
+        for (_bid, _tag), _fx in _DLG.CHOICE_EFFECTS.items():
+            if _is_anchor_beat(_bid):
+                _choices[(_bid, _tag)] = _fx
+        check(len(_choices) == 34,
+              "anchor chapters: expected 34 live choice effects, found %d"
+              % len(_choices))
+        check(len(_AB.BEAT_EFFECTS) == 6,
+              "anchor chapters: expected 6 live beat effects, found %d"
+              % len(_AB.BEAT_EFFECTS))
+        _dialogue_beats = sorted(
+            b["id"] for v in _chapters.values() for b in v["beats"]
+            if b["mechanic"].startswith("dialogue"))
+        _choice_beats = sorted({bid for (bid, _tag) in _choices})
+        check(sorted(set(_dialogue_beats) - set(_choice_beats)) == sorted(_TONE_ONLY),
+              "anchor chapters: dialogue beats without choice entries changed: %s"
+              % sorted(set(_dialogue_beats) - set(_choice_beats)))
+        for _bid in _choice_beats:
+            check(len([e for e in _choices if e[0] == _bid]) == 2,
+                  "anchor chapters: choice beat %s must have exactly 2 tags" % _bid)
+        for _bid in _dialogue_beats:
+            check(len(_AB.DIALOGUE.get(_bid, [])) == 2,
+                  "anchor chapters: dialogue beat %s must offer exactly 2 options" % _bid)
+        _checklist_beats = sum(
+            1 for v in _chapters.values() for b in v["beats"]
+            if _AB.CHECKLIST.get(b["id"]))
+        _checklist_items = sum(
+            len(_AB.CHECKLIST.get(b["id"], []))
+            for v in _chapters.values() for b in v["beats"])
+        check(_checklist_beats == 2,
+              "anchor chapters: expected 2 live checklist beats, found %d"
+              % _checklist_beats)
+        check(_checklist_items == 5,
+              "anchor chapters: expected 5 live checklist items, found %d"
+              % _checklist_items)
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fnum(_field, _src):
+                _mm = re.search(_field + r' = ([0-9.eE+-]+)f;', _src)
+                return float(_mm.group(1)) if _mm else None
+
+            def _fstate(_field, _src):
+                _mm = re.search(_field + r' = ETimelineState::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _fvec(_field, _src):
+                _mm = re.search(_field + r' = FVector\(([^)]+)\);', _src)
+                if not _mm:
+                    return None
+                return tuple(float(_v) for _v in _mm.group(1).split(","))
+
+            def _fadds(_field, _src):
+                return re.findall(_field + r'\.Add\(FName\(TEXT\("([^"]*)"\)\)\);', _src)
+
+            def _fadds_str(_field, _src):
+                return [_unescape(_v) for _v in re.findall(
+                    _field + r'\.Add\(FString\(TEXT\("((?:\\.|[^"\\])*)"\)\)\);', _src)]
+
+            _cblocks = _cpp.split("\t\tChapter.ChapterId = FName(TEXT(\"")
+            check(len(_cblocks) - 1 == 3,
+                  "anchor chapters: the generated table holds %d chapters, expected 3"
+                  % (len(_cblocks) - 1))
+            _seen_chapters = set()
+            _seen_beats = set()
+            _cpp_checklist_beats = 0
+            _cpp_checklist_items = 0
+            for _block in _cblocks[1:]:
+                _chapter = _block.split('"));', 1)[0]
+                _seen_chapters.add(_chapter)
+                if _chapter not in _chapters:
+                    check(False, "anchor chapters: generated chapter %s is not a Python chapter" % _chapter)
+                    continue
+                _exp = _chapters[_chapter]
+                check(_fstr(r"Chapter\.Name", _block) == _exp["name"]
+                      and _fname(r"Chapter\.Map", _block) == _exp["map"]
+                      and _fstate(r"Chapter\.EntryState", _block) == _exp["entry"]
+                      and _fstr(r"Chapter\.PlayAs", _block) == _exp["who"]
+                      and _fname(r"Chapter\.ReturnChapter", _block) == _exp["return_chapter"]
+                      and _fname(r"Chapter\.ReturnMap", _block) == _exp["return_map"],
+                      "anchor chapters: generated chapter %s name/map/entry/play-as/return mismatch" % _chapter)
+                check(_fname(r"Chapter\.OpenFlag", _block) == _exp["open_flag"],
+                      "anchor chapters: generated chapter %s open flag mismatch" % _chapter)
+                check(_fname(r"Chapter\.CompleteFlag", _block) == _exp["complete_flag"],
+                      "anchor chapters: generated chapter %s complete flag mismatch" % _chapter)
+                _bblocks = _block.split("\t\t\tBeat.BeatId = FName(TEXT(\"")
+                check(len(_bblocks) - 1 == len(_exp["beats"]),
+                      "anchor chapters: generated chapter %s holds %d beats, expected %d"
+                      % (_chapter, len(_bblocks) - 1, len(_exp["beats"])))
+                for _bb, _eb in zip(_bblocks[1:], _exp["beats"]):
+                    _bid = _bb.split('"));', 1)[0]
+                    _seen_beats.add(_bid)
+                    check(_bid == _eb["id"],
+                          "anchor chapters: generated beat %s out of order (expected %s in %s)"
+                          % (_bid, _eb["id"], _chapter))
+                    _cp = _eb.get("checkpoint", (0.0, 0.0, 0.0, 0))
+                    _loc = _fvec(r"Beat\.CheckpointLocation", _bb)
+                    _yaw = _fnum(r"Beat\.CheckpointYaw", _bb)
+                    check(_fstr(r"Beat\.Name", _bb) == _eb["name"]
+                          and _fstr(r"Beat\.Objective", _bb) == _eb["objective"]
+                          and _fname(r"Beat\.Trigger", _bb) == _eb["trigger"]
+                          and _fstr(r"Beat\.Mechanic", _bb) == _eb["mechanic"]
+                          and _fstr(r"Beat\.OnStart", _bb) == (_eb.get("on_start") or "")
+                          and _fstr(r"Beat\.OnDone", _bb) == (_eb.get("on_done") or "")
+                          and _loc is not None
+                          and all(abs(_a - _b) < 0.001 for _a, _b in zip(_loc, _cp[:3]))
+                          and _yaw is not None and abs(_yaw - float(_cp[3])) < 0.001,
+                          "anchor chapters: generated beat %s field/checkpoint mismatch" % _bid)
+                    _exp_reads = list(_eb.get("reads_flags", ()))
+                    check(_fadds(r"Beat\.ReadsFlags", _bb) == _exp_reads,
+                          "anchor chapters: generated beat %s reads_flags mismatch (got %r, expected %r)"
+                          % (_bid, _fadds(r"Beat\.ReadsFlags", _bb), _exp_reads))
+                    _exp_check = _AB.CHECKLIST.get(_bid, [])
+                    _got_trigs = _fadds(r"Beat\.ChecklistTriggers", _bb)
+                    _got_labels = _fadds_str(r"Beat\.ChecklistLabels", _bb)
+                    check(_got_trigs == [_t for _t, _l in _exp_check]
+                          and _got_labels == [_l for _t, _l in _exp_check],
+                          "anchor chapters: generated beat %s checklist mismatch" % _bid)
+                    if _got_trigs:
+                        _cpp_checklist_beats += 1
+                        _cpp_checklist_items += len(_got_trigs)
+            check(_seen_chapters == set(_chapters),
+                  "anchor chapters: the generated table is missing chapters: %s"
+                  % sorted(set(_chapters) - _seen_chapters))
+            _all_ids = [b["id"] for v in _chapters.values() for b in v["beats"]]
+            check(_seen_beats == set(_all_ids),
+                  "anchor chapters: the generated table is missing beats: %s"
+                  % sorted(set(_all_ids) - _seen_beats))
+            check(_cpp_checklist_beats == 2,
+                  "anchor chapters: the generated table holds %d checklist beats, expected 2"
+                  % _cpp_checklist_beats)
+            check(_cpp_checklist_items == 5,
+                  "anchor chapters: the generated table holds %d checklist items, expected 5"
+                  % _cpp_checklist_items)
+            _chblocks = _cpp.split("\t\tChoice.BeatId = FName(TEXT(\"")
+            check(len(_chblocks) - 1 == 34,
+                  "anchor chapters: the generated table holds %d choice effects, expected 34"
+                  % (len(_chblocks) - 1))
+            _seen_choices = set()
+            for _block in _chblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _tag = _fname(r"Choice\.Tag", _block)
+                _flag = _fname(r"Choice\.Flag", _block)
+                _follow = _fstr(r"Choice\.Followup", _block)
+                _seen_choices.add((_bid, _tag))
+                if (_bid, _tag) not in _choices:
+                    check(False, "anchor chapters: generated choice (%s, %s) is not a Python choice"
+                          % (_bid, _tag))
+                    continue
+                _exp = _choices[(_bid, _tag)]
+                _exp_flag = _exp.get("flag", "") or None
+                check((_flag if _flag != "NAME_None" else None) in (None, _exp_flag) and
+                      (_flag == _exp_flag or (_flag == "NAME_None" and not _exp_flag)),
+                      "anchor chapters: generated choice (%s, %s) flag mismatch (got %r, expected %r)"
+                      % (_bid, _tag, _flag, _exp_flag))
+                check(_follow == _exp.get("followup", ""),
+                      "anchor chapters: generated choice (%s, %s) followup mismatch" % (_bid, _tag))
+            check(_seen_choices == set(_choices),
+                  "anchor chapters: the generated table is missing choices: %s"
+                  % sorted(set(_choices) - _seen_choices))
+            _eblocks = _cpp.split("\t\tEffect.BeatId = FName(TEXT(\"")
+            check(len(_eblocks) - 1 == 6,
+                  "anchor chapters: the generated table holds %d beat effects, expected 6"
+                  % (len(_eblocks) - 1))
+            _seen_effects = set()
+            for _block in _eblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen_effects.add(_bid)
+                _exp = _AB.BEAT_EFFECTS.get(_bid)
+                if _exp is None:
+                    check(False, "anchor chapters: generated beat effect %s is not a Python beat effect" % _bid)
+                    continue
+                _exp_ripple = _exp.get("micro_ripple")
+                _got_anchor = _fname(r"Effect\.MicroRippleAnchor", _block)
+                _got_act = _fname(r"Effect\.MicroRippleAct", _block)
+                if _exp_ripple is not None:
+                    check(_got_anchor == _exp_ripple[0] and _got_act == _exp_ripple[1],
+                          "anchor chapters: generated beat effect %s ripple mismatch" % _bid)
+                    check(_exp_ripple in _TT.MICRO_RIPPLES,
+                          "anchor chapters: beat effect %s ripple %r is not in MICRO_RIPPLES" % (_bid, _exp_ripple))
+                else:
+                    check(_got_anchor == "NAME_None" and _got_act == "NAME_None",
+                          "anchor chapters: generated beat effect %s must carry no ripple" % _bid)
+                _got_flag = _fname(r"Effect\.Flag", _block)
+                _exp_flag = _exp.get("flag", "") or None
+                check((_got_flag == _exp_flag) or (_got_flag == "NAME_None" and not _exp_flag),
+                      "anchor chapters: generated beat effect %s flag mismatch (got %r, expected %r)"
+                      % (_bid, _got_flag, _exp_flag))
+                _got_point = _fname(r"Effect\.FixedPoint", _block)
+                _exp_point = _exp.get("fixed_point", "") or None
+                check((_got_point == _exp_point) or (_got_point == "NAME_None" and not _exp_point),
+                      "anchor chapters: generated beat effect %s fixed point mismatch (got %r, expected %r)"
+                      % (_bid, _got_point, _exp_point))
+                if _exp_point:
+                    check(_exp_point in _TT.FIXED_POINTS,
+                          "anchor chapters: beat effect %s fixed point %r is not in FIXED_POINTS" % (_bid, _exp_point))
+            check(_seen_effects == set(_AB.BEAT_EFFECTS),
+                  "anchor chapters: the generated table is missing beat effects: %s"
+                  % sorted(set(_AB.BEAT_EFFECTS) - _seen_effects))
+            _order_fn = re.search(
+                r'GetChapterOrder\(\)\s*\{(.*?)\n\}', _cpp, re.S)
+            _got_order = (re.findall(r'FName\(TEXT\("(A\d)"\)\)',
+                                     _order_fn.group(1)) if _order_fn else [])
+            check(_got_order == ["A2", "A3", "A4"],
+                  "anchor chapters: the generated chapter order must be A2..A4 (got %r)"
+                  % _got_order)
+    except ImportError as exc:
+        check(False, "anchor chapters: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: an anchor chapter completion is detected from
+    # CompletedBeats only. Simulated in Python (complete every
+    # A2 beat; next_beat is None; the handoff sets
+    # anchor_a2_complete + chapter 13b on L_Josh_FAR; A2B.5 warn
+    # sets warned_shopkeeper while stay_silent sets no flag;
+    # A3B.7's fixed point adds +25 headache and the beat still
+    # completes; zero overlap between the 64 anchor beats and
+    # the quest / historic stage beats), and checked in C++ by
+    # source inspection (IsChapterComplete reads CompletedBeats,
+    # never the flag; FinishChapter asks the anchor director to
+    # write the flag; the director never calls StartQuest and
+    # never touches QuestsDone, never jumps, never sets the
+    # chapter, and never calls the manager's fixed-point call).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import anchors_beats as _AB2
+        from echo_kit import dialogue as _DLG2
+        from echo_kit import game_state as _GS2
+        from echo_kit import time_travel as _TT2
+        from echo_kit import quest_beats as _QB2
+        from echo_kit import historic_beats as _HB2
+        _gs = _GS2.GameState()
+        try:
+            _gs.handoff_to_anchor("A2")
+            check(False, "anchor chapters: handoff_to_anchor must raise before ch. 13b")
+        except ValueError:
+            pass
+        _gs.set_chapter("13b")
+        check(_gs.handoff_to_anchor("A2") == "L_Anchor_Bodega2010",
+              "anchor chapters: the A2 handoff must return L_Anchor_Bodega2010")
+        check("anchor_a2_open" in _gs.flags,
+              "anchor chapters: the A2 handoff must set anchor_a2_open")
+        _done = set()
+        for _b in _AB2.beats_for("A2"):
+            _gs.complete_beat(_b["id"])
+            _done.add(_b["id"])
+        check(_AB2.next_beat("A2", _done) is None,
+              "anchor chapters: next_beat must be None once every A2 beat is complete")
+        check(_gs.handoff_anchor_to_present("A2") == "L_Josh_FAR",
+              "anchor chapters: the A2 return must be L_Josh_FAR")
+        check("anchor_a2_complete" in _gs.flags,
+              "anchor chapters: the A2 return must set anchor_a2_complete")
+        check(_gs.chapter == "13b",
+              "anchor chapters: the A2 return must land on chapter 13b (got %r)" % _gs.chapter)
+        _fx = _DLG2.CHOICE_EFFECTS.get(("A2B.5", "warn"), {})
+        check(_fx.get("flag") == "warned_shopkeeper",
+              "anchor chapters: A2B.5 warn must set warned_shopkeeper")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("A2B.5", "stay_silent"), {})
+        check(not _fx.get("flag"),
+              "anchor chapters: A2B.5 stay_silent must set no flag")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("A2B.7c", "take"), {})
+        check(_fx.get("flag") == "spare_key_2010",
+              "anchor chapters: A2B.7c take must set spare_key_2010")
+        _gs3 = _GS2.GameState()
+        _ok, _msg = _TT2.touch_fixed_point(_gs3, "isabella_death")
+        check(_ok is False and _gs3.headache == 25.0,
+              "anchor chapters: touching isabella_death must add +25 headache (got %.0f)" % _gs3.headache)
+        check("PARADOX SNAP-BACK" in _msg and "isabella_death" in _msg,
+              "anchor chapters: the fixed-point message must name the snap-back and the point")
+        _anchor_ids = {b["id"] for b in _AB2.BEATS}
+        _stage_ids = {b["id"] for b in _QB2.BEATS} | {b["id"] for b in _HB2.BEATS}
+        check(not (_anchor_ids & _stage_ids),
+              "anchor chapters: anchor beats overlap the quest / historic stage beats: %s"
+              % sorted(_anchor_ids & _stage_ids))
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("AnchorDirector->MarkAnchorComplete(Spec.ChapterId)" in _text,
+                  "anchor chapters: FinishChapter must ask the anchor director to write the completion flag")
+            check("GetBeatIndexFromSave(*Spec) < 0" in _text,
+                  "anchor chapters: IsChapterComplete must derive completion from CompletedBeats")
+            check("StartQuest" not in _text,
+                  "anchor chapters: EchoAnchorChapterDirector.cpp must not call StartQuest")
+            check("QuestsDone" not in _text,
+                  "anchor chapters: EchoAnchorChapterDirector.cpp must not touch QuestsDone")
+            check("JumpToAnchor" not in _text,
+                  "anchor chapters: EchoAnchorChapterDirector.cpp must not call JumpToAnchor")
+            check("SetChapter" not in _text,
+                  "anchor chapters: EchoAnchorChapterDirector.cpp must not set the chapter")
+            check("TouchFixedPoint" not in _text,
+                  "anchor chapters: EchoAnchorChapterDirector.cpp must not call the manager's fixed-point call")
+    except ImportError as exc:
+        check(False, "anchor chapters: cannot import echo_kit for the completion check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # anchor / quest-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-28", "3", "64", "34", "6",
+                     "EnterChapter", "AdvanceBeat",
+                     "RecordAnchorChoice", "NotifyBeatCompleted",
+                     "warned_shopkeeper", "spare_key_2010",
+                     "anchor_a2_complete", "isabella_death",
+                     "IsChapterComplete", "GetCurrentBeatProgressText",
+                     "GetAnchorChapterDirector", "StartAnchorChapter",
+                     "OnAnchorChapterProgressChanged",
+                     "GetAnchorChapterProgressChapterName",
+                     "GetAnchorChapterProgressBeatText",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-anchor-chapter-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-28) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-28)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-28)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-28)" not in read_text(doc),
+              "cpp-anchor-chapter-director.md must not still carry "
+              "TODO (ECHO-CODE-28)")
+
 def main():
     validate_uproject()
     validate_targets()
@@ -6519,6 +7178,7 @@ def main():
     validate_anchor_director_classes()
     validate_historic_director_classes()
     validate_trials_director_classes()
+    validate_anchor_chapter_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

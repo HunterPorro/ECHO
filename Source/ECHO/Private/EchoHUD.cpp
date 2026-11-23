@@ -6,6 +6,7 @@
 // the UMG widget (WBP_HUD) owns the look.
 
 #include "EchoHUD.h"
+#include "EchoAnchorChapterDirector.h"
 #include "EchoAnchorData.h"
 #include "EchoAnchorDirector.h"
 #include "EchoCharacter.h"
@@ -197,6 +198,23 @@ void AEchoHUD::BindWorldActors()
 			CachedTrialsDirector->OnTrialBeatFailed.AddDynamic(this, &AEchoHUD::HandleTrialBeatFailed);
 			CachedTrialsDirector->OnTrialsProgressChanged.AddDynamic(this, &AEchoHUD::HandleTrialsProgressChanged);
 			bBoundTrialsDirector = true;
+			break;
+		}
+	}
+
+	// Anchor-chapter director: bind to the first placed one.
+	if (!CachedAnchorChapterDirector && !bBoundAnchorChapterDirector)
+	{
+		for (TActorIterator<AEchoAnchorChapterDirector> It(World); It; ++It)
+		{
+			CachedAnchorChapterDirector = *It;
+			CachedAnchorChapterDirector->OnAnchorChapterStarted.AddDynamic(this, &AEchoHUD::HandleAnchorChapterStarted);
+			CachedAnchorChapterDirector->OnAnchorChapterBeatCompleted.AddDynamic(this, &AEchoHUD::HandleAnchorChapterBeatCompleted);
+			CachedAnchorChapterDirector->OnAnchorChapterCompleted.AddDynamic(this, &AEchoHUD::HandleAnchorChapterCompleted);
+			CachedAnchorChapterDirector->OnAnchorChapterChoiceMade.AddDynamic(this, &AEchoHUD::HandleAnchorChapterChoiceMade);
+			CachedAnchorChapterDirector->OnAnchorChapterFixedPointTouched.AddDynamic(this, &AEchoHUD::HandleAnchorChapterFixedPointTouched);
+			CachedAnchorChapterDirector->OnAnchorChapterProgressChanged.AddDynamic(this, &AEchoHUD::HandleAnchorChapterProgressChanged);
+			bBoundAnchorChapterDirector = true;
 			break;
 		}
 	}
@@ -603,6 +621,46 @@ int32 AEchoHUD::GetTrialsProgressTotalBeats() const
 	return CachedTrialsDirector->GetTrialBeatCount(CachedTrialsDirector->GetActiveTrialId());
 }
 
+// -- Anchor-chapter progress (code sprint 28) ---------------------------
+
+FName AEchoHUD::GetAnchorChapterProgressChapterId() const
+{
+	return CachedAnchorChapterDirector ? CachedAnchorChapterDirector->GetActiveChapterId() : NAME_None;
+}
+
+FString AEchoHUD::GetAnchorChapterProgressChapterName() const
+{
+	return CachedAnchorChapterDirector ? CachedAnchorChapterDirector->GetActiveChapterName() : FString();
+}
+
+FString AEchoHUD::GetAnchorChapterProgressBeatText() const
+{
+	return CachedAnchorChapterDirector ? CachedAnchorChapterDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetAnchorChapterProgressStageText() const
+{
+	return CachedAnchorChapterDirector ? CachedAnchorChapterDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetAnchorChapterProgressCompletedBeats() const
+{
+	if (!CachedAnchorChapterDirector)
+	{
+		return 0;
+	}
+	return CachedAnchorChapterDirector->GetCompletedBeatCount(CachedAnchorChapterDirector->GetActiveChapterId());
+}
+
+int32 AEchoHUD::GetAnchorChapterProgressTotalBeats() const
+{
+	if (!CachedAnchorChapterDirector)
+	{
+		return 0;
+	}
+	return CachedAnchorChapterDirector->GetChapterBeatCount(CachedAnchorChapterDirector->GetActiveChapterId());
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -785,6 +843,36 @@ void AEchoHUD::HandleTrialBeatFailed(FName BeatId, FName RetryBeat, FString Cons
 void AEchoHUD::HandleTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount)
 {
 	OnTrialsProgressChanged(TrialId, BeatIndex, BeatCount);
+}
+
+void AEchoHUD::HandleAnchorChapterStarted(FName ChapterId)
+{
+	OnAnchorChapterStarted(ChapterId);
+}
+
+void AEchoHUD::HandleAnchorChapterBeatCompleted(FName ChapterId, FName BeatId)
+{
+	OnAnchorChapterBeatCompleted(ChapterId, BeatId);
+}
+
+void AEchoHUD::HandleAnchorChapterCompleted(FName ChapterId)
+{
+	OnAnchorChapterCompleted(ChapterId);
+}
+
+void AEchoHUD::HandleAnchorChapterChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnAnchorChapterChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleAnchorChapterFixedPointTouched(FName BeatId, FName FixedPoint, FString Message)
+{
+	OnAnchorChapterFixedPointTouched(BeatId, FixedPoint, Message);
+}
+
+void AEchoHUD::HandleAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
+{
+	OnAnchorChapterProgressChanged(ChapterId, BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)
