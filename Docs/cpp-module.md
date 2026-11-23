@@ -971,6 +971,48 @@ chapter gate is not met, and never rewrites a fixed point.
   records). No Python or C++ gameplay bug was found — all six
   offline validators pass and all mock runs are 0 failures.
   See `Docs/qa-triage.md`.
+- ECHO-CODE-47: (done in code sprint 47) the offline QA
+  coverage expansion + the small blocked items — the save/load
+  tranche goes offline (14 cases: SV-01..04, SV2-01..04,
+  SV3-01..06, run live in `Content/Python/echo_kit/save_offline.py`
+  `validate_save_offline()` in throwaway temp dirs, 0 errors;
+  the autosave cases drive the arm + the write halves, since
+  `save_shared()` needs the editor's Saved dir), the TTS engine
+  hook (`UEchoTTSEngine`, owned by the game mode via
+  `CreateDefaultSubobject`, found through `GetTTSEngine()`:
+  the `{Kind, Text}` queue, `SanitiseLine` mirroring
+  `accessibility.py tts_say`, `SpeakNext()` handing the front
+  line to the bound `OnSpeakRequested` synth at the settings'
+  rate — with no synth bound the line stays queued, the
+  fallback; fed by the dialogue director's `OpenSession`
+  (each offered choice as a subtitle line) and `FinishPick`
+  (response + followup), and by the conversation session's
+  `AdvanceConversation`; the narration captions are NOT
+  enqueued — `accessibility.py NARRATION` has no C++ mirror
+  yet), and the rescue director wrapper (`AEchoRescueDirector`,
+  a placed actor found through the game mode's
+  `GetRescueDirector()`, reading the generated
+  `EchoRescueData` table — 3 quests, 11 beats, 13 triggers,
+  4 checklist entries, 4 dialogue options, field-for-field
+  against `rescue_anchors.py`; the rig gate, the in-order
+  rule, the warn-flag finish, the ripple through the placed
+  anchor director, the beat report to the game mode's
+  `OnBeatCompleted`). The 4 hub mannequins (H-11) stay
+  blocked — they are Hunter's laptop step in
+  `hub_levels.NPCS`, not code. Counts move 39 / 473 / 55 ->
+  53 offline-covered / 461 pie-only / 53 blocked (567
+  total); the save PIE step is retired with count 0, R-06
+  joins the anchors step, AC2-03 joins the audio step.
+  `Kit/qa/gen_qa_triage.py` gains the 14 save entries, loses
+  AC2-03 from BLOCKED, gains the AC2 -> audio step rule, and
+  the R-06 QA-doc row changes from BLOCKED to NOT RUN (the
+  one QA-doc status change this sprint). `cpp_validate.py`
+  gains `validate_offline_coverage_classes()` (the save run
+  live, the rescue table field-for-field, the rescue
+  director, the TTS engine + call sites, the triage counts,
+  the sprint doc, the closed-ticket check) and the triage
+  counts pin moves to (53, 461, 53). See
+  `Docs/cpp-offline-coverage.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

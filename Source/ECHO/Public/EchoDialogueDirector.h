@@ -85,6 +85,7 @@ class APlayerController;
 class AEchoGameMode;
 class UEchoAudioDirector;
 class UEchoSaveGame;
+class UEchoTTSEngine;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnDialogueOpened, FName, BeatId, FString, Speaker);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnDialogueChoicePicked, FName, BeatId, FName, ChoiceId, FName, ChoiceTag, FString, Followup);
@@ -296,6 +297,15 @@ private:
 	// id then simply is not played, and the session still
 	// completes.
 	UEchoAudioDirector* FindAudioDirector() const;
+
+	// The game mode's TTS engine hook (UEchoTTSEngine,
+	// ECHO-CODE-47), or nullptr when the level runs the
+	// template game mode (no TTS engine) — the lines are
+	// simply never queued, and the session still completes.
+	// The engine itself gates on the settings (disabled
+	// unless bTextToSpeech), so this finder never needs to
+	// check the setting — it only finds the engine.
+	UEchoTTSEngine* FindTTSEngine() const;
 
 	// The game mode's current save, or nullptr when the
 	// level runs the template game mode (no save) — the

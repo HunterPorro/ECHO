@@ -46,6 +46,7 @@ class AEchoEpilogueDirector;
 class AEchoHubDirector;
 class AEchoIntroDirector;
 class AEchoAnchorDirector;
+class AEchoRescueDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
@@ -54,6 +55,7 @@ class AEchoHistoricDirector;
 class AEchoTrialsDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
+class UEchoTTSEngine;
 class UEchoCollectibleAward;
 class UEchoCollectiblesJournal;
 class UEchoConversationSession;
@@ -267,6 +269,24 @@ public:
 	// director code null-checks it before playing anything.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
 	UEchoAudioDirector* GetAudioDirector() const { return AudioDirector; }
+
+	// The TTS engine hook (ECHO-CODE-47): the C++ side of the
+	// Python tts_queue (accessibility.py). Created with the
+	// game mode, so it exists before any level's BeginPlay
+	// runs. The dialogue director and the conversation session
+	// feed it the lines they show; a platform synth binds to
+	// its OnSpeakRequested delegate to speak them (null until
+	// assigned — with no synth bound the lines stay queued,
+	// the fallback). With the template game mode there is no
+	// TTS engine, and the lines are simply never queued.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Audio")
+	TObjectPtr<UEchoTTSEngine> TTSEngine = nullptr;
+
+	// The TTS engine, or nullptr when the level runs the
+	// template game mode (no TTS engine). Director code
+	// null-checks it before enqueueing anything.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	UEchoTTSEngine* GetTTSEngine() const { return TTSEngine; }
 
 	// The collectibles journal viewer (ECHO-CODE-37): created
 	// in BeginPlay with this game mode as Outer and bound to
@@ -697,6 +717,16 @@ public:
 	// path; this finder is the entry point for everything else.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Anchor")
 	AEchoAnchorDirector* GetAnchorDirector();
+
+	// -- Rescue (ECHO-CODE-47) ------------------------------------------
+	// The placed rescue director, or nullptr when the level
+	// placed none. Level code uses this to drive the rescue
+	// side quests (StartQuest / CompleteBeat) and to read
+	// their state (HasRescued / GetRescuedQuests). The
+	// director is a placed actor, like the anchor director —
+	// the game mode does not own it, it only finds it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Rescue")
+	AEchoRescueDirector* GetRescueDirector();
 
 	// The placed set-piece director, or nullptr when the level
 	// placed none. Level code uses this to drive the four state

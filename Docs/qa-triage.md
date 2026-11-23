@@ -1,12 +1,19 @@
-# ECHO — QA triage + first PIE checklist (ECHO-CODE-46)
+# ECHO — QA triage + first PIE checklist (ECHO-CODE-47)
 
-Code sprint 46, Nov 23, 2026. The 567 QA cases in
-`Docs/qa-playtest.md` are all NOT RUN — this sprint prepares
-Hunter's laptop session by sorting them into what can already be
-verified offline, what needs Play-In-Editor, and what cannot run
-until something is built or decided. **No case was invented, no
-case was run in-engine, and no status in `Docs/qa-playtest.md`
-changed.** The triage is a plan, not results.
+Code sprint 47, Nov 23, 2026. The 567 QA cases in
+`Docs/qa-playtest.md` are all NOT RUN — this sprint grows the
+offline-covered set from 39 to 53 (the save/load tranche, 14
+cases, run live in `save_offline.py`) and clears two of the
+three small blocked items in code: the TTS engine hook
+(AC2-03) and the rescue director wrapper (R-06). The third
+(H-11, the 4 hub mannequins) stays blocked — it is Hunter's
+laptop step, not code. **No case was invented, no case was
+run in-engine.** One status in `Docs/qa-playtest.md` did
+change: R-06's row, from BLOCKED ("no wrapper") to NOT RUN
+with the wrapper's PIE test — the wrapper now exists, so the
+blocker is gone and the case is a plain PIE case in the
+anchors step. Everything else in the QA doc is unchanged.
+The triage is a plan, not results.
 
 **Status: written and validator-checked, NOT compiled, NOT
 playtested.** There is no Unreal toolchain on this VM, so nothing
@@ -14,12 +21,13 @@ here has been through UBT/UHT and no PIE session has run. The
 first compile and the first PIE session both happen on Hunter's
 laptop — see §4.
 
-**Current state:** 127 total commits (126 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 75 headers /
-75 sources. 1,072 beats (1,124 in data), 1,282 triggers, 97
+**Current state:** 128 total commits (127 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 78 headers /
+78 sources. 1,072 beats (1,124 in data), 1,282 triggers, 97
 quests, 72 encounters, 14 weapons, 98 patrols, 29 cinematics,
 16 set pieces, 54 anchors, **567 QA cases all NOT RUN** (§1
-explains why the count is 567, not 520).
+explains why the count is 567, not 520) — **53
+offline-covered / 461 pie-only / 53 blocked** (§3).
 
 ## 1. What it owns — and the 520 → 567 correction
 
@@ -102,15 +110,16 @@ Two judgement calls, stated plainly:
 
 | Status | Count | What it means |
 |---|---|---|
-| offline-covered | **39** | Verified on this VM this session, no editor needed |
-| pie-only | **473** | Needs Hunter's laptop PIE session (§4) |
-| blocked | **55** | Cannot run until the blocker in §6 is cleared |
+| offline-covered | **53** | Verified on this VM this session, no editor needed |
+| pie-only | **461** | Needs Hunter's laptop PIE session (§4) |
+| blocked | **53** | Cannot run until the blocker in §6 is cleared |
 | **total** | **567** | All NOT RUN in `Docs/qa-playtest.md` |
 
-### 3.1 The 39 offline-covered cases (all run live this session)
+### 3.1 The 53 offline-covered cases (all run live this session)
 
 | Validator | Cases |
 |---|---|
+| `save_offline.validate_save_offline()` — 14 flows in throwaway temp dirs, 0 errors (sprint 47) | SV-01–04, SV2-01–04, SV3-01–06 |
 | `mock_run.py slice` (0 failures; 53 beats, 78 trigger volumes, 46 notes, 5 PlayerStarts) | VS-01 |
 | `mock_run.py slice2` (0 failures; 67 beats on the 5 Josh maps, 181 triggers, 150 notes, 5 starts) | VS2-01 |
 | `mock_run.py slice3` (0 failures; 35 beats on the 5 Josh maps, 181 triggers, 150 notes, 5 starts) | VS3-01 |
@@ -165,14 +174,16 @@ shop/journal, then endings, audio, materials, and the full
 campaign walk last. Case ranges are exact — the full
 per-case mapping is in `Kit/qa/qa-triage.json`.
 
-**Step 0 — Offline gate (39 cases, already green).**
+**Step 0 — Offline gate (53 cases, already green).**
 Re-run `python3 Content/Python/echo_kit/echo_validate.py`,
 `cpp_validate.py`, `intro_validate.py`,
-`campaign_walk.py`, `audit6.py`, and
-`python3 Kit/tools/mock_run.py all slice slice2 slice3`.
+`campaign_walk.py`, `audit6.py`,
+`python3 Kit/tools/mock_run.py all slice slice2 slice3`,
+and `python3 -m echo_kit.save_offline` from
+`Content/Python`.
 Doc: this file, §3.1.
 
-**Step 1 — First compile (gates all 473 PIE cases).**
+**Step 1 — First compile (gates all 461 PIE cases).**
 Compile the `ECHOEditor` target in UE 5.8 and fix whatever
 UBT/UHT reports, starting with the ranked 12-item list in
 `Docs/cpp-compile-readiness-5.md` §4 (it supersedes the
@@ -186,12 +197,13 @@ play the timed P02/T03 choices to expiry, the lockpick
 hold, the snap-back, the B12 aftermath. Cases: I-01–12,
 T1-01–12, VS-02–11. Doc: `Docs/vertical-slice.md`.
 
-**Step 3 — Save / load (14 cases).**
-Slots, autosave checkpoints, checksum guard + `.bak`
-fallback, chapter select, NG+ carry-over, playtime,
-slot labels, integrity report. Cases: SV-01–04,
-SV2-01–04, SV3-01–06. Doc:
-`Docs/cpp-pause-savewriter.md`.
+**Step 3 — Save / load (0 cases — RETIRED in sprint 47).**
+All 14 cases (SV-01–04, SV2-01–04, SV3-01–06) moved to
+offline-covered in sprint 47 (`save_offline.py` runs them
+live, 0 errors). The step stays in the checklist with count
+0 so the step numbering below it does not shift — a later
+save case would land here. Nothing to run in PIE for this
+step. Doc: `Docs/cpp-offline-coverage.md` §1.
 
 **Step 4 — Slice 2: Josh ch. 7–11b (20 cases).**
 PIE the Josh maps in order; the live S1→S2 and S2→S2a
@@ -215,12 +227,12 @@ every new beat. Cases: TD2-01–06, TD3-01–06,
 TD4-01–06, TD5-01–06, TD6-01–06, TR-01–07. Doc:
 `Docs/trials-plan.md`.
 
-**Step 7 — Anchors, historic, rescue (36 cases).**
+**Step 7 — Anchors, historic, rescue (37 cases).**
 Anchor micro-ripples + the A3B.7 fixed-point snap-back,
 the 40 historic `.5` save choices + `.8` micro-ripples,
 the three rescue quests and their returns to ch. 13b.
 Cases: A-01–05, AD2-01–05, AD3-01–05, AD4-01–05,
-HS-01–03, HS-05–12, R-01–05. Doc:
+HS-01–03, HS-05–12, R-01–06. Doc:
 `Docs/anchors-plan.md`.
 
 **Step 8 — Cinematics + set pieces (31 cases).**
@@ -264,11 +276,16 @@ JD6-01–06. Doc:
 `Docs/josh-epilogue-deep2-plan.md` (and the deep3–deep6
 plan docs).
 
-**Step 12 — Audio in PIE (17 cases).**
+**Step 12 — Audio in PIE (18 cases).**
 Import the 34 sourced Commons files as SoundWave, play
 the beds / cues / SFX on their beats, check the mix
-table and the ducking on dialogue choices. Cases:
-AU2-01–04, AU3-01–04, AU4-01–04, AU5-01–04, VO-05.
+table and the ducking on dialogue choices. AC2-03 joins
+this step in sprint 47: with TTS on, play P02 and J08.4
+and hear the queue read the choice lines, then the
+response, in order — and hear nothing (lines only queue)
+with no platform synth bound. Cases:
+AC2-03, AU2-01–04, AU3-01–04, AU4-01–04, AU5-01–04,
+VO-05.
 Doc: `Docs/audio-menus-accessibility.md`.
 
 **Step 13 — Materials, dressing, HDRI, models (58 cases).**
@@ -297,36 +314,49 @@ generated C++ data tables (field-for-field against the
 Python sources, checked by `cpp_validate.py`), the
 mock-built levels (all stages, 0 failures), the 34
 sourced audio files with verified SHA-1s, the VO script
-(263 beats / 527 lines), and the 39 offline-covered QA
+(263 beats / 527 lines), and the 53 offline-covered QA
 cases in §3.1.
 
 **Still needs Hunter on his laptop:** the first compile
-(audit-5 §4 list); every PIE case in §4 (473); the 55
+(audit-5 §4 list); every PIE case in §4 (461); the 53
 blocked cases in §6; building the 65 level assets the
 Python builders define (`Docs/cpp-packaging-stages.md`
 §9); importing the sourced assets and creating the 108
 Material Instances; the asset list in §7; recording VO;
-pushing the 127 local commits.
+pushing the 128 local commits.
 
-## 6. Blocked cases (55) — what unblocks each group
+## 6. Blocked cases (53) — what unblocks each group
 
 | Unblocker | Cases | Count |
 |---|---|---|
 | Hunter's call (open decision) | T1-13 (night vs 11 AM), TR-08 (Trial 2–7 targets are inventions) | 2 |
 | Build the 4 hub mannequins in `hub_levels.NPCS` | H-11 | 1 |
-| Build a rescue director wrapper (thin PIE wrapper or drive from the anchors director) | R-06 | 1 |
 | Build the NPC Blueprints (`BP_NPC_Guard` / `BP_NPC_Squad` / `BP_NPC_Civilian` / `BP_NPC_Companion`, + `BP_NPC_WallGuard` / `BP_NPC_HistoricAgent` for NPC2-05 / NPC2-10) | NPC2-02–10 | 9 |
 | Build the weapon Blueprint + firing / melee animation | CE-01, CE-07, CD2-03, CD3-03, CD3-05, CD4-04, CD4-08, CD5-06, CD6-06, CD7-09, DF-02, DF2-01, DF3-01, DF4-01, DF5-01, WP-01, WP-03, WP2-01, WP3-01, WP4-01, WP5-01 | 21 |
 | Source the tool audio + visuals (flare `.ogg` files + flare visual; smoke `.ogg` files + `NS_Smoke`) | WP-02, WP-04 | 2 |
 | Build the UMG widgets (`WBP_MainMenu`, `WBP_Journal`, `WBP_Settings`) | AM-01–04, AC2-01, AC2-04–06, DF-01 | 9 |
 | Record VO (263 beats / 527 lines scripted, none recorded) + a subtitle widget for the speaker checks | VO-02, VO-03, VO-04, VO-06, VO2-02–06 | 9 |
-| Build a TTS engine hook in C++ (Python `tts_queue` exists, nothing plays it) | AC2-03 | 1 |
 
 ## 7. What is NOT yet in C++
 
-Unchanged from the packaging sprint, except where noted —
-this sprint built triage, not code, so nothing here moved:
+Sprint 47 moved two items off this list — the TTS engine
+hook and the rescue director wrapper are built (see
+`Docs/cpp-offline-coverage.md` §2–§3) — and added one new
+gap (the NARRATION table mirror). Everything else is
+unchanged from the packaging sprint:
 
+- **The TTS platform synth** — the hook exists
+  (`UEchoTTSEngine`, `OnSpeakRequested`); no synth is bound
+  to it. (Moved — was "no TTS hook"; AC2-03 is now pie-only
+  in Step 12, §6.)
+- **The rescue director wrapper** — built this sprint
+  (`AEchoRescueDirector`, `Docs/cpp-offline-coverage.md`
+  §3). (Moved — R-06 is now pie-only in Step 7, §6.)
+- **The NARRATION table mirror** — the TTS engine cannot
+  enqueue narration captions until it exists (the dialogue
+  table carries choices, responses, and followups, not
+  narration text). (New gap — see
+  `Docs/cpp-offline-coverage.md` §2.)
 - **The UMG widget layouts themselves** — a designer /
   laptop step. The HUD, pause menu, and save/load menus
   exist as C++ classes with `BlueprintImplementableEvent`
@@ -387,6 +417,7 @@ python3 Content/Python/echo_kit/intro_validate.py
 python3 Content/Python/echo_kit/campaign_walk.py
 python3 Content/Python/echo_kit/audit6.py
 python3 Kit/tools/mock_run.py all slice slice2 slice3
+cd Content/Python && python3 -m echo_kit.save_offline
 
 # regenerate the triage after any edit to Docs/qa-playtest.md
 python3 Kit/qa/gen_qa_triage.py
@@ -422,3 +453,36 @@ found: all six offline validators pass and all mock runs
 are 0 failures. The stale count pins inside individual QA
 cases (§3.1) are per-tranche history, noted in the triage
 rather than rewritten.
+
+## 10. What sprint 47 changed (offline coverage + two small blocks cleared)
+
+The offline-covered set grew 39 → 53 with the save/load
+tranche: `save_offline.validate_save_offline()` runs all
+14 save cases (SV-01–04, SV2-01–04, SV3-01–06) live in
+throwaway temp dirs, 0 errors. The autosave cases
+(SV-04, SV2-04, SV3-06) drive the arm and the write
+halves; `save_shared()` itself needs the editor's Saved
+dir, so the in-engine firing in PIE is the part PIE no
+longer needs to re-prove — see
+`Docs/cpp-offline-coverage.md` §1 for the honest limit.
+Step 3 (save / load) is retired with count 0; its step
+numbering below it is kept stable.
+
+Two blocked items cleared in code: the TTS engine hook
+(AC2-03 — `UEchoTTSEngine`, owned by the game mode, fed
+by the dialogue director and the conversation session;
+the platform synth is still unbound, so the case is
+pie-only in Step 12, where the queue is heard) and the
+rescue director wrapper (R-06 — `AEchoRescueDirector`,
+a placed actor found through the game mode; the case's
+QA-doc row changed from BLOCKED to NOT RUN, and it is
+pie-only in Step 7). H-11 stays blocked: the 4 hub
+mannequins are Hunter's laptop step in
+`hub_levels.NPCS`, not code — nothing in this sprint
+invents their spawn posts.
+
+New counts: **53 offline-covered / 461 pie-only / 53
+blocked, 567 total.** The remaining blocked clusters are
+unchanged: weapon Blueprints 21, NPC Blueprints 9, UMG
+widgets 9, VO recordings 9, tool audio/visuals 2,
+Hunter's call 2, hub mannequins 1.

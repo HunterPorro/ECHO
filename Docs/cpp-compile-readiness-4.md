@@ -18,8 +18,8 @@ module (it supersedes `Docs/cpp-compile-readiness-3.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-29 and
 sprint-22 records).
 
-**Current state:** 127 total commits (126 Cooper + Hunter's initial
-repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources.
+**Current state:** 128 total commits (127 Cooper + Hunter's initial
+repo commit), tree clean, `Source/ECHO/` 78 headers / 78 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
 encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
@@ -108,7 +108,7 @@ re-run against the current tree:
   1-vs-2 is the known correct shape), no forward-declared type is
   used by value, every delegate broadcast matches its
   declaration's arg count, every `AddDynamic` / `RemoveDynamic`
-  binding names a declared `UFUNCTION`, and all 150 C++ files
+  binding names a declared `UFUNCTION`, and all 156 C++ files
   balance at 0. The reverse direction (own-class definitions with
   no header declaration) was checked separately: 0 mismatches
   after the two interface false positives above.
@@ -1009,7 +1009,7 @@ is `EchoCollectiblesData`, 276 `\\u2014` escapes).
 
 ## 5. Per-file findings table
 
-75 headers / 75 sources. "Fwd" = forward-declared types in that
+78 headers / 78 sources. "Fwd" = forward-declared types in that
 header (the module-wide pattern — see §4 #4 for the `TMap` subset
 that is actually risky). "New" = added in sprints 30–33.
 "Changed" = touched by sprints 30–33. Everything not listed here

@@ -10226,10 +10226,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 75,
-          "audit 3: %d headers, expected 75" % len(headers))
-    check(len(sources) == 75,
-          "audit 3: %d sources, expected 75" % len(sources))
+    check(len(headers) == 78,
+          "audit 3: %d headers, expected 78" % len(headers))
+    check(len(sources) == 78,
+          "audit 3: %d sources, expected 78" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10350,27 +10350,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("127 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 127 local commits")
-        check("code sprint 46" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 46")
+        check("128 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 128 local commits")
+        check("code sprint 47" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 47")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-six" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-six sprints")
+        check("all forty-seven" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-seven sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (127 total commits,
-    # 75 headers / 75 sources — refreshed to the sprint-46 tree in
-    # code sprint 46), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (128 total commits,
+    # 78 headers / 78 sources — refreshed to the sprint-47 tree in
+    # code sprint 47), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("127 total commits", "75 headers / 75 sources",
+        for pin in ("128 total commits", "78 headers / 78 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10460,10 +10460,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 75,
-          "audit 4: %d headers, expected 75" % len(headers))
-    check(len(sources) == 75,
-          "audit 4: %d sources, expected 75" % len(sources))
+    check(len(headers) == 78,
+          "audit 4: %d headers, expected 78" % len(headers))
+    check(len(sources) == 78,
+          "audit 4: %d sources, expected 78" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10633,35 +10633,35 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("127 total commits" in audit3_text,
-              "cpp-compile-readiness-3.md must pin 127 total "
+        check("128 total commits" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 128 total "
               "commits")
-        check("75 headers / 75 sources" in audit3_text,
-              "cpp-compile-readiness-3.md must pin 75 headers / "
-              "75 sources")
+        check("78 headers / 78 sources" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 78 headers / "
+              "78 sources")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("127 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 127 local commits")
-        check("code sprint 46" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 46")
+        check("128 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 128 local commits")
+        check("code sprint 47" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 47")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-six" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-six sprints")
+        check("all forty-seven" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-seven sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (127 total commits,
-    # 75 headers / 75 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (128 total commits,
+    # 78 headers / 78 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("127 total commits", "75 headers / 75 sources",
+        for pin in ("128 total commits", "78 headers / 78 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -15160,8 +15160,11 @@ def validate_compile_readiness_audit5_classes():
                      if f.endswith(".cpp"))
     # Sprint 45 added the staging data + the staging check
     # (EchoStagingData, EchoStagingCheck): 73 -> 75 pairs.
-    check(len(headers) == 75 and len(sources) == 75,
-          "audit 5: Source/ECHO must hold 75 headers / 75 "
+    # Sprint 47 added the TTS engine, the rescue director, and
+    # the rescue data table (EchoTTSEngine, EchoRescueDirector,
+    # EchoRescueData): 75 -> 78 pairs.
+    check(len(headers) == 78 and len(sources) == 78,
+          "audit 5: Source/ECHO must hold 78 headers / 78 "
           "sources (found %d / %d)" % (len(headers), len(sources)))
     for header in headers:
         check(os.path.exists(os.path.join(
@@ -15302,8 +15305,8 @@ def validate_compile_readiness_audit5_classes():
           "audit 5: EchoAudioDirector.cpp must carry its "
           "3-arg ducking broadcasts")
 
-    # 6. Delegate census: 121 DECLARE_DYNAMIC_MULTICAST_DELEGATE
-    # sites, 155 Broadcast calls, 72 HUD Add/RemoveDynamic sites.
+    # 6. Delegate census: 126 DECLARE_DYNAMIC_MULTICAST_DELEGATE
+    # sites, 160 Broadcast calls, 72 HUD Add/RemoveDynamic sites.
     delegate_sites = 0
     broadcast_sites = 0
     for root, _dirs, files in os.walk(SOURCE_DIR):
@@ -15313,11 +15316,11 @@ def validate_compile_readiness_audit5_classes():
                 delegate_sites += len(re.findall(
                     r"DECLARE_DYNAMIC_MULTICAST_DELEGATE", text))
                 broadcast_sites += text.count(".Broadcast(")
-    check(delegate_sites == 121,
-          "audit 5: module must carry 121 delegate declarations "
+    check(delegate_sites == 126,
+          "audit 5: module must carry 126 delegate declarations "
           "(found %d)" % delegate_sites)
-    check(broadcast_sites == 155,
-          "audit 5: module must carry 155 Broadcast calls "
+    check(broadcast_sites == 160,
+          "audit 5: module must carry 160 Broadcast calls "
           "(found %d)" % broadcast_sites)
     hud = read_text(os.path.join(private_dir, "EchoHUD.cpp"))
     hud_sites = hud.count("AddDynamic") + hud.count("RemoveDynamic")
@@ -15363,24 +15366,24 @@ def validate_compile_readiness_audit5_classes():
               "in BeginPlay" % marker)
 
     # 9. Stale pins the audit resolved: the audit-3 and audit-4
-    # docs pin the 127-commit tree, the build guide and Grok
-    # handoff name sprint 46, the epilogue doc pins 39
+    # docs pin the 128-commit tree, the build guide and Grok
+    # handoff name sprint 47, the epilogue doc pins 39
     # escapes, and the "no spend path" lines are annotated
     # BUILT (scrip shop sprint 42, quest journal sprint 36,
     # epilogue sprint 35).
     audit3_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
-        check("127 total commits" in read_text(audit3_doc),
+        check("128 total commits" in read_text(audit3_doc),
               "audit 5: cpp-compile-readiness-3.md must pin "
-              "127 total commits")
+              "128 total commits")
     audit4_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-4.md")
     if os.path.exists(audit4_doc):
         audit4_text = read_text(audit4_doc)
-        check("127 total commits" in audit4_text,
+        check("128 total commits" in audit4_text,
               "audit 5: cpp-compile-readiness-4.md must pin "
-              "127 total commits")
+              "128 total commits")
         for built in ("BUILT in code sprint 42",
                       "BUILT in code sprint 36",
                       "BUILT in code sprint 35"):
@@ -15391,14 +15394,14 @@ def validate_compile_readiness_audit5_classes():
                          "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("127 local commits" in guide_text and
-              "code sprint 46" in guide_text,
-              "audit 5: UNREAL-BUILD-GUIDE.md must pin 127 "
-              "local commits and code sprint 46")
+        check("128 local commits" in guide_text and
+              "code sprint 47" in guide_text,
+              "audit 5: UNREAL-BUILD-GUIDE.md must pin 128 "
+              "local commits and code sprint 47")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-six" in read_text(grok),
-              "audit 5: GROK-HANDOFF.md must say all forty-six "
+        check("all forty-seven" in read_text(grok),
+              "audit 5: GROK-HANDOFF.md must say all forty-seven "
               "sprints")
     epilogue_doc = os.path.join(REPO_ROOT, "Docs",
                                 "cpp-epilogue-director.md")
@@ -15418,13 +15421,13 @@ def validate_compile_readiness_audit5_classes():
                   "audit 5: %s must annotate its §6 shop line "
                   "BUILT in code sprint 42" % doc_name)
 
-    # 10. The new doc: it pins the current tree (127 total
-    # commits, 75 headers / 75 sources), carries a per-sprint
+    # 10. The new doc: it pins the current tree (128 total
+    # commits, 78 headers / 78 sources), carries a per-sprint
     # status for sprints 19-43, and carries the fresh ranked
     # 12-item list superseding audit 4's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("127 total commits", "75 headers / 75 sources",
+        for pin in ("128 total commits", "78 headers / 78 sources",
                     "ECHO-CODE-44", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-5.md must pin %s" % pin)
@@ -15776,16 +15779,16 @@ def validate_packaging_stages_classes():
               "packaging: EchoStagingCheck.cpp must walk "
               "FEchoStagingData::GetStagedMaps()")
 
-    # 10. The doc pins the current tree (127 total commits, 65
-    # staged maps, 75 headers / 75 sources) and carries the
+    # 10. The doc pins the current tree (128 total commits, 65
+    # staged maps, 78 headers / 78 sources) and carries the
     # not-yet-in-C++ list from the task.
     doc = os.path.join(REPO_ROOT, "Docs", "cpp-packaging-stages.md")
     check(os.path.exists(doc),
           "packaging: missing Docs/cpp-packaging-stages.md")
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("127 total commits", "65 staged maps",
-                    "75 headers / 75 sources", "ECHO-CODE-45",
+        for pin in ("128 total commits", "65 staged maps",
+                    "78 headers / 78 sources", "ECHO-CODE-45",
                     "no Unreal toolchain on this VM"):
             check(pin in text,
                   "packaging: cpp-packaging-stages.md must pin %s"
@@ -15849,7 +15852,7 @@ def validate_packaging_stages_classes():
 
 
 def validate_qa_triage_classes():
-    """ECHO-CODE-46: the QA triage + PIE checklist (Docs/qa-triage.md).
+    """ECHO-CODE-47: the QA triage + PIE checklist (Docs/qa-triage.md).
 
     The machine-readable triage (Kit/qa/qa-triage.json, generated
     by Kit/qa/gen_qa_triage.py from Docs/qa-playtest.md) maps every
@@ -15863,7 +15866,10 @@ def validate_qa_triage_classes():
     exists under Docs/), and requires every blocked case to name
     a blocker. It also pins the counts in Docs/qa-triage.md, so a
     case added to the QA doc without a triage rule fails here
-    instead of silently dropping out of the checklist.
+    instead of silently dropping out of the checklist. The counts
+    moved in sprint 47 (39 / 473 / 55 -> 53 / 461 / 53): the
+    save/load tranche went offline, and AC2-03 + R-06 left
+    blocked for PIE.
     """
     qa_doc = os.path.join(REPO_ROOT, "Docs", "qa-playtest.md")
     triage_path = os.path.join(REPO_ROOT, "Kit", "qa", "qa-triage.json")
@@ -15930,9 +15936,9 @@ def validate_qa_triage_classes():
           "qa-triage: counts[total] is %r, the case list has %d"
           % (counts.get("total"), len(cases)))
     check((counts.get("offline-covered"), counts.get("pie-only"),
-           counts.get("blocked")) == (39, 473, 55),
-          "qa-triage: counts must be 39 offline-covered / 473 "
-          "pie-only / 55 blocked (found %s)"
+           counts.get("blocked")) == (53, 461, 53),
+          "qa-triage: counts must be 53 offline-covered / 461 "
+          "pie-only / 53 blocked (found %s)"
           % ((counts.get("offline-covered"), counts.get("pie-only"),
               counts.get("blocked")),))
 
@@ -16018,7 +16024,7 @@ def validate_qa_triage_classes():
     # triage file + generator.
     if os.path.exists(triage_doc):
         text = read_text(triage_doc)
-        for pin in ("567 QA cases", "39", "473", "55",
+        for pin in ("567 QA cases", "53", "461",
                     "Kit/qa/qa-triage.json", "Kit/qa/gen_qa_triage.py",
                     "567, not 520"):
             check(pin in text,
@@ -16051,6 +16057,268 @@ def validate_qa_triage_classes():
         if os.path.exists(path):
             check("TODO (ECHO-CODE-46)" not in read_text(path),
                   "%s must not still carry TODO (ECHO-CODE-46)"
+                  % os.path.basename(path))
+
+
+def validate_offline_coverage_classes():
+    """ECHO-CODE-47: offline QA coverage expansion + the small
+    blocked items (Docs/cpp-offline-coverage.md).
+
+    Checks the save/load tranche (save_offline.py runs all 14
+    flows live, 0 errors, in throwaway temp dirs), the rescue
+    data table field-for-field against rescue_anchors.py
+    (3 quests / 11 beats / 13 triggers / 4 checklist / 4
+    dialogue), the rescue director (lifecycle, order, finish,
+    ripple path, the game-mode finder), the TTS engine hook
+    (queue, sanitise mirror, gate + rate, the synth delegate,
+    the dialogue / conversation call sites, the game-mode
+    ownership), the triage counts (53 / 461 / 53), and the
+    sprint doc. The ticket is closed: no TODO (ECHO-CODE-47)
+    may remain in Source, in Kit/qa/, or in the doc.
+    """
+    kit_dir = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit")
+
+    # 1. The save tranche: save_offline.py exists, defines
+    # validate_save_offline, names all 14 cases, runs in
+    # throwaway temp dirs, and passes live (0 errors).
+    save_off_path = os.path.join(kit_dir, "save_offline.py")
+    check(os.path.exists(save_off_path),
+          "offline-coverage: missing Content/Python/echo_kit/save_offline.py")
+    save_off_text = read_text(save_off_path) if os.path.exists(save_off_path) else ""
+    check("def validate_save_offline(" in save_off_text,
+          "offline-coverage: save_offline.py must define validate_save_offline")
+    for case_id in ("SV-01", "SV-02", "SV-03", "SV-04",
+                    "SV2-01", "SV2-02", "SV2-03", "SV2-04",
+                    "SV3-01", "SV3-02", "SV3-03", "SV3-04",
+                    "SV3-05", "SV3-06"):
+        check(case_id in save_off_text,
+              "offline-coverage: save_offline.py must cover %s" % case_id)
+    check("tempfile" in save_off_text,
+          "offline-coverage: save_offline.py must run in throwaway temp dirs")
+    sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+    try:
+        from echo_kit import save_offline as _so
+        errors = _so.validate_save_offline()
+    except Exception as exc:
+        errors = ["import/run failed: %s" % exc]
+    check(isinstance(errors, list) and errors == [],
+          "offline-coverage: save_offline.validate_save_offline() "
+          "must return [] (found %s)" % (errors[:3],))
+
+    # 2. The triage JSON carries the 14 save cases as
+    # offline-covered, with the save_offline validator.
+    triage_path = os.path.join(REPO_ROOT, "Kit", "qa", "qa-triage.json")
+    triage = None
+    if os.path.exists(triage_path):
+        try:
+            triage = json.loads(read_text(triage_path))
+        except Exception:
+            triage = None
+    check(isinstance(triage, dict),
+          "offline-coverage: Kit/qa/qa-triage.json must be valid JSON")
+    if isinstance(triage, dict):
+        by_id = {c.get("id"): c for c in triage.get("cases", [])
+                 if isinstance(c, dict)}
+        for case_id in ("SV-01", "SV-02", "SV-03", "SV-04",
+                        "SV2-01", "SV2-02", "SV2-03", "SV2-04",
+                        "SV3-01", "SV3-02", "SV3-03", "SV3-04",
+                        "SV3-05", "SV3-06"):
+            rec = by_id.get(case_id) or {}
+            check(rec.get("status") == "offline-covered",
+                  "offline-coverage: %s must be offline-covered in "
+                  "the triage (found %r)" % (case_id, rec.get("status")))
+            check(rec.get("validator_ref")
+                  == "save_offline.validate_save_offline",
+                  "offline-coverage: %s must name "
+                  "save_offline.validate_save_offline (found %r)"
+                  % (case_id, rec.get("validator_ref")))
+        check((triage.get("counts") or {}).get("offline-covered") == 53
+              and (triage.get("counts") or {}).get("pie-only") == 461
+              and (triage.get("counts") or {}).get("blocked") == 53,
+              "offline-coverage: triage counts must be 53 / 461 / "
+              "53 (found %s)" % (triage.get("counts"),))
+        check(by_id.get("R-06", {}).get("status") == "pie-only"
+              and by_id.get("R-06", {}).get("pie_step") == "anchors",
+              "offline-coverage: R-06 must be pie-only in the "
+              "anchors step (found %s)"
+              % (by_id.get("R-06"),))
+        check(by_id.get("AC2-03", {}).get("status") == "pie-only"
+              and by_id.get("AC2-03", {}).get("pie_step") == "audio",
+              "offline-coverage: AC2-03 must be pie-only in the "
+              "audio step (found %s)" % (by_id.get("AC2-03"),))
+        check(by_id.get("H-11", {}).get("status") == "blocked",
+              "offline-coverage: H-11 must stay blocked (found %s)"
+              % (by_id.get("H-11", {}).get("status"),))
+
+    # 3. The rescue data table, field-for-field against the
+    # Python directors (live import, not a pinned count).
+    gen_path = os.path.join(REPO_ROOT, "Kit", "tools", "gen_rescue_data.py")
+    rescue_h = os.path.join(SOURCE_DIR, "Public", "EchoRescueData.h")
+    rescue_cpp = os.path.join(SOURCE_DIR, "Private", "EchoRescueData.cpp")
+    check(os.path.exists(gen_path),
+          "offline-coverage: missing Kit/tools/gen_rescue_data.py")
+    check(os.path.exists(rescue_h) and os.path.exists(rescue_cpp),
+          "offline-coverage: missing EchoRescueData.h / .cpp")
+    gen_text = read_text(gen_path) if os.path.exists(gen_path) else ""
+    check("banned = (" in gen_text,
+          "offline-coverage: gen_rescue_data.py must assert the "
+          "banned-phrase rule over beats and dialogue")
+    try:
+        from echo_kit import rescue_anchors as _ra
+        # QUESTS / BEATS / TRIGGERS are flat (len counts
+        # entries); CHECKLIST / DIALOGUE are dicts keyed by
+        # beat id, so the entry count is the sum of the list
+        # lengths (2 keys / 4 entries each).
+        py_counts = (len(_ra.QUESTS), len(_ra.BEATS),
+                     len(_ra.TRIGGERS),
+                     sum(len(v) for v in _ra.CHECKLIST.values()),
+                     sum(len(v) for v in _ra.DIALOGUE.values()))
+    except Exception as exc:
+        py_counts = None
+        check(False, "offline-coverage: cannot import rescue_anchors: %s" % exc)
+    if py_counts is not None and os.path.exists(rescue_cpp):
+        cpp_text = read_text(rescue_cpp)
+        # Count the Out.Add(...) entries inside each Build*
+        # function span (the generator writes one per entry;
+        # the variable is Spec for quests / beats / triggers,
+        # Entry for checklist, Option for dialogue).
+        spans = {}
+        for name in ("BuildQuests", "BuildBeats", "BuildTriggers",
+                     "BuildChecklist", "BuildDialogue"):
+            m = re.search(r"FEchoRescueData::%s\(\)" % name, cpp_text)
+            if m is None:
+                spans[name] = ""
+                continue
+            rest = cpp_text[m.end():]
+            nxt = re.search(r"FEchoRescueData::Build\w+\(\)", rest)
+            spans[name] = rest[:nxt.start()] if nxt else rest
+        have = tuple(spans[n].count("Out.Add(")
+                     for n in ("BuildQuests", "BuildBeats", "BuildTriggers",
+                               "BuildChecklist", "BuildDialogue"))
+        check(have == py_counts,
+              "offline-coverage: EchoRescueData.cpp holds %s entries "
+              "(quests / beats / triggers / checklist / dialogue), "
+              "rescue_anchors.py has %s" % (have, py_counts))
+        # The ripple + warn-flag bindings, per quest.
+        for ripple, warn in (("save_scholar", "warned_scholar"),
+                             ("save_temujin", "warned_camp"),
+                             ("save_boy", None)):
+            check(ripple in cpp_text,
+                  "offline-coverage: EchoRescueData.cpp must carry "
+                  "ripple act %s" % ripple)
+            if warn:
+                check(warn in cpp_text,
+                      "offline-coverage: EchoRescueData.cpp must "
+                      "carry warn flag %s" % warn)
+
+    # 4. The rescue director + the game-mode finder.
+    rdir_h = os.path.join(SOURCE_DIR, "Public", "EchoRescueDirector.h")
+    rdir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoRescueDirector.cpp")
+    check(os.path.exists(rdir_h) and os.path.exists(rdir_cpp),
+          "offline-coverage: missing EchoRescueDirector.h / .cpp")
+    rdir_h_text = read_text(rdir_h) if os.path.exists(rdir_h) else ""
+    rdir_cpp_text = read_text(rdir_cpp) if os.path.exists(rdir_cpp) else ""
+    for fn in ("StartQuest", "GetNextBeat", "CompleteBeat",
+               "FinishQuest", "HasRescued", "GetRescuedQuests",
+               "IsTravelUnlocked"):
+        check(fn in rdir_h_text,
+              "offline-coverage: EchoRescueDirector.h must declare %s" % fn)
+    check("OnBeatCompleted" in rdir_cpp_text,
+          "offline-coverage: EchoRescueDirector.cpp must report "
+          "completed beats to the game mode (OnBeatCompleted)")
+    check("WarnFlag" in rdir_cpp_text,
+          "offline-coverage: EchoRescueDirector.cpp must read the "
+          "quest's warn flag at finish")
+    check("ApplyMicroRipple" in rdir_cpp_text,
+          "offline-coverage: EchoRescueDirector.cpp must apply "
+          "the ripple through the anchor director")
+    gm_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    gm_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    check("GetRescueDirector" in read_text(gm_h)
+          and "GetRescueDirector" in read_text(gm_cpp),
+          "offline-coverage: the game mode must offer "
+          "GetRescueDirector()")
+
+    # 5. The TTS engine hook + the game-mode ownership +
+    # the dialogue / conversation call sites.
+    tts_h = os.path.join(SOURCE_DIR, "Public", "EchoTTSEngine.h")
+    tts_cpp = os.path.join(SOURCE_DIR, "Private", "EchoTTSEngine.cpp")
+    check(os.path.exists(tts_h) and os.path.exists(tts_cpp),
+          "offline-coverage: missing EchoTTSEngine.h / .cpp")
+    tts_h_text = read_text(tts_h) if os.path.exists(tts_h) else ""
+    tts_cpp_text = read_text(tts_cpp) if os.path.exists(tts_cpp) else ""
+    for fn in ("SanitiseLine", "EnqueueLine", "EnqueueSubtitle",
+               "EnqueueResponse", "EnqueueConversationLine",
+               "SpeakNext", "DrainQueue", "GetQueuedLines",
+               "IsSynthBound", "IsEnabled", "GetRate"):
+        check(fn in tts_h_text,
+              "offline-coverage: EchoTTSEngine.h must declare %s" % fn)
+    check("OnSpeakRequested" in tts_h_text,
+          "offline-coverage: EchoTTSEngine.h must declare the "
+          "OnSpeakRequested synth delegate")
+    # The sanitiser mirrors accessibility.py tts_say: the
+    # " (Flag: ...)" suffix strip and the em-dash pause.
+    check('TEXT(" (Flag:")' in tts_cpp_text,
+          "offline-coverage: EchoTTSEngine.cpp SanitiseLine must "
+          "strip the ' (Flag:' suffix")
+    check("\\u2014" in tts_cpp_text,
+          "offline-coverage: EchoTTSEngine.cpp SanitiseLine must "
+          "turn em dashes into pauses")
+    check("TTSEngine" in read_text(gm_h)
+          and "CreateDefaultSubobject<UEchoTTSEngine>" in read_text(gm_cpp)
+          and "GetTTSEngine" in read_text(gm_h),
+          "offline-coverage: the game mode must own the TTS engine "
+          "(TTSEngine member + CreateDefaultSubobject + GetTTSEngine)")
+    dlg_cpp = os.path.join(SOURCE_DIR, "Private", "EchoDialogueDirector.cpp")
+    dlg_h = os.path.join(SOURCE_DIR, "Public", "EchoDialogueDirector.h")
+    dlg_cpp_text = read_text(dlg_cpp) if os.path.exists(dlg_cpp) else ""
+    check("FindTTSEngine" in read_text(dlg_h)
+          and "FindTTSEngine" in dlg_cpp_text,
+          "offline-coverage: the dialogue director must offer "
+          "FindTTSEngine()")
+    check("EnqueueSubtitle" in dlg_cpp_text,
+          "offline-coverage: the dialogue director must enqueue "
+          "the offered choices (EnqueueSubtitle)")
+    check("EnqueueResponse" in dlg_cpp_text,
+          "offline-coverage: the dialogue director must enqueue "
+          "the pick response (EnqueueResponse)")
+    conv_cpp = os.path.join(SOURCE_DIR, "Private",
+                            "EchoConversationSession.cpp")
+    check("EnqueueConversationLine" in read_text(conv_cpp)
+          if os.path.exists(conv_cpp) else False,
+          "offline-coverage: the conversation session must enqueue "
+          "its lines (EnqueueConversationLine)")
+
+    # 6. The sprint doc names the tranche, the three small
+    # blocked items, the asset list, and the new counts.
+    doc_path = os.path.join(REPO_ROOT, "Docs", "cpp-offline-coverage.md")
+    check(os.path.exists(doc_path),
+          "offline-coverage: missing Docs/cpp-offline-coverage.md")
+    if os.path.exists(doc_path):
+        doc = read_text(doc_path)
+        for pin in ("SV-01", "AC2-03", "R-06", "H-11",
+                    "M_SightOutline", "P_Smoke", "NS_Smoke",
+                    "M_EnemyFall", "MRQ", "LevelSequence",
+                    "SoundMix", "BP_Convoy", ".ogg",
+                    "53", "461"):
+            check(pin in doc,
+                  "offline-coverage: Docs/cpp-offline-coverage.md "
+                  "must pin %r" % pin)
+
+    # The ticket is closed: no TODO (ECHO-CODE-47) may remain
+    # in Source, in Kit/qa/, or in the doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-47)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-47)"
+                          % name)
+    for path in (gen_path, doc_path):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-47)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-47)"
                   % os.path.basename(path))
 
 
@@ -16105,6 +16373,7 @@ def main():
     validate_compile_readiness_audit5_classes()
     validate_packaging_stages_classes()
     validate_qa_triage_classes()
+    validate_offline_coverage_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

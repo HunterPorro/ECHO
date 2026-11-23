@@ -1,11 +1,11 @@
 {
-  "generated_by": "Kit/qa/gen_qa_triage.py (code sprint 46)",
+  "generated_by": "Kit/qa/gen_qa_triage.py (code sprint 47)",
   "source_doc": "Docs/qa-playtest.md",
   "counts": {
     "total": 567,
-    "offline-covered": 39,
-    "pie-only": 473,
-    "blocked": 55
+    "offline-covered": 53,
+    "pie-only": 461,
+    "blocked": 53
   },
   "steps": {
     "slice1": {
@@ -52,23 +52,8 @@
     "save": {
       "title": "Save / load — slots, autosave, checksum, chapter select, NG+",
       "doc": "Docs/cpp-pause-savewriter.md",
-      "cases": [
-        "SV-01",
-        "SV-02",
-        "SV-03",
-        "SV-04",
-        "SV2-01",
-        "SV2-02",
-        "SV2-03",
-        "SV2-04",
-        "SV3-01",
-        "SV3-02",
-        "SV3-03",
-        "SV3-04",
-        "SV3-05",
-        "SV3-06"
-      ],
-      "count": 14
+      "cases": [],
+      "count": 0
     },
     "slice2": {
       "title": "Slice 2 — Josh ch. 7–11b (ripples, sewers, convoy state machine)",
@@ -222,9 +207,10 @@
         "R-02",
         "R-03",
         "R-04",
-        "R-05"
+        "R-05",
+        "R-06"
       ],
-      "count": 36
+      "count": 37
     },
     "cinematics": {
       "title": "Cinematics, set pieces, MRQ presets",
@@ -486,9 +472,10 @@
         "AU5-01",
         "AU5-02",
         "AU5-03",
-        "AU5-04"
+        "AU5-04",
+        "AC2-03"
       ],
-      "count": 17
+      "count": 18
     },
     "materials": {
       "title": "Materials, dressing, HDRI skies, models, Blender props",
@@ -2379,99 +2366,113 @@
       "id": "SV-01",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Checksum guard: tamper → .bak fallback",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV-02",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Chapter select: locked chapters refuse, detour states apply",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV-03",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "NG+ carry-over: Rivers + historic flags kept, progress flags dropped",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV-04",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Autosave checkpoints: one per handoff",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV2-01",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Named save slots: 3 manual + autosave, menu and save system agree",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV2-02",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Backup rotation: .bak, .bak1, .bak2",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV2-03",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Playtime tracking: shown in the slot summary, survives save/load",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV2-04",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Rivers autosave checkpoints: one per interlude, on its return beat",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-01",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Slot labels: chapter + state + playtime, stored in the save and shown in the slot summary",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-02",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Quick slot: its own file, its own backup chain, never slot_1",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-03",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Integrity report: names the problem",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-04",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Integrity report: legacy saves are not corruption",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-05",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "Load logs the report, including the backup fallback",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "SV3-06",
       "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
       "title": "RV7 autosave checkpoint: fires on RV7B.8",
-      "status": "pie-only",
-      "pie_step": "save"
+      "status": "offline-covered",
+      "validator": "save_offline.validate_save_offline()",
+      "validator_ref": "save_offline.validate_save_offline"
     },
     {
       "id": "RV-05",
@@ -2519,8 +2520,8 @@
       "id": "R-06",
       "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
       "title": "Rescue director wrapper",
-      "status": "blocked",
-      "blocker": "RescueDirector is pure Python; there is no Unreal director wrapper yet (thin PIE wrapper like anchors_runtime.py, or drive it from the anchors director)"
+      "status": "pie-only",
+      "pie_step": "anchors"
     },
     {
       "id": "VS2-01",
@@ -4058,8 +4059,8 @@
       "id": "AC2-03",
       "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
       "title": "TTS narration hook",
-      "status": "blocked",
-      "blocker": "needs a TTS engine hook in C++ (Python tts_queue exists, nothing plays it)"
+      "status": "pie-only",
+      "pie_step": "audio"
     },
     {
       "id": "AC2-04",

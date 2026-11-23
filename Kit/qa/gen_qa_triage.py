@@ -1,6 +1,6 @@
 """Generate the QA triage file (Kit/qa/qa-triage.json) from Docs/qa-playtest.md.
 
-Code sprint 46 (ECHO-CODE-46), Nov 23, 2026. Run from the repo root:
+Code sprint 47 (ECHO-CODE-47), Nov 23, 2026. Run from the repo root:
 
     python3 Kit/qa/gen_qa_triage.py
 
@@ -28,7 +28,7 @@ reasoning behind each):
 
 The triage JSON is the thing cpp_validate.py checks field for
 field against the live doc (validate_qa_triage_classes): same
-520 ids, no duplicates, every offline-covered case naming a
+567 ids, no duplicates, every offline-covered case naming a
 real validator, every PIE-only case naming a real checklist
 step whose doc exists, every blocked case naming a blocker.
 Re-run this generator after any edit to Docs/qa-playtest.md,
@@ -50,8 +50,30 @@ SECTION_RE = re.compile(r"^### (.+)$")
 # id -> (validator label, validator reference).
 # validator reference is "module.function", "mock_run:<target>",
 # "echo_validate.py", or "repo-file-check". Every entry here was
-# run live in the sprint-46 session and passed.
+# run live in the sprint-46 session and passed; the save entries
+# were run live in the sprint-47 session (save_offline passes,
+# 14 flows, 0 errors).
 OFFLINE = {
+    # save_offline.validate_save_offline() — the save / load
+    # tranche (sprint 47): all 14 flows run live in throwaway
+    # temp dirs, 0 errors. The autosave cases (SV-04, SV2-04,
+    # SV3-06) drive the arm (complete_beat) and the write
+    # (save_to_slot("autosave")) halves; save_shared() itself
+    # needs the editor's Saved dir (see Docs/cpp-offline-coverage.md).
+    "SV-01": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV-02": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV-03": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV-04": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV2-01": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV2-02": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV2-03": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV2-04": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-01": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-02": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-03": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-04": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-05": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    "SV3-06": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
     # mock_run.py targets (0 failures this session; slice reports
     # 53 beats / 78 trigger volumes / 46 notes / 5 PlayerStarts,
     # slice2 67 beats on its 5 maps / 181 triggers / 150 notes /
@@ -181,9 +203,12 @@ BLOCKED = {
     "VO2-04": "needs VO recorded + a subtitle widget (subtitle speaker check)",
     "VO2-05": "needs VO recorded + a subtitle widget (subtitle speaker check)",
     "VO2-06": "needs VO recorded + a subtitle widget (subtitle speaker check)",
-    # TTS: the Python queue exists (accessibility.tts_queue) but no
-    # TTS engine hook exists in C++ — nothing plays it in-engine.
-    "AC2-03": "needs a TTS engine hook in C++ (Python tts_queue exists, nothing plays it)",
+    # TTS: cleared in sprint 47 (ECHO-CODE-47) — the engine hook
+    # exists (UEchoTTSEngine, owned by the game mode, fed by the
+    # dialogue director and the conversation session). The case
+    # itself (AC2-03) is now pie-only, in the audio step: the
+    # queue is heard there. The other AC2 cases still need the
+    # settings widget, so they stay blocked.
 }
 
 # PIE checklist steps, in run order: movement first, then save/load,
@@ -249,7 +274,7 @@ def step_for(case_id):
                   "TR2", "TR3", "PZ3", "NPC2") or case_id in (
             "WP2-02", "WP3-02", "WP4-02", "DF-03"):
         return "combat"
-    if prefix in ("VO", "AU2", "AU3", "AU4", "AU5"):
+    if prefix in ("VO", "AU2", "AU3", "AU4", "AU5") or prefix == "AC2":
         return "audio"
     if prefix in ("D4", "D5", "D6", "D7", "D8", "D9", "D10"):
         return "materials"
@@ -352,7 +377,7 @@ def main():
                 blocker = blocker.split("—", 1)[1].strip()
             elif blocker.upper().startswith("BLOCKED"):
                 blocker = blocker[len("BLOCKED"):].strip(" :")
-            # R-06's status cell is just "no wrapper" — take the
+            # H-11's status cell is just "4 mannequins" — take the
             # fuller explanation from the How cell when it carries
             # the BLOCKED note.
             if len(blocker) < 25 and "BLOCKED" in how:
@@ -399,7 +424,7 @@ def main():
                               "count": len(step_cases)}
 
     data = {
-        "generated_by": "Kit/qa/gen_qa_triage.py (code sprint 46)",
+        "generated_by": "Kit/qa/gen_qa_triage.py (code sprint 47)",
         "source_doc": "Docs/qa-playtest.md",
         "counts": counts,
         "steps": steps_out,

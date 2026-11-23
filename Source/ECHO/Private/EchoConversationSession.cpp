@@ -4,6 +4,7 @@
 #include "EchoCollectiblesJournal.h"
 #include "EchoGameMode.h"
 #include "EchoSaveGame.h"
+#include "EchoTTSEngine.h"
 #include "EchoTimelineTypes.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -169,6 +170,19 @@ bool UEchoConversationSession::AdvanceConversation()
 	CurrentLine = CurrentSpec.Lines[CurrentLineIndex];
 
 	OnConversationLine.Broadcast(CurrentSpec.CollectibleId, CurrentLine.Speaker, CurrentLine.Text, CurrentLineIndex, CurrentSpec.Lines.Num());
+
+	// TTS (ECHO-CODE-47): the conversation line, as
+	// "Speaker: Text" — the journal half of the Python queue
+	// (accessibility.py tts_queue reads the collectible /
+	// companion lines the same way). The engine gates on the
+	// settings, so a session with TTS off queues nothing.
+	if (GameMode)
+	{
+		if (UEchoTTSEngine* TTS = GameMode->GetTTSEngine())
+		{
+			TTS->EnqueueConversationLine(CurrentLine.Speaker, CurrentLine.Text);
+		}
+	}
 	return true;
 }
 

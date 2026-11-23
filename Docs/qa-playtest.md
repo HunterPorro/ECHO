@@ -356,7 +356,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | R-03 | R2: the squad never reaches the boy; no child is harmed, no killing is playable | Play the whole quest; confirm no combat prompt and no child-harm line appears | NOT RUN |
 | R-04 | R3: find / hide / streetcar on the A4 map | Check the boy's walk to the streetcar + `saved_chicago_boy` | NOT RUN |
 | R-05 | All three return to ch. 13b; `gs.chapter` never moves | Check after each quest | NOT RUN |
-| R-06 | Rescue director wrapper | **BLOCKED — `RescueDirector` is pure Python; there is no Unreal director wrapper yet** (thin PIE wrapper like `anchors_runtime.py`, or drive it from the anchors director) | BLOCKED — no wrapper |
+| R-06 | Rescue director wrapper | Start RQ_KHAN without the field rig (refuses); with the rig, complete R2B.1–R2B.4 in order (an out-of-order beat refuses); pick warn on R2B.2; finish: the ripple applies (saved_temujin set), the chapter stays 13b | NOT RUN |
 
 ## Per-system regression checks
 

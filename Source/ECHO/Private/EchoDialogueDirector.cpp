@@ -4,6 +4,7 @@
 #include "EchoAudioDirector.h"
 #include "EchoGameMode.h"
 #include "EchoSaveGame.h"
+#include "EchoTTSEngine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
@@ -189,6 +190,23 @@ bool AEchoDialogueDirector::OpenSession(FName BeatId)
 	}
 
 	OnDialogueOpened.Broadcast(CurrentSpec.BeatId, CurrentSpec.Speaker);
+
+	// TTS (ECHO-CODE-47): the Python queue's subtitle half —
+	// accessibility.py tts_queue reads each option as
+	// "Speaker: line". The offered choices are the options,
+	// so they are queued here, in the order the widget shows
+	// them. The engine gates on the settings (disabled unless
+	// bTextToSpeech), so a session with TTS off queues
+	// nothing. The narration caption is NOT queued here —
+	// accessibility.py NARRATION has no C++ mirror yet (see
+	// EchoTTSEngine.h).
+	if (UEchoTTSEngine* TTS = FindTTSEngine())
+	{
+		for (const FEchoDialogueChoice& Choice : OfferedChoices)
+		{
+			TTS->EnqueueSubtitle(CurrentSpec.Speaker, Choice.Text);
+		}
+	}
 	return true;
 }
 
@@ -351,6 +369,20 @@ bool AEchoDialogueDirector::FinishPick(const FEchoDialogueChoice& Choice, bool b
 	OnDialogueChoicePicked.Broadcast(PickedBeat, PickedChoice.ChoiceId, PickedChoice.Tag, PickedChoice.Followup);
 	OnDialogueResponse.Broadcast(PickedBeat, PickedSpeaker, PickedChoice.Response);
 
+	// TTS (ECHO-CODE-47): the line shown back after the pick
+	// (the response), plus the followup line when the pick
+	// has one — the Python queue's response half
+	// (accessibility.py tts_queue). The engine gates on the
+	// settings, so a session with TTS off queues nothing.
+	if (UEchoTTSEngine* TTS = FindTTSEngine())
+	{
+		TTS->EnqueueResponse(PickedChoice.Response);
+		if (!PickedChoice.Followup.IsEmpty())
+		{
+			TTS->EnqueueLine(FName(TEXT("subtitle")), PickedChoice.Followup);
+		}
+	}
+
 	// Record the pick on the save (dialogue.py record_choice):
 	// the choice id in Choices, the pick in DialogueLog with
 	// its timed-out flag, the effect flag in Flags. With no
@@ -434,6 +466,20 @@ UEchoAudioDirector* AEchoDialogueDirector::FindAudioDirector() const
 	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
 	{
 		return GameMode->GetAudioDirector();
+	}
+	return nullptr;
+}
+
+UEchoTTSEngine* AEchoDialogueDirector::FindTTSEngine() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		return GameMode->GetTTSEngine();
 	}
 	return nullptr;
 }

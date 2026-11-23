@@ -187,8 +187,9 @@ run has happened yet.
   and the fifth full-module compile-readiness audit
   (code sprint 44), and the packaging + staging config
   (code sprint 45), and the QA triage + PIE checklist
-  (code sprint 46);
-  all forty-six
+  (code sprint 46), and the offline QA coverage expansion
+  + the small blocked items (code sprint 47);
+  all forty-seven
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

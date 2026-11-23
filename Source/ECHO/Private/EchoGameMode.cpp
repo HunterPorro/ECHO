@@ -21,11 +21,13 @@
 #include "EchoLevelLoader.h"
 #include "EchoPauseMenu.h"
 #include "EchoQuestDirector.h"
+#include "EchoRescueDirector.h"
 #include "EchoSaveGame.h"
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
 #include "EchoScripShop.h"
 #include "EchoSetPieceDirector.h"
+#include "EchoTTSEngine.h"
 #include "EchoTrialsDirector.h"
 #include "TimeTravelManager.h"
 #include "Blueprint/UserWidget.h"
@@ -58,6 +60,14 @@ AEchoGameMode::AEchoGameMode()
 	// GetAudioDirector. It plays nothing on its own — the
 	// directors call into it.
 	AudioDirector = CreateDefaultSubobject<UEchoAudioDirector>(TEXT("AudioDirector"));
+
+	// The TTS engine hook (ECHO-CODE-47): a component on the
+	// game mode, so it exists before any level's BeginPlay and
+	// the dialogue director / conversation session can find it
+	// through GetTTSEngine. It speaks nothing on its own — the
+	// directors feed it lines, and a bound platform synth
+	// speaks them (null until assigned).
+	TTSEngine = CreateDefaultSubobject<UEchoTTSEngine>(TEXT("TTSEngine"));
 }
 
 void AEchoGameMode::BeginPlay()
@@ -654,6 +664,20 @@ AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 		return nullptr;
 	}
 	for (TActorIterator<AEchoAnchorDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+AEchoRescueDirector* AEchoGameMode::GetRescueDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoRescueDirector> It(World); It; ++It)
 	{
 		return *It;
 	}
