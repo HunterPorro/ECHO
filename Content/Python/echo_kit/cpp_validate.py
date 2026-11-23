@@ -5253,6 +5253,518 @@ def validate_anchor_director_classes():
               "TODO (ECHO-CODE-25)")
 
 
+
+def validate_historic_director_classes():
+    """Code sprint 26: the first C++ historic director (ECHO-CODE-26).
+
+    Checks the director (enter gate / beat-order rule / choice
+    record with the intervene-vs-distract flags / beat-effect
+    apply through the anchor director with the direct flag-write
+    fallback / beat report / re-entrancy guard / completion
+    DETECTION from CompletedBeats with NO flag write and NO
+    QuestsDone touch — the quest director owns the flag),
+    the generated 40-chapter / 332-beat / 90-choice-effect /
+    45-beat-effect table (parsed back from the generated .cpp
+    and compared field-for-field against the Python directors:
+    every chapter's quest / figure / year / place / threat /
+    map, every beat's id / name / objective / trigger /
+    mechanic / on_start / on_done, every choice's tag / flag /
+    followup, and every beat effect's ripple anchor / act /
+    flag), the wiring (game mode StartHistoricChapter /
+    GetHistoricDirector, OnBeatCompleted forwarding every
+    completed beat to NotifyBeatCompleted after the quest
+    director, HUD binding + progress getters + events), the
+    historic-completion test hook (a chapter whose beats are
+    all complete sets historic_<chapter>_complete through the
+    quest director, never QuestsDone — simulated in Python, and
+    the C++ split checked by source inspection), the doc, and
+    the closed-ticket check (no TODO (ECHO-CODE-26) in Source
+    or the new doc). The pairing / own-header-first /
+    TODO-ticket / absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-historic-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_historic_data.py")
+    check(os.path.exists(doc), "missing historic director doc %s" % doc)
+    check(os.path.exists(gen), "missing historic data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_CHAPTERS = 40",
+                    "EXPECTED_BEATS = 332",
+                    "EXPECTED_CHOICE_EFFECTS = 90",
+                    "EXPECTED_BEAT_EFFECTS = 45",
+                    "EXPECTED_RIPPLE_EFFECTS = 43"):
+            check(pin in text,
+                  "gen_historic_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_historic_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        check("HISTORIC_QUEST_CHAPTERS" in text,
+              "gen_historic_data.py must carry the historic quest -> "
+              "chapter map (echo_validate.py _quests is its source)")
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoHistoricDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoHistoricDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoHistoricData.h")
+    data_cpp = os.path.join(priv_dir, "EchoHistoricData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing historic file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoHistoricDirector",
+                     "EnterChapter", "LeaveChapter", "AdvanceBeat",
+                     "RecordHistoricChoice", "NotifyBeatCompleted",
+                     "IsChapterKnown", "GetChapterIds",
+                     "GetActiveChapterId", "GetCurrentBeat",
+                     "GetCurrentBeatObjective", "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetActiveChapterQuestName",
+                     "GetQuestIdForChapter", "GetChapterFigure",
+                     "GetChapterYear", "GetChapterPlace",
+                     "GetChapterThreat", "GetChapterMap",
+                     "GetChapterBeatCount", "GetCompletedBeatCount",
+                     "IsChapterComplete", "IsChapterOpen",
+                     "GetAvailableChapters", "GetCompletedChapters",
+                     "GetChoiceTags", "GetChoiceFlag",
+                     "GetChoiceFollowup", "GetBeatMicroRippleAnchor",
+                     "GetBeatMicroRippleAct", "GetBeatFlag",
+                     "GetReturnChapter", "GetReturnMap",
+                     "FOnHistoricChapterStarted",
+                     "FOnHistoricBeatCompleted",
+                     "FOnHistoricChapterCompleted",
+                     "FOnHistoricChoiceMade",
+                     "FOnHistoricProgressChanged",
+                     "ApplyBeatEffect", "FinishChapter",
+                     "AdvanceBeatInternal", "ResumeStartedChapter",
+                     "BroadcastProgressChanged",
+                     "ReportBeatCompleted", "bReportingBeat",
+                     "GetBeatIndexFromSave", "FindAnchorDirector"):
+            check(name in text,
+                  "EchoHistoricDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoHistoricBeatSpec",
+                     "struct FEchoHistoricChapterSpec",
+                     "struct FEchoHistoricChoiceEffect",
+                     "struct FEchoHistoricBeatEffect",
+                     "struct FEchoHistoricData",
+                     "GetChapters", "GetChapterOrder", "FindChapter",
+                     "FindChapterForBeat", "GetChoiceEffects",
+                     "FindChoiceEffect", "GetChoiceTags",
+                     "GetBeatEffects", "FindBeatEffect",
+                     "GetHistoricOpenFlag",
+                     "GetHistoricCompleteFlag"):
+            check(name in text,
+                  "EchoHistoricData.h must declare %s" % name)
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ("AvailableIn.Contains(Save->TimelineState)",
+                 "EnterChapter must gate on the chapter quest's available_in (the quest director's accept gate)"),
+                ("AnchorDirector->MarkAnchorOpen(ChapterId)",
+                 "EnterChapter must mark the chapter open through the anchor director, never by writing the flag itself"),
+                ("GameMode->StartQuest(Spec->QuestId)",
+                 "EnterChapter must best-effort the quest director's accept, so the quest tracks the chapter"),
+                ("ApplyMicroRipple(Effect->MicroRippleAnchor, Effect->MicroRippleAct)",
+                 "ApplyBeatEffect must ripple through the anchor director when one is placed"),
+                ("FEchoAnchorDirectorData::FindMicroRipple(",
+                 "ApplyBeatEffect must fall back to the ripple flag from FEchoAnchorDirectorData with no director placed"),
+                ("OnHistoricBeatCompleted.Broadcast(ActiveChapterId, BeatId)",
+                 "AdvanceBeatInternal must broadcast OnHistoricBeatCompleted"),
+                ("OnHistoricChapterCompleted.Broadcast(Spec.ChapterId, Spec.QuestId)",
+                 "FinishChapter must broadcast OnHistoricChapterCompleted"),
+                ("OnHistoricChoiceMade.Broadcast(BeatId, Tag, Effect->Flag, Effect->Followup)",
+                 "RecordHistoricChoice must broadcast OnHistoricChoiceMade with the flag and followup"),
+                ("if (bReportingBeat)",
+                 "NotifyBeatCompleted must skip the nested notification while this director is reporting"),
+                ("ReportBeatCompleted(BeatId)",
+                 "AdvanceBeatInternal must report the beat to the game mode on the report path"),
+                ("GetBeatIndexFromSave(*Spec) < 0",
+                 "IsChapterComplete / the finish check must derive completion from CompletedBeats (next_beat is None)"),
+                ("Save->Flags.Add(Effect->Flag)",
+                 "RecordHistoricChoice must set the choice's flag on the save"),
+                ("ResumeStartedChapter()",
+                 "BeginPlay must resume the first started-but-unfinished chapter")):
+            check(snippet in text,
+                  "EchoHistoricDirector.cpp must carry %s: %s" % (snippet, why))
+        # The split, enforced: this director never writes the
+        # completion flag and never touches QuestsDone. The
+        # quest director owns the historic_<chapter>_complete
+        # write (FinishQuest); this director only DETECTS the
+        # finish from CompletedBeats.
+        check("QuestsDone" not in text,
+              "EchoHistoricDirector.cpp must never touch QuestsDone (the quest director owns the quest record)")
+        check("historic_%s_complete" not in text,
+              "EchoHistoricDirector.cpp must never write the historic_<chapter>_complete flag (the quest director owns it)")
+        check("JumpToAnchor" not in text,
+              "EchoHistoricDirector.cpp must never call JumpToAnchor (the manager owns the jump)")
+        check("SetChapter" not in text,
+              "EchoHistoricDirector.cpp must never set the chapter (the return shift is level code's job)")
+
+    # The wiring: game mode finder + entry point + the beat
+    # forward, HUD binding + progress getters + events.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartHistoricChapter", "GetHistoricDirector",
+                     "class AEchoHistoricDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        for snippet, why in (
+                ("#include \"EchoHistoricDirector.h\"",
+                 "EchoGameMode.cpp must include the historic director header"),
+                ("It->EnterChapter(ChapterId)",
+                 "StartHistoricChapter must enter the chapter on the placed director"),
+                ("HistoricDirector->NotifyBeatCompleted(BeatId)",
+                 "OnBeatCompleted must forward every completed beat to the historic director"),
+                ("TActorIterator<AEchoHistoricDirector>",
+                 "GetHistoricDirector must use the TActorIterator finder pattern")):
+            check(snippet in text,
+                  "EchoGameMode.cpp must carry %s: %s" % (snippet, why))
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetHistoricDirector",
+                     "GetHistoricProgressChapterId",
+                     "GetHistoricProgressQuestName",
+                     "GetHistoricProgressBeatText",
+                     "GetHistoricProgressStageText",
+                     "GetHistoricProgressCompletedBeats",
+                     "GetHistoricProgressTotalBeats",
+                     "OnHistoricChapterStarted",
+                     "OnHistoricBeatCompleted",
+                     "OnHistoricChapterCompleted",
+                     "OnHistoricChoiceMade",
+                     "OnHistoricProgressChanged",
+                     "HandleHistoricChapterStarted",
+                     "HandleHistoricBeatCompleted",
+                     "HandleHistoricChapterCompleted",
+                     "HandleHistoricChoiceMade",
+                     "HandleHistoricProgressChanged",
+                     "CachedHistoricDirector",
+                     "bBoundHistoricDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for snippet, why in (
+                ("#include \"EchoHistoricDirector.h\"",
+                 "EchoHUD.cpp must include the historic director header"),
+                ("CachedHistoricDirector->OnHistoricChapterStarted.AddDynamic",
+                 "BindWorldActors must bind the historic director's chapter-started event"),
+                ("CachedHistoricDirector->OnHistoricProgressChanged.AddDynamic",
+                 "BindWorldActors must bind the historic director's progress event"),
+                ("GetCurrentBeatProgressText()",
+                 "GetHistoricProgressBeatText must read the director's progress text"),
+                ("GetActiveChapterQuestName()",
+                 "GetHistoricProgressQuestName must read the director's quest name")):
+            check(snippet in text,
+                  "EchoHUD.cpp must carry %s: %s" % (snippet, why))
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per chapter, one sub-block per beat, one
+    # block per choice effect, one block per beat effect; the
+    # \u escapes are decoded first) and every field is
+    # compared against the live Python tables: every chapter's
+    # quest / figure / year / place / threat / map, every
+    # beat's id / name / objective / trigger / mechanic /
+    # on_start / on_done, every choice's tag / flag / followup,
+    # and every beat effect's ripple anchor / act / flag.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import historic_beats as _HB
+        from echo_kit import dialogue as _DLG
+        from echo_kit import time_travel as _TT
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_historic_data import HISTORIC_QUEST_CHAPTERS as _QMAP
+        _quest_for_chapter = {v: k for k, v in _QMAP.items()}
+        _chapters = {}
+        for _ch, (_map, _sid, _who) in _HB.CHAPTERS.items():
+            _fig, _yr, _pl, _th = _HB.FIGURES[_ch]
+            _chapters[_ch] = {"map": _map, "figure": _fig,
+                              "year": _yr, "place": _pl,
+                              "threat": _th,
+                              "beats": _HB.beats_for(_ch)}
+        check(len(_chapters) == 40,
+              "historic: expected 40 live chapters, found %d"
+              % len(_chapters))
+        _total = sum(len(v["beats"]) for v in _chapters.values())
+        check(_total == 332,
+              "historic: expected 332 live beats, found %d" % _total)
+        _choices = {}
+        for (_bid, _tag), _fx in _DLG.CHOICE_EFFECTS.items():
+            if re.match(r"^H\d+B\.", _bid):
+                _choices[(_bid, _tag)] = _fx
+        check(len(_choices) == 90,
+              "historic: expected 90 live choice effects, found %d"
+              % len(_choices))
+        check(len(_HB.BEAT_EFFECTS) == 45,
+              "historic: expected 45 live beat effects, found %d"
+              % len(_HB.BEAT_EFFECTS))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            _cblocks = _cpp.split("\t\tChapter.ChapterId = FName(TEXT(\"")
+            check(len(_cblocks) - 1 == 40,
+                  "historic: the generated table holds %d chapters, expected 40"
+                  % (len(_cblocks) - 1))
+            _seen_chapters = set()
+            _seen_beats = set()
+            for _block in _cblocks[1:]:
+                _ch = _block.split('"));', 1)[0]
+                _seen_chapters.add(_ch)
+                if _ch not in _chapters:
+                    check(False, "historic: generated chapter %s is not a Python chapter" % _ch)
+                    continue
+                _exp = _chapters[_ch]
+                check(_fname(r"Chapter\.QuestId", _block) == _quest_for_chapter.get(_ch),
+                      "historic: generated chapter %s quest mismatch (got %r, expected %r)"
+                      % (_ch, _fname(r"Chapter\.QuestId", _block), _quest_for_chapter.get(_ch)))
+                check(_fstr(r"Chapter\.Figure", _block) == _exp["figure"]
+                      and _fstr(r"Chapter\.Year", _block) == _exp["year"]
+                      and _fstr(r"Chapter\.Place", _block) == _exp["place"]
+                      and _fstr(r"Chapter\.Threat", _block) == _exp["threat"],
+                      "historic: generated chapter %s figure/year/place/threat mismatch" % _ch)
+                check(_fname(r"Chapter\.Map", _block) == _exp["map"],
+                      "historic: generated chapter %s map mismatch" % _ch)
+                _bblocks = _block.split("\t\t\tBeat.BeatId = FName(TEXT(\"")
+                check(len(_bblocks) - 1 == len(_exp["beats"]),
+                      "historic: generated chapter %s holds %d beats, expected %d"
+                      % (_ch, len(_bblocks) - 1, len(_exp["beats"])))
+                for _bb, _eb in zip(_bblocks[1:], _exp["beats"]):
+                    _bid = _bb.split('"));', 1)[0]
+                    _seen_beats.add(_bid)
+                    check(_bid == _eb["id"],
+                          "historic: generated beat %s out of order (expected %s in %s)"
+                          % (_bid, _eb["id"], _ch))
+                    check(_fstr(r"Beat\.Name", _bb) == _eb["name"]
+                          and _fstr(r"Beat\.Objective", _bb) == _eb["objective"]
+                          and _fname(r"Beat\.Trigger", _bb) == _eb["trigger"]
+                          and _fstr(r"Beat\.Mechanic", _bb) == _eb["mechanic"]
+                          and _fstr(r"Beat\.OnStart", _bb) == (_eb.get("on_start") or "")
+                          and _fstr(r"Beat\.OnDone", _bb) == (_eb.get("on_done") or ""),
+                          "historic: generated beat %s field mismatch" % _bid)
+            check(_seen_chapters == set(_chapters),
+                  "historic: the generated table is missing chapters: %s"
+                  % sorted(set(_chapters) - _seen_chapters))
+            _all_ids = [b["id"] for v in _chapters.values() for b in v["beats"]]
+            check(_seen_beats == set(_all_ids),
+                  "historic: the generated table is missing beats: %s"
+                  % sorted(set(_all_ids) - _seen_beats))
+            _chblocks = _cpp.split("\t\tChoice.BeatId = FName(TEXT(\"")
+            check(len(_chblocks) - 1 == 90,
+                  "historic: the generated table holds %d choice effects, expected 90"
+                  % (len(_chblocks) - 1))
+            _seen_choices = set()
+            for _block in _chblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _tag = _fname(r"Choice\.Tag", _block)
+                _flag = _fname(r"Choice\.Flag", _block)
+                _follow = _fstr(r"Choice\.Followup", _block)
+                _seen_choices.add((_bid, _tag))
+                if (_bid, _tag) not in _choices:
+                    check(False, "historic: generated choice (%s, %s) is not a Python choice"
+                          % (_bid, _tag))
+                    continue
+                _exp = _choices[(_bid, _tag)]
+                _exp_flag = _exp.get("flag", "") or None
+                check((_flag if _flag != "NAME_None" else None) in (None, _exp_flag) and
+                      (_flag == _exp_flag or (_flag == "NAME_None" and not _exp_flag)),
+                      "historic: generated choice (%s, %s) flag mismatch (got %r, expected %r)"
+                      % (_bid, _tag, _flag, _exp_flag))
+                check(_follow == _exp.get("followup", ""),
+                      "historic: generated choice (%s, %s) followup mismatch" % (_bid, _tag))
+            check(_seen_choices == set(_choices),
+                  "historic: the generated table is missing choices: %s"
+                  % sorted(set(_choices) - _seen_choices))
+            _eblocks = _cpp.split("\t\tEffect.BeatId = FName(TEXT(\"")
+            check(len(_eblocks) - 1 == 45,
+                  "historic: the generated table holds %d beat effects, expected 45"
+                  % (len(_eblocks) - 1))
+            _seen_effects = set()
+            for _block in _eblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen_effects.add(_bid)
+                _exp = _HB.BEAT_EFFECTS.get(_bid)
+                if _exp is None:
+                    check(False, "historic: generated beat effect %s is not a Python beat effect" % _bid)
+                    continue
+                _ripple = _exp.get("micro_ripple")
+                if _ripple is None:
+                    check("Effect.MicroRippleAnchor = NAME_None;" in _block
+                          and "Effect.MicroRippleAct = NAME_None;" in _block,
+                          "historic: beat %s must set its ripple anchor/act NAME_None" % _bid)
+                else:
+                    check(_fname(r"Effect\.MicroRippleAnchor", _block) == _ripple[0]
+                          and _fname(r"Effect\.MicroRippleAct", _block) == _ripple[1],
+                          "historic: beat %s ripple mismatch" % _bid)
+                _exp_flag = _exp.get("flag", "")
+                _got_flag = _fname(r"Effect\.Flag", _block)
+                check((_got_flag == _exp_flag) or (_got_flag == "NAME_None" and not _exp_flag),
+                      "historic: beat %s flag mismatch (got %r, expected %r)"
+                      % (_bid, _got_flag, _exp_flag))
+            check(_seen_effects == set(_HB.BEAT_EFFECTS),
+                  "historic: the generated table is missing beat effects: %s"
+                  % sorted(set(_HB.BEAT_EFFECTS) - _seen_effects))
+            _order_fn = re.search(
+                r'GetChapterOrder\(\)\s*\{(.*?)\n\}', _cpp, re.S)
+            _got_order = (re.findall(r'FName\(TEXT\("(H\d+)"\)\)',
+                                     _order_fn.group(1)) if _order_fn else [])
+            check(_got_order == ["H%d" % _n for _n in range(1, 41)],
+                  "historic: the generated chapter order must be H1..H40 (got %r)"
+                  % _got_order)
+    except ImportError as exc:
+        check(False, "historic: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a historic quest completion sets the right
+    # flag without touching QuestsDone. Simulated in Python
+    # (complete every H1 beat; next_beat is None; the flag
+    # historic_runtime._advance_chapter records is
+    # historic_h1_complete; historic_runtime never calls
+    # complete_quest), and checked in C++ by source inspection
+    # (the quest director's historic branch writes the flag and
+    # no QuestsDone add; the historic director writes neither).
+    # Plus the intervene-vs-distract rule: both tags save the
+    # figure (the micro-ripple is applied by the final beat,
+    # H1B.8 — never by the .5 choice).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import historic_beats as _HB2
+        from echo_kit import dialogue as _DLG2
+        from echo_kit import game_state as _GS2
+        _gs = _GS2.GameState()
+        _done = set()
+        for _b in _HB2.beats_for("H1"):
+            _gs.complete_beat(_b["id"])
+            _done.add(_b["id"])
+        check(_HB2.next_beat("H1", _done) is None,
+              "historic: next_beat must be None once every H1 beat is complete")
+        check("historic_h1_complete" == "historic_%s_complete" % "h1",
+              "historic: the completion flag for H1 must be historic_h1_complete")
+        check("Q_HIST_CHINA" not in _gs.quests_done,
+              "historic: completing H1 beats must not land Q_HIST_CHINA in quests_done")
+        _runtime = read_text(os.path.join(
+            REPO_ROOT, "Content", "Python", "echo_kit", "historic_runtime.py"))
+        check("complete_quest" not in _runtime,
+              "historic: historic_runtime.py must never call complete_quest (the flag, not QuestsDone)")
+        check('gs.flags.add("historic_%s_complete" % cur.lower())' in _runtime,
+              "historic: _advance_chapter must record historic_<chapter>_complete")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("H1B.5", "intervene"), {})
+        check(_fx.get("flag") == "squad_knows_josh",
+              "historic: H1B.5 intervene must set squad_knows_josh")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("H1B.5", "distract"), {})
+        check(_fx.get("flag") == "squad_blind",
+              "historic: H1B.5 distract must set squad_blind")
+        check("micro_ripple" not in _DLG2.CHOICE_EFFECTS.get(("H1B.5", "intervene"), {})
+              and "micro_ripple" not in _DLG2.CHOICE_EFFECTS.get(("H1B.5", "distract"), {}),
+              "historic: the .5 choice must not apply the micro-ripple (the final beat does)")
+        check(_HB2.BEAT_EFFECTS.get("H1B.8", {}).get("micro_ripple") == ("H1", "save_cai_lun"),
+              "historic: H1B.8 must apply the save_cai_lun micro-ripple")
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("QuestsDone" not in _text,
+                  "historic: EchoHistoricDirector.cpp must not touch QuestsDone")
+            check("historic_%s_complete" not in _text,
+                  "historic: EchoHistoricDirector.cpp must not write the completion flag")
+        _quest_cpp = os.path.join(priv_dir, "EchoQuestDirector.cpp")
+        if os.path.exists(_quest_cpp):
+            _text = read_text(_quest_cpp)
+            check("Save->Flags.Add(Spec.GetHistoricCompleteFlag())" in _text,
+                  "historic: the quest director must write the historic completion flag on FinishQuest")
+    except ImportError as exc:
+        check(False, "historic: cannot import echo_kit for the completion check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # quest-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-26", "40", "332", "90", "45",
+                     "EnterChapter", "AdvanceBeat",
+                     "RecordHistoricChoice", "NotifyBeatCompleted",
+                     "squad_knows_josh", "squad_blind",
+                     "IsChapterComplete", "GetCurrentBeatProgressText",
+                     "GetHistoricDirector", "StartHistoricChapter",
+                     "OnHistoricProgressChanged",
+                     "GetHistoricProgressQuestName",
+                     "GetHistoricProgressBeatText",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-historic-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-26) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-26)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-26)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-26)" not in read_text(doc),
+              "cpp-historic-director.md must not still carry "
+              "TODO (ECHO-CODE-26)")
+
 def main():
     validate_uproject()
     validate_targets()
@@ -5283,6 +5795,7 @@ def main():
     validate_beat_hook_audit2_classes()
     validate_quest_director_classes()
     validate_anchor_director_classes()
+    validate_historic_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -44,6 +44,7 @@ class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
 class AEchoQuestDirector;
+class AEchoHistoricDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
 class UEchoFailStateListener;
@@ -299,6 +300,28 @@ public:
 	// read the tracker (quest name + current stage text).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	AEchoQuestDirector* GetQuestDirector();
+
+	// -- Historic chapters (ECHO-CODE-26) ---------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed historic director in the world and enters the
+	// chapter on it. False when no director is placed (the level
+	// never placed one) or the chapter cannot be entered (unknown
+	// id, already complete, or not available in the current
+	// timeline state) — the log says which. Entering a chapter
+	// best-efforts the quest director's accept of the chapter's
+	// quest, so the quest tracks the chapter being walked. The
+	// jump to the chapter's map is NOT done here: level code
+	// calls TravelToAnchor first.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Historic")
+	bool StartHistoricChapter(FName ChapterId);
+
+	// The placed historic director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// chapter walk (EnterChapter / AdvanceBeat /
+	// RecordHistoricChoice) and to read the progress (quest name
+	// + current beat text + counts).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Historic")
+	AEchoHistoricDirector* GetHistoricDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

@@ -8,6 +8,7 @@
 #include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
+#include "EchoHistoricDirector.h"
 #include "EchoHUD.h"
 #include "EchoLevelLoader.h"
 #include "EchoPauseMenu.h"
@@ -247,6 +248,37 @@ AEchoQuestDirector* AEchoGameMode::GetQuestDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartHistoricChapter(FName ChapterId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoHistoricDirector> It(World); It; ++It)
+	{
+		return It->EnterChapter(ChapterId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no historic director is placed in the level — cannot enter chapter '%s'."),
+		*ChapterId.ToString());
+	return false;
+}
+
+AEchoHistoricDirector* AEchoGameMode::GetHistoricDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoHistoricDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -414,6 +446,20 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	if (AEchoQuestDirector* QuestDirector = GetQuestDirector())
 	{
 		QuestDirector->NotifyBeatCompleted(BeatId);
+	}
+	// A historic chapter beat completed by another director
+	// advances the chapter (ECHO-CODE-26): the placed historic
+	// director picks it up through NotifyBeatCompleted — which
+	// advances WITHOUT re-reporting the beat (it is already
+	// marked), so this cannot loop. No director placed, or the
+	// beat belongs to no historic chapter, is a silent no-op
+	// there. The quest director above runs first, so the
+	// historic quest's stage — and its completion flag, when
+	// the beat was the chain's last — lands before the historic
+	// director detects the finish.
+	if (AEchoHistoricDirector* HistoricDirector = GetHistoricDirector())
+	{
+		HistoricDirector->NotifyBeatCompleted(BeatId);
 	}
 }
 

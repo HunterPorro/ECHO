@@ -16,6 +16,7 @@
 #include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
 #include "EchoQuestDirector.h"
+#include "EchoHistoricDirector.h"
 #include "EchoSaveGame.h"
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
@@ -162,6 +163,22 @@ void AEchoHUD::BindWorldActors()
 			CachedAnchorDirector->OnMicroRippleApplied.AddDynamic(this, &AEchoHUD::HandleMicroRippleApplied);
 			CachedAnchorDirector->OnAnchorArrived.AddDynamic(this, &AEchoHUD::HandleAnchorArrived);
 			bBoundAnchorDirector = true;
+			break;
+		}
+	}
+
+	// Historic director: bind to the first placed one.
+	if (!CachedHistoricDirector && !bBoundHistoricDirector)
+	{
+		for (TActorIterator<AEchoHistoricDirector> It(World); It; ++It)
+		{
+			CachedHistoricDirector = *It;
+			CachedHistoricDirector->OnHistoricChapterStarted.AddDynamic(this, &AEchoHUD::HandleHistoricChapterStarted);
+			CachedHistoricDirector->OnHistoricBeatCompleted.AddDynamic(this, &AEchoHUD::HandleHistoricBeatCompleted);
+			CachedHistoricDirector->OnHistoricChapterCompleted.AddDynamic(this, &AEchoHUD::HandleHistoricChapterCompleted);
+			CachedHistoricDirector->OnHistoricChoiceMade.AddDynamic(this, &AEchoHUD::HandleHistoricChoiceMade);
+			CachedHistoricDirector->OnHistoricProgressChanged.AddDynamic(this, &AEchoHUD::HandleHistoricProgressChanged);
+			bBoundHistoricDirector = true;
 			break;
 		}
 	}
@@ -488,6 +505,46 @@ FString AEchoHUD::GetQuestTrackerStageText() const
 	return CachedQuestDirector ? CachedQuestDirector->GetCurrentStageObjective() : FString();
 }
 
+// -- Historic progress (code sprint 26) ---------------------------------
+
+FName AEchoHUD::GetHistoricProgressChapterId() const
+{
+	return CachedHistoricDirector ? CachedHistoricDirector->GetActiveChapterId() : NAME_None;
+}
+
+FString AEchoHUD::GetHistoricProgressQuestName() const
+{
+	return CachedHistoricDirector ? CachedHistoricDirector->GetActiveChapterQuestName() : FString();
+}
+
+FString AEchoHUD::GetHistoricProgressBeatText() const
+{
+	return CachedHistoricDirector ? CachedHistoricDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetHistoricProgressStageText() const
+{
+	return CachedHistoricDirector ? CachedHistoricDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetHistoricProgressCompletedBeats() const
+{
+	if (!CachedHistoricDirector)
+	{
+		return 0;
+	}
+	return CachedHistoricDirector->GetCompletedBeatCount(CachedHistoricDirector->GetActiveChapterId());
+}
+
+int32 AEchoHUD::GetHistoricProgressTotalBeats() const
+{
+	if (!CachedHistoricDirector)
+	{
+		return 0;
+	}
+	return CachedHistoricDirector->GetChapterBeatCount(CachedHistoricDirector->GetActiveChapterId());
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -615,6 +672,31 @@ void AEchoHUD::HandleMicroRippleApplied(FName AnchorId, FName Act, FName Flag, F
 void AEchoHUD::HandleAnchorArrived(FName AnchorId, FName ArrivalBeat)
 {
 	OnAnchorArrived(AnchorId, ArrivalBeat);
+}
+
+void AEchoHUD::HandleHistoricChapterStarted(FName ChapterId)
+{
+	OnHistoricChapterStarted(ChapterId);
+}
+
+void AEchoHUD::HandleHistoricBeatCompleted(FName ChapterId, FName BeatId)
+{
+	OnHistoricBeatCompleted(ChapterId, BeatId);
+}
+
+void AEchoHUD::HandleHistoricChapterCompleted(FName ChapterId, FName QuestId)
+{
+	OnHistoricChapterCompleted(ChapterId, QuestId);
+}
+
+void AEchoHUD::HandleHistoricChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnHistoricChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
+{
+	OnHistoricProgressChanged(ChapterId, BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

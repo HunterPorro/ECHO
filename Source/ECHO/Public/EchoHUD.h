@@ -58,6 +58,14 @@
 //     whenever the list changes (a jump landed, the field rig
 //     unlocked), plus OnMicroRippleApplied and OnAnchorArrived
 //     for the effect and arrival lines.
+//   - the historic progress (code sprint 26): the historic
+//     director's active chapter (quest name + current beat
+//     text + completed / total beat counts), so the WBP_HUD
+//     historic-progress panel can show it. The layout is the
+//     designer's; this class only hands over the strings and
+//     counts and fires OnHistoricProgressChanged whenever the
+//     progress moves (chapter entered / left, beat completed,
+//     choice made), plus the chapter / beat / choice events.
 //   - cinematic started / finished / skipped: so the widget can
 //     hide the gameplay HUD while a sequence plays.
 //
@@ -91,6 +99,7 @@ class AEchoDialogueDirector;
 class AEchoEncounterDirector;
 class AEchoGameMode;
 class AEchoQuestDirector;
+class AEchoHistoricDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
 class UUserWidget;
@@ -326,6 +335,45 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FString GetAnchorDisplayDate(FName AnchorId) const;
 
+	// -- Historic progress (code sprint 26) ------------------------------
+	// The placed historic director, or nullptr when the level
+	// placed none. The widget calls EnterChapter / AdvanceBeat /
+	// RecordHistoricChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoHistoricDirector* GetHistoricDirector() const { return CachedHistoricDirector; }
+
+	// The active historic chapter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetHistoricProgressChapterId() const;
+
+	// The active chapter's quest display name ("Paper, 105
+	// CE"), or empty when no chapter is active. The WBP_HUD
+	// historic-progress panel shows this with the beat text
+	// below it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHistoricProgressQuestName() const;
+
+	// "Beat 3 of 10 — The Recipe": the active chapter's
+	// current beat line, or empty when no chapter is active.
+	// This is the progress line — the layout (where it sits,
+	// the torn paper, the font) is the designer's WBP_HUD
+	// step, this is only the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHistoricProgressBeatText() const;
+
+	// The active chapter's current beat objective, or empty
+	// when no chapter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHistoricProgressStageText() const;
+
+	// How many of the active chapter's beats are complete, and
+	// how many the chapter has (0 when no chapter is active).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetHistoricProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetHistoricProgressTotalBeats() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -475,6 +523,38 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnAnchorArrived(FName AnchorId, FName ArrivalBeat);
 
+	// -- Historic progress events (code sprint 26) ----------------------
+	// Fired when a historic chapter is entered: the chapter id.
+	// The widget reads the quest name and beat text off the
+	// getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHistoricChapterStarted(FName ChapterId);
+
+	// Fired when a historic chapter beat completes: the chapter
+	// and the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHistoricBeatCompleted(FName ChapterId, FName BeatId);
+
+	// Fired when a historic chapter's last beat completes: the
+	// chapter and its quest id.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHistoricChapterCompleted(FName ChapterId, FName QuestId);
+
+	// Fired when a historic choice is recorded: the beat, the
+	// tag, the flag set (NAME_None for a tone-only pick), and
+	// the follow-up line. The widget shows the follow-up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHistoricChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired whenever the historic progress changes (chapter
+	// entered / left, beat completed, choice made): the active
+	// chapter (NAME_None when none is active), the current
+	// beat's 0-based index (-1 when none), and the chapter's
+	// beat count. The widget re-reads the progress getters on
+	// this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -562,6 +642,21 @@ protected:
 	void HandleAnchorArrived(FName AnchorId, FName ArrivalBeat);
 
 	UFUNCTION()
+	void HandleHistoricChapterStarted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleHistoricBeatCompleted(FName ChapterId, FName BeatId);
+
+	UFUNCTION()
+	void HandleHistoricChapterCompleted(FName ChapterId, FName QuestId);
+
+	UFUNCTION()
+	void HandleHistoricChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -598,6 +693,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoAnchorDirector> CachedAnchorDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoHistoricDirector> CachedHistoricDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -633,6 +731,7 @@ protected:
 	bool bBoundDialogueDirector = false;
 	bool bBoundQuestDirector = false;
 	bool bBoundAnchorDirector = false;
+	bool bBoundHistoricDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

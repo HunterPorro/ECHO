@@ -429,6 +429,26 @@ chapter gate is not met, and never rewrites a fixed point.
   game mode gains `GetAnchorDirector` and the HUD gains the
   anchor-list binding, getters, and forwarded events),
   see `Docs/cpp-anchor-director.md`.
+- ECHO-CODE-26: (done in code sprint 26) the first C++ historic
+  director (`AEchoHistoricDirector`: enter / leave / advance /
+  choice / notify from the generated table of all 40 historic
+  chapters / 332 beats / 90 choice effects / 45 beat effects,
+  parsed back and checked field-for-field against the Python
+  directors; the chapter walk derives the current beat from the
+  save's `CompletedBeats`, so no new save field; the .5-beat
+  choice is intervene (`squad_knows_josh`) vs distract
+  (`squad_blind`) — HOW, not whether — and the micro-ripple is
+  applied by the final beat, never by the choice; beat effects
+  apply through the anchor director with a direct flag-write
+  fallback; completion is DETECTED from `CompletedBeats` while
+  the `historic_<chapter>_complete` flag stays the quest
+  director's write and `QuestsDone` is never touched — the
+  validator enforces both by source inspection; the game mode
+  gains `StartHistoricChapter` / `GetHistoricDirector` and
+  forwards every completed beat to `NotifyBeatCompleted` after
+  the quest director, and the HUD gains the historic-progress
+  binding, getters, and forwarded events),
+  see `Docs/cpp-historic-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
