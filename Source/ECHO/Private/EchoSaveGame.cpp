@@ -21,6 +21,14 @@ void UEchoSaveGame::AddPlaytime(float Seconds)
 	}
 }
 
+void UEchoSaveGame::AddScrip(int32 Amount)
+{
+	if (Amount > 0)
+	{
+		Scrip = FMath::Max(0, Scrip + Amount);
+	}
+}
+
 FString UEchoSaveGame::BuildSlotLabel() const
 {
 	// Mirrors game_state.py slot_label_for_dict: chapter + state +

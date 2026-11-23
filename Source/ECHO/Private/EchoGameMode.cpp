@@ -10,6 +10,7 @@
 #include "EchoHUD.h"
 #include "EchoLevelLoader.h"
 #include "EchoPauseMenu.h"
+#include "EchoQuestDirector.h"
 #include "EchoSaveGame.h"
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
@@ -214,6 +215,37 @@ AEchoDialogueDirector* AEchoGameMode::GetDialogueDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartQuest(FName QuestId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoQuestDirector> It(World); It; ++It)
+	{
+		return It->AcceptQuest(QuestId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no quest director is placed in the level — cannot start quest '%s'."),
+		*QuestId.ToString());
+	return false;
+}
+
+AEchoQuestDirector* AEchoGameMode::GetQuestDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoQuestDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 ATimeTravelManager* AEchoGameMode::GetTimeTravelManager()
 {
 	UWorld* World = GetWorld();
@@ -358,6 +390,16 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	}
 	CurrentSave->MarkBeatComplete(BeatId);
 	TriggerAutosaveForBeat(BeatId);
+	// A quest stage beat completed by another director advances
+	// the quest chain (ECHO-CODE-24): the placed quest director
+	// picks it up through NotifyBeatCompleted — which advances
+	// WITHOUT re-reporting the beat (it is already marked), so
+	// this cannot loop. No director placed, or the beat belongs
+	// to no active quest chain, is a silent no-op there.
+	if (AEchoQuestDirector* QuestDirector = GetQuestDirector())
+	{
+		QuestDirector->NotifyBeatCompleted(BeatId);
+	}
 }
 
 bool AEchoGameMode::LoadSaveFromSlot(const FString& SlotName, int32 UserIndex)

@@ -13,6 +13,7 @@
 #include "EchoFailStateListener.h"
 #include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
+#include "EchoQuestDirector.h"
 #include "EchoSaveGame.h"
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
@@ -129,6 +130,22 @@ void AEchoHUD::BindWorldActors()
 			CachedDialogueDirector->OnDialogueCancelled.AddDynamic(this, &AEchoHUD::HandleDialogueCancelled);
 			CachedDialogueDirector->OnDialogueResponse.AddDynamic(this, &AEchoHUD::HandleDialogueResponse);
 			bBoundDialogueDirector = true;
+			break;
+		}
+	}
+
+	// Quest director: bind to the first placed one.
+	if (!CachedQuestDirector && !bBoundQuestDirector)
+	{
+		for (TActorIterator<AEchoQuestDirector> It(World); It; ++It)
+		{
+			CachedQuestDirector = *It;
+			CachedQuestDirector->OnQuestAccepted.AddDynamic(this, &AEchoHUD::HandleQuestAccepted);
+			CachedQuestDirector->OnQuestStageAdvanced.AddDynamic(this, &AEchoHUD::HandleQuestStageAdvanced);
+			CachedQuestDirector->OnQuestCompleted.AddDynamic(this, &AEchoHUD::HandleQuestCompleted);
+			CachedQuestDirector->OnQuestErased.AddDynamic(this, &AEchoHUD::HandleQuestErased);
+			CachedQuestDirector->OnQuestFailed.AddDynamic(this, &AEchoHUD::HandleQuestFailed);
+			bBoundQuestDirector = true;
 			break;
 		}
 	}
@@ -396,6 +413,26 @@ float AEchoHUD::GetDialogueSecondsLeft() const
 	return CachedDialogueDirector ? CachedDialogueDirector->GetSecondsLeft() : -1.0f;
 }
 
+bool AEchoHUD::IsQuestActive() const
+{
+	return CachedQuestDirector ? !CachedQuestDirector->GetActiveQuestId().IsNone() : false;
+}
+
+FName AEchoHUD::GetQuestTrackerQuestId() const
+{
+	return CachedQuestDirector ? CachedQuestDirector->GetActiveQuestId() : NAME_None;
+}
+
+FString AEchoHUD::GetQuestTrackerQuestName() const
+{
+	return CachedQuestDirector ? CachedQuestDirector->GetActiveQuestName() : FString();
+}
+
+FString AEchoHUD::GetQuestTrackerStageText() const
+{
+	return CachedQuestDirector ? CachedQuestDirector->GetCurrentStageObjective() : FString();
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -478,6 +515,36 @@ void AEchoHUD::HandleDialogueResponse(FName BeatId, FString Speaker, FString Res
 	LastDialogueSpeaker = Speaker;
 	LastDialogueResponse = ResponseText;
 	OnDialogueResponse(BeatId, Speaker, ResponseText);
+}
+
+void AEchoHUD::HandleQuestAccepted(FName QuestId)
+{
+	OnQuestAccepted(QuestId);
+	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+}
+
+void AEchoHUD::HandleQuestStageAdvanced(FName QuestId, FName BeatId)
+{
+	OnQuestStageAdvanced(QuestId, BeatId);
+	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+}
+
+void AEchoHUD::HandleQuestCompleted(FName QuestId, int32 FarTrust, int32 ScripPaid)
+{
+	OnQuestCompleted(QuestId, FarTrust, ScripPaid);
+	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+}
+
+void AEchoHUD::HandleQuestErased(FName QuestId, ETimelineState FromState, ETimelineState ToState)
+{
+	OnQuestErased(QuestId, FromState, ToState);
+	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+}
+
+void AEchoHUD::HandleQuestFailed(FName QuestId, FString Reason)
+{
+	OnQuestFailed(QuestId, Reason);
+	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

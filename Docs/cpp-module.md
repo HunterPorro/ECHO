@@ -391,6 +391,25 @@ chapter gate is not met, and never rewrites a fixed point.
   `PlayDialogue` / `GetDialogueDirector` and the HUD the
   dialogue binding, getters, and forwarded events),
   see `Docs/cpp-dialogue-director.md`.
+- ECHO-CODE-24: (done in code sprint 24) the first C++ quest
+  director (`AEchoQuestDirector`: accept / advance / abandon /
+  expiry / completion from the generated table of all 97 quests
+  / 634 quest beats, parsed back and checked field-for-field
+  against the Python directors; stages are the beats in order,
+  derived from the save's `CompletedBeats`, so no new save field;
+  hub completion lands in `QuestsDone` (which is what
+  `GetFarTrust` reads, so the S3a gate moves with no extra
+  wiring) and pays scrip through the save's new `AddScrip`;
+  historic completion records the `historic_<chapter>_complete`
+  flag instead, never `QuestsDone`; expiry follows the live
+  Python path — the destination state's `erased_quests` list,
+  deduped against `ErasedLog` — not the `available_in` design
+  rule, which would erase 47 quests on S4→S5 including all 40
+  historic ones; the game mode gains `StartQuest` /
+  `GetQuestDirector` and forwards every completed beat to
+  `NotifyBeatCompleted`, and the HUD gains the quest-tracker
+  binding, getters, and forwarded events),
+  see `Docs/cpp-quest-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

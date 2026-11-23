@@ -42,6 +42,13 @@
 //     the text with it).
 //   - the checkpoint-replay notice: the fail-state listener's
 //     OnCheckpointReplayed ("Seen — back to the checkpoint").
+//   - the quest tracker (code sprint 24): the quest director's
+//     active quest (name + current stage objective text), so the
+//     WBP_HUD quest-tracker panel can show it. The layout is
+//     the designer's; this class only hands over the two
+//     strings and fires OnQuestTrackerChanged whenever the
+//     tracked quest or its stage changes (accepted, stage
+//     advanced, completed, erased, failed).
 //   - cinematic started / finished / skipped: so the widget can
 //     hide the gameplay HUD while a sequence plays.
 //
@@ -73,6 +80,7 @@ class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoEncounterDirector;
 class AEchoGameMode;
+class AEchoQuestDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
 class UUserWidget;
@@ -233,6 +241,34 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	float GetDialogueSecondsLeft() const;
 
+	// -- Quest tracker (code sprint 24) -----------------------------------
+	// The placed quest director, or nullptr when the level placed
+	// none. The widget calls AcceptQuest / AdvanceStage on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoQuestDirector* GetQuestDirector() const { return CachedQuestDirector; }
+
+	// True while a quest is active (the director's current quest).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsQuestActive() const;
+
+	// The active quest's id, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetQuestTrackerQuestId() const;
+
+	// The active quest's display name ("The Courier"), or empty
+	// when no quest is active. The WBP_HUD quest-tracker panel
+	// shows this with the current stage text below it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetQuestTrackerQuestName() const;
+
+	// The active quest's current stage objective ("Photograph
+	// the lab door."), or empty when no quest is active. This is
+	// the tracker's line — the layout (where it sits, the torn
+	// paper, the font) is the designer's WBP_HUD step, this is
+	// only the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetQuestTrackerStageText() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -329,6 +365,39 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
 
+	// -- Quest tracker events (code sprint 24) ----------------------------
+	// Fired when a quest is accepted: the quest id. The widget
+	// reads the name and stage text off the getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestAccepted(FName QuestId);
+
+	// Fired when a stage beat completes: the quest and the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestStageAdvanced(FName QuestId, FName BeatId);
+
+	// Fired when a quest completes: the quest, the save's FAR
+	// trust after the completion, and the scrip paid.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestCompleted(FName QuestId, int32 FarTrust, int32 ScripPaid);
+
+	// Fired when a quest expires on a timeline move: the quest
+	// and the states moved between ("Erased" notice).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestErased(FName QuestId, ETimelineState FromState, ETimelineState ToState);
+
+	// Fired when the active quest is abandoned (FailQuest).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestFailed(FName QuestId, FString Reason);
+
+	// Fired whenever the tracked quest or its stage changes
+	// (accepted, stage advanced, completed, erased, failed):
+	// the tracked quest id (NAME_None when nothing is tracked),
+	// its name, and its current stage text. The widget shows
+	// these three values as the tracker panel; the other quest
+	// events above carry the detail for the journal / notices.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestTrackerChanged(FName QuestId, FString QuestName, FString StageText);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -392,6 +461,21 @@ protected:
 	void HandleDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
 
 	UFUNCTION()
+	void HandleQuestAccepted(FName QuestId);
+
+	UFUNCTION()
+	void HandleQuestStageAdvanced(FName QuestId, FName BeatId);
+
+	UFUNCTION()
+	void HandleQuestCompleted(FName QuestId, int32 FarTrust, int32 ScripPaid);
+
+	UFUNCTION()
+	void HandleQuestErased(FName QuestId, ETimelineState FromState, ETimelineState ToState);
+
+	UFUNCTION()
+	void HandleQuestFailed(FName QuestId, FString Reason);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -421,6 +505,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<AEchoDialogueDirector> CachedDialogueDirector = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<AEchoQuestDirector> CachedQuestDirector = nullptr;
 
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
@@ -455,6 +542,7 @@ protected:
 	bool bBoundFailListener = false;
 	bool bBoundCinematicDirector = false;
 	bool bBoundDialogueDirector = false;
+	bool bBoundQuestDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

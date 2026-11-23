@@ -42,6 +42,7 @@ class AEchoCharacter;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
+class AEchoQuestDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
 class UEchoFailStateListener;
@@ -278,6 +279,25 @@ public:
 	// offered choices.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Dialogue")
 	AEchoDialogueDirector* GetDialogueDirector();
+
+	// -- Quests (ECHO-CODE-24) --------------------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed quest director in the world and accepts the quest
+	// on it. False when no director is placed (the level never
+	// placed one) or the quest cannot be accepted (unknown id,
+	// already done, erased, or not available in the current
+	// timeline state) — the log says which. Accepting a new quest
+	// replaces the active one; the old quest's progress persists
+	// in CompletedBeats.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Quest")
+	bool StartQuest(FName QuestId);
+
+	// The placed quest director, or nullptr when the level placed
+	// none. Level code and the HUD use this to drive the quest
+	// lifecycle (AcceptQuest / AdvanceStage / FailQuest) and to
+	// read the tracker (quest name + current stage text).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
+	AEchoQuestDirector* GetQuestDirector();
 
 	// The placed set-piece director, or nullptr when the level
 	// placed none. Level code uses this to drive the four state

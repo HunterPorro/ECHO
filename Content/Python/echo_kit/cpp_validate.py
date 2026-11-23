@@ -115,6 +115,16 @@ What it checks:
      budget-capped), and the flare/smoke audio hooks (four
      USoundBase slots, one-shots + loops, stopped on expiry);
      Docs/cpp-polish-sprint15.md documents all four.
+ 18. (Code sprint 24) The quest director (ECHO-CODE-24): the
+     generated 97-quest / 634-stage-beat table, the director's
+     accept / advance / abandon / expiry / completion lifecycle
+     (stages are the beats in order, derived from the save's
+     CompletedBeats; hub completion lands in QuestsDone, which
+     is what GetFarTrust reads, plus the scrip payout through
+     AddScrip; historic completion records the historic flag
+     instead), the game mode's StartQuest / GetQuestDirector and
+     its OnBeatCompleted forwarding, and the HUD quest tracker;
+     Docs/cpp-quest-director.md documents the piece.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -4367,6 +4377,411 @@ def validate_beat_hook_audit2_classes():
               "TODO (ECHO-CODE-22)")
 
 
+def validate_quest_director_classes():
+    """Code sprint 24: the first C++ quest director (ECHO-CODE-24).
+
+    Checks the director (accept gate / stage rule / beat report
+    / re-entrancy guard / hub completion into QuestsDone + scrip
+    / historic completion into the historic flag / expiry from
+    the destination state's erased list with the ErasedLog dedupe
+    / abandon with no save write / auto-activation in BeginPlay),
+    the generated 97-quest / 634-stage-beat table (parsed back
+    from the generated .cpp and compared field-for-field against
+    the Python directors: chain, name, giver, summary,
+    available_in, objectives, reward, expires note, scrip payout,
+    historic chapter, and every stage beat's id / objective /
+    mechanic), the wiring (game mode StartQuest /
+    GetQuestDirector, OnBeatCompleted forwarding every completed
+    beat to NotifyBeatCompleted, HUD binding + tracker getters +
+    events, save AddScrip), the FAR-trust test hook (a quest
+    completion at the right stage accrues the right trust —
+    simulated in Python, and the C++ completion path must land
+    in QuestsDone, which is what GetFarTrust reads), the doc,
+    and the closed-ticket check (no TODO (ECHO-CODE-24) in Source
+    or the new doc). The pairing / own-header-first /
+    TODO-ticket / absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-quest-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_quest_data.py")
+    check(os.path.exists(doc), "missing quest director doc %s" % doc)
+    check(os.path.exists(gen), "missing quest data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_QUESTS = 97", "EXPECTED_HUB_BEATS = 302",
+                    "EXPECTED_HISTORIC_BEATS = 332",
+                    "EXPECTED_TOTAL_BEATS = 634",
+                    "EXPECTED_SCRIP_TOTAL = 200"):
+            check(pin in text,
+                  "gen_quest_data.py must pin %s" % pin)
+        check("HISTORIC_QUEST_CHAPTERS" in text,
+              "gen_quest_data.py must carry the historic quest -> "
+              "chapter map (echo_validate.py _quests is its source)")
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoQuestDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoQuestDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoQuestData.h")
+    data_cpp = os.path.join(priv_dir, "EchoQuestData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing quest file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoQuestDirector",
+                     "AcceptQuest", "AdvanceStage", "FailQuest",
+                     "NotifyBeatCompleted", "GetQuestStatus",
+                     "GetAvailableQuests", "GetCurrentStageBeat",
+                     "GetCurrentStageObjective", "GetCurrentStageIndex",
+                     "GetActiveQuestName", "HandleTimelineStateChanged",
+                     "GetStageIndexFromSave", "FinishQuest",
+                     "AdvanceStageInternal", "AutoActivate",
+                     "ReportBeatCompleted", "bReportingBeat",
+                     "FOnQuestAccepted", "FOnQuestStageAdvanced",
+                     "FOnQuestCompleted", "FOnQuestErased",
+                     "FOnQuestFailed", "EEchoQuestStatus"):
+            check(name in text,
+                  "EchoQuestDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoQuestStageBeat",
+                     "struct FEchoQuestSpec",
+                     "struct FEchoQuestData",
+                     "GetQuests", "GetQuestOrder", "FindQuest",
+                     "FindQuestForBeat", "IsHistoric",
+                     "GetHistoricCompleteFlag"):
+            check(name in text,
+                  "EchoQuestData.h must declare %s" % name)
+        check('FString::Printf(TEXT("historic_%s_complete")' in text,
+              "EchoQuestData.h GetHistoricCompleteFlag must build "
+              "the \"historic_<chapter>_complete\" flag "
+              "(historic_runtime._advance_chapter)")
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ("AvailableIn.Contains(Save->TimelineState)",
+                 "AcceptQuest must gate on available_in (quest_runtime._activate)"),
+                ("QuestsDone.Contains(QuestId)",
+                 "AcceptQuest must refuse an already-done quest"),
+                ("IsQuestErased(Save, QuestId)",
+                 "AcceptQuest must refuse an erased quest"),
+                ("GameMode->OnBeatCompleted(BeatId)",
+                 "ReportBeatCompleted must call the game mode's OnBeatCompleted"),
+                ("bReportingBeat = true",
+                 "AdvanceStageInternal must guard the nested NotifyBeatCompleted"),
+                ("QuestsDone.Add(Spec.QuestId)",
+                 "FinishQuest must land a hub quest in QuestsDone (game_state.complete_quest)"),
+                ("AddScrip(ScripPaid)",
+                 "FinishQuest must pay the scrip payout through AddScrip"),
+                ("Flags.Add(Spec.GetHistoricCompleteFlag())",
+                 "FinishQuest must record a historic quest as the historic flag, not QuestsDone"),
+                ("GetErasedQuestsForState(NewState)",
+                 "HandleTimelineStateChanged must expire from the destination state's erased list (the live path)"),
+                ("ErasedLog.Add(Entry)",
+                 "HandleTimelineStateChanged must write newly erased quests to ErasedLog"),
+                ("OnQuestErased.Broadcast(QuestId, OldState, NewState)",
+                 "HandleTimelineStateChanged must broadcast OnQuestErased"),
+                ("ActiveQuestId = NAME_None",
+                 "FailQuest must clear the active quest"),
+                ("OnQuestFailed.Broadcast(QuestId, Reason)",
+                 "FailQuest must broadcast OnQuestFailed"),
+                ("AutoActivate()",
+                 "BeginPlay must auto-activate the first available quest (quest_runtime._reset)"),
+                ("GetStageIndexFromSave(*Spec) < 0",
+                 "AdvanceStageInternal must finish the quest when the chain is complete")):
+            check(snippet in text,
+                  "EchoQuestDirector.cpp: %s" % why)
+        # The abandon writes nothing to the save: FailQuest's body
+        # (up to the next method) must not touch QuestsDone, the
+        # ErasedLog, or the beat report.
+        _m = re.search(r"bool AEchoQuestDirector::FailQuest\(FName QuestId, const FString& Reason\)(.*?)"
+                       r"\n\}\n", text, re.S)
+        check(_m is not None, "EchoQuestDirector.cpp must define FailQuest")
+        if _m is not None:
+            _body = _m.group(1)
+            for _bad in ("QuestsDone", "ErasedLog", "ReportBeatCompleted",
+                         "AddScrip", "Flags.Add"):
+                check(_bad not in _body,
+                      "FailQuest must not touch %s (abandon writes nothing to the save)" % _bad)
+
+    # The wiring: game mode, HUD, save game.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartQuest", "GetQuestDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("TActorIterator<AEchoQuestDirector>" in text,
+              "EchoGameMode.cpp must find the quest director with a TActorIterator")
+        check("It->AcceptQuest(QuestId)" in text,
+              "EchoGameMode::StartQuest must accept the quest on the placed director")
+        check("NotifyBeatCompleted(BeatId)" in text,
+              "EchoGameMode::OnBeatCompleted must forward every completed beat to the quest director")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetQuestDirector", "IsQuestActive",
+                     "GetQuestTrackerQuestId", "GetQuestTrackerQuestName",
+                     "GetQuestTrackerStageText", "OnQuestAccepted",
+                     "OnQuestStageAdvanced", "OnQuestCompleted",
+                     "OnQuestErased", "OnQuestFailed",
+                     "OnQuestTrackerChanged", "CachedQuestDirector"):
+            check(name in text, "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("TActorIterator<AEchoQuestDirector>" in text,
+              "EchoHUD.cpp must find the quest director with a TActorIterator")
+        check("OnQuestAccepted.AddDynamic" in text,
+              "EchoHUD.cpp must bind the quest director's OnQuestAccepted")
+        check("OnQuestTrackerChanged" in text,
+              "EchoHUD.cpp must fire OnQuestTrackerChanged on tracker changes")
+    save_h = os.path.join(pub_dir, "EchoSaveGame.h")
+    save_cpp = os.path.join(priv_dir, "EchoSaveGame.cpp")
+    if os.path.exists(save_h):
+        check("AddScrip" in read_text(save_h),
+              "EchoSaveGame.h must declare AddScrip")
+    if os.path.exists(save_cpp):
+        text = read_text(save_cpp)
+        check("AddScrip" in text,
+              "EchoSaveGame.cpp must define AddScrip")
+        check("FMath::Max(0, Scrip + Amount)" in text,
+              "AddScrip must clamp scrip never-negative")
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per quest, one sub-block per stage beat)
+    # and every field is compared against the live Python
+    # tables — chain, name, giver, summary, available_in,
+    # objectives, reward, expires note, scrip payout, historic
+    # chapter, and every stage beat's id / objective / mechanic.
+    # The \\u2014 escapes in the generated file are decoded
+    # first, so the comparison is on the real strings.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from echo_kit import quests as _Q
+        from echo_kit import quest_beats as _QB
+        from echo_kit import historic_beats as _HB
+        from echo_kit import hub_economy as _HE
+        from gen_quest_data import HISTORIC_QUEST_CHAPTERS as _HQMAP
+        _expected = {}
+        for _q in _Q.QUESTS:
+            _qid = _q["id"]
+            if _qid.startswith("Q_HIST_"):
+                _chapter = _HQMAP[_qid]
+                _beats = _HB.beats_for(_chapter)
+            else:
+                _chapter = ""
+                _beats = _QB.quest_beats(_qid)
+            _expected[_qid] = {
+                "chain": _q["chain"], "name": _q["name"],
+                "giver": _q["giver"], "summary": _q["summary"],
+                "states": list(_q["available_in"]),
+                "objectives": list(_q["objectives"]),
+                "reward": _q["reward"],
+                "expires": _q["expires_note"],
+                "scrip": int(_HE.PAYOUTS.get(_qid, 0)),
+                "chapter": _chapter,
+                "beats": [{"id": _b["id"], "objective": _b["objective"],
+                           "mechanic": _b["mechanic"]} for _b in _beats],
+            }
+        check(len(_expected) == 97,
+              "quest: expected 97 Python quests, found %d" % len(_expected))
+        check(sum(len(_v["beats"]) for _v in _expected.values()) == 634,
+              "quest: expected 634 Python quest beats, found %d"
+              % sum(len(_v["beats"]) for _v in _expected.values()))
+        check(sum(_v["scrip"] for _v in _expected.values()) == 200,
+              "quest: scrip payouts total %d, expected 200"
+              % sum(_v["scrip"] for _v in _expected.values()))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+            _blocks = _cpp.split("\t\tQuest.QuestId = FName(TEXT(\"")
+            check(len(_blocks) - 1 == 97,
+                  "quest: the generated table holds %d quests, expected 97"
+                  % (len(_blocks) - 1))
+            _seen = set()
+            for _block in _blocks[1:]:
+                _qid = _block.split('"));', 1)[0]
+                _seen.add(_qid)
+                if _qid not in _expected:
+                    check(False, "quest: generated quest %s is not a Python quest" % _qid)
+                    continue
+                _exp = _expected[_qid]
+
+                def _fstr(_field, _src=None):
+                    _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);',
+                                    _src if _src is not None else _block)
+                    return _unescape(_mm.group(1)) if _mm else None
+
+                def _fname(_field, _src=None):
+                    _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);',
+                                    _src if _src is not None else _block)
+                    return _unescape(_mm.group(1)) if _mm else None
+                _got_chain = _fname(r"Quest\.Chain")
+                check(_got_chain == _exp["chain"],
+                      "quest: generated chain for %s is %r, expected %r"
+                      % (_qid, _got_chain, _exp["chain"]))
+                for _field, _key in (("Quest\\.Name", "name"),
+                                     ("Quest\\.Giver", "giver"),
+                                     ("Quest\\.Summary", "summary"),
+                                     ("Quest\\.Reward", "reward"),
+                                     ("Quest\\.ExpiresNote", "expires")):
+                    _got = _fstr(_field)
+                    check(_got == _exp[_key],
+                          "quest: generated %s for %s is %r, expected %r"
+                          % (_key, _qid, _got, _exp[_key]))
+                _got_states = re.findall(r'Quest\.AvailableIn\.Add\(FName\(TEXT\("([^"]+)"\)\)\);', _block)
+                check(_got_states == _exp["states"],
+                      "quest: generated available_in for %s is %r, expected %r"
+                      % (_qid, _got_states, _exp["states"]))
+                _got_obj = [_unescape(_m) for _m in re.findall(
+                    r'Quest\.Objectives\.Add\(FString\(TEXT\("((?:\\.|[^"\\])*)"\)\)\);', _block)]
+                check(_got_obj == _exp["objectives"],
+                      "quest: generated objectives for %s differ from Python" % _qid)
+                _m = re.search(r'Quest\.ScripPayout = (\d+);', _block)
+                check(_m is not None and int(_m.group(1)) == _exp["scrip"],
+                      "quest: generated scrip for %s is %s, expected %d"
+                      % (_qid, _m.group(1) if _m else None, _exp["scrip"]))
+                if _exp["chapter"]:
+                    _got_ch = _fname(r"Quest\.HistoricChapter")
+                    check(_got_ch == _exp["chapter"],
+                          "quest: generated chapter for %s is %r, expected %r"
+                          % (_qid, _got_ch, _exp["chapter"]))
+                else:
+                    check("Quest.HistoricChapter = NAME_None;" in _block,
+                          "quest: hub quest %s must set HistoricChapter NAME_None" % _qid)
+                _stage_blocks = _block.split("\t\t\tFEchoQuestStageBeat Stage;")[1:]
+                check(len(_stage_blocks) == len(_exp["beats"]),
+                      "quest: generated %s holds %d stage beats, expected %d"
+                      % (_qid, len(_stage_blocks), len(_exp["beats"])))
+                for _sb, _eb in zip(_stage_blocks, _exp["beats"]):
+                    _got_b = _fname(r"Stage\.BeatId", _sb)
+                    _got_o = _fstr(r"Stage\.Objective", _sb)
+                    _got_m = _fstr(r"Stage\.Mechanic", _sb)
+                    check(_got_b == _eb["id"] and _got_o == _eb["objective"]
+                          and _got_m == _eb["mechanic"],
+                          "quest: %s stage beat %s mismatch (got %r / %r / %r)"
+                          % (_qid, _eb["id"], _got_b, _got_o, _got_m))
+            _missing = sorted(set(_expected) - _seen)
+            check(not _missing,
+                  "quest: the generated table is missing Python quests: %s" % _missing)
+            # QUESTS order: the generated order block must list
+            # the quests in quests.py QUESTS order (the order
+            # _auto_activate walks), not alphabetically.
+            _order = re.findall(r'FName\(TEXT\("(Q_[^"]+)"\)\),',
+                                _cpp.split("GetQuestOrder()", 1)[1].split("};", 1)[0])
+            check(_order == [ _q["id"] for _q in _Q.QUESTS ],
+                  "quest: GetQuestOrder must list quests in QUESTS order")
+    except ImportError as exc:
+        check(False, "quest: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a quest completion at the right stage accrues
+    # the right FAR trust — simulated through game_state, plus
+    # the C++ side: the director completes a quest only when its
+    # last stage beat is complete, and the completion lands in
+    # QuestsDone, which is what GetFarTrust reads (sprint 7
+    # validated the trust math itself).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import game_state as _GS2
+        from echo_kit import quests as _Q2
+        _gs = _GS2.GameState()
+        for _qid in ("Q_FAR_POSTERS", "Q_FAR_RADIO", "Q_FAR_WALL"):
+            _gs.complete_quest(_qid)
+        check(_gs.far_trust == 5 and _gs.can_enter_s3a(),
+              "quest: posters+radio+wall must give trust 5 and open S3a (got %d)"
+              % _gs.far_trust)
+        _gs2 = _GS2.GameState()
+        _gs2.complete_quest("Q_WORLD_ECHO")
+        check(_gs2.far_trust == 0,
+              "quest: a World quest must give 0 trust (got %d)" % _gs2.far_trust)
+        _gs3 = _GS2.GameState()
+        for _q in _Q2.QUESTS:
+            if _q["chain"] in ("FAR", "Side Labs"):
+                _gs3.complete_quest(_q["id"])
+        check(_gs3.far_trust == 23,
+              "quest: all FAR / Side Labs quests must give trust 23 (got %d)"
+              % _gs3.far_trust)
+        _gs4 = _GS2.GameState()
+        _gs4.complete_quest("Q_LAB_COURIER")
+        check(_gs4.far_trust == 1,
+              "quest: one +1 lab quest must give trust 1 (got %d)" % _gs4.far_trust)
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("GetStageIndexFromSave(*Spec) < 0" in _text
+                  and "FinishQuest(*Spec)" in _text,
+                  "quest: the director must finish a quest only when its last stage beat is complete")
+            check("QuestsDone.Add(Spec.QuestId)" in _text,
+                  "quest: the director must land a hub completion in QuestsDone (what GetFarTrust reads)")
+    except ImportError as exc:
+        check(False, "quest: cannot import echo_kit.game_state for the trust check (%s)" % exc)
+    except ValueError as exc:
+        check(False, "quest: the trust simulation hit an unknown quest (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # wiring, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-24", "97", "634", "302", "332",
+                     "AcceptQuest", "AdvanceStage", "FailQuest",
+                     "NotifyBeatCompleted", "StartQuest",
+                     "GetQuestDirector", "AddScrip",
+                     "historic_h1_complete", "OnQuestTrackerChanged",
+                     "GetQuestTrackerQuestName",
+                     "GetQuestTrackerStageText", "bReportingBeat",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-quest-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-24) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-24)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-24)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-24)" not in read_text(doc),
+              "cpp-quest-director.md must not still carry "
+              "TODO (ECHO-CODE-24)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -4395,6 +4810,7 @@ def main():
     validate_director_hooks_classes()
     validate_dialogue_director_classes()
     validate_beat_hook_audit2_classes()
+    validate_quest_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

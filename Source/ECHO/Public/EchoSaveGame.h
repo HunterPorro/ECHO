@@ -128,6 +128,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	void AddPlaytime(float Seconds);
 
+	// Add FAR scrip (hub_economy.py PAYOUTS — the quest director
+	// pays it on quest completion, code sprint 24). Negative
+	// input is ignored, and the total never goes below 0 (the
+	// save comment on Scrip: "Never negative"). There is no
+	// spend path yet — the shop UI is a laptop step
+	// (hub_economy.py: "Data-level only — there is no shop UI").
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void AddScrip(int32 Amount);
+
 	// "Ch. 12 — S3 Martial Law — 1h 23m" style label for the menu.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	FString BuildSlotLabel() const;
