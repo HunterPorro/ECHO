@@ -15,10 +15,10 @@ drive the director from the Output Log Python console (`D.status()`,
 Run `python3 Content/Python/echo_kit/echo_validate.py` offline first
 — it must pass before any playtest counts.
 
-Counts (Nov 22, 2026, all validated offline): 1032 beats total —
+Counts (Nov 22, 2026, all validated offline): 1072 beats total —
 intro 33, Trial 1 20, Trials 2–7 149, Josh arc 155, hub quests 302,
-anchors 64, historic 292, rescue 11, epilogue 6. 92 quests (57 hub + 35 historic).
-293 subtitled, 258 VO beats / 517 lines (scripted, no recording).
+anchors 64, historic 332, rescue 11, epilogue 6. 97 quests (57 hub + 40 historic).
+298 subtitled, 263 VO beats / 527 lines (scripted, no recording).
 31 chapters (P, 1–5, 6, 6b, 6c, 7–19 + E, T4–T7, 9b, 11b, 13b, 13c).
 
 ## Per-chapter test cases
@@ -249,15 +249,15 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HD5-02 | Hub deepening 5 quests are one per era | Check Q_S0_POSTMAN is S0-only, Q_S1_SEAMSTRESS S1-only, Q_S2_LIGHTHOUSE S2-only, Q_S3_RUNNER S3-only, Q_S4_BOOKSELLER S4-only, Q_S5_BEEKEEPER S5-only; the runner is the only FAR chain quest | NOT RUN |
 | HD5-03 | Hub deepening 5 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`postman_asked_letters`, `seamstress_asked_dress`, `lighthouse_asked_lamp`, `runner_asked_route`, `bookseller_asked_books`, `beekeeper_asked_bees`) and the follow-up line prints | NOT RUN |
 | HD5-04 | Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 82 Echoes / 83 journals / 82 conversations | NOT RUN |
+| HD5-05 | Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub5_letter` in S1, read `journal_hub5_honey` at ch. E, open `conv_hub5_postman` in S0; check the Journal shows 87 Echoes / 88 journals / 82 conversations | NOT RUN |
 | HD6-01 | Hub deepening 6 quests: 6 new, 6 beats each | Play Q_S0_UNDERTAKER, Q_S1A_CLOCKMAKER, Q_S2_CAPTAIN, Q_S3_APPRENTICE, Q_S4_ICEHOUSE, Q_S5_DAUGHTER end to end; check each has 6 beats and the hub consequence lands in the next state | NOT RUN |
 | HD6-02 | Hub deepening 6 quests are one per era | Check Q_S0_UNDERTAKER is S0-only, Q_S1A_CLOCKMAKER S1a-only, Q_S2_CAPTAIN S2-only, Q_S3_APPRENTICE S3-only, Q_S4_ICEHOUSE S4-only, Q_S5_DAUGHTER S5-only; the captain is the only FAR chain quest | NOT RUN |
 | HD6-03 | Hub deepening 6 dialogues have real choice effects | Pick each option on the 6 new B5 dialogues; check the flag is set (`undertaker_asked_dead`, `clockmaker_asked_clock`, `captain_asked_river`, `apprentice_asked_type`, `icehouse_asked_ice`, `daughter_asked_lamp`) and the follow-up line prints | NOT RUN |
 | HD6-04 | Hub deepening 6 encounters: 8 new (mourner, ice carter, ferry clerk, river pilot, print runner, safe house nurse, cold store clerk, harbour widow) | Trigger each in its state; check it fires once per state, gives no FAR trust, and never moves the timeline | NOT RUN |
-| HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 82 Echoes / 83 journals / 82 conversations | NOT RUN |
-| HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 258 beats / 517 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD6-05 | Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks | Find `echo_hub6_ledger` in S1, read `journal_hub6_logbook` at ch. E, open `conv_hub6_undertaker` in S0; check the Journal shows 87 Echoes / 88 journals / 82 conversations | NOT RUN |
+| HD6-06 | Hub deepening 6 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 263 beats / 527 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 | HD6-07 | Hub deepening 6 economy ledger: payouts and prices | Offline: `hub_economy.validate_economy()` returns no errors; payouts total 200 scrip, the most expensive item (radio battery, 120) is within that, and no item promises trust, a timeline move, or trial help | NOT RUN |
-| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 258 beats / 517 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
+| HD5-06 | Hub deepening 5 VO script | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 263 beats / 527 lines — the 6 new B5 dialogues are scripted, not placeholders | NOT RUN |
 
 
 ### Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps
@@ -287,7 +287,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | AD4-05 | Deepening 4: A4B.7h the boy asks if his father is coming home | Tell the boy; check the present-day name on the page matches what you told him | NOT RUN |
 | AD4-06 | Deepening 4: no new anchor beat touches a fixed point or adds a micro-ripple | Validator-enforced (`_trials_anchors_deep4`); re-check after any beat edit | NOT RUN |
 
-### Historic quests (H1–H35) — 292 beats, 35 maps
+### Historic quests (H1–H40) — 332 beats, 40 maps
 | # | Case | How | Status |
 |---|---|---|---|
 | HS-01 | Each quest's `.5` save choice (intervene / distract) | Check the flag (`squad_knows_josh` / `squad_blind`) + the figure is saved either way | NOT RUN |
@@ -299,6 +299,7 @@ Status key: NOT RUN / PASS / FAIL (with bug id) / BLOCKED (with reason).
 | HS-09 | H21–H25: Copernicus (1543), Mendel (1865), Pasteur (1885), Goodall (1960), Carson (1962) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Meister is 9 and is never a target, never in danger on screen); H25's book is Carson's, never written by Josh | NOT RUN |
 | HS-10 | H26–H30: Euclid (c. 300 BCE), Pythagoras (c. 530 BCE), Fleming (1928), Salk (1955), Franklin (1953) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target (Salk's trial children are participants only, never targets, never in danger on screen); H30's photograph is Franklin's, never taken by Josh | NOT RUN |
 | HS-11 | H31–H35: Bell (1876), Edison (1879), Wright Brothers (1903), Earhart (1932), Armstrong (1969) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target; H31's first call is Bell's, never made by Josh; H33's flight is the Wrights', never flown by Josh | NOT RUN |
+| HS-12 | H36–H40: Tesla (1888), Babbage (1837), Hopper (1952), Braille (1829), Ride (1983) | Each saves the figure via the `.5` intervene/distract choice; 8 beats each; no fixed-point touch; no child target; H36's patent is Tesla's, never filed by Josh; H40's launch is Ride's, never flown by Josh | NOT RUN |
 | HS-04 | No historic figure is a fixed point; no historic beat touches one | Validator-enforced; re-check after any beat edit | NOT RUN |
 | HS-05 | Historic Echoes + field notes unlock only after their quest completes | Check the lock before, the unlock after | NOT RUN |
 
@@ -647,7 +648,7 @@ that caught it.
 ### VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours
 | # | Case | How | Status |
 |---|---|---|---|
-| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 258 beats, 517 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded; a dialogue beat added later fails until scripted | NOT RUN |
+| VO-01 | Script agrees with the registry | Offline: `vo_script.validate_vo_script()` returns no errors — 263 beats, 527 lines, line_ids exactly the registry's, speakers matching the response names, no em dashes, no banned brands, every line scripted not recorded; a dialogue beat added later fails until scripted | NOT RUN |
 | VO-02 | Survivor speaker fix | In PIE on the hub, play Q_HUB_SURVIVORS.B2: the subtitle speaker is the Survivor, not Dylan; the VO line speaks as the Survivor | NOT RUN |
 | VO-03 | Unit 14 narration fix | In PIE on the Trial 4 map, play T4B.4.1 / T4B.4.2: the lines read as Unit 14 narrating ("He takes it. He forgets your face."), not the foreman speaking | NOT RUN |
 | VO-04 | J19.2 lines are recorded, outcome not decided | In PIE on `L_Miami1989`, play J19.2 and pick each option: the line plays, the choice is recorded, and nothing in the scene changes — no direction in the script says what happens next | NOT RUN |
@@ -698,7 +699,7 @@ that caught it.
 | SP5-02 | Moon step set piece in PIE | Play H35B.7: the ladder holds, slow motion on the step, moon sun to 1.4; get spotted: the piece resets to the H35B.7 checkpoint, back behind the Eagle leg, never a death | NOT RUN |
 | SP5-03 | Press run set piece in PIE | Play Q_S3_APPRENTICE.B3: the press holds, slow motion on the first sheet, press lamp to 1.5; the Squad van passes: the piece resets to the Q_S3_APPRENTICE.B3 checkpoint, back at the type case, never a death | NOT RUN |
 
-| VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 258 beats / 517 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
+| VO2-01 | VO script complete | Offline: `vo_script.validate_vo_script()` returns no errors and `VO_SCRIPT` covers all 263 beats / 527 lines in `audio.vo_lines()` — no beat left on placeholders | NOT RUN |
 | VO2-02 | Flag-suffix speaker fix | In PIE, play J09.1a and pick each option: the line plays as Josh (siding with Dylan / backing Charlie), not as Dylan or Charlie speaking; the `(Flag: ...)` suffix is never spoken or shown | NOT RUN |
 | VO2-03 | One-line NPC parts speak | In PIE, play T2B.10b.1 (Arsonist), T2B.3a.1 (Tenant), T3B.2a.1 (Waiter), T5B.2a.1 (Judge), T6B.2a.1 (Postman), T7B.2a.1 (Protester): each line plays in that character's voice with the right subtitle speaker | NOT RUN |
 | VO2-04 | FAR and Witmore attributions | In PIE, play Q_S3_CARAVAN.B2 (FAR Commander speaks for the F.A.R.) and Q_LAB_GHOST.B5.1 (Witmore speaks, not "quiet"): subtitle speaker and VO speaker agree | NOT RUN |

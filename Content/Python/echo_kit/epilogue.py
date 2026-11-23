@@ -50,7 +50,9 @@ HISTORIC_SAVE_FLAGS = ("saved_cai_lun", "saved_lorenzo", "saved_ryoma",
                        "saved_euclid", "saved_pythagoras", "saved_fleming",
                        "saved_salk", "saved_franklin",
                        "saved_bell", "saved_edison", "saved_wrights",
-                       "saved_earhart", "saved_armstrong")
+                       "saved_earhart", "saved_armstrong",
+                       "saved_tesla", "saved_babbage", "saved_hopper",
+                       "saved_braille", "saved_ride")
 HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                        "saved_lorenzo": "Lorenzo de' Medici (Florence, 1478)",
                        "saved_ryoma": "Sakamoto Ryoma (Kyoto, 1867)",
@@ -85,7 +87,12 @@ HISTORIC_SAVE_NAMES = {"saved_cai_lun": "Cai Lun (paper, 105 CE)",
                       "saved_edison": "Thomas Edison (Menlo Park, 1879)",
                       "saved_wrights": "Wilbur and Orville Wright (Kitty Hawk, 1903)",
                       "saved_earhart": "Amelia Earhart (Harbour Grace, 1932)",
-                      "saved_armstrong": "Neil Armstrong (the Moon, 1969)"}
+                      "saved_armstrong": "Neil Armstrong (the Moon, 1969)",
+                      "saved_tesla": "Nikola Tesla (New York, 1888)",
+                      "saved_babbage": "Charles Babbage (London, 1837)",
+                      "saved_hopper": "Grace Hopper (Philadelphia, 1952)",
+                      "saved_braille": "Louis Braille (Paris, 1829)",
+                      "saved_ride": "Sally Ride (Cape Canaveral, 1983)"}
 
 
 # ---------------------------------------------------------------------------
@@ -213,6 +220,11 @@ LIBRARY_LINES = {
     "saved_wrights": "The Wrights' photograph is on the shelf — twelve seconds in the air, and the world after it.",
     "saved_earhart": "Earhart's logbook is on the shelf — 2,026 miles, alone, and the field at Culmore.",
     "saved_armstrong": "Armstrong's flight plan is on the shelf — one small step, and the Moon, and the world watching.",
+    "saved_tesla": "Tesla's patent is on the shelf — 381,968, the motor that turns with no commutator.",
+    "saved_babbage": "Babbage's plans are on the shelf — the Store, the Mill, and the cards that tell them what to do.",
+    "saved_hopper": "Hopper's tape is on the shelf — A-0, the first compiler, and the call numbers that run it.",
+    "saved_braille": "Braille's book is on the shelf — six dots, and sixty-three characters, and a fingertip that reads.",
+    "saved_ride": "Ride's checklist is on the shelf — June 18, 1983, and the first American woman in space.",
 }
 
 

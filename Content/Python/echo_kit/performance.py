@@ -150,6 +150,16 @@ MAP_BUDGET = {
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H31-H35 sprint)."},
     "L_Historic_Moon1969": {"actors": 59, "actor_budget": 100,
                                "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H31-H35 sprint)."},
+    "L_Historic_NewYork1888": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H36-H40 sprint)."},
+    "L_Historic_London1837": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H36-H40 sprint)."},
+    "L_Historic_Philadelphia1952": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H36-H40 sprint)."},
+    "L_Historic_Paris1829": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H36-H40 sprint)."},
+    "L_Historic_Canaveral1983": {"actors": 59, "actor_budget": 100,
+                               "note": "Mock historic per-map build: 59 actors, 0 failures (measured Nov 22, 2026, H36-H40 sprint)."},
 }
 
 # Stage totals, as mock_run reports them (the numbers the validator
@@ -169,6 +179,8 @@ MAP_BUDGET = {
 # live by mock_run.py historic; the pin moves with it (audit 11 guard).
 # historic 1817 -> 2112 (H31-H35, sprint 1 of the sixth 10), measured
 # live by mock_run.py historic; budget 2000 -> 2200 (hub precedent).
+# historic 2112 -> 2407 (H36-H40, sprint 1 of the eighth 10), measured
+# live by mock_run.py historic; budget 2200 -> 2500 (hub precedent).
 # hub 613 -> 672 (lab / FAR deepening 2, sprint 2 of the second 10).
 # hub 786 -> 900 (hub deepening 4, sprint 7 of the third 10), measured
 # live by mock_run.py hub; budget 850 -> 950 (hub precedent).
@@ -185,14 +197,14 @@ MAP_BUDGET = {
 # pretend the count did not move).
 STAGE_ACTORS = {"intro": 288, "hub": 1128, "josh": 719, "trials": 654,
                 "anchors": 405, "design": 209, "all": 492,
-                "historic": 2112, "trial1": 617, "rivers": 167}
+                "historic": 2407, "trial1": 617, "rivers": 167}
 # Josh budget raised 700 -> 750 (sprint 3 of the seventh 10): the 12 new
 # Josh beats added 36 stage actors (12 triggers + 12 checkpoint
 # TargetPoints + 12 beat notes), 683 -> 719, which left no headroom
 # at 700 — same precedent as hub 1100 -> 1250 and historic 2000 -> 2200.
 STAGE_BUDGETS = {"intro": 400, "hub": 1250, "josh": 750, "trials": 700,
                  "anchors": 450, "design": 250, "all": 600,
-                 "historic": 2200, "trial1": 700, "rivers": 200}
+                 "historic": 2500, "trial1": 700, "rivers": 200}
 
 # Frame-rate targets, per hardware class (design doc §11.1).
 FPS_TARGETS = {

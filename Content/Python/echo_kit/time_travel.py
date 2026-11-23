@@ -239,7 +239,27 @@ ANCHORS = {
             "unlocked_by": "13b"},
     "H35": {"name": "1969, the Moon — Neil Armstrong", "date": "1969",
             "map": "L_Historic_Moon1969", "chapter": "13b+",
-            "summary": "Save Armstrong and the Eagle on the surface.",
+            "summary": "Save Armstrong and his Eagle on the surface.",
+            "unlocked_by": "13b"},
+    "H36": {"name": "1888, New York — Nikola Tesla", "date": "1888",
+            "map": "L_Historic_NewYork1888", "chapter": "13b+",
+            "summary": "Save Tesla and his induction motor in the workshop.",
+            "unlocked_by": "13b"},
+    "H37": {"name": "1837, London — Charles Babbage", "date": "1837",
+            "map": "L_Historic_London1837", "chapter": "13b+",
+            "summary": "Save Babbage and his Analytical Engine plans in the study.",
+            "unlocked_by": "13b"},
+    "H38": {"name": "1952, Philadelphia — Grace Hopper", "date": "1952",
+            "map": "L_Historic_Philadelphia1952", "chapter": "13b+",
+            "summary": "Save Hopper and her A-0 compiler tapes in the laboratory.",
+            "unlocked_by": "13b"},
+    "H39": {"name": "1829, Paris — Louis Braille", "date": "1829",
+            "map": "L_Historic_Paris1829", "chapter": "13b+",
+            "summary": "Save Braille and his book in the institute.",
+            "unlocked_by": "13b"},
+    "H40": {"name": "1983, Cape Canaveral — Sally Ride", "date": "1983",
+            "map": "L_Historic_Canaveral1983", "chapter": "13b+",
+            "summary": "Save Ride and her launch checklist on the pad.",
             "unlocked_by": "13b"},
 }
 
@@ -357,6 +377,16 @@ MICRO_RIPPLES = {
                               "In the present, the Lakemont library holds Earhart's logbook — 2,026 miles, alone, and the field at Culmore."),
     ("H35", "save_armstrong"): ("saved_armstrong",
                                 "In the present, the Lakemont library holds Armstrong's flight plan — one small step, and the Moon, and the world watching."),
+    ("H36", "save_tesla"): ("saved_tesla",
+                           "In the present, the Lakemont library holds Tesla's patent — 381,968, the motor that turns with no commutator."),
+    ("H37", "save_babbage"): ("saved_babbage",
+                             "In the present, the Lakemont library holds Babbage's plans — the Store, the Mill, and the cards that tell them what to do."),
+    ("H38", "save_hopper"): ("saved_hopper",
+                             "In the present, the Lakemont library holds Hopper's tape — A-0, the first compiler, and the call numbers that run it."),
+    ("H39", "save_braille"): ("saved_braille",
+                             "In the present, the Lakemont library holds Braille's book — six dots, and sixty-three characters, and a fingertip that reads."),
+    ("H40", "save_ride"): ("saved_ride",
+                           "In the present, the Lakemont library holds Ride's checklist — June 18, 1983, and the first American woman in space."),
 }
 
 
@@ -483,6 +513,9 @@ def validate_time_travel():
                             "L_Historic_London1953",
                             "L_Historic_Boston1876", "L_Historic_MenloPark1879",
                             "L_Historic_KittyHawk1903", "L_Historic_HarbourGrace1932",
-                            "L_Historic_Moon1969"):
+                            "L_Historic_Moon1969",
+                            "L_Historic_NewYork1888", "L_Historic_London1837",
+                            "L_Historic_Philadelphia1952", "L_Historic_Paris1829",
+                            "L_Historic_Canaveral1983"):
             errors.append("anchor %s names unknown map %s" % (aid, a["map"]))
     return errors

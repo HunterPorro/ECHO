@@ -26,12 +26,12 @@ run has happened yet.
 
 ## What is done (all local, all validated offline, none run in Unreal)
 
-- **1032 campaign beats** (1084 in the data with 52 Rivers
-  interludes), 1,232 triggers, 92 quests (57 hub + 35 historic),
-  293 subtitled, 258 VO beats / 517 lines (scripted, no recording).
+- **1072 campaign beats** (1124 in the data with 52 Rivers
+  interludes), 1,282 triggers, 97 quests (57 hub + 40 historic),
+  298 subtitled, 263 VO beats / 527 lines (scripted, no recording).
 - **Story**: intro (33 beats) → Trial 1 (20) → Trials 2–7 (149) →
   Josh arc (155) → hub quests (302) → anchors (64) → historic
-  H1–H35 (292) → rescue anchors (11) → epilogue (6). Full-campaign
+  H1–H40 (332) → rescue anchors (11) → epilogue (6). Full-campaign
   walk: 214 beats, P → E, one save (`Docs/campaign-walk.md`).
 - **Three vertical slices**: slice 1 (first ~30 min, 53 beats),
   slice 2 (Josh first hour, 67 beats), slice 3 (Miami finale +
@@ -41,7 +41,7 @@ run has happened yet.
   select, NG+ carry-over, autosave checkpoints, named save slots,
   backup rotation, playtime tracking, Rivers autosave checkpoints,
   slot labels, quick slot, integrity report), dialogue choices
-  with real flags (253 dialogue beats, 510 options), puzzles (74),
+  with real flags (258 dialogue beats, 520 options), puzzles (79),
   patrols (98), combat (72 encounters), traversal (16 routes),
   weapons (14), difficulty (Story / Normal / Hard), set pieces (16),
   cinematics (29 sequences, MRQ specs for all 29), time-travel
@@ -62,7 +62,7 @@ run has happened yet.
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (519 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (520 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)

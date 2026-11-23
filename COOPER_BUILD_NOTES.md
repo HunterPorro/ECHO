@@ -6208,3 +6208,60 @@ Material Instances; run the 12 Blender scripts and import the FBX
 props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
 save-slot screens, VO recording. Everything in "Still needs the
 laptop" from §82 still stands.
+
+## §85 — Sprint 1 of the eighth 10: historic quests H36–H40 (Nov 22, 2026)
+
+Tesla (1888 New York), Babbage (1837 London), Hopper (1952
+Philadelphia), Braille (1829 Paris), Ride (1983 Cape Canaveral) —
+same shape as H1–H35, all five figures' dates/facts web-verified
+before use. 40 beats, 50 triggers (10 per quest), 5 quests, 5
+greybox maps, 5 puzzles (Tesla link, Babbage order, Hopper pick
+A-0, Braille link, Ride order), 5 Echoes + 5 notes, 5 save flags,
+5 lighting rigs + 5 establishing shots, 8 hub ambient encounters,
+5 VO beats (10 lines). Full plan doc: `Docs/historic-h36-h40-plan.md`.
+
+**Drift found and fixed:**
+1. Trigger headline corrected by live measurement: the handoff first
+   said 1,292 triggers (1,232 + 60 assumed), but the audit-15
+   convention counts 10 triggers per historic quest, not 12, so the
+   real delta is +50 and the headline is 1,282. Same miscount sits
+   in `Docs/historic-h31-h35-plan.md` ("60 triggers (12 per quest)")
+   while listing the same 10 items — left as the at-the-time record
+   in that dated doc, noted here.
+2. `echo_validate.py` `_quests` `_hist_ch` map missed the five new
+   quest ids (KeyError on Q_HIST_NEWYORK1888 on the first run).
+3. Five `len(Q.QUESTS) == 92` checks across echo_validate's dialogue /
+   epilogue / menus / accessibility / audit sections (92 → 97).
+4. `collectibles.validate_collectibles` pins historic echoes/notes
+   twice — the `!= 35` comparison AND the message string; fixing
+   only the message left a "40, expected 40" failure (35 → 40 both).
+5. Hold triggers live in HB.TRIGGERS as the B.7 beat triggers
+   (kind "hold"), exactly like H1–H35 — quest_beats.py was not
+   touched; the handoff's "5 hold triggers in QB.TRIGGERS" line was
+   a mis-plan, not a missing edit.
+
+**Counts after this tranche (all re-measured live):** 1,072 campaign beats (1,124 in the data with the 52 Rivers
+interludes), 1,282 triggers, 97 quests (57 hub + 40 historic), 258
+dialogue beats / 520 options, 298 subtitled, 263 VO beats / 527
+lines, 155 Josh beats, 24 ending lenses, 88 journals, 79 puzzles,
+98 patrols, 72 combat encounters, 14 weapons, 29 cinematics, 16 set
+pieces, 16 camera rails, 4 state machines, 108 texture keys / 33
+models / 15 HDRIs, 34 audio files / 73 SFX / 41 music cues, save v6,
+**520 QA cases all NOT RUN** (except 2 BLOCKED open-decision rows).
+Budgets: josh 719/750, design 209/250, anchors 405/450, historic
+2407/2500, hub 1128/1250.
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** push all 82 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through 831bb2b — a fresh
+bundle is due after the eighth batch, on Hunter's go); play the QA
+cases in PIE (all NOT RUN, including the new HS-12 case); import the 108 sourced assets and create the 108
+Material Instances; run the 12 Blender scripts and import the FBX
+props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
+save-slot screens, VO recording. Everything in "Still needs the
+laptop" from §84 still stands.

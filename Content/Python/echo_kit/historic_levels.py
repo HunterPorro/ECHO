@@ -42,6 +42,11 @@ Maps:
     L_Historic_KittyHawk1903  H33 — the dunes, Kitty Hawk 1903
     L_Historic_HarbourGrace1932 H34 — the field, Harbour Grace 1932
     L_Historic_Moon1969      H35 — the surface, the Moon 1969
+    L_Historic_NewYork1888    H36 — the workshop, New York 1888
+    L_Historic_London1837     H37 — the study, London 1837
+    L_Historic_Philadelphia1952 H38 — the laboratory, Philadelphia 1952
+    L_Historic_Paris1829      H39 — the institute, Paris 1829
+    L_Historic_Canaveral1983  H40 — the pad, Cape Canaveral 1983
 
 LIGHTS are applied by lighting.py at the end of build_map(), tagged
 ECHO.Light.<map>.<label>, retuned per beat by historic_runtime.py.
@@ -238,6 +243,31 @@ DISTRICTS = {
         ("Surface", (200, -700, 0), (1400, 700, CEIL)),
         ("LM", (-600, -900, 0), (200, 900, 300)),
         ("Regolith", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H36: [
+        ("Workshop", (200, -700, 0), (1400, 700, CEIL)),
+        ("Yard", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H37: [
+        ("Study", (200, -700, 0), (1400, 700, CEIL)),
+        ("Garden", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H38: [
+        ("Lab", (200, -700, 0), (1400, 700, CEIL)),
+        ("Yard", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H39: [
+        ("Institute", (200, -700, 0), (1400, 700, CEIL)),
+        ("Courtyard", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
+    ],
+    HB.MAP_H40: [
+        ("Pad", (200, -700, 0), (1400, 700, CEIL)),
+        ("Beach", (-600, -900, 0), (200, 900, 300)),
+        ("Street", (-2500, -2000, 0), (-600, 2000, CEIL)),
     ],
 }
 
@@ -462,6 +492,36 @@ PROPS = {
         ("LMDoor", (-200, 0, 80), (150, 150, 160), "LM", None),
         ("RegolithMarker", (-1800, -800, 150), (60, 200, 300), "Regolith", None),
     ],
+    HB.MAP_H36: [
+        ("Workbench", (1000, 300, 100), (300, 200, 160), "Workshop", None),
+        ("MotorCoil", (600, -300, 100), (200, 120, 120), "Workshop", None),
+        ("YardTrunk", (-200, 0, 80), (150, 150, 160), "Yard", None),
+        ("GateArch", (-1800, -800, 150), (60, 200, 300), "Street", None),
+    ],
+    HB.MAP_H37: [
+        ("StudyDesk", (1000, 300, 100), (300, 200, 160), "Study", None),
+        ("PlanRack", (600, -300, 100), (200, 120, 120), "Study", None),
+        ("GardenBench", (-200, 0, 80), (150, 150, 160), "Garden", None),
+        ("GateArch", (-1800, -800, 150), (60, 200, 300), "Street", None),
+    ],
+    HB.MAP_H38: [
+        ("LabBench", (1000, 300, 100), (300, 200, 160), "Lab", None),
+        ("TapeRack", (600, -300, 100), (200, 120, 120), "Lab", None),
+        ("YardWell", (-200, 0, 80), (150, 150, 160), "Yard", None),
+        ("GateArch", (-1800, -800, 150), (60, 200, 300), "Street", None),
+    ],
+    HB.MAP_H39: [
+        ("InstituteDesk", (1000, 300, 100), (300, 200, 160), "Institute", None),
+        ("AwlTray", (600, -300, 100), (200, 120, 120), "Institute", None),
+        ("CourtyardWell", (-200, 0, 80), (150, 150, 160), "Courtyard", None),
+        ("GateArch", (-1800, -800, 150), (60, 200, 300), "Street", None),
+    ],
+    HB.MAP_H40: [
+        ("PadConsole", (1000, 300, 100), (300, 200, 160), "Pad", None),
+        ("ChecklistBoard", (600, -300, 100), (200, 120, 120), "Pad", None),
+        ("BeachTent", (-200, 0, 80), (250, 200, 200), "Beach", None),
+        ("GateArch", (-1800, -800, 150), (60, 200, 300), "Street", None),
+    ],
 }
 
 NPCS = {
@@ -648,6 +708,31 @@ NPCS = {
         ("SquadAgent", (-200, 100, GROUND), 180),
         ("Aldrin", (1200, -200, GROUND), 0),
     ],
+    HB.MAP_H36: [
+        ("Tesla", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Peck", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H37: [
+        ("Babbage", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Lovelace", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H38: [
+        ("Hopper", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Mauchly", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H39: [
+        ("Braille", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Barbier", (1200, -200, GROUND), 0),
+    ],
+    HB.MAP_H40: [
+        ("Ride", (800, 100, GROUND), 0),
+        ("SquadAgent", (-200, 100, GROUND), 180),
+        ("Crippen", (1200, -200, GROUND), 0),
+    ],
 }
 
 LIGHTS = {
@@ -826,6 +911,31 @@ LIGHTS = {
         ("MoonSun", (-200, 0, 3000), 6000, 700, 4000),
         ("RegolithLamp1969", (-2200, 0, 300), 2700, 400, 1200),
     ],
+    HB.MAP_H36: [
+        ("WorkshopLamp", (800, 0, 300), 2700, 500, 1500),
+        ("NewYorkSun1888", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1888", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H37: [
+        ("StudyLamp", (800, 0, 300), 2700, 500, 1500),
+        ("LondonSun1837", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1837", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H38: [
+        ("LabLamp", (800, 0, 300), 2700, 500, 1500),
+        ("PhiladelphiaSun1952", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1952", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H39: [
+        ("InstituteLamp", (800, 0, 300), 2700, 500, 1500),
+        ("ParisSun1829", (-200, 0, 3000), 5600, 700, 4000),
+        ("StreetLamp1829", (-2200, 0, 300), 2700, 400, 1200),
+    ],
+    HB.MAP_H40: [
+        ("PadLamp", (800, 0, 300), 2700, 500, 1500),
+        ("CanaveralSun1983", (-200, 0, 3000), 5800, 700, 4000),
+        ("BeachLamp1983", (-2200, 0, 300), 2700, 400, 1200),
+    ],
 }
 
 
@@ -985,7 +1095,8 @@ def build_all():
                      HB.MAP_H16, HB.MAP_H17, HB.MAP_H18, HB.MAP_H19, HB.MAP_H20,
                      HB.MAP_H21, HB.MAP_H22, HB.MAP_H23, HB.MAP_H24, HB.MAP_H25,
                      HB.MAP_H26, HB.MAP_H27, HB.MAP_H28, HB.MAP_H29, HB.MAP_H30,
-                     HB.MAP_H31, HB.MAP_H32, HB.MAP_H33, HB.MAP_H34, HB.MAP_H35):
+                     HB.MAP_H31, HB.MAP_H32, HB.MAP_H33, HB.MAP_H34, HB.MAP_H35,
+                     HB.MAP_H36, HB.MAP_H37, HB.MAP_H38, HB.MAP_H39, HB.MAP_H40):
         build_map(map_name)
     log("historic levels done: %s" % ", ".join((HB.MAP_H1, HB.MAP_H2, HB.MAP_H3, HB.MAP_H4, HB.MAP_H5,
                                                 HB.MAP_H6, HB.MAP_H7, HB.MAP_H8, HB.MAP_H9, HB.MAP_H10,
@@ -993,7 +1104,8 @@ def build_all():
                                                 HB.MAP_H16, HB.MAP_H17, HB.MAP_H18, HB.MAP_H19, HB.MAP_H20,
                                                 HB.MAP_H21, HB.MAP_H22, HB.MAP_H23, HB.MAP_H24, HB.MAP_H25,
                                                 HB.MAP_H26, HB.MAP_H27, HB.MAP_H28, HB.MAP_H29, HB.MAP_H30,
-                                                HB.MAP_H31, HB.MAP_H32, HB.MAP_H33, HB.MAP_H34, HB.MAP_H35)))
+                                                HB.MAP_H31, HB.MAP_H32, HB.MAP_H33, HB.MAP_H34, HB.MAP_H35,
+                                                HB.MAP_H36, HB.MAP_H37, HB.MAP_H38, HB.MAP_H39, HB.MAP_H40)))
 
 
 def export_layout():

@@ -514,14 +514,14 @@ def _historic_checks():
     import echo_kit.historic_levels as HLv
     import echo_kit.lighting as LT
     bad = []
-    if len(HB.BEATS) != 292:
-        bad.append("%d historic beats (want 292)" % len(HB.BEATS))
+    if len(HB.BEATS) != 332:
+        bad.append("%d historic beats (want 332)" % len(HB.BEATS))
     if SPAWNED["unreal.TriggerBox"] != len(HB.TRIGGERS):
         bad.append("%d trigger volumes spawned (want %d)" % (SPAWNED["unreal.TriggerBox"], len(HB.TRIGGERS)))
     if SPAWNED["unreal.Note"] != len(HB.BEATS):
         bad.append("%d beat notes spawned (want %d)" % (SPAWNED["unreal.Note"], len(HB.BEATS)))
-    if SPAWNED["unreal.PlayerStart"] != 35:
-        bad.append("%d PlayerStarts (want 35, one per historic map)" % SPAWNED["unreal.PlayerStart"])
+    if SPAWNED["unreal.PlayerStart"] != 40:
+        bad.append("%d PlayerStarts (want 40, one per historic map)" % SPAWNED["unreal.PlayerStart"])
     point_lights = sum(1 for v in HLv.LIGHTS.values() for e in v if LT.kind_for(e[0]) == "point")
     if SPAWNED["unreal.PointLight"] != point_lights:
         bad.append("%d point lights spawned (want %d; the *Sun/*Moon lights are directional)" % (

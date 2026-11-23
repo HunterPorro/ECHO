@@ -475,6 +475,67 @@ BELL_PROOFS = {
     "telegraph_only": "Proof — the wire carries only dots and dashes, never a voice (a decoy: Watson heard him speak)",
 }
 
+# H36B.4: Tesla's motor — link each part to what it proves. The
+# facts are real (rotating magnetic field, no commutator, US patent
+# 381,968 granted May 1, 1888, AIEE lecture May 16, 1888); the link is
+# the puzzle: a current becomes a turning field, and the field does work.
+TESLA_PARTS = {
+    "coil": ("Observation 1 — the coil: wound for a rotating field, two currents out of step", "rotating_field"),
+    "rotor": ("Observation 2 — the rotor: a disk that turns, with no brushes and no commutator", "no_commutator"),
+    "patent": ("Observation 3 — the patent: dated May 1, 1888 — the electro-magnetic motor", "patented"),
+}
+TESLA_PROOFS = {
+    "rotating_field": "Proof — the coil: two currents, out of step, make a field that turns",
+    "no_commutator": "Proof — the rotor: it turns because the field turns, and needs no commutator",
+    "patented": "Proof — the patent: May 1, 1888 — US 381,968, the electro-magnetic motor",
+    "dc_only": "Proof — the motor runs on direct current only (a decoy: the field is alternating)",
+}
+
+# H37B.4: Babbage's Engine — place the 3 steps in order (store, mill,
+# cards). 1837, London: the Analytical Engine was first described in
+# 1837 — a store for numbers, a mill for arithmetic, punched cards from
+# the Jacquard loom to tell it what to do. It was never built.
+BABBAGE_STEPS = [
+    ("step_store", "1. Store — the numbers, kept on columns of wheels"),
+    ("step_mill", "2. Mill — the arithmetic, ground out of the numbers"),
+    ("step_cards", "3. Cards — the punched cards, telling the Mill what to do next"),
+]
+
+# H38B.4: Hopper's tapes — pick the tape that compiles. Only the A-0
+# tape (1952, Philadelphia, Eckert-Mauchly, UNIVAC I) lets the machine
+# call its own subroutines by three-number call signs; punch cards and
+# hand-copied manuals are the old way.
+HOPPER_TAPES = {
+    "a0": ("The A-0 tape — call numbers, and the machine does the copying itself. Correct.", True),
+    "punch": ("A deck of punch cards — hand-copied, and every copy is a chance to err. Wrong tape.", False),
+    "manual": ("The manual, copied by hand — the old way, and the slow way. Wrong tape.", False),
+}
+
+# H39B.4: Braille's dots — link each dot pattern to what it reads. The
+# facts are real (six-dot cell, 63 characters, invented 1824 at fifteen,
+# published 1829, built on Barbier's twelve-dot night writing); the link
+# is the puzzle: six dots, under one fingertip, and the blind can read.
+BRAILLE_DOTS = {
+    "cell": ("Observation 1 — the cell: six dots, two columns of three, under one fingertip", "six_dots"),
+    "awl": ("Observation 2 — the awl: blunted, for punching the dots into heavy paper", "tool"),
+    "book": ("Observation 3 — the book: words, music, and plain songs, by means of dots", "published"),
+}
+BRAILLE_LETTERS = {
+    "six_dots": "Proof — the cell: six dots, small enough to read in one touch",
+    "tool": "Proof — the awl: the dots are punched, not printed, and read by hand",
+    "published": "Proof — the book: 1829 — Method of Writing Words, Music, and Plain Songs by Means of Dots",
+    "twelve_dots": "Proof — twelve dots, too tall for a fingertip (a decoy: Barbier's night writing was twelve)",
+}
+
+# H40B.4: Ride's flight — place the 3 steps in order (deploy, retrieve,
+# land). June 18-24, 1983, STS-7, Challenger: Anik C2 and Palapa B1
+# deployed, SPAS-01 caught by the arm, landing at Edwards.
+RIDE_STEPS = [
+    ("step_deploy", "1. Deploy — Anik C2 and Palapa B1, out of the bay and into orbit"),
+    ("step_retrieve", "2. Retrieve — the arm, reaching out to catch SPAS-01 and bring it home"),
+    ("step_land", "3. Land — six days, two hours, and Edwards Air Force Base, on June 24"),
+]
+
 # H32B.4: Edison's filaments — pick the filament that lasts. Only
 # carbonized cotton thread burned thirteen and a half hours (October
 # 21, 1879, Menlo Park); platinum melted and cost too much, and paper
@@ -890,6 +951,16 @@ PUZZLES = {
               "prompt": "Link each part of the crossing to what it proves (3 links, any order)."},
     "H35B.4": {"type": "order", "beat": "H35B.4",
               "prompt": "Place the 3 steps of the landing in order."},
+    "H36B.4": {"type": "link", "beat": "H36B.4",
+              "prompt": "Link each part of the motor to what it proves (3 links, any order)."},
+    "H37B.4": {"type": "order", "beat": "H37B.4",
+              "prompt": "Place the 3 steps of the Engine in order."},
+    "H38B.4": {"type": "pick", "beat": "H38B.4",
+              "prompt": "Pick the tape that compiles. One tape is the right one."},
+    "H39B.4": {"type": "link", "beat": "H39B.4",
+              "prompt": "Link each dot pattern to what it reads (3 links, any order)."},
+    "H40B.4": {"type": "order", "beat": "H40B.4",
+              "prompt": "Place the 3 steps of the flight in order."},
     "H2B.4a": {"type": "link", "beat": "H2B.4a",
                "prompt": "Link each piece of the conspiracy to what it proves (3 links, any order)."},
     "H5B.4a": {"type": "link", "beat": "H5B.4a",
@@ -970,6 +1041,8 @@ LINK_DATASETS = {"R03": (BOARD_STILLS, BOARD_SUSPECTS),
                  "H27B.4": (PYTHAGORAS_NUMBERS, PYTHAGORAS_PROOFS),
                  "H31B.4": (BELL_PARTS, BELL_PROOFS),
                  "H34B.4": (EARHART_PARTS, EARHART_PROOFS),
+                 "H36B.4": (TESLA_PARTS, TESLA_PROOFS),
+                 "H39B.4": (BRAILLE_DOTS, BRAILLE_LETTERS),
                  "H2B.4a": (CONSPIRACY_PARTS, CONSPIRACY_PROOFS),
                  "H5B.4a": (ARCHIMEDES_MACHINES, ARCHIMEDES_USES),
                  "J07.1a": (CHANGED_THINGS, CHANGED_PROOFS),
@@ -984,6 +1057,7 @@ ORDER_DATASETS = {"T02": FORMULA_EQUATIONS, "J11.1": SEWER_STEPS, "H3B.4": ESCAP
                   "H22B.4": MENDEL_STEPS, "H25B.4": CARSON_STEPS,
                   "H29B.4": SALK_STEPS,
                   "H33B.4": WRIGHT_STEPS, "H35B.4": MOON_STEPS,
+                  "H37B.4": BABBAGE_STEPS, "H40B.4": RIDE_STEPS,
                   "A3B.4a": NIGHT_SOUNDS}
 # pick: beat -> {id: (label, correct)}
 PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL_DATES,
@@ -994,6 +1068,7 @@ PICK_DATASETS = {"S03": TARGET_FILES, "T3B.4": COUNCILMAN_FILES, "J17.3": PORTAL
                  "H23B.4": PASTEUR_VIALS,
                  "H28B.4": FLEMING_PLATES, "H30B.4": FRANKLIN_PHOTOS,
                  "H32B.4": EDISON_FILAMENTS,
+                 "H38B.4": HOPPER_TAPES,
                  "T4B.2b": DESK_DRAWER, "J18.1a": MIAMI_OUTFITS,
                  "RV3B.5": RIVERS_SIGNALS, "T3B.12d": PLAQUE_NAMES,
                  "T5B.7c": DOCKET_CASES, "RV5B.4": RIVERS_CRACKDOWN_ORDERS,
@@ -1149,12 +1224,13 @@ def validate_puzzles():
                        "H21B.4", "H22B.4", "H23B.4", "H24B.4", "H25B.4",
                        "H26B.4", "H27B.4", "H28B.4", "H29B.4", "H30B.4",
                        "H31B.4", "H32B.4", "H33B.4", "H34B.4", "H35B.4",
+                       "H36B.4", "H37B.4", "H38B.4", "H39B.4", "H40B.4",
                        "H2B.4a", "H5B.4a", "A3B.4a", "T4B.2b", "J07.1a", "J18.1a",
                        "B08a", "T2B.5a", "T3B.4a", "J11.1a", "R03a", "T02a",
                        "A2B.7b", "RV1B.4", "RV3B.5", "RV4B.4", "RV5B.4", "T3B.12d", "T5B.7c",
                        "T2B.12f", "T2B.12h", "T5B.7e", "T5B.7g", "T3B.12j", "T6B.7i", "RV6B.4", "RV7B.4",
                        "T2B.10c", "T4B.5b", "T5B.5b", "T7B.5b"}:
-        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H31B.4/H32B.4/H33B.4/H34B.4/H35B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/T3B.12j/T6B.7i/RV6B.4/RV7B.4/T2B.10c/T4B.5b/T5B.5b/T7B.5b" % sorted(PUZZLES))
+        errors.append("PUZZLES keys are %s, expected R03/T02/S03/T2B.5/T3B.4/J09.2/J11.1/J17.3/A2B.4/A4B.5/H1B.4/H3B.4/H4B.7/H6B.4/H7B.4/H8B.4/H9B.4/H10B.4/H11B.4/H12B.4/H13B.4/H14B.4/H15B.4/H16B.4/H17B.4/H18B.4/H19B.4/H20B.4/H21B.4/H22B.4/H23B.4/H24B.4/H25B.4/H26B.4/H27B.4/H28B.4/H29B.4/H30B.4/H31B.4/H32B.4/H33B.4/H34B.4/H35B.4/H36B.4/H37B.4/H38B.4/H39B.4/H40B.4/H2B.4a/H5B.4a/A3B.4a/T4B.2b/J07.1a/J18.1a/B08a/T2B.5a/T3B.4a/J11.1a/R03a/T02a/A2B.7b/RV1B.4/RV3B.5/RV4B.4/RV5B.4/T2B.12f/T2B.12h/T5B.7e/T5B.7g/T3B.12j/T6B.7i/RV6B.4/RV7B.4/T2B.10c/T4B.5b/T5B.5b/T7B.5b" % sorted(PUZZLES))
     for sid, (_label, correct) in BOARD_STILLS.items():
         if correct not in BOARD_SUSPECTS:
             errors.append("board still %s names unknown suspect %s" % (sid, correct))

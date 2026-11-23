@@ -206,6 +206,16 @@ HISTORIC_ECHOES = [
      ["S3"], "A red Vega, on the grass. One pilot, one aeroplane, 2,026 miles of ocean ahead of it."),
     ("echo_armstrong_boot", "A bootprint, in grey dust, the Moon", "L_Historic_Moon1969", (1000, 300, GROUND),
      ["S3"], "A bootprint, in grey dust. The first step — one small step, and the world watching."),
+    ("echo_tesla_patent", "A patent, 381,968, New York", "L_Historic_NewYork1888", (1000, 300, GROUND),
+     ["S3"], "A patent, dated May 1, 1888 — the electro-magnetic motor, and the field that turns."),
+    ("echo_babbage_plan", "A plan, the Engine, London", "L_Historic_London1837", (1000, 300, GROUND),
+     ["S3"], "A plan, for a machine that eats its own tail — the Store, the Mill, and the cards."),
+    ("echo_hopper_tape", "A tape, A-0, Philadelphia", "L_Historic_Philadelphia1952", (1000, 300, GROUND),
+     ["S3"], "A tape, of call numbers — the first compiler, and the machine that does the copying."),
+    ("echo_braille_book", "A book, by means of dots, Paris", "L_Historic_Paris1829", (1000, 300, GROUND),
+     ["S3"], "A book, by means of dots — six dots, and sixty-three characters, and a fingertip that reads."),
+    ("echo_ride_checklist", "A checklist, STS-7, Cape Canaveral", "L_Historic_Canaveral1983", (1000, 300, GROUND),
+     ["S3"], "A checklist, for the launch — June 18, 1983, and the first American woman in space."),
 ]
 
 # id, historic chapter that unlocks it, map, centre, text.
@@ -280,6 +290,16 @@ HISTORIC_NOTES = [
      "Josh, Harbour Grace: 'She flew an ocean alone, with a leaking tank and ice on the wings. The Squad wanted the Vega. The Vega won.'"),
     ("historic_note_35", "H35", "L_Historic_Moon1969", (800, 0, GROUND),
      "Josh, the Moon: 'He stepped off the ladder and into grey dust, and the whole world was watching. The Squad wanted the Eagle. The Eagle won.'"),
+    ("historic_note_36", "H36", "L_Historic_NewYork1888", (800, 0, GROUND),
+     "Josh, New York: 'He wound a coil and the field turned, and the motor needed no commutator. The Squad wanted the patent. The patent won.'"),
+    ("historic_note_37", "H37", "L_Historic_London1837", (800, 0, GROUND),
+     "Josh, London: 'He drew a machine that could do any sum, and the cards told it what to do. The Squad wanted the plans. The plans won.'"),
+    ("historic_note_38", "H38", "L_Historic_Philadelphia1952", (800, 0, GROUND),
+     "Josh, Philadelphia: 'She taught the machine to do its own copying, and the copying stopped being the work. The Squad wanted the tape. The tape won.'"),
+    ("historic_note_39", "H39", "L_Historic_Paris1829", (800, 0, GROUND),
+     "Josh, Paris: 'He was fifteen, and he cut twelve dots down to six, and the blind could read. The Squad wanted the book. The book won.'"),
+    ("historic_note_40", "H40", "L_Historic_Canaveral1983", (800, 0, GROUND),
+     "Josh, Cape Canaveral: 'She flew with four men and a checklist, and came home with the first step taken. The Squad wanted the launch. The launch won.'"),
 ]
 
 
@@ -338,8 +358,8 @@ def validate_historic_collectibles():
                 errors.append("historic echo %s names unknown state %s" % (eid, s))
         if not name or not text:
             errors.append("historic echo %s has empty name/text" % eid)
-    if len(HISTORIC_ECHOES) != 35:
-        errors.append("historic echoes are %d, expected 35" % len(HISTORIC_ECHOES))
+    if len(HISTORIC_ECHOES) != 40:
+        errors.append("historic echoes are %d, expected 40" % len(HISTORIC_ECHOES))
     seen = set()
     for nid, chapter, map_name, centre, text in HISTORIC_NOTES:
         if nid in seen:
@@ -353,8 +373,8 @@ def validate_historic_collectibles():
             errors.append("historic note %s centre %s outside %s" % (nid, centre, map_name))
         if not text:
             errors.append("historic note %s has empty text" % nid)
-    if len(HISTORIC_NOTES) != 35:
-        errors.append("historic notes are %d, expected 35" % len(HISTORIC_NOTES))
+    if len(HISTORIC_NOTES) != 40:
+        errors.append("historic notes are %d, expected 40" % len(HISTORIC_NOTES))
     return errors
 
 

@@ -974,6 +974,46 @@ CHOICE_EFFECTS = {
         "flag": "squad_knows_josh",
         "followup": "He sees your face — and he will remember it.",
     },
+    ("H36B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H36B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Copper wire everywhere. The agent never sees you.",
+    },
+    ("H37B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H37B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Cards everywhere. The agent never sees you.",
+    },
+    ("H38B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H38B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Tape everywhere. The agent never sees you.",
+    },
+    ("H39B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H39B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Paper everywhere. The agent never sees you.",
+    },
+    ("H40B.5", "intervene"): {
+        "flag": "squad_knows_josh",
+        "followup": "He sees your face — and he will remember it.",
+    },
+    ("H40B.5", "distract"): {
+        "flag": "squad_blind",
+        "followup": "Cable everywhere. The agent never sees you.",
+    },
     ("H35B.5", "distract"): {
         "flag": "squad_blind",
         "followup": "Grey dust everywhere. The agent never sees you.",
