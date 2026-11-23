@@ -822,6 +822,39 @@ chapter gate is not met, and never rewrites a fixed point.
   `echo_validate.py`'s build-guide pins 121 -> 122 / sprint 40 ->
   41, `cpp_validate.py`'s audit live-count checks 121 -> 122).
   See `Docs/cpp-sight-reveal-hook.md`.
+- ECHO-CODE-42: (done in code sprint 42) the scrip shop spend
+  path — the last functional gap named in every audit: the
+  `hub_economy.py` ITEMS catalog mirrored as a generated table
+  (6 items, 200 lifetime scrip payout, 120 max price),
+  `UEchoScripShop` (owned by the quest director, created in
+  `BeginPlay` right after the journal) with the buy flow
+  (unknown -> no save -> already-owned safehouse -> insufficient
+  balance -> `SpendScrip` -> record -> broadcast), `SpendScrip`
+  on the save (the one writer of scrip going out — `AddScrip`
+  stays the one writer of scrip coming in) with its out reason,
+  the `ScripPurchases` record (item id -> times bought, safehouse
+  0 / 1, recovery counting repeat buys), the loader round-trip
+  for `scrip_purchases` in the UE JSON sidecar only (the
+  Python-format export writes no purchases field — Python has
+  none, and its scrip is derived earned, not a balance, so a
+  re-import refunds spends; flagged as the Python-side
+  follow-up), the game mode's `GetScripShop()` finder +
+  `BuyScripItem` forward, and the HUD's scrip-balance hook
+  (balance + last purchase, open / close, the rows, the four
+  events, no widget layout — a designer step). No mechanical
+  item effect is applied: the Python effects are prose only and
+  there is no player-health or safehouse-upgrade system in
+  Python or C++ to apply one to, so the deduction + the record
+  IS the effect today; `Q_S4_SHOP` is a story quest, not this
+  shop (its "buy" choice sets the story flag
+  `shop_bought_candles`, no price, no scrip). The stale pins
+  refreshed (audit 3's + audit 4's docs 122 -> 123 commits /
+  71 -> 73 headers / 73 sources / 142 -> 146 C++ files, the
+  build guide 122 -> 123 commits / sprint 41 -> 42, the Grok
+  handoff forty-one -> forty-two, `echo_validate.py`'s
+  build-guide pins 122 -> 123 / sprint 41 -> 42,
+  `cpp_validate.py`'s audit live-count checks 122 -> 123 /
+  71 -> 73). See `Docs/cpp-scrip-shop.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

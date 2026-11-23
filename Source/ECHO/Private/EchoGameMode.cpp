@@ -24,6 +24,7 @@
 #include "EchoSaveGame.h"
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
+#include "EchoScripShop.h"
 #include "EchoSetPieceDirector.h"
 #include "EchoTrialsDirector.h"
 #include "TimeTravelManager.h"
@@ -315,6 +316,30 @@ UEchoQuestJournal* AEchoGameMode::GetQuestJournal()
 		return QuestDirector->GetQuestJournal();
 	}
 	return nullptr;
+}
+
+UEchoScripShop* AEchoGameMode::GetScripShop()
+{
+	// The shop lives on the quest director (created in its
+	// BeginPlay, right after the journal), so the finder scans
+	// for the director first — the same TActorIterator pattern
+	// as GetQuestJournal. Null when no director is placed, or
+	// before the director's BeginPlay creates the shop.
+	if (AEchoQuestDirector* QuestDirector = GetQuestDirector())
+	{
+		return QuestDirector->GetScripShop();
+	}
+	return nullptr;
+}
+
+EEchoScripPurchaseResult AEchoGameMode::BuyScripItem(FName ItemId)
+{
+	UEchoScripShop* Shop = GetScripShop();
+	if (!Shop)
+	{
+		return EEchoScripPurchaseResult::NoShop;
+	}
+	return Shop->BuyItem(ItemId);
 }
 
 UEchoCollectiblesJournal* AEchoGameMode::GetCollectiblesJournal()

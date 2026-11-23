@@ -85,8 +85,8 @@
 //     the filtered lists; the widget binds to those.
 //   - the scrip shop spend path: the journal shows no balance
 //     (the quest journal already shows the scrip balance the
-//     shop would spend from; hub_economy.py: "Data-level only
-//     — there is no shop UI").
+//     shop spends from — the shop itself is UEchoScripShop,
+//     code sprint 42, SpendScrip on the save).
 //
 // One deliberate difference from the Python journal: menus.py
 // journal_pages returns six separate tab lists (echoes, ledger,

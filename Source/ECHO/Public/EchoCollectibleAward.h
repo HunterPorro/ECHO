@@ -71,7 +71,9 @@
 //     walks the lines and calls AwardCollectible when the
 //     player finishes. The state + expiry gate here is the
 //     conversations_for rule.
-//   - the scrip shop spend path (unchanged — no shop UI).
+//   - the scrip shop spend path (UEchoScripShop, code sprint
+//     42 — SpendScrip on the save, the only caller of which is
+//     the shop's BuyItem).
 //   - its own delegate. The found announcement is the
 //     journal's OnCollectibleFound, fired by
 //     NotifyCollectibleFound — this class never broadcasts

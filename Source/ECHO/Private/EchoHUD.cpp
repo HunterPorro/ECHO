@@ -181,6 +181,23 @@ void AEchoHUD::BindWorldActors()
 		}
 	}
 
+	// Scrip shop: bind to the quest director's shop. The shop
+	// is a UObject on the quest director (created in its
+	// BeginPlay, right after the journal), not a placed actor,
+	// so there is no TActorIterator scan — the HUD reads it off
+	// the cached quest director and re-tries while null
+	// (BindWorldActors runs every tick until everything is
+	// bound), the same shape as the collectibles journal
+	// binding below.
+	if (!bBoundScripShop)
+	{
+		if (UEchoScripShop* Shop = GetScripShop())
+		{
+			Shop->OnScripItemPurchased.AddDynamic(this, &AEchoHUD::HandleScripItemPurchased);
+			bBoundScripShop = true;
+		}
+	}
+
 	// Collectibles journal: bind to the game mode's journal.
 	// The journal is a UObject on the game mode (created in its
 	// BeginPlay), not a placed actor, so there is no
@@ -886,6 +903,122 @@ int32 AEchoHUD::GetQuestJournalCountForStatus(EEchoQuestStatus Status) const
 	return 0;
 }
 
+// -- Scrip shop (code sprint 42) ----------------------------------------
+
+UEchoScripShop* AEchoHUD::GetScripShop() const
+{
+	return CachedQuestDirector ? CachedQuestDirector->GetScripShop() : nullptr;
+}
+
+bool AEchoHUD::OpenScripShop()
+{
+	if (!GetScripShop())
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoHUD: cannot open the scrip shop — no quest director is placed in the level."));
+		return false;
+	}
+	if (bScripShopOpen)
+	{
+		return false;
+	}
+	bScripShopOpen = true;
+	OnScripShopOpened();
+	return true;
+}
+
+bool AEchoHUD::CloseScripShop()
+{
+	if (!bScripShopOpen)
+	{
+		return false;
+	}
+	bScripShopOpen = false;
+	OnScripShopClosed();
+	return true;
+}
+
+EEchoScripPurchaseResult AEchoHUD::BuyScripItem(FName ItemId)
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->BuyItem(ItemId);
+	}
+	return EEchoScripPurchaseResult::NoShop;
+}
+
+TArray<FEchoScripShopRow> AEchoHUD::GetScripShopRows() const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetShopRows();
+	}
+	return TArray<FEchoScripShopRow>();
+}
+
+FEchoScripShopRow AEchoHUD::GetScripShopRow(FName ItemId) const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetShopRow(ItemId);
+	}
+	return FEchoScripShopRow();
+}
+
+int32 AEchoHUD::GetScripShopBalance() const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetScripBalance();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetScripShopPurchaseCount(FName ItemId) const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetPurchaseCount(ItemId);
+	}
+	return 0;
+}
+
+bool AEchoHUD::IsScripShopItemOwned(FName ItemId) const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->IsItemOwned(ItemId);
+	}
+	return false;
+}
+
+FName AEchoHUD::GetLastPurchasedScripItemId() const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetLastPurchasedItemId();
+	}
+	return NAME_None;
+}
+
+int32 AEchoHUD::GetLastScripPurchasePrice() const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetLastPurchasePrice();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetScripShopItemCount() const
+{
+	if (UEchoScripShop* Shop = GetScripShop())
+	{
+		return Shop->GetShopItemCount();
+	}
+	return 0;
+}
+
 // -- Collectibles journal (code sprint 37) ------------------------------
 
 UEchoCollectiblesJournal* AEchoHUD::GetCollectiblesJournal() const
@@ -1442,6 +1575,12 @@ void AEchoHUD::HandleQuestFailed(FName QuestId, FString Reason)
 	OnQuestFailed(QuestId, Reason);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
 	OnQuestJournalChanged();
+}
+
+void AEchoHUD::HandleScripItemPurchased(FName ItemId, int32 PricePaid, int32 NewBalance)
+{
+	OnScripItemPurchased(ItemId, PricePaid, NewBalance);
+	OnScripShopChanged();
 }
 
 void AEchoHUD::HandleCollectibleFound(FName CollectibleId, EEchoCollectibleType Type)

@@ -34,6 +34,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "EchoScripShop.h"
 #include "EchoSettings.h"
 #include "EchoTimelineTypes.h"
 #include "EchoGameMode.generated.h"
@@ -59,6 +60,7 @@ class UEchoConversationSession;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
 class UEchoQuestJournal;
+class UEchoScripShop;
 class UEchoSaveGame;
 class UEchoSaveMenu;
 
@@ -423,6 +425,33 @@ public:
 	// GetQuestDirector.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	UEchoQuestJournal* GetQuestJournal();
+
+	// -- Scrip shop (ECHO-CODE-42) ---------------------------------------
+	// The scrip shop, owned by the placed quest director (code
+	// sprint 42, ECHO-CODE-42): the spend side of the scrip the
+	// quests pay in — the hub_economy.py ITEMS catalog (6 items),
+	// the buy flow through the save's SpendScrip, and the
+	// purchase record. Null when no quest director is placed
+	// (the level never placed one) or before the director's
+	// BeginPlay creates it. Level code and the HUD read the shop
+	// through here; the shop itself lives ON the quest director
+	// (not as a separate placed actor), so this finder scans for
+	// the director first, the same TActorIterator pattern as
+	// GetQuestJournal.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Shop")
+	UEchoScripShop* GetScripShop();
+
+	// Buy a shop item through the placed quest director's shop.
+	// Returns the purchase result (Success is the only result
+	// that moves scrip; AlreadyOwned / InsufficientBalance /
+	// UnknownItem / NoSave / NoShop leave the balance and the
+	// purchase record untouched). False-shaped results are the
+	// enum, not a bool — the caller needs to know WHY the buy
+	// was refused (the widget shows "already owned" vs "not
+	// enough scrip"). NoShop when no quest director is placed
+	// or before the director's BeginPlay creates the shop.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Shop")
+	EEchoScripPurchaseResult BuyScripItem(FName ItemId);
 
 	// -- Collectibles (ECHO-CODE-37) -------------------------------------
 	// The collectibles journal viewer, owned by THIS game mode

@@ -126,6 +126,20 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
 	int32 Scrip = 0;
 
+	// Scrip purchases (code sprint 42, ECHO-CODE-42): item id ->
+	// times bought, through the scrip shop (UEchoScripShop::BuyItem
+	// is the only writer). A safehouse item reads 0 / 1 — the shop
+	// refuses a second buy — a recovery item counts repeat buys.
+	// NEW C++-side field: Python game_state.py has no purchases
+	// field (its "scrip" is derived — save_convert.py derive_scrip
+	// sums PAYOUTS over QuestsDone, scrip EARNED, not the current
+	// balance), so this round-trips in the UE JSON sidecar only
+	// ("scrip_purchases"); the Python-format export omits it, and
+	// a re-import re-derives earned scrip (refunding spends).
+	// See Docs/cpp-scrip-shop.md.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TMap<FName, int32> ScripPurchases;
+
 	// Add headache, clamped 0..100 (game_state.py add_headache).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	void AddHeadache(float Amount);
@@ -137,11 +151,26 @@ public:
 	// Add FAR scrip (hub_economy.py PAYOUTS — the quest director
 	// pays it on quest completion, code sprint 24). Negative
 	// input is ignored, and the total never goes below 0 (the
-	// save comment on Scrip: "Never negative"). There is no
-	// spend path yet — the shop UI is a laptop step
-	// (hub_economy.py: "Data-level only — there is no shop UI").
+	// save comment on Scrip: "Never negative"). This is the one
+	// writer of scrip coming IN; SpendScrip below is the one
+	// writer of scrip going OUT (the scrip shop is its only
+	// caller, code sprint 42).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	void AddScrip(int32 Amount);
+
+	// Spend FAR scrip (code sprint 42, ECHO-CODE-42): deduct
+	// Amount from the balance. False with a reason when Amount
+	// is 0 or negative ("Cannot spend ...") or the balance is
+	// below Amount ("Not enough scrip ...") — and the balance
+	// is untouched in both cases. True only when the deduction
+	// happened, and the balance never goes negative (the
+	// deduction runs only after the balance check). The scrip
+	// shop (UEchoScripShop::BuyItem) is the only caller — it
+	// pre-checks the balance so the refusal names the reason,
+	// and this is the backstop. Nothing else in the module
+	// deducts scrip.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool SpendScrip(int32 Amount, FString& OutReason);
 
 	// "Ch. 12 — S3 Martial Law — 1h 23m" style label for the menu.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")

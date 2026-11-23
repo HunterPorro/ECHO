@@ -29,6 +29,23 @@ void UEchoSaveGame::AddScrip(int32 Amount)
 	}
 }
 
+bool UEchoSaveGame::SpendScrip(int32 Amount, FString& OutReason)
+{
+	OutReason = TEXT("");
+	if (Amount <= 0)
+	{
+		OutReason = FString::Printf(TEXT("Cannot spend %d scrip — the amount must be positive."), Amount);
+		return false;
+	}
+	if (Scrip < Amount)
+	{
+		OutReason = FString::Printf(TEXT("Not enough scrip — %d needed, %d held."), Amount, Scrip);
+		return false;
+	}
+	Scrip = FMath::Max(0, Scrip - Amount);
+	return true;
+}
+
 FString UEchoSaveGame::BuildSlotLabel() const
 {
 	// Mirrors game_state.py slot_label_for_dict: chapter + state +

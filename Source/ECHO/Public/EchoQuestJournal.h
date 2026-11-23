@@ -61,8 +61,10 @@
 //   - the scrip shop spend path: the journal shows the balance
 //     (hub_economy.py ITEMS: bandage 15, painkillers 25, canned
 //     food 20, extra cot 80, blackout curtains 60, radio battery
-//     120), but there is no spend call — hub_economy.py: "Data-
-//     level only — there is no shop UI".
+//     120), and the spend call lives on the scrip shop
+//     (UEchoScripShop, code sprint 42 — SpendScrip on the save,
+//     the purchase record in ScripPurchases). The journal still
+//     shows the balance only; it never spends.
 //   - the collectibles journal (menus.py journal_pages: Echoes /
 //     Ledger / Rivers journals / field notes / conversations /
 //     Erased): this viewer is the QUEST list only. The Erased
@@ -322,8 +324,9 @@ public:
 
 	// The save's scrip balance (hub_economy.py: paper chits the
 	// safe house honours). 0 with no save loaded. The journal
-	// shows the balance only — there is no spend path (the shop
-	// UI is a laptop step).
+	// shows the balance only — the spend path is the scrip shop
+	// (UEchoScripShop, code sprint 42; the shop's WBP_Shop
+	// layout is the laptop step).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	int32 GetScripBalance() const;
 

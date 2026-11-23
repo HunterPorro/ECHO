@@ -181,8 +181,9 @@ run has happened yet.
   path (code sprint 38), and the first C++ conversation
   session (code sprint 39), and the Erased-log ripple write
   for conversations (code sprint 40), and the Timeline Sight
-  hold completion hook into the award path (code sprint 41);
-  all forty-one
+  hold completion hook into the award path (code sprint 41),
+  and the scrip shop spend path (code sprint 42);
+  all forty-two
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

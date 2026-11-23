@@ -981,6 +981,21 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 		Save->Scrip = FMath::Max(0, FMath::RoundToInt(Scrip));
 	}
 
+	// Scrip purchases (code sprint 42): item id -> times bought.
+	// Optional — a UE JSON without it loads with no purchases
+	// (the pre-shop saves), and a negative count is clamped
+	// the way a negative scrip balance is. The Python-format
+	// export writes no purchases field (Python has none), so
+	// this travels in the UE JSON sidecar only.
+	Progress.Empty();
+	if (GetIntMap(JsonObject, TEXT("scrip_purchases"), Progress))
+	{
+		for (const TPair<FString, int32>& Pair : Progress)
+		{
+			Save->ScripPurchases.Add(FName(Pair.Key), FMath::Max(0, Pair.Value));
+		}
+	}
+
 	// The checksum was verified up front (VerifySaveChecksum,
 	// code sprint 14): a present-but-wrong checksum refused the
 	// load before any field was read, and a missing checksum is a
@@ -1063,6 +1078,7 @@ bool UEchoSaveLoader::SaveToJsonString(const UEchoSaveGame* Save, FString& OutJs
 	JsonObject->SetObjectField(TEXT("trial_progress"), NameIntMap(Save->TrialProgress));
 	JsonObject->SetObjectField(TEXT("anchor_progress"), NameIntMap(Save->AnchorProgress));
 	JsonObject->SetNumberField(TEXT("scrip"), Save->Scrip);
+	JsonObject->SetObjectField(TEXT("scrip_purchases"), NameIntMap(Save->ScripPurchases));
 
 	// No checksum field: the UE JSON carries none by design (the
 	// Python-format writer WritePythonSave below is the one that
@@ -1309,7 +1325,8 @@ bool UEchoSaveLoader::ValidateJsonString(const FString& JsonString, FString& Out
 		return false;
 	}
 
-	const TArray<FString> ProgressFields = {TEXT("trial_progress"), TEXT("anchor_progress")};
+	const TArray<FString> ProgressFields = {TEXT("trial_progress"), TEXT("anchor_progress"),
+		TEXT("scrip_purchases")};
 	for (const FString& Field : ProgressFields)
 	{
 		if (!JsonObject->HasField(Field))

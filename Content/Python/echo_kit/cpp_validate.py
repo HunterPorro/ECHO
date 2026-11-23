@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 71,
-          "audit 3: %d headers, expected 71" % len(headers))
-    check(len(sources) == 71,
-          "audit 3: %d sources, expected 71" % len(sources))
+    check(len(headers) == 73,
+          "audit 3: %d headers, expected 73" % len(headers))
+    check(len(sources) == 73,
+          "audit 3: %d sources, expected 73" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("122 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 122 local commits")
-        check("code sprint 41" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 41")
+        check("123 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 123 local commits")
+        check("code sprint 42" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 42")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-one" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-one sprints")
+        check("all forty-two" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-two sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (122 total commits,
-    # 71 headers / 71 sources — refreshed to the sprint-41 tree in
-    # code sprint 41), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (123 total commits,
+    # 73 headers / 73 sources — refreshed to the sprint-42 tree in
+    # code sprint 42), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("122 total commits", "71 headers / 71 sources",
+        for pin in ("123 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 71,
-          "audit 4: %d headers, expected 71" % len(headers))
-    check(len(sources) == 71,
-          "audit 4: %d sources, expected 71" % len(sources))
+    check(len(headers) == 73,
+          "audit 4: %d headers, expected 73" % len(headers))
+    check(len(sources) == 73,
+          "audit 4: %d sources, expected 73" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("122 total commits" in audit3_text and
-              "120 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 122 total "
-              "commits, not 120")
-        check("71 headers / 71 sources" in audit3_text and
-              "69 headers / 69 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 71 headers / "
-              "71 sources, not 69")
+        check("123 total commits" in audit3_text and
+              "122 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 123 total "
+              "commits, not 122")
+        check("73 headers / 73 sources" in audit3_text and
+              "71 headers / 71 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 73 headers / "
+              "73 sources, not 71")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("122 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 122 local commits")
-        check("code sprint 41" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 41")
+        check("123 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 123 local commits")
+        check("code sprint 42" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 42")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-one" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-one sprints")
+        check("all forty-two" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-two sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (122 total commits,
-    # 71 headers / 71 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (123 total commits,
+    # 73 headers / 73 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("122 total commits", "71 headers / 71 sources",
+        for pin in ("123 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -14295,6 +14295,472 @@ def validate_sight_reveal_hook_classes():
               "TODO (ECHO-CODE-41)")
 
 
+def validate_scrip_shop_classes():
+    """Code sprint 42: the scrip shop spend path (ECHO-CODE-42).
+
+    Checks the generated catalog (6 items field-for-field
+    against hub_economy.ITEMS), the shop (the buy check order,
+    the safehouse-only already-owned arm, the recovery
+    repeat-buy, the record-before-broadcast order, the last
+    purchase, the rows), SpendScrip on the save (the guards,
+    the never-negative rule, the AddScrip / SpendScrip split),
+    the loader round-trip for scrip_purchases, the director's
+    shop creation in BeginPlay, the game-mode finder + buy
+    forward, the HUD hook (the getters, the open / close, the
+    events, the binding, the re-read signal), the Python ground
+    truth (the catalog exists — 6 items, 200 lifetime payout,
+    120 max price — no Python buy function, no purchases field,
+    the derived scrip, the corner-shop quest as a story quest),
+    the test hooks (the buy rules simulated against the Python
+    catalog), the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-42) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-scrip-shop.md")
+    check(os.path.exists(doc), "missing scrip shop doc %s" % doc)
+
+    # The pieces: the generator, the generated catalog, the
+    # shop, the save (SpendScrip + the purchase record), the
+    # loader round-trip, the director (the shop's owner), the
+    # game mode (the finder + buy forward), the HUD hook.
+    gen = os.path.join(REPO_ROOT, "Kit", "tools",
+                       "gen_scrip_shop_data.py")
+    data_h = os.path.join(pub_dir, "EchoScripShopData.h")
+    data_cpp = os.path.join(priv_dir, "EchoScripShopData.cpp")
+    shop_h = os.path.join(pub_dir, "EchoScripShop.h")
+    shop_cpp = os.path.join(priv_dir, "EchoScripShop.cpp")
+    save_h = os.path.join(pub_dir, "EchoSaveGame.h")
+    save_cpp = os.path.join(priv_dir, "EchoSaveGame.cpp")
+    loader_cpp = os.path.join(priv_dir, "EchoSaveLoader.cpp")
+    director_h = os.path.join(pub_dir, "EchoQuestDirector.h")
+    director_cpp = os.path.join(priv_dir, "EchoQuestDirector.cpp")
+    mode_h = os.path.join(pub_dir, "EchoGameMode.h")
+    mode_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (gen, data_h, data_cpp, shop_h, shop_cpp, save_h,
+                save_cpp, loader_cpp, director_h, director_cpp,
+                mode_h, mode_cpp, hud_h, hud_cpp):
+        check(os.path.exists(path),
+              "missing scrip shop file %s" % path)
+
+    # The generated catalog header: the item struct (the fields,
+    # the one-time rule), the static table accessors.
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("FEchoScripShopItem", "ItemId", "Name",
+                     "Kind", "Price", "Effect", "IsOneTime",
+                     "FEchoScripShopData", "GetShopItems",
+                     "FindItem", "GetShopItemCount",
+                     "BuildShopItems",
+                     "gen_scrip_shop_data.py"):
+            check(name in text,
+                  "EchoScripShopData.h must declare %s" % name)
+        check('Kind == TEXT("safehouse")' in text,
+              "EchoScripShopData.h must define IsOneTime off the "
+              "safehouse kind")
+
+    # The shop header: the purchase-result enum (all six
+    # results), the row struct (the catalog fields + the live
+    # state), the delegate, the methods, the last purchase.
+    if os.path.exists(shop_h):
+        text = read_text(shop_h)
+        for name in ("EEchoScripPurchaseResult", "Success",
+                     "UnknownItem", "AlreadyOwned",
+                     "InsufficientBalance", "NoSave", "NoShop",
+                     "FEchoScripShopRow", "PurchaseCount",
+                     "bAlreadyOwned", "bCanBuy",
+                     "FOnScripItemPurchased",
+                     "OnScripItemPurchased", "Initialize",
+                     "IsBound", "GetQuestDirector", "BuyItem",
+                     "GetShopRows", "GetShopRow",
+                     "GetScripBalance", "GetPurchaseCount",
+                     "IsItemOwned", "GetLastPurchasedItemId",
+                     "GetLastPurchasePrice", "GetShopItemCount",
+                     "LastPurchasedItemId", "LastPurchasePrice",
+                     "FindSaveGame", "BuildRow"):
+            check(name in text,
+                  "EchoScripShop.h must declare %s" % name)
+
+    # The shop implementation: the buy check order (unknown ->
+    # no save -> already-owned -> insufficient -> SpendScrip ->
+    # record -> broadcast -> success), the safehouse-only
+    # already-owned arm, the recovery repeat-buy (no
+    # already-owned arm for a recovery item), the record before
+    # the broadcast, the last purchase set on success only, and
+    # the negatives (no AddScrip here — the shop never adds
+    # scrip; no beat report — a purchase is not a beat).
+    if os.path.exists(shop_cpp):
+        text = read_text(shop_cpp)
+        check("FEchoScripShopData::FindItem(ItemId)" in text,
+              "EchoScripShop.cpp must look the item up in the "
+              "generated catalog")
+        check("Item->IsOneTime() && OwnedCount > 0" in text,
+              "EchoScripShop.cpp must refuse a safehouse item "
+              "already owned, off the kind")
+        check("Save->Scrip < Item->Price" in text,
+              "EchoScripShop.cpp must refuse a buy the balance "
+              "does not cover")
+        check("SpendScrip(Item->Price, SpendReason)" in text,
+              "EchoScripShop.cpp must deduct through SpendScrip")
+        check("ScripPurchases.FindOrAdd(ItemId) += 1" in text,
+              "EchoScripShop.cpp must record the purchase in "
+              "ScripPurchases")
+        check("OnScripItemPurchased.Broadcast(ItemId, Item->Price, "
+              "Save->Scrip)" in text,
+              "EchoScripShop.cpp must broadcast the purchase "
+              "with the balance after the deduction")
+        check("AddScrip(" not in text,
+              "EchoScripShop.cpp must never call AddScrip "
+              "(AddScrip is the quest director's, for payouts)")
+        check("OnBeatCompleted" not in text,
+              "EchoScripShop.cpp must never report a beat (a "
+              "purchase is not a campaign beat)")
+        find_item = text.find(
+            "FEchoScripShopData::FindItem(ItemId)")
+        no_save = text.find(
+            "return EEchoScripPurchaseResult::NoSave;")
+        already = text.find(
+            "return EEchoScripPurchaseResult::AlreadyOwned;")
+        insuff = text.find(
+            "return EEchoScripPurchaseResult::InsufficientBalance;")
+        spend = text.find("SpendScrip(Item->Price, SpendReason)")
+        record = text.find(
+            "ScripPurchases.FindOrAdd(ItemId) += 1;")
+        broadcast = text.find(
+            "OnScripItemPurchased.Broadcast(ItemId, Item->Price, "
+            "Save->Scrip)")
+        success = text.find(
+            "return EEchoScripPurchaseResult::Success;")
+        check(0 <= find_item < no_save < already < insuff
+              < spend < record < broadcast < success,
+              "EchoScripShop.cpp must run the buy checks in "
+              "order (unknown -> no save -> already-owned -> "
+              "insufficient -> SpendScrip -> record -> broadcast "
+              "-> success)")
+        check("Row.bAlreadyOwned = Item.IsOneTime() && "
+              "Row.PurchaseCount > 0" in text,
+              "EchoScripShop.cpp must derive already-owned off "
+              "the kind + the count (safehouse only)")
+        check("Row.bCanBuy = !Row.bAlreadyOwned && "
+              "FindSaveGame() != nullptr" in text,
+              "EchoScripShop.cpp must derive can-buy off "
+              "already-owned + a loaded save + the balance")
+
+    # The save: SpendScrip (the guards, the never-negative
+    # rule) and the purchase record, and the AddScrip /
+    # SpendScrip split in the comments.
+    if os.path.exists(save_h):
+        text = read_text(save_h)
+        check("bool SpendScrip(int32 Amount, FString& OutReason);"
+              in text,
+              "EchoSaveGame.h must declare SpendScrip with its "
+              "out reason")
+        check("TMap<FName, int32> ScripPurchases;" in text,
+              "EchoSaveGame.h must carry the ScripPurchases "
+              "record")
+    if os.path.exists(save_cpp):
+        text = read_text(save_cpp)
+        check("Amount <= 0" in text,
+              "EchoSaveGame.cpp must refuse a non-positive "
+              "SpendScrip amount")
+        check("Scrip < Amount" in text,
+              "EchoSaveGame.cpp must refuse a SpendScrip the "
+              "balance does not cover")
+        check("Scrip = FMath::Max(0, Scrip - Amount);" in text,
+              "EchoSaveGame.cpp must never let SpendScrip take "
+              "the balance negative")
+
+    # The loader: scrip_purchases round-trips in the UE JSON
+    # sidecar (read / write / validate) — and the Python-format
+    # export writes no purchases field (Python has none).
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check("GetIntMap(JsonObject, TEXT(\"scrip_purchases\"), "
+              "Progress)" in text,
+              "EchoSaveLoader.cpp must read scrip_purchases "
+              "from the UE JSON sidecar")
+        check("SetObjectField(TEXT(\"scrip_purchases\"), "
+              "NameIntMap(Save->ScripPurchases))" in text,
+              "EchoSaveLoader.cpp must write scrip_purchases "
+              "to the UE JSON sidecar")
+        check(text.count('TEXT("scrip_purchases")') >= 3,
+              "EchoSaveLoader.cpp must validate scrip_purchases "
+              "as well as read / write it")
+        check("scrip_purchases" not in
+              text.split("BuildPythonSaveObject")[1].split(
+                  "Verify a save's checksum")[0],
+              "EchoSaveLoader.cpp must not write scrip_purchases "
+              "into the Python-format export (Python has no "
+              "purchases field)")
+
+    # The quest director: the shop member, the creation in
+    # BeginPlay after the journal and before AutoActivate, the
+    # getter.
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        check("UEchoScripShop* GetScripShop() const" in text,
+              "EchoQuestDirector.h must expose GetScripShop")
+        check("TObjectPtr<UEchoScripShop> ScripShop" in text,
+              "EchoQuestDirector.h must hold the shop")
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        check('NewObject<UEchoScripShop>(this, TEXT("ScripShop"))'
+              in text,
+              "EchoQuestDirector.cpp must create the shop in "
+              "BeginPlay")
+        journal_at = text.find(
+            'NewObject<UEchoQuestJournal>(this, TEXT("QuestJournal"))')
+        shop_at = text.find(
+            'NewObject<UEchoScripShop>(this, TEXT("ScripShop"))')
+        auto_at = text.find("AutoActivate();")
+        check(0 <= journal_at < shop_at < auto_at,
+              "EchoQuestDirector.cpp must create the shop after "
+              "the journal and before AutoActivate")
+
+    # The game mode: the shop finder (the quest-director scan)
+    # and the buy forward (NoShop when there is no shop).
+    if os.path.exists(mode_cpp):
+        text = read_text(mode_cpp)
+        check("QuestDirector->GetScripShop()" in text,
+              "EchoGameMode.cpp must find the shop through the "
+              "placed quest director")
+        check("return EEchoScripPurchaseResult::NoShop;" in text,
+              "EchoGameMode.cpp must return NoShop when no shop "
+              "exists to buy from")
+        check("Shop->BuyItem(ItemId)" in text,
+              "EchoGameMode.cpp must forward the buy to the shop")
+
+    # The HUD: the shop getter, open / close, the buy, the row
+    # + balance + last-purchase getters, the four events, the
+    # binding, and the re-read signal on purchase.
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetScripShop", "OpenScripShop",
+                     "CloseScripShop", "IsScripShopOpen",
+                     "BuyScripItem", "GetScripShopRows",
+                     "GetScripShopRow", "GetScripShopBalance",
+                     "GetScripShopPurchaseCount",
+                     "IsScripShopItemOwned",
+                     "GetLastPurchasedScripItemId",
+                     "GetLastScripPurchasePrice",
+                     "GetScripShopItemCount",
+                     "OnScripShopOpened", "OnScripShopClosed",
+                     "OnScripItemPurchased", "OnScripShopChanged",
+                     "HandleScripItemPurchased", "bScripShopOpen",
+                     "bBoundScripShop"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("Shop->OnScripItemPurchased.AddDynamic(this, "
+              "&AEchoHUD::HandleScripItemPurchased)" in text,
+              "EchoHUD.cpp must bind the shop's purchase "
+              "delegate in BindWorldActors")
+        check("OnScripShopChanged();" in text,
+              "EchoHUD.cpp must fire OnScripShopChanged on a "
+              "purchase so the widget re-reads the rows")
+
+    # The stale comments are gone: no header may still claim
+    # there is no spend path / no shop.
+    for path, old in (
+            (save_h, "There is no\n// spend path yet"),
+            (os.path.join(pub_dir, "EchoQuestJournal.h"),
+             "there is no spend call"),
+            (os.path.join(pub_dir, "EchoCollectibleAward.h"),
+             "no shop UI")):
+        if os.path.exists(path):
+            check(old not in read_text(path),
+                  "%s must not still claim %r" % (
+                      os.path.basename(path), old))
+
+    # Test hook 1 — the generated catalog matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per item) and every field is compared
+    # against the live hub_economy.ITEMS: id, name, kind, price,
+    # effect. The deepening register()s run first, before any
+    # table is read (the sprint-23/25/26 lesson).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import deepen as _DP42
+        from echo_kit import deepen3 as _D342
+        from echo_kit import deepen4 as _D442
+        from echo_kit import systems_deep as _SD542
+        _DP42.register()
+        _D342.register()
+        _D442.register()
+        _SD542.register()
+        from echo_kit import hub_economy as _HE42
+
+        check(_HE42.validate_economy() == [],
+              "hub economy: %s" % _HE42.validate_economy())
+        check(_HE42.total_payouts() == 200,
+              "hub economy pays out %d scrip, expected 200"
+              % _HE42.total_payouts())
+        check(_HE42.max_item_price() == 120,
+              "most expensive hub item is %d scrip, expected 120"
+              % _HE42.max_item_price())
+        check(len(_HE42.ITEMS) == 6,
+              "hub economy has %d items, expected 6"
+              % len(_HE42.ITEMS))
+        if os.path.exists(data_cpp):
+            text = read_text(data_cpp)
+            blocks = re.findall(
+                r"ShopItem\.ItemId = FName\(TEXT\(\"([^\"]+)\"\)\);"
+                r"\s*ShopItem\.Name = FString\(TEXT\(\"([^\"]+)\"\)\);"
+                r"\s*ShopItem\.Kind = FName\(TEXT\(\"([^\"]+)\"\)\);"
+                r"\s*ShopItem\.Price = (\d+);"
+                r"\s*ShopItem\.Effect = FString\(TEXT\(\"([^\"]+)\"\)\);",
+                text)
+            check(len(blocks) == 6,
+                  "generated shop catalog has %d items, "
+                  "expected 6" % len(blocks))
+            for (item_id, name, kind, price, effect), expected \
+                    in zip(blocks, _HE42.ITEMS):
+                check(item_id == expected["id"],
+                      "generated shop item %s is out of ITEMS "
+                      "order (expected %s)" % (
+                          item_id, expected["id"]))
+                check(name == expected["name"],
+                      "generated shop item %s has name %r, "
+                      "expected %r" % (
+                          item_id, name, expected["name"]))
+                check(kind == expected["kind"],
+                      "generated shop item %s has kind %r, "
+                      "expected %r" % (
+                          item_id, kind, expected["kind"]))
+                check(int(price) == expected["price"],
+                      "generated shop item %s costs %s, expected "
+                      "%d" % (item_id, price, expected["price"]))
+                check(effect == expected["effect"],
+                      "generated shop item %s has effect %r, "
+                      "expected %r" % (
+                          item_id, effect, expected["effect"]))
+    except ImportError as exc:
+        check(False, "scrip shop: cannot import echo_kit for "
+              "the test hook (%s)" % exc)
+
+    # Test hook 2 — the buy rules, simulated against the Python
+    # catalog. There is no Python buy function to simulate
+    # through (hub_economy.py has no buy() / spend(), and
+    # game_state.py has no purchases field), so the hook
+    # implements the C++ rules in Python over HE.ITEMS: unknown
+    # id refused, a safehouse item already owned refused
+    # (never double-charged), a balance below the price refused
+    # with the balance untouched, a recovery item repeat-bought.
+    # The C++ side is checked by source inspection above (the
+    # check order, the kind arm, the record after SpendScrip).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import hub_economy as _HE42B
+
+        _catalog = {i["id"]: i for i in _HE42B.ITEMS}
+
+        def _buy(_balance, _purchases, _item_id):
+            """The C++ BuyItem rules, mirrored: returns
+            (result, balance, purchases)."""
+            _item = _catalog.get(_item_id)
+            if _item is None:
+                return "UnknownItem", _balance, _purchases
+            if (_item["kind"] == "safehouse"
+                    and _purchases.get(_item_id, 0) > 0):
+                return "AlreadyOwned", _balance, _purchases
+            if _balance < _item["price"]:
+                return "InsufficientBalance", _balance, _purchases
+            _purchases = dict(_purchases)
+            _purchases[_item_id] = \
+                _purchases.get(_item_id, 0) + 1
+            return "Success", _balance - _item["price"], _purchases
+
+        _result, _balance, _owned = _buy(40, {}, "item_radio_battery")
+        check(_result == "InsufficientBalance",
+              "scrip shop: 40 scrip must not buy the 120-scrip "
+              "radio battery (got %s)" % _result)
+        check(_balance == 40 and _owned == {},
+              "scrip shop: a refused buy must leave the balance "
+              "and the purchase record untouched")
+        _result, _balance, _owned = _buy(200, {}, "item_extra_cot")
+        check(_result == "Success" and _balance == 120
+              and _owned == {"item_extra_cot": 1},
+              "scrip shop: 200 scrip must buy the 80-scrip extra "
+              "cot (got %s, %d, %s)" % (_result, _balance, _owned))
+        _result, _balance, _owned = _buy(
+            _balance, _owned, "item_extra_cot")
+        check(_result == "AlreadyOwned",
+              "scrip shop: the second extra cot must be refused "
+              "as already owned (got %s)" % _result)
+        check(_balance == 120 and _owned == {"item_extra_cot": 1},
+              "scrip shop: a refused second safehouse buy must "
+              "never double-charge (balance %d, owned %s)"
+              % (_balance, _owned))
+        _result, _balance, _owned = _buy(120, {}, "item_bandage")
+        check(_result == "Success" and _balance == 105
+              and _owned == {"item_bandage": 1},
+              "scrip shop: 120 scrip must buy the 15-scrip "
+              "bandage (got %s, %d, %s)" % (_result, _balance, _owned))
+        _result, _balance, _owned = _buy(
+            _balance, _owned, "item_bandage")
+        check(_result == "Success" and _balance == 90
+              and _owned == {"item_bandage": 2},
+              "scrip shop: a recovery item must be repeat-bought "
+              "(got %s, %d, %s)" % (_result, _balance, _owned))
+        _result, _balance, _owned = _buy(90, _owned, "item_nope")
+        check(_result == "UnknownItem" and _balance == 90,
+              "scrip shop: an unknown item id must be refused "
+              "(got %s)" % _result)
+    except ImportError as exc:
+        check(False, "scrip shop: cannot import echo_kit for "
+              "the test hook (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # wiring, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-42", "123 total commits",
+                     "73 headers / 73 sources", "6 items", "200",
+                     "120", "item_radio_battery",
+                     "item_extra_cot", "item_bandage",
+                     "SpendScrip", "ScripPurchases",
+                     "AlreadyOwned", "InsufficientBalance",
+                     "Q_S4_SHOP", "shop_bought_candles",
+                     "WBP_Shop", "GetScripShopBalance",
+                     "GetLastPurchasedScripItemId",
+                     "OnScripItemPurchased", "OnScripShopChanged",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-scrip-shop.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-42" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-42 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-42) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-42)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-42)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-42)" not in read_text(doc),
+              "cpp-scrip-shop.md must not still carry "
+              "TODO (ECHO-CODE-42)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -14341,6 +14807,7 @@ def main():
     validate_conversation_session_classes()
     validate_ripple_erasure_classes()
     validate_sight_reveal_hook_classes()
+    validate_scrip_shop_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

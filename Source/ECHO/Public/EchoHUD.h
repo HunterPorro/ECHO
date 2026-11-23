@@ -132,6 +132,7 @@
 #include "EchoCollectiblesJournal.h"
 #include "EchoDialogueData.h"
 #include "EchoQuestJournal.h"
+#include "EchoScripShop.h"
 #include "EchoTimelineTypes.h"
 #include "EchoHUD.generated.h"
 
@@ -152,6 +153,7 @@ class AEchoTrialsDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
 class UEchoQuestJournal;
+class UEchoScripShop;
 class UEchoConversationSession;
 class UUserWidget;
 
@@ -503,9 +505,10 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FEchoQuestJournalRow GetQuestJournalRow(FName QuestId) const;
 
-	// The save's scrip balance (the journal shows it; there is
-	// no spend path). 0 when no journal is bound or no save is
-	// loaded.
+	// The save's scrip balance (the journal shows it; the spend
+	// path is the scrip shop, code sprint 42 — the shop's
+	// GetScripBalance reads the same number). 0 when no journal
+	// is bound or no save is loaded.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetQuestJournalScripBalance() const;
 
@@ -524,6 +527,94 @@ public:
 	// journal is bound.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetQuestJournalCountForStatus(EEchoQuestStatus Status) const;
+
+	// -- Scrip shop (code sprint 42) ------------------------------------
+	// The scrip shop, owned by the placed quest director
+	// (created in its BeginPlay, right after the journal), or
+	// nullptr when the level placed no quest director. The
+	// widget reads the rows and buys through this — the HUD
+	// only forwards them, it owns no shop state of its own
+	// except the open flag.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	UEchoScripShop* GetScripShop() const;
+
+	// Open the shop (WBP_Shop — no menus.py checklist exists
+	// for a shop screen yet; the layout is a designer step):
+	// true when it was closed and is now open. False when
+	// there is no shop to open (no quest director placed) or
+	// it is already open. The widget binds to
+	// OnScripShopOpened.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool OpenScripShop();
+
+	// Close the shop: true when it was open and is now closed.
+	// False when it was already closed. The widget binds to
+	// OnScripShopClosed.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool CloseScripShop();
+
+	// True while the shop is open. Plain HUD state — the shop
+	// screen itself (WBP_Shop) is a designer step; this is
+	// only the open flag the pause menu / HUD reads.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsScripShopOpen() const { return bScripShopOpen; }
+
+	// Buy a shop item through the shop: the purchase result
+	// (Success is the only result that moves scrip). False
+	// when there is no shop to buy from (no quest director
+	// placed) — the result then reads NoShop. The widget calls
+	// this on the buy button and shows the refusal reason off
+	// the result (already owned vs not enough scrip).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	EEchoScripPurchaseResult BuyScripItem(FName ItemId);
+
+	// Every shop item, in hub_economy.py ITEMS order, with its
+	// live state (owned count, already-owned, can-buy). Empty
+	// when no shop is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoScripShopRow> GetScripShopRows() const;
+
+	// One shop item's row, or the empty row (ItemId NAME_None)
+	// for an unknown id. Empty when no shop is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FEchoScripShopRow GetScripShopRow(FName ItemId) const;
+
+	// The save's scrip balance — the scrip-balance hook, read
+	// off the shop (the same number the quest journal shows).
+	// 0 when no shop is bound or no save is loaded. The widget
+	// re-reads this on OnScripShopChanged.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetScripShopBalance() const;
+
+	// How many times an item has been bought. 0 for an unknown
+	// id, or when no shop is bound, or with no save loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetScripShopPurchaseCount(FName ItemId) const;
+
+	// True when the item has been bought at least once. False
+	// for an unknown id, or when no shop is bound, or with no
+	// save loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsScripShopItemOwned(FName ItemId) const;
+
+	// The last purchase — the second half of the
+	// scrip-balance hook. The item id of the most recent
+	// successful buy (NAME_None when nothing has been bought
+	// yet this session) and the price paid for it (0 then).
+	// Runtime only — a reload reads NAME_None / 0 until the
+	// next buy. The widget shows these as the "last purchase"
+	// line next to the balance.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetLastPurchasedScripItemId() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetLastScripPurchasePrice() const;
+
+	// How many items the catalog holds (6). 0 when no shop is
+	// bound — the count is table data, but the HUD only
+	// answers through the bound shop.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetScripShopItemCount() const;
 
 	// -- Collectibles journal (code sprint 37) -------------------------
 	// The collectibles journal viewer, owned by the game mode
@@ -1149,6 +1240,35 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnQuestJournalChanged();
 
+	// -- Scrip shop events (code sprint 42) ---------------------------
+	// Fired when the shop opens / closes (OpenScripShop /
+	// CloseScripShop). The widget shows / hides the shop screen
+	// (WBP_Shop).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnScripShopOpened();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnScripShopClosed();
+
+	// Fired when an item is bought: the item, the price paid,
+	// and the save's scrip balance AFTER the deduction. The
+	// widget shows the purchase notice (and re-reads the shop
+	// getters on OnScripShopChanged below). This forwards the
+	// shop's OnScripItemPurchased delegate — the shop's one
+	// delegate, bound in BindWorldActors.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnScripItemPurchased(FName ItemId, int32 PricePaid, int32 NewBalance);
+
+	// Fired whenever an item is bought — the same moment
+	// OnScripItemPurchased above fires. The widget re-reads the
+	// shop getters on this: the list itself is data, not an
+	// event payload. There is no second event system on the
+	// shop: the purchase announcement is the shop's
+	// OnScripItemPurchased, and this is the HUD's re-read
+	// signal on top of it.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnScripShopChanged();
+
 	// -- Collectibles journal events (code sprint 37) ---------------
 	// Fired when the collectibles journal opens / closes
 	// (OpenCollectiblesJournal / CloseCollectiblesJournal).
@@ -1567,6 +1687,9 @@ protected:
 	void HandleQuestFailed(FName QuestId, FString Reason);
 
 	UFUNCTION()
+	void HandleScripItemPurchased(FName ItemId, int32 PricePaid, int32 NewBalance);
+
+	UFUNCTION()
 	void HandleCollectibleFound(FName CollectibleId, EEchoCollectibleType Type);
 
 	UFUNCTION()
@@ -1809,6 +1932,11 @@ protected:
 	// this flag is the only journal state the HUD owns.
 	bool bQuestJournalOpen = false;
 
+	// True while the scrip shop (WBP_Shop) is open. Plain HUD
+	// state — the shop screen itself is a designer step; this
+	// flag is the only shop state the HUD owns.
+	bool bScripShopOpen = false;
+
 	// True while the collectibles journal (WBP_Journal) is
 	// open. A separate flag from the quest journal's: the two
 	// journals are two tabs of the one WBP_Journal screen, and
@@ -1835,6 +1963,7 @@ protected:
 	bool bBoundDialogueDirector = false;
 	bool bBoundConversationSession = false;
 	bool bBoundQuestDirector = false;
+	bool bBoundScripShop = false;
 	bool bBoundCollectiblesJournal = false;
 	bool bBoundAnchorDirector = false;
 	bool bBoundHistoricDirector = false;

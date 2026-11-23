@@ -15,7 +15,7 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 122 total commits (121 Cooper + Hunter's
+**Current state:** 123 total commits (121 Cooper + Hunter's
 initial repo commit), tree clean, `Source/ECHO/` 71 headers / 71
 sources. No gameplay counts changed (a write + gate sprint, not
 content): 1,072 beats (1,124 in data), 1,282 triggers,
@@ -324,7 +324,7 @@ Python directors, and no C++ erasure state changes the walk.
 
 ## 5. First compile (Hunter's laptop)
 
-1. Pull all 122 local commits (the Nov 22 bundle covers only
+1. Pull all 123 local commits (the Nov 22 bundle covers only
    through the third batch — a fresh bundle is due, on
    Hunter's go).
 2. Open `ECHO.uproject` in Unreal 5.8, generate project files,

@@ -3,6 +3,7 @@
 #include "EchoQuestDirector.h"
 #include "EchoGameMode.h"
 #include "EchoQuestJournal.h"
+#include "EchoScripShop.h"
 #include "EchoSaveGame.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -44,6 +45,19 @@ void AEchoQuestDirector::BeginPlay()
 	{
 		QuestJournal = NewObject<UEchoQuestJournal>(this, TEXT("QuestJournal"));
 		QuestJournal->Initialize(this);
+	}
+
+	// Create the scrip shop (code sprint 42) right after the
+	// journal, so the HUD's shop binding in BindWorldActors
+	// can already read rows during the OnQuestAccepted
+	// broadcast AutoActivate fires below. The shop lives on
+	// this director (NewObject with the director as Outer) and
+	// reads everything through it — there is no separate placed
+	// shop actor.
+	if (!ScripShop)
+	{
+		ScripShop = NewObject<UEchoScripShop>(this, TEXT("ScripShop"));
+		ScripShop->Initialize(this);
 	}
 
 	// Auto-activate the first available quest, in QUESTS order

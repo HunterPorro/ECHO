@@ -57,6 +57,17 @@
 //     table, GetQuestStatus, GetQuestStageIndex, the save) and
 //     changes nothing; the HUD forwards its lists and fires
 //     OnQuestJournalChanged on this director's delegates.
+//   - the scrip shop (code sprint 42): the UEchoScripShop owned
+//     by this director (created in BeginPlay, right after the
+//     journal), the spend side of the scrip the quests pay in —
+//     the hub_economy.py ITEMS catalog, the buy flow through the
+//     save's SpendScrip, and the purchase record. It reads
+//     everything through this director (the catalog table and
+//     GetSaveGame) and is the shop's only home: the shop spends
+//     the scrip this director pays, the journal (same owner)
+//     shows the balance, and there is no placed shop actor —
+//     the shop is data-driven (any of the 6 ids, any map), the
+//     same ownership shape as the journal.
 //
 // What it deliberately does NOT own:
 //   - the beat gameplay itself: a stage beat is completed by
@@ -100,6 +111,7 @@
 
 class AEchoGameMode;
 class UEchoQuestJournal;
+class UEchoScripShop;
 class UEchoSaveGame;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestAccepted, FName, QuestId);
@@ -222,6 +234,20 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	FString GetActiveQuestName() const;
 
+	// The scrip shop, owned by this director (code sprint 42,
+	// ECHO-CODE-42): the spend side of the scrip the quests pay
+	// in — the hub_economy.py ITEMS catalog (6 items), the buy
+	// flow through the save's SpendScrip, and the purchase
+	// record. Created in BeginPlay right after the journal and
+	// bound to this director; nullptr before BeginPlay. The HUD
+	// and the game mode read the shop through here — the shop
+	// lives ON the director (not as a separate placed actor),
+	// because it spends the scrip this director pays and reads
+	// everything through it, the same ownership shape as the
+	// journal.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
+	UEchoScripShop* GetScripShop() const { return ScripShop; }
+
 	// The quest journal viewer owned by this director (code
 	// sprint 36, ECHO-CODE-36): the full quest list with
 	// per-quest status, current stage, objectives with done /
@@ -317,6 +343,14 @@ protected:
 	void HandleTimelineStateChanged(ETimelineState OldState, ETimelineState NewState);
 
 private:
+	// The scrip shop (code sprint 42): created in BeginPlay
+	// with this director as Outer and bound to it. A UPROPERTY
+	// so the garbage collector keeps it alive with the
+	// director. It spends scrip (SpendScrip, the purchase
+	// record) — the journal next to it stays read-only.
+	UPROPERTY()
+	TObjectPtr<UEchoScripShop> ScripShop = nullptr;
+
 	// The quest journal viewer (code sprint 36): created in
 	// BeginPlay with this director as Outer and bound to it.
 	// A UPROPERTY so the garbage collector keeps it alive with
