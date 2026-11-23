@@ -1028,6 +1028,124 @@ def validate_tools_companions_classes():
               "Docs/cpp-tools-companions.md must say the C++ is NOT compiled")
 
 
+def validate_anchor_jump_classes():
+    """Code sprint 9: the field-rig anchor jump (ECHO-CODE-9).
+
+    Checks the generated anchor table (54 anchors, 6 fixed points,
+    every Python anchor id present), the time-travel manager's jump
+    API (travel-unlocked check, available anchors, jump gates and
+    block reasons, jump +30 headache and travelled flag, fixed-point
+    snap-back +25 and last-stable-anchor return, blackout delegate),
+    the shared CheckStateGates refactor, and the doc. It also checks
+    the ticket is closed: no TODO (ECHO-CODE-9) may remain in Source
+    or in the time-travel / anchor-jump docs.
+    """
+    anchor_h = os.path.join(SOURCE_DIR, "Public", "EchoAnchorData.h")
+    anchor_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAnchorData.cpp")
+    manager_h = os.path.join(SOURCE_DIR, "Public", "TimeTravelManager.h")
+    manager_cpp = os.path.join(SOURCE_DIR, "Private", "TimeTravelManager.cpp")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_anchor_data.py")
+
+    for path in (anchor_h, anchor_cpp, gen):
+        check(os.path.exists(path), "missing anchor data file %s" % path)
+
+    if os.path.exists(anchor_cpp):
+        text = read_text(anchor_cpp)
+        check(text.count("Anchor.AnchorId =") == 54,
+              "EchoAnchorData.cpp must hold 54 anchors, found %d"
+              % text.count("Anchor.AnchorId ="))
+        check(text.count("FixedPoints.Add") == 6,
+              "EchoAnchorData.cpp must hold 6 fixed points, found %d"
+              % text.count("FixedPoints.Add"))
+        # Every Python anchor id must be in the generated table.
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import time_travel as TT
+        for aid in TT.ANCHORS:
+            check('"%s"' % aid in text,
+                  "EchoAnchorData.cpp must contain anchor %s" % aid)
+        for point in TT.FIXED_POINTS:
+            check('"%s"' % point in text,
+                  "EchoAnchorData.cpp must contain fixed point %s" % point)
+    if os.path.exists(anchor_h):
+        text = read_text(anchor_h)
+        for name in ("FEchoAnchorSpec", "FEchoAnchorData", "GetAnchors",
+                     "FindAnchor", "GetFixedPoints", "IsFixedPoint",
+                     "BuildAnchors", "BuildFixedPoints"):
+            check(name in text,
+                  "EchoAnchorData.h must declare %s" % name)
+
+    if os.path.exists(manager_h):
+        text = read_text(manager_h)
+        for name in ("EAnchorJumpResult", "EFixedPointResult",
+                     "FOnAnchorJumped", "FOnAnchorJumpBlackout",
+                     "FOnParadoxSnapBack", "IsTravelUnlocked",
+                     "GetAvailableAnchors", "CanJumpToAnchor",
+                     "GetJumpBlockReason", "JumpToAnchor",
+                     "TouchFixedPoint", "GetFixedPointMessage",
+                     "CurrentAnchorId", "LastStableAnchorId",
+                     "HeadachePerJump", "BlackoutHeadache",
+                     "ParadoxHeadache", "OnAnchorJumped",
+                     "OnAnchorJumpBlackout", "OnParadoxSnapBack",
+                     "CheckStateGates", "CheckAnchorJump",
+                     "GetEntryStateForAnchor"):
+            check(name in text,
+                  "TimeTravelManager.h must declare %s" % name)
+        check("HeadachePerJump = 30.0f" in text,
+              "TimeTravelManager.h must cost +30 headache per jump")
+        check("BlackoutHeadache = 100.0f" in text,
+              "TimeTravelManager.h must black out at headache 100")
+        check("ParadoxHeadache = 25.0f" in text,
+              "TimeTravelManager.h must cost +25 headache per snap-back")
+        check("TODO (ECHO-CODE-9)" not in text,
+              "TimeTravelManager.h must not still carry TODO (ECHO-CODE-9)")
+    if os.path.exists(manager_cpp):
+        text = read_text(manager_cpp)
+        for name in ("IsTravelUnlocked", "GetAvailableAnchors",
+                     "CanJumpToAnchor", "GetJumpBlockReason",
+                     "CheckAnchorJump", "GetEntryStateForAnchor",
+                     "JumpToAnchor", "TouchFixedPoint",
+                     "GetFixedPointMessage", "CheckStateGates",
+                     "field_rig", "travelled_", "OnAnchorJumped.Broadcast",
+                     "OnAnchorJumpBlackout.Broadcast",
+                     "OnParadoxSnapBack.Broadcast"):
+            check(name in text,
+                  "TimeTravelManager.cpp must implement %s" % name)
+        check("AddHeadache(HeadachePerJump)" in text,
+              "TimeTravelManager.cpp must add HeadachePerJump on a jump")
+        check("AddHeadache(ParadoxHeadache)" in text,
+              "TimeTravelManager.cpp must add ParadoxHeadache on a snap-back")
+        check("ErasedLog" not in text.split("JumpToAnchor")[1].split("TouchFixedPoint")[0]
+              if "JumpToAnchor" in text and "TouchFixedPoint" in text else True,
+              "JumpToAnchor must not write erased quests (a jump is a side visit)")
+        check("TODO (ECHO-CODE-9)" not in text,
+              "TimeTravelManager.cpp must not still carry TODO (ECHO-CODE-9)")
+
+    # The ticket is closed: no TODO (ECHO-CODE-9) anywhere in
+    # Source or in the time-travel / anchor-jump docs.
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if not (name.endswith(".h") or name.endswith(".cpp")):
+                continue
+            path = os.path.join(dirpath, name)
+            check("TODO (ECHO-CODE-9)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-9)" % name)
+    for doc_name in ("cpp-timetravel.md", "cpp-anchor-jump.md"):
+        doc = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(doc):
+            check("TODO (ECHO-CODE-9)" not in read_text(doc),
+                  "Docs/%s must not still carry TODO (ECHO-CODE-9)" % doc_name)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-anchor-jump.md")
+    check(os.path.exists(doc), "missing Docs/cpp-anchor-jump.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-9", "JumpToAnchor", "TouchFixedPoint",
+                     "54 anchors", "BlackoutHeadache", "travelled_",
+                     "LastStableAnchorId", "NOT compiled"):
+            check(name in text,
+                  "Docs/cpp-anchor-jump.md must document %s" % name)
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -1057,6 +1175,7 @@ def main():
     validate_movement_classes()
     validate_timetravel_classes()
     validate_tools_companions_classes()
+    validate_anchor_jump_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -100,6 +100,20 @@ ETimelineShiftResult ATimeTravelManager::CheckShift(ETimelineState TargetState, 
 		return ETimelineShiftResult::NotForward;
 	}
 
+	// Rules 3–5: the state gates (shared with the anchor jump).
+	return CheckStateGates(TargetState, OutMissingBeat);
+}
+
+ETimelineShiftResult ATimeTravelManager::CheckStateGates(ETimelineState TargetState, FName& OutMissingBeat) const
+{
+	OutMissingBeat = NAME_None;
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	if (!GameMode || !GameMode->CurrentSave)
+	{
+		return ETimelineShiftResult::NoGameMode;
+	}
+
 	// Rule 3: the beat-level gate. Every required beat must already
 	// be in the save's CompletedBeats. The first missing beat, in
 	// table order, is the one the reason names.
@@ -177,4 +191,307 @@ bool ATimeTravelManager::RequestTimelineShift(ETimelineState TargetState, FName 
 
 	OnTimelineShifted.Broadcast(FromState, TargetState);
 	return true;
+}
+
+// -- Field-rig anchor jump (ECHO-CODE-9) -------------------------------
+
+bool ATimeTravelManager::IsTravelUnlocked() const
+{
+	// time_travel.py travel_unlocked: the "field_rig" flag, or
+	// chapter 13b..19/E. The list is copied verbatim — the T4/T5/
+	// T6/T7 detour chapters are NOT in it, so a detour chapter
+	// alone does not unlock travel.
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	if (!GameMode || !GameMode->CurrentSave)
+	{
+		return false;
+	}
+	if (GameMode->CurrentSave->Flags.Contains(FName(TEXT("field_rig"))))
+	{
+		return true;
+	}
+	static const TArray<FName> RigChapters = {
+		TEXT("13b"), TEXT("13c"), TEXT("14"), TEXT("15"),
+		TEXT("16"), TEXT("17"), TEXT("18"), TEXT("19"), TEXT("E")
+	};
+	return RigChapters.Contains(GameMode->GetCurrentChapter());
+}
+
+TArray<FName> ATimeTravelManager::GetAvailableAnchors() const
+{
+	TArray<FName> Available;
+	if (!IsTravelUnlocked())
+	{
+		return Available;
+	}
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	const bool bDidJ17 = GameMode && GameMode->CurrentSave &&
+		GameMode->CurrentSave->CompletedBeats.Contains(FName(TEXT("J17.4")));
+
+	for (const TPair<FName, FEchoAnchorSpec>& Pair : FEchoAnchorData::GetAnchors())
+	{
+		// A5 (1989 Miami) is locked until ch. 17 is done
+		// (time_travel.py anchors_available: the J17.4 beat).
+		// Generalised on UnlockedBy == "17" so the rule lives in
+		// the data, not in a hard-coded anchor id.
+		if (Pair.Value.UnlockedBy == FName(TEXT("17")) && !bDidJ17)
+		{
+			continue;
+		}
+		Available.Add(Pair.Key);
+	}
+	return Available;
+}
+
+EAnchorJumpResult ATimeTravelManager::CanJumpToAnchor(FName AnchorId) const
+{
+	FName MissingBeat;
+	return CheckAnchorJump(AnchorId, MissingBeat);
+}
+
+FText ATimeTravelManager::GetJumpBlockReason(FName AnchorId) const
+{
+	FName MissingBeat;
+	const EAnchorJumpResult Result = CheckAnchorJump(AnchorId, MissingBeat);
+	const FEchoAnchorSpec* Anchor = FEchoAnchorData::FindAnchor(AnchorId);
+
+	switch (Result)
+	{
+	case EAnchorJumpResult::Success:
+		return FText::GetEmpty();
+	case EAnchorJumpResult::UnknownAnchor:
+		return FText::FromString(TEXT("That anchor does not exist."));
+	case EAnchorJumpResult::NoGameMode:
+		return FText::FromString(TEXT("No save loaded."));
+	case EAnchorJumpResult::RigNotUnlocked:
+		// time_travel.py jump(), verbatim.
+		return FText::FromString(TEXT("No field rig yet. The F.A.R. salvages it in ch. 13b — until then, you can only SEE other timelines."));
+	case EAnchorJumpResult::Blackout:
+		// time_travel.py jump(), verbatim.
+		return FText::FromString(TEXT("Headache 100 — blackout. Rest before you travel again."));
+	case EAnchorJumpResult::AnchorLocked:
+		// time_travel.py jump(): "%s is locked until ch. 17 is done."
+		return FText::Format(
+			NSLOCTEXT("ECHO", "JumpBlockedLocked", "{0} is locked until ch. 17 is done."),
+			FText::FromString(Anchor ? Anchor->Name : AnchorId.ToString()));
+	case EAnchorJumpResult::BeatGate:
+		// Same wording as the shift block reason — the HUD shows
+		// one line either way, and the gate is the same gate.
+		return FText::Format(
+			NSLOCTEXT("ECHO", "JumpBlockedBeat", "The timeline is not ready yet — finish {0} first."),
+			FText::FromName(MissingBeat));
+	case EAnchorJumpResult::FarTrustGate:
+	{
+		AEchoGameMode* GameMode = GetEchoGameMode();
+		const int32 Trust = (GameMode && GameMode->CurrentSave) ? GameMode->CurrentSave->GetFarTrust() : 0;
+		return FText::Format(
+			NSLOCTEXT("ECHO", "JumpBlockedTrust", "The F.A.R. does not trust you enough yet — trust {0} of {1}. Help them first."),
+			FText::AsNumber(Trust),
+			FText::AsNumber(FEchoTimelineData::GetFarTrustThreshold()));
+	}
+	case EAnchorJumpResult::ChapterGate:
+	{
+		// The chapter gate for a jump is the entry state's gate,
+		// so the reason names that state's required chapter.
+		const ETimelineState EntryState = Anchor ? GetEntryStateForAnchor(*Anchor) : ETimelineState::Invalid;
+		const FName RequiredChapter = FEchoTimelineData::GetRequiredChapterForState(EntryState);
+		return FText::Format(
+			NSLOCTEXT("ECHO", "JumpBlockedChapter", "Not yet — the story reaches that timeline in chapter {0}."),
+			FText::FromName(RequiredChapter));
+	}
+	default:
+		return FText::FromString(TEXT("No save loaded."));
+	}
+}
+
+EAnchorJumpResult ATimeTravelManager::CheckAnchorJump(FName AnchorId, FName& OutMissingBeat) const
+{
+	OutMissingBeat = NAME_None;
+
+	const FEchoAnchorSpec* Anchor = FEchoAnchorData::FindAnchor(AnchorId);
+	if (!Anchor)
+	{
+		return EAnchorJumpResult::UnknownAnchor;
+	}
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	if (!GameMode || !GameMode->CurrentSave)
+	{
+		return EAnchorJumpResult::NoGameMode;
+	}
+
+	// No field rig yet: only Timeline Sight, no travel.
+	if (!IsTravelUnlocked())
+	{
+		return EAnchorJumpResult::RigNotUnlocked;
+	}
+
+	// Headache 100 = blackout: the director blocks travel until rest.
+	if (GameMode->CurrentSave->Headache >= BlackoutHeadache)
+	{
+		return EAnchorJumpResult::Blackout;
+	}
+
+	// A5 (1989 Miami) is locked until ch. 17 is done — the J17.4
+	// beat (time_travel.py anchors_available). Generalised on
+	// UnlockedBy == "17", as in GetAvailableAnchors.
+	if (Anchor->UnlockedBy == FName(TEXT("17")) &&
+		!GameMode->CurrentSave->CompletedBeats.Contains(FName(TEXT("J17.4"))))
+	{
+		return EAnchorJumpResult::AnchorLocked;
+	}
+
+	// The beat-level gates of the anchor's entry state, with the
+	// same block reason a refused shift gives. A jump to an anchor
+	// in a state the player cannot enter is refused, not snapped:
+	// the forward-only rule does NOT apply here — anchors are
+	// revisits to earlier eras by design, so only the state gates
+	// (beats, trust, chapter) are checked, never the direction.
+	const ETimelineState EntryState = GetEntryStateForAnchor(*Anchor);
+	if (EntryState != ETimelineState::Invalid)
+	{
+		const ETimelineShiftResult GateResult = CheckStateGates(EntryState, OutMissingBeat);
+		switch (GateResult)
+		{
+		case ETimelineShiftResult::BeatGate:
+			return EAnchorJumpResult::BeatGate;
+		case ETimelineShiftResult::FarTrustGate:
+			return EAnchorJumpResult::FarTrustGate;
+		case ETimelineShiftResult::ChapterGate:
+			return EAnchorJumpResult::ChapterGate;
+		case ETimelineShiftResult::NoGameMode:
+			return EAnchorJumpResult::NoGameMode;
+		case ETimelineShiftResult::Success:
+		default:
+			break;
+		}
+	}
+
+	return EAnchorJumpResult::Success;
+}
+
+ETimelineState ATimeTravelManager::GetEntryStateForAnchor(const FEchoAnchorSpec& Anchor) const
+{
+	// The anchor's chapter field carries a trailing "+" for
+	// "this chapter and after" (e.g. "13b+", "T4+"); the chapter
+	// map keys have no "+". Strip it before the lookup.
+	FString ChapterString = Anchor.Chapter.ToString();
+	if (ChapterString.EndsWith(TEXT("+")))
+	{
+		ChapterString.LeftChopInline(1);
+	}
+	const FEchoChapterEntry* Entry = FEchoTimelineData::GetChapterMap().Find(FName(*ChapterString));
+	if (!Entry)
+	{
+		// Not in the chapter map (the R1–R3 rescue chapters):
+		// the anchor has no macro state, so no state gate.
+		return ETimelineState::Invalid;
+	}
+	return Entry->EntryState;
+}
+
+bool ATimeTravelManager::JumpToAnchor(FName AnchorId)
+{
+	EAnchorJumpResult Result = CanJumpToAnchor(AnchorId);
+	if (Result != EAnchorJumpResult::Success)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: anchor jump to %s refused (%d: %s)."),
+			*AnchorId.ToString(),
+			static_cast<int32>(Result),
+			*GetJumpBlockReason(AnchorId).ToString());
+		if (Result == EAnchorJumpResult::Blackout)
+		{
+			// The HUD listens here for the blackout effect.
+			OnAnchorJumpBlackout.Broadcast(AnchorId);
+		}
+		return false;
+	}
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	UEchoSaveGame* Save = GameMode ? GameMode->CurrentSave : nullptr;
+	if (!Save)
+	{
+		return false;
+	}
+
+	const FEchoAnchorSpec* Anchor = FEchoAnchorData::FindAnchor(AnchorId);
+	const FName FromAnchor = CurrentAnchorId;
+
+	// The anchor left behind becomes the last stable anchor —
+	// the snap-back target if the player touches a fixed point
+	// in the new anchor.
+	LastStableAnchorId = CurrentAnchorId;
+	CurrentAnchorId = AnchorId;
+
+	// The jump hurts three times as much as a macro shift:
+	// +30 headache (time_travel.py JUMP_HEADACHE), on the same
+	// meter the game mode's recovery and Timeline Sight drain.
+	Save->AddHeadache(HeadachePerJump);
+
+	// travelled_<anchor> flag (time_travel.py jump). No erased
+	// quests, no macro state change: a jump is a side visit,
+	// and the macro state moves only through RequestTimelineShift.
+	Save->Flags.Add(FName(*FString::Printf(TEXT("travelled_%s"), *AnchorId.ToString())));
+
+	UE_LOG(LogTemp, Log, TEXT("ECHO: anchor jump %s -> %s (%s, %s). Headache +%.0f (now %.0f)."),
+		*FromAnchor.ToString(),
+		*AnchorId.ToString(),
+		Anchor ? *Anchor->Name : TEXT(""),
+		Anchor ? *Anchor->Date : TEXT(""),
+		HeadachePerJump,
+		Save->Headache);
+
+	OnAnchorJumped.Broadcast(FromAnchor, AnchorId);
+	return true;
+}
+
+EFixedPointResult ATimeTravelManager::TouchFixedPoint(FName FixedPoint)
+{
+	if (!FEchoAnchorData::IsFixedPoint(FixedPoint))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: %s is not a fixed point."), *FixedPoint.ToString());
+		return EFixedPointResult::UnknownFixedPoint;
+	}
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	UEchoSaveGame* Save = GameMode ? GameMode->CurrentSave : nullptr;
+	if (!Save)
+	{
+		return EFixedPointResult::NoGameMode;
+	}
+
+	// Always snaps back (time_travel.py touch_fixed_point): the
+	// interference never succeeds. +25 headache, and the player
+	// returns to the last stable anchor — NAME_None when there is
+	// none, which means the present. The R2 rescue quest bends
+	// the khan erasure with Hunter's approval, but that bend
+	// lives in the quest, not here: this function still enforces
+	// all six fixed points, exactly as the Python does.
+	Save->AddHeadache(ParadoxHeadache);
+	const FName ReturnAnchor = LastStableAnchorId;
+	CurrentAnchorId = LastStableAnchorId;
+
+	UE_LOG(LogTemp, Warning, TEXT("ECHO: %s"), *GetFixedPointMessage(FixedPoint).ToString());
+
+	OnParadoxSnapBack.Broadcast(FixedPoint, ReturnAnchor);
+	return EFixedPointResult::SnapBack;
+}
+
+FText ATimeTravelManager::GetFixedPointMessage(FName FixedPoint) const
+{
+	if (!FEchoAnchorData::IsFixedPoint(FixedPoint))
+	{
+		return FText::GetEmpty();
+	}
+
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	const float Headache = (GameMode && GameMode->CurrentSave) ? GameMode->CurrentSave->Headache : 0.0f;
+	// time_travel.py touch_fixed_point, verbatim: the headache
+	// shown is the meter AFTER the +25 spike (the caller adds
+	// the spike before, or the HUD reads the live meter).
+	return FText::Format(
+		NSLOCTEXT("ECHO", "FixedPointSnapBack", "PARADOX SNAP-BACK: {0} is a fixed point. The timeline throws you out. Headache +25 (now {1})."),
+		FText::FromName(FixedPoint),
+		FText::AsNumber(FMath::RoundToInt(Headache)));
 }

@@ -268,3 +268,10 @@ chapter gate is not met, and never rewrites a fixed point.
   hears `OnEncounterFailed` and replays the checkpoint beat
   (teleports the player to the encounter-start position and
   re-arms the encounter), see `Docs/cpp-failstate.md`.
+- ECHO-CODE-9: (done in code sprint 9) field-rig anchor jump —
+  `ATimeTravelManager::JumpToAnchor` / `TouchFixedPoint`, the
+  generated 54-anchor table (`EchoAnchorData`, from
+  `time_travel.py` ANCHORS + FIXED_POINTS), +30 jump headache,
+  blackout at 100, paradox snap-back to the last stable anchor,
+  see `Docs/cpp-anchor-jump.md`. (ECHO-CODE-8 was never assigned;
+  the next open ticket number after 7 was 9.)

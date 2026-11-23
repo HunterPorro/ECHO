@@ -7148,3 +7148,89 @@ and create the 108 Material Instances; run the 12 Blender scripts
 and import the FBX props; MetaHumans, Echo car mesh, weapon meshes,
 NPC Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §91 still stands.
+
+## §93 — Code sprint 9: field-rig anchor jump (ECHO-CODE-9, Nov 22, 2026)
+
+**Tree state found:** clean at HEAD `f8af75e` (89 total commits), exactly
+as briefed. No work in progress.
+
+**What was built (commit `9f87f2f`, 90 total commits, local only, no push):**
+the field-rig anchor jump from `time_travel.py` `jump`, in real C++ on
+the existing `ATimeTravelManager` — no new actor or component class:
+
+- **Generated anchor table** (`Kit/tools/gen_anchor_data.py` →
+  `EchoAnchorData.h/.cpp`) — all **54 anchors** (A1–A11, R1–R3,
+  H1–H40) + all **6 fixed points**, generated from the Python
+  directors, same pattern as the encounter (sprint 2) and patrol
+  (sprint 3) tables. Correction to the brief: the brief said 64
+  anchors, but `time_travel.ANCHORS` holds 54 — the generator
+  asserts 54. (The 64 in the Grok handoff is anchor *beats* in the
+  campaign walk, not eras, and is still correct as beats.)
+- **Jump gates** (`TimeTravelManager.h/.cpp`) — `JumpToAnchor` runs
+  the Python gates in order: known anchor, game mode/save, field
+  rig (`field_rig` flag or ch. 13b..19/E, list copied verbatim),
+  blackout at headache 100 (fires `OnAnchorJumpBlackout` for the
+  HUD), A5 locked until the J17.4 beat, then the beat / FAR-trust /
+  chapter gates of the anchor's entry state (chapter field with the
+  trailing "+" stripped, looked up in the chapter map; R1–R3 have
+  no map entry and no state gate). Forward-only does NOT apply —
+  anchors are revisits by design.
+- **Shared gates** — `CheckStateGates` (beat, trust, chapter) was
+  refactored out of `CheckShift`, so the shift and the jump cannot
+  drift apart. `CanJumpToAnchor` / `GetJumpBlockReason` share
+  `CheckAnchorJump`, same as the shift pair.
+- **What a jump does** — +30 headache (`HeadachePerJump`), the
+  `travelled_<anchor>` flag on the save, `LastStableAnchorId` /
+  `CurrentAnchorId` updated, `OnAnchorJumped` fires. What it does
+  NOT do: erase quests or move the macro state. The brief's
+  parenthetical suggested erased quests on a jump, but
+  `time_travel.py` `jump()` erases nothing — anchors are side
+  visits, and the macro state moves only through
+  `RequestTimelineShift`. Level code loads the anchor's `MapName`;
+  no C++ loads a level yet.
+- **Paradox snap-back** — `TouchFixedPoint` mirrors
+  `touch_fixed_point`: a known fixed point always snaps back, +25
+  headache, back to `LastStableAnchorId` (NAME_None = the present),
+  `OnParadoxSnapBack` fires. Arriving at an anchor never snaps on
+  its own — only interference does. The R2 / khan-erasure bend
+  lives in the quest, not here: all six fixed points are enforced.
+- **Doc** — `Docs/cpp-anchor-jump.md` (anchor list, cost, blackout,
+  snap-back, first-compile steps, 12 lines to check first).
+  `Docs/cpp-module.md` gains ECHO-CODE-9 (ECHO-CODE-8 was never
+  assigned anywhere in the repo); `Docs/cpp-timetravel.md` "NOT in
+  C++ yet" drops the field-rig jump bullet; build guide + Grok
+  handoff + echo_validate pins moved 89 → 90 / sprint 8 → sprint 9.
+- **`cpp_validate.py`** gains `validate_anchor_jump_classes()`:
+  54 anchors + 6 fixed points in the generated table, every Python
+  anchor id present, the manager's jump API and constants, the
+  closed-ticket check (no TODO (ECHO-CODE-9) in Source or the
+  time-travel / anchor-jump docs).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new anchor-jump section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run --all 0 failures; audit6 0 FIX / 18 notes (pre-existing
+notes only). Brace/paren/bracket balance checked on all touched
+C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-anchor-jump.md`; PIE the jump flows (A2 jump +30 headache
+and travelled flag; A5 refused before J17.4; blackout at 100 fires
+the delegate; snap-back returns to the last stable anchor) and the
+no-rig case (fresh save refuses with the "No field rig yet" line);
+push all 90 local commits from his laptop (the Nov 22 487 MB bundle
+covers only through `831bb2b` — a fresh bundle is due after the
+eighth batch, on his go); play the QA cases in PIE (all NOT RUN);
+import the 108 sourced assets and create the 108 Material Instances;
+run the 12 Blender scripts and import the FBX props; MetaHumans,
+Echo car mesh, weapon meshes, NPC Blueprints, UMG save-slot screens,
+VO recording. Everything in "Still needs the laptop" from §92 still
+stands.

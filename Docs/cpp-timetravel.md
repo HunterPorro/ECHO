@@ -223,11 +223,10 @@ Check these first when UBT/UHT reports an error.
 - Cinematics / set pieces, menus / UMG (including the save-slot
   screens that would show the block reason), the Timeline Sight
   visual effect (the HUD hook from sprint 6, unchanged).
-- The field-rig jump itself (`time_travel.py` `jump`): the
-  anchor travel, the +30 jump headache, the blackout at 100,
-  the paradox snap-back on fixed points — the manager gates
-  macro state shifts, not anchor jumps. A later sprint wires
-  the anchor jump to this gate.
+- The field-rig jump itself (`time_travel.py` `jump`) is now C++
+  (code sprint 9, ECHO-CODE-9): the anchor travel, the +30 jump
+  headache, the blackout at 100, the paradox snap-back on fixed
+  points — see `Docs/cpp-anchor-jump.md`.
 - The save converter does not write a Python save directly
   from C++ (sprint 4 note: that needs a SHA-256 implementation
   first) — unchanged.
