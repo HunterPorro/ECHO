@@ -2,6 +2,8 @@
 
 #include "EchoSetPieceDirector.h"
 #include "CineCameraActor.h"
+#include "EchoAudioDirector.h"
+#include "EchoGameMode.h"
 #include "EchoStateMachines.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -298,15 +300,57 @@ void AEchoSetPieceDirector::FireEvent(const FEchoSetPieceEvent& Event)
 		OnSetPieceShake.Broadcast(Event.ShakeStrength);
 		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
 	}
+	else if (Event.Kind == FName(TEXT("light")))
+	{
+		// Lighting (code sprint 17, ECHO-CODE-17): the audio
+		// director scales every light on every actor tagged
+		// with the detail (TrainSparks, HousePorchLamp,
+		// PortalCore, ...) by the event's multiplier, from each
+		// light's own base intensity. With no audio director
+		// (the level runs the template game mode) the cue is
+		// broadcast only, and the log says so.
+		if (UEchoAudioDirector* Audio = FindAudioDirector())
+		{
+			Audio->ApplyLightCue(FName(*Event.Detail), Event.LightMultiplier);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("AEchoSetPieceDirector: no audio director for set piece '%s' — light cue '%s' x%.2f does not apply."),
+				*CurrentSpec.PieceId.ToString(), *Event.Detail, Event.LightMultiplier);
+		}
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else if (Event.Kind == FName(TEXT("sound")))
+	{
+		// Sound (code sprint 17, ECHO-CODE-17): the audio
+		// director plays the event when its detail exactly
+		// matches an SFX_EVENTS key (0 of the 13 sound events
+		// do — the details are free text like "floorboard
+		// creak, then nothing"); otherwise it logs and
+		// broadcasts OnSetPieceSoundUnresolved, and the level
+		// acts on the detail. Either way the event broadcasts
+		// below, so a level that already acts on the hook
+		// keeps working.
+		if (UEchoAudioDirector* Audio = FindAudioDirector())
+		{
+			Audio->PlaySetPieceSound(Event.Detail);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("AEchoSetPieceDirector: no audio director for set piece '%s' — sound '%s' does not play."),
+				*CurrentSpec.PieceId.ToString(), *Event.Detail);
+		}
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
 	else if (Event.Kind == FName(TEXT("destruction"))
-		|| Event.Kind == FName(TEXT("light"))
-		|| Event.Kind == FName(TEXT("sound"))
 		|| Event.Kind == FName(TEXT("dialogue")))
 	{
-		// Hooks: the level acts on these (Chaos geometry, the
-		// lighting rig, a MetaSound / Sound Cue, the subtitle
-		// HUD). The director never spawns destruction or plays
-		// audio itself — those assets do not exist yet.
+		// Hooks, unchanged: the level acts on these (Chaos
+		// geometry for destruction, the subtitle HUD for
+		// dialogue). The director never spawns destruction or
+		// plays VO itself — those assets do not exist yet.
 		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
 	}
 	else
@@ -499,6 +543,20 @@ FName AEchoSetPieceDirector::GetPieceIdForMachine(FName MachineId) const
 		return FName(TEXT("trial1_lock"));
 	}
 	return NAME_None;
+}
+
+UEchoAudioDirector* AEchoSetPieceDirector::FindAudioDirector() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		return GameMode->GetAudioDirector();
+	}
+	return nullptr;
 }
 
 void AEchoSetPieceDirector::HandleMachineReset(FName MachineId)

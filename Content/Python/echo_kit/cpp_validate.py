@@ -2715,6 +2715,297 @@ def validate_mrq_montage_niagara_classes():
                   % os.path.basename(path))
 
 
+def validate_sequences_audio_classes():
+    """Code sprint 17: the 4 referenced sequences via
+    ULevelSequencePlayer + the music / lighting / sound wiring
+    (ECHO-CODE-17).
+
+    Checks the generated audio table (41 music cues, 73 SFX
+    events, 14 ambience beds, 5 ducking contexts — every field
+    against the Python directors, the test hook), the audio
+    director (music / SFX / ambience / ducking / lighting /
+    set-piece sound, the three sound maps, the game-mode
+    ownership + getter, the volume factors from the player
+    settings), the referenced sequences (the asset map, the
+    subtitle-beat map, CreateLevelSequencePlayer, the OnFinished
+    binding, the dispatch from PlaySequence, the skip / stop /
+    restore handling, the music cue call in PlaySequence, the
+    StopMusic in RestoreGameplay), the set-piece wiring (the
+    light and sound branches in FireEvent calling into the audio
+    director, the broadcast still firing), the Build.cs modules
+    (LevelSequence, MovieScene), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-17) in Source or the new doc).
+    """
+    audio_h = os.path.join(SOURCE_DIR, "Public", "EchoAudioData.h")
+    audio_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioData.cpp")
+    audio_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoAudioDirector.h")
+    audio_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioDirector.cpp")
+    generator = os.path.join(REPO_ROOT, "Kit", "tools", "gen_audio_data.py")
+    cine_h = os.path.join(SOURCE_DIR, "Public", "EchoCinematicDirector.h")
+    cine_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCinematicDirector.cpp")
+    piece_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoSetPieceDirector.h")
+    piece_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSetPieceDirector.cpp")
+    game_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    game_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    build_cs = os.path.join(SOURCE_DIR, "ECHO.Build.cs")
+
+    for path in (audio_h, audio_cpp, audio_dir_h, audio_dir_cpp,
+                 generator, cine_h, cine_cpp, piece_dir_h,
+                 piece_dir_cpp, game_h, game_cpp, build_cs):
+        check(os.path.exists(path), "missing sequences/audio file %s" % path)
+
+    # 1. The generated audio table: the structs, the lookups,
+    # and the counts the Python directors define.
+    if os.path.exists(audio_h):
+        text = read_text(audio_h)
+        for name in ("FEchoMusicCue", "FEchoSfxEvent",
+                     "FEchoAmbienceBed", "FEchoDuckingContext",
+                     "FEchoAudioData", "GetAllMusicCues",
+                     "FindMusicCue", "GetAllSfxEvents",
+                     "FindSfxEvent", "GetAllAmbienceBeds",
+                     "FindAmbienceBed", "GetAllDuckingContexts",
+                     "FindDuckingContext"):
+            check(name in text,
+                  "EchoAudioData.h must declare %s" % name)
+        for field in ("CueId", "Mood", "TempoBpm", "TriggerBeat",
+                      "EndBeat", "EventId", "Bus", "Priority",
+                      "Source", "StateId", "Bed", "Layers", "Rain",
+                      "MusicKey", "ContextId", "MusicDb",
+                      "AmbienceDb", "CrowdDb"):
+            check(field in text,
+                  "EchoAudioData.h must carry the %s audio field" % field)
+    if os.path.exists(audio_cpp):
+        text = read_text(audio_cpp)
+        check(text.count("Cue.CueId = FName(TEXT(") == 41,
+              "EchoAudioData.cpp must hold 41 music cues, found %d"
+              % text.count("Cue.CueId = FName(TEXT("))
+        check(text.count("Event.EventId = FName(TEXT(") == 73,
+              "EchoAudioData.cpp must hold 73 SFX events, found %d"
+              % text.count("Event.EventId = FName(TEXT("))
+        check(text.count("Bed.StateId = FName(TEXT(") == 14,
+              "EchoAudioData.cpp must hold 14 ambience beds, found %d"
+              % text.count("Bed.StateId = FName(TEXT("))
+        check(text.count("Context.ContextId = FName(TEXT(") == 5,
+              "EchoAudioData.cpp must hold 5 ducking contexts, found %d"
+              % text.count("Context.ContextId = FName(TEXT("))
+        check("implementation (generated)" in text,
+              "EchoAudioData.cpp must say it is generated")
+
+    # Test hook: the generated table matches the Python audio
+    # directors exactly — every cue, event, bed, and context,
+    # field for field.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import audio as _aud
+        _cues = _aud.MUSIC_CUES
+        _events = _aud.SFX_EVENTS
+        _beds = _aud.AMBIENCE
+        _ducking = _aud.MIX_DUCKING
+        check(len(_cues) == 41,
+              "audio hook: expected 41 music cues in the Python directors, found %d"
+              % len(_cues))
+        check(len(_events) == 73,
+              "audio hook: expected 73 SFX events in the Python directors, found %d"
+              % len(_events))
+        check(len(_beds) == 14,
+              "audio hook: expected 14 ambience beds in the Python directors, found %d"
+              % len(_beds))
+        check(len(_ducking) == 5,
+              "audio hook: expected 5 ducking contexts in the Python directors, found %d"
+              % len(_ducking))
+        if os.path.exists(audio_cpp):
+            text = read_text(audio_cpp)
+            for _name, _cue in sorted(_cues.items()):
+                check('Cue.CueId = FName(TEXT("%s"));' % _name in text,
+                      "EchoAudioData.cpp is missing the music cue %s" % _name)
+                check("Cue.TempoBpm = %d;" % _cue["tempo_bpm"] in text,
+                      "EchoAudioData.cpp must carry tempo %d for cue %s"
+                      % (_cue["tempo_bpm"], _name))
+                check('Cue.TriggerBeat = FName(TEXT("%s"));' % _cue["trigger_beat"] in text,
+                      "EchoAudioData.cpp must carry trigger beat %s for cue %s"
+                      % (_cue["trigger_beat"], _name))
+            for _name, _event in sorted(_events.items()):
+                check('Event.EventId = FName(TEXT("%s"));' % _name in text,
+                      "EchoAudioData.cpp is missing the SFX event %s" % _name)
+                check('Event.Bus = FName(TEXT("%s"));' % _event["bus"] in text,
+                      "EchoAudioData.cpp must carry bus %s for event %s"
+                      % (_event["bus"], _name))
+                check("Event.Priority = %d;" % _event["priority"] in text,
+                      "EchoAudioData.cpp must carry priority %d for event %s"
+                      % (_event["priority"], _name))
+                check('Event.Source = FName(TEXT("%s"));' % _event["source"] in text,
+                      "EchoAudioData.cpp must carry source %s for event %s"
+                      % (_event["source"], _name))
+            for _name, _bed in sorted(_beds.items()):
+                check('Bed.StateId = FName(TEXT("%s"));' % _name in text,
+                      "EchoAudioData.cpp is missing the ambience bed %s" % _name)
+                check('Bed.MusicKey = FName(TEXT("%s"));' % _bed["music_key"] in text,
+                      "EchoAudioData.cpp must carry music key %s for bed %s"
+                      % (_bed["music_key"], _name))
+                check("Bed.Rain = %.1ff;" % _bed["rain"] in text,
+                      "EchoAudioData.cpp must carry rain %.1f for bed %s"
+                      % (_bed["rain"], _name))
+            for _name, _duck in sorted(_ducking.items()):
+                check('Context.ContextId = FName(TEXT("%s"));' % _name in text,
+                      "EchoAudioData.cpp is missing the ducking context %s" % _name)
+                check("Context.MusicDb = %.1ff;" % _duck.get("music_db", 0) in text,
+                      "EchoAudioData.cpp must carry music dB %.1f for context %s"
+                      % (_duck.get("music_db", 0), _name))
+                check("Context.AmbienceDb = %.1ff;" % _duck.get("ambience_db", 0) in text,
+                      "EchoAudioData.cpp must carry ambience dB %.1f for context %s"
+                      % (_duck.get("ambience_db", 0), _name))
+        # The set-piece sound rule, checked live: 0 of the 13
+        # sound events match an SFX_EVENTS key exactly, so the
+        # director's normal case is the unresolved broadcast.
+        from echo_kit import setpieces as _sp
+        _sound_details = []
+        for _piece in _sp.PIECES.values():
+            for _event in _piece.get("events", []):
+                if len(_event) >= 4 and _event[2] == "sound":
+                    _sound_details.append(_event[3])
+        check(len(_sound_details) == 13,
+              "audio hook: expected 13 set-piece sound events, found %d"
+              % len(_sound_details))
+        _matches = [d for d in _sound_details if d in _events]
+        check(len(_matches) == 0,
+              "audio hook: expected 0 set-piece sound details to match an SFX key, found %d: %r"
+              % (len(_matches), _matches))
+    except ImportError as exc:
+        check(False, "audio hook: could not import the Python audio directors: %s" % exc)
+
+    # 2. The audio director: the six entry points, the three
+    # sound maps, the delegates, the light state, and the volume
+    # factors from the player settings.
+    if os.path.exists(audio_dir_h):
+        text = read_text(audio_dir_h)
+        for name in ("UEchoAudioDirector", "PlayMusicCue",
+                     "StopMusic", "GetCurrentMusicCue", "PlaySfx",
+                     "PlaySfx2D", "PlayAmbience", "StopAmbience",
+                     "GetCurrentAmbience", "ApplyDucking",
+                     "ClearDucking", "GetCurrentDuckingContext",
+                     "ApplyLightCue", "RestoreLights",
+                     "PlaySetPieceSound", "MusicCueSounds",
+                     "SfxSounds", "AmbienceSounds",
+                     "OnMusicCueRequested", "OnSfxRequested",
+                     "OnAmbienceStarted", "OnDuckingChanged",
+                     "OnLightCueApplied",
+                     "OnSetPieceSoundUnresolved",
+                     "BaseLightIntensities", "DbToLinear",
+                     "GetMusicVolumeFactor", "GetSfxVolumeFactor",
+                     "GetAmbienceVolumeFactor", "UpdateMusicVolume"):
+            check(name in text,
+                  "EchoAudioDirector.h must declare %s" % name)
+    if os.path.exists(audio_dir_cpp):
+        text = read_text(audio_dir_cpp)
+        for name in ("FindMusicCue", "FindSfxEvent",
+                     "FindAmbienceBed", "FindDuckingContext",
+                     "SpawnSound2D", "PlaySoundAtLocation",
+                     "GetAllActorsWithTag", "GetComponents<ULightComponent>",
+                     "SetIntensity", "GetIntensity",
+                     "GetPlayerPawn", "PlayerSettings.MusicVolume",
+                     "PlayerSettings.SfxVolume",
+                     "PlayerSettings.AmbienceVolume",
+                     "PlayerSettings.MasterVolume"):
+            check(name in text,
+                  "EchoAudioDirector.cpp must use %s" % name)
+
+    # 3. The game mode owns the audio director.
+    if os.path.exists(game_h):
+        text = read_text(game_h)
+        check("UEchoAudioDirector" in text,
+              "EchoGameMode.h must forward-declare UEchoAudioDirector")
+        check("AudioDirector" in text and "GetAudioDirector" in text,
+              "EchoGameMode.h must declare the AudioDirector member and GetAudioDirector")
+    if os.path.exists(game_cpp):
+        text = read_text(game_cpp)
+        check('CreateDefaultSubobject<UEchoAudioDirector>(TEXT("AudioDirector"))' in text,
+              "EchoGameMode.cpp must create the AudioDirector subobject")
+
+    # 4. The referenced sequences: the asset map, the subtitle
+    # map, the player path, and the dispatch from PlaySequence.
+    if os.path.exists(cine_h):
+        text = read_text(cine_h)
+        for name in ("ReferencedSequenceAssets",
+                     "ReferencedSubtitleBeats",
+                     "PlayReferencedSequence",
+                     "IsPlayingReferencedSequence",
+                     "GetCurrentReferencedSequenceId",
+                     "ReferencedPlayer", "ReferencedSequenceActor",
+                     "CurrentReferencedId", "bPlayingReferenced",
+                     "HandleReferencedSequenceFinished",
+                     "FindAudioDirector", "ULevelSequence",
+                     "ULevelSequencePlayer"):
+            check(name in text,
+                  "EchoCinematicDirector.h must declare %s" % name)
+    if os.path.exists(cine_cpp):
+        text = read_text(cine_cpp)
+        for name in ("CreateLevelSequencePlayer",
+                     "PlayReferencedSequence",
+                     "HandleReferencedSequenceFinished",
+                     "FindExisting(SequenceId)",
+                     "OnFinished.AddDynamic",
+                     "ReferencedPlayer->Stop()",
+                     "PlayMusicCue(CurrentSpec.MusicCue)",
+                     "Audio->StopMusic()"):
+            check(name in text,
+                  "EchoCinematicDirector.cpp must use %s" % name)
+        check("bPlayingReferenced" in text,
+              "EchoCinematicDirector.cpp must gate Tick on the referenced flag")
+
+    # 5. The set-piece wiring: the light and sound branches call
+    # into the audio director, and the broadcast still fires.
+    if os.path.exists(piece_dir_cpp):
+        text = read_text(piece_dir_cpp)
+        check("ApplyLightCue" in text,
+              "EchoSetPieceDirector.cpp must call ApplyLightCue for light events")
+        check("PlaySetPieceSound" in text,
+              "EchoSetPieceDirector.cpp must call PlaySetPieceSound for sound events")
+        check("FindAudioDirector" in text,
+              "EchoSetPieceDirector.cpp must find the audio director")
+        check(text.count("OnSetPieceEvent.Broadcast") >= 5,
+              "EchoSetPieceDirector.cpp must still broadcast every event kind, found %d broadcasts"
+              % text.count("OnSetPieceEvent.Broadcast"))
+    if os.path.exists(piece_dir_h):
+        text = read_text(piece_dir_h)
+        check("FindAudioDirector" in text,
+              "EchoSetPieceDirector.h must declare FindAudioDirector")
+
+    # 6. The Build.cs modules.
+    if os.path.exists(build_cs):
+        text = read_text(build_cs)
+        check('"LevelSequence"' in text,
+              "ECHO.Build.cs must list the LevelSequence module")
+        check('"MovieScene"' in text,
+              "ECHO.Build.cs must list the MovieScene module")
+
+    # 7. The doc.
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-sequences-audio.md")
+    check(os.path.exists(doc), "missing Docs/cpp-sequences-audio.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("PlayReferencedSequence", "ULevelSequencePlayer",
+                     "LS_Prologue_Unveiling", "LS_Trial1_Shift",
+                     "LS_Trial1_Flythrough", "LS_Ripple_Demo",
+                     "UEchoAudioDirector", "PlayMusicCue",
+                     "PlaySfx", "PlayAmbience", "ApplyDucking",
+                     "ApplyLightCue", "PlaySetPieceSound",
+                     "TrainSparks", "PortalCore"):
+            check(name in text,
+                  "Docs/cpp-sequences-audio.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-sequences-audio.md must say the C++ is NOT compiled")
+
+    # 8. The ticket is closed: no TODO (ECHO-CODE-17) may remain
+    # in Source or in the new doc.
+    for path in (audio_h, audio_cpp, audio_dir_h, audio_dir_cpp,
+                 generator, cine_h, cine_cpp, piece_dir_h,
+                 piece_dir_cpp, game_h, game_cpp, doc):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-17)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-17)"
+                  % os.path.basename(path))
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -2736,6 +3027,7 @@ def main():
     validate_visuals_gameinstance_classes()
     validate_polish_sprint15_classes()
     validate_mrq_montage_niagara_classes()
+    validate_sequences_audio_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

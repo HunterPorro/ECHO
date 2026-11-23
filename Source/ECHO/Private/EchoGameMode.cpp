@@ -1,6 +1,7 @@
 // Game mode — implementation.
 
 #include "EchoGameMode.h"
+#include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
 #include "EchoEncounterDirector.h"
@@ -35,6 +36,13 @@ AEchoGameMode::AEchoGameMode()
 	// game mode, so it exists before any level's BeginPlay and can
 	// bind to every placed encounter director in its own BeginPlay.
 	FailStateListener = CreateDefaultSubobject<UEchoFailStateListener>(TEXT("FailStateListener"));
+
+	// The audio director (ECHO-CODE-17): a component on the game
+	// mode, so it exists before any level's BeginPlay and the
+	// cinematic / set-piece directors can find it through
+	// GetAudioDirector. It plays nothing on its own — the
+	// directors call into it.
+	AudioDirector = CreateDefaultSubobject<UEchoAudioDirector>(TEXT("AudioDirector"));
 }
 
 void AEchoGameMode::BeginPlay()

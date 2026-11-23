@@ -282,7 +282,8 @@ chapter gate is not met, and never rewrites a fixed point.
   from `setpieces.py`, timed event dispatch, rail dolly, slowmo,
   fail-to-checkpoint) plus the `UEchoConvoyChase` state machine,
   see `Docs/cpp-cinematics.md`. The 4 referenced sequences stay
-  LevelSequence assets; the four set-piece state machines
+  LevelSequence assets (played through a `ULevelSequencePlayer`
+  since code sprint 17, ECHO-CODE-17); the four set-piece state machines
   (PortalSurge, BreachRun, TermiteWatch, LockHold) were ported
   in code sprint 12 (ECHO-CODE-12), see below.
 - ECHO-CODE-11: (done in code sprint 11) HUD + save/load menus
@@ -315,6 +316,21 @@ chapter gate is not met, and never rewrites a fixed point.
   S_SmokeHiss — one-shots + loops, stopped when their visual
   expires; `audio.py` has no matching `SFX_EVENTS` entries yet),
   see `Docs/cpp-polish-sprint15.md`.
+- ECHO-CODE-17: (done in code sprint 17) the 4 referenced
+  sequences via `ULevelSequencePlayer`
+  (`AEchoCinematicDirector::PlayReferencedSequence`, the asset
+  per id in `ReferencedSequenceAssets`, the optional subtitle
+  beat per id in `ReferencedSubtitleBeats`; `PlaySequence`
+  routes EXISTING ids there; `"LevelSequence"` + `"MovieScene"`
+  added to `ECHO.Build.cs`) and the music / lighting / sound
+  wiring (`UEchoAudioDirector`, owned by the game mode: 41 music
+  cues, 73 SFX events, 14 ambience beds, 5 ducking contexts
+  generated from `audio.py` by `Kit/tools/gen_audio_data.py`;
+  the cinematic director plays each sequence's `MusicCue` and
+  stops it on restore; the set-piece director's light and sound
+  events call into it — the 4 LevelSequence assets, the per-id
+  sound assets, and the 14 light tags are still laptop /
+  designer steps), see `Docs/cpp-sequences-audio.md`.
 - ECHO-CODE-16: (done in code sprint 16) MRQ presets for the 29
   sequences (`FEchoMRQData`, generated from
   `cinematics.py MRQ_PRESET_SPECS` by `Kit/tools/gen_mrq_data.py`;

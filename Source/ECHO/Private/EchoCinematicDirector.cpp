@@ -3,10 +3,16 @@
 #include "EchoCinematicDirector.h"
 #include "Camera/CameraActor.h"
 #include "CineCameraActor.h"
+#include "EchoAudioDirector.h"
+#include "EchoGameMode.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "LevelSequence.h"
+#include "LevelSequenceActor.h"
+#include "LevelSequencePlayer.h"
 #include "Math/UnrealMathUtility.h"
+#include "MovieSceneSequencePlaybackSettings.h"
 
 AEchoCinematicDirector::AEchoCinematicDirector()
 {
@@ -23,6 +29,14 @@ void AEchoCinematicDirector::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	if (CinematicState != EEchoCinematicState::Playing)
+	{
+		return;
+	}
+
+	// A referenced sequence is driven by its
+	// ULevelSequencePlayer, not by this clock — the player
+	// fires OnFinished, and Tick has nothing to advance.
+	if (bPlayingReferenced)
 	{
 		return;
 	}
@@ -69,18 +83,17 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	const FEchoCinematicSpec* Spec = FEchoCinematicData::FindSequence(SequenceId);
 	if (!Spec)
 	{
+		// One of the 4 referenced sequences (cinematics.py
+		// EXISTING) plays as a LevelSequence asset through a
+		// ULevelSequencePlayer (code sprint 17, ECHO-CODE-17)
+		// — not through the shot clock.
 		if (FEchoCinematicData::FindExisting(SequenceId))
 		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("AEchoCinematicDirector: sequence '%s' is a referenced LevelSequence asset (built by another module) — play it with a ULevelSequencePlayer, not this director."),
-				*SequenceId.ToString());
+			return PlayReferencedSequence(SequenceId);
 		}
-		else
-		{
-			UE_LOG(LogTemp, Error,
-				TEXT("AEchoCinematicDirector: unknown cinematic sequence '%s' — check the generated data table."),
-				*SequenceId.ToString());
-		}
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoCinematicDirector: unknown cinematic sequence '%s' — check the generated data table."),
+			*SequenceId.ToString());
 		return false;
 	}
 
@@ -117,6 +130,27 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	// step, not a playback gate).
 	ApplyMRQPreset(SequenceId);
 
+	// The music cue for this sequence (code sprint 17,
+	// ECHO-CODE-17): CINE_META's music_cue, played through the
+	// game mode's audio director. With no audio director (the
+	// level runs the template game mode) the cue simply does
+	// not play — the sequence still plays, and the log says
+	// which cue was skipped. A cue with no sound assigned
+	// broadcasts its request delegate from the director.
+	if (CurrentSpec.MusicCue != NAME_None)
+	{
+		if (UEchoAudioDirector* Audio = FindAudioDirector())
+		{
+			Audio->PlayMusicCue(CurrentSpec.MusicCue);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("AEchoCinematicDirector: no audio director for sequence '%s' — music cue '%s' does not play."),
+				*SequenceId.ToString(), *CurrentSpec.MusicCue.ToString());
+		}
+	}
+
 	CinematicCamera = World->SpawnActor<ACineCameraActor>(
 		ACineCameraActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
 	if (!CinematicCamera)
@@ -140,6 +174,137 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	OnCinematicSubtitle.Broadcast(CurrentSpec.SubtitleBeat, FirstShot.FocusActor);
 	UpdateCamera();
 	return true;
+}
+
+bool AEchoCinematicDirector::PlayReferencedSequence(FName SequenceId)
+{
+	const FEchoExistingSequence* Existing = FEchoCinematicData::FindExisting(SequenceId);
+	if (!Existing)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoCinematicDirector: '%s' is not a referenced sequence — check cinematics.py EXISTING."),
+			*SequenceId.ToString());
+		return false;
+	}
+
+	// There is no data-only fallback for a referenced sequence:
+	// the LevelSequence asset IS the sequence (its tracks carry
+	// the camera, the dialogue, and the music). With no asset
+	// assigned, the call logs and returns false — the level
+	// still has the shot-interpolated sequences to play.
+	TObjectPtr<ULevelSequence> SequenceAsset = ReferencedSequenceAssets.FindRef(SequenceId);
+	if (!SequenceAsset)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoCinematicDirector: no LevelSequence asset assigned for referenced sequence '%s' (built by %s, %d frames, on %s) — assign ReferencedSequenceAssets['%s'] on the director (asset /Game/ECHO/Cinematics/%s)."),
+			*SequenceId.ToString(), *Existing->BuiltBy, Existing->Frames,
+			*Existing->MapName.ToString(), *SequenceId.ToString(), *SequenceId.ToString());
+		return false;
+	}
+
+	if (CinematicState == EEchoCinematicState::Playing)
+	{
+		StopSequence();
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	APlayerController* Controller = UGameplayStatics::GetPlayerController(World, 0);
+	if (!Controller)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoCinematicDirector: no player controller for referenced sequence '%s' — cannot take the view target."),
+			*SequenceId.ToString());
+		return false;
+	}
+
+	// The player drives the playback (auto-play, normal rate,
+	// no loop). The director takes the input itself, the same
+	// way it does for a shot-interpolated sequence — the
+	// player's own input flags stay off, so a skip is the one
+	// path back to the player.
+	FMovieSceneSequencePlaybackSettings Settings;
+	Settings.bAutoPlay = true;
+	Settings.PlayRate = 1.0f;
+	Settings.bDisableMovementInput = false;
+	Settings.bDisableLookAtInput = false;
+	Settings.bHidePlayer = false;
+	Settings.bHideHud = false;
+
+	ALevelSequenceActor* SequenceActor = nullptr;
+	ReferencedPlayer = ULevelSequencePlayer::CreateLevelSequencePlayer(
+		this, SequenceAsset, Settings, SequenceActor);
+	if (!ReferencedPlayer)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoCinematicDirector: could not create a ULevelSequencePlayer for referenced sequence '%s'."),
+			*SequenceId.ToString());
+		return false;
+	}
+	ReferencedSequenceActor = SequenceActor;
+	ReferencedPlayer->OnFinished.AddDynamic(this, &AEchoCinematicDirector::HandleReferencedSequenceFinished);
+
+	CurrentReferencedId = SequenceId;
+	bPlayingReferenced = true;
+	PlayingController = Controller;
+	SavedViewTarget = Controller->GetViewTarget();
+	Controller->SetIgnoreMoveInput(true);
+	Controller->SetIgnoreLookInput(true);
+	CinematicState = EEchoCinematicState::Playing;
+
+	OnCinematicStarted.Broadcast(SequenceId);
+
+	// The asset's own tracks carry the dialogue, so there is no
+	// per-shot subtitle — unless the designer assigned a
+	// narration beat for this sequence, in which case it
+	// broadcasts once, at the start, with no focus actor.
+	if (FName SubtitleBeat = ReferencedSubtitleBeats.FindRef(SequenceId);
+		SubtitleBeat != NAME_None)
+	{
+		OnCinematicSubtitle.Broadcast(SubtitleBeat, NAME_None);
+	}
+	return true;
+}
+
+void AEchoCinematicDirector::HandleReferencedSequenceFinished()
+{
+	if (!bPlayingReferenced)
+	{
+		return;
+	}
+	const FName FinishedId = CurrentReferencedId;
+	// The player has already finished: stop it now, before the
+	// restore, so the restore destroys the sequence actor after
+	// the player stops (the documented order). No RemoveDynamic
+	// here — removing a binding during its own broadcast is
+	// unsafe, and the player is dropped and garbage-collected
+	// either way; the stop path (RestoreGameplay) still unbinds
+	// when a playing sequence is stopped or skipped.
+	if (ReferencedPlayer)
+	{
+		ReferencedPlayer->Stop();
+		ReferencedPlayer = nullptr;
+	}
+	RestoreGameplay();
+	CinematicState = EEchoCinematicState::Finished;
+	OnCinematicFinished.Broadcast(FinishedId);
+}
+
+UEchoAudioDirector* AEchoCinematicDirector::FindAudioDirector() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		return GameMode->GetAudioDirector();
+	}
+	return nullptr;
 }
 
 bool AEchoCinematicDirector::ApplyMRQPreset(FName SequenceId)
@@ -190,7 +355,10 @@ void AEchoCinematicDirector::SkipSequence()
 	{
 		return;
 	}
-	const FName SkippedId = CurrentSpec.SequenceId;
+	// A referenced sequence has no CurrentSpec — its id is the
+	// one the player is driving.
+	const FName SkippedId = bPlayingReferenced
+		? CurrentReferencedId : CurrentSpec.SequenceId;
 	RestoreGameplay();
 	OnCinematicSkipped.Broadcast(SkippedId);
 }
@@ -313,6 +481,31 @@ void AEchoCinematicDirector::RestoreGameplay()
 	{
 		CinematicCamera->Destroy();
 		CinematicCamera = nullptr;
+	}
+	// A referenced sequence stops with its player: unbind the
+	// finish handler first, so a stop does not fire the finish
+	// broadcast on the way out, then stop the player and drop
+	// the actor it spawned.
+	if (ReferencedPlayer)
+	{
+		ReferencedPlayer->OnFinished.RemoveDynamic(this, &AEchoCinematicDirector::HandleReferencedSequenceFinished);
+		ReferencedPlayer->Stop();
+		ReferencedPlayer = nullptr;
+	}
+	if (ReferencedSequenceActor)
+	{
+		ReferencedSequenceActor->Destroy();
+		ReferencedSequenceActor = nullptr;
+	}
+	CurrentReferencedId = NAME_None;
+	bPlayingReferenced = false;
+	// The music cue this sequence started stops with it — a
+	// skipped or finished cinematic does not leave its music
+	// playing over gameplay. With no audio director there is
+	// nothing to stop.
+	if (UEchoAudioDirector* Audio = FindAudioDirector())
+	{
+		Audio->StopMusic();
 	}
 	CinematicState = EEchoCinematicState::Idle;
 	CurrentShotIndex = INDEX_NONE;

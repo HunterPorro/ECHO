@@ -36,7 +36,17 @@ public class ECHO : ModuleRules
 			// is on by default in UE 5.8 template projects; if
 			// the editor reports the module missing, enable the
 			// Niagara plugin and regenerate project files.
-			"Niagara"
+			"Niagara",
+			// LevelSequence + MovieScene (code sprint 17): the
+			// cinematic director plays the 4 referenced
+			// sequences through a ULevelSequencePlayer. The
+			// LevelSequence plugin must be enabled in the
+			// project — it is on by default in UE 5.8 template
+			// projects (Sequencer); if the editor reports the
+			// module missing, enable the LevelSequence plugin
+			// and regenerate project files.
+			"LevelSequence",
+			"MovieScene"
 		});
 
 		// No private-only dependencies yet. Slate/SlateCore get added

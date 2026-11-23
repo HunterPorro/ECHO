@@ -51,12 +51,19 @@
 // What it deliberately does NOT own: the destruction itself
 // (Chaos geometry or the paper-tear ripple material on the props
 // — a laptop step; destruction events broadcast OnSetPieceEvent
-// for the level to act on), the sound (a sound cue name — the
-// laptop wires it to a MetaSound / Sound Cue), the light cue
-// (label + multiplier — the laptop wires it to the lighting
-// rig), or the timed events' staging beyond firing them in
+// for the level to act on), the sound assets (a set-piece sound
+// event's detail is free text, not an SFX_EVENTS key — the audio
+// director plays it only on an exact key match and otherwise
+// broadcasts OnSetPieceSoundUnresolved for the level), the
+// dialogue lines (broadcast for the subtitle HUD; no VO is keyed
+// by line), or the timed events' staging beyond firing them in
 // order (the machines are the interactive state; the events are
-// the staging).
+// the staging). The light and sound events ARE wired since code
+// sprint 17 (ECHO-CODE-17): they call into the game mode's
+// audio director (UEchoAudioDirector), which scales the tagged
+// lights and plays the matched sounds — the assets themselves
+// (the light actors' tags, the USoundBase per id) are still the
+// laptop step.
 
 #pragma once
 
@@ -67,6 +74,7 @@
 
 class ACineCameraActor;
 class APlayerController;
+class UEchoAudioDirector;
 class UEchoBreachRun;
 class UEchoLockHold;
 class UEchoPortalSurge;
@@ -369,6 +377,12 @@ private:
 	// (portal_surge -> lab_portal, breach_run -> campus_siege,
 	// termite_watch -> gombe_mound, lock_hold -> trial1_lock).
 	FName GetPieceIdForMachine(FName MachineId) const;
+
+	// The game mode's audio director (UEchoAudioDirector,
+	// ECHO-CODE-17), or nullptr when the level runs the template
+	// game mode (no audio director) — the light and sound events
+	// then broadcast only, and the piece still plays.
+	UEchoAudioDirector* FindAudioDirector() const;
 
 	// A machine reset: when the reset machine's piece is the one
 	// playing, fail it (FailPiece with the spec's fail

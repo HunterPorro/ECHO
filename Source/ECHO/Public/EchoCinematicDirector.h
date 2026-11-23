@@ -29,6 +29,19 @@
 //     actor with that tag) logs a warning and the shot plays on
 //     its camera move alone — the sequence never stalls on a
 //     missing actor.
+//   - the 4 referenced sequences (code sprint 17,
+//     ECHO-CODE-17): LS_Prologue_Unveiling, LS_Trial1_Shift,
+//     LS_Trial1_Flythrough, LS_Ripple_Demo — LevelSequence
+//     assets built by other modules, played through a
+//     ULevelSequencePlayer (PlayReferencedSequence). The player
+//     drives the playback; the director still takes and
+//     restores the view target and player input, and still
+//     broadcasts start / finish / skip. The asset's own tracks
+//     carry its dialogue and music (there is no CINE_META
+//     music cue or subtitle beat for a referenced sequence),
+//     so the director fires no per-shot subtitle — unless the
+//     designer assigns one in ReferencedSubtitleBeats, in
+//     which case it broadcasts once at the start.
 //   - the MRQ preset (code sprint 16, ECHO-CODE-16): when a
 //     sequence starts, the director applies its preset spec from
 //     the generated table (Kit/tools/gen_mrq_data.py — the same
@@ -41,15 +54,11 @@
 //     /Game/ECHO/Cinematics/<SequenceId>) is a laptop step.
 //     The 4 referenced sequences have no preset and no apply.
 //
-// What it deliberately does NOT own: the 4 referenced sequences
-// (LS_Prologue_Unveiling, LS_Trial1_Shift, LS_Trial1_Flythrough,
-// LS_Ripple_Demo) — they are LevelSequence assets built by other
-// modules, and PlaySequence refuses them with a log line (playing
-// a LevelSequence needs ULevelSequencePlayer wiring on the
-// laptop). Music (the spec's MusicCue is broadcast with the start
-// delegate; the laptop wires it to a MetaSound / Sound Cue), the
-// lighting cue (broadcast with the shot change; the laptop wires
-// it to the lighting rig), or the HUD (all of it is delegates).
+// What it deliberately does NOT own: the music assets (the
+// spec's MusicCue is played through the game mode's audio
+// director — UEchoAudioDirector, code sprint 17 — and the
+// laptop assigns the sound per cue id), or the HUD (all of it
+// is delegates).
 
 #pragma once
 
@@ -60,7 +69,11 @@
 #include "EchoCinematicDirector.generated.h"
 
 class ACineCameraActor;
+class ALevelSequenceActor;
 class APlayerController;
+class UEchoAudioDirector;
+class ULevelSequence;
+class ULevelSequencePlayer;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicStarted, FName, SequenceId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicFinished, FName, SequenceId);
@@ -87,13 +100,36 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
-	// Play a sequence by id. Returns false when the id is unknown
-	// or when it is one of the 4 referenced sequences (those play
-	// as LevelSequence assets, not through this director). A
+	// Play a sequence by id. Returns false when the id is unknown.
+	// One of the 4 referenced sequences (cinematics.py EXISTING)
+	// routes to PlayReferencedSequence and plays as a
+	// LevelSequence asset through a ULevelSequencePlayer. A
 	// sequence already playing is stopped first (camera + input
 	// restored) and then the new one starts.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
 	bool PlaySequence(FName SequenceId);
+
+	// Play one of the 4 referenced sequences (cinematics.py
+	// EXISTING) through a ULevelSequencePlayer (code sprint 17,
+	// ECHO-CODE-17). The LevelSequence asset is assigned per id
+	// in ReferencedSequenceAssets; with no asset assigned the
+	// call logs and returns false — there is no data-only
+	// fallback for a referenced sequence, because the asset IS
+	// the sequence (its tracks carry the camera, dialogue, and
+	// music). The player drives the playback; the director still
+	// takes and restores the view target and player input, and
+	// still broadcasts start / finish / skip. A referenced
+	// sequence already playing is stopped first.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	bool PlayReferencedSequence(FName SequenceId);
+
+	// True while a referenced sequence is playing.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	bool IsPlayingReferencedSequence() const { return bPlayingReferenced; }
+
+	// The referenced sequence currently playing, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	FName GetCurrentReferencedSequenceId() const { return bPlayingReferenced ? CurrentReferencedId : NAME_None; }
 
 	// Stop the current sequence without finishing it: camera and
 	// input are restored, no delegate fires. Used internally when
@@ -180,6 +216,31 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Cinematic")
 	TObjectPtr<ACineCameraActor> CinematicCamera = nullptr;
 
+	// The LevelSequence asset for each referenced sequence, by
+	// id (cinematics.py EXISTING: LS_Prologue_Unveiling,
+	// LS_Trial1_Shift, LS_Trial1_Flythrough, LS_Ripple_Demo).
+	// Assigned on the director in the editor. Null until
+	// assigned — a referenced sequence with no asset assigned
+	// cannot play (PlayReferencedSequence logs and returns
+	// false). The asset lives at
+	// /Game/ECHO/Cinematics/<SequenceId> and is built by the
+	// module cinematics.py EXISTING names (sequence.py,
+	// trial1_sequence.py, ripple.py).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Cinematic")
+	TMap<FName, TObjectPtr<ULevelSequence>> ReferencedSequenceAssets;
+
+	// An optional narration subtitle beat per referenced
+	// sequence (accessibility.NARRATION), by id. The Python
+	// directors carry no subtitle beat for a referenced
+	// sequence — its LevelSequence asset's own tracks carry
+	// the dialogue — so this map is empty by default and the
+	// director fires no per-shot subtitle for one. When a
+	// designer assigns a beat here, PlayReferencedSequence
+	// broadcasts OnCinematicSubtitle once, at the start, with
+	// the beat and NAME_None for the focus actor.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Cinematic")
+	TMap<FName, FName> ReferencedSubtitleBeats;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -205,6 +266,17 @@ private:
 	TObjectPtr<APlayerController> PlayingController = nullptr;
 	TObjectPtr<AActor> SavedViewTarget = nullptr;
 
+	// Referenced-sequence playback (code sprint 17,
+	// ECHO-CODE-17): the ULevelSequencePlayer driving the
+	// sequence, its LevelSequenceActor, the id playing, and
+	// the flag that says the player (not the shot clock) is
+	// driving. All null / NAME_None / false when idle or when
+	// a shot-interpolated sequence is playing.
+	TObjectPtr<ULevelSequencePlayer> ReferencedPlayer = nullptr;
+	TObjectPtr<ALevelSequenceActor> ReferencedSequenceActor = nullptr;
+	FName CurrentReferencedId = NAME_None;
+	bool bPlayingReferenced = false;
+
 	// Handheld wobble: 3 cm at ~7 Hz (design values — the Python
 	// directors carry no handheld amplitude; a real camera move
 	// needs some, and this is small enough to read as a held
@@ -228,4 +300,16 @@ private:
 	// Finish the sequence naturally (last frame reached): restore
 	// gameplay and broadcast OnCinematicFinished.
 	void FinishSequence();
+
+	// The referenced sequence finished (the player's OnFinished
+	// fired): restore gameplay and broadcast
+	// OnCinematicFinished with the referenced id.
+	UFUNCTION()
+	void HandleReferencedSequenceFinished();
+
+	// The game mode's audio director (UEchoAudioDirector,
+	// ECHO-CODE-17), or nullptr when the level runs the template
+	// game mode (no audio director) — the music cue then simply
+	// does not play, and the sequence still plays.
+	UEchoAudioDirector* FindAudioDirector() const;
 };

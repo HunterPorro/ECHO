@@ -34,6 +34,7 @@ class AEchoCharacter;
 class AEchoCinematicDirector;
 class AEchoSetPieceDirector;
 class ATimeTravelManager;
+class UEchoAudioDirector;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
 class UEchoSaveGame;
@@ -154,6 +155,22 @@ public:
 	// FailCount / LastFailedEncounterId on it for the HUD.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	TObjectPtr<UEchoFailStateListener> FailStateListener = nullptr;
+
+	// The audio director (ECHO-CODE-17): the one place that
+	// plays music, SFX, and ambience, and drives the lighting
+	// rig for the set-piece hooks. Created with the game mode,
+	// so it exists before any level's BeginPlay runs. The
+	// cinematic and set-piece directors find it through
+	// GetAudioDirector; with the template game mode there is
+	// no audio director, and the cues simply do not play.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Audio")
+	TObjectPtr<UEchoAudioDirector> AudioDirector = nullptr;
+
+	// The audio director, or nullptr when the level runs the
+	// template game mode (no audio director). Level and
+	// director code null-checks it before playing anything.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	UEchoAudioDirector* GetAudioDirector() const { return AudioDirector; }
 
 	// -- Cinematics / set pieces (ECHO-CODE-10) -------------------------
 	// The game mode is the entry point level code calls: it finds

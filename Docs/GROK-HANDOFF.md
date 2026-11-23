@@ -152,7 +152,7 @@ run has happened yet.
   movement cancellation, the wider Timeline Sight highlight set,
   and the flare/smoke audio hooks (code sprint 15), and the MRQ
   presets, the fall montage, and the Niagara smoke hook
-  (code sprint 16); all sixteen
+  (code sprint 17); all seventeen
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

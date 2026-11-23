@@ -32,12 +32,14 @@ Unreal toolchain on this VM.
 
 Plays one sequence at a time.
 
-- `PlaySequence(SequenceId)` — false for an unknown id, and false
-  for one of the 4 referenced sequences (they play as
-  LevelSequence assets; the log says to use a
-  ULevelSequencePlayer — that wiring is a laptop step). A
-  sequence already playing is stopped first, then the new one
-  starts.
+- `PlaySequence(SequenceId)` — false for an unknown id. One of
+  the 4 referenced sequences (`cinematics.py` EXISTING) routes to
+  `PlayReferencedSequence` and plays as a LevelSequence asset
+  through a `ULevelSequencePlayer` (code sprint 17, see
+  `Docs/cpp-sequences-audio.md`); the asset is assigned per id in
+  `ReferencedSequenceAssets`, and with no asset assigned the call
+  logs and returns false. A sequence already playing is stopped
+  first, then the new one starts.
 - While a sequence plays, the director drives a spawned
   `ACineCameraActor` along the shots (linear for static shots,
   smoothstep easing for dolly / crane / arc; handheld adds a
@@ -56,10 +58,12 @@ Plays one sequence at a time.
   the first shot); `OnCinematicSubtitle` fires with the narration
   subtitle beat and the focus actor — the HUD looks the caption
   up in `accessibility.NARRATION`. The director never prints
-  captions itself, never plays music (the spec's MusicCue rides
-  the start delegate; the laptop wires it to a MetaSound /
-  Sound Cue), and never touches the lighting rig (the lighting
-  cue rides the shot change; the laptop wires it).
+  captions itself. The spec's MusicCue is played through the game
+  mode's audio director (`UEchoAudioDirector`, code sprint 17 —
+  the sound per cue id is assigned on the laptop), and the shot's
+  lighting cue rides the shot change for the lighting rig (the
+  shot lighting cue itself is still a broadcast — the set-piece
+  light events are the ones wired through the audio director).
 
 ## AEchoSetPieceDirector (`EchoSetPieceDirector.h/.cpp`)
 
@@ -131,13 +135,17 @@ Python's `status()`. No vehicle asset is needed to drive it.
 
 ## What is NOT in C++ yet
 
-- Playing the 4 referenced sequences (ULevelSequencePlayer
-  wiring), the 29 MRQ preset *assets* (the spec table and the
+- The 4 LevelSequence *assets* for the referenced sequences (the
+  player path is C++ since code sprint 17 — see
+  `Docs/cpp-sequences-audio.md`; creating the assets is a laptop
+  step), the 29 MRQ preset *assets* (the spec table and the
   apply step are C++ since code sprint 16 — see
   `Docs/cpp-mrq-montage-niagara.md`; creating the preset assets
-  is a laptop step), music / lighting / sound wiring for the
-  broadcast hooks,
-  Chaos destruction geometry and the paper-tear ripple material,
+  is a laptop step), the per-id sound assets for the music cues /
+  SFX events / ambience beds (the audio director is C++ since
+  code sprint 17 — see `Docs/cpp-sequences-audio.md`; assigning
+  the sounds is a laptop step), Chaos destruction geometry and
+  the paper-tear ripple material,
   BP_Convoy / BP_RamCar and the helicopter mesh + rotor Niagara,
   menus / UMG (including a skip prompt during cinematics), the
   Timeline Sight visual effect, flare / smoke visuals, and level
