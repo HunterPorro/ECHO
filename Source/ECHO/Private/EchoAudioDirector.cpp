@@ -4,10 +4,16 @@
 #include "Components/AudioComponent.h"
 #include "Components/LightComponent.h"
 #include "EchoGameMode.h"
+#include "EchoSoundMix.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
+
+UEchoAudioDirector::UEchoAudioDirector()
+{
+	SoundMix = CreateDefaultSubobject<UEchoSoundMix>(TEXT("SoundMix"));
+}
 
 float UEchoAudioDirector::DbToLinear(float Db)
 {
@@ -301,6 +307,35 @@ bool UEchoAudioDirector::ApplyDucking(FName ContextId)
 		return false;
 	}
 	CurrentDuckingContext = ContextId;
+
+	// Mix-driven ducking first (code sprint 20, ECHO-CODE-20):
+	// when a SoundMix asset is assigned, the mix owns the
+	// duck — the direct volume path below is the fallback,
+	// not an addition, so the two never stack. The component
+	// stays at its base volume (CurrentMusicDuckDb 0) and the
+	// mix ducks the buses, including the crowd bus the direct
+	// path cannot reach. When the mix path fails (no mix
+	// assigned, or no world to push into), fall through to
+	// the direct path.
+	if (SoundMix && SoundMix->HasMix())
+	{
+		if (SoundMix->ApplyDuckingContext(ContextId))
+		{
+			bDuckingViaMix = true;
+			CurrentMusicDuckDb = 0.0f;
+			// Restore the component to its base volume (a
+			// previous direct duck is undone) — the mix owns
+			// the duck from here, so the component must not
+			// carry one of its own.
+			UpdateMusicVolume();
+			OnDuckingChanged.Broadcast(ContextId, Context->MusicDb, Context->AmbienceDb);
+			return true;
+		}
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoAudioDirector: SoundMix ducking failed for context '%s' — falling back to direct volume ducking."),
+			*ContextId.ToString());
+	}
+	bDuckingViaMix = false;
 	CurrentMusicDuckDb = Context->MusicDb;
 	UpdateMusicVolume();
 	OnDuckingChanged.Broadcast(ContextId, Context->MusicDb, Context->AmbienceDb);
@@ -315,6 +350,14 @@ void UEchoAudioDirector::ClearDucking()
 	}
 	CurrentDuckingContext = NAME_None;
 	CurrentMusicDuckDb = 0.0f;
+	// Mix-driven ducking (code sprint 20): pop the mix when
+	// it owns the current duck. The direct path needs nothing
+	// more than the volume restore below.
+	if (bDuckingViaMix && SoundMix)
+	{
+		SoundMix->ClearDucking();
+		bDuckingViaMix = false;
+	}
 	UpdateMusicVolume();
 	OnDuckingChanged.Broadcast(NAME_None, 0.0f, 0.0f);
 }

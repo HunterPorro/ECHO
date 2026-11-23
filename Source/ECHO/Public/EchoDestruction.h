@@ -28,6 +28,23 @@
 //      piece still plays — the destruction is a hook, not a
 //      gate.
 //
+// (Code sprint 20, ECHO-CODE-20: the fallback is no longer
+// entirely the level's job. For the labels in RippleLabels
+// — the two paper-tear events, "paper tears around the ring"
+// and "the tear reaches the station" — the destruction hook
+// hands the prop tagged "Destruction_<PieceId>" to
+// UEchoPaperTearRipple, which drives the ripple material on
+// it (or hides it when no material is assigned). The
+// OnDestructionFallback broadcast still fires, so a level
+// that already acts on the hook keeps working. The other
+// fallback labels are deliberately NOT rippled: "the escort
+// flips" is the chase's Pit() (rippling the RamCar would hide
+// the car the flip needs), and "the doors open" is the van
+// doors sliding (the van must stay visible) — for those the
+// broadcast is the whole fallback, as before. A designer
+// adds a label to RippleLabels to ripple any other fallback
+// event.)
+//
 // What this class owns:
 //   - ApplyDestruction: fracture the collections for one
 //     destruction event, returning how many were fractured
@@ -59,6 +76,7 @@
 #include "EchoDestruction.generated.h"
 
 class UGeometryCollectionComponent;
+class UEchoPaperTearRipple;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDestructionFractured, FName, PieceId, FName, Label, int32, CollectionsFractured);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDestructionFallback, FName, PieceId, FName, Label, FString, Detail);
@@ -69,6 +87,8 @@ class ECHO_API UEchoDestruction : public UObject
 	GENERATED_BODY()
 
 public:
+	UEchoDestruction();
+
 	// Fracture the geometry for one destruction event: the
 	// per-label collection first, then every collection on
 	// every actor tagged "Destruction_<PieceId>". Returns how
@@ -138,7 +158,49 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Destruction")
 	TMap<FName, TObjectPtr<UGeometryCollectionComponent>> DestructionCollections;
 
+	// The paper-tear ripple hook (code sprint 20,
+	// ECHO-CODE-20), created in the constructor. It drives
+	// the ripple material on the tagged prop when a
+	// destruction event finds no geometry — for the labels
+	// in RippleLabels only. Read it through
+	// GetPaperTearRipple; the ripple material itself is
+	// assigned on the hook (M_RippleTear, null until
+	// assigned).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Destruction")
+	TObjectPtr<UEchoPaperTearRipple> PaperTearRipple = nullptr;
+
+	// The paper-tear ripple hook, for Blueprint callers that
+	// want to drive a ripple directly (or assign its
+	// material).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Destruction")
+	UEchoPaperTearRipple* GetPaperTearRipple() const { return PaperTearRipple; }
+
+	// The destruction event labels the paper-tear ripple
+	// hook drives on the fallback path (code sprint 20).
+	// The two paper-tear events in the Python directors:
+	//   "paper tears around the ring" (lab_portal — the air
+	//     tears, RIPPLE_LOOK, a material, not a collection);
+	//   "the tear reaches the station" (severed_line — the
+	//     track tears ahead of the platform, paper-tear
+	//     ripple).
+	// Any other label that falls back ("the escort flips",
+	// "the doors open") is left to its own hook (the chase's
+	// Pit(), the sliding van doors) and the broadcast —
+	// rippling the RamCar or the van would hide the prop the
+	// piece needs. A designer adds a label here to ripple
+	// any other fallback event.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Destruction")
+	TArray<FName> RippleLabels = {
+		FName(TEXT("paper tears around the ring")),
+		FName(TEXT("the tear reaches the station"))
+	};
+
 private:
+	// The first actor tagged "Destruction_<PieceId>", or
+	// nullptr when no prop carries the tag. The ripple hook
+	// drives this prop on the fallback path.
+	AActor* FindRippleProp(FName PieceId);
+
 	// Collections already fractured this run. A second event
 	// for the same collection (a piece replayed, or two
 	// labels naming the same prop) does not re-fracture it.

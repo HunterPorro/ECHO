@@ -235,14 +235,18 @@ comments say so.
   (StationPlatform 40 pieces, the station roof, the
   ElevatedTrack, the Chicago flat door panel, the lab door
   panel); the hook fractures what the designer assigns.
-- **The paper-tear ripple material** — the level applies it on
-  the `OnDestructionFallback` broadcast (or hides the prop).
+- **The paper-tear ripple material** — the C++ hook is code
+  sprint 20 (`UEchoPaperTearRipple`, see
+  `Docs/cpp-mix-ripple-rotor.md`); the M_RippleTear material
+  (scalar `RippleProgress`) is the remaining laptop step.
 - **BP_Convoy / BP_RamCar meshes and the helicopter mesh +
   rotor mesh** — the actors drive what the designer assigns.
-- **The rotor Niagara** — the Python directors name a rotor
-  wash for the helicopter; the `helicopter_rotor` SFX event
-  plays through the audio director, the Niagara is still a
-  laptop step.
+- **The rotor Niagara** — the C++ hook is code sprint 20
+  (`AEchoHelicopter::RotorNiagaraSystem`, see
+  `Docs/cpp-mix-ripple-rotor.md`); the NS_RotorWash system
+  (float parameter `RotorSpeed`) is the remaining laptop step.
+  The `helicopter_rotor` SFX event plays through the audio
+  director.
 - **The four tool `.ogg` files** — the events and the wiring are
   this sprint; no file sourced yet, to-pull.
 - **M_SightOutline** (the post-process outline material) and

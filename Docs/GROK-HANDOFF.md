@@ -157,7 +157,9 @@ run has happened yet.
   (code sprint 17), and the Chaos destruction hook, the convoy
   vehicles, and the four tool sounds in the Python audio data
   (code sprint 18), and the full-module compile-readiness
-  audit (code sprint 19); all nineteen
+  audit (code sprint 19), and the SoundMix, the paper-tear
+  ripple material hook, and the rotor Niagara hook
+  (code sprint 20); all twenty
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

@@ -328,6 +328,20 @@ chapter gate is not met, and never rewrites a fixed point.
   a `FRotator`; `UDamageType::StaticClass()` with no `DamageType.h`
   include), one unused include removed, five stale doc pins fixed,
   see `Docs/cpp-compile-readiness.md`.
+- ECHO-CODE-20: (done in code sprint 20) the last small hooks —
+  the SoundMix (`UEchoSoundMix`, owned by the audio director:
+  the 5 MIX_DUCKING contexts drive the assigned `USoundMix`
+  through `PushSoundMixModifier` / `PopSoundMixModifier`, and
+  the director ducks through the mix when one is assigned,
+  direct volume ducking as the fallback), the paper-tear ripple
+  material hook (`UEchoPaperTearRipple`, owned by the
+  destruction hook: the `RippleProgress` scalar ramps 0 -> 1
+  over 1.0 s on the tagged prop, hide-the-prop fallback when no
+  material is assigned; only the two tear labels ripple), and
+  the rotor Niagara hook (`AEchoHelicopter::RotorNiagaraSystem`,
+  spawned when assigned and driven with the rotor speed, code
+  spin as the fallback),
+  see `Docs/cpp-mix-ripple-rotor.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

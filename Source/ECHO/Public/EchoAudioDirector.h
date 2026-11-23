@@ -35,6 +35,18 @@
 //     never compounded) and broadcast as OnDuckingChanged, so a
 //     SoundMix asset can apply the same map to the rest of the
 //     mix on the laptop.
+//   - (Code sprint 20, ECHO-CODE-20: the SoundMix is no longer
+//     a laptop-only step. The director owns a UEchoSoundMix
+//     (SoundMix, created in the constructor); when a SoundMix
+//     asset is assigned on it, ApplyDucking drives the duck
+//     through the mix (PushSoundMixModifier) instead of the
+//     direct volume path — the mix reaches buses the
+//     director's own component cannot, notably the crowd bus
+//     the gala_speech context ducks -9 dB. The direct path
+//     stays as the fallback when no mix is assigned, and the
+//     two never stack: a ducked bus is ducked once, by
+//     whichever path owns it. See EchoSoundMix.h and
+//     Docs/cpp-mix-ripple-rotor.md.)
 //   - lighting: ApplyLightCue / RestoreLights. A light cue names
 //     an actor by tag (the set-piece light events: TrainSparks,
 //     HousePorchLamp, PortalCore, ...) and a multiplier; every
@@ -64,6 +76,15 @@
 // (the set-piece destruction events stay a broadcast), or
 // dialogue lines (a set-piece dialogue event stays a broadcast
 // — the HUD subtitle system shows it; no VO is keyed by line).
+// (Code sprint 20, ECHO-CODE-20: the SoundMix line above is
+// out of date — the mix is now UEchoSoundMix, owned by this
+// director (SoundMix below); only the M_ECHO_Mix asset and
+// the three sound-class slots are still the laptop step. The
+// destruction line is out of date too: the destruction itself
+// is UEchoDestruction, and the paper-tear ripple on its
+// fallback path is UEchoPaperTearRipple — see
+// Docs/cpp-destruction-vehicles.md and
+// Docs/cpp-mix-ripple-rotor.md.)
 // (Code sprint 18, ECHO-CODE-18: the destruction itself is now
 // UEchoDestruction, owned by the set-piece director — this
 // director still does not own it; see
@@ -76,6 +97,7 @@
 #include "EchoAudioDirector.generated.h"
 
 class UAudioComponent;
+class UEchoSoundMix;
 class USceneComponent;
 class USoundBase;
 
@@ -92,6 +114,8 @@ class ECHO_API UEchoAudioDirector : public UObject
 	GENERATED_BODY()
 
 public:
+	UEchoAudioDirector();
+
 	// Play a music cue by id (audio.MUSIC_CUES). Returns false
 	// when the id is unknown. A cue already playing is stopped
 	// first. When no sound is assigned for the cue, the cue is
@@ -177,17 +201,25 @@ public:
 	FName GetCurrentAmbience() const { return CurrentAmbience; }
 
 	// Apply a ducking context (audio.MIX_DUCKING). Returns false
-	// when the context is unknown. The dB map is applied to
-	// this director's own music component (set from the base
-	// music volume each time, never compounded) and broadcast
-	// as OnDuckingChanged, so a SoundMix asset can apply the
-	// same map to the rest of the mix on the laptop.
+	// when the context is unknown. When a SoundMix asset is
+	// assigned on the director's SoundMix (code sprint 20,
+	// ECHO-CODE-20), the duck is driven through the mix
+	// (PushSoundMixModifier) instead of the direct volume
+	// path below — the mix reaches buses this director's own
+	// music component cannot, notably the crowd bus the
+	// gala_speech context ducks -9 dB. The direct path stays
+	// as the fallback when no mix is assigned, and the two
+	// never stack: a ducked bus is ducked once, by whichever
+	// path owns it. Either way the dB map is set from the
+	// table each time, never compounded, and OnDuckingChanged
+	// broadcasts.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
 	bool ApplyDucking(FName ContextId);
 
 	// Clear the ducking context: the music component goes back
-	// to its base volume and OnDuckingChanged broadcasts
-	// NAME_None with 0 dB. A no-op when nothing is ducked.
+	// to its base volume (direct path) or the mix is popped
+	// (mix path), and OnDuckingChanged broadcasts NAME_None
+	// with 0 dB. A no-op when nothing is ducked.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
 	void ClearDucking();
 
@@ -276,6 +308,24 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Audio")
 	TMap<FName, TObjectPtr<USoundBase>> AmbienceSounds;
 
+	// The SoundMix (code sprint 20, ECHO-CODE-20), created in
+	// the constructor. It holds the mix spec from MIX_DUCKING
+	// and drives the assigned USoundMix asset through
+	// PushSoundMixModifier / PopSoundMixModifier. The asset
+	// itself (M_ECHO_Mix) and the three sound-class slots are
+	// assigned on this object in the editor (audio director
+	// -> SoundMix -> SoundMix / MusicSoundClass /
+	// AmbienceSoundClass / CrowdSoundClass). With no mix
+	// assigned, ducking falls back to the direct volume path
+	// on this director's own music component.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Audio")
+	TObjectPtr<UEchoSoundMix> SoundMix = nullptr;
+
+	// The SoundMix, for Blueprint callers that want to drive
+	// the mix directly (or assign its asset and classes).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	UEchoSoundMix* GetSoundMix() const { return SoundMix; }
+
 private:
 	// The music cue currently playing (or requested), or
 	// NAME_None. Set even when no sound is assigned — the cue
@@ -289,10 +339,17 @@ private:
 	FName CurrentDuckingContext = NAME_None;
 
 	// The ducking dB currently applied to the music component
-	// (0 when nothing is ducked). Kept so ClearDucking and a
-	// new context both set from the base volume, never from
-	// the last duck.
+	// (0 when nothing is ducked, or when the mix owns the
+	// duck — the mix path leaves the component at its base
+	// volume so the two paths never stack). Kept so
+	// ClearDucking and a new context both set from the base
+	// volume, never from the last duck.
 	float CurrentMusicDuckDb = 0.0f;
+
+	// True while the current ducking context is driven through
+	// the SoundMix (code sprint 20) rather than the direct
+	// volume path. ClearDucking pops the mix when this is set.
+	bool bDuckingViaMix = false;
 
 	// The music component playing the current cue, or nullptr
 	// (request-only cue, or nothing playing).

@@ -3,6 +3,9 @@
 #include "EchoConvoyVehicles.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "NiagaraComponent.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraSystem.h"
 
 // -- AEchoConvoyCar ----------------------------------------------------------
 
@@ -131,6 +134,60 @@ void AEchoHelicopter::BeginPlay()
 			TEXT("AEchoHelicopter '%s': no rotor mesh assigned — the helicopter flies, the rotor just does not show. Assign RotorMeshAsset on the helicopter Blueprint child."),
 			*GetName());
 	}
+	// The rotor wash (code sprint 20, ECHO-CODE-20): spawned
+	// when a system is assigned, driven with the rotor speed.
+	// With no system the helicopter still flies and the rotor
+	// still spins in code — the wash is simply absent.
+	SpawnRotorNiagara();
+	UpdateRotorNiagara();
+}
+
+void AEchoHelicopter::SpawnRotorNiagara()
+{
+	if (!RotorNiagaraSystem)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoHelicopter '%s': no rotor Niagara system assigned — the helicopter flies and the rotor spins, but there is no rotor wash. Assign NS_RotorWash on the helicopter Blueprint child (RotorNiagaraSystem)."),
+			*GetName());
+		return;
+	}
+	// Attached to the root at the origin, under the
+	// helicopter — the system itself shapes the wash. Not
+	// auto-activated here: UpdateRotorNiagara activates it
+	// when the rotor spins and deactivates it when the rotor
+	// stops, so a parked helicopter kicks up no dust.
+	RotorNiagara = UNiagaraFunctionLibrary::SpawnSystemAttached(
+		RotorNiagaraSystem, RootComponent, NAME_None, FVector::ZeroVector,
+		FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, true, false);
+	if (!RotorNiagara)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoHelicopter '%s': failed to spawn the rotor Niagara system — the rotor still spins in code, the wash is absent."),
+			*GetName());
+	}
+}
+
+void AEchoHelicopter::UpdateRotorNiagara()
+{
+	if (!RotorNiagara)
+	{
+		return;
+	}
+	if (bRotorSpinning)
+	{
+		// The wash is driven with the rotor speed, live: a
+		// system whose "RotorSpeed" user parameter scales
+		// its emission strengthens as the rotor spins up, and
+		// SetRotorSpeed retunes it without a respawn. A
+		// system with no parameter of that name ignores the
+		// set — the wash still plays at its authored rate.
+		RotorNiagara->Activate(true);
+		RotorNiagara->SetFloatParameter(FName(TEXT("RotorSpeed")), RotorSpeed);
+	}
+	else
+	{
+		RotorNiagara->Deactivate();
+	}
 }
 
 void AEchoHelicopter::Tick(float DeltaTime)
@@ -172,16 +229,19 @@ void AEchoHelicopter::Tick(float DeltaTime)
 void AEchoHelicopter::StartRotor()
 {
 	bRotorSpinning = true;
+	UpdateRotorNiagara();
 }
 
 void AEchoHelicopter::StopRotor()
 {
 	bRotorSpinning = false;
+	UpdateRotorNiagara();
 }
 
 void AEchoHelicopter::SetRotorSpeed(float NewSpeed)
 {
 	RotorSpeed = FMath::Max(NewSpeed, 0.0f);
+	UpdateRotorNiagara();
 }
 
 void AEchoHelicopter::MoveTo(FVector Target, float Speed)

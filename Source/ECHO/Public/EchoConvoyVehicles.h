@@ -33,6 +33,11 @@
 // it tells them), or the rotor wash (the helicopter_rotor SFX
 // event plays through the audio director; the rotor Niagara
 // the Python directors name is still a laptop step).
+// (Code sprint 20, ECHO-CODE-20: the rotor Niagara line above
+// is out of date — the hook is now C++ (AEchoHelicopter's
+// RotorNiagaraSystem slot, driven with the rotor speed); only
+// the NS_RotorWash asset is still the laptop step. See
+// Docs/cpp-mix-ripple-rotor.md.)
 
 #pragma once
 
@@ -40,6 +45,8 @@
 #include "GameFramework/Actor.h"
 #include "EchoConvoyVehicles.generated.h"
 
+class UNiagaraComponent;
+class UNiagaraSystem;
 class UStaticMesh;
 class UStaticMeshComponent;
 
@@ -239,8 +246,47 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Convoy")
 	TObjectPtr<UStaticMeshComponent> RotorMesh = nullptr;
 
+	// The rotor wash / dust Niagara system (code sprint 20,
+	// ECHO-CODE-20), assigned in the editor. Null until
+	// assigned — with no system the helicopter still flies
+	// and the rotor still spins in code (the spin is the
+	// fallback); the wash is simply absent, and the log says
+	// so once in BeginPlay.
+	//
+	// What the designer must build (on the helicopter
+	// Blueprint child, field RotorNiagaraSystem):
+	//   NS_RotorWash — a Niagara system for the rotor wash /
+	//   dust kicked up under the helicopter, with a float
+	//   user parameter named "RotorSpeed" (degrees per
+	//   second, driven live from the rotor speed, so the
+	//   wash strengthens as the rotor spins up).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Convoy")
+	TObjectPtr<UNiagaraSystem> RotorNiagaraSystem = nullptr;
+
+	// The spawned rotor-wash component, or nullptr when no
+	// system is assigned (or the spawn failed). Spawned in
+	// BeginPlay, attached to the root; activated while the
+	// rotor spins, deactivated when it stops.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Convoy")
+	TObjectPtr<UNiagaraComponent> RotorNiagara = nullptr;
+
+	// True when a rotor-wash Niagara system is assigned.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Convoy")
+	bool HasRotorNiagara() const { return RotorNiagaraSystem != nullptr; }
+
 protected:
 	virtual void BeginPlay() override;
+
+private:
+	// Spawn the rotor-wash Niagara component when a system is
+	// assigned (BeginPlay). A no-op when none is assigned.
+	void SpawnRotorNiagara();
+
+	// Drive the rotor-wash component from the rotor state:
+	// activate it and set its "RotorSpeed" parameter while
+	// the rotor spins, deactivate it when the rotor stops.
+	// A no-op when no component spawned.
+	void UpdateRotorNiagara();
 
 private:
 	// Rotor speed in degrees per second (a design value).

@@ -3240,6 +3240,240 @@ def validate_destruction_vehicles_classes():
                   % os.path.basename(path))
 
 
+def validate_mix_ripple_rotor_classes():
+    """Code sprint 20: the SoundMix, the paper-tear ripple
+    material hook, and the rotor Niagara hook (ECHO-CODE-20).
+
+    Checks the mix (UEchoSoundMix: the USoundMix slot, the
+    three sound-class slots, the Push/PopSoundMixModifier
+    drive, the per-context adjusters written from the
+    MIX_DUCKING table — every context's dB values against the
+    Python directors, the test hook — and the audio director's
+    routing: mix when assigned, direct volume ducking as the
+    fallback, never both), the ripple (UEchoPaperTearRipple:
+    the material slot, the RippleProgress parameter, the ~1 s
+    ramp, the hide fallback, the delegates; the destruction
+    hook's RippleLabels — the two tear labels only — and the
+    fallback branch calling the hook while still broadcasting),
+    the rotor (AEchoHelicopter: the Niagara system slot, the
+    spawn when assigned, the RotorSpeed parameter driven with
+    the rotor speed, the deactivate on stop, the code spin
+    still present as the fallback), the doc, and the
+    closed-ticket check (no TODO (ECHO-CODE-20) in Source or
+    the new doc).
+    """
+    mix_h = os.path.join(SOURCE_DIR, "Public", "EchoSoundMix.h")
+    mix_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSoundMix.cpp")
+    ripple_h = os.path.join(SOURCE_DIR, "Public", "EchoPaperTearRipple.h")
+    ripple_cpp = os.path.join(SOURCE_DIR, "Private", "EchoPaperTearRipple.cpp")
+    audio_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoAudioDirector.h")
+    audio_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioDirector.cpp")
+    dest_h = os.path.join(SOURCE_DIR, "Public", "EchoDestruction.h")
+    dest_cpp = os.path.join(SOURCE_DIR, "Private", "EchoDestruction.cpp")
+    veh_h = os.path.join(SOURCE_DIR, "Public", "EchoConvoyVehicles.h")
+    veh_cpp = os.path.join(SOURCE_DIR, "Private", "EchoConvoyVehicles.cpp")
+    audio_cpp = os.path.join(SOURCE_DIR, "Private", "EchoAudioData.cpp")
+    audio_py = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit", "audio.py")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-mix-ripple-rotor.md")
+
+    for path in (mix_h, mix_cpp, ripple_h, ripple_cpp,
+                 audio_dir_h, audio_dir_cpp, dest_h, dest_cpp,
+                 veh_h, veh_cpp, audio_cpp, audio_py, doc):
+        check(os.path.exists(path), "missing mix/ripple/rotor file %s" % path)
+
+    # 1. The SoundMix class.
+    if os.path.exists(mix_h):
+        text = read_text(mix_h)
+        for name in ("UEchoSoundMix", "PushMix", "PopMix",
+                     "ApplyDuckingContext", "ClearDucking",
+                     "HasMix", "IsMixPushed",
+                     "GetCurrentDuckingContext",
+                     "OnDuckingChanged", "SoundMix",
+                     "MusicSoundClass", "AmbienceSoundClass",
+                     "CrowdSoundClass", "FOnSoundMixDuckingChanged"):
+            check(name in text,
+                  "EchoSoundMix.h must declare %s" % name)
+        check("USoundMix" in text and "USoundClass" in text,
+              "EchoSoundMix.h must name USoundMix and USoundClass")
+    if os.path.exists(mix_cpp):
+        text = read_text(mix_cpp)
+        for name in ("PushSoundMixModifier", "PopSoundMixModifier",
+                     "SoundClassEffects", "FSoundClassAdjuster",
+                     "VolumeAdjuster", "FindDuckingContext",
+                     "DbToLinear", "OnDuckingChanged.Broadcast"):
+            check(name in text,
+                  "EchoSoundMix.cpp must use %s" % name)
+        check('#include "Sound/SoundMix.h"' in text,
+              "EchoSoundMix.cpp must include Sound/SoundMix.h")
+        check('#include "Sound/SoundClass.h"' in text,
+              "EchoSoundMix.cpp must include Sound/SoundClass.h")
+
+    # Test hook: the mix's dB map is the Python directors'
+    # MIX_DUCKING — every context, every bus, field for field.
+    # The generated table is the arbiter the mix reads; the
+    # check below pins it to audio.py so the two cannot drift.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import audio as _aud
+        _ducking = _aud.MIX_DUCKING
+        check(len(_ducking) == 5,
+              "audio hook: expected 5 ducking contexts in the Python directors, found %d"
+              % len(_ducking))
+        if os.path.exists(audio_cpp):
+            _text = read_text(audio_cpp)
+            for _name, _duck in sorted(_ducking.items()):
+                for _field, _key in (("MusicDb", "music_db"),
+                                     ("AmbienceDb", "ambience_db"),
+                                     ("CrowdDb", "crowd_db")):
+                    _want = _duck.get(_key, 0)
+                    _line = "Context.%s = %.1ff;" % (_field, _want)
+                    check(_line in _text,
+                          "EchoAudioData.cpp must carry %s %s = %s"
+                          % (_name, _field, _want))
+    except ImportError as exc:
+        check(False, "audio hook: cannot import echo_kit.audio: %s" % exc)
+
+    # 2. The audio director routes ducking through the mix
+    # when one is assigned, and falls back to direct volume
+    # ducking when none is.
+    if os.path.exists(audio_dir_h):
+        text = read_text(audio_dir_h)
+        for name in ("UEchoSoundMix", "SoundMix", "GetSoundMix",
+                     "bDuckingViaMix"):
+            check(name in text,
+                  "EchoAudioDirector.h must declare %s" % name)
+    if os.path.exists(audio_dir_cpp):
+        text = read_text(audio_dir_cpp)
+        for name in ("CreateDefaultSubobject<UEchoSoundMix>",
+                     "SoundMix->HasMix()",
+                     "SoundMix->ApplyDuckingContext",
+                     "SoundMix->ClearDucking",
+                     "bDuckingViaMix = true",
+                     "bDuckingViaMix = false"):
+            check(name in text,
+                  "EchoAudioDirector.cpp must wire the mix via %s" % name)
+        check('#include "EchoSoundMix.h"' in text,
+              "EchoAudioDirector.cpp must include EchoSoundMix.h")
+        # The direct path still exists (the fallback): the
+        # music volume is still set from the ducking dB when
+        # no mix is assigned.
+        check("CurrentMusicDuckDb = Context->MusicDb" in text,
+              "EchoAudioDirector.cpp must keep the direct ducking fallback")
+
+    # 3. The paper-tear ripple hook.
+    if os.path.exists(ripple_h):
+        text = read_text(ripple_h)
+        for name in ("UEchoPaperTearRipple", "PlayRipple",
+                     "IsRippling", "HasRippleMaterial",
+                     "OnRippleFinished", "OnRippleHidden",
+                     "RippleMaterial", "RippleParameterName",
+                     "RippleDurationSeconds",
+                     "FOnPaperTearRippleFinished",
+                     "FOnPaperTearRippleHidden"):
+            check(name in text,
+                  "EchoPaperTearRipple.h must declare %s" % name)
+        check('"RippleProgress"' in text,
+              "EchoPaperTearRipple.h must default the parameter to RippleProgress")
+        check("RippleDurationSeconds = 1.0f" in text,
+              "EchoPaperTearRipple.h must default the ramp to 1.0 s")
+    if os.path.exists(ripple_cpp):
+        text = read_text(ripple_cpp)
+        for name in ("UMaterialInstanceDynamic::Create",
+                     "SetScalarParameterValue",
+                     "SetMaterial", "GetNumMaterials",
+                     "SetActorHiddenInGame",
+                     "OnRippleFinished.Broadcast",
+                     "OnRippleHidden.Broadcast",
+                     "SetTimer", "ClearTimer"):
+            check(name in text,
+                  "EchoPaperTearRipple.cpp must use %s" % name)
+        check('#include "Materials/MaterialInstanceDynamic.h"' in text,
+              "EchoPaperTearRipple.cpp must include Materials/MaterialInstanceDynamic.h")
+
+    # 4. The destruction hook owns the ripple and runs it on
+    # the fallback path — for the tear labels only — while
+    # still broadcasting the fallback.
+    if os.path.exists(dest_h):
+        text = read_text(dest_h)
+        for name in ("UEchoPaperTearRipple", "PaperTearRipple",
+                     "GetPaperTearRipple", "RippleLabels"):
+            check(name in text,
+                  "EchoDestruction.h must declare %s" % name)
+        for label in ("paper tears around the ring",
+                      "the tear reaches the station"):
+            check(label in text,
+                  "EchoDestruction.h RippleLabels must include '%s'" % label)
+        for label in ("the escort flips", "the doors open"):
+            check(label in text,
+                  "EchoDestruction.h must say '%s' is NOT rippled" % label)
+    if os.path.exists(dest_cpp):
+        text = read_text(dest_cpp)
+        for name in ("CreateDefaultSubobject<UEchoPaperTearRipple>",
+                     "FindRippleProp",
+                     "RippleLabels.Contains(Label)",
+                     "PaperTearRipple->PlayRipple",
+                     "OnDestructionFallback.Broadcast"):
+            check(name in text,
+                  "EchoDestruction.cpp must wire the ripple via %s" % name)
+
+    # 5. The rotor Niagara hook on the helicopter.
+    if os.path.exists(veh_h):
+        text = read_text(veh_h)
+        for name in ("UNiagaraSystem", "UNiagaraComponent",
+                     "RotorNiagaraSystem", "RotorNiagara",
+                     "HasRotorNiagara", "SpawnRotorNiagara",
+                     "UpdateRotorNiagara"):
+            check(name in text,
+                  "EchoConvoyVehicles.h must declare %s" % name)
+    if os.path.exists(veh_cpp):
+        text = read_text(veh_cpp)
+        for name in ("SpawnSystemAttached",
+                     "SetFloatParameter",
+                     "RotorNiagara->Activate",
+                     "RotorNiagara->Deactivate",
+                     "SpawnRotorNiagara()",
+                     "UpdateRotorNiagara()",
+                     "AddLocalRotation"):
+            check(name in text,
+                  "EchoConvoyVehicles.cpp must use %s" % name)
+        check('"RotorSpeed"' in text,
+              "EchoConvoyVehicles.cpp must drive the RotorSpeed Niagara parameter")
+        check('#include "NiagaraFunctionLibrary.h"' in text,
+              "EchoConvoyVehicles.cpp must include NiagaraFunctionLibrary.h")
+        check('#include "NiagaraSystem.h"' in text,
+              "EchoConvoyVehicles.cpp must include NiagaraSystem.h")
+        check('#include "NiagaraComponent.h"' in text,
+              "EchoConvoyVehicles.cpp must include NiagaraComponent.h")
+
+    # 6. The doc: the three pieces, the assets Hunter must
+    # create, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-20", "UEchoSoundMix",
+                     "UEchoPaperTearRipple", "AEchoHelicopter",
+                     "M_ECHO_Mix", "M_RippleTear", "NS_RotorWash",
+                     "RippleProgress", "RotorSpeed",
+                     "PushSoundMixModifier",
+                     "Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-mix-ripple-rotor.md must cover %s" % item)
+
+    # 7. The ticket is closed: no TODO (ECHO-CODE-20) may
+    # remain in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-20)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-20)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-20)" not in read_text(doc),
+              "cpp-mix-ripple-rotor.md must not still carry "
+              "TODO (ECHO-CODE-20)")
+
+
 def validate_compile_readiness_audit():
     """Code sprint 19: the full-module compile-readiness audit
     (ECHO-CODE-19).
@@ -3413,6 +3647,7 @@ def main():
     validate_sequences_audio_classes()
     validate_destruction_vehicles_classes()
     validate_compile_readiness_audit()
+    validate_mix_ripple_rotor_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

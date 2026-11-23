@@ -212,9 +212,10 @@ still laptop steps; the director never spawns destruction or plays VO).
 - **The light actors' tags** — the 14 light tags above, on the actors in
   the levels. Until an actor carries the tag, its cue logs, scales 0
   lights, and the piece still plays.
-- **The SoundMix asset** for the rest of the mix — ducking is applied to
-  this director's own music component and broadcast for the mix; the
-  SoundMix that ducks the rest is a laptop step.
+- **The SoundMix asset** for the rest of the mix — the C++ side
+  is code sprint 20 (`UEchoSoundMix`, see
+  `Docs/cpp-mix-ripple-rotor.md`); the M_ECHO_Mix asset and the
+  three sound-class slots are the remaining laptop step.
 - The four tool sound assets (S_FlareIgnition / S_FlareBurnLoop /
   S_SmokePop / S_SmokeHiss) — the `audio.py` `SFX_EVENTS`
   entries and the audio-director wiring are in since code
