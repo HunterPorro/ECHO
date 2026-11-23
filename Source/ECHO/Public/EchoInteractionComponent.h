@@ -6,6 +6,17 @@
 // exposes it as the focused interactable (prompt text for the HUD).
 // TryInteract() calls Interact() on the focused actor.
 //
+// A focused actor that ALSO implements IEchoCollectibleInteractable
+// (ECHO-CODE-38) is routed through the collection path instead: the
+// component reads its collectible id and calls AwardCollectible on
+// the game mode, and Interact() never runs for it — the award (flag
+// + found event) happens in exactly one place (UEchoCollectibleAward).
+// The actor's own Interact() should be empty; if it also awards, the
+// award is idempotent, so the second call refuses instead of
+// double-awarding. A collectible actor's CanInteract returns false
+// once found (read off the game mode's IsCollectibleFound), so a
+// spent collectible stops being focusable.
+//
 // The scan uses a plain object overlap (all object types) and filters
 // by interface, so interactables need no special collision channel
 // configured in DefaultEngine.ini — they only need collision enabled
@@ -31,7 +42,11 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	// Interact with the focused actor, if there is one.
+	// Interact with the focused actor, if there is one. A
+	// focused actor that implements IEchoCollectibleInteractable
+	// (ECHO-CODE-38) is routed through the collection path
+	// (the game mode's AwardCollectible) instead of through
+	// Interact() — the award happens in exactly one place.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Interaction")
 	void TryInteract();
 

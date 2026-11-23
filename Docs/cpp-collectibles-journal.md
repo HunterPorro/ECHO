@@ -20,10 +20,10 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 118 total commits (117 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 66 headers / 66
-sources. No gameplay counts changed (a viewer + wiring sprint,
-not content): 1,072 beats (1,124 in data), 1,282 triggers, 97
+**Current state:** 119 total commits (118 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 69 headers / 68
+sources. No gameplay counts changed (an award path + wiring
+sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers, 97
 quests (57 hub + 40 historic), 634 quest beats, 287 quest
 objectives, 72 encounters, 14 weapons, 98 patrols, 29
 cinematics, 16 set pieces, 54 anchors, 258 dialogue beats, 273
@@ -193,12 +193,13 @@ no `AddScrip`, no `MarkBeatComplete`, no beat report. The
 validator enforces the negatives by source inspection.
 Finding an Echo, reading a Ledger page or a journal, or
 finishing a conversation stays with the code that awards it —
-no C++ collection path exists yet (the Python directors'
+the C++ collection path (`UEchoCollectibleAward`, code sprint
+38, `Docs/cpp-collection-path.md`), which sets the flag and
+then calls `NotifyCollectibleFound`; the Python directors'
 `find_echo` / `read_ledger` / `read_journal` /
 `read_historic_note` / `read_anchor_note` /
-`ConversationSession.finish` are the awarding code today),
-and the C++ interaction component will call
-`NotifyCollectibleFound` after it sets the flag.
+`ConversationSession.finish` are the awarding code in the
+Python half.
 
 `NotifyCollectibleFound` is the journal's one announcement:
 it broadcasts `OnCollectibleFound` (the id + its type) and
@@ -333,7 +334,7 @@ directors, and no C++ journal state changes the walk.
 
 ## 5. First compile (Hunter's laptop)
 
-1. Pull all 118 local commits (the Nov 22 bundle covers only
+1. Pull all 119 local commits (the Nov 22 bundle covers only
    through the third batch — a fresh bundle is due, on
    Hunter's go).
 2. Open `ECHO.uproject` in Unreal 5.8, generate project files,
@@ -482,16 +483,17 @@ Check these first when UBT/UHT reports an error.
   the single-row getter, the per-type counts, the lock /
   availability state, the erased list, and all four events
   (plus the found event, which already fires).
-- The C++ collection path itself: no C++ code awards a
-  collectible yet — the interaction component has no
-  collectible branch, and no director calls
-  `NotifyCollectibleFound`. The Python directors' `find_echo` /
-  `read_ledger` / `read_journal` / `read_historic_note` /
-  `read_anchor_note` / `ConversationSession.finish` are the
-  awarding code today; wiring the C++ award path (Timeline
-  Sight hold → Echo, paper pickup → Ledger / journal,
-  walk-and-talk finish → conversation) is the next
-  interaction-component sprint, not this one.
+- The C++ collection path itself — BUILT in code sprint 38
+  (`Docs/cpp-collection-path.md`): `UEchoCollectibleAward` is the
+  one writer of collectible `FoundFlags` (flag first, then the
+  journal's `NotifyCollectibleFound`), the interaction component
+  routes collectible interactables through it, and the game
+  mode's `OnBeatCompleted` consults the generated beat ->
+  collectible mapping (0 rows — no Python beat awards a journal
+  collectible; the three orphan `echo_*` beat flags are story
+  flags, not journal awards). The Timeline Sight hold that
+  reveals an Echo still has no completion hook into the award
+  path, and there is still no C++ conversation session.
 - The scrip shop: the quest journal already shows the balance,
   but there is no spend path — `hub_economy.py` ITEMS (bandage
   15, painkillers 25, canned food 20, extra cot 80, blackout

@@ -60,14 +60,14 @@
 //     it never adds a flag, never marks a beat, never writes
 //     to the save. Finding an Echo, reading a Ledger page or a
 //     journal, or finishing a conversation stays with the code
-//     that awards it (the interaction component / the directors
-//     — no C++ collection path exists yet; the Python
-//     directors' find_echo / read_ledger / read_journal /
-//     read_historic_note / read_anchor_note /
-//     ConversationSession.finish are the awarding code today,
-//     and the C++ interaction component will call
-//     NotifyCollectibleFound after it sets the flag). The
-//     validator enforces the negatives by source inspection.
+//     that awards it — the C++ collection path
+//     (UEchoCollectibleAward, code sprint 38, ECHO-CODE-38),
+//     which calls NotifyCollectibleFound after it sets the
+//     flag; the Python directors' find_echo / read_ledger /
+//     read_journal / read_historic_note / read_anchor_note /
+//     ConversationSession.finish are the awarding code in the
+//     Python half. The validator enforces the negatives by
+//     source inspection.
 //   - its own second event system for list changes. The
 //     collectible-found announcement IS the journal's one
 //     delegate (OnCollectibleFound) — there was no existing C++
@@ -385,12 +385,10 @@ public:
 	// Announce that a collectible was found. Call AFTER the
 	// awarding code records the collectible's flag on the save
 	// — this method never touches the save itself (the
-	// journal is read-only). No C++ collection path calls it
-	// yet: the Python directors' find_echo / read_ledger /
-	// read_journal / read_historic_note / read_anchor_note /
-	// ConversationSession.finish are the awarding code today,
-	// and the C++ interaction component will call this after
-	// it sets the flag. Unknown id: a warning, no broadcast.
+	// journal is read-only). The C++ collection path
+	// (UEchoCollectibleAward, code sprint 38, ECHO-CODE-38)
+	// is the caller: it sets the flag, then calls this.
+	// Unknown id: a warning, no broadcast.
 	// A save that is loaded but does NOT yet carry the flag:
 	// a warning too — the flag must be recorded first, or the
 	// widget re-reads the entry as not-found.

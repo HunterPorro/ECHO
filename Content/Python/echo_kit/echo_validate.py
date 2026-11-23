@@ -5683,8 +5683,8 @@ def _qa_audit_13():
     if guide is not None:
         check("1072 campaign beats" in guide,
               "build guide header does not say 1072 campaign beats")
-        check("118 local commits" in guide,
-              "build guide header does not say 118 local commits")
+        check("119 local commits" in guide,
+              "build guide header does not say 119 local commits")
         check("79 puzzles" in guide,
               "build guide header does not say 79 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 67 beats" in guide,
@@ -5766,10 +5766,10 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("118 local commits" in guide,
-              "build guide header does not say 118 local commits")
-        check("code sprint 37" in guide,
-              "build guide header does not say code sprint 37")
+        check("119 local commits" in guide,
+              "build guide header does not say 119 local commits")
+        check("code sprint 38" in guide,
+              "build guide header does not say code sprint 38")
         check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))

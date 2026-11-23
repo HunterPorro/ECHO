@@ -716,6 +716,35 @@ chapter gate is not met, and never rewrites a fixed point.
   118 commits / sprint 36 -> 37, the Grok handoff thirty-six ->
   thirty-seven, `echo_validate.py`'s build-guide pins 117 -> 118 /
   sprint 36 -> 37). See `Docs/cpp-collectibles-journal.md`.
+- ECHO-CODE-38: (done in code sprint 38) the first C++ collection
+  path: `UEchoCollectibleAward` (owned by the game mode, created in
+  `BeginPlay` right after the journal) is the one writer of
+  collectible `FoundFlags` — idempotent (an already-found
+  collectible is refused, never double-awarded), per-type Python
+  read gates (Echo / Conversation state + expiry, journal / field
+  note lock, Ledger no gate — `read_ledger` has none), flag
+  recorded first and the journal's `NotifyCollectibleFound` second
+  (the journal stays read-only) — plus the generated beat ->
+  collectible mapping (`FEchoCollectibleAwardData`, from
+  `Kit/tools/gen_collectible_awards.py`, 0 rows: no Python beat
+  awards a journal collectible; the three orphan `echo_*` beat
+  flags — `echo_chicago_photo` A4B.4, `echo_medici_coin` H2B.7,
+  `echo_archimedes_mirror` H5B.7 — are story flags, not journal
+  awards, and are pinned as known orphans), the new
+  `IEchoCollectibleInteractable` interface (a collectible actor
+  carries its id; the interaction component routes it through the
+  award path instead of `Interact()`), and the game mode's
+  `OnBeatCompleted` consulting the mapping before the autosave
+  (the sprint-29 ordering rule — a checkpoint autosave captures
+  the award); the game mode gains `GetCollectibleAward()` /
+  `AwardCollectible()` / `AwardCollectibleForBeat()` /
+  `IsCollectibleFound()`. The stale pins refreshed (audit 3's +
+  audit 4's docs 118 -> 119 commits / 66 -> 69 headers / 69
+  sources / 132 -> 138 C++ files, the build guide 118 -> 119
+  commits / sprint 37 -> 38, the Grok handoff thirty-seven ->
+  thirty-eight, `echo_validate.py`'s build-guide pins 118 -> 119 /
+  sprint 37 -> 38, `cpp_validate.py`'s audit live-count checks
+  118 -> 119 / 66 -> 69 / 68). See `Docs/cpp-collection-path.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

@@ -53,6 +53,7 @@ class AEchoHistoricDirector;
 class AEchoTrialsDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
+class UEchoCollectibleAward;
 class UEchoCollectiblesJournal;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
@@ -269,10 +270,22 @@ public:
 	// it (Initialize). A UPROPERTY so the garbage collector
 	// keeps it alive with the game mode. Read-only — it never
 	// records a collectible, never writes to the save; the
-	// awarding code calls NotifyCollectibleFound after it sets
-	// the flag.
+	// awarding code (UEchoCollectibleAward, ECHO-CODE-38)
+	// calls NotifyCollectibleFound after it sets the flag.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Collectible")
 	TObjectPtr<UEchoCollectiblesJournal> CollectiblesJournal = nullptr;
+
+	// The C++ collection path (ECHO-CODE-38): the one place
+	// in C++ that records a collectible as found. Created in
+	// BeginPlay right after the journal (it reads the
+	// journal's gates and fires its found announcement) and
+	// bound to this game mode. A UPROPERTY so the garbage
+	// collector keeps it alive with the game mode. The only
+	// writer of collectible FoundFlags in the module — the
+	// journal never writes, and the directors' beat-effect
+	// flags are story flags, never FoundFlags.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Collectible")
+	TObjectPtr<UEchoCollectibleAward> CollectibleAward = nullptr;
 
 	// -- Cinematics / set pieces (ECHO-CODE-10) -------------------------
 	// The game mode is the entry point level code calls: it finds
@@ -365,21 +378,59 @@ public:
 	// HUD read the journal through here.
 	//
 	// Why the game mode owns it, and not a director: there is
-	// no collectibles director — no C++ code awards
-	// collectibles yet (the Python directors' find_echo /
-	// read_ledger / read_journal / read_historic_note /
-	// read_anchor_note / ConversationSession.finish are the
-	// awarding code today, and the C++ interaction component
-	// will call NotifyCollectibleFound after it sets the flag)
-	// — and the journal reads everything off the save, which
-	// the game mode owns (CurrentSave). Inventing a director
-	// actor just to hold a read-only viewer would be the wrong
-	// home; the quest journal lives on its director because a
-	// quest director exists, and this one lives on the game
-	// mode because no director does. No TActorIterator finder
-	// is needed: the owner returns its own member.
+	// no collectibles director — the C++ collection path
+	// (UEchoCollectibleAward, code sprint 38, ECHO-CODE-38)
+	// is the awarding code, and the journal reads everything
+	// off the save, which the game mode owns (CurrentSave).
+	// Inventing a director actor just to hold a read-only
+	// viewer would be the wrong home; the quest journal lives
+	// on its director because a quest director exists, and
+	// this one lives on the game mode because no director does.
+	// No TActorIterator finder is needed: the owner returns
+	// its own member.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Collectible")
 	UEchoCollectiblesJournal* GetCollectiblesJournal();
+
+	// -- Collection path (ECHO-CODE-38) --------------------------------
+	// The C++ collection path (UEchoCollectibleAward, code
+	// sprint 38, ECHO-CODE-38): the one place in C++ that
+	// records a collectible as found — the write side the
+	// journal (above) deliberately does not have. Created in
+	// BeginPlay right after the journal (it reads the
+	// journal's gates and fires its found announcement) and
+	// bound to this game mode; nullptr before BeginPlay.
+	// Level code and the interaction component award through
+	// here; the journal stays read-only.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Collectible")
+	UEchoCollectibleAward* GetCollectibleAward();
+
+	// Award a collectible by id through the collection path:
+	// the spec's FoundFlag is recorded on the save, then the
+	// journal's NotifyCollectibleFound fires. False when the
+	// id is unknown, no save is loaded, the collectible is
+	// already found (idempotent — collecting twice never
+	// double-awards), or its read gate is closed. False when
+	// no award path exists yet (before BeginPlay).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	bool AwardCollectible(FName CollectibleId);
+
+	// Award the collectible a beat awards, if it awards one
+	// (the generated beat -> collectible mapping — no beat
+	// does today). False when the beat awards nothing or no
+	// award path exists yet. Called from OnBeatCompleted,
+	// before the autosave, so a checkpoint autosave captures
+	// the award.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	bool AwardCollectibleForBeat(FName BeatId);
+
+	// True when the collectible reads found right now — the
+	// journal row's bFound, so it agrees with what the
+	// widget shows (including the Ledger current-state
+	// rule). False for an unknown id or with no save loaded.
+	// A collectible actor's CanInteract returns the negation
+	// of this, so a found collectible stops being focusable.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Collectible")
+	bool IsCollectibleFound(FName CollectibleId) const;
 
 	// -- Historic chapters (ECHO-CODE-26) ---------------------------------
 	// The game mode is the entry point level code calls: it finds

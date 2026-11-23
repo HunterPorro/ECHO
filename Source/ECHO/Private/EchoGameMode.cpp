@@ -10,6 +10,7 @@
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
+#include "EchoCollectibleAward.h"
 #include "EchoCollectiblesJournal.h"
 #include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
@@ -84,6 +85,20 @@ void AEchoGameMode::BeginPlay()
 		if (CollectiblesJournal)
 		{
 			CollectiblesJournal->Initialize(this);
+		}
+	}
+
+	// The C++ collection path (ECHO-CODE-38): created here,
+	// right after the journal, so the journal exists when the
+	// award path first reads its gates (and fires its found
+	// announcement). Same ownership shape as the journal —
+	// created once, with this game mode as Outer, bound to it.
+	if (!CollectibleAward)
+	{
+		CollectibleAward = NewObject<UEchoCollectibleAward>(this, TEXT("CollectibleAward"));
+		if (CollectibleAward)
+		{
+			CollectibleAward->Initialize(this);
 		}
 	}
 
@@ -292,6 +307,42 @@ UEchoCollectiblesJournal* AEchoGameMode::GetCollectiblesJournal()
 	// BeginPlay) — no finder is needed, the owner returns its
 	// own member. Null before BeginPlay creates it.
 	return CollectiblesJournal;
+}
+
+UEchoCollectibleAward* AEchoGameMode::GetCollectibleAward()
+{
+	// The award path lives ON this game mode (created in
+	// BeginPlay, right after the journal) — no finder is
+	// needed, the owner returns its own member. Null before
+	// BeginPlay creates it.
+	return CollectibleAward;
+}
+
+bool AEchoGameMode::AwardCollectible(FName CollectibleId)
+{
+	if (!CollectibleAward)
+	{
+		return false;
+	}
+	return CollectibleAward->AwardCollectible(CollectibleId);
+}
+
+bool AEchoGameMode::AwardCollectibleForBeat(FName BeatId)
+{
+	if (!CollectibleAward)
+	{
+		return false;
+	}
+	return CollectibleAward->AwardCollectibleForBeat(BeatId);
+}
+
+bool AEchoGameMode::IsCollectibleFound(FName CollectibleId) const
+{
+	if (!CollectibleAward)
+	{
+		return false;
+	}
+	return CollectibleAward->IsCollectibleFound(CollectibleId);
 }
 
 bool AEchoGameMode::StartHistoricChapter(FName ChapterId)
@@ -805,6 +856,18 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		CampaignDirector->NotifyBeatCompleted(BeatId);
 	}
+	// The beat-award check (ECHO-CODE-38): the completed beat
+	// may award a journal collectible (the generated beat ->
+	// collectible mapping — no beat does today, so this is a
+	// silent no-op for every beat). It runs AFTER the director
+	// forwards above and BEFORE the autosave below, for the
+	// same reason the forwards do (ECHO-CODE-29): the award
+	// writes a FoundFlag to the save, and a checkpoint
+	// autosave must capture it — firing the autosave first
+	// would write the slot one award behind. The award is
+	// idempotent, and the directors' forwards never re-report,
+	// so this cannot loop.
+	AwardCollectibleForBeat(BeatId);
 	// The autosave fires AFTER the director forwards, not before
 	// them (ECHO-CODE-29): the directors' NotifyBeatCompleted
 	// paths write state the autosave must capture — the trials

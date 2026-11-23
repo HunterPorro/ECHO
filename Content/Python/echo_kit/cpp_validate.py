@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 66,
-          "audit 3: %d headers, expected 66" % len(headers))
-    check(len(sources) == 66,
-          "audit 3: %d sources, expected 66" % len(sources))
+    check(len(headers) == 69,
+          "audit 3: %d headers, expected 69" % len(headers))
+    check(len(sources) == 69,
+          "audit 3: %d sources, expected 69" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("118 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 118 local commits")
-        check("code sprint 37" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 37")
+        check("119 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 119 local commits")
+        check("code sprint 38" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 38")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-seven" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-seven sprints")
+        check("all thirty-eight" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-eight sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (118 total commits,
-    # 66 headers / 66 sources — refreshed to the sprint-37 tree in
-    # code sprint 37), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (119 total commits,
+    # 69 headers / 69 sources — refreshed to the sprint-38 tree in
+    # code sprint 38), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("118 total commits", "66 headers / 66 sources",
+        for pin in ("119 total commits", "69 headers / 69 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 66,
-          "audit 4: %d headers, expected 66" % len(headers))
-    check(len(sources) == 66,
-          "audit 4: %d sources, expected 66" % len(sources))
+    check(len(headers) == 69,
+          "audit 4: %d headers, expected 69" % len(headers))
+    check(len(sources) == 69,
+          "audit 4: %d sources, expected 69" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("118 total commits" in audit3_text and
-              "117 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 118 total "
-              "commits, not 117")
-        check("66 headers / 66 sources" in audit3_text and
-              "64 headers / 64 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 66 headers / "
-              "66 sources, not 64")
+        check("119 total commits" in audit3_text and
+              "118 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 119 total "
+              "commits, not 118")
+        check("69 headers / 69 sources" in audit3_text and
+              "66 headers / 66 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 69 headers / "
+              "69 sources, not 66")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("118 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 118 local commits")
-        check("code sprint 37" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 37")
+        check("119 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 119 local commits")
+        check("code sprint 38" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 38")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-seven" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-seven sprints")
+        check("all thirty-eight" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-eight sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (118 total commits,
-    # 66 headers / 66 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (119 total commits,
+    # 69 headers / 69 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("118 total commits", "66 headers / 66 sources",
+        for pin in ("119 total commits", "69 headers / 69 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -12459,6 +12459,433 @@ def validate_collectibles_journal_classes():
               "TODO (ECHO-CODE-37)")
 
 
+def validate_collection_path_classes():
+    """Code sprint 38: the first C++ collection path
+    (ECHO-CODE-38).
+
+    Checks the award path (the one writer of collectible
+    FoundFlags: idempotent already-found refusal, the per-type
+    Python read gates, flag recorded first and the journal's
+    NotifyCollectibleFound second — the journal stays
+    read-only), the generated beat -> collectible mapping
+    (parsed back field-for-field against the Python
+    directors: 0 rows, the 10 beat flag effects accounted
+    for, the three orphan echo_* flags pinned as story flags,
+    not journal awards), the wiring (the award path lives on
+    the game mode, created in BeginPlay after the journal;
+    OnBeatCompleted consults the mapping before the autosave;
+    the interaction component routes collectible interactables
+    through the award path instead of Interact()), the test
+    hook (the award rules match the Python directors for a
+    sample save), the doc, and the closed-ticket check (no
+    TODO (ECHO-CODE-38) in Source or the new doc). The
+    pairing / own-header-first / TODO-ticket / absolute-path
+    checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-collection-path.md")
+    check(os.path.exists(doc), "missing collection path doc %s" % doc)
+
+    # The new classes: headers, sources, declarations.
+    award_h = os.path.join(pub_dir, "EchoCollectibleAward.h")
+    award_cpp = os.path.join(priv_dir, "EchoCollectibleAward.cpp")
+    data_h = os.path.join(pub_dir, "EchoCollectibleAwardData.h")
+    data_cpp = os.path.join(priv_dir, "EchoCollectibleAwardData.cpp")
+    iface_h = os.path.join(pub_dir, "EchoCollectibleInteractable.h")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools",
+                       "gen_collectible_awards.py")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    ic_h = os.path.join(pub_dir, "EchoInteractionComponent.h")
+    ic_cpp = os.path.join(priv_dir, "EchoInteractionComponent.cpp")
+    jrn_cpp = os.path.join(priv_dir, "EchoCollectiblesJournal.cpp")
+    for path in (award_h, award_cpp, data_h, data_cpp, iface_h, gen):
+        check(os.path.exists(path),
+              "missing collection path file %s" % path)
+    if os.path.exists(award_h):
+        text = read_text(award_h)
+        for name in ("class ECHO_API UEchoCollectibleAward",
+                     "Initialize", "IsBound", "GetGameMode",
+                     "AwardCollectible", "AwardCollectibleForBeat",
+                     "IsCollectibleFound", "FindSaveGame",
+                     "FindJournal", "GameMode"):
+            check(name in text,
+                  "EchoCollectibleAward.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("FEchoCollectibleAwardData", "GetBeatAwards",
+                     "FindAwardedCollectible", "GetBeatAwardCount",
+                     "BuildBeatAwards"):
+            check(name in text,
+                  "EchoCollectibleAwardData.h must declare %s" % name)
+    if os.path.exists(iface_h):
+        text = read_text(iface_h)
+        for name in ("UEchoCollectibleInteractable",
+                     "IEchoCollectibleInteractable",
+                     "GetCollectibleId"):
+            check(name in text,
+                  "EchoCollectibleInteractable.h must declare %s"
+                  % name)
+    if os.path.exists(award_cpp):
+        text = read_text(award_cpp)
+        # The single writer: the flag is the only Flags.Add for
+        # a collectible in the module, and it runs before the
+        # announce — the journal warns when the flag is missing.
+        check(text.count("Save->Flags.Add") == 1,
+              "EchoCollectibleAward.cpp must have exactly one "
+              "Save->Flags.Add (the award itself) — got %d"
+              % text.count("Save->Flags.Add"))
+        already = text.find("Flags.Contains(Spec->FoundFlag)")
+        added = text.find("Save->Flags.Add(Spec->FoundFlag)")
+        announced = text.find("NotifyCollectibleFound(CollectibleId)")
+        check(already >= 0 and added > already,
+              "EchoCollectibleAward.cpp must refuse an "
+              "already-found collectible before recording the flag")
+        check(added >= 0 and announced > added,
+              "EchoCollectibleAward.cpp must record the flag "
+              "before calling NotifyCollectibleFound")
+        # The per-type gates reuse the journal's rules.
+        for gate in ("IsCollectibleAvailableNow(CollectibleId)",
+                     "IsCollectibleUnlocked(CollectibleId)"):
+            check(gate in text,
+                  "EchoCollectibleAward.cpp must gate on %s" % gate)
+        check("EEchoCollectibleType::Ledger" in text
+              and "read_ledger has no gate" in text,
+              "EchoCollectibleAward.cpp must carry the Ledger "
+              "no-gate rule (read_ledger checks only already-read)")
+        # The beat check consults the generated mapping and
+        # refuses silently with no entry.
+        check("FEchoCollectibleAwardData::FindAwardedCollectible"
+              in text,
+              "EchoCollectibleAward.cpp must consult the "
+              "generated beat -> collectible mapping")
+        check("FEchoCollectiblesData::FindCollectible" in text,
+              "EchoCollectibleAward.cpp must look the id up in "
+              "the generated collectibles table")
+        # IsCollectibleFound agrees with the journal row.
+        check("GetCollectibleRow(CollectibleId).bFound" in text,
+              "EchoCollectibleAward.cpp must read found state "
+              "off the journal row's bFound")
+    if os.path.exists(jrn_cpp):
+        check("Flags.Add" not in read_text(jrn_cpp),
+              "EchoCollectiblesJournal.cpp must stay read-only "
+              "(no Flags.Add) — the award path is the only writer")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("UEchoCollectibleAward", "CollectibleAward",
+                     "GetCollectibleAward", "AwardCollectible",
+                     "AwardCollectibleForBeat", "IsCollectibleFound"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("EchoCollectibleAward.h" in text,
+              "EchoGameMode.cpp must include "
+              "EchoCollectibleAward.h")
+        journal_new = text.find(
+            "NewObject<UEchoCollectiblesJournal>")
+        award_new = text.find(
+            "NewObject<UEchoCollectibleAward>")
+        check(journal_new >= 0 and award_new > journal_new,
+              "EchoGameMode.cpp must create the award path in "
+              "BeginPlay after the journal")
+        check("CollectibleAward->Initialize(this)" in text,
+              "EchoGameMode.cpp must bind the award path to the "
+              "game mode")
+        # The beat hook: after the last director forward, before
+        # the autosave — the sprint-29 ordering rule.
+        campaign_fwd = text.find(
+            "CampaignDirector->NotifyBeatCompleted(BeatId);")
+        award_hook = text.find("AwardCollectibleForBeat(BeatId);",
+                               campaign_fwd)
+        autosave = text.find("TriggerAutosaveForBeat(BeatId);",
+                             campaign_fwd if campaign_fwd >= 0 else 0)
+        check(campaign_fwd >= 0 and award_hook > campaign_fwd
+              and autosave > award_hook,
+              "OnBeatCompleted must call AwardCollectibleForBeat "
+              "after the campaign forward and before the autosave")
+    if os.path.exists(ic_h):
+        check("IEchoCollectibleInteractable" in read_text(ic_h)
+              or "collectible" in read_text(ic_h).lower(),
+              "EchoInteractionComponent.h must document the "
+              "collectible route")
+    if os.path.exists(ic_cpp):
+        text = read_text(ic_cpp)
+        for used in ("EchoCollectibleInteractable.h",
+                     "Implements<UEchoCollectibleInteractable>",
+                     "Execute_GetCollectibleId",
+                     "GetAuthGameMode<AEchoGameMode>",
+                     "AwardCollectible(CollectibleId)"):
+            check(used in text,
+                  "EchoInteractionComponent.cpp must route "
+                  "collectibles through %s" % used)
+        # The award re-scans, like the ordinary path.
+        award_call = text.find("AwardCollectible(CollectibleId)")
+        rescan = text.find("ScanForInteractables();", award_call)
+        interact = text.find(
+            "IEchoInteractable::Execute_Interact", award_call)
+        check(award_call >= 0 and rescan >= 0
+              and (interact < 0 or rescan < interact),
+              "EchoInteractionComponent.cpp must re-scan after "
+              "a collectible award, before the ordinary path")
+
+    # The generated mapping, parsed back against the Python
+    # directors: 0 beat awards, the 10 beat flag effects
+    # accounted for, the three orphan flags pinned.
+    if os.path.exists(data_cpp):
+        text = read_text(data_cpp)
+        mapped = re.findall(
+            r"BeatAwards\.Add\(FName\(TEXT\(\"([^\"]+)\"\)\), "
+            r"FName\(TEXT\(\"([^\"]+)\"\)\)\);", text)
+        check(mapped == [],
+              "EchoCollectibleAwardData.cpp must map 0 beats "
+              "(no Python beat awards a journal collectible) — "
+              "got %r" % (mapped,))
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import anchors_beats as _AB3
+        from echo_kit import collectibles as _CX3
+        from echo_kit import historic_beats as _HB3
+        from echo_kit import hub_life as _HL3
+        from echo_kit import rivers_beats as _RB3
+        from echo_kit import systems_deep as _SD3
+        # The journal FoundFlag set, by the same six rules
+        # gen_collectibles_data.py uses.
+        _found = {}
+        _echo_lists = [_CX3.ECHOES, _HL3.HUB_ECHOES,
+                       _CX3.HUB2_ECHOES, _CX3.HUB3_ECHOES,
+                       _CX3.HUB4_ECHOES, _CX3.HUB5_ECHOES,
+                       _CX3.HUB6_ECHOES, _CX3.DEEPEN4_ECHOES,
+                       _CX3.HISTORIC_ECHOES, _CX3.DETAIL4_ECHOES]
+        for _lst in _echo_lists:
+            for _e in _lst:
+                _found["echo_%s" % _e[0]] = _e[0]
+        for _sid in _CX3.LEDGER_PAGES:
+            _found["ledger_%s" % _sid] = _sid
+        _journal_lists = [_CX3.JOURNALS, _HL3.HUB_JOURNALS,
+                          _CX3.HUB2_JOURNALS, _CX3.HUB3_JOURNALS,
+                          _CX3.HUB4_JOURNALS, _CX3.HUB5_JOURNALS,
+                          _CX3.HUB6_JOURNALS, _CX3.JOSH6_JOURNALS,
+                          _CX3.DETAIL4_JOURNALS]
+        for _lst in _journal_lists:
+            for _e in _lst:
+                _found["journal_%s" % _e[0]] = _e[0]
+        for _lst in (_CX3.ANCHOR_NOTES, _CX3.HISTORIC_NOTES):
+            for _e in _lst:
+                _found["note_%s" % _e[0]] = _e[0]
+        for _n in _SD3.JOURNAL_DEEP:
+            _found[_n["flag"]] = _n["id"]
+        for _c in _CX3.CONVERSATIONS:
+            _found["talked_%s" % _c[0]] = _c[0]
+        check(len(_found) == 273,
+              "collection path: the FoundFlag set is %d, "
+              "expected 273" % len(_found))
+        _beat_flags = []
+        for _label, _mod in (("anchors", _AB3), ("historic", _HB3),
+                             ("rivers", _RB3)):
+            _beat_ids = {b["id"] for b in _mod.BEATS}
+            for _bid, _fx in _mod.BEAT_EFFECTS.items():
+                check(_bid in _beat_ids,
+                      "collection path: %s BEAT_EFFECTS names "
+                      "unknown beat %s" % (_label, _bid))
+                if "flag" in _fx:
+                    _beat_flags.append((_bid, _fx["flag"]))
+        check(len(_beat_flags) == 10,
+              "collection path: beat flag effects are %d, "
+              "expected 10" % len(_beat_flags))
+        _mapping = [(_bid, _found[_flag]) for _bid, _flag
+                    in _beat_flags if _flag in _found]
+        check(_mapping == [],
+              "collection path: beats awarding a journal "
+              "collectible must be [] — got %r" % (_mapping,))
+        for _bid, _flag in (("A4B.4", "echo_chicago_photo"),
+                            ("H2B.7", "echo_medici_coin"),
+                            ("H5B.7", "echo_archimedes_mirror")):
+            check(dict(_beat_flags).get(_bid) == _flag,
+                  "collection path: orphan beat %s must still "
+                  "set flag %s" % (_bid, _flag))
+            check(_flag not in _found,
+                  "collection path: orphan flag %s must not be "
+                  "a journal FoundFlag" % _flag)
+        # The beat path: no beat awards a journal collectible.
+        _beat_awards = {bid: _found[flag] for bid, flag
+                        in _beat_flags if flag in _found}
+        check(_beat_awards == {},
+              "collection path: beat awards must be {} — got %r"
+              % (_beat_awards,))
+        check("A4B.4" not in _beat_awards
+              and "H2B.7" not in _beat_awards,
+              "collection path: the orphan-flag beats A4B.4 / "
+              "H2B.7 must award nothing")
+    except ImportError as exc:
+        check(False, "collection path: cannot import echo_kit "
+              "for the mapping check (%s)" % exc)
+
+    # Test hook — the award rules match the Python directors
+    # for a sample save. The sample save is the sprint-37 one
+    # (S3, chapter 13b, the same flags, completed beats =
+    # J9B.1a). The expected outcome is derived with the Python
+    # read rules (find_echo / read_ledger / read_journal /
+    # read_historic_note / read_anchor_note /
+    # conversations_for / the JOURNAL_DEEP unlock_beat); the
+    # C++ side is checked by source inspection above (the
+    # already-found refusal, the per-type gates, the mapping
+    # lookup, and the flag-then-notify order).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import collectibles as _CX4
+        from echo_kit import hub_life as _HL4
+        from echo_kit import systems_deep as _SD4
+        from echo_kit import timeline as _TL4
+        from echo_kit import game_state as _GS4
+        _state = "S3"
+        _chapter = "13b"
+        _flags = {"echo_echo_bodega_menu",
+                  "echo_echo_train_ticket",
+                  "echo_echo_paper_sheet", "ledger_S1",
+                  "journal_rivers_journal_1",
+                  "journal_rivers_journal_2",
+                  "note_historic_note_1",
+                  "note_anchor_note_a2", "fieldnote_market",
+                  "talked_dylan_bodega", "talked_charlie_wall",
+                  "trial1_complete", "anchor_a2_open",
+                  "anchor_a2_complete", "historic_h1_complete"}
+        _completed = {"J9B.1a"}
+        # id -> (type, found flag, states, unlock, unlock beat,
+        # expires), in the generated table's terms.
+        _specs = {}
+        _echoes = (_CX4.ECHOES + _HL4.HUB_ECHOES
+                   + _CX4.HUB2_ECHOES + _CX4.HUB3_ECHOES
+                   + _CX4.HUB4_ECHOES + _CX4.HUB5_ECHOES
+                   + _CX4.HUB6_ECHOES + _CX4.DEEPEN4_ECHOES
+                   + _CX4.HISTORIC_ECHOES + _CX4.DETAIL4_ECHOES)
+        for _e in _echoes:
+            _specs[_e[0]] = ("Echo", "echo_%s" % _e[0], list(_e[4]),
+                             "", "", "")
+        for _sid in _CX4.LEDGER_PAGES:
+            _specs[_sid] = ("Ledger", "ledger_%s" % _sid, [],
+                            "", "", "")
+        _journals = (_CX4.JOURNALS + _HL4.HUB_JOURNALS
+                     + _CX4.HUB2_JOURNALS + _CX4.HUB3_JOURNALS
+                     + _CX4.HUB4_JOURNALS + _CX4.HUB5_JOURNALS
+                     + _CX4.HUB6_JOURNALS + _CX4.JOSH6_JOURNALS
+                     + _CX4.DETAIL4_JOURNALS)
+        for _j in _journals:
+            _specs[_j[0]] = ("Journal", "journal_%s" % _j[0], [],
+                             _j[1], "", "")
+        for _lst in (_CX4.ANCHOR_NOTES, _CX4.HISTORIC_NOTES):
+            for _n in _lst:
+                _specs[_n[0]] = ("Journal", "note_%s" % _n[0], [],
+                                 _n[1], "", "")
+        for _n in _SD4.JOURNAL_DEEP:
+            _specs[_n["id"]] = ("FieldNote", _n["flag"], [], "",
+                                _n["unlock_beat"], "")
+        for _c in _CX4.CONVERSATIONS:
+            _specs[_c[0]] = ("Conversation",
+                             "talked_%s" % _c[0], list(_c[4]), "",
+                             "", _c[5])
+
+        def _unlocked(_unlock, _is_note):
+            if _unlock == "A1":
+                return "trial1_complete" in _flags
+            if _unlock.startswith("A"):
+                if _is_note:
+                    return ("anchor_%s_complete"
+                            % _unlock.lower()) in _flags
+                return (("anchor_%s_open" % _unlock.lower())
+                        in _flags
+                        or ("anchor_%s_complete"
+                            % _unlock.lower()) in _flags)
+            if _unlock.startswith("H"):
+                return ("historic_%s_complete"
+                        % _unlock.lower()) in _flags
+            return _GS4.CHAPTERS.index(_chapter) >= \
+                _GS4.CHAPTERS.index(_unlock)
+
+        def _award_ok(_cid):
+            _spec = _specs.get(_cid)
+            if _spec is None:
+                return False
+            _typ, _flag, _states, _unlock, _beat, _expires = _spec
+            if _flag in _flags:
+                return False
+            if _typ == "Echo":
+                return _state in _states
+            if _typ == "Ledger":
+                # read_ledger has no state gate.
+                return True
+            if _typ == "Journal":
+                return _unlocked(_unlock,
+                                 _flag.startswith("note_"))
+            if _typ == "FieldNote":
+                return _beat in _completed
+            if _typ == "Conversation":
+                return (_state in _states
+                        and _TL4.ORDER.index(_state)
+                        <= _TL4.ORDER.index(_expires))
+            return False
+
+        _expected = {
+            "echo_far_band": True,
+            "echo_bodega_menu": False,
+            "S3": True,
+            "rivers_journal_3": False,
+            "fieldnote_holdout": False,
+            "dylan_bodega": False,
+            "dylan_sewers": True,
+            "echo_chicago_photo": False,
+        }
+        for _cid, _want in _expected.items():
+            check(_award_ok(_cid) is _want,
+                  "collection path: awarding %s on the sample "
+                  "save must be %s" % (_cid, _want))
+    except ImportError as exc:
+        check(False, "collection path: cannot import echo_kit "
+              "for the sample-save test hook (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # journal split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-38", "273", "87", "10", "88", "6",
+                     "82", "echo_echo_bodega_menu",
+                     "echo_chicago_photo", "echo_medici_coin",
+                     "echo_archimedes_mirror",
+                     "AwardCollectible", "AwardCollectibleForBeat",
+                     "IsCollectibleFound", "GetCollectibleAward",
+                     "IEchoCollectibleInteractable",
+                     "GetCollectibleId",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-collection-path.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-38" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-38 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-38) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-38)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-38)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-38)" not in read_text(doc),
+              "cpp-collection-path.md must not still carry "
+              "TODO (ECHO-CODE-38)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -12501,6 +12928,7 @@ def main():
     validate_epilogue_director_classes()
     validate_quest_journal_classes()
     validate_collectibles_journal_classes()
+    validate_collection_path_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

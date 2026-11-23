@@ -177,7 +177,8 @@ run has happened yet.
   audit (code sprint 34), and the first C++ epilogue director
   (code sprint 35), and the first C++ quest journal viewer
   (code sprint 36), and the first C++ collectibles journal
-  viewer (code sprint 37); all thirty-seven
+  viewer (code sprint 37), and the first C++ collection
+  path (code sprint 38); all thirty-eight
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
