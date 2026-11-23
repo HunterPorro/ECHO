@@ -317,12 +317,23 @@ bool UEchoCombatComponent::TryNonLethalTakedown(AActor* Target)
 		{
 			if (Director->HasEnemy(EnemyPawn))
 			{
-				Director->ApplyNonLethalToEnemy(EnemyPawn);
+				// An enemy already knocked out cannot be taken
+				// down twice — the director refuses it, and the
+				// broadcast below stays silent.
+				if (Director->IsEnemyIncapacitated(EnemyPawn))
+				{
+					return false;
+				}
+				if (!Director->ApplyNonLethalToEnemy(EnemyPawn))
+				{
+					return false;
+				}
 			}
 		}
 	}
-	// The incapacitated target state itself is the AI sprint's job
-	// (TODO (ECHO-CODE-6)): this broadcast is the hook it listens to.
+	// ECHO-CODE-6: the director knocked the enemy out (it stays in
+	// the world, out of the fight). This broadcast is the hook the
+	// HUD / audio listens to.
 	OnNonLethalTakedown.Broadcast(Target);
 	return true;
 }

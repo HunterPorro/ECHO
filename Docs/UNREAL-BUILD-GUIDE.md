@@ -6,8 +6,8 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after code sprint 4 (save converter in C++ + Python):**
-85 local commits, nothing pushed via git. 1072 campaign beats (1124 in
+**Current state (Nov 22, 2026, after code sprint 5 (fail-state listener + non-lethal takedown state in C++):**
+86 local commits, nothing pushed via git. 1072 campaign beats (1124 in
 the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 263 VO beats / 527 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under

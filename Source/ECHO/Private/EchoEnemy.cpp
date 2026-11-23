@@ -39,8 +39,10 @@ float AEchoEnemy::TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent
 	AController* EventInstigator, AActor* DamageCauser)
 {
 	const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
-	if (Applied <= 0.0f || Health <= 0.0f)
+	if (Applied <= 0.0f || Health <= 0.0f || bIncapacitated)
 	{
+		// A knocked-out enemy takes no further damage: it is out
+		// of the fight, not a target to finish off.
 		return 0.0f;
 	}
 
@@ -107,6 +109,36 @@ void AEchoEnemy::SetupForEncounter(AEchoEncounterDirector* Director, int32 InEne
 	// PatrolRouteId unset = the sprint-2 behaviour: the enemy stands
 	// at its cover point and the director turns its facing toward
 	// the player when suspicious or worse.
+}
+
+void AEchoEnemy::SetIncapacitated()
+{
+	if (bIncapacitated)
+	{
+		return;
+	}
+	bIncapacitated = true;
+
+	// Stop the body: no more patrol, no more pathfinding. The
+	// controller's Tick already returns early for an incapacitated
+	// pawn, so nothing will re-issue a move.
+	if (PatrolComponent)
+	{
+		PatrolComponent->StopPatrol();
+	}
+	if (AController* Controller = GetController())
+	{
+		Controller->StopMovement();
+	}
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->StopMovementImmediately();
+	}
+	// The fall-down pose / ragdoll is an animation step for the
+	// laptop: until then the body stands where it was knocked out.
+	// Health is deliberately left as it was — the enemy was not
+	// hurt, it was knocked out.
+	UE_LOG(LogTemp, Log, TEXT("AEchoEnemy: '%s' incapacitated (non-lethal takedown)."), *GetName());
 }
 
 void AEchoEnemy::HandleDeathWithoutDirector()

@@ -6645,3 +6645,134 @@ Material Instances; run the 12 Blender scripts and import the FBX
 props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints,
 UMG save-slot screens, VO recording. Everything in "Still needs
 the laptop" from §87 still stands.
+
+## §89 — Code sprint 5: fail-state listener + non-lethal takedown state (ECHO-CODE-6 + ECHO-CODE-7, Nov 22, 2026)
+
+Hunter asked for the next coding sprint. Sprints 1–4 built the core
+module, combat, enemy AI, and the save converter; this sprint closes
+the combat loop: a takedown now knocks the enemy out in place
+instead of deleting it, and a failed encounter now replays its
+checkpoint instead of sitting in Failed state. Written and
+validator-checked, NOT compiled (no Unreal toolchain on this VM).
+Full doc: `Docs/cpp-failstate.md`.
+
+**New files:**
+- `Source/ECHO/Public/EchoFailStateListener.h` +
+  `Private/EchoFailStateListener.cpp` — `UEchoFailStateListener`, a
+  component owned by the game mode: binds every placed director's
+  `OnEncounterFailed` in BeginPlay (`BindDirector` covers a
+  runtime-spawned director), replays the checkpoint on failure
+  (`ReplayCheckpoint`: teleport the player to the encounter-start
+  position with velocity zeroed, reset + re-arm with the same
+  encounter id, count the failure, broadcast
+  `OnCheckpointReplayed`), guarded against re-entrancy
+  (`bReplaying`) and against a director that already recovered
+  (only acts while it is in Failed state). The bound handler is
+  void (the dynamic multicast delegate returns void); the bool
+  result lives in `ReplayCheckpoint`.
+- `Docs/cpp-failstate.md` — both pieces, the end-to-end flows, the
+  checkpoint semantics (encounter-start position, not the beat's
+  trigger centre), the first-compile steps, and the 12 lines to
+  check first.
+
+**Changed files:**
+- `Source/ECHO/Public/EchoEncounterDirector.h` + `Private/…cpp` —
+  checkpoint fields `CheckpointPlayerLocation` /
+  `CheckpointPlayerRotation`, recorded in `BeginEncounterById`
+  before the first wave spawns and cleared in `ResetEncounter`;
+  `ApplyNonLethalToEnemy` now knocks the enemy out (calls
+  `SetIncapacitated`, leaves Health as it was, zeroes suspicion,
+  still runs `CheckWaveCleared`) instead of destroying the actor;
+  new `IsEnemyIncapacitated(APawn*)` getter; `TriggerFailState`
+  comment updated (the listener exists now).
+- `Source/ECHO/Public/EchoEnemy.h` + `Private/EchoEnemy.cpp` —
+  `bIncapacitated`, `SetIncapacitated()` (stops the patrol
+  component and all movement, idempotent), `IsIncapacitated()`,
+  `IsAlive()` now false once knocked out (the AI controller Tick
+  already returns early for a non-alive pawn, so no controller
+  change was needed), `TakeDamage` returns 0 for an incapacitated
+  enemy. The fall-down pose / ragdoll is NOT in this sprint: the
+  body stands where it was knocked out until the animation step.
+- `Source/ECHO/Public/EchoCombatComponent.h` + `Private/…cpp` —
+  `TryNonLethalTakedown` refuses an already-incapacitated target
+  (no double takedown, no broadcast) and returns false when the
+  director refuses; TODO (ECHO-CODE-6) comments removed.
+- `Source/ECHO/Public/EchoEnemyAIController.h` — comment updated
+  (incapacitated is handled by the pawn, not the controller).
+- `Source/ECHO/Public/EchoGameMode.h` + `Private/EchoGameMode.cpp`
+  — owns `FailStateListener`, created with
+  `CreateDefaultSubobject` in the constructor so it exists before
+  any level's BeginPlay.
+- `Content/Python/echo_kit/cpp_validate.py` — new
+  `validate_failstate_classes()` (listener declarations, binding,
+  replay, re-entrancy guard, player restore; director checkpoint
+  + non-lethal path with no Destroy and Health untouched;
+  enemy incapacitated API; combat-component refusal; game-mode
+  ownership; the fail-state doc; and a closed-ticket check — no
+  TODO (ECHO-CODE-6) / (ECHO-CODE-7) may remain in Source or in
+  the combat / AI docs), wired into `main()`.
+- `Content/Python/echo_kit/echo_validate.py` — audit-13/14 pins
+  moved per precedent (85 → 86 local commits, "code sprint 4" →
+  "code sprint 5").
+- `Docs/UNREAL-BUILD-GUIDE.md` — header now 86 commits / code
+  sprint 5.
+- `Docs/cpp-module.md` — ticket list: ECHO-CODE-6 and ECHO-CODE-7
+  marked done in code sprint 5; "What is NOT in C++ yet" updated.
+- `Docs/cpp-combat.md`, `Docs/cpp-ai.md` — TODO (ECHO-CODE-6) /
+  (ECHO-CODE-7) references replaced with the done-in-sprint-5
+  pointers to `Docs/cpp-failstate.md`.
+- `Docs/cpp-save-converter.md` — "What is NOT in C++ yet" updated
+  (fail-state listener + takedown state done; only the
+  incapacitated pose / ragdoll remains open on that ticket).
+- `Docs/GROK-HANDOFF.md` — C++ paragraph now lists all five code
+  sprints and `Docs/cpp-failstate.md`.
+
+**Design notes worth remembering:**
+- The listener restores the player BEFORE re-arming the encounter,
+  and the re-arm records a NEW checkpoint from the restored
+  position — so a second failure replays from the same place, not
+  from wherever the player ran to.
+- The data-only path still works: with `EnemyClass` unset there
+  are no actors to destroy or re-spawn, but the state machine is
+  the same — the fail state broadcasts, the listener resets the
+  encounter and teleports the player, and the re-arm re-records
+  the data-only enemies at their cover points.
+- The bound handler returning void while `ReplayCheckpoint`
+  returns bool is deliberate (dynamic multicast delegates return
+  void); if UHT complains, make `ReplayCheckpoint` internal
+  instead — flagged as check-first line 1 in the doc.
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 98 patrol routes, 520 QA cases all NOT RUN
+(except 2 BLOCKED open-decision rows). C++ module now 19 headers /
+19 sources (18 sprint 1–4 + EchoFailStateListener).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new failstate section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run --all 0 failures; audit6 0 FIX / 18 notes. Brace/paren/
+bracket balance checked on all 11 touched C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-failstate.md`; PIE the two flows (walk into a sight cone
+until suspicion hits 100 — the player should teleport back to the
+encounter start and the encounter should re-arm; take an enemy down
+non-lethally — the body should stay where it fell and the wave
+should clear); push all 86 local commits from his laptop (the
+Nov 22 487 MB bundle covers only through 831bb2b — a fresh bundle
+is due after the eighth batch, on his go); play the QA cases in PIE
+(all NOT RUN); import the 108 sourced assets and create the 108
+Material Instances; run the 12 Blender scripts and import the FBX
+props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints,
+UMG save-slot screens, VO recording. Everything in "Still needs
+the laptop" from §88 still stands.

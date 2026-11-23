@@ -503,6 +503,143 @@ def validate_save_converter():
               "Docs/cpp-save-converter.md must say the C++ is NOT compiled")
 
 
+def validate_failstate_classes():
+    """Code sprint 5: the non-lethal takedown state (ECHO-CODE-6)
+    and the fail-state listener (ECHO-CODE-7).
+
+    Checks the listener class (declarations, binding, replay,
+    re-entrancy guard, player restore), the director's checkpoint
+    fields and incapacitated state (no Destroy in the non-lethal
+    path, health left alone, wave-clear still runs), the enemy
+    pawn's incapacitated API (flag, SetIncapacitated, TakeDamage
+    guard, IsAlive now false when knocked out), the combat
+    component refusing a takedown on an already-incapacitated
+    enemy, the game mode owning the listener, and the fail-state
+    doc. It also checks the two tickets are closed: no TODO
+    (ECHO-CODE-6) / (ECHO-CODE-7) may remain in Source or in the
+    combat / AI docs.
+    """
+    listener_h = os.path.join(SOURCE_DIR, "Public", "EchoFailStateListener.h")
+    listener_cpp = os.path.join(SOURCE_DIR, "Private", "EchoFailStateListener.cpp")
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    director_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterDirector.cpp")
+    enemy_h = os.path.join(SOURCE_DIR, "Public", "EchoEnemy.h")
+    enemy_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEnemy.cpp")
+    combat_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCombatComponent.cpp")
+    gamemode_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    gamemode_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+
+    for path in (listener_h, listener_cpp):
+        check(os.path.exists(path), "missing fail-state listener file %s" % path)
+
+    if os.path.exists(listener_h):
+        text = read_text(listener_h)
+        check("class ECHO_API UEchoFailStateListener" in text,
+              "EchoFailStateListener.h must declare 'class ECHO_API UEchoFailStateListener'")
+        for fn in ("BindDirector", "HandleEncounterFailed", "ReplayCheckpoint",
+                   "FindDirectorById", "RestorePlayerToCheckpoint"):
+            check(fn in text,
+                  "EchoFailStateListener.h must declare %s" % fn)
+        check("OnCheckpointReplayed" in text,
+              "EchoFailStateListener.h must declare the OnCheckpointReplayed delegate")
+        check("bReplaying" in text,
+              "EchoFailStateListener.h must guard re-entrancy with bReplaying")
+        check("FailCount" in text,
+              "EchoFailStateListener.h must expose the failure count")
+    if os.path.exists(listener_cpp):
+        text = read_text(listener_cpp)
+        check("TActorIterator<AEchoEncounterDirector>" in text,
+              "EchoFailStateListener.cpp must scan for directors in BeginPlay")
+        check("AddDynamic" in text and "HandleEncounterFailed" in text,
+              "EchoFailStateListener.cpp must bind OnEncounterFailed with AddDynamic")
+        check("TeleportTo" in text,
+              "EchoFailStateListener.cpp must teleport the player to the checkpoint")
+        check("BeginEncounterById" in text,
+              "EchoFailStateListener.cpp must re-arm the encounter with BeginEncounterById")
+        check("OnCheckpointReplayed.Broadcast" in text,
+              "EchoFailStateListener.cpp must broadcast OnCheckpointReplayed")
+
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        for field in ("CheckpointPlayerLocation", "CheckpointPlayerRotation"):
+            check(field in text,
+                  "EchoEncounterDirector.h must declare checkpoint field %s" % field)
+        check("IsEnemyIncapacitated" in text,
+              "EchoEncounterDirector.h must declare IsEnemyIncapacitated")
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        check("CheckpointPlayerLocation = PlayerCharacter->GetActorLocation()" in text,
+              "EchoEncounterDirector.cpp must record the checkpoint at encounter start")
+        nonlethal = text.split("ApplyNonLethalToEnemy", 1)
+        if len(nonlethal) == 2:
+            body = nonlethal[1].split("bool AEchoEncounterDirector::", 1)[0]
+            check("SetIncapacitated" in body,
+                  "ApplyNonLethalToEnemy must knock the enemy out via SetIncapacitated")
+            check("Destroy()" not in body,
+                  "ApplyNonLethalToEnemy must not destroy the spawned actor")
+            check("Health = 0.0f" not in body,
+                  "ApplyNonLethalToEnemy must leave Health as it was (knocked out, not hurt)")
+            check("CheckWaveCleared()" in body,
+                  "ApplyNonLethalToEnemy must still run CheckWaveCleared")
+
+    if os.path.exists(enemy_h):
+        text = read_text(enemy_h)
+        check("SetIncapacitated" in text,
+              "EchoEnemy.h must declare SetIncapacitated")
+        check("IsIncapacitated" in text,
+              "EchoEnemy.h must declare IsIncapacitated")
+        check("!bIncapacitated" in text,
+              "EchoEnemy.h IsAlive must be false once the enemy is incapacitated")
+    if os.path.exists(enemy_cpp):
+        text = read_text(enemy_cpp)
+        check("StopPatrol()" in text,
+              "EchoEnemy.cpp SetIncapacitated must stop the patrol component")
+        check("StopMovementImmediately" in text,
+              "EchoEnemy.cpp SetIncapacitated must stop movement")
+        check("bIncapacitated" in text and "return 0.0f" in text,
+              "EchoEnemy.cpp TakeDamage must refuse damage to an incapacitated enemy")
+
+    if os.path.exists(combat_cpp):
+        text = read_text(combat_cpp)
+        check("IsEnemyIncapacitated" in text,
+              "EchoCombatComponent.cpp must refuse a takedown on an already-incapacitated enemy")
+
+    if os.path.exists(gamemode_h):
+        text = read_text(gamemode_h)
+        check("FailStateListener" in text,
+              "EchoGameMode.h must own the fail-state listener")
+    if os.path.exists(gamemode_cpp):
+        text = read_text(gamemode_cpp)
+        check("CreateDefaultSubobject<UEchoFailStateListener>" in text,
+              "EchoGameMode.cpp must create the fail-state listener")
+
+    # Both tickets closed: no TODO (ECHO-CODE-6) / (ECHO-CODE-7) may
+    # remain in Source or in the combat / AI docs.
+    for path in (director_h, director_cpp, enemy_h, enemy_cpp, combat_cpp):
+        if os.path.exists(path):
+            text = read_text(path)
+            for ticket in ("ECHO-CODE-6", "ECHO-CODE-7"):
+                check(("TODO (%s)" % ticket) not in text,
+                      "%s must not still carry TODO (%s)" % (os.path.basename(path), ticket))
+    for name in ("cpp-combat.md", "cpp-ai.md"):
+        path = os.path.join(REPO_ROOT, "Docs", name)
+        if os.path.exists(path):
+            text = read_text(path)
+            for ticket in ("ECHO-CODE-6", "ECHO-CODE-7"):
+                check(("TODO (%s)" % ticket) not in text,
+                      "Docs/%s must not still carry TODO (%s)" % (name, ticket))
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-failstate.md")
+    check(os.path.exists(doc), "missing Docs/cpp-failstate.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("UEchoFailStateListener", "ECHO-CODE-6", "ECHO-CODE-7"):
+            check(name in text,
+                  "Docs/cpp-failstate.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-failstate.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -528,6 +665,7 @@ def main():
     validate_combat_classes()
     validate_ai_classes()
     validate_save_converter()
+    validate_failstate_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

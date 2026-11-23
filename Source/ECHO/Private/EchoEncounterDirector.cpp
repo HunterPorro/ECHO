@@ -91,6 +91,22 @@ bool AEchoEncounterDirector::BeginEncounterById(FName InEncounterId)
 	EncounterState = EEchoEncounterState::Active;
 	ActiveWave = 0;
 
+	// The checkpoint for this run (ECHO-CODE-7): where the player
+	// is standing right now. The fail-state listener teleports
+	// them back here if the encounter fails. Recorded before the
+	// first wave spawns, so the player is never restored into the
+	// middle of a fight that already started.
+	if (PlayerCharacter)
+	{
+		CheckpointPlayerLocation = PlayerCharacter->GetActorLocation();
+		CheckpointPlayerRotation = PlayerCharacter->GetActorRotation();
+	}
+	else
+	{
+		CheckpointPlayerLocation = FVector::ZeroVector;
+		CheckpointPlayerRotation = FRotator::ZeroRotator;
+	}
+
 	// Spider and elevator kinds spawn no enemies: the spider is a
 	// hide and the elevator is timed waves, and both stay set-piece
 	// logic in the directors until the set-piece code sprint.
@@ -130,6 +146,10 @@ void AEchoEncounterDirector::ResetEncounter()
 	EndEncounter();
 	CurrentSpec = FEchoEncounterSpec();
 	ActiveWave = 0;
+	// The checkpoint belongs to the run that just ended; the next
+	// BeginEncounterById records a fresh one.
+	CheckpointPlayerLocation = FVector::ZeroVector;
+	CheckpointPlayerRotation = FRotator::ZeroRotator;
 }
 
 void AEchoEncounterDirector::MarkBeatComplete()
@@ -216,23 +236,34 @@ bool AEchoEncounterDirector::ApplyNonLethalToEnemy(APawn* Enemy)
 		return false;
 	}
 	FEchoEnemyState& State = Enemies[Index];
-	if (!State.bAlive)
+	if (!State.bAlive || State.bIncapacitated)
 	{
 		return false;
 	}
-	// The incapacitated target state itself is a later sprint's job
-	// (TODO (ECHO-CODE-6)). For now the enemy is out of the fight and
-	// counts as cleared for its wave — never a death.
+	// ECHO-CODE-6: knocked out, not destroyed. The enemy stays in
+	// the world — SetIncapacitated stops its patrol and its
+	// movement, and the director's own loops already skip it
+	// (bAlive is false, so detection, the tick, and the wave-clear
+	// check all pass it over). Health is left as it was: the
+	// enemy was not hurt, it was knocked out. A data-only enemy
+	// (no spawned actor) is marked the same way — the state is
+	// the record, and the actor is only its body.
 	State.bAlive = false;
 	State.bIncapacitated = true;
-	State.Health = 0.0f;
-	if (State.SpawnedActor)
+	State.Suspicion = 0.0f;
+	State.AlertLevel = EEchoAlertLevel::Calm;
+	if (AEchoEnemy* EnemyPawn = Cast<AEchoEnemy>(Enemy))
 	{
-		State.SpawnedActor->Destroy();
-		State.SpawnedActor = nullptr;
+		EnemyPawn->SetIncapacitated();
 	}
 	CheckWaveCleared();
 	return true;
+}
+
+bool AEchoEncounterDirector::IsEnemyIncapacitated(APawn* Enemy) const
+{
+	const int32 Index = FindEnemyIndex(Enemy);
+	return Index != INDEX_NONE && Enemies[Index].bIncapacitated;
 }
 
 bool AEchoEncounterDirector::HasEnemy(AActor* Actor) const
@@ -650,9 +681,9 @@ void AEchoEncounterDirector::TriggerFailState()
 		return;
 	}
 	// Being seen resets the beat, never a death. This class does NOT
-	// move the player: the game mode / level Blueprint listens to
-	// OnEncounterFailed and replays the checkpoint beat
-	// (TODO (ECHO-CODE-7)).
+	// move the player: the fail-state listener (ECHO-CODE-7,
+	// UEchoFailStateListener, owned by the game mode) listens to
+	// OnEncounterFailed and replays the checkpoint beat.
 	EncounterState = EEchoEncounterState::Failed;
 	UE_LOG(LogTemp, Log,
 		TEXT("AEchoEncounterDirector: encounter '%s' failed — seen. Reset to checkpoint '%s'."),

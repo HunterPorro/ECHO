@@ -179,8 +179,10 @@ else if the first build fails:
   weapons, encounters, fairness, and the combat component. Enemy AI
   is now in C++ too (code sprint 3 — see `Docs/cpp-ai.md`): the
   enemy pawn, the patrol component, and the AI controller. The
-  fail-state listener (replay the checkpoint beat) does not exist
-  yet.
+  fail-state listener and the non-lethal takedown state are now in
+  C++ too (code sprint 5 — see `Docs/cpp-failstate.md`): the game
+  mode owns `UEchoFailStateListener`, which replays the checkpoint
+  beat, and a takedown knocks the enemy out in place.
 - AI patrols / NPC behaviour — the enemy side is now C++ (code
   sprint 3); the follow / escort / courier behaviours
   (`Follow`, `Escort`, `CourierWalk` in `patrols.py` — companions
@@ -222,9 +224,16 @@ chapter gate is not met, and never rewrites a fixed point.
   code sprint 3 (`AEchoEnemy`, `UEchoPatrolComponent`,
   `AEchoEnemyAIController`, `PatrolRouteId` on the director); the
   tool effects (flare / smoke) are still open.
-- ECHO-CODE-6: non-lethal takedown target state (incapacitated) on
-  the enemy pawn (`AEchoEncounterDirector::ApplyNonLethalToEnemy`,
-  `UEchoCombatComponent::TryNonLethalTakedown`).
-- ECHO-CODE-7: encounter fail-state listener — the game mode /
-  level Blueprint that hears `OnEncounterFailed` and replays the
-  checkpoint beat (`AEchoEncounterDirector::TriggerFailState`).
+- ECHO-CODE-6: (done in code sprint 5) non-lethal takedown target
+  state (incapacitated) on the enemy pawn — the director knocks
+  the enemy out in place instead of destroying it
+  (`AEchoEncounterDirector::ApplyNonLethalToEnemy`,
+  `AEchoEnemy::SetIncapacitated`,
+  `UEchoCombatComponent::TryNonLethalTakedown`), see
+  `Docs/cpp-failstate.md`. The fall-down pose / ragdoll is still
+  an animation step for the laptop.
+- ECHO-CODE-7: (done in code sprint 5) encounter fail-state
+  listener — `UEchoFailStateListener`, owned by the game mode,
+  hears `OnEncounterFailed` and replays the checkpoint beat
+  (teleports the player to the encounter-start position and
+  re-arms the encounter), see `Docs/cpp-failstate.md`.

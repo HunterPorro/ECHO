@@ -35,9 +35,9 @@
 //
 // What this class deliberately does NOT own: the patrol route
 // (UEchoPatrolComponent), the state machine (AEchoEnemyAIController),
-// or the incapacitated target state — ApplyNonLethalToEnemy still
-// destroys the spawned actor and the lived-in takedown state is
-// TODO (ECHO-CODE-6).
+// or the fall-down animation for a knocked-out enemy —
+// SetIncapacitated stops the body and the thinking; the pose /
+// ragdoll is an animation step for the laptop.
 
 #pragma once
 
@@ -108,7 +108,27 @@ public:
 	void SetupForEncounter(AEchoEncounterDirector* Director, int32 InEnemyIndex);
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AI")
-	bool IsAlive() const { return Health > 0.0f; }
+	bool IsAlive() const { return Health > 0.0f && !bIncapacitated; }
+
+	// -- Incapacitated (ECHO-CODE-6) ----------------------------------------
+	// Knocked out non-lethally: the enemy stays in the world, stops
+	// patrolling and stops detecting, and counts as cleared for its
+	// wave — but it is not dead (Health is left as it was) and its
+	// actor is not destroyed. The director sets this through
+	// ApplyNonLethalToEnemy; the mirror flag in FEchoEnemyState is
+	// the record the director reads.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|AI")
+	bool bIncapacitated = false;
+
+	// Knock this enemy out. Stops the patrol component and any
+	// in-progress movement, clears suspicion (the director already
+	// did), and marks the pawn so the AI controller and TakeDamage
+	// both leave it alone. Idempotent — calling it twice is safe.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|AI")
+	void SetIncapacitated();
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AI")
+	bool IsIncapacitated() const { return bIncapacitated; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AI")
 	float GetHealth() const { return Health; }

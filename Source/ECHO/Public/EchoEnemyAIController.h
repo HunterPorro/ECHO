@@ -33,9 +33,11 @@
 // Nothing else in the game reads the controller's state — the HUD
 // reads the director — so the swap is contained here.
 //
+// An incapacitated enemy (ECHO-CODE-6) never reaches this
+// controller's Tick: AEchoEnemy::IsAlive() is false once knocked
+// out, so Tick returns early and the pawn stands where it fell.
 // What this class deliberately does NOT own: detection (the
-// director), route following (the patrol component), or the
-// incapacitated target state (TODO (ECHO-CODE-6)).
+// director) or route following (the patrol component).
 
 #pragma once
 

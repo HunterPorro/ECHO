@@ -9,8 +9,8 @@
 //   - the encounter state machine: Inactive -> Active -> Cleared,
 //     or Active -> Failed. Being seen resets the beat, never a
 //     death — the fail state broadcasts OnEncounterFailed with the
-//     checkpoint beat and the game mode / level Blueprint replays
-//     it (TODO (ECHO-CODE-7): that listener does not exist yet).
+//     checkpoint beat and the fail-state listener (ECHO-CODE-7,
+//     UEchoFailStateListener, owned by the game mode) replays it.
 //   - waves: firefights spawn the first wave at cover and the next
 //     wave when the previous one is cleared. Stealth encounters
 //     spawn ONE patrolling agent (the fiction's single agent) —
@@ -31,13 +31,14 @@
 //   - fairness: the spec's own VisibleCue / WarningSeconds /
 //     EscapeRoute, exposed for the HUD. Warnings are design-time
 //     values; the QA cases verify them in PIE.
+//   - the checkpoint: the player's position and rotation at
+//     encounter start, recorded in BeginEncounterById. The
+//     fail-state listener teleports the player back to it on a
+//     failed encounter.
 //
-// What it deliberately does NOT own: the enemy pawn's
-// incapacitated target state (TODO (ECHO-CODE-6)), the fail-state
-// listener that replays the checkpoint beat (TODO (ECHO-CODE-7)),
-// tool effects on the director (TODO (ECHO-CODE-5)), and the
-// player health system (there is none yet — the fail state is a
-// reset, never a death).
+// What it deliberately does NOT own: tool effects on the director
+// (TODO (ECHO-CODE-5)), and the player health system (there is
+// none yet — the fail state is a reset, never a death).
 
 #pragma once
 
@@ -96,7 +97,13 @@ struct FEchoEnemyState
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	bool bAlive = true;
 
-	// Taken down non-lethally (ECHO-CODE-6 owns the target state).
+	// Taken down non-lethally (ECHO-CODE-6): the enemy is out of
+	// the fight and counts as cleared for its wave, but its actor
+	// stays in the world — knocked out, not destroyed. bAlive is
+	// false (the director's detection, tick, and wave-clear loops
+	// all skip it), Health is left as it was (the enemy was not
+	// hurt, it was knocked out), and the pawn's own
+	// bIncapacitated flag mirrors this one.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	bool bIncapacitated = false;
 
@@ -189,6 +196,19 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	EEchoEncounterState EncounterState = EEchoEncounterState::Inactive;
 
+	// The checkpoint for this encounter (ECHO-CODE-7): the player's
+	// position and rotation at the moment the encounter began,
+	// recorded in BeginEncounterById. The fail-state listener
+	// teleports the player back here on a failed encounter. Zero
+	// when the encounter began with no player character — the
+	// listener then re-arms the encounter without moving the
+	// player.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	FVector CheckpointPlayerLocation = FVector::ZeroVector;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	FRotator CheckpointPlayerRotation = FRotator::ZeroRotator;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	TArray<FEchoEnemyState> Enemies;
 
@@ -236,11 +256,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
 	bool ApplyDamageToEnemy(APawn* Enemy, float Damage);
 
-	// Take an enemy down without killing it. The incapacitated state
-	// itself is a later sprint's job (TODO (ECHO-CODE-6)): for now the
-	// enemy is out of the fight and counts as cleared for its wave.
+	// Take an enemy down without killing it (ECHO-CODE-6): the
+	// enemy is knocked out — it stays in the world, stops
+	// patrolling and stops detecting, and counts as cleared for
+	// its wave. Its actor is NOT destroyed. Returns false when the
+	// actor is not one of this encounter's enemies, or is already
+	// incapacitated.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
 	bool ApplyNonLethalToEnemy(APawn* Enemy);
+
+	// True when the actor is one of this encounter's enemies and
+	// is currently incapacitated (knocked out, still in the world).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	bool IsEnemyIncapacitated(APawn* Enemy) const;
 
 	// True when this director owns the actor as an enemy.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")

@@ -15,6 +15,12 @@
 //   crash the game on a bad save, just say so.
 // Playtime accrues every tick while a save is loaded, matching the
 // Python's record_playtime() on save.
+//
+// Fail state (ECHO-CODE-7): the game mode owns the
+// UEchoFailStateListener component, which binds to every encounter
+// director's OnEncounterFailed and replays the checkpoint beat.
+// Being seen resets the beat, never a death — see
+// Docs/cpp-failstate.md.
 
 #pragma once
 
@@ -24,6 +30,7 @@
 #include "EchoGameMode.generated.h"
 
 class AEchoCharacter;
+class UEchoFailStateListener;
 class UEchoSaveGame;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnTimelineStateChanged, ETimelineState, OldState, ETimelineState, NewState);
@@ -96,6 +103,14 @@ public:
 	// Fired whenever the timeline state actually changes.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Game")
 	FOnTimelineStateChanged OnTimelineStateChanged;
+
+	// The fail-state listener (ECHO-CODE-7): binds to every
+	// encounter director's OnEncounterFailed and replays the
+	// checkpoint beat on a failed encounter. Created with the game
+	// mode, so it exists before any level's BeginPlay runs. Read
+	// FailCount / LastFailedEncounterId on it for the HUD.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	TObjectPtr<UEchoFailStateListener> FailStateListener = nullptr;
 
 	// Chapter -> (map, entry state), mirroring game_state.py
 	// CHAPTER_MAP. Convenience accessor for Blueprint / level code.

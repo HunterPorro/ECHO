@@ -86,8 +86,9 @@ not uniform:
 - The encounter state machine: Inactive -> Active -> Cleared, or
   Active -> Failed. **Being seen resets the beat, never a death.**
   The fail state broadcasts `OnEncounterFailed` with the
-  checkpoint beat; the game mode / level Blueprint that replays
-  the checkpoint does not exist yet (TODO (ECHO-CODE-7)).
+  checkpoint beat; the fail-state listener owned by the game mode
+  (`UEchoFailStateListener`, code sprint 5, ECHO-CODE-7) replays
+  the checkpoint — see `Docs/cpp-failstate.md`.
 - Waves: firefights spawn the first wave at cover and the next
   wave when the previous one is cleared. Stealth encounters have
   empty waves and spawn **one** patrolling agent — the fiction's
@@ -139,8 +140,10 @@ not uniform:
 - Non-lethal takedowns: when non-lethal mode is on and the weapon
   supports it (melee only in practice — firearms refuse it), a
   melee hit within range calls the takedown path instead of dealing
-  damage. The incapacitated target state itself is a later sprint's
-  job (TODO (ECHO-CODE-6)).
+  damage. The takedown knocks the enemy out in place (code sprint
+  5, ECHO-CODE-6 — see `Docs/cpp-failstate.md`): the body stays in
+  the world, stops patrolling and detecting, and counts as cleared
+  for its wave.
 - Tools: using a tool consumes one charge and broadcasts
   `OnToolUsed`. The tool's fiction effect (a flare pulling a
   patrol toward the light, smoke dropping sight lines to 800 cm)
@@ -284,12 +287,14 @@ anything else if the first build fails:
   `Docs/cpp-ai.md`): `AEchoEnemy`, `UEchoPatrolComponent`,
   `AEchoEnemyAIController`, and the generated 98-route patrol
   table. The follow / escort / courier behaviours stay Python.
-- The encounter fail-state listener — the game mode / level
-  Blueprint that hears `OnEncounterFailed` and replays the
-  checkpoint beat (TODO (ECHO-CODE-7)).
-- The non-lethal takedown target state — the director marks the
-  enemy out of the fight; the incapacitated pose / behaviour is
-  a later sprint's job (TODO (ECHO-CODE-6)).
+- The encounter fail-state listener — the game mode owns
+  `UEchoFailStateListener`, which hears `OnEncounterFailed` and
+  replays the checkpoint beat (code sprint 5, ECHO-CODE-7 — see
+  `Docs/cpp-failstate.md`).
+- The non-lethal takedown target state — the director knocks the
+  enemy out in place; the incapacitated pose / ragdoll is still
+  an animation step for the laptop (code sprint 5, ECHO-CODE-6 —
+  see `Docs/cpp-failstate.md`).
 - Tool effects on the director (flare pulling a patrol, smoke
   dropping sight lines) — the component broadcasts `OnToolUsed`;
   the director does not listen yet (TODO (ECHO-CODE-5), the

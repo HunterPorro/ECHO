@@ -326,13 +326,14 @@ anything else if the first build fails:
 
 ## What is NOT in C++ yet
 
-- The non-lethal takedown target state — the director marks
-  the enemy out of the fight and destroys the spawned actor;
-  the lived-in incapacitated pose / behaviour is
-  TODO (ECHO-CODE-6).
-- The encounter fail-state listener — the game mode / level
-  Blueprint that hears `OnEncounterFailed` and replays the
-  checkpoint beat (TODO (ECHO-CODE-7)).
+- The non-lethal takedown target state — the director knocks
+  the enemy out in place; the incapacitated pose / ragdoll is
+  still an animation step for the laptop (code sprint 5,
+  ECHO-CODE-6 — see `Docs/cpp-failstate.md`).
+- The encounter fail-state listener — the game mode owns
+  `UEchoFailStateListener`, which hears `OnEncounterFailed` and
+  replays the checkpoint beat (code sprint 5, ECHO-CODE-7 — see
+  `Docs/cpp-failstate.md`).
 - Tool effects on the director (a flare pulling a patrol
   toward the light, smoke dropping sight lines to 800 cm) —
   the component broadcasts `OnToolUsed`; the director does not

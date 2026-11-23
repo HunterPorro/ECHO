@@ -238,11 +238,10 @@ else if the first build fails:
 
 ## What is NOT in C++ yet
 
-- The fail-state listener (ECHO-CODE-7): the game mode / level
-  Blueprint that hears `OnEncounterFailed` and replays the
-  checkpoint beat.
-- The non-lethal takedown target state (ECHO-CODE-6): the
-  incapacitated enemy.
+- The incapacitated fall-down pose / ragdoll (ECHO-CODE-6 remainder):
+  the knocked-out enemy stands where it fell until the animation
+  step. The takedown state itself is done (code sprint 5 — see
+  `Docs/cpp-failstate.md`).
 - Tool effects on the encounter director (ECHO-CODE-5, remainder):
   flare / smoke.
 - The full mantle vault (ECHO-CODE-2): detection only.

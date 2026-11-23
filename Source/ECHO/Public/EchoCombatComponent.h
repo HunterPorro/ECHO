@@ -24,9 +24,9 @@
 //   - non-lethal takedowns: when non-lethal mode is on and the
 //     weapon supports it (melee and tools — never firearms), a melee
 //     hit within range calls the takedown path instead of dealing
-//     damage. The incapacitated target state itself is a later
-//     sprint's job (TODO (ECHO-CODE-6)): for now the director marks
-//     the enemy out of the fight and broadcasts.
+//     damage. The takedown knocks the enemy out (ECHO-CODE-6):
+//     it stays in the world, stops patrolling and detecting, and
+//     counts as cleared for its wave — never a death.
 //   - tools: using a tool consumes one charge and broadcasts
 //     OnToolUsed. The tool's fiction effect (a flare pulling a
 //     patrol toward the light, smoke dropping sight lines to 800

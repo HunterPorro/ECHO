@@ -2,6 +2,7 @@
 
 #include "EchoGameMode.h"
 #include "EchoCharacter.h"
+#include "EchoFailStateListener.h"
 #include "EchoSaveGame.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -13,6 +14,11 @@ AEchoGameMode::AEchoGameMode()
 	// character stays in the project as a fallback until this class
 	// is proven in PIE (see Docs/cpp-module.md).
 	DefaultPawnClass = AEchoCharacter::StaticClass();
+
+	// The fail-state listener (ECHO-CODE-7): a component on the
+	// game mode, so it exists before any level's BeginPlay and can
+	// bind to every placed encounter director in its own BeginPlay.
+	FailStateListener = CreateDefaultSubobject<UEchoFailStateListener>(TEXT("FailStateListener"));
 }
 
 void AEchoGameMode::BeginPlay()
