@@ -139,12 +139,13 @@ run has happened yet.
   AI (code sprint 3), the save converter (code sprint 4), the
   fail-state listener + non-lethal takedown state (code sprint 5),
   the full mantle vault + Timeline Sight (code sprint 6), and the
-  beat-level time-travel gate + headache recovery (code sprint 7);
-  all seven are written and validator-checked,
+  beat-level time-travel gate + headache recovery (code sprint 7),
+  and tool effects + companion behaviours (code sprint 8);
+  all eight are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
-  `Docs/cpp-failstate.md`, `Docs/cpp-movement.md`, and
-  `Docs/cpp-timetravel.md` before
+  `Docs/cpp-failstate.md`, `Docs/cpp-movement.md`,
+  `Docs/cpp-timetravel.md`, and `Docs/cpp-tools-companions.md` before
   touching them. Blueprints are binary: edit them in the editor,
   do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run

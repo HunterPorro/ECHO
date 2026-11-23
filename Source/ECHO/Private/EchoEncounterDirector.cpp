@@ -28,6 +28,18 @@ void AEchoEncounterDirector::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	// Smoke clouds expire on their own clock, even when the
+	// encounter is not active — a cloud popped just before the
+	// encounter cleared does not linger into the next one.
+	for (int32 i = ActiveSmokeClouds.Num() - 1; i >= 0; --i)
+	{
+		ActiveSmokeClouds[i].RemainingSeconds -= DeltaTime;
+		if (ActiveSmokeClouds[i].RemainingSeconds <= 0.0f)
+		{
+			ActiveSmokeClouds.RemoveAt(i);
+		}
+	}
+
 	if (EncounterState != EEchoEncounterState::Active)
 	{
 		return;
@@ -146,6 +158,9 @@ void AEchoEncounterDirector::ResetEncounter()
 	EndEncounter();
 	CurrentSpec = FEchoEncounterSpec();
 	ActiveWave = 0;
+	// The smoke clears with the encounter; the next
+	// BeginEncounterById starts with clean air.
+	ActiveSmokeClouds.Empty();
 	// The checkpoint belongs to the run that just ended; the next
 	// BeginEncounterById records a fresh one.
 	CheckpointPlayerLocation = FVector::ZeroVector;
@@ -200,6 +215,89 @@ bool AEchoEncounterDirector::ReportNoise(float Amount, FVector Location)
 		}
 	}
 	return bHeard;
+}
+
+// -- Tool effects (code sprint 8, ECHO-CODE-5) ---------------------------
+int32 AEchoEncounterDirector::ApplyFlare(FVector Location)
+{
+	if (EncounterState != EEchoEncounterState::Active)
+	{
+		return 0;
+	}
+	int32 Pulled = 0;
+	for (int32 Index = 0; Index < Enemies.Num(); ++Index)
+	{
+		FEchoEnemyState& Enemy = Enemies[Index];
+		if (!Enemy.bAlive || Enemy.WaveIndex != ActiveWave || !Enemy.bPositionKnown)
+		{
+			continue;
+		}
+		// The flare only pulls a patrol that can see the light:
+		// inside the tool's own range (1500 cm).
+		if (FVector::Dist(Enemy.Location, Location) > EchoCombat::FlareRangeCm)
+		{
+			continue;
+		}
+		// Raise suspicion to the Suspicious floor (30) and no
+		// further — the patrol walks to the light to investigate,
+		// it does not go hunting. ApplyNoiseToEnemy sets the
+		// stimulus location and recomputes the level without ever
+		// lowering it; a zero amount still sets the stimulus, so
+		// an already-suspicious enemy is still pulled.
+		const float Raise = FMath::Max(0.0f, EchoCombat::FlareSuspicionFloor - Enemy.Suspicion);
+		ApplyNoiseToEnemy(Index, Raise, Location);
+		++Pulled;
+		if (EncounterState != EEchoEncounterState::Active)
+		{
+			// A flare never reaches Hunting on its own (the floor
+			// is 30), but stop the loop if the encounter failed
+			// for another reason mid-call.
+			break;
+		}
+	}
+	return Pulled;
+}
+
+bool AEchoEncounterDirector::ApplySmoke(FVector Location, float DurationSeconds)
+{
+	if (EncounterState != EEchoEncounterState::Active)
+	{
+		return false;
+	}
+	FEchoSmokeCloud Cloud;
+	Cloud.Location = Location;
+	Cloud.RadiusCm = EchoCombat::SmokeRadiusCm;
+	Cloud.SightRangeCm = EchoCombat::SmokeSightRangeCm;
+	Cloud.RemainingSeconds = FMath::Max(0.0f, DurationSeconds);
+	ActiveSmokeClouds.Add(Cloud);
+	return true;
+}
+
+bool AEchoEncounterDirector::IsLocationInSmoke(FVector Location) const
+{
+	for (const FEchoSmokeCloud& Cloud : ActiveSmokeClouds)
+	{
+		if (FVector::Dist2D(Cloud.Location, Location) <= Cloud.RadiusCm)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+float AEchoEncounterDirector::GetEffectiveSightRange(const FEchoEnemyState& Enemy) const
+{
+	const float Range = FEchoDifficulty::GetEffectiveDetectionRange(
+		Difficulty, CurrentSpec.DetectionRangeCm);
+	// Smoke caps sight lines that start or end inside a cloud.
+	// The player hiding in smoke, or an enemy standing in it,
+	// can only be seen out to 800 cm. Hearing is untouched —
+	// the noise checks use the plain difficulty range.
+	if (IsLocationInSmoke(GetPlayerLocation()) || IsLocationInSmoke(Enemy.Location))
+	{
+		return FMath::Min(Range, EchoCombat::SmokeSightRangeCm);
+	}
+	return Range;
 }
 
 bool AEchoEncounterDirector::ApplyDamageToEnemy(APawn* Enemy, float Damage)
@@ -563,8 +661,9 @@ bool AEchoEncounterDirector::CanEnemySeePlayer(const FEchoEnemyState& Enemy) con
 	}
 
 	const FVector PlayerLocation = GetPlayerLocation();
-	const float Range = FEchoDifficulty::GetEffectiveDetectionRange(
-		Difficulty, CurrentSpec.DetectionRangeCm);
+	// Smoke caps the sight range (code sprint 8): a sight line
+	// starting or ending inside a cloud only reaches 800 cm.
+	const float Range = GetEffectiveSightRange(Enemy);
 	if (FVector::Dist(Enemy.Location, PlayerLocation) > Range)
 	{
 		return false;

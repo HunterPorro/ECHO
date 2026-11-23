@@ -244,11 +244,17 @@ chapter gate is not met, and never rewrites a fixed point.
 - ECHO-CODE-4: (done in code sprint 4) Python JSON save <-> C++
   USaveGame converter — `save_convert.py` + `UEchoSaveLoader`,
   see `Docs/cpp-save-converter.md`.
-- ECHO-CODE-5: enemy AI pawn class + patrol movement + tool effects
-  on the encounter director. The pawn and the patrols are done in
-  code sprint 3 (`AEchoEnemy`, `UEchoPatrolComponent`,
-  `AEchoEnemyAIController`, `PatrolRouteId` on the director); the
-  tool effects (flare / smoke) are still open.
+- ECHO-CODE-5: (done in code sprints 3 + 8) enemy AI pawn class +
+  patrol movement + tool effects on the encounter director. The
+  pawn and the patrols are done in code sprint 3 (`AEchoEnemy`,
+  `UEchoPatrolComponent`, `AEchoEnemyAIController`,
+  `PatrolRouteId` on the director); the tool effects (flare /
+  smoke / flashlight / binoculars / lockpick) and the companion
+  behaviours (follow / escort / courier) are done in code
+  sprint 8 (`AEchoEncounterDirector::ApplyFlare` /
+  `ApplySmoke`, `UEchoCombatComponent::UseTool` dispatch,
+  `UEchoCompanionComponent`), see
+  `Docs/cpp-tools-companions.md`.
 - ECHO-CODE-6: (done in code sprint 5) non-lethal takedown target
   state (incapacitated) on the enemy pawn — the director knocks
   the enemy out in place instead of destroying it

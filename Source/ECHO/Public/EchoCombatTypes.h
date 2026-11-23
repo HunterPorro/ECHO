@@ -58,6 +58,50 @@ namespace EchoCombat
 	// comes from the enemy pawn class (AEchoEnemy, code sprint 3)
 	// when EnemyClass is set.
 	constexpr float ApproxCapsuleHalfHeight = 88.0f;
+
+	// --- Tool effects (weapons.py, verbatim unless flagged) ----------
+	// Smoke: popping a canister drops every sight line in the room
+	// to 800 cm (weapons.py smoke_canister note). The radius the
+	// cloud covers is the tool's own range, also 800 cm.
+	constexpr float SmokeSightRangeCm = 800.0f;
+	constexpr float SmokeRadiusCm = 800.0f;
+	// How long one smoke cloud lasts. DESIGN VALUE — the Python
+	// directors give no duration; the fiction is "for the
+	// crossing", so 20 s covers a crossing with margin and then
+	// clears. Flagged in Docs/cpp-tools-companions.md.
+	constexpr float SmokeDurationSeconds = 20.0f;
+	// Flare: firing one pulls a patrol toward the light
+	// (weapons.py flare_gun note). The flare lands as far as the
+	// tool's range, 1500 cm, and pulls enemies inside that range.
+	constexpr float FlareRangeCm = 1500.0f;
+	// A flare raises an enemy's suspicion to at least the
+	// Suspicious threshold (30), so the AI controller walks to
+	// the light to investigate. It never lowers suspicion.
+	constexpr float FlareSuspicionFloor = 30.0f;
+	// Binoculars: read a patrol route from 30 m out (weapons.py
+	// binoculars note — range 3000 cm).
+	constexpr float BinocularRangeCm = 3000.0f;
+	// Lockpick: a locked door is a 3 s hold instead of a dead end
+	// (weapons.py lockpick_set note).
+	constexpr float LockpickSeconds = 3.0f;
+
+	// --- Companion behaviours (patrols.py, verbatim) ------------------
+	// Trial 1 companions walking to a beat mark.
+	constexpr float CompanionFollowSpeed = 220.0f;
+	// The medic follows the player; faster than walk, slower than run.
+	constexpr float CompanionEscortSpeed = 180.0f;
+	// The courier walks his route; the player walks at 165, so they
+	// can keep up.
+	constexpr float CompanionCourierSpeed = 120.0f;
+	// Follow stops this far from the leader (FOLLOW_STOP_DIST).
+	constexpr float CompanionFollowStopDistance = 300.0f;
+	// Escort stops this close to the player (Escort default).
+	constexpr float CompanionEscortStopDistance = 250.0f;
+	// Further than this, the escort stops and waits (ESCORT_MAX_DIST).
+	constexpr float CompanionEscortMaxDistance = 1200.0f;
+	// Further than this behind, the courier waits at the next
+	// waypoint (COURIER_WAIT_DIST).
+	constexpr float CompanionCourierWaitDistance = 1500.0f;
 }
 
 // Difficulty modes (difficulty.py MODES). "standard" is an alias for
@@ -91,6 +135,36 @@ enum class EEchoPatrolMode : uint8
 	Loop UMETA(DisplayName = "Loop"),
 	PingPong UMETA(DisplayName = "Ping-pong"),
 	Once UMETA(DisplayName = "Once")
+};
+
+// Companion modes (patrols.py: Follow / Escort / CourierWalk).
+// Follow walks toward a moving leader and stops inside stop_dist
+// (Trial 1 companions Tyler/John walking to their beat marks).
+// Escort follows the player and waits when the player gets too
+// far away (the medic). Courier walks a route in order and waits
+// at the next waypoint when the player falls too far behind (the
+// courier's bodega -> yard -> service door run).
+UENUM(BlueprintType)
+enum class EEchoCompanionMode : uint8
+{
+	Follow UMETA(DisplayName = "Follow"),
+	Escort UMETA(DisplayName = "Escort"),
+	Courier UMETA(DisplayName = "Courier")
+};
+
+// Companion runtime status, read by the HUD and the quest
+// director. Waiting means the companion stopped for the player
+// (escort past max_dist, courier past wait_dist); WithYou means
+// the escort is close beside the player; Finished means a courier
+// reached the last waypoint of its route.
+UENUM(BlueprintType)
+enum class EEchoCompanionStatus : uint8
+{
+	Idle UMETA(DisplayName = "Idle"),
+	Following UMETA(DisplayName = "Following"),
+	Waiting UMETA(DisplayName = "Waiting"),
+	WithYou UMETA(DisplayName = "With you"),
+	Finished UMETA(DisplayName = "Finished")
 };
 
 // Encounter kinds (the "kind" field of every ENCOUNTERS entry).

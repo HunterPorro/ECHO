@@ -36,9 +36,11 @@
 //     fail-state listener teleports the player back to it on a
 //     failed encounter.
 //
-// What it deliberately does NOT own: tool effects on the director
-// (TODO (ECHO-CODE-5)), and the player health system (there is
-// none yet — the fail state is a reset, never a death).
+// What it deliberately does NOT own: the player health system
+// (there is none yet — the fail state is a reset, never a death).
+// Tool effects live here since code sprint 8 (ECHO-CODE-5):
+// flares pull patrols, smoke caps sight lines — both through the
+// director, never around it.
 
 #pragma once
 
@@ -131,6 +133,35 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnEncounterCleared, FName, Encounte
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEncounterWaveCleared, FName, EncounterId, int32, WaveIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnEnemyAlertChanged, int32, EnemyIndex, EEchoAlertLevel, NewLevel);
 
+// One smoke cloud (code sprint 8, ECHO-CODE-5): a popped smoke
+// canister. While it lasts, every sight line that starts or ends
+// inside it is capped at SmokeSightRangeCm (800 cm — weapons.py
+// smoke_canister note: "drops every sight line in the room to
+// 800 cm for the crossing"). The cloud covers its own range
+// (SmokeRadiusCm, also 800 cm) around its centre and expires
+// after SmokeDurationSeconds.
+USTRUCT(BlueprintType)
+struct FEchoSmokeCloud
+{
+	GENERATED_BODY()
+
+	// Where the canister popped, in world space.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	FVector Location = FVector::ZeroVector;
+
+	// The cloud's radius in cm (the tool's range, 800).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	float RadiusCm = EchoCombat::SmokeRadiusCm;
+
+	// Sight lines inside the cloud are capped at this range, in cm.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	float SightRangeCm = EchoCombat::SmokeSightRangeCm;
+
+	// Seconds until the cloud clears.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	float RemainingSeconds = EchoCombat::SmokeDurationSeconds;
+};
+
 UCLASS()
 class ECHO_API AEchoEncounterDirector : public AActor
 {
@@ -212,6 +243,12 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	TArray<FEchoEnemyState> Enemies;
 
+	// Active smoke clouds (code sprint 8): popped canisters that
+	// have not expired yet. Expired in Tick, cleared in
+	// ResetEncounter.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	TArray<FEchoSmokeCloud> ActiveSmokeClouds;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	int32 ActiveWave = 0;
 
@@ -250,6 +287,45 @@ public:
 	// suspicion. Returns true when any enemy heard it.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
 	bool ReportNoise(float Amount, FVector Location);
+
+	// -- Tool effects (code sprint 8, ECHO-CODE-5) -------------------------
+	// A fired flare (weapons.py flare_gun: "pulls a patrol toward
+	// the light and away from Josh, for one crossing"). Every
+	// living enemy within FlareRangeCm (1500) of the flare has
+	// its suspicion raised to at least the Suspicious threshold
+	// (30) and its last stimulus set to the flare — so the AI
+	// controller walks there to investigate instead of watching
+	// the player. Returns how many enemies were pulled. Never
+	// lowers suspicion, never pushes an enemy to Hunting on its
+	// own (30 is Suspicious, not 100).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
+	int32 ApplyFlare(FVector Location);
+
+	// A popped smoke canister (weapons.py smoke_canister: "drops
+	// every sight line in the room to 800 cm for the crossing").
+	// Adds a cloud at Location that lasts DurationSeconds
+	// (SmokeDurationSeconds, 20 s, is a design value — the Python
+	// directors give no duration). Returns false when the
+	// encounter is not active; the cloud still expires on its own
+	// when the encounter ends.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
+	bool ApplySmoke(FVector Location, float DurationSeconds = EchoCombat::SmokeDurationSeconds);
+
+	// True when the location is inside any active smoke cloud.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	bool IsLocationInSmoke(FVector Location) const;
+
+	// The sight range one enemy gets right now: the
+	// difficulty-scaled spec range, capped at SmokeSightRangeCm
+	// (800) when the player or the enemy is inside a smoke
+	// cloud. Smoke never touches hearing — the noise range checks
+	// in Tick and ReportNoise use the plain difficulty range.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	float GetEffectiveSightRange(const FEchoEnemyState& Enemy) const;
+
+	// The smoke clouds currently active (for the HUD / FX).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	TArray<FEchoSmokeCloud> GetActiveSmokeClouds() const { return ActiveSmokeClouds; }
 
 	// Damage a spawned enemy. Returns false when the actor is not one
 	// of this encounter's enemies. A dead wave advances the fight.

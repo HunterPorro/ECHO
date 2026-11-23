@@ -145,10 +145,13 @@ not uniform:
   the world, stops patrolling and detecting, and counts as cleared
   for its wave.
 - Tools: using a tool consumes one charge and broadcasts
-  `OnToolUsed`. The tool's fiction effect (a flare pulling a
-  patrol toward the light, smoke dropping sight lines to 800 cm)
-  is director / AI wiring, not implemented here
-  (TODO (ECHO-CODE-5)).
+  `OnToolUsed`, then applies the tool's fiction effect through
+  the director (code sprint 8, ECHO-CODE-5 remainder — see
+  `Docs/cpp-tools-companions.md`): a flare pulls a patrol
+  toward the light, smoke drops sight lines to 800 cm, the
+  flashlight reveals patrol routes to the HUD, binoculars spot
+  the nearest patrol route, and the lockpick opens a locked
+  door after a 3 s hold.
 
 ### AEchoCharacter wiring (sprint 2)
 - `CombatComponent` created in the constructor; `AttackAction`
@@ -296,9 +299,10 @@ anything else if the first build fails:
   an animation step for the laptop (code sprint 5, ECHO-CODE-6 —
   see `Docs/cpp-failstate.md`).
 - Tool effects on the director (flare pulling a patrol, smoke
-  dropping sight lines) — the component broadcasts `OnToolUsed`;
-  the director does not listen yet (TODO (ECHO-CODE-5), the
-  remaining part of that ticket).
+  dropping sight lines) — done in code sprint 8 (ECHO-CODE-5
+  remainder — see `Docs/cpp-tools-companions.md`): the
+  component dispatches by tool id and the director applies
+  the effect.
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation beyond

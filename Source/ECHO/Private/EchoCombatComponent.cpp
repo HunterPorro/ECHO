@@ -3,6 +3,7 @@
 #include "EchoCombatComponent.h"
 #include "EchoCharacter.h"
 #include "EchoEncounterDirector.h"
+#include "EchoInteractionComponent.h"
 #include "EchoWeapon.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -344,20 +345,206 @@ bool UEchoCombatComponent::UseTool()
 	{
 		return false;
 	}
+	const FName ToolId = EquippedWeapon->WeaponData.WeaponId;
+
+	// Dispatch by registry id (weapons.py kind "tool": five tools).
+	// The effect runs first: a tool that cannot act (no patrol in
+	// binocular range, no locked door focused, a lockpick already
+	// running) spends no charge and starts no cooldown.
+	bool bActed = false;
+	if (ToolId == FName(TEXT("flare_gun")))
+	{
+		bActed = UseFlare();
+	}
+	else if (ToolId == FName(TEXT("smoke_canister")))
+	{
+		bActed = UseSmoke();
+	}
+	else if (ToolId == FName(TEXT("flashlight")))
+	{
+		bActed = UseFlashlight();
+	}
+	else if (ToolId == FName(TEXT("binoculars")))
+	{
+		bActed = UseBinoculars();
+	}
+	else if (ToolId == FName(TEXT("lockpick_set")))
+	{
+		bActed = UseLockpick();
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoCombatComponent: tool '%s' has no effect — add it to UseTool, do not silently ignore it."),
+			*ToolId.ToString());
+		return false;
+	}
+	if (!bActed)
+	{
+		return false;
+	}
+	// Spend one charge (infinite tools spend nothing — Fire()
+	// returns true and leaves the count alone) and broadcast.
 	if (!EquippedWeapon->Fire())
 	{
 		return false;
 	}
-	// The tool's fiction effect (a flare pulling a patrol toward the
-	// light, smoke dropping sight lines to 800 cm) is director / AI
-	// wiring, not implemented here — the broadcast is the hook.
-	// TODO (ECHO-CODE-5): tool effects on the encounter director.
-	OnToolUsed.Broadcast(EquippedWeapon->WeaponData.WeaponId);
+	OnToolUsed.Broadcast(ToolId);
 	bAttackOnCooldown = true;
 	GetWorld()->GetTimerManager().SetTimer(AttackCooldownHandle, this,
 		&UEchoCombatComponent::ClearCooldown,
 		EquippedWeapon->FireIntervalSeconds, false);
 	return true;
+}
+
+bool UEchoCombatComponent::UseFlare()
+{
+	// The flare lands a full tool's range ahead of the player
+	// (weapons.py flare_gun range 1500 cm) and pulls every patrol
+	// in range toward the light, through the director. With no
+	// active encounter the flare still burns — the charge is
+	// spent, there is just no patrol to pull.
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return false;
+	}
+	const FVector FlareLocation = Owner->GetActorLocation()
+		+ Owner->GetActorForwardVector() * EchoCombat::FlareRangeCm;
+	if (AEchoEncounterDirector* Director = FindActiveDirector())
+	{
+		Director->ApplyFlare(FlareLocation);
+	}
+	return true;
+}
+
+bool UEchoCombatComponent::UseSmoke()
+{
+	// The canister pops at the player's feet and drops every
+	// sight line in the room to 800 cm for the crossing
+	// (weapons.py smoke_canister). With no active encounter the
+	// smoke still pops — the charge is spent, there is just no
+	// sight line to shorten.
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return false;
+	}
+	if (AEchoEncounterDirector* Director = FindActiveDirector())
+	{
+		Director->ApplySmoke(Owner->GetActorLocation());
+	}
+	return true;
+}
+
+bool UEchoCombatComponent::UseFlashlight()
+{
+	// The beam lights dark corners so Josh can read patrol routes
+	// (weapons.py flashlight). The light itself is a HUD /
+	// Blueprint effect — this toggles the flag it reads. It never
+	// runs out and never deals damage.
+	bFlashlightOn = !bFlashlightOn;
+	OnFlashlightToggled.Broadcast(bFlashlightOn);
+	return true;
+}
+
+bool UEchoCombatComponent::UseBinoculars()
+{
+	// The lenses let Josh read a patrol route from 30 m out
+	// (weapons.py binoculars, range 3000 cm): the nearest living
+	// enemy inside that range, and the route id its encounter is
+	// running. No patrol in range means no read — the tool does
+	// not act and spends nothing.
+	AEchoEncounterDirector* Director = FindActiveDirector();
+	if (!Director)
+	{
+		return false;
+	}
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return false;
+	}
+	const FVector OwnerLocation = Owner->GetActorLocation();
+	const FEchoEnemyState* Nearest = nullptr;
+	float NearestDistSq = EchoCombat::BinocularRangeCm * EchoCombat::BinocularRangeCm;
+	for (const FEchoEnemyState& Enemy : Director->Enemies)
+	{
+		if (!Enemy.bAlive || !Enemy.bPositionKnown)
+		{
+			continue;
+		}
+		const float DistSq = FVector::DistSquared(Enemy.Location, OwnerLocation);
+		if (DistSq < NearestDistSq)
+		{
+			NearestDistSq = DistSq;
+			Nearest = &Enemy;
+		}
+	}
+	if (!Nearest)
+	{
+		return false;
+	}
+	OnRouteSpotted.Broadcast(Director->PatrolRouteId, Nearest->Location);
+	return true;
+}
+
+bool UEchoCombatComponent::UseLockpick()
+{
+	// The picks open a locked sewer grate or service door, so a
+	// locked door is a 3 s hold instead of a dead end (weapons.py
+	// lockpick_set). The target is whatever the interaction
+	// component is focused on right now; with nothing focused
+	// there is nothing to pick. The door itself opens when the
+	// hold finishes — the quest / interaction director listens
+	// to OnLockpickComplete, this component never opens anything.
+	if (bLockpicking)
+	{
+		return false;
+	}
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		return false;
+	}
+	UEchoInteractionComponent* Interaction = Owner->FindComponentByClass<UEchoInteractionComponent>();
+	if (!Interaction)
+	{
+		return false;
+	}
+	AActor* Target = Interaction->GetFocusedInteractable();
+	if (!Target)
+	{
+		return false;
+	}
+	LockpickTarget = Target;
+	bLockpicking = true;
+	GetWorld()->GetTimerManager().SetTimer(LockpickTimerHandle, this,
+		&UEchoCombatComponent::CompleteLockpick,
+		EchoCombat::LockpickSeconds, false);
+	return true;
+}
+
+void UEchoCombatComponent::CompleteLockpick()
+{
+	bLockpicking = false;
+	AActor* Target = LockpickTarget;
+	LockpickTarget = nullptr;
+	OnLockpickComplete.Broadcast(Target);
+}
+
+void UEchoCombatComponent::CancelLockpick()
+{
+	if (!bLockpicking)
+	{
+		return;
+	}
+	bLockpicking = false;
+	LockpickTarget = nullptr;
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(LockpickTimerHandle);
+	}
 }
 
 AEchoEncounterDirector* UEchoCombatComponent::FindActiveDirector() const

@@ -7005,3 +7005,146 @@ and create the 108 Material Instances; run the 12 Blender scripts
 and import the FBX props; MetaHumans, Echo car mesh, weapon meshes,
 NPC Blueprints, UMG save-slot screens, VO recording. Everything in
 "Still needs the laptop" from §90 still stands.
+
+## §92 — Code sprint 8: tool effects + companion behaviours (ECHO-CODE-5 remainder, Nov 22, 2026)
+
+**Tree state found:** clean at HEAD `a8d5382` (88 total commits), exactly
+as briefed. No work in progress.
+
+**What was built (commit `8560d52`, 89 total commits, local only, no push):**
+the ECHO-CODE-5 remainder in real C++ — the five tools now act on
+encounters through the director, and the follow / escort / courier
+behaviours from `patrols.py` now run as a real component:
+
+- **Tool effects on the director** (`EchoEncounterDirector.h/.cpp`) —
+  `FEchoSmokeCloud` (location, radius 800, sight cap 800,
+  remaining seconds); `ApplyFlare(Location)` raises every living
+  enemy within 1500 cm to at least suspicion 30 (Suspicious) and
+  sets its last stimulus to the flare, so the AI controller walks
+  to the light to investigate — never lowers suspicion, never
+  pushes to Hunting on its own; `ApplySmoke(Location,
+  DurationSeconds = 20 s)` adds a cloud; `IsLocationInSmoke`
+  and `GetEffectiveSightRange` cap sight at 800 cm when the
+  player or the enemy is inside a cloud, wired into
+  `CanEnemySeePlayer`. Smoke never touches hearing — the noise
+  range checks keep the plain difficulty range. Clouds expire
+  in Tick (which runs even when the encounter is not active)
+  and clear in `ResetEncounter`.
+- **Tool dispatch** (`EchoCombatComponent.h/.cpp`) — `UseTool`
+  dispatches by registry id: flare_gun (lands a full 1500 cm
+  ahead), smoke_canister (pops at the player's feet),
+  flashlight (toggles `bFlashlightOn`, `OnFlashlightToggled` —
+  the beam is a HUD hook), binoculars (nearest living enemy
+  within 3000 cm through the active director,
+  `OnRouteSpotted` with the encounter's `PatrolRouteId` and
+  the enemy's location; no patrol in range = no act, no
+  charge), lockpick_set (3 s hold on the interaction
+  component's focused interactable, `OnLockpickComplete` with
+  the captured target; `CancelLockpick` stops a running hold).
+  A tool that cannot act spends no charge and starts no
+  cooldown; an unknown tool id logs a warning. Includes the
+  new `EchoInteractionComponent.h` include for the lockpick
+  target.
+- **`UEchoCompanionComponent`** (`EchoCompanionComponent.h/.cpp`)
+  — one component, three modes, mirroring `patrols.py`
+  Follow / Escort / CourierWalk: Follow walks to a moving
+  leader and stops inside 300 cm; Escort follows the player
+  and waits past 1200 cm (`OnCompanionWaiting` — the quest
+  director warns the player), WithYou inside 250 cm; Courier
+  walks `COURIER_ROUTE` (bodega -> yard -> service door) in
+  "once" mode and waits at the next waypoint when the player
+  falls more than 1500 cm behind, `OnRouteFinished` at the
+  last waypoint. Speeds 220 / 180 / 120 cm/s, applied to the
+  owner's movement component on start. `GetCourierRoute()` /
+  `GetMedicRoute()` return the two patrols.py routes verbatim.
+  Movement through the owner's AI controller (MoveToLocation,
+  re-path every 0.5 s for a moving leader), arrival polled by
+  distance + idle status after a 0.25 s grace — the patrol
+  component's choice. Leader defaults to the player pawn.
+- **Shared types** (`EchoCombatTypes.h`) — tool constants
+  (smoke sight/radius 800, smoke duration 20 s, flare range
+  1500, flare suspicion floor 30, binocular range 3000,
+  lockpick 3 s) and companion constants (speeds / distances,
+  all patrols.py verbatim) in the `EchoCombat` namespace, plus
+  `EEchoCompanionMode` (Follow / Escort / Courier) and
+  `EEchoCompanionStatus` (Idle / Following / Waiting / WithYou
+  / Finished).
+- **Docs:** `Docs/cpp-tools-companions.md` (both pieces, the
+  end-to-end flows, 12 lines to check first);
+  `Docs/cpp-module.md` (ECHO-CODE-5 marked done);
+  `Docs/cpp-combat.md` and `Docs/cpp-ai.md` (tool /
+  companion TODOs replaced with done notes);
+  `Docs/UNREAL-BUILD-GUIDE.md` header (89 commits / code
+  sprint 8) and `Docs/GROK-HANDOFF.md` (all eight code
+  sprints). Audit pins moved per precedent (88 -> 89, "code
+  sprint 7" -> "code sprint 8").
+- **`cpp_validate.py`** gains `validate_tools_companions_classes()`
+  (constants, director smoke/flare, combat dispatch + delegates
+  + lockpick target, companion modes/routes/status delegates,
+  the doc, and the closed-ticket check — no TODO
+  (ECHO-CODE-5) may remain in Source or the combat / AI docs).
+
+**Design notes worth remembering:**
+- The flare reuses `ApplyNoiseToEnemy` with a raise of
+  `max(0, 30 - suspicion)`: the stimulus location and the
+  never-lower level rule come free, and a zero raise still sets
+  the stimulus, so an already-suspicious enemy is still pulled
+  to the light.
+- Smoke duration 20 s is a design value, not a Python mirror:
+  the Python directors give no duration, and the fiction is
+  "for the crossing". Twenty seconds covers a crossing with
+  margin and then clears; the number is a tuning call, flagged
+  in the doc.
+- Discrepancy found while reading the Python: the smoke
+  canister's own note (`weapons.py`) says sight drops to
+  **800 cm**, but the J13.2 smoke-waypoint notes
+  (`combat_deep2.py`, `combat_deep3.py`) say **1800 cm**. The
+  director uses 800 cm — the tool's own definition wins, and
+  the deepening notes read as stale design notes for that
+  beat's smoke. Reconcile in the Python if the beat is meant
+  to be thicker smoke; the C++ follows the tool.
+- The lockpick's target is captured at the start of the hold
+  and broadcast at the end: if the player walks away the hold
+  still completes on the captured door unless something calls
+  `CancelLockpick` — movement cancellation is a later polish,
+  flagged in the doc.
+- Binoculars need an active director with a living enemy in
+  range; outside an encounter they do nothing, by design —
+  "read a patrol route" needs a patrol.
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 encounters,
+14 weapons, 98 patrol routes, 520 QA cases all NOT RUN (except 2
+BLOCKED open-decision rows). C++ module now 20 headers / 20
+sources (one new component).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new tools-companions section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run --all 0 failures; audit6 0 FIX / 18 notes (pre-existing
+notes only). Brace/paren/bracket balance checked on all touched
+C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-tools-companions.md`; PIE the tool flows (flare pulls a
+patrol to the light; smoke caps sight at 800 cm; binoculars spot
+a route id; lockpick completes after 3 s on a focused door) and
+the companion flows (courier walks bodega -> yard -> service
+door and waits past 1500 cm; escort waits past 1200 cm and the
+quest director warns); push all 89 local commits from his laptop
+(the Nov 22 487 MB bundle covers only through `831bb2b` — a
+fresh bundle is due after the eighth batch, on his go); play the
+QA cases in PIE (all NOT RUN); import the 108 sourced assets
+and create the 108 Material Instances; run the 12 Blender scripts
+and import the FBX props; MetaHumans, Echo car mesh, weapon meshes,
+NPC Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §91 still stands.

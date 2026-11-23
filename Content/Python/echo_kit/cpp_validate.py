@@ -894,6 +894,140 @@ def validate_timetravel_classes():
               "Docs/cpp-timetravel.md must say the C++ is NOT compiled")
 
 
+def validate_tools_companions_classes():
+    """Code sprint 8: tool effects on the encounter director and
+    companion behaviours (ECHO-CODE-5 remainder).
+
+    Checks the director's smoke clouds (struct, expiry, sight
+    cap) and flare (suspicion floor, stimulus, range), the
+    combat component's tool dispatch (all five registry tools,
+    charge spent only when the tool acts, new delegates,
+    lockpick channel), the companion component (three modes,
+    patrols.py defaults, mirrored courier / medic routes,
+    status delegates), and the doc. It also checks the ticket
+    is closed: no TODO (ECHO-CODE-5) may remain in Source or in
+    the combat / AI docs.
+    """
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    director_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterDirector.cpp")
+    combat_h = os.path.join(SOURCE_DIR, "Public", "EchoCombatComponent.h")
+    combat_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCombatComponent.cpp")
+    companion_h = os.path.join(SOURCE_DIR, "Public", "EchoCompanionComponent.h")
+    companion_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCompanionComponent.cpp")
+    types_h = os.path.join(SOURCE_DIR, "Public", "EchoCombatTypes.h")
+
+    for path in (companion_h, companion_cpp):
+        check(os.path.exists(path), "missing companion component file %s" % path)
+
+    if os.path.exists(types_h):
+        text = read_text(types_h)
+        for name in ("SmokeSightRangeCm", "SmokeRadiusCm", "SmokeDurationSeconds",
+                     "FlareRangeCm", "FlareSuspicionFloor", "BinocularRangeCm",
+                     "LockpickSeconds", "CompanionFollowSpeed", "CompanionEscortSpeed",
+                     "CompanionCourierSpeed", "CompanionFollowStopDistance",
+                     "CompanionEscortStopDistance", "CompanionEscortMaxDistance",
+                     "CompanionCourierWaitDistance"):
+            check(name in text,
+                  "EchoCombatTypes.h must define the constant %s" % name)
+        check("enum class EEchoCompanionMode" in text,
+              "EchoCombatTypes.h must declare EEchoCompanionMode")
+        check("enum class EEchoCompanionStatus" in text,
+              "EchoCombatTypes.h must declare EEchoCompanionStatus")
+
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        check("struct FEchoSmokeCloud" in text,
+              "EchoEncounterDirector.h must declare FEchoSmokeCloud")
+        for fn in ("ApplyFlare", "ApplySmoke", "IsLocationInSmoke",
+                   "GetEffectiveSightRange", "GetActiveSmokeClouds"):
+            check(fn in text,
+                  "EchoEncounterDirector.h must declare %s" % fn)
+        check("ActiveSmokeClouds" in text,
+              "EchoEncounterDirector.h must hold the active smoke clouds")
+        check("TODO (ECHO-CODE-5)" not in text,
+              "EchoEncounterDirector.h must not still carry TODO (ECHO-CODE-5)")
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        check("RemainingSeconds -= DeltaTime" in text,
+              "EchoEncounterDirector.cpp must expire smoke clouds in Tick")
+        check("FlareSuspicionFloor" in text,
+              "EchoEncounterDirector.cpp must raise suspicion to the flare floor")
+        check("GetEffectiveSightRange(Enemy)" in text,
+              "EchoEncounterDirector.cpp must use GetEffectiveSightRange in the sight check")
+        check("ActiveSmokeClouds.Empty()" in text,
+              "EchoEncounterDirector.cpp must clear smoke clouds in ResetEncounter")
+
+    if os.path.exists(combat_h):
+        text = read_text(combat_h)
+        for fn in ("UseFlare", "UseSmoke", "UseFlashlight", "UseBinoculars",
+                   "UseLockpick", "CompleteLockpick", "CancelLockpick"):
+            check(fn in text,
+                  "EchoCombatComponent.h must declare %s" % fn)
+        for name in ("OnFlashlightToggled", "OnRouteSpotted", "OnLockpickComplete",
+                     "bFlashlightOn", "bLockpicking", "LockpickTimerHandle"):
+            check(name in text,
+                  "EchoCombatComponent.h must declare %s" % name)
+    if os.path.exists(combat_cpp):
+        text = read_text(combat_cpp)
+        for tool in ("flare_gun", "smoke_canister", "flashlight",
+                     "binoculars", "lockpick_set"):
+            check(tool in text,
+                  "EchoCombatComponent.cpp must dispatch the tool %s" % tool)
+        check("TODO (ECHO-CODE-5)" not in text,
+              "EchoCombatComponent.cpp must not still carry TODO (ECHO-CODE-5)")
+        check("GetFocusedInteractable" in text,
+              "EchoCombatComponent.cpp must take the lockpick target from the interaction component")
+        check("BinocularRangeCm" in text,
+              "EchoCombatComponent.cpp must bound binocular spotting by BinocularRangeCm")
+
+    if os.path.exists(companion_h):
+        text = read_text(companion_h)
+        check("class ECHO_API UEchoCompanionComponent" in text,
+              "EchoCompanionComponent.h must declare 'class ECHO_API UEchoCompanionComponent'")
+        for fn in ("SetMode", "StartCompanion", "StopCompanion",
+                   "GetCourierRoute", "GetMedicRoute"):
+            check(fn in text,
+                  "EchoCompanionComponent.h must declare %s" % fn)
+        for name in ("OnCompanionWaiting", "OnCompanionFollowing",
+                     "OnCompanionWithYou", "OnRouteFinished"):
+            check(name in text,
+                  "EchoCompanionComponent.h must declare the delegate %s" % name)
+    if os.path.exists(companion_cpp):
+        text = read_text(companion_cpp)
+        for value in ("-1800.0f, 1200.0f, 120.0f", "-2200.0f, 1500.0f, 120.0f",
+                      "-2000.0f, -500.0f, 120.0f"):
+            check(value in text,
+                  "EchoCompanionComponent.cpp must mirror the patrols.py route waypoint %s" % value)
+        check("MaxWalkSpeed = Speed" in text,
+              "EchoCompanionComponent.cpp must apply Speed to the owner's movement component")
+
+    # The ticket is closed: no TODO (ECHO-CODE-5) anywhere in
+    # Source or in the combat / AI docs.
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if not (name.endswith(".h") or name.endswith(".cpp")):
+                continue
+            path = os.path.join(dirpath, name)
+            check("TODO (ECHO-CODE-5)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-5)" % name)
+    for doc_name in ("cpp-combat.md", "cpp-ai.md"):
+        doc = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(doc):
+            check("TODO (ECHO-CODE-5)" not in read_text(doc),
+                  "Docs/%s must not still carry TODO (ECHO-CODE-5)" % doc_name)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-tools-companions.md")
+    check(os.path.exists(doc), "missing Docs/cpp-tools-companions.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-5", "flare_gun", "smoke_canister", "flashlight",
+                     "binoculars", "lockpick_set", "Follow", "Escort", "Courier"):
+            check(name in text,
+                  "Docs/cpp-tools-companions.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-tools-companions.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -922,6 +1056,7 @@ def main():
     validate_failstate_classes()
     validate_movement_classes()
     validate_timetravel_classes()
+    validate_tools_companions_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

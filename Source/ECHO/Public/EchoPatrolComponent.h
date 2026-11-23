@@ -22,7 +22,8 @@
 // detection (the encounter director is the single source of truth
 // for suspicion). The follow / escort / courier behaviours in
 // patrols.py (Follow, Escort, CourierWalk — companions and the
-// courier, not enemies) stay Python until a later code sprint.
+// courier, not enemies) live in UEchoCompanionComponent since
+// code sprint 8 (Docs/cpp-tools-companions.md).
 
 #pragma once
 

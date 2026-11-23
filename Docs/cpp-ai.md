@@ -336,12 +336,13 @@ anything else if the first build fails:
   `Docs/cpp-failstate.md`).
 - Tool effects on the director (a flare pulling a patrol
   toward the light, smoke dropping sight lines to 800 cm) —
-  the component broadcasts `OnToolUsed`; the director does not
-  listen yet (TODO (ECHO-CODE-5), the remaining part of that
-  ticket — the pawn and the patrols are done in this sprint).
+  done in code sprint 8 (ECHO-CODE-5 remainder — see
+  `Docs/cpp-tools-companions.md`).
 - The follow / escort / courier behaviours (`Follow`,
   `Escort`, `CourierWalk` in patrols.py — companions and the
-  courier, not enemies) — still Python.
+  courier, not enemies) — done in code sprint 8 as
+  `UEchoCompanionComponent` (see
+  `Docs/cpp-tools-companions.md`).
 - Cinematics / set pieces / camera rails — still Python
   directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).

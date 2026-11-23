@@ -28,10 +28,13 @@
 //     it stays in the world, stops patrolling and detecting, and
 //     counts as cleared for its wave — never a death.
 //   - tools: using a tool consumes one charge and broadcasts
-//     OnToolUsed. The tool's fiction effect (a flare pulling a
-//     patrol toward the light, smoke dropping sight lines to 800
-//     cm) is director / AI wiring, not implemented here — flagged
-//     in Docs/cpp-combat.md.
+//     OnToolUsed, then applies the tool's fiction effect through
+//     the encounter director (code sprint 8, ECHO-CODE-5): a flare
+//     pulls a patrol toward the light, smoke drops sight lines to
+//     800 cm, the flashlight reveals patrol routes to the HUD,
+//     binoculars spot the nearest patrol route, and the lockpick
+//     opens a locked door after a 3 s hold. See
+//     Docs/cpp-tools-companions.md. A tool still deals 0 damage.
 //
 // What it deliberately does NOT own: the firing animation, muzzle /
 // tracer / impact effects, and sound (laptop steps); enemy AI
@@ -54,6 +57,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponEquipped, FName, WeaponId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnWeaponFired, FName, WeaponId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnToolUsed, FName, WeaponId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnNonLethalTakedown, AActor*, Target);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bOn);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRouteSpotted, FName, RouteId, FVector, EnemyLocation);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLockpickComplete, AActor*, Target);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class ECHO_API UEchoCombatComponent : public UActorComponent
@@ -85,6 +91,16 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	bool bAttackOnCooldown = false;
 
+	// Flashlight state (code sprint 8): true while the beam is on.
+	// The light itself is a HUD / Blueprint effect — the flag is
+	// the hook it reads to reveal patrol routes.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	bool bFlashlightOn = false;
+
+	// True while a lockpick channel is running (3 s hold).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	bool bLockpicking = false;
+
 	// -- Events ------------------------------------------------------------------
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
 	FOnWeaponEquipped OnWeaponEquipped;
@@ -97,6 +113,23 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
 	FOnNonLethalTakedown OnNonLethalTakedown;
+
+	// The flashlight was switched on or off (the beam reveals
+	// patrol routes to the HUD while it is on).
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
+	FOnFlashlightToggled OnFlashlightToggled;
+
+	// Binoculars read a patrol route from 30 m out: the route id
+	// of the nearest patrolling enemy's encounter, and where that
+	// enemy is. NAME_None / ZeroVector when no patrol is in range.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
+	FOnRouteSpotted OnRouteSpotted;
+
+	// A 3 s lockpick hold finished on a locked door. The quest /
+	// interaction director listens to this and opens the door —
+	// this component never opens anything itself.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
+	FOnLockpickComplete OnLockpickComplete;
 
 	// -- Equip ---------------------------------------------------------------------
 	// Spawn and attach a weapon from the registry. Returns false for
@@ -129,6 +162,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
 	bool SetNonLethalMode(bool bEnabled);
 
+	// True while the flashlight beam is on.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	bool IsFlashlightOn() const { return bFlashlightOn; }
+
+	// Cancel a running lockpick channel (the player moved, or the
+	// target stopped being focused). No-op when not lockpicking.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
+	void CancelLockpick();
+
 	// -- Noise ---------------------------------------------------------------------------
 	// Report a noise event to the active encounter director, if any.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
@@ -149,8 +191,23 @@ protected:
 	// false when there is no valid target or the weapon cannot do it.
 	bool TryNonLethalTakedown(AActor* Target);
 
-	// Use the equipped tool (consume one charge, broadcast).
+	// Use the equipped tool (consume one charge, broadcast, apply
+	// the tool's effect through the encounter director).
 	bool UseTool();
+
+	// One tool's effect, dispatched from UseTool by registry id.
+	// Each goes through the encounter director (or a HUD delegate)
+	// — never around it. Returns false when the tool cannot act
+	// (no flare target in range, no patrol in binocular range, no
+	// locked door focused, or a lockpick already running).
+	bool UseFlare();
+	bool UseSmoke();
+	bool UseFlashlight();
+	bool UseBinoculars();
+	bool UseLockpick();
+
+	// The lockpick channel finished: broadcast the captured target.
+	void CompleteLockpick();
 
 	// The active encounter director in this world, if any.
 	AEchoEncounterDirector* FindActiveDirector() const;
@@ -158,4 +215,8 @@ protected:
 	void ClearCooldown();
 
 	FTimerHandle AttackCooldownHandle;
+
+	// The lockpick channel's timer, and the door it will open.
+	FTimerHandle LockpickTimerHandle;
+	TObjectPtr<AActor> LockpickTarget = nullptr;
 };
