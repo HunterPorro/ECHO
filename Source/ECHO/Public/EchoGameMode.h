@@ -55,6 +55,7 @@ class ATimeTravelManager;
 class UEchoAudioDirector;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
+class UEchoQuestJournal;
 class UEchoSaveGame;
 class UEchoSaveMenu;
 
@@ -325,6 +326,21 @@ public:
 	// read the tracker (quest name + current stage text).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	AEchoQuestDirector* GetQuestDirector();
+
+	// The quest journal viewer, owned by the placed quest
+	// director (code sprint 36, ECHO-CODE-36): the full quest
+	// list with per-quest status, current stage, objectives
+	// with done / not-done state, rewards, and the scrip
+	// balance. Read-only — it never changes quest state. Null
+	// when no quest director is placed (the level never placed
+	// one) or before the director's BeginPlay creates it. Level
+	// code and the HUD read the journal through here; the
+	// journal itself lives ON the quest director (not as a
+	// separate placed actor), so this finder scans for the
+	// director first, the same TActorIterator pattern as
+	// GetQuestDirector.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
+	UEchoQuestJournal* GetQuestJournal();
 
 	// -- Historic chapters (ECHO-CODE-26) ---------------------------------
 	// The game mode is the entry point level code calls: it finds

@@ -3,8 +3,8 @@
 > Superseded by audit 4 (`Docs/cpp-compile-readiness-4.md`, code
 > sprint 34). The pins in the "Current state" line below, the §1.1
 > file count, and the §5 table header were refreshed in sprint 34
-> to the audit-4 tree, and again in sprint 35 to the sprint-35
-> tree (116 total commits, 63 headers / 63 sources, 126 C++
+> to the audit-4 tree, and again in sprints 35–36 to the sprint-36
+> tree (117 total commits, 64 headers / 64 sources, 128 C++
 > files), so the validators keep pinning the live tree; the §3
 > per-sprint status text is the audit-3-time record and was left
 > untouched.
@@ -26,8 +26,8 @@ module (it supersedes `Docs/cpp-beat-hook-audit2.md` §4; that doc and
 `Docs/cpp-compile-readiness.md` stay as the sprint-22 and sprint-19
 records).
 
-**Current state:** 116 total commits (115 Cooper + Hunter's initial
-repo commit), tree clean, `Source/ECHO/` 63 headers / 63 sources.
+**Current state:** 117 total commits (116 Cooper + Hunter's initial
+repo commit), tree clean, `Source/ECHO/` 64 headers / 64 sources.
 No gameplay counts changed (audit + one wiring fix, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
 encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
@@ -110,7 +110,7 @@ re-run against the current tree:
   every `.cpp` includes its own header first, no forward-declared
   type is used by value, every delegate broadcast matches its
   declaration's arg count, every `AddDynamic` / `RemoveDynamic`
-  binding names a declared `UFUNCTION`, and all 126 C++ files
+  binding names a declared `UFUNCTION`, and all 128 C++ files
   balance at 0. The reverse direction (own-class definitions with
   no header declaration) was checked separately: 0 mismatches.
 
@@ -811,7 +811,7 @@ ULightComponent>, float>` private member on the audio director
 
 ## 5. Per-file findings table
 
-63 headers / 63 sources. "Fwd" = forward-declared types in that
+64 headers / 64 sources. "Fwd" = forward-declared types in that
 header (the module-wide pattern — see §4 #4 for the `TMap` subset
 that is actually risky). "New" = added in sprints 23–28.
 "Changed" = touched by sprints 23–28. Everything not listed here

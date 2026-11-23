@@ -21,6 +21,7 @@
 #include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
 #include "EchoQuestDirector.h"
+#include "EchoQuestJournal.h"
 #include "EchoHistoricDirector.h"
 #include "EchoTrialsDirector.h"
 #include "EchoSaveGame.h"
@@ -617,6 +618,131 @@ FString AEchoHUD::GetQuestTrackerStageText() const
 	return CachedQuestDirector ? CachedQuestDirector->GetCurrentStageObjective() : FString();
 }
 
+// -- Quest journal (code sprint 36) -------------------------------------
+
+UEchoQuestJournal* AEchoHUD::GetQuestJournal() const
+{
+	return CachedQuestDirector ? CachedQuestDirector->GetQuestJournal() : nullptr;
+}
+
+bool AEchoHUD::OpenQuestJournal()
+{
+	if (!GetQuestJournal())
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoHUD: cannot open the quest journal — no quest director is placed in the level."));
+		return false;
+	}
+	if (bQuestJournalOpen)
+	{
+		return false;
+	}
+	bQuestJournalOpen = true;
+	OnQuestJournalOpened();
+	return true;
+}
+
+bool AEchoHUD::CloseQuestJournal()
+{
+	if (!bQuestJournalOpen)
+	{
+		return false;
+	}
+	bQuestJournalOpen = false;
+	OnQuestJournalClosed();
+	return true;
+}
+
+TArray<FEchoQuestJournalRow> AEchoHUD::GetQuestJournalRows() const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetJournalRows();
+	}
+	return TArray<FEchoQuestJournalRow>();
+}
+
+TArray<FEchoQuestJournalRow> AEchoHUD::GetQuestJournalRowsForChain(FName Chain) const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetJournalRowsForChain(Chain);
+	}
+	return TArray<FEchoQuestJournalRow>();
+}
+
+TArray<FEchoQuestJournalRow> AEchoHUD::GetQuestJournalRowsForStatus(EEchoQuestStatus Status) const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetJournalRowsForStatus(Status);
+	}
+	return TArray<FEchoQuestJournalRow>();
+}
+
+TArray<FEchoQuestJournalRow> AEchoHUD::GetQuestJournalRowsFiltered(FName ChainFilter, EEchoQuestJournalStatusFilter StatusFilter) const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetJournalRowsFiltered(ChainFilter, StatusFilter);
+	}
+	return TArray<FEchoQuestJournalRow>();
+}
+
+TArray<FEchoQuestJournalRow> AEchoHUD::GetErasedQuestJournalRows() const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetErasedQuestRows();
+	}
+	return TArray<FEchoQuestJournalRow>();
+}
+
+FEchoQuestJournalRow AEchoHUD::GetQuestJournalRow(FName QuestId) const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetQuestRow(QuestId);
+	}
+	return FEchoQuestJournalRow();
+}
+
+int32 AEchoHUD::GetQuestJournalScripBalance() const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetScripBalance();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetQuestJournalFarTrust() const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetFarTrust();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetQuestJournalTotalCount() const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetTotalQuestCount();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetQuestJournalCountForStatus(EEchoQuestStatus Status) const
+{
+	if (UEchoQuestJournal* Journal = GetQuestJournal())
+	{
+		return Journal->GetQuestCountForStatus(Status);
+	}
+	return 0;
+}
+
 // -- Historic progress (code sprint 26) ---------------------------------
 
 FName AEchoHUD::GetHistoricProgressChapterId() const
@@ -995,30 +1121,35 @@ void AEchoHUD::HandleQuestAccepted(FName QuestId)
 {
 	OnQuestAccepted(QuestId);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+	OnQuestJournalChanged();
 }
 
 void AEchoHUD::HandleQuestStageAdvanced(FName QuestId, FName BeatId)
 {
 	OnQuestStageAdvanced(QuestId, BeatId);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+	OnQuestJournalChanged();
 }
 
 void AEchoHUD::HandleQuestCompleted(FName QuestId, int32 FarTrust, int32 ScripPaid)
 {
 	OnQuestCompleted(QuestId, FarTrust, ScripPaid);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+	OnQuestJournalChanged();
 }
 
 void AEchoHUD::HandleQuestErased(FName QuestId, ETimelineState FromState, ETimelineState ToState)
 {
 	OnQuestErased(QuestId, FromState, ToState);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+	OnQuestJournalChanged();
 }
 
 void AEchoHUD::HandleQuestFailed(FName QuestId, FString Reason)
 {
 	OnQuestFailed(QuestId, Reason);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+	OnQuestJournalChanged();
 }
 
 void AEchoHUD::HandleAnchorListChanged()

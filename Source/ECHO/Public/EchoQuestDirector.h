@@ -49,6 +49,14 @@
 //     to the game mode's OnBeatCompleted (sprint 21/22), which
 //     marks the save and fires the autosave check. A failed
 //     (abandoned) quest reports nothing.
+//   - the journal viewer (code sprint 36): the UEchoQuestJournal
+//     owned by this director (created in BeginPlay), the read-only
+//     full quest list — statuses, stages, objectives with done /
+//     not-done state, rewards, scrip balance — for the WBP_Journal
+//     screen. It reads everything through this director (the
+//     table, GetQuestStatus, GetQuestStageIndex, the save) and
+//     changes nothing; the HUD forwards its lists and fires
+//     OnQuestJournalChanged on this director's delegates.
 //
 // What it deliberately does NOT own:
 //   - the beat gameplay itself: a stage beat is completed by
@@ -91,6 +99,7 @@
 #include "EchoQuestDirector.generated.h"
 
 class AEchoGameMode;
+class UEchoQuestJournal;
 class UEchoSaveGame;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnQuestAccepted, FName, QuestId);
@@ -213,6 +222,37 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	FString GetActiveQuestName() const;
 
+	// The quest journal viewer owned by this director (code
+	// sprint 36, ECHO-CODE-36): the full quest list with
+	// per-quest status, current stage, objectives with done /
+	// not-done state, rewards, and the scrip balance — read-only,
+	// it never changes quest state. Created in BeginPlay and
+	// bound to this director; nullptr before BeginPlay. The HUD
+	// and the game mode read the journal through here — the
+	// journal lives ON the director (not as a separate placed
+	// actor), because it reads everything through the director
+	// and there is exactly one quest director per level.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
+	UEchoQuestJournal* GetQuestJournal() const { return QuestJournal; }
+
+	// The first uncompleted beat index of a quest's chain on the
+	// save — the C++ mirror of quest_beats.next_beat /
+	// historic_beats.next_beat, for ANY quest, not just the
+	// active one (GetCurrentStageIndex covers the active quest
+	// only). -1 when every beat is complete (the quest is done),
+	// when the quest is unknown, or when no save is loaded. The
+	// quest journal reads the stage off this — it never derives
+	// the stage itself.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
+	int32 GetQuestStageIndex(FName QuestId) const;
+
+	// The game mode's current save, or nullptr when the level
+	// runs the template game mode (no save). Plain C++ accessor
+	// over FindSaveGame — the quest journal's only way to read
+	// the save (its per-stage done flags, the scrip balance,
+	// the FAR trust, the ErasedLog order).
+	UEchoSaveGame* GetSaveGame() const { return FindSaveGame(); }
+
 	// Fired when a quest is accepted: the quest id. The HUD
 	// forwards this as its own OnQuestAccepted event.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Quest")
@@ -277,6 +317,14 @@ protected:
 	void HandleTimelineStateChanged(ETimelineState OldState, ETimelineState NewState);
 
 private:
+	// The quest journal viewer (code sprint 36): created in
+	// BeginPlay with this director as Outer and bound to it.
+	// A UPROPERTY so the garbage collector keeps it alive with
+	// the director. Read-only — it never accepts, advances,
+	// fails, or erases a quest, and never writes to the save.
+	UPROPERTY()
+	TObjectPtr<UEchoQuestJournal> QuestJournal = nullptr;
+
 	// The active quest id, or NAME_None. Runtime state only —
 	// the Python quest_runtime STATE["active"] is runtime-only
 	// too; a reload re-derives the stage from CompletedBeats,

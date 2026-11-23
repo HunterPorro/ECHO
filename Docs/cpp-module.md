@@ -662,6 +662,30 @@ chapter gate is not met, and never rewrites a fixed point.
   headers/sources, the build guide 115 -> 116 commits, the Grok
   handoff thirty-four -> thirty-five). See
   `Docs/cpp-epilogue-director.md`.
+- ECHO-CODE-36: (done in code sprint 36) the first C++ quest
+  journal viewer: `UEchoQuestJournal` (owned by the quest
+  director, created in `BeginPlay` before `AutoActivate()`) reads
+  the full 97-quest list with per-quest status, current stage +
+  stage text, objectives with done / not-done state, rewards, and
+  the scrip balance off the director's generated table
+  (`FEchoQuestData`) + `GetQuestStatus` + the new
+  `GetQuestStageIndex(FName)` + the save (`CompletedBeats`,
+  `Scrip`, `GetFarTrust()`, `ErasedLog`) — read-only, it never
+  changes quest state and invents no second event system (the HUD
+  fires `OnQuestJournalChanged` on the director's five delegates);
+  the filters are by chain (Side Labs 7 / FAR 13 / World 37 /
+  Historic 40), by status, the combined filter, and the erased
+  list in `ErasedLog` order; the game mode gains
+  `GetQuestJournal()` (the `TActorIterator` finder) and the HUD
+  gains the journal hook (`OpenQuestJournal` / `CloseQuestJournal`
+  / `IsQuestJournalOpen`, the filtered-list getters, and
+  `OnQuestJournalOpened` / `OnQuestJournalClosed` /
+  `OnQuestJournalChanged`). The stale pins refreshed (audit 3's +
+  audit 4's docs 116 -> 117 commits / 63 -> 64 headers/sources,
+  the build guide 116 -> 117 commits, the Grok handoff
+  thirty-five -> thirty-six, `echo_validate.py`'s build-guide
+  pins 116 -> 117 / sprint 35 -> 36). See
+  `Docs/cpp-quest-journal.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

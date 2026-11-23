@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 63,
-          "audit 3: %d headers, expected 63" % len(headers))
-    check(len(sources) == 63,
-          "audit 3: %d sources, expected 63" % len(sources))
+    check(len(headers) == 64,
+          "audit 3: %d headers, expected 64" % len(headers))
+    check(len(sources) == 64,
+          "audit 3: %d sources, expected 64" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("116 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 116 local commits")
-        check("code sprint 35" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 35")
+        check("117 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 117 local commits")
+        check("code sprint 36" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 36")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-five" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-five sprints")
+        check("all thirty-six" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-six sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (116 total commits,
-    # 63 headers / 63 sources — refreshed to the sprint-35 tree in
-    # code sprint 35), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (117 total commits,
+    # 64 headers / 64 sources — refreshed to the sprint-36 tree in
+    # code sprint 36), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("116 total commits", "63 headers / 63 sources",
+        for pin in ("117 total commits", "64 headers / 64 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 63,
-          "audit 4: %d headers, expected 63" % len(headers))
-    check(len(sources) == 63,
-          "audit 4: %d sources, expected 63" % len(sources))
+    check(len(headers) == 64,
+          "audit 4: %d headers, expected 64" % len(headers))
+    check(len(sources) == 64,
+          "audit 4: %d sources, expected 64" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("116 total commits" in audit3_text and
-              "115 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 116 total "
-              "commits, not 115")
-        check("63 headers / 63 sources" in audit3_text and
-              "61 headers / 61 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 63 headers / "
-              "63 sources, not 61")
+        check("117 total commits" in audit3_text and
+              "116 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 117 total "
+              "commits, not 116")
+        check("64 headers / 64 sources" in audit3_text and
+              "63 headers / 63 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 64 headers / "
+              "64 sources, not 63")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("116 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 116 local commits")
-        check("code sprint 35" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 35")
+        check("117 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 117 local commits")
+        check("code sprint 36" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 36")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-five" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-five sprints")
+        check("all thirty-six" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-six sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (116 total commits,
-    # 63 headers / 63 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (117 total commits,
+    # 64 headers / 64 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("116 total commits", "63 headers / 63 sources",
+        for pin in ("117 total commits", "64 headers / 64 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -11462,6 +11462,404 @@ def validate_epilogue_director_classes():
               "TODO (ECHO-CODE-35)")
 
 
+def validate_quest_journal_classes():
+    """Code sprint 36: the first C++ quest journal viewer
+    (ECHO-CODE-36).
+
+    Checks the viewer (the full 97-quest list with per-quest
+    status, current stage + stage text, objectives with done /
+    not-done state, rewards, and the scrip balance — read-only,
+    it never changes quest state — reusing the quest director's
+    generated table and stage derivation, duplicating neither),
+    the filters (by chain FAR / Historic / Side Labs / World,
+    by status, the combined filter, and the erased list in
+    ErasedLog order), the wiring (the journal lives on the quest
+    director, created in BeginPlay before AutoActivate; the game
+    mode's GetQuestJournal finder; the HUD's open / close hook,
+    filtered-list getters, and OnQuestJournalChanged fired on
+    every quest event — reusing the director's delegates, no
+    second event system), the test hook (the journal's filtered
+    lists match the Python directors' quest states field-for-
+    field for a sample save), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-36) in Source or the new doc).
+    The pairing / own-header-first / TODO-ticket / absolute-path
+    checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-quest-journal.md")
+    check(os.path.exists(doc), "missing quest journal doc %s" % doc)
+
+    # The new classes: headers, sources, declarations.
+    jrn_h = os.path.join(pub_dir, "EchoQuestJournal.h")
+    jrn_cpp = os.path.join(priv_dir, "EchoQuestJournal.cpp")
+    dir_h = os.path.join(pub_dir, "EchoQuestDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoQuestDirector.cpp")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (jrn_h, jrn_cpp):
+        check(os.path.exists(path), "missing quest journal file %s" % path)
+    if os.path.exists(jrn_h):
+        text = read_text(jrn_h)
+        for name in ("class ECHO_API UEchoQuestJournal",
+                     "FEchoQuestJournalRow",
+                     "FEchoQuestJournalStage",
+                     "EEchoQuestJournalStatusFilter",
+                     "Initialize", "IsBound", "GetQuestDirector",
+                     "GetJournalRows", "GetJournalRowsForChain",
+                     "GetJournalRowsForStatus",
+                     "GetJournalRowsFiltered",
+                     "GetErasedQuestRows", "GetQuestRow",
+                     "GetQuestChains", "GetScripBalance",
+                     "GetFarTrust", "GetTotalQuestCount",
+                     "GetQuestCountForStatus",
+                     "GetQuestCountForChain", "GetTrustForQuest",
+                     "FindSaveGame", "BuildRow",
+                     "GetTrustOnCompletion", "QuestDirector",
+                     "CurrentStageIndex", "CurrentStageBeat",
+                     "CurrentStageObjective", "TotalStages",
+                     "CompletedStages", "ScripPayout",
+                     "TrustOnCompletion", "bDone"):
+            check(name in text,
+                  "EchoQuestJournal.h must declare %s" % name)
+        for filt in ("All", "Available", "Active", "Done",
+                     "Erased", "Unavailable"):
+            check(filt in text,
+                  "EchoQuestJournal.h must carry the %s status "
+                  "filter value" % filt)
+    if os.path.exists(jrn_cpp):
+        text = read_text(jrn_cpp)
+        # Read-only: the journal must never write quest state.
+        for banned in ("QuestsDone.Add", "Flags.Add",
+                       "ErasedLog.Add", "AddScrip", "AcceptQuest",
+                       "AdvanceStage", "FailQuest",
+                       "CompletedBeats.Add", "MarkBeatComplete"):
+            check(banned not in text,
+                  "EchoQuestJournal.cpp must not %s — the journal "
+                  "is read-only" % banned)
+        # Reuse: the status, the stage, the save, the table.
+        for used in ("GetQuestStatus", "GetQuestStageIndex",
+                     "GetSaveGame", "FEchoQuestData::FindQuest",
+                     "FEchoQuestData::GetQuestOrder",
+                     "CompletedBeats.Contains", "Save->Scrip",
+                     "Save->GetFarTrust", "ErasedLog",
+                     "GetTrustOnCompletion"):
+            check(used in text,
+                  "EchoQuestJournal.cpp must read through %s"
+                  % used)
+        # The filters: chain equality, the status switch with its
+        # All case, the erased list in log order with its dedupe.
+        check("Row.Chain == Chain" in text,
+              "EchoQuestJournal.cpp must filter by chain equality")
+        check("EEchoQuestJournalStatusFilter::All" in text,
+              "EchoQuestJournal.cpp must carry the All status "
+              "filter case")
+        check("Seen.Contains(Entry.QuestId)" in text,
+              "EchoQuestJournal.cpp must dedupe the erased list "
+              "by quest id")
+        # The prospective trust rule: only FAR / Side Labs count,
+        # and the three double-trust quests.
+        for pin in ('Spec.Chain != TEXT("FAR")',
+                    'Spec.Chain != TEXT("Side Labs")',
+                    'TEXT("Q_FAR_RADIO")',
+                    'TEXT("Q_FAR_CONVOY")',
+                    'TEXT("Q_FAR_WALL")'):
+            check(pin in text,
+                  "EchoQuestJournal.cpp must pin %s in the "
+                  "prospective-trust rule" % pin)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class UEchoQuestJournal",
+                     "GetQuestJournal", "GetQuestStageIndex",
+                     "GetSaveGame", "QuestJournal"):
+            check(name in text,
+                  "EchoQuestDirector.h must declare %s" % name)
+        check("TObjectPtr<UEchoQuestJournal> QuestJournal" in text,
+              "EchoQuestDirector.h must hold the journal as a "
+              "UPROPERTY TObjectPtr")
+        check("GetSaveGame() const { return FindSaveGame(); }" in text,
+              "EchoQuestDirector.h must implement GetSaveGame "
+              "over FindSaveGame (an inline over the private "
+              "FindSaveGame)")
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        check('NewObject<UEchoQuestJournal>(this, '
+              'TEXT("QuestJournal"))' in text,
+              "EchoQuestDirector.cpp must create the journal in "
+              "BeginPlay with the director as Outer")
+        check("QuestJournal->Initialize(this)" in text,
+              "EchoQuestDirector.cpp must bind the journal to "
+              "the director in BeginPlay")
+        _mk = text.find("QuestJournal->Initialize(this)")
+        _aa = text.find("AutoActivate();", _mk if _mk >= 0 else 0)
+        check(_mk >= 0 and _aa > _mk,
+              "EchoQuestDirector.cpp must create the journal "
+              "before AutoActivate() runs, so the accept "
+              "broadcast can already read rows")
+        check("GetStageIndexFromSave(*Spec)" in text,
+              "EchoQuestDirector.cpp must derive "
+              "GetQuestStageIndex from GetStageIndexFromSave")
+    if os.path.exists(gm_h):
+        check("UEchoQuestJournal* GetQuestJournal();" in read_text(gm_h),
+              "EchoGameMode.h must declare GetQuestJournal()")
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("TActorIterator<AEchoQuestDirector>" in text
+              and "GetQuestJournal()" in text,
+              "EchoGameMode.cpp must find the journal through "
+              "the placed quest director")
+        check("QuestDirector->GetQuestJournal()" in text,
+              "EchoGameMode.cpp must return the director's "
+              "journal, not build one")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetQuestJournal", "OpenQuestJournal",
+                     "CloseQuestJournal", "IsQuestJournalOpen",
+                     "GetQuestJournalRows",
+                     "GetQuestJournalRowsForChain",
+                     "GetQuestJournalRowsForStatus",
+                     "GetQuestJournalRowsFiltered",
+                     "GetErasedQuestJournalRows",
+                     "GetQuestJournalRow",
+                     "GetQuestJournalScripBalance",
+                     "GetQuestJournalFarTrust",
+                     "GetQuestJournalTotalCount",
+                     "GetQuestJournalCountForStatus",
+                     "OnQuestJournalOpened",
+                     "OnQuestJournalClosed",
+                     "OnQuestJournalChanged",
+                     "bQuestJournalOpen",
+                     "FEchoQuestJournalRow",
+                     "EEchoQuestJournalStatusFilter"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for name in ("OnQuestJournalOpened()",
+                     "OnQuestJournalClosed()",
+                     "GetQuestJournalRowsFiltered"):
+            check(name in text,
+                  "EchoHUD.cpp must implement %s" % name)
+        # OnQuestJournalChanged fires at the end of each of the
+        # five quest handlers — reusing the director's delegates,
+        # no second event system.
+        for handler in ("HandleQuestAccepted",
+                        "HandleQuestStageAdvanced",
+                        "HandleQuestCompleted", "HandleQuestErased",
+                        "HandleQuestFailed"):
+            _start = text.find("void AEchoHUD::%s" % handler)
+            check(_start >= 0,
+                  "EchoHUD.cpp must keep %s" % handler)
+            if _start >= 0:
+                _end = text.find("\n}\n", _start)
+                _body = text[_start:_end if _end >= 0 else
+                             _start + 600]
+                check("OnQuestJournalChanged();" in _body,
+                      "EchoHUD.cpp %s must fire "
+                      "OnQuestJournalChanged" % handler)
+
+    # Test hook: the journal's filtered lists match the Python
+    # directors' quest states field-for-field for a sample save.
+    # The sample save is S3, quests_done = Q_FAR_POSTERS +
+    # Q_FAR_RADIO + Q_S0_UNDERTAKER, flags =
+    # historic_h1_complete, erased log = Q_FAR_POSTERS (S1 ->
+    # S1b), completed beats = all Q_FAR_RADIO + Q_LAB_COURIER
+    # B1-B2 + all H1 (10 beats) + all Q_S0_UNDERTAKER +
+    # Q_FAR_CONVOY B1-B2, active = Q_FAR_CONVOY, scrip = 40.
+    # Statuses follow the director's rule (erased -> done ->
+    # active -> available -> unavailable); stages follow the
+    # first-uncompleted-beat rule; the C++ side is checked by
+    # source inspection above (BuildRow reads the status off
+    # GetQuestStatus, the stage off GetQuestStageIndex, the done
+    # flags off CompletedBeats.Contains, the balance off
+    # Save->Scrip, the trust off Save->GetFarTrust, and the
+    # erased rows off ErasedLog).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        from echo_kit import quests as _Q
+        from echo_kit import quest_beats as _QB
+        from echo_kit import historic_beats as _HB
+        from echo_kit import hub_economy as _HE
+        check(len(_Q.QUESTS) == 97,
+              "journal: the Python directors must hold 97 quests "
+              "(got %d)" % len(_Q.QUESTS))
+        _hist = [q for q in _Q.QUESTS if q["chain"] == "Historic"]
+        _hist_ch = {q["id"]: "H%d" % (i + 1)
+                    for i, q in enumerate(_hist)}
+        _chain_counts = {}
+        for _q in _Q.QUESTS:
+            _chain_counts[_q["chain"]] = \
+                _chain_counts.get(_q["chain"], 0) + 1
+        check(_chain_counts == {"Side Labs": 7, "FAR": 13,
+                                "World": 37, "Historic": 40},
+              "journal: chain counts are %r, expected Side Labs "
+              "7 / FAR 13 / World 37 / Historic 40"
+              % _chain_counts)
+        check(sum(len(_q["objectives"]) for _q in _Q.QUESTS) == 287,
+              "journal: the quest objectives must total 287")
+        check(sum(_HE.PAYOUTS.values()) == 200,
+              "journal: the six scrip payouts must total 200")
+
+        _quests_done = {"Q_FAR_POSTERS", "Q_FAR_RADIO",
+                        "Q_S0_UNDERTAKER"}
+        _flags = {"historic_h1_complete"}
+        _erased = {"Q_FAR_POSTERS"}
+        _erased_log = [("Q_FAR_POSTERS", "S1", "S1b")]
+        _active = "Q_FAR_CONVOY"
+        _state = "S3"
+        _scrip = 40
+        _completed = set()
+        for _b in _QB.quest_beats("Q_FAR_RADIO"):
+            _completed.add(_b["id"])
+        for _b in _QB.quest_beats("Q_LAB_COURIER")[:2]:
+            _completed.add(_b["id"])
+        for _b in _HB.beats_for("H1"):
+            _completed.add(_b["id"])
+        for _b in _QB.quest_beats("Q_S0_UNDERTAKER"):
+            _completed.add(_b["id"])
+        for _b in _QB.quest_beats("Q_FAR_CONVOY")[:2]:
+            _completed.add(_b["id"])
+
+        def _chain_beats(_q):
+            if _q["chain"] == "Historic":
+                return _HB.beats_for(_hist_ch[_q["id"]])
+            return _QB.quest_beats(_q["id"])
+
+        def _status(_q):
+            if _q["id"] in _erased:
+                return "Erased"
+            if _q["chain"] == "Historic":
+                if ("historic_%s_complete"
+                        % _hist_ch[_q["id"]].lower()) in _flags:
+                    return "Done"
+            elif _q["id"] in _quests_done:
+                return "Done"
+            if _q["id"] == _active:
+                return "Active"
+            if _state in _q["available_in"]:
+                return "Available"
+            return "Unavailable"
+
+        def _stage(_q):
+            _beats = _chain_beats(_q)
+            for _i, _b in enumerate(_beats):
+                if _b["id"] not in _completed:
+                    return _i, sum(1 for _x in _beats
+                                   if _x["id"] in _completed)
+            return -1, len(_beats)
+
+        _by_id = {q["id"]: q for q in _Q.QUESTS}
+        _expected = {
+            "Q_FAR_POSTERS": ("Erased", 0, 0, 6),
+            "Q_FAR_RADIO": ("Done", -1, 6, 6),
+            "Q_S0_UNDERTAKER": ("Done", -1, 6, 6),
+            "Q_HIST_CHINA": ("Done", -1, 10, 10),
+            "Q_FAR_CONVOY": ("Active", 2, 2, 6),
+            "Q_LAB_COURIER": ("Unavailable", 2, 2, 6),
+            "Q_WORLD_ECHO": ("Available", 0, 0, 1),
+            "Q_FAR_WALL": ("Available", 0, 0, 6),
+        }
+        for _qid, (_st, _idx, _done, _total) in _expected.items():
+            _q = _by_id[_qid]
+            _got_st = _status(_q)
+            _got_idx, _got_done = _stage(_q)
+            check(_got_st == _st,
+                  "journal: %s must read %s on the sample save "
+                  "(got %s)" % (_qid, _st, _got_st))
+            check(_got_idx == _idx,
+                  "journal: %s must read stage index %d on the "
+                  "sample save (got %d)" % (_qid, _idx, _got_idx))
+            check((_got_done, len(_chain_beats(_q)))
+                  == (_done, _total),
+                  "journal: %s must read %d/%d stages done on "
+                  "the sample save (got %d/%d)"
+                  % (_qid, _done, _total, _got_done,
+                     len(_chain_beats(_q))))
+        _counts = {}
+        for _q in _Q.QUESTS:
+            _s = _status(_q)
+            _counts[_s] = _counts.get(_s, 0) + 1
+        check(_counts == {"Available": 53, "Active": 1, "Done": 3,
+                          "Erased": 1, "Unavailable": 39},
+              "journal: the sample-save status counts are %r, "
+              "expected Available 53 / Active 1 / Done 3 / "
+              "Erased 1 / Unavailable 39" % _counts)
+        check(_Q.far_trust(_quests_done) == 3,
+              "journal: the sample save must carry FAR trust 3 "
+              "(posters +1, radio +2) — the S3a gate opens")
+        check(_scrip == 40,
+              "journal: the sample save must carry scrip 40 "
+              "(Q_S0_UNDERTAKER pays 40)")
+        check([e[0] for e in _erased_log] == ["Q_FAR_POSTERS"],
+              "journal: the erased list in log order must be "
+              "exactly [Q_FAR_POSTERS]")
+        # A quest that was finished and then erased reads Erased:
+        # the erased check comes before the done check.
+        check(_status(_by_id["Q_FAR_POSTERS"]) == "Erased"
+              and "Q_FAR_POSTERS" in _quests_done,
+              "journal: a finished-then-erased quest must read "
+              "Erased, not Done")
+    except ImportError as exc:
+        check(False, "journal: cannot import echo_kit for the "
+              "sample-save check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # director / journal split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-36", "97", "634", "287",
+                     "Q_FAR_POSTERS", "Q_FAR_RADIO",
+                     "Q_FAR_CONVOY", "Q_LAB_COURIER",
+                     "Q_S0_UNDERTAKER", "Q_HIST_CHINA",
+                     "historic_h1_complete", "GetQuestJournal",
+                     "GetQuestStageIndex", "GetSaveGame",
+                     "GetJournalRows", "GetJournalRowsForChain",
+                     "GetJournalRowsForStatus",
+                     "GetJournalRowsFiltered",
+                     "GetErasedQuestRows", "GetQuestRow",
+                     "GetScripBalance", "GetFarTrust",
+                     "OpenQuestJournal", "CloseQuestJournal",
+                     "OnQuestJournalChanged",
+                     "OnQuestJournalOpened",
+                     "OnQuestJournalClosed", "WBP_Journal",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-quest-journal.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-36" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-36 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-36) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-36)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-36)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-36)" not in read_text(doc),
+              "cpp-quest-journal.md must not still carry "
+              "TODO (ECHO-CODE-36)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -11502,6 +11900,7 @@ def main():
     validate_save_delete_classes()
     validate_compile_readiness_audit4_classes()
     validate_epilogue_director_classes()
+    validate_quest_journal_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -175,7 +175,8 @@ run has happened yet.
   C++ intro director (code sprint 32), and the save-slot delete
   (code sprint 33), and the fourth full-module compile-readiness
   audit (code sprint 34), and the first C++ epilogue director
-  (code sprint 35); all thirty-five
+  (code sprint 35), and the first C++ quest journal viewer
+  (code sprint 36); all thirty-six
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

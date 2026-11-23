@@ -49,6 +49,16 @@
 //     strings and fires OnQuestTrackerChanged whenever the
 //     tracked quest or its stage changes (accepted, stage
 //     advanced, completed, erased, failed).
+//   - the quest journal (code sprint 36): the journal viewer
+//     owned by the quest director (the full quest list with
+//     per-quest status, current stage, objectives with done /
+//     not-done state, rewards, and the scrip balance), so the
+//     WBP_Journal screen can show it. The layout is the
+//     designer's; this class only hands over the open flag,
+//     the filtered lists, and fires OnQuestJournalChanged
+//     whenever any quest changes (accepted, stage advanced,
+//     completed, erased, failed), plus OnQuestJournalOpened /
+//     OnQuestJournalClosed.
 //   - the anchor list (code sprint 25): the anchor director's
 //     known anchors (all 54, in ANCHORS order) with their
 //     display name / date and travelled state, so the WBP_HUD
@@ -98,6 +108,7 @@
 #include "GameFramework/HUD.h"
 #include "EchoCombatTypes.h"
 #include "EchoDialogueData.h"
+#include "EchoQuestJournal.h"
 #include "EchoTimelineTypes.h"
 #include "EchoHUD.generated.h"
 
@@ -117,6 +128,7 @@ class AEchoHistoricDirector;
 class AEchoTrialsDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
+class UEchoQuestJournal;
 class UUserWidget;
 
 UCLASS()
@@ -302,6 +314,90 @@ public:
 	// only the text.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FString GetQuestTrackerStageText() const;
+
+	// -- Quest journal (code sprint 36) ---------------------------------
+	// The quest journal viewer, owned by the placed quest
+	// director (created in its BeginPlay), or nullptr when the
+	// level placed no quest director. The widget reads the
+	// filtered lists off this — the HUD only forwards them, it
+	// owns no journal state of its own except the open flag.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	UEchoQuestJournal* GetQuestJournal() const;
+
+	// Open the journal (WBP_Journal): true when it was closed
+	// and is now open. False when there is no journal to open
+	// (no quest director placed) or it is already open. The
+	// widget binds to OnQuestJournalOpened.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool OpenQuestJournal();
+
+	// Close the journal: true when it was open and is now
+	// closed. False when it was already closed. The widget binds
+	// to OnQuestJournalClosed.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool CloseQuestJournal();
+
+	// True while the journal is open. Plain HUD state — the
+	// journal viewer itself (WBP_Journal) is a designer step;
+	// this is only the open flag the pause menu / HUD reads.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsQuestJournalOpen() const { return bQuestJournalOpen; }
+
+	// Every quest, in quests.py QUESTS order. Empty when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoQuestJournalRow> GetQuestJournalRows() const;
+
+	// The quests of one chain ("Side Labs", "FAR", "World", or
+	// "Historic"), in QUESTS order. Empty when no journal is
+	// bound, or for an unknown chain.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoQuestJournalRow> GetQuestJournalRowsForChain(FName Chain) const;
+
+	// The quests in one status, in QUESTS order. Empty when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoQuestJournalRow> GetQuestJournalRowsForStatus(EEchoQuestStatus Status) const;
+
+	// The combined filter: ChainFilter NAME_None means any
+	// chain, StatusFilter All means any status. Availability at
+	// the current timeline state is the Available status. Empty
+	// when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoQuestJournalRow> GetQuestJournalRowsFiltered(FName ChainFilter, EEchoQuestJournalStatusFilter StatusFilter) const;
+
+	// The erased quests, in ErasedLog order — the order they
+	// died. Empty when no journal is bound, or when nothing is
+	// erased.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoQuestJournalRow> GetErasedQuestJournalRows() const;
+
+	// One quest's row, or the empty row (QuestId NAME_None) for
+	// an unknown id. Empty when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FEchoQuestJournalRow GetQuestJournalRow(FName QuestId) const;
+
+	// The save's scrip balance (the journal shows it; there is
+	// no spend path). 0 when no journal is bound or no save is
+	// loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetQuestJournalScripBalance() const;
+
+	// The save's FAR trust (the same number the S3a gate reads).
+	// 0 when no journal is bound or no save is loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetQuestJournalFarTrust() const;
+
+	// How many quests the table holds (97). 0 when no journal
+	// is bound — the count is table data, but the HUD only
+	// answers through the bound journal.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetQuestJournalTotalCount() const;
+
+	// How many quests are in one status right now. 0 when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetQuestJournalCountForStatus(EEchoQuestStatus Status) const;
 
 	// -- Anchor list (code sprint 25) ---------------------------------
 	// The placed anchor director, or nullptr when the level
@@ -781,6 +877,26 @@ public:
 	// events above carry the detail for the journal / notices.
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnQuestTrackerChanged(FName QuestId, FString QuestName, FString StageText);
+
+	// -- Quest journal events (code sprint 36) --------------------------
+	// Fired when the journal opens / closes (OpenQuestJournal /
+	// CloseQuestJournal). The widget shows / hides the journal
+	// screen (WBP_Journal).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestJournalOpened();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestJournalClosed();
+
+	// Fired whenever any quest changes (accepted, stage
+	// advanced, completed, erased, failed) — the same five
+	// moments the quest events above fire, plus the tracker
+	// change. The widget re-reads the journal getters on this:
+	// the list itself is data, not an event payload. This reuses
+	// the quest director's delegates — there is no second event
+	// system on the journal.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnQuestJournalChanged();
 
 	// -- Anchor list events (code sprint 25) --------------------------
 	// Fired whenever the anchor list changes (a jump landed, the
@@ -1372,6 +1488,11 @@ protected:
 	// Last subtitle beat / focus actor from the cinematic director.
 	FName LastSubtitleBeat;
 	FName LastSubtitleFocusActor;
+
+	// True while the quest journal (WBP_Journal) is open. Plain
+	// HUD state — the journal viewer itself is a designer step;
+	// this flag is the only journal state the HUD owns.
+	bool bQuestJournalOpen = false;
 
 	// Last dialogue beat / speaker / response from the dialogue
 	// director. NAME_None / empty when no session has opened yet.

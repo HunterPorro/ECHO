@@ -254,6 +254,20 @@ AEchoQuestDirector* AEchoGameMode::GetQuestDirector()
 	return nullptr;
 }
 
+UEchoQuestJournal* AEchoGameMode::GetQuestJournal()
+{
+	// The journal lives on the quest director (created in its
+	// BeginPlay), so the finder scans for the director first —
+	// the same TActorIterator pattern as GetQuestDirector.
+	// Null when no director is placed, or before the director's
+	// BeginPlay creates the journal.
+	if (AEchoQuestDirector* QuestDirector = GetQuestDirector())
+	{
+		return QuestDirector->GetQuestJournal();
+	}
+	return nullptr;
+}
+
 bool AEchoGameMode::StartHistoricChapter(FName ChapterId)
 {
 	UWorld* World = GetWorld();

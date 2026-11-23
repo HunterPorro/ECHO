@@ -2,6 +2,7 @@
 
 #include "EchoQuestDirector.h"
 #include "EchoGameMode.h"
+#include "EchoQuestJournal.h"
 #include "EchoSaveGame.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -30,6 +31,19 @@ void AEchoQuestDirector::BeginPlay()
 			GameMode->OnTimelineStateChanged.AddDynamic(this, &AEchoQuestDirector::HandleTimelineStateChanged);
 			bBoundTimelineState = true;
 		}
+	}
+
+	// Create the quest journal viewer (code sprint 36) before
+	// auto-activation, so the HUD's journal-changed handler can
+	// already read rows during the OnQuestAccepted broadcast
+	// AutoActivate fires below. The journal lives on this
+	// director (NewObject with the director as Outer) and reads
+	// everything through it — there is no separate placed
+	// journal actor.
+	if (!QuestJournal)
+	{
+		QuestJournal = NewObject<UEchoQuestJournal>(this, TEXT("QuestJournal"));
+		QuestJournal->Initialize(this);
 	}
 
 	// Auto-activate the first available quest, in QUESTS order
@@ -246,6 +260,16 @@ int32 AEchoQuestDirector::GetCurrentStageIndex() const
 		return -1;
 	}
 	const FEchoQuestSpec* Spec = FEchoQuestData::FindQuest(ActiveQuestId);
+	if (!Spec)
+	{
+		return -1;
+	}
+	return GetStageIndexFromSave(*Spec);
+}
+
+int32 AEchoQuestDirector::GetQuestStageIndex(FName QuestId) const
+{
+	const FEchoQuestSpec* Spec = FEchoQuestData::FindQuest(QuestId);
 	if (!Spec)
 	{
 		return -1;
