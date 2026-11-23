@@ -26,6 +26,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
+#include "EchoSettings.h"
 #include "EchoTimelineTypes.h"
 #include "EchoGameMode.generated.h"
 
@@ -34,6 +35,7 @@ class AEchoCinematicDirector;
 class AEchoSetPieceDirector;
 class ATimeTravelManager;
 class UEchoFailStateListener;
+class UEchoPauseMenu;
 class UEchoSaveGame;
 class UEchoSaveMenu;
 
@@ -225,13 +227,119 @@ public:
 	bool ShowSaveMenu();
 
 	// Close the save menu: remove it from the viewport, restore
-	// game-only input, unpause. False when no menu is open.
+	// game-only input, and unpause — but only when no other menu
+	// is open (the pause menu may be open underneath; the game
+	// stays paused then — see UpdateMenuPauseState). False when
+	// no menu is open.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
 	bool HideSaveMenu();
 
 	// True while the save menu is open.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Menu")
 	bool IsSaveMenuOpen() const { return ActiveSaveMenu != nullptr; }
+
+	// -- Pause menu (ECHO-CODE-13) ---------------------------------------
+	// The pause menu widget class, assigned in the editor (a
+	// Blueprint child of UEchoPauseMenu, e.g. WBP_PauseMenu).
+	// Null until a designer assigns it — ShowPauseMenu logs and
+	// returns false then, it never creates a bare UUserWidget.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Menu")
+	TSubclassOf<UEchoPauseMenu> PauseMenuClass = nullptr;
+
+	// The pause menu currently open, or nullptr.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Menu")
+	TObjectPtr<UEchoPauseMenu> ActivePauseMenu = nullptr;
+
+	// Open the pause menu: create the widget from PauseMenuClass,
+	// add it to the viewport, switch input to UI-only, and pause
+	// the game. Closes the save menu first (the two menus never
+	// stack — the game stays paused throughout). False when no
+	// menu class is assigned or there is no player controller.
+	// Opening it twice is a no-op (true).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
+	bool ShowPauseMenu();
+
+	// Close the pause menu: remove it from the viewport, restore
+	// game-only input, and unpause — but only when no other menu
+	// is open (see UpdateMenuPauseState). False when no menu is
+	// open.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
+	bool HidePauseMenu();
+
+	// Toggle the pause menu: open it when closed, close it when
+	// open. The Pause action (AEchoCharacter::PauseAction) calls
+	// this. While a menu is open the input mode is UI-only, so
+	// the action cannot fire then — the widget's Escape key
+	// closes the menu instead.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Menu")
+	bool TogglePauseMenu();
+
+	// True while the pause menu is open.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Menu")
+	bool IsPauseMenuOpen() const { return ActivePauseMenu != nullptr; }
+
+	// True while any menu is open (pause or save). The game is
+	// paused exactly while this is true.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Menu")
+	bool IsAnyMenuOpen() const { return ActivePauseMenu != nullptr || ActiveSaveMenu != nullptr; }
+
+	// The title map QuitToTitle opens (UEchoPauseMenu). Empty by
+	// default: there is no title level in the project yet (only
+	// L_Prologue_Gala, L_Riverside_Ripple and
+	// L_Trial1_Riverside2008 exist), so quitting with no map
+	// assigned broadcasts OnQuitToTitleRequested instead and the
+	// Blueprint child shows the main-menu widget.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Menu")
+	FName TitleMapName = NAME_None;
+
+	// -- Player settings (ECHO-CODE-13) ----------------------------------
+	// The session settings (FEchoPlayerSettings, mirroring
+	// menus.py PlayerSettings): audio volumes, subtitles,
+	// difficulty, colour-blind mode, photosensitivity, camera
+	// shake, head bob, ... Loaded from ECHO_settings.json in
+	// BeginPlay (missing / corrupt file -> the Python defaults),
+	// saved on every change. Settings live here, never in the
+	// campaign save — the Python rule (menus.py).
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "ECHO|Settings")
+	FEchoPlayerSettings PlayerSettings;
+
+	// Load the settings from ECHO_settings.json (defaults when
+	// the file is missing or corrupt). Called in BeginPlay; the
+	// pause menu never calls it (it writes through
+	// SavePlayerSettings instead).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Settings")
+	void LoadPlayerSettings();
+
+	// Persist the current settings to ECHO_settings.json. False
+	// when the write fails.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Settings")
+	bool SavePlayerSettings();
+
+	// The session difficulty (PlayerSettings.Difficulty). The
+	// pause menu sets it; the encounter directors keep their
+	// per-placement Difficulty, which still wins per encounter.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Settings")
+	EEchoDifficultyMode GetDifficulty() const { return PlayerSettings.Difficulty; }
+
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Settings")
+	void SetDifficulty(EEchoDifficultyMode Difficulty);
+
+	// Write CurrentSave as a PYTHON save-v6 file to a slot's JSON
+	// path (UEchoSaveLoader::WritePythonSaveToFile) — the way back
+	// from C++ to Python saves. The file passes
+	// game_state.validate_save_dict with zero errors, so the
+	// Python directors can load it directly. This is an explicit
+	// export, not part of SaveToSlot: SaveToSlot keeps writing
+	// the UE JSON sidecar (no checksum, by design).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool WritePythonSaveToSlot(const FString& SlotName);
+
+	// The pause state lives in one place: the game is paused
+	// exactly while a menu is open. Every show / hide goes
+	// through here, so switching menus (pause -> save, save ->
+	// pause) never unpauses mid-switch, and closing the last
+	// open menu always unpauses.
+	void UpdateMenuPauseState();
 
 	// Chapter -> (map, entry state), mirroring game_state.py
 	// CHAPTER_MAP. Convenience accessor for Blueprint / level code.

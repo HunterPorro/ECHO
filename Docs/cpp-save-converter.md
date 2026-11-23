@@ -154,6 +154,17 @@ before writing UE JSON, and the loader validates structure instead
 travels in converter-written UE JSON, recomputed over the UE
 payload, so the Python side can verify a converted file again.
 
+**Update, code sprint 13:** SHA-256 now exists in C++
+(`FEchoSha256`, self-contained, no external library) and the
+loader can *write* a Python save with the correct checksum
+(`WritePythonSave` / `WritePythonSaveToFile` — see
+`Docs/cpp-pause-savewriter.md`). It still does **not verify**
+checksums on load — only the writer computes them. Verifying on
+load is a later ticket: the Python side warns rather than
+refusing on a bad checksum (`_save_checksum` mismatch →
+`integrity_report` warning), and the C++ side should match that
+behaviour when it lands.
+
 ## What the Python save contains that the C++ side ignores
 
 - The Python `checksum` — read, never verified (see above).

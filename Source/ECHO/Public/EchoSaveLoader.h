@@ -8,12 +8,16 @@
 // so a Python save converted by save_convert.py loads here, and a
 // UE JSON written here converts back to a Python save.
 //
-// The checksum is read but NOT verified: the Python checksum is
-// SHA-256, which is not in UE's public crypto API. The Python
-// converter verifies the checksum before writing UE JSON, and the
-// loader validates structure instead (version, chapter, state,
-// ranges, types). A UE JSON written by this loader carries NO
-// checksum field — the converter adds one when converting back.
+// The checksum is read but NOT verified on load: the Python
+// checksum is SHA-256, and the loader validates structure instead
+// (version, chapter, state, ranges, types) and trusts that the
+// converter already checked the checksum before writing the UE
+// JSON. A UE JSON written by this loader carries NO checksum
+// field — the converter adds one when converting back. (Code
+// sprint 13 adds FEchoSha256 and WritePythonSave below, so the
+// C++ side CAN now compute the Python checksum — but only the
+// writer uses it; load-side verification is a follow-up, not a
+// silent behaviour change. See Docs/cpp-pause-savewriter.md.)
 //
 // Tolerant load (same contract as game_state.from_dict and
 // AEchoGameMode::LoadSaveFromSlot): a save NEWER than version 6 is
@@ -65,6 +69,30 @@ public:
 	// naming the first problem; true when the string would load.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save", BlueprintPure)
 	static bool ValidateJsonString(const FString& JsonString, FString& OutError);
+
+	// -- Python save writer (code sprint 13, ECHO-CODE-13) -------------
+	// Write a UEchoSaveGame out as a PYTHON save-v6 JSON string
+	// (game_state.py to_dict format): the Python keys only (no
+	// slot_name, none of the four derived fields), the label in
+	// the Python format ("Chapter 12 — S3 — 6h 12m"), and a valid
+	// checksum (SHA-256, first 16 hex, over the canonical JSON —
+	// FEchoSha256). The string is the FILE form: Python's
+	// json.dump(indent=2, sort_keys=True). Returns false on a null
+	// save or a non-finite headache / playtime.
+	//
+	// This is the way back from C++ to Python saves: the file it
+	// writes passes game_state.validate_save_dict with zero
+	// errors, so the Python directors can load it directly. The
+	// UE JSON sidecar (SaveToJsonString) is untouched — it still
+	// carries no checksum, by design.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	static bool WritePythonSave(const UEchoSaveGame* Save, FString& OutJson);
+
+	// File version of WritePythonSave (plain text JSON, e.g. a
+	// slot file in the project's Saved dir). False when the save
+	// cannot be written or the file cannot be written.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	static bool WritePythonSaveToFile(const UEchoSaveGame* Save, const FString& FilePath);
 
 	// True for the five slot names (game_state.py SAVE_SLOTS):
 	// slot_1, slot_2, slot_3, autosave, quick.

@@ -2,6 +2,7 @@
 
 #include "EchoSaveLoader.h"
 #include "EchoSaveGame.h"
+#include "EchoSha256.h"
 #include "EchoTimelineTypes.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
@@ -112,6 +113,598 @@ namespace
 			Out->SetNumberField(Key.ToString(), Value ? *Value : 0);
 		}
 		return Out;
+	}
+
+	// -- Python-format JSON (code sprint 13, ECHO-CODE-13) --------------
+	// The Python save file is written by game_state.py save():
+	// json.dump(to_dict(), fh, indent=2, sort_keys=True), and the
+	// checksum is _save_checksum(payload) = SHA-256 over
+	// json.dumps(payload, sort_keys=True, separators=(",", ":")).
+	// FJsonSerializer cannot produce either form: it writes keys
+	// in hash order (not sorted), and its float formatting is not
+	// Python's repr. So the writer below serializes by hand, in
+	// both forms, following the Python rules exactly. The Python
+	// mirror in save_convert.py (cpp_canonical_json /
+	// cpp_pretty_json / validate_cpp_writer_mirror) implements the
+	// same rules and checks them byte-for-byte against
+	// json.dumps — that is the offline proof the spec is right.
+	// The C++ itself is uncompiled here; the first thing to check
+	// on Hunter's laptop is the hash of a written file against
+	// the Python side (see Docs/cpp-pause-savewriter.md).
+
+	// Escape one string the way Python's json.dumps with
+	// ensure_ascii=True does: " and \ are backslash-escaped, the
+	// five short control escapes (\b \f \n \r \t), other control
+	// chars as \u00XX, and DEL (0x7F) plus every non-ASCII code
+	// point as \uXXXX (surrogate pairs above U+FFFF). / is NOT
+	// escaped. (The first draft of this comment said DEL was not
+	// escaped — wrong: CPython's ASCII escape regex is [^\ -~],
+	// so 0x7F becomes \u007f. The Python mirror in
+	// save_convert.py caught it before commit.) The FString is
+	// decoded from UTF-8 first, so the code points are right
+	// whatever TCHAR is.
+	FString EscapePythonString(const FString& Value)
+	{
+		const FTCHARToUTF8 Utf8(*Value);
+		const uint8* Bytes = reinterpret_cast<const uint8*>(Utf8.Get());
+		const int32 Length = Utf8.Length();
+		FString Out;
+		Out += TEXT("\"");
+		int32 i = 0;
+		while (i < Length)
+		{
+			const uint8 First = Bytes[i];
+			uint32 CodePoint = 0;
+			int32 Extra = 0;
+			if (First < 0x80)
+			{
+				CodePoint = First;
+			}
+			else if ((First & 0xE0) == 0xC0)
+			{
+				CodePoint = First & 0x1F;
+				Extra = 1;
+			}
+			else if ((First & 0xF0) == 0xE0)
+			{
+				CodePoint = First & 0x0F;
+				Extra = 2;
+			}
+			else if ((First & 0xF8) == 0xF0)
+			{
+				CodePoint = First & 0x07;
+				Extra = 3;
+			}
+			else
+			{
+				// An invalid lead byte (cannot happen — the input
+				// is valid UTF-8 from FTCHARToUTF8): emit it
+				// escaped and move on, never crash.
+				Out += FString::Printf(TEXT("\\u%04x"), First);
+				++i;
+				continue;
+			}
+			bool bValid = true;
+			for (int32 j = 1; j <= Extra; ++j)
+			{
+				if (i + j >= Length || (Bytes[i + j] & 0xC0) != 0x80)
+				{
+					bValid = false;
+					break;
+				}
+				CodePoint = (CodePoint << 6) | (Bytes[i + j] & 0x3F);
+			}
+			if (!bValid)
+			{
+				Out += FString::Printf(TEXT("\\u%04x"), First);
+				++i;
+				continue;
+			}
+			i += Extra + 1;
+
+			switch (CodePoint)
+			{
+			case '"': Out += TEXT("\\\""); break;
+			case '\\': Out += TEXT("\\\\"); break;
+			case '\b': Out += TEXT("\\b"); break;
+			case '\f': Out += TEXT("\\f"); break;
+			case '\n': Out += TEXT("\\n"); break;
+			case '\r': Out += TEXT("\\r"); break;
+			case '\t': Out += TEXT("\\t"); break;
+			default:
+				if (CodePoint < 0x20 || CodePoint >= 0x7F)
+				{
+					if (CodePoint > 0xFFFF)
+					{
+						// Surrogate pair, like Python's \uXXXX\uXXXX.
+						const uint32 V = CodePoint - 0x10000;
+						Out += FString::Printf(TEXT("\\u%04x\\u%04x"),
+							0xD800 + (V >> 10), 0xDC00 + (V & 0x3FF));
+					}
+					else
+					{
+						Out += FString::Printf(TEXT("\\u%04x"), CodePoint);
+					}
+				}
+				else
+				{
+					Out.AppendChar(static_cast<TCHAR>(CodePoint));
+				}
+				break;
+			}
+		}
+		Out += TEXT("\"");
+		return Out;
+	}
+
+	// Format a double the way Python's repr(float) does: the
+	// shortest digit string that round-trips, in fixed notation
+	// when the decimal exponent is -4..15 and scientific notation
+	// otherwise ("1e+16", "1.5e-07" — exponent always signed,
+	// at least two digits). %g alone is NOT enough: it switches
+	// to scientific at 10^precision, so 1000000.0 would come out
+	// as "1e+06" where Python writes "1000000.0". The digits come
+	// from %.*e at precisions 1..17 (first precision that
+	// round-trips wins); the layout is Python's, not %g's.
+	// Returns an empty string for a non-finite value — the caller
+	// refuses the save then (Python's json.dumps would write
+	// Infinity/NaN, which is not valid JSON).
+	FString FormatPythonFloat(double Value)
+	{
+		if (!FMath::IsFinite(Value))
+		{
+			return FString();
+		}
+		if (Value == 0.0)
+		{
+			// -0.0 keeps its sign in Python.
+			return (1.0 / Value < 0.0) ? FString(TEXT("-0.0")) : FString(TEXT("0.0"));
+		}
+		const bool bNegative = Value < 0.0;
+		const double AbsValue = bNegative ? -Value : Value;
+
+		// Shortest digits that round-trip: %.*e gives one digit
+		// before the point and the rest after it.
+		FString Digits;
+		int32 Exponent = 0;
+		bool bFound = false;
+		for (int32 Precision = 1; Precision <= 17 && !bFound; ++Precision)
+		{
+			char Buffer[64];
+			FCStringAnsi::Snprintf(Buffer, sizeof(Buffer), "%.*e", Precision - 1, AbsValue);
+			if (FCStringAnsi::Atof(Buffer) != AbsValue)
+			{
+				continue;
+			}
+			// Buffer is "d[.ddd]e±XX": take the digits and the
+			// exponent out of it.
+			int32 EPos = -1;
+			for (int32 i = 0; Buffer[i] != '\0'; ++i)
+			{
+				if (Buffer[i] == 'e' || Buffer[i] == 'E')
+				{
+					EPos = i;
+					break;
+				}
+			}
+			if (EPos < 0)
+			{
+				continue;
+			}
+			Digits = FString(1, static_cast<ANSICHAR>(Buffer[0]));
+			if (Buffer[1] == '.')
+			{
+				for (int32 i = 2; i < EPos; ++i)
+				{
+					Digits += FString(1, static_cast<ANSICHAR>(Buffer[i]));
+				}
+			}
+			Exponent = FCStringAnsi::Atoi(Buffer + EPos + 1);
+			bFound = true;
+		}
+		if (!bFound)
+		{
+			// Unreachable in practice (17 significant digits
+			// always round-trip a double); fall back to %.17g
+			// rather than writing nothing.
+			char Buffer[64];
+			FCStringAnsi::Snprintf(Buffer, sizeof(Buffer), "%.17g", AbsValue);
+			FString Out(Buffer);
+			if (!Out.Contains(TEXT(".")) && !Out.Contains(TEXT("e")) && !Out.Contains(TEXT("E")))
+			{
+				Out += TEXT(".0");
+			}
+			return bNegative ? FString(TEXT("-")) + Out : Out;
+		}
+
+		// Python's layout. Value = 0.Digits * 10^(Exponent+1).
+		FString Out;
+		if (bNegative)
+		{
+			Out += TEXT("-");
+		}
+		if (Exponent >= -4 && Exponent < 16)
+		{
+			if (Exponent >= 0)
+			{
+				// Fixed: integer part is the first Exponent+1
+				// digits, fraction is the rest.
+				const int32 IntLen = Exponent + 1;
+				if (Digits.Len() <= IntLen)
+				{
+					Out += Digits;
+					for (int32 i = Digits.Len(); i < IntLen; ++i)
+					{
+						Out += TEXT("0");
+					}
+					Out += TEXT(".0");
+				}
+				else
+				{
+					Out += Digits.Left(IntLen);
+					Out += TEXT(".");
+					Out += Digits.Mid(IntLen);
+				}
+			}
+			else
+			{
+				// Fixed, below one: "0." + zeros + digits.
+				Out += TEXT("0.");
+				for (int32 i = 0; i < -Exponent - 1; ++i)
+				{
+					Out += TEXT("0");
+				}
+				Out += Digits;
+			}
+		}
+		else
+		{
+			// Scientific: one digit, optional fraction, "e",
+			// sign, at least two exponent digits.
+			Out += Digits.Left(1);
+			if (Digits.Len() > 1)
+			{
+				Out += TEXT(".");
+				Out += Digits.Mid(1);
+			}
+			Out += TEXT("e");
+			Out += Exponent >= 0 ? TEXT("+") : TEXT("-");
+			const int32 AbsExponent = FMath::Abs(Exponent);
+			if (AbsExponent < 10)
+			{
+				Out += TEXT("0");
+			}
+			Out += FString::FromInt(AbsExponent);
+		}
+		return Out;
+	}
+
+	// -- Canonical / pretty JSON over an FJsonObject tree -------------
+	// Both forms sort keys (Python sort_keys=True) and escape
+	// strings the same way. The canonical form is compact with
+	// no whitespace (Python separators=(",", ":")); the pretty
+	// form is Python's json.dump(indent=2): 2 spaces per level,
+	// ": " after keys, ",\n" between items, empty containers as
+	// [] / {}. RootIntFields are the top-level fields that are
+	// integers in the Python save (save_version, ngplus_cycles):
+	// an FJsonValueNumber stores a double, so without this list
+	// "6" would come out as "6.0" and fail validate_save_dict
+	// ("save_version is not an integer").
+
+	void AppendCanonicalValue(FString& Out, const TSharedPtr<FJsonValue>& Value);
+	void AppendPrettyValue(FString& Out, const TSharedPtr<FJsonValue>& Value, int32 Indent);
+
+	void AppendCanonicalObject(FString& Out, const TSharedPtr<FJsonObject>& Object,
+		const TSet<FString>& RootIntFields, bool bIsRoot)
+	{
+		if (!Object.IsValid())
+		{
+			Out += TEXT("null");
+			return;
+		}
+		TArray<FString> Keys;
+		Object->Values.GetKeys(Keys);
+		Keys.Sort();
+		Out += TEXT("{");
+		bool bFirst = true;
+		for (const FString& Key : Keys)
+		{
+			if (!bFirst)
+			{
+				Out += TEXT(",");
+			}
+			bFirst = false;
+			Out += EscapePythonString(Key);
+			Out += TEXT(":");
+			const TSharedPtr<FJsonValue>* Found = Object->Values.Find(Key);
+			const TSharedPtr<FJsonValue>& Value = Found ? *Found : nullptr;
+			if (bIsRoot && RootIntFields.Contains(Key) && Value.IsValid()
+				&& Value->Type == EJson::Number)
+			{
+				double Number = 0.0;
+				Value->TryGetNumber(Number);
+				Out += FString::FromInt(FMath::RoundToInt(Number));
+			}
+			else
+			{
+				AppendCanonicalValue(Out, Value);
+			}
+		}
+		Out += TEXT("}");
+	}
+
+	void AppendCanonicalValue(FString& Out, const TSharedPtr<FJsonValue>& Value)
+	{
+		if (!Value.IsValid())
+		{
+			Out += TEXT("null");
+			return;
+		}
+		switch (Value->Type)
+		{
+		case EJson::Null:
+			Out += TEXT("null");
+			break;
+		case EJson::String:
+		{
+			FString StringValue;
+			Value->TryGetString(StringValue);
+			Out += EscapePythonString(StringValue);
+			break;
+		}
+		case EJson::Number:
+		{
+			double Number = 0.0;
+			Value->TryGetNumber(Number);
+			Out += FormatPythonFloat(Number);
+			break;
+		}
+		case EJson::Boolean:
+		{
+			bool bBool = false;
+			Value->TryGetBool(bBool);
+			Out += bBool ? TEXT("true") : TEXT("false");
+			break;
+		}
+		case EJson::Array:
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Array = nullptr;
+			Value->TryGetArray(Array);
+			Out += TEXT("[");
+			if (Array)
+			{
+				bool bFirst = true;
+				for (const TSharedPtr<FJsonValue>& Item : *Array)
+				{
+					if (!bFirst)
+					{
+						Out += TEXT(",");
+					}
+					bFirst = false;
+					AppendCanonicalValue(Out, Item);
+				}
+			}
+			Out += TEXT("]");
+			break;
+		}
+		case EJson::Object:
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			Value->TryGetObject(Object);
+			// Nested objects have no integer fields (the Python
+			// save's only nested numbers are none: choices are
+			// strings, dialogue entries are strings + a bool).
+			AppendCanonicalObject(Out, Object ? *Object : nullptr, TSet<FString>(), false);
+			break;
+		}
+		default:
+			Out += TEXT("null");
+			break;
+		}
+	}
+
+	void AppendPrettyObject(FString& Out, const TSharedPtr<FJsonObject>& Object,
+		const TSet<FString>& RootIntFields, bool bIsRoot, int32 Indent)
+	{
+		if (!Object.IsValid() || Object->Values.Num() == 0)
+		{
+			Out += TEXT("{}");
+			return;
+		}
+		TArray<FString> Keys;
+		Object->Values.GetKeys(Keys);
+		Keys.Sort();
+		const FString Pad = FString::ChrN(Indent, TEXT(' '));
+		const FString ChildPad = FString::ChrN(Indent + 2, TEXT(' '));
+		Out += TEXT("{\n");
+		bool bFirst = true;
+		for (const FString& Key : Keys)
+		{
+			if (!bFirst)
+			{
+				Out += TEXT(",\n");
+			}
+			bFirst = false;
+			Out += ChildPad;
+			Out += EscapePythonString(Key);
+			Out += TEXT(": ");
+			const TSharedPtr<FJsonValue>* Found = Object->Values.Find(Key);
+			const TSharedPtr<FJsonValue>& Value = Found ? *Found : nullptr;
+			if (bIsRoot && RootIntFields.Contains(Key) && Value.IsValid()
+				&& Value->Type == EJson::Number)
+			{
+				double Number = 0.0;
+				Value->TryGetNumber(Number);
+				Out += FString::FromInt(FMath::RoundToInt(Number));
+			}
+			else
+			{
+				AppendPrettyValue(Out, Value, Indent + 2);
+			}
+		}
+		Out += TEXT("\n");
+		Out += Pad;
+		Out += TEXT("}");
+	}
+
+	void AppendPrettyValue(FString& Out, const TSharedPtr<FJsonValue>& Value, int32 Indent)
+	{
+		if (!Value.IsValid())
+		{
+			Out += TEXT("null");
+			return;
+		}
+		switch (Value->Type)
+		{
+		case EJson::Null:
+			Out += TEXT("null");
+			break;
+		case EJson::String:
+		{
+			FString StringValue;
+			Value->TryGetString(StringValue);
+			Out += EscapePythonString(StringValue);
+			break;
+		}
+		case EJson::Number:
+		{
+			double Number = 0.0;
+			Value->TryGetNumber(Number);
+			Out += FormatPythonFloat(Number);
+			break;
+		}
+		case EJson::Boolean:
+		{
+			bool bBool = false;
+			Value->TryGetBool(bBool);
+			Out += bBool ? TEXT("true") : TEXT("false");
+			break;
+		}
+		case EJson::Array:
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Array = nullptr;
+			Value->TryGetArray(Array);
+			if (!Array || Array->Num() == 0)
+			{
+				Out += TEXT("[]");
+				break;
+			}
+			const FString Pad = FString::ChrN(Indent, TEXT(' '));
+			const FString ChildPad = FString::ChrN(Indent + 2, TEXT(' '));
+			Out += TEXT("[\n");
+			bool bFirst = true;
+			for (const TSharedPtr<FJsonValue>& Item : *Array)
+			{
+				if (!bFirst)
+				{
+					Out += TEXT(",\n");
+				}
+				bFirst = false;
+				Out += ChildPad;
+				AppendPrettyValue(Out, Item, Indent + 2);
+			}
+			Out += TEXT("\n");
+			Out += Pad;
+			Out += TEXT("]");
+			break;
+		}
+		case EJson::Object:
+		{
+			const TSharedPtr<FJsonObject>* Object = nullptr;
+			Value->TryGetObject(Object);
+			AppendPrettyObject(Out, Object ? *Object : nullptr, TSet<FString>(), false, Indent);
+			break;
+		}
+		default:
+			Out += TEXT("null");
+			break;
+		}
+	}
+
+	// The top-level fields that are integers in the Python save.
+	// (Only save_version and ngplus_cycles: every other number
+	// in the payload is a float.)
+	const TSet<FString> PythonIntFields = {TEXT("save_version"), TEXT("ngplus_cycles")};
+
+	// The Python slot label (game_state.py slot_label_for_dict):
+	// "Chapter 12 — S3 — 6h 12m". NOT the C++ BuildSlotLabel
+	// ("Ch. 12 — ..."): each format recomputes its own label
+	// (save_convert.py, same rule).
+	FString PythonSlotLabel(const UEchoSaveGame* Save)
+	{
+		const int32 TotalSeconds = FMath::Max(0, FMath::RoundToInt(Save->PlaytimeSeconds));
+		const int32 Hours = TotalSeconds / 3600;
+		const int32 Minutes = (TotalSeconds % 3600) / 60;
+		return FString::Printf(TEXT("Chapter %s — %s — %dh %02dm"),
+			*Save->CurrentChapter.ToString(),
+			*FEchoTimelineData::StateToString(Save->TimelineState),
+			Hours, Minutes);
+	}
+
+	// Build the Python payload (game_state.py to_dict): the Python
+	// keys only — no slot_name, none of the four derived fields
+	// (ending_lenses_earned, trial_progress, anchor_progress,
+	// scrip: the Python directors re-derive them on demand, see
+	// save_convert.py ue_to_python). The checksum is NOT in here
+	// yet — it is computed over the canonical form of this object
+	// and added by WritePythonSave.
+	TSharedRef<FJsonObject> BuildPythonSaveObject(const UEchoSaveGame* Save)
+	{
+		TSharedRef<FJsonObject> Payload = MakeShareable(new FJsonObject());
+		Payload->SetNumberField(TEXT("save_version"), Save->SaveFileVersion);
+		Payload->SetStringField(TEXT("chapter"), Save->CurrentChapter.ToString());
+		Payload->SetStringField(TEXT("timeline_sid"), FEchoTimelineData::StateToString(Save->TimelineState));
+		Payload->SetArrayField(TEXT("completed_beats"), NameArray(Save->CompletedBeats));
+
+		TSharedRef<FJsonObject> ChoicesObject = MakeShareable(new FJsonObject());
+		TArray<FName> ChoiceKeys;
+		Save->Choices.GetKeys(ChoiceKeys);
+		ChoiceKeys.Sort([](const FName& A, const FName& B) { return A.ToString() < B.ToString(); });
+		for (const FName& Key : ChoiceKeys)
+		{
+			const FName* Tag = Save->Choices.Find(Key);
+			ChoicesObject->SetStringField(Key.ToString(), Tag ? Tag->ToString() : TEXT(""));
+		}
+		Payload->SetObjectField(TEXT("choices"), ChoicesObject);
+
+		Payload->SetArrayField(TEXT("quests_done"), NameArray(Save->QuestsDone));
+
+		TArray<TSharedPtr<FJsonValue>> ErasedArray;
+		for (const FEchoErasedEntry& Entry : Save->ErasedLog)
+		{
+			TArray<TSharedPtr<FJsonValue>> Triple;
+			Triple.Add(MakeStringValue(Entry.QuestId.ToString()));
+			Triple.Add(MakeStringValue(FEchoTimelineData::StateToString(Entry.FromState)));
+			Triple.Add(MakeStringValue(FEchoTimelineData::StateToString(Entry.ToState)));
+			ErasedArray.Add(MakeShareable(new FJsonValueArray(Triple)));
+		}
+		Payload->SetArrayField(TEXT("erased_log"), ErasedArray);
+
+		Payload->SetArrayField(TEXT("flags"), NameArray(Save->Flags));
+		Payload->SetNumberField(TEXT("headache"), Save->Headache);
+		// to_dict rounds playtime to 1 decimal — and the round
+		// happens in double, so 22345.6f (which is 22345.5996...
+		// as a float) comes out as the clean 22345.6, not a
+		// float32 widening tail.
+		const double RoundedPlaytime = FMath::FloorToDouble(static_cast<double>(Save->PlaytimeSeconds) * 10.0 + 0.5) / 10.0;
+		Payload->SetNumberField(TEXT("playtime_seconds"), RoundedPlaytime);
+
+		TArray<TSharedPtr<FJsonValue>> DialogueArray;
+		for (const FDialoguePick& Pick : Save->DialogueLog)
+		{
+			TSharedRef<FJsonObject> PickObject = MakeShareable(new FJsonObject());
+			PickObject->SetStringField(TEXT("beat"), Pick.BeatId.ToString());
+			PickObject->SetStringField(TEXT("tag"), Pick.Tag.ToString());
+			PickObject->SetBoolField(TEXT("timed_out"), Pick.bTimedOut);
+			DialogueArray.Add(MakeShareable(new FJsonValueObject(PickObject)));
+		}
+		Payload->SetArrayField(TEXT("dialogue_log"), DialogueArray);
+
+		Payload->SetBoolField(TEXT("ngplus"), Save->bNewGamePlus);
+		Payload->SetNumberField(TEXT("ngplus_cycles"), Save->NewGamePlusCycles);
+		Payload->SetArrayField(TEXT("ngplus_chapters"), NameArray(Save->NewGamePlusChapters));
+		Payload->SetStringField(TEXT("label"), PythonSlotLabel(Save));
+		return Payload;
 	}
 }
 
@@ -414,11 +1007,58 @@ bool UEchoSaveLoader::SaveToJsonString(const UEchoSaveGame* Save, FString& OutJs
 	JsonObject->SetObjectField(TEXT("anchor_progress"), NameIntMap(Save->AnchorProgress));
 	JsonObject->SetNumberField(TEXT("scrip"), Save->Scrip);
 
-	// No checksum field: the C++ side cannot compute the Python
-	// SHA-256 checksum, and save_convert.py adds one when converting
-	// this JSON back to a Python save.
+	// No checksum field: the UE JSON carries none by design (the
+	// C++ side could not compute the Python SHA-256 checksum when
+	// this was written; sprint 13 adds FEchoSha256, and the
+	// Python-format writer WritePythonSave below is the one that
+	// signs a save — the UE JSON sidecar stays unsigned, and
+	// save_convert.py adds a checksum when converting it back).
 	TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<TCHAR>::Create(&OutJson);
 	return FJsonSerializer::Serialize(JsonObject, Writer);
+}
+
+bool UEchoSaveLoader::WritePythonSave(const UEchoSaveGame* Save, FString& OutJson)
+{
+	if (!Save)
+	{
+		return false;
+	}
+	if (!FMath::IsFinite(Save->Headache) || !FMath::IsFinite(Save->PlaytimeSeconds))
+	{
+		// Python's json.dumps would write Infinity / NaN, which
+		// is not valid JSON — refuse instead of writing a file
+		// the Python side cannot parse.
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: cannot write a Python save: headache / playtime is not finite."));
+		return false;
+	}
+
+	// The payload, without its checksum yet.
+	TSharedRef<FJsonObject> Payload = BuildPythonSaveObject(Save);
+
+	// The checksum is over the canonical form WITHOUT the
+	// checksum field (game_state.py _save_checksum).
+	FString Canonical;
+	AppendCanonicalObject(Canonical, Payload, PythonIntFields, true);
+	const FString Checksum = FEchoSha256::ShortHash(FEchoSha256::HashString(Canonical));
+	Payload->SetStringField(TEXT("checksum"), Checksum);
+
+	// The file form: Python's json.dump(indent=2, sort_keys=True).
+	// The checksum travels in the file (in sorted position, after
+	// "chapter"), and validate_save_dict recomputes it over the
+	// payload without it — so this file validates clean.
+	OutJson.Reset();
+	AppendPrettyObject(OutJson, Payload, PythonIntFields, true, 0);
+	return true;
+}
+
+bool UEchoSaveLoader::WritePythonSaveToFile(const UEchoSaveGame* Save, const FString& FilePath)
+{
+	FString JsonString;
+	if (!WritePythonSave(Save, JsonString))
+	{
+		return false;
+	}
+	return FFileHelper::SaveStringToFile(JsonString, *FilePath);
 }
 
 UEchoSaveGame* UEchoSaveLoader::LoadFromFile(const FString& FilePath, bool& bOutSuccess, FString& OutError)

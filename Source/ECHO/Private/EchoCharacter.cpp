@@ -144,6 +144,10 @@ void AEchoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		EnhancedInput->BindAction(TimelineSightAction, ETriggerEvent::Started, this, &AEchoCharacter::StartTimelineSight);
 		EnhancedInput->BindAction(TimelineSightAction, ETriggerEvent::Completed, this, &AEchoCharacter::StopTimelineSight);
 	}
+	if (PauseAction)
+	{
+		EnhancedInput->BindAction(PauseAction, ETriggerEvent::Started, this, &AEchoCharacter::PausePressed);
+	}
 }
 
 void AEchoCharacter::Move(const FInputActionValue& Value)
@@ -190,6 +194,20 @@ void AEchoCharacter::AttackPressed()
 	if (CombatComponent)
 	{
 		CombatComponent->Attack();
+	}
+}
+
+void AEchoCharacter::PausePressed()
+{
+	// Toggle the game mode's pause menu (code sprint 13). No game
+	// mode, no menu — nothing happens. While a menu is open this
+	// binding cannot fire (input mode is UI-only then); Escape
+	// closes the menu instead.
+	UWorld* World = GetWorld();
+	AEchoGameMode* GameMode = World ? World->GetAuthGameMode<AEchoGameMode>() : nullptr;
+	if (GameMode)
+	{
+		GameMode->TogglePauseMenu();
 	}
 }
 

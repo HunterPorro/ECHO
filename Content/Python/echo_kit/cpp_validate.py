@@ -83,6 +83,20 @@ What it checks:
      owned by the set-piece director, reset on PlayPiece, and
      fail their piece on a reset;
      Docs/cpp-levels-statemachines.md documents both pieces.
+ 15. (Code sprint 13) The pause menu + the C++ Python-save writer
+     (ECHO-CODE-13): the UEchoPauseMenu code-behind (resume /
+     save / settings / quit-to-title, Escape to close), the
+     FEchoPlayerSettings struct mirroring menus.py
+     PlayerSettings field for field, the game mode owning both
+     menus with one shared pause rule (paused exactly while a
+     menu is open) and the Pause input action, a self-contained
+     SHA-256 (FEchoSha256) with the published test vectors, and
+     UEchoSaveLoader::WritePythonSave writing a Python save-v6
+     file whose canonical-JSON checksum passes
+     validate_save_dict — checked by a Python mirror of the
+     writer's float / string / JSON rules, which must match
+     json.dumps byte-for-byte;
+     Docs/cpp-pause-savewriter.md documents both pieces.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -1812,6 +1826,210 @@ def validate_banned_patterns():
                           % (name, lineno, line.strip()[:80]))
 
 
+def validate_pause_savewriter_classes():
+    """Code sprint 13: the pause menu + the C++ Python-save writer
+    (ECHO-CODE-13).
+
+    Checks the pause menu class (declarations, resume / save /
+    settings / quit-to-title, Escape to close, the settings
+    change + quit events), the player settings struct (every
+    menus.py PlayerSettings field, the JSON round-trip, the
+    settings file), the self-contained SHA-256 (the published
+    test vectors in the header comment, the FIPS 180-4 initial
+    values + K[0] in the implementation), the loader's Python
+    writer (WritePythonSave / WritePythonSaveToFile, canonical
+    JSON + ShortHash checksum, file write), the game mode owning
+    both menus (show / hide / toggle, one shared pause rule,
+    settings load on BeginPlay, WritePythonSaveToSlot), the
+    character's Pause input action, and the writer test hook:
+    the Python mirror of the writer's float / string / canonical
+    / pretty rules (save_convert.validate_cpp_writer_mirror) must
+    produce zero errors — including byte-identical output to
+    json.dumps and a written save that passes validate_save_dict.
+    """
+    pause_h = os.path.join(SOURCE_DIR, "Public", "EchoPauseMenu.h")
+    pause_cpp = os.path.join(SOURCE_DIR, "Private", "EchoPauseMenu.cpp")
+    sha_h = os.path.join(SOURCE_DIR, "Public", "EchoSha256.h")
+    sha_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSha256.cpp")
+    settings_h = os.path.join(SOURCE_DIR, "Public", "EchoSettings.h")
+    settings_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSettings.cpp")
+    loader_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveLoader.h")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveLoader.cpp")
+    gamemode_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    gamemode_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    character_h = os.path.join(SOURCE_DIR, "Public", "EchoCharacter.h")
+    character_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCharacter.cpp")
+
+    for path in (pause_h, pause_cpp, sha_h, sha_cpp, settings_h,
+                 settings_cpp):
+        check(os.path.exists(path), "missing pause/save-writer file %s" % path)
+
+    if os.path.exists(pause_h):
+        text = read_text(pause_h)
+        check("class ECHO_API UEchoPauseMenu" in text and
+              "UUserWidget" in text,
+              "EchoPauseMenu.h must declare 'class ECHO_API UEchoPauseMenu : public UUserWidget'")
+        for fn in ("Resume", "OpenSaveMenu", "QuitToTitle",
+                   "SetMasterVolume", "SetMusicVolume", "SetSfxVolume",
+                   "SetVoVolume", "SetAmbienceVolume", "SetDifficulty",
+                   "SetSubtitles", "ResetSettingsToDefaults",
+                   "NativeOnKeyDown", "NativeConstruct"):
+            check(fn in text,
+                  "EchoPauseMenu.h must declare %s" % fn)
+        for event in ("OnPauseMenuOpened", "OnPauseMenuClosed",
+                      "OnSettingsChanged", "OnQuitToTitleRequested"):
+            check(event in text,
+                  "EchoPauseMenu.h must declare the %s event" % event)
+        check("Escape" in text,
+              "EchoPauseMenu.h must close on the Escape key")
+    if os.path.exists(pause_cpp):
+        text = read_text(pause_cpp)
+        check("HidePauseMenu" in text,
+              "EchoPauseMenu.cpp must resume through the game mode's HidePauseMenu")
+        check("ShowSaveMenu" in text,
+              "EchoPauseMenu.cpp must open the save menu through the game mode")
+        check("SavePlayerSettings" in text,
+              "EchoPauseMenu.cpp must persist settings through the game mode")
+        check("TitleMapName" in text,
+              "EchoPauseMenu.cpp must quit to the game mode's TitleMapName")
+        check("OpenLevel" in text,
+              "EchoPauseMenu.cpp must open the title map with UGameplayStatics::OpenLevel")
+
+    if os.path.exists(settings_h):
+        text = read_text(settings_h)
+        check("struct FEchoPlayerSettings" in text,
+              "EchoSettings.h must declare 'struct FEchoPlayerSettings'")
+        # The real field names (menus.py PlayerSettings, UE bool
+        # convention): bSubtitles / bTextToSpeech / TtsRate, and
+        # the difficulty is Story / Normal / Hard.
+        for field in ("MasterVolume", "MusicVolume", "SfxVolume",
+                      "VoVolume", "AmbienceVolume", "bSubtitles",
+                      "SubtitleSize", "bSubtitleBackground",
+                      "Difficulty", "ColourblindMode",
+                      "bPhotosensitivity", "PhotosensitivityMode",
+                      "bHighContrast", "bTextToSpeech", "TtsRate",
+                      "CameraShake", "bHeadBob", "HeadacheVignette",
+                      "bReduceMotion", "SettingsVersion"):
+            check(field in text,
+                  "EchoSettings.h must carry the PlayerSettings field %s" % field)
+        for fn in ("ToJson", "FromJson", "LoadFromFile", "SaveToFile"):
+            check(fn in text,
+                  "EchoSettings.h must declare %s" % fn)
+        check("ECHO_settings.json" in text,
+              "EchoSettings.h must name the ECHO_settings.json file")
+        # The Python volume defaults live in the header as member
+        # initializers (master 80, music 70, vo 90), not in the .cpp.
+        for default in ("MasterVolume = 80", "MusicVolume = 70",
+                        "VoVolume = 90"):
+            check(default in text,
+                  "EchoSettings.h must carry the Python volume default %s" % default)
+    if os.path.exists(settings_cpp):
+        text = read_text(settings_cpp)
+        check("ClampVolume" in text or "FMath::Clamp" in text,
+              "EchoSettings.cpp must clamp the loaded settings")
+        check('"story"' in text and '"standard"' in text and '"hard"' in text,
+              "EchoSettings.cpp must map the Python difficulties story / standard / hard")
+        check('"protan"' in text and '"deutan"' in text and '"tritan"' in text,
+              "EchoSettings.cpp must accept the Python colour-blind modes protan / deutan / tritan")
+
+    if os.path.exists(sha_h):
+        text = read_text(sha_h)
+        check("class ECHO_API FEchoSha256" in text,
+              "EchoSha256.h must declare 'class ECHO_API FEchoSha256'")
+        for fn in ("HashString", "HashBytes", "ShortHash"):
+            check(fn in text,
+                  "EchoSha256.h must declare %s" % fn)
+        check("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" in text,
+              "EchoSha256.h must carry the SHA-256(\"\") test vector")
+        check("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" in text,
+              "EchoSha256.h must carry the SHA-256(\"abc\") test vector")
+    if os.path.exists(sha_cpp):
+        text = read_text(sha_cpp)
+        check("0x6a09e667" in text,
+              "EchoSha256.cpp must carry the FIPS 180-4 initial hash value 0x6a09e667")
+        check("0x428a2f98" in text,
+              "EchoSha256.cpp must carry the FIPS 180-4 round constant K[0] 0x428a2f98")
+        check("RotRight" in text,
+              "EchoSha256.cpp must implement the right-rotate (RotRight)")
+        check("HashBlock" in text,
+              "EchoSha256.cpp must process 64-byte blocks (HashBlock)")
+
+    if os.path.exists(loader_h):
+        text = read_text(loader_h)
+        check("WritePythonSave" in text,
+              "EchoSaveLoader.h must declare WritePythonSave")
+        check("WritePythonSaveToFile" in text,
+              "EchoSaveLoader.h must declare WritePythonSaveToFile")
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check("ShortHash" in text,
+              "EchoSaveLoader.cpp must checksum with FEchoSha256::ShortHash")
+        check("AppendCanonicalObject" in text or "canonical" in text.lower(),
+              "EchoSaveLoader.cpp must build the canonical JSON before checksumming")
+        check("FFileHelper::SaveStringToFile" in text,
+              "EchoSaveLoader.cpp must write the Python save with FFileHelper")
+
+    if os.path.exists(gamemode_h):
+        text = read_text(gamemode_h)
+        check("PauseMenuClass" in text,
+              "EchoGameMode.h must declare PauseMenuClass")
+        check("ActivePauseMenu" in text,
+              "EchoGameMode.h must track ActivePauseMenu")
+        for fn in ("ShowPauseMenu", "HidePauseMenu", "TogglePauseMenu",
+                   "IsPauseMenuOpen", "IsAnyMenuOpen",
+                   "LoadPlayerSettings", "SavePlayerSettings",
+                   "WritePythonSaveToSlot", "UpdateMenuPauseState"):
+            check(fn in text,
+                  "EchoGameMode.h must declare %s" % fn)
+        check("TitleMapName" in text,
+              "EchoGameMode.h must declare TitleMapName")
+        check("PlayerSettings" in text,
+              "EchoGameMode.h must hold the PlayerSettings")
+    if os.path.exists(gamemode_cpp):
+        text = read_text(gamemode_cpp)
+        check("UpdateMenuPauseState" in text,
+              "EchoGameMode.cpp must route the pause state through UpdateMenuPauseState")
+        check("IsAnyMenuOpen" in text,
+              "EchoGameMode.cpp must pause exactly while a menu is open")
+        check("LoadPlayerSettings" in text,
+              "EchoGameMode.cpp must load the settings in BeginPlay")
+        check("WritePythonSaveToFile" in text,
+              "EchoGameMode.cpp must export through WritePythonSaveToFile")
+
+    if os.path.exists(character_h):
+        check("PauseAction" in read_text(character_h),
+              "EchoCharacter.h must declare PauseAction")
+    if os.path.exists(character_cpp):
+        text = read_text(character_cpp)
+        check("PausePressed" in text,
+              "EchoCharacter.cpp must define PausePressed")
+        check("TogglePauseMenu" in text,
+              "EchoCharacter.cpp must toggle the pause menu from PausePressed")
+
+    # Writer test hook: run the Python mirror of the C++ writer's
+    # float / string / canonical-JSON / pretty-JSON rules against
+    # the live Python behaviour (byte-identical to json.dumps, and
+    # the written save must pass validate_save_dict).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import save_convert as _sc
+        for error in _sc.validate_cpp_writer_mirror():
+            check(False, "C++ writer mirror: %s" % error)
+    except Exception as exc:
+        check(False, "could not run the C++ writer mirror hook: %s" % exc)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-pause-savewriter.md")
+    check(os.path.exists(doc), "missing Docs/cpp-pause-savewriter.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("UEchoPauseMenu", "WritePythonSave", "SHA-256",
+                     "FEchoPlayerSettings"):
+            check(name in text,
+                  "Docs/cpp-pause-savewriter.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-pause-savewriter.md must say the C++ is NOT compiled")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -1829,6 +2047,7 @@ def main():
     validate_cinematic_classes()
     validate_hud_menu_classes()
     validate_levels_statemachines_classes()
+    validate_pause_savewriter_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

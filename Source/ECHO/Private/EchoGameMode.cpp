@@ -7,6 +7,7 @@
 #include "EchoFailStateListener.h"
 #include "EchoHUD.h"
 #include "EchoLevelLoader.h"
+#include "EchoPauseMenu.h"
 #include "EchoSaveGame.h"
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
@@ -39,6 +40,11 @@ AEchoGameMode::AEchoGameMode()
 void AEchoGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// Settings first (ECHO-CODE-13): the pause menu reads them,
+	// and the session difficulty comes from the file (or the
+	// Python defaults when the file is missing / corrupt).
+	LoadPlayerSettings();
 
 	// Continue if a save exists, fresh game if not. LoadSaveFromSlot
 	// already falls back to a fresh save on any failure.
@@ -322,6 +328,14 @@ bool AEchoGameMode::ShowSaveMenu()
 	{
 		return true;
 	}
+	// The two menus never stack: opening the save menu from the
+	// pause menu closes the pause menu first. The game stays
+	// paused throughout (UpdateMenuPauseState, below).
+	if (ActivePauseMenu)
+	{
+		ActivePauseMenu->RemoveFromParent();
+		ActivePauseMenu = nullptr;
+	}
 	if (!SaveMenuClass)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AEchoGameMode: no save menu class assigned (SaveMenuClass) — assign a WBP_SaveMenu Blueprint child of UEchoSaveMenu in the editor."));
@@ -348,13 +362,14 @@ bool AEchoGameMode::ShowSaveMenu()
 	ActiveSaveMenu->RefreshSlotList();
 
 	// UI-only input while the menu is open, and the game paused
-	// (this menu IS the pause behaviour — there is no separate
-	// pause screen yet; see Docs/cpp-hud-menus.md).
+	// while any menu is open (UpdateMenuPauseState). The pause
+	// menu is the other screen that pauses the game (ECHO-CODE-13);
+	// the two menus never stack.
 	FInputModeUIOnly InputMode;
 	InputMode.SetWidgetToFocus(ActiveSaveMenu->TakeWidget());
 	PlayerController->SetInputMode(InputMode);
 	PlayerController->bShowMouseCursor = true;
-	UGameplayStatics::SetGamePaused(World, true);
+	UpdateMenuPauseState();
 	return true;
 }
 
@@ -375,9 +390,137 @@ bool AEchoGameMode::HideSaveMenu()
 			PlayerController->SetInputMode(FInputModeGameOnly());
 			PlayerController->bShowMouseCursor = false;
 		}
-		UGameplayStatics::SetGamePaused(World, false);
+		// Unpause only when no other menu is open (the pause
+		// menu may still be up — it never is here, since
+		// ShowSaveMenu closed it, but the rule is the same
+		// everywhere: see UpdateMenuPauseState).
+		UpdateMenuPauseState();
 	}
 	return true;
+}
+
+bool AEchoGameMode::ShowPauseMenu()
+{
+	if (ActivePauseMenu)
+	{
+		return true;
+	}
+	// The two menus never stack: opening the pause menu from the
+	// save menu closes the save menu first. The game stays paused
+	// throughout.
+	if (ActiveSaveMenu)
+	{
+		ActiveSaveMenu->RemoveFromParent();
+		ActiveSaveMenu = nullptr;
+	}
+	if (!PauseMenuClass)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AEchoGameMode: no pause menu class assigned (PauseMenuClass) — assign a WBP_PauseMenu Blueprint child of UEchoPauseMenu in the editor."));
+		return false;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	APlayerController* PlayerController = World->GetFirstPlayerController();
+	if (!PlayerController)
+	{
+		return false;
+	}
+
+	UEchoPauseMenu* Menu = CreateWidget<UEchoPauseMenu>(PlayerController, PauseMenuClass);
+	if (!Menu)
+	{
+		return false;
+	}
+	ActivePauseMenu = Menu;
+	ActivePauseMenu->AddToViewport();
+
+	// UI-only input while the menu is open (same pattern as the
+	// save menu); the game pauses while any menu is open.
+	FInputModeUIOnly InputMode;
+	InputMode.SetWidgetToFocus(ActivePauseMenu->TakeWidget());
+	PlayerController->SetInputMode(InputMode);
+	PlayerController->bShowMouseCursor = true;
+	UpdateMenuPauseState();
+	return true;
+}
+
+bool AEchoGameMode::HidePauseMenu()
+{
+	if (!ActivePauseMenu)
+	{
+		return false;
+	}
+	ActivePauseMenu->RemoveFromParent();
+	ActivePauseMenu = nullptr;
+
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		if (APlayerController* PlayerController = World->GetFirstPlayerController())
+		{
+			PlayerController->SetInputMode(FInputModeGameOnly());
+			PlayerController->bShowMouseCursor = false;
+		}
+		UpdateMenuPauseState();
+	}
+	return true;
+}
+
+bool AEchoGameMode::TogglePauseMenu()
+{
+	if (ActivePauseMenu)
+	{
+		return HidePauseMenu();
+	}
+	return ShowPauseMenu();
+}
+
+void AEchoGameMode::UpdateMenuPauseState()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	// Paused exactly while a menu is open. Switching menus
+	// (pause -> save, save -> pause) passes through here with
+	// one menu still open, so the game never unpauses
+	// mid-switch; closing the last open menu unpauses.
+	UGameplayStatics::SetGamePaused(World, IsAnyMenuOpen());
+}
+
+void AEchoGameMode::LoadPlayerSettings()
+{
+	PlayerSettings = FEchoPlayerSettings::LoadFromFile();
+}
+
+bool AEchoGameMode::SavePlayerSettings()
+{
+	return PlayerSettings.SaveToFile();
+}
+
+void AEchoGameMode::SetDifficulty(EEchoDifficultyMode Difficulty)
+{
+	PlayerSettings.Difficulty = Difficulty;
+	SavePlayerSettings();
+}
+
+bool AEchoGameMode::WritePythonSaveToSlot(const FString& SlotName)
+{
+	if (!CurrentSave)
+	{
+		return false;
+	}
+	if (!UEchoSaveLoader::IsValidSlotName(SlotName))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: unknown save slot '%s' — refusing to write a Python save."), *SlotName);
+		return false;
+	}
+	// The Python directors read this exact path (SLOT_FILENAMES).
+	return UEchoSaveLoader::WritePythonSaveToFile(CurrentSave, UEchoSaveMenu::GetSlotFilePath(SlotName));
 }
 
 bool AEchoGameMode::QuickSave(int32 UserIndex)

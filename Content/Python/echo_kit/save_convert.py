@@ -59,7 +59,9 @@ Run as a module from Content/Python:
 """
 
 import argparse
+import hashlib
 import json
+import math
 import re
 import sys
 
@@ -388,6 +390,245 @@ def validate_round_trip(sample=None):
     if ue.get("slot_name") != "slot_1":
         errors.append("slot_name is %r, expected 'slot_1'"
                       % (ue.get("slot_name"),))
+    return errors
+
+
+def cpp_float_repr(value):
+    """Python mirror of the C++ FormatPythonFloat (EchoSaveLoader.cpp):
+    the shortest digit string that round-trips, laid out the way
+    Python's repr(float) lays it out (fixed notation when the
+    decimal exponent is -4..15, scientific otherwise). The digits
+    come from %.*e at precisions 1..17 — first precision that
+    round-trips wins — exactly like the C++. validate_cpp_writer_mirror
+    checks this against repr() for a battery of values."""
+    if value == 0.0:
+        return "-0.0" if math.copysign(1.0, value) < 0 else "0.0"
+    neg = value < 0.0
+    aval = -value if neg else value
+    digits = None
+    exp = 0
+    for precision in range(1, 18):
+        text = "%.*e" % (precision - 1, aval)
+        if float(text) != aval:
+            continue
+        mant, _, exp_text = text.partition("e")
+        exp = int(exp_text)
+        digits = mant.replace(".", "")
+        break
+    if digits is None:
+        raise ValueError("no shortest repr for %r" % (value,))
+    out = "-" if neg else ""
+    if -4 <= exp < 16:
+        if exp >= 0:
+            int_len = exp + 1
+            if len(digits) <= int_len:
+                out += digits + "0" * (int_len - len(digits)) + ".0"
+            else:
+                out += digits[:int_len] + "." + digits[int_len:]
+        else:
+            out += "0." + "0" * (-exp - 1) + digits
+    else:
+        out += digits[0]
+        if len(digits) > 1:
+            out += "." + digits[1:]
+        out += "e%s%02d" % ("+" if exp >= 0 else "-", abs(exp))
+    return out
+
+
+def cpp_escape_string(s):
+    """Python mirror of the C++ EscapePythonString
+    (EchoSaveLoader.cpp): escape exactly the way json.dumps with
+    ensure_ascii=True does — \" and \\, the five short control
+    escapes, other control chars as \\u00XX, every non-ASCII code
+    point as \\uXXXX (surrogate pairs above
+    U+FFFF). / is NOT escaped. (CPython's ASCII escape regex is
+    [^ -~], so 0x7F becomes \\u007f — the first draft of the C++
+    comment said otherwise, and this battery caught it.)"""
+    out = ['"']
+    for ch in s:
+        cp = ord(ch)
+        if ch == '"':
+            out.append('\\"')
+        elif ch == "\\":
+            out.append("\\\\")
+        elif ch == "\b":
+            out.append("\\b")
+        elif ch == "\f":
+            out.append("\\f")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif cp < 0x20 or cp >= 0x7F:
+            if cp > 0xFFFF:
+                v = cp - 0x10000
+                out.append("\\u%04x\\u%04x" % (0xD800 + (v >> 10),
+                                               0xDC00 + (v & 0x3FF)))
+            else:
+                out.append("\\u%04x" % cp)
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def _cpp_json_scalar(value):
+    """One scalar in the C++ writer's JSON: bool, null, int, or a
+    float through cpp_float_repr (never Python's default float
+    formatting — the point is to prove the C++ rules match)."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if value is None:
+        return "null"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return cpp_float_repr(value)
+    raise ValueError("not a JSON scalar: %r" % (value,))
+
+
+def cpp_canonical_json(value):
+    """Python mirror of the C++ canonical serializer
+    (EchoSaveLoader.cpp AppendCanonicalObject): compact, sorted
+    keys, no whitespace — json.dumps(sort_keys=True,
+    separators=(",", ":"))."""
+    if isinstance(value, dict):
+        return "{" + ",".join(cpp_escape_string(k) + ":"
+                              + cpp_canonical_json(value[k])
+                              for k in sorted(value)) + "}"
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(cpp_canonical_json(v) for v in value) + "]"
+    if isinstance(value, str):
+        return cpp_escape_string(value)
+    return _cpp_json_scalar(value)
+
+
+def cpp_pretty_json(value, indent=0):
+    """Python mirror of the C++ pretty serializer
+    (EchoSaveLoader.cpp AppendPrettyObject): json.dump(indent=2,
+    sort_keys=True) — 2 spaces per level, ": " after keys, ",\\n"
+    between items, empty containers as [] / {}."""
+    pad = " " * indent
+    child = " " * (indent + 2)
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        items = [child + cpp_escape_string(k) + ": "
+                 + cpp_pretty_json(value[k], indent + 2)
+                 for k in sorted(value)]
+        return "{\n" + ",\n".join(items) + "\n" + pad + "}"
+    if isinstance(value, (list, tuple)):
+        if not value:
+            return "[]"
+        items = [child + cpp_pretty_json(v, indent + 2) for v in value]
+        return "[\n" + ",\n".join(items) + "\n" + pad + "]"
+    if isinstance(value, str):
+        return cpp_escape_string(value)
+    return _cpp_json_scalar(value)
+
+
+def write_python_save_mirror(ue):
+    """Mirror of UEchoSaveLoader::WritePythonSave, in Python: build
+    the Python save payload from a UE save dict using the C++
+    writer's rules (cpp_canonical_json / cpp_pretty_json), then
+    checksum it. Returns (payload, canonical, file_text): the
+    payload dict WITH its checksum, the canonical JSON the
+    checksum covers, and the file text the C++ writer would write.
+    Raises ValueError on a refused save (same rules as
+    ue_to_python)."""
+    if not isinstance(ue, dict):
+        raise ValueError("save is not a JSON object")
+    version = ue.get("save_version", SAVE_VERSION)
+    if isinstance(version, int) and version > SAVE_VERSION:
+        raise ValueError("save_version %s is newer than this build (%s)"
+                         % (version, SAVE_VERSION))
+    stripped = {k: v for k, v in ue.items()
+                if k not in ("checksum", "slot_name") + DERIVED_FIELDS}
+    gs = GS.GameState.from_dict(stripped)
+    payload = {"save_version": SAVE_VERSION,
+               "chapter": gs.chapter, "timeline_sid": gs.timeline_sid,
+               "completed_beats": sorted(gs.completed_beats),
+               "choices": dict(gs.choices),
+               "quests_done": sorted(gs.quests_done),
+               "erased_log": [list(e) for e in gs.erased_log],
+               "flags": sorted(gs.flags), "headache": gs.headache,
+               "playtime_seconds": round(gs.playtime_seconds, 1),
+               "dialogue_log": [dict(e) for e in gs.dialogue_log],
+               "ngplus": gs.ngplus, "ngplus_cycles": gs.ngplus_cycles,
+               "ngplus_chapters": sorted(gs.ngplus_chapters)}
+    payload["label"] = GS.slot_label_for_dict(payload)
+    canonical = cpp_canonical_json(payload)
+    payload["checksum"] = GS._save_checksum(payload)
+    file_text = cpp_pretty_json(payload)
+    return payload, canonical, file_text
+
+
+def validate_cpp_writer_mirror(sample=None):
+    """Test the C++ writer's rules (the mirror above) against the
+    live Python behaviour. Returns a list of error strings (empty
+    = the writer's spec is right). cpp_validate.py calls this as
+    its writer hook. Checks, in order:
+      (a) cpp_float_repr == repr() for a battery of floats;
+      (b) cpp_escape_string == json.dumps(ensure_ascii=True) for a
+          battery of strings (em dashes, emoji, control chars);
+      (c) the mirror's canonical JSON == json.dumps(sort_keys,
+          compact separators) byte-for-byte on a sample save;
+      (d) the mirror's file text == json.dumps(indent=2,
+          sort_keys=True) byte-for-byte;
+      (e) the mirror-written save passes validate_save_dict with
+          zero errors (the acceptance test for WritePythonSave);
+      (f) the mirror's checksum == the checksum Python's own
+          to_dict produces for the same payload;
+      (g) the mirror-written file loads back through from_dict.
+    """
+    errors = []
+    for v in (0.0, -0.0, 35.0, 22345.6, 0.1, 0.5, 1000000.0,
+              1234567890123456.0, 1e16, 1e15, 0.0001, 0.00001,
+              1.5e-07, 2.5, -35.0, 6.0, 100.0, 3.14159265358979,
+              1e20, 123.456, 1e-10, 9999999999999998.0):
+        got = cpp_float_repr(v)
+        if got != repr(v):
+            errors.append("cpp_float_repr(%r) is %r, expected %r"
+                          % (v, got, repr(v)))
+    for s in ("", "hello", 'say "hi"', "back\\slash", "line\nbreak",
+              "tab\there", "ctrl\x01x", "Chapter 12 — S3 — 6h 12m",
+              "emoji \U0001F600", "d\u00e9lire", "a/b", "del\x7f",
+              "bell\x07", "form\x0cfeed"):
+        got = cpp_escape_string(s)
+        want = json.dumps(s, ensure_ascii=True)
+        if got != want:
+            errors.append("cpp_escape_string(%r) is %r, expected %r"
+                          % (s, got, want))
+    sample = sample if sample is not None else build_sample_save()
+    try:
+        ue = python_to_ue(sample)
+        payload, canonical, file_text = write_python_save_mirror(ue)
+    except Exception as exc:
+        return errors + ["mirror write raised %s: %s"
+                         % (type(exc).__name__, exc)]
+    no_checksum = {k: v for k, v in payload.items() if k != "checksum"}
+    want_canonical = json.dumps(no_checksum, sort_keys=True,
+                                separators=(",", ":"))
+    if canonical != want_canonical:
+        errors.append("canonical JSON differs from json.dumps "
+                      "(first 200 chars): %r vs %r"
+                      % (canonical[:200], want_canonical[:200]))
+    want_file = json.dumps(payload, indent=2, sort_keys=True)
+    if file_text != want_file:
+        errors.append("file JSON differs from json.dumps(indent=2, "
+                      "sort_keys=True)")
+    for e in GS.validate_save_dict(payload):
+        errors.append("mirror-written save invalid: %s" % e)
+    back = ue_to_python(ue)
+    if back.get("checksum") != payload.get("checksum"):
+        errors.append("mirror checksum %r != Python checksum %r"
+                      % (payload.get("checksum"), back.get("checksum")))
+    try:
+        GS.GameState.from_dict(json.loads(file_text))
+    except Exception as exc:
+        errors.append("mirror-written file does not load: %s" % exc)
     return errors
 
 

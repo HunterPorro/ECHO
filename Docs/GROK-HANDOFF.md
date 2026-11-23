@@ -143,16 +143,18 @@ run has happened yet.
   tool effects + companion behaviours (code sprint 8), and
   the field-rig anchor jump (code sprint 9), the cinematics
   + set pieces director (code sprint 10), and the HUD + save/load
-  menu code-behind (code sprint 11), and the level loading for
-  anchor maps + the four set-piece state machines (code sprint 12);
-  all twelve are written and validator-checked,
+  menu code-behind (code sprint 11), the level loading for
+  anchor maps + the four set-piece state machines (code sprint 12),
+  and the dedicated pause menu + the C++ Python-save writer
+  (code sprint 13); all thirteen are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
   `Docs/cpp-failstate.md`, `Docs/cpp-movement.md`,
   `Docs/cpp-timetravel.md`, `Docs/cpp-tools-companions.md`,
   `Docs/cpp-anchor-jump.md`, `Docs/cpp-cinematics.md`,
-  `Docs/cpp-hud-menus.md`, and
-  `Docs/cpp-levels-statemachines.md` before
+  `Docs/cpp-hud-menus.md`,
+  `Docs/cpp-levels-statemachines.md`, and
+  `Docs/cpp-pause-savewriter.md` before
   touching them. Blueprints are binary: edit them in the editor,
   do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run

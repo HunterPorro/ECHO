@@ -195,10 +195,12 @@ slot the Python directors wrote loads through the menu's JSON path.
   save the `CurrentSave` and persists it through `SaveToSlot`, so
   both formats are written from the same save. False on a null save.
 
-The pause behaviour lives here, not in a separate pause screen:
-opening the save menu pauses the game; closing it unpauses. A
-dedicated pause menu (resume / settings / quit) is still an open
-screen — see §6.
+The pause behaviour lives here, in one shared rule (code sprint
+13, `UpdateMenuPauseState`): the game is paused exactly while a
+menu is open. Opening the save menu pauses the game; closing it
+unpauses — unless the pause menu is open, in which case the game
+stays paused. The dedicated pause menu now exists too (see
+`Docs/cpp-pause-savewriter.md`); the two menus never stack.
 
 ## 6. What is NOT yet in C++
 
@@ -210,10 +212,13 @@ screen — see §6.
   `SaveMenuClass` assigned on a game-mode Blueprint child before
   `ShowSaveMenu` can open anything.
 - **A dedicated pause menu** (resume / settings / quit to menu):
-  the save menu pauses the game while open, but there is no pause
-  screen yet. `menus.py` still holds the 8-screen spec (main menu,
+  built in code sprint 13 — `UEchoPauseMenu` code-behind,
+  `FEchoPlayerSettings`, the game mode owning both menus with
+  one shared pause rule — see `Docs/cpp-pause-savewriter.md`.
+  Only the `WBP_PauseMenu` layout itself is still a designer
+  step. `menus.py` still holds the 8-screen spec (main menu,
   pause, chapter select, settings, journal, dialogue choice, HUD,
-  how-to-play) — only the HUD + save/load are C++ now.
+  how-to-play) — the HUD + save/load + pause are C++ now.
 - **The Timeline Sight visual effect** (post-process / outline):
   the HUD only says whether the sight is on (`OnTimelineSightChanged`
   / `bIsTimelineSightActive`). The effect itself is a Blueprint /

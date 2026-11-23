@@ -295,8 +295,26 @@ chapter gate is not met, and never rewrites a fixed point.
   the HUD (`HUDClass`) and owns the menu show/hide +
   `AdoptLoadedSave`, and `SaveToSlot` writes both the USaveGame
   slot and the JSON sidecar, see `Docs/cpp-hud-menus.md`. The
-  widget layouts themselves (WBP_HUD, WBP_SaveMenu) and the
-  dedicated pause menu are still laptop / designer steps.
+  widget layouts themselves (WBP_HUD, WBP_SaveMenu) are still
+  laptop / designer steps. The dedicated pause menu is no longer
+  a laptop step: it was built in code sprint 13
+  (ECHO-CODE-13), see `Docs/cpp-pause-savewriter.md`.
+- ECHO-CODE-13: (done in code sprint 13) the dedicated pause
+  menu + the C++ Python-save writer — `UEchoPauseMenu`
+  (resume / save / settings / quit to title, Escape to close),
+  `FEchoPlayerSettings` (mirroring `menus.py` PlayerSettings
+  field for field, `ECHO_settings.json`), the game mode owning
+  both menus with one shared pause rule (paused exactly while
+  a menu is open) and the character's `PauseAction`, a
+  self-contained SHA-256 (`FEchoSha256`), and
+  `UEchoSaveLoader::WritePythonSave` (a UE save → a Python
+  save-v6 JSON file with the correct canonical-JSON checksum,
+  proven by a Python mirror that matches `json.dumps`
+  byte-for-byte), see `Docs/cpp-pause-savewriter.md`. The UMG
+  layouts themselves, the Timeline Sight visual effect,
+  flare/smoke visuals, MRQ presets, and a custom GameInstance
+  subclass for the loader's cross-level state are still laptop /
+  designer steps.
 - ECHO-CODE-12: (done in code sprint 12) level loading for
   anchor maps + the four set-piece state machines —
   `UEchoLevelLoader` (jump + load in one call reusing the

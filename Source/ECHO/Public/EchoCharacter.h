@@ -254,6 +254,15 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
 	TObjectPtr<UInputAction> TimelineSightAction = nullptr;
 
+	// Pause (code sprint 13). A press action: Started ->
+	// PausePressed, which toggles the game mode's pause menu.
+	// Null-guarded like the rest: an unassigned action simply
+	// does nothing. While a menu is open the input mode is
+	// UI-only, so this binding cannot fire then — Escape closes
+	// the menu instead (UEchoPauseMenu::NativeOnKeyDown).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
+	TObjectPtr<UInputAction> PauseAction = nullptr;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -262,6 +271,9 @@ protected:
 	void Look(const FInputActionValue& Value);
 	void InteractPressed();
 	void AttackPressed();
+
+	// Pause: toggle the game mode's pause menu (code sprint 13).
+	void PausePressed();
 
 	// Input wrapper for the mantle: Enhanced Input bindings need a
 	// void handler, and TryMantle() returns a bool, so the binding
