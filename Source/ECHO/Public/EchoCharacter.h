@@ -17,16 +17,21 @@
 //   - a camera boom + follow camera, so the character is usable
 //     without the template Blueprint
 //   - the interaction component (see EchoInteractionComponent)
-//   - a mantle/vault DETECTION hook (TryMantle). The full mantle —
-//     root-motion vault over the ledge — is a later sprint
-//     TODO (ECHO-CODE-2); sprint 1 only answers "is there a
-//     mantleable ledge in front of me".
+//   - a mantle/vault hook (TryMantle). The full mantle — a real
+//     vault over the ledge — is done in code sprint 6
+//     (ECHO-CODE-2): detection finds the ledge, then the character
+//     is interpolated up and over it in ~0.45 s. No animation
+//     montage exists yet — the vault is a code-driven move, and the
+//     root-motion montage is a laptop/animation step.
+//   - Timeline Sight (code sprint 6): a hold-breath input that
+//     slows movement and drains the headache meter while held. The
+//     visual highlight is a HUD hook (OnTimelineSightChanged /
+//     bIsTimelineSightActive), not a finished post-process effect.
 //
-// What it deliberately does NOT own yet: Timeline Sight
-// (hold-breath input), noise propagation, cover/lean. Combat and
-// weapons live in UEchoCombatComponent (code sprint 2) — this class
-// owns the component and the attack input binding, not the combat
-// logic itself.
+// What it deliberately does NOT own yet: noise propagation,
+// cover/lean. Combat and weapons live in UEchoCombatComponent
+// (code sprint 2) — this class owns the component and the attack
+// input binding, not the combat logic itself.
 
 #pragma once
 
@@ -41,6 +46,10 @@ class UInputMappingContext;
 class UEchoCombatComponent;
 class UEchoInteractionComponent;
 struct FInputActionValue;
+
+// Fired when Timeline Sight starts (true) or stops (false). The HUD
+// listens here to turn the timeline-state highlight on and off.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTimelineSightChanged, bool, bActive);
 
 UCLASS()
 class ECHO_API AEchoCharacter : public ACharacter
@@ -94,7 +103,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Movement")
 	void StopSprint();
 
-	// Sprint needs stamina, forward motion, and to not be crouched.
+	// Sprint needs stamina, forward motion, not crouched, and Timeline
+	// Sight must not be active (holding your breath is not sprinting).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Movement")
 	bool CanSprint() const;
 
@@ -102,14 +112,84 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Movement")
 	void ToggleCrouch();
 
-	// -- Mantle / vault ---------------------------------------------------
-	// Detection only (see the header comment): returns true when a
-	// mantleable ledge is directly in front of the character. It does
-	// NOT move the character yet.
-	// TODO (ECHO-CODE-2): full mantle — root-motion vault montage and
-	// capsule move onto the ledge once the animation exists.
+	// -- Mantle / vault (code sprint 6: ECHO-CODE-2 done) --------------
+	// Full vault: TryMantle starts it, FindMantleTarget is the pure
+	// detection (forward trace at chest height, down trace to the
+	// ledge top, capsule overlap for standing room). Max mantle
+	// height 130 cm. The vault interpolates the character up and
+	// over the ledge in MantleDuration seconds — a code-driven move,
+	// not a root-motion montage (no montage asset exists yet; the
+	// animation step is a laptop job).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Movement")
+	float MantleDuration = 0.45f;
+
+	// Extra height of the vault arc above the straight line from
+	// feet to ledge top, in cm. The character rises over the ledge
+	// instead of sliding through it.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Movement")
+	float MantleArcHeight = 40.0f;
+
+	// True while a vault is running. Movement input is ignored and
+	// sprint bookkeeping is skipped until it finishes or cancels.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Movement")
+	bool bIsMantling = false;
+
+	// Start the vault when a mantleable ledge is in front. Returns
+	// true when the vault started, false when there is no ledge or
+	// the vault is refused (sprinting, already mantling, movement
+	// disabled).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Movement")
 	bool TryMantle();
+
+	// Detection only: find the ledge in front and report where the
+	// character would stand on it. Returns false when there is no
+	// mantleable ledge.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Movement")
+	bool FindMantleTarget(FVector& OutStandLocation, float& OutLedgeHeight);
+
+	// True when a vault may start: not already mantling, not
+	// sprinting, movement enabled. The player has no incapacitated
+	// state in C++ (that is an enemy concept — see AEchoEnemy);
+	// MOVE_None (movement disabled, e.g. during a fail-state
+	// replay) is the proxy here.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Movement")
+	bool CanMantle() const;
+
+	// -- Timeline Sight (code sprint 6) ---------------------------------
+	// Hold-breath input: while held, movement slows and the headache
+	// meter drains (the fiction's cost — headache 0..100, shared
+	// with time travel; see game_state.py add_headache). The visual
+	// highlight itself is NOT in C++: OnTimelineSightChanged and
+	// bIsTimelineSightActive are the HUD hook, and the post-process /
+	// outline effect is a Blueprint/UMG step on the laptop.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float TimelineSightSpeedMultiplier = 0.5f;
+
+	// Headache drained per second while Timeline Sight is held.
+	// A design value — the Python directors have no rate (the sight
+	// is fiction there, not a meter). 2/s means ~50 s of continuous
+	// sight from a fresh meter; a time-travel shift costs +10.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float TimelineSightHeadacheDrainRate = 2.0f;
+
+	// True while Timeline Sight is held. Read this from the HUD to
+	// show the highlight.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	bool bIsTimelineSightActive = false;
+
+	// Fired when Timeline Sight starts/stops. The HUD listens here
+	// to turn the highlight on and off.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimelineSight")
+	FOnTimelineSightChanged OnTimelineSightChanged;
+
+	// Start / stop Timeline Sight. Start is a no-op when already
+	// active; stop is a no-op when inactive. Sight also stops
+	// itself when the headache meter hits 100.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|TimelineSight")
+	void StartTimelineSight();
+
+	UFUNCTION(BlueprintCallable, Category = "ECHO|TimelineSight")
+	void StopTimelineSight();
 
 	// -- Interaction ------------------------------------------------------
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Interaction")
@@ -169,6 +249,11 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
 	TObjectPtr<UInputAction> AttackAction = nullptr;
 
+	// Hold-breath Timeline Sight (code sprint 6). A hold action:
+	// Started -> StartTimelineSight, Completed -> StopTimelineSight.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Input")
+	TObjectPtr<UInputAction> TimelineSightAction = nullptr;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -186,8 +271,26 @@ protected:
 	// Sprint state + stamina bookkeeping, run every tick.
 	void UpdateSprint(float DeltaTime);
 
+	// Advance the mantle vault one tick (interpolation + ledge
+	// re-check). Called from Tick while bIsMantling.
+	void UpdateMantle(float DeltaTime);
+
+	// Abort the vault and restore normal movement at the current
+	// location (ledge check failed mid-vault).
+	void CancelMantle();
+
+	// Drain the headache meter while Timeline Sight is held; stop
+	// the sight when the meter hits 100. Called from Tick.
+	void UpdateTimelineSight(float DeltaTime);
+
 	// True when the character is actually moving (any horizontal speed).
 	bool IsMoving() const;
 
 	bool bWantsSprint = false;
+
+	// Mantle vault state: where the vault started, where it lands,
+	// how far through it we are.
+	FVector MantleStartLocation = FVector::ZeroVector;
+	FVector MantleTargetLocation = FVector::ZeroVector;
+	float MantleElapsed = 0.0f;
 };

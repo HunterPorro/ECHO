@@ -40,11 +40,22 @@ the author is least sure about.
   actions are editable properties — the IA assets are made in the
   editor (see "First compile"), and every binding is null-guarded, so
   an unassigned action does nothing instead of crashing.
-- `TryMantle()` is DETECTION ONLY: forward trace at chest height,
-  down trace to the ledge top, capsule overlap to check standing
-  room. Max mantle height 130 cm. It returns whether a ledge is
-  mantleable; it does not move the character.
-  TODO (ECHO-CODE-2): full mantle — root-motion vault + capsule move.
+- `TryMantle()` is now a FULL VAULT (code sprint 6 — see
+  `Docs/cpp-movement.md`): `FindMantleTarget()` runs the detection
+  (forward trace at chest height, down trace to the ledge top,
+  capsule overlap for standing room; max 130 cm), then the
+  character is interpolated up and over the ledge in 0.45 s with a
+  sine arc, in `MOVE_Flying` so gravity does not fight the move.
+  Guards: no vault while sprinting, while already mantling, or
+  with movement disabled; the ledge is re-checked mid-vault and a
+  failed check cancels cleanly back to `MOVE_Walking`. No
+  root-motion montage exists yet — the vault is code-driven.
+- Timeline Sight is now in C++ too (code sprint 6 — see
+  `Docs/cpp-movement.md`): a hold-breath input that slows movement
+  (x0.5) and drains the headache meter (2/s, a design value) while
+  held, cutting out at headache 100. The visual highlight is a HUD
+  hook (`bIsTimelineSightActive` / `OnTimelineSightChanged`), not a
+  finished post-process effect.
 
 ### UEchoInteractionComponent
 - Sphere-overlaps every 0.15 s, keeps the nearest actor that
@@ -109,12 +120,15 @@ the author is least sure about.
 3. Build the `ECHOEditor` target (Development Editor). Fix whatever
    UBT/UHT reports, starting with "Lines to check first" below.
 4. In the editor, create the Enhanced Input assets the character
-   expects (one `Input Mapping Context` + six `Input Actions`:
+   expects (one `Input Mapping Context` + eight `Input Actions`:
    Move (Vector2D), Look (Vector2D), Sprint, Crouch, Interact,
-   Mantle), and assign them on a Blueprint child of `AEchoCharacter`
-   (or directly on the class defaults). Suggested bindings: Move
-   WASD, Look mouse, Sprint Shift, Crouch C, Interact E, Mantle
-   Space — but Space is also Jump; pick what feels right and note it.
+   Mantle, Attack (code sprint 2), Timeline Sight (code sprint 6,
+   a hold action)), and assign them on a Blueprint child of
+   `AEchoCharacter` (or directly on the class defaults). Suggested
+   bindings: Move WASD, Look mouse, Sprint Shift, Crouch C,
+   Interact E, Mantle Space — but Space is also Jump; Timeline
+   Sight hold Q or hold right mouse — pick what feels right and
+   note it.
 5. In `Config/DefaultEngine.ini`, switch the default game mode ONLY
    after step 3 compiles and the character moves in PIE:
    `GlobalDefaultGameMode=/Script/ECHO.EchoGameMode` (currently the
@@ -190,6 +204,9 @@ else if the first build fails:
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation, cover/lean.
+  Timeline Sight is done in code sprint 6 (see
+  `Docs/cpp-movement.md`) — the input, the movement slow, and the
+  headache drain are C++; the visual highlight is still a HUD hook.
 - The Python JSON save <-> C++ USaveGame converter. The save
   converter is done (code sprint 4 — see
   `Docs/cpp-save-converter.md`): `save_convert.py` converts a
@@ -199,7 +216,10 @@ else if the first build fails:
   verify — the converter checks it, the loader validates
   structure instead. A UE JSON written by the loader carries no
   checksum; the converter adds one going back.
-- The full mantle vault (detection only in this sprint).
+- The full mantle vault is done in code sprint 6 (see
+  `Docs/cpp-movement.md`): detection + code-driven interpolation
+  over the ledge. The root-motion montage is still an animation
+  step for the laptop.
 
 ## Open decisions (unchanged by this sprint)
 
@@ -212,8 +232,11 @@ chapter gate is not met, and never rewrites a fixed point.
 ## Ticket list (TODOs in the code)
 
 - ECHO-CODE-1: (reserved) — first-compile checklist in this doc.
-- ECHO-CODE-2: full mantle — root-motion vault montage + capsule
-  move onto the ledge (`AEchoCharacter::TryMantle`).
+- ECHO-CODE-2: (done in code sprint 6) full mantle — code-driven
+  vault interpolation over the ledge (`AEchoCharacter::TryMantle`
+  / `FindMantleTarget` / `UpdateMantle` / `CancelMantle`), see
+  `Docs/cpp-movement.md`. The root-motion montage is still an
+  animation step for the laptop.
 - ECHO-CODE-3: beat-level time-travel gate from `CompletedBeats`
   (`ATimeTravelManager::CanShiftTo`).
 - ECHO-CODE-4: (done in code sprint 4) Python JSON save <-> C++

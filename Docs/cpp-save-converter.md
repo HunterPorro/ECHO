@@ -244,7 +244,9 @@ else if the first build fails:
   `Docs/cpp-failstate.md`).
 - Tool effects on the encounter director (ECHO-CODE-5, remainder):
   flare / smoke.
-- The full mantle vault (ECHO-CODE-2): detection only.
+- The full mantle vault (ECHO-CODE-2) is done in code sprint 6
+  (see `Docs/cpp-movement.md`): detection + code-driven vault
+  interpolation over the ledge.
 - Follow / escort / courier behaviours (`Follow`, `Escort`,
   `CourierWalk` in `patrols.py` — companions and the courier, not
   enemies) — still Python directors.

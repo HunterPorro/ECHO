@@ -349,8 +349,9 @@ anything else if the first build fails:
   the director's discrete events, cover/lean.
 - The Python JSON save <-> C++ USaveGame converter
   (TODO (ECHO-CODE-4)).
-- The full mantle vault (detection only in sprint 1,
-  TODO (ECHO-CODE-2)).
+- The full mantle vault is done in code sprint 6 (see
+  `Docs/cpp-movement.md`): detection + code-driven vault
+  interpolation over the ledge.
 
 ## Open decisions (unchanged by this sprint)
 

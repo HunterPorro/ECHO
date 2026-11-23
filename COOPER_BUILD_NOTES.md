@@ -6776,3 +6776,114 @@ Material Instances; run the 12 Blender scripts and import the FBX
 props; MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints,
 UMG save-slot screens, VO recording. Everything in "Still needs
 the laptop" from §88 still stands.
+
+## §90 — Code sprint 6: full mantle vault + Timeline Sight (ECHO-CODE-2, Nov 22, 2026)
+
+**Tree state found:** clean at HEAD `7123098`, 86 total commits,
+exactly as briefed. No work in progress.
+
+**What was built (no new classes — both pieces live on
+`AEchoCharacter`):**
+- Full mantle vault (ECHO-CODE-2, done): `FindMantleTarget()` is
+  the pure detection from sprint 1 (forward trace at chest height,
+  down trace to the ledge top, capsule overlap for standing room;
+  max 130 cm), and `TryMantle()` now starts a real vault instead
+  of just detecting. `UpdateMantle` interpolates feet-to-ledge-top
+  in 0.45 s (`MantleDuration`, editable) with a 40 cm sine arc
+  (`MantleArcHeight`), in `MOVE_Flying` so gravity does not fight
+  the move; landing restores `MOVE_Walking` and does a final
+  swept placement so the character never ends inside geometry.
+  Guards: no vault while sprinting, while already mantling, or
+  with movement disabled (`MOVE_None` — the player-side proxy for
+  "incapacitated", since the player has no incapacitated state in
+  C++); no ledge found means no vault, standing or falling. The
+  ledge is re-checked mid-vault and a failed check cancels cleanly
+  (`CancelMantle`, back to Walking at the current spot). Movement
+  input is ignored and sprint/headache bookkeeping is skipped
+  while mantling. No root-motion montage exists yet — the vault is
+  code-driven; the montage is a laptop/animation step.
+- Timeline Sight hold-breath input: new `TimelineSightAction`
+  (hold — Started starts, Completed stops), null-guarded like the
+  others. While held, movement slows to walk/crouch speed x0.5
+  (`TimelineSightSpeedMultiplier`, design value), stamina still
+  regens, sprint is refused, and the headache meter drains 2/s
+  (`TimelineSightHeadacheDrainRate`, design value — the Python
+  directors have no rate; ~50 s of continuous sight from a fresh
+  meter, vs +10 per time-travel shift) via the game mode's
+  `CurrentSave->AddHeadache`, cutting out on its own at headache
+  100. No game mode / no save means no drain, but the sight still
+  works. The visual highlight is a HUD hook only:
+  `bIsTimelineSightActive` + `OnTimelineSightChanged` delegate;
+  no post-process setup was invented.
+- `Docs/cpp-movement.md` — class docs, vault flow, sight costs,
+  first-compile steps, 12 lines to check first.
+- `cpp_validate.py` gains `validate_movement_classes()` (vault
+  API, sight API, ticket closed).
+- `Docs/cpp-module.md` — ticket ECHO-CODE-2 marked done; "What is
+  NOT in C++ yet" updated (mantle + sight done); first-compile
+  input-asset list now eight actions (Move, Look, Sprint, Crouch,
+  Interact, Mantle, Attack, Timeline Sight).
+- Stale TODO (ECHO-CODE-2) references cleaned in
+  `Docs/cpp-combat.md`, `Docs/cpp-ai.md`,
+  `Docs/cpp-save-converter.md`, `Docs/cpp-failstate.md` (same
+  precedent as sprint 5).
+- `Docs/GROK-HANDOFF.md` — C++ paragraph now lists all six code
+  sprints and `Docs/cpp-movement.md`.
+- Audit pins moved per precedent (86 -> 87 local commits,
+  "code sprint 5" -> "code sprint 6" in the build-guide header
+  checks); `Docs/UNREAL-BUILD-GUIDE.md` header now 87 commits /
+  code sprint 6.
+
+**Design notes worth remembering:**
+- The vault uses `SetActorLocation` with NO sweep during the
+  interpolation (the path was validated by the traces, and
+  sweeping would snag on the ledge face being vaulted over) and
+  WITH sweep only for the final placement.
+- Headache recovery is still undefined: nothing in C++ lowers the
+  meter, and the Python directors define no recovery rate either.
+  A meter at 100 stays at 100 and Timeline Sight stays cut out
+  until Hunter decides how it recovers (over time, at safe
+  houses, on chapter change — his call).
+- The sight drain reads the save through the game mode every tick
+  (`GetAuthGameMode<AEchoGameMode>()`); a test level with no game
+  mode still shows the highlight because the bool/delegate fire
+  regardless.
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 98 patrol routes, 520 QA cases all NOT RUN
+(except 2 BLOCKED open-decision rows). C++ module still 19 headers
+/ 19 sources (no new classes this sprint).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new movement section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run --all 0 failures; audit6 0 FIX / 18 notes (pre-existing
+notes only). Brace/paren/bracket balance checked on both touched
+C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-movement.md`; create the Timeline Sight Input Action
+(hold — suggested hold Q or hold right mouse) and assign it on a
+Blueprint child of `AEchoCharacter`; PIE the vault (desk-height
+ledge ~75 cm vaults in ~0.45 s and lands standing on top; a
+~200 cm wall does nothing; no vault while sprinting) and the
+sight (movement halves, headache climbs, cuts out at 100; read
+`bIsTimelineSightActive` on the HUD to wire the highlight); push
+all 87 local commits from his laptop (the Nov 22 487 MB bundle
+covers only through 831bb2b — a fresh bundle is due after the
+eighth batch, on his go); play the QA cases in PIE (all NOT RUN);
+import the 108 sourced assets and create the 108 Material
+Instances; run the 12 Blender scripts and import the FBX props;
+MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
+save-slot screens, VO recording. Everything in "Still needs the
+laptop" from §89 still stands.

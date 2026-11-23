@@ -247,7 +247,9 @@ And a non-lethal takedown:
 
 ## What is NOT in C++ yet
 
-- Full mantle vault (ECHO-CODE-2) — detection only.
+- Full mantle vault (ECHO-CODE-2) is done in code sprint 6 (see
+  `Docs/cpp-movement.md`): detection + code-driven vault
+  interpolation over the ledge.
 - Tool effects on the director (ECHO-CODE-5 remainder) — flare
   pulling a patrol, smoke dropping sight lines; the component
   broadcasts `OnToolUsed`, the director does not listen yet.

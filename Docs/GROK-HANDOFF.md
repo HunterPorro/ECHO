@@ -136,14 +136,15 @@ run has happened yet.
   mockups must never ship.
 - **C++ is real code now, not a plan** — `Source/ECHO/` holds the
   core module (code sprint 1), combat (code sprint 2), enemy
-  AI (code sprint 3), the save converter (code sprint 4), and the
-  fail-state listener + non-lethal takedown state (code sprint 5);
-  all five are written and validator-checked,
+  AI (code sprint 3), the save converter (code sprint 4), the
+  fail-state listener + non-lethal takedown state (code sprint 5),
+  and the full mantle vault + Timeline Sight (code sprint 6);
+  all six are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
-  `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`, and
-  `Docs/cpp-failstate.md` before touching them. Blueprints are
-  binary: edit them in the editor, do not hand-edit `.uasset`
-  files.
+  `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
+  `Docs/cpp-failstate.md`, and `Docs/cpp-movement.md` before
+  touching them. Blueprints are binary: edit them in the editor,
+  do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run
   PIE, say so. The validators are offline checks, not playtests.
 

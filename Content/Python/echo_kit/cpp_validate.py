@@ -640,6 +640,99 @@ def validate_failstate_classes():
               "Docs/cpp-failstate.md must say the C++ is NOT compiled")
 
 
+def validate_movement_classes():
+    """Code sprint 6: the full mantle vault (ECHO-CODE-2) and the
+    Timeline Sight hold-breath input, both on AEchoCharacter.
+
+    Checks the vault API (FindMantleTarget detection, TryMantle
+    starting the vault, CanMantle guards, UpdateMantle interpolation
+    with the Flying mode and the ledge re-check, CancelMantle
+    restoring Walking), the Timeline Sight API (action property,
+    start/stop, delegate, headache drain through the game mode's
+    save, auto cut-out at 100, movement slow and sprint refusal),
+    and the doc. It also checks the ticket is closed: no TODO
+    (ECHO-CODE-2) may remain in Source or in cpp-module.md.
+    """
+    char_h = os.path.join(SOURCE_DIR, "Public", "EchoCharacter.h")
+    char_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCharacter.cpp")
+
+    for path in (char_h, char_cpp):
+        check(os.path.exists(path), "missing character file %s" % path)
+
+    if os.path.exists(char_h):
+        text = read_text(char_h)
+        for name in ("FindMantleTarget", "CanMantle", "UpdateMantle",
+                     "CancelMantle", "MantleDuration", "MantleArcHeight",
+                     "bIsMantling", "MantleStartLocation",
+                     "MantleTargetLocation", "MantleElapsed"):
+            check(name in text,
+                  "EchoCharacter.h must declare %s (mantle vault)" % name)
+        for name in ("TimelineSightAction", "StartTimelineSight",
+                     "StopTimelineSight", "OnTimelineSightChanged",
+                     "bIsTimelineSightActive",
+                     "TimelineSightSpeedMultiplier",
+                     "TimelineSightHeadacheDrainRate",
+                     "UpdateTimelineSight", "FOnTimelineSightChanged"):
+            check(name in text,
+                  "EchoCharacter.h must declare %s (Timeline Sight)" % name)
+    if os.path.exists(char_cpp):
+        text = read_text(char_cpp)
+        check("SetMovementMode(MOVE_Flying)" in text,
+              "EchoCharacter.cpp must switch to Flying during the vault")
+        check("SetMovementMode(MOVE_Walking)" in text,
+              "EchoCharacter.cpp must restore Walking on landing / cancel")
+        check("FMath::Lerp(MantleStartLocation, MantleTargetLocation" in text,
+              "EchoCharacter.cpp must interpolate the vault from start to target")
+        check("FMath::Sin(Alpha * PI)" in text,
+              "EchoCharacter.cpp must arc the vault with a sine term")
+        check("SetActorLocation(MantleTargetLocation, true)" in text,
+              "EchoCharacter.cpp must place the character with a sweep on landing")
+        check("CancelMantle()" in text and "ledg" in text.lower(),
+              "EchoCharacter.cpp must cancel the vault when the ledge check fails")
+        check("bIsSprinting" in text and "CanMantle" in text,
+              "EchoCharacter.cpp must refuse the vault while sprinting")
+        check("MOVE_None" in text,
+              "EchoCharacter.cpp must refuse the vault when movement is disabled")
+        check("TimelineSightAction" in text and "ETriggerEvent::Completed" in text,
+              "EchoCharacter.cpp must bind Timeline Sight Started and Completed")
+        check("AddHeadache(TimelineSightHeadacheDrainRate * DeltaTime)" in text,
+              "EchoCharacter.cpp must drain headache while Timeline Sight is held")
+        check("Headache >= 100.0f" in text,
+              "EchoCharacter.cpp must cut Timeline Sight out at headache 100")
+        check("TimelineSightSpeedMultiplier" in text,
+              "EchoCharacter.cpp must slow movement while Timeline Sight is held")
+        check("!bIsTimelineSightActive" in text,
+              "EchoCharacter.cpp must refuse sprinting while Timeline Sight is held")
+        check("GetAuthGameMode<AEchoGameMode>()" in text,
+              "EchoCharacter.cpp must drain headache through the game mode's save")
+
+    # The ticket is closed: no TODO (ECHO-CODE-2) may remain in
+    # Source or in cpp-module.md.
+    for path in (char_h, char_cpp):
+        if os.path.exists(path):
+            text = read_text(path)
+            check("TODO (ECHO-CODE-2)" not in text,
+                  "%s must not still carry TODO (ECHO-CODE-2)" % os.path.basename(path))
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        text = read_text(module_doc)
+        check("TODO (ECHO-CODE-2)" not in text,
+              "Docs/cpp-module.md must not still carry TODO (ECHO-CODE-2)")
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-movement.md")
+    check(os.path.exists(doc), "missing Docs/cpp-movement.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-2", "Timeline Sight", "MantleDuration",
+                     "OnTimelineSightChanged"):
+            check(name in text,
+                  "Docs/cpp-movement.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-movement.md must say the C++ is NOT compiled")
+        check("hook, not a finished effect" in text,
+              "Docs/cpp-movement.md must say the sight visual is a hook, not a finished effect")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -666,6 +759,7 @@ def main():
     validate_ai_classes()
     validate_save_converter()
     validate_failstate_classes()
+    validate_movement_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -2,7 +2,9 @@
 
 #include "EchoCharacter.h"
 #include "EchoCombatComponent.h"
+#include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
+#include "EchoSaveGame.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -78,7 +80,17 @@ void AEchoCharacter::BeginPlay()
 void AEchoCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// A vault owns the tick: no sprint bookkeeping, no movement
+	// input, no headache drain while the character is mid-vault.
+	if (bIsMantling)
+	{
+		UpdateMantle(DeltaTime);
+		return;
+	}
+
 	UpdateSprint(DeltaTime);
+	UpdateTimelineSight(DeltaTime);
 }
 
 void AEchoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -125,10 +137,24 @@ void AEchoCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	{
 		EnhancedInput->BindAction(AttackAction, ETriggerEvent::Started, this, &AEchoCharacter::AttackPressed);
 	}
+	if (TimelineSightAction)
+	{
+		// Hold action: Started turns the sight on, Completed (key
+		// released, or the action cancelled) turns it off.
+		EnhancedInput->BindAction(TimelineSightAction, ETriggerEvent::Started, this, &AEchoCharacter::StartTimelineSight);
+		EnhancedInput->BindAction(TimelineSightAction, ETriggerEvent::Completed, this, &AEchoCharacter::StopTimelineSight);
+	}
 }
 
 void AEchoCharacter::Move(const FInputActionValue& Value)
 {
+	// No steering mid-vault: the vault owns the character's position
+	// until it lands or cancels.
+	if (bIsMantling)
+	{
+		return;
+	}
+
 	const FVector2D MoveValue = Value.Get<FVector2D>();
 	if (!Controller)
 	{
@@ -178,8 +204,8 @@ void AEchoCharacter::EquipDefaultWeapon()
 
 void AEchoCharacter::MantlePressed()
 {
-	// Detection only in sprint 1: the result is logged by TryMantle.
-	// The vault itself is TODO (ECHO-CODE-2).
+	// The vault itself lives in TryMantle (code sprint 6); this is
+	// still the void wrapper the Enhanced Input binding needs.
 	TryMantle();
 }
 
@@ -190,7 +216,7 @@ bool AEchoCharacter::IsMoving() const
 
 bool AEchoCharacter::CanSprint() const
 {
-	return CurrentStamina > 0.0f && !bIsCrouched && IsMoving();
+	return CurrentStamina > 0.0f && !bIsCrouched && !bIsTimelineSightActive && IsMoving();
 }
 
 void AEchoCharacter::StartSprint()
@@ -205,6 +231,18 @@ void AEchoCharacter::StopSprint()
 
 void AEchoCharacter::UpdateSprint(float DeltaTime)
 {
+	// Timeline Sight slows the player: holding your breath is not
+	// sprinting, and the speed is the walk (or crouch) speed times
+	// the sight multiplier. Stamina still regens while sighted.
+	if (bIsTimelineSightActive)
+	{
+		bIsSprinting = false;
+		CurrentStamina = FMath::Min(MaxStamina, CurrentStamina + StaminaRegenRate * DeltaTime);
+		const float BaseSpeed = bIsCrouched ? CrouchSpeed : WalkSpeed;
+		GetCharacterMovement()->MaxWalkSpeed = BaseSpeed * TimelineSightSpeedMultiplier;
+		return;
+	}
+
 	const bool bShouldSprint = bWantsSprint && CanSprint();
 
 	if (bShouldSprint)
@@ -235,14 +273,42 @@ void AEchoCharacter::ToggleCrouch()
 	// Speed follows the crouch state on the next tick (UpdateSprint).
 }
 
-bool AEchoCharacter::TryMantle()
+bool AEchoCharacter::CanMantle() const
 {
-	// Detection only (TODO (ECHO-CODE-2): the actual vault).
+	if (bIsMantling)
+	{
+		return false;
+	}
+	// No vault while sprinting: the vault is a deliberate move, not
+	// something you do at full speed.
+	if (bIsSprinting)
+	{
+		return false;
+	}
+	UCharacterMovementComponent* Movement = GetCharacterMovement();
+	if (!Movement)
+	{
+		return false;
+	}
+	// Movement disabled (MOVE_None, e.g. during a fail-state replay)
+	// is the player-side proxy for "incapacitated": the player has
+	// no incapacitated state in C++ (that is an enemy concept).
+	if (Movement->MovementMode == MOVE_None)
+	{
+		return false;
+	}
+	return true;
+}
+
+bool AEchoCharacter::FindMantleTarget(FVector& OutStandLocation, float& OutLedgeHeight)
+{
+	// Detection (unchanged from sprint 1): three checks, all must pass.
 	// 1. Forward trace at chest height: is there something in front?
 	// 2. Downward trace from above that something: where is its top?
 	// 3. Capsule overlap at the top: is there room to stand there?
-	// All three must pass, and the top must be within MaxMantleHeight
-	// of the character's feet. Nothing moves the character yet.
+	// The top must be within MaxMantleHeight of the character's feet.
+	// Being in the air is covered here too: no ledge found means no
+	// vault, whether the character is standing or falling.
 	UWorld* World = GetWorld();
 	if (!World)
 	{
@@ -288,7 +354,151 @@ bool AEchoCharacter::TryMantle()
 		return false;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Mantle detected: ledge %.0f cm ahead (max %.0f). Vault not yet implemented (ECHO-CODE-2)."),
-		LedgeHeight, MaxMantleHeight);
+	OutStandLocation = StandLocation;
+	OutLedgeHeight = LedgeHeight;
 	return true;
+}
+
+bool AEchoCharacter::TryMantle()
+{
+	// Full vault (ECHO-CODE-2, code sprint 6): detection finds the
+	// ledge, then the character is interpolated up and over it in
+	// MantleDuration seconds. Gravity is out of the picture during
+	// the vault (movement mode Flying) so the interpolation is not
+	// fighting a fall; UpdateMantle drives the move each tick and
+	// restores Walking on landing.
+	if (!CanMantle())
+	{
+		return false;
+	}
+
+	FVector StandLocation;
+	float LedgeHeight = 0.0f;
+	if (!FindMantleTarget(StandLocation, LedgeHeight))
+	{
+		return false;
+	}
+
+	MantleStartLocation = GetActorLocation();
+	MantleTargetLocation = StandLocation;
+	MantleElapsed = 0.0f;
+	bIsMantling = true;
+	GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+
+	UE_LOG(LogTemp, Log, TEXT("Mantle started: ledge %.0f cm ahead, vault %.2f s."),
+		LedgeHeight, MantleDuration);
+	return true;
+}
+
+void AEchoCharacter::UpdateMantle(float DeltaTime)
+{
+	if (!bIsMantling)
+	{
+		return;
+	}
+
+	MantleElapsed += DeltaTime;
+	const float Alpha = FMath::Clamp(MantleElapsed / MantleDuration, 0.0f, 1.0f);
+
+	// The ledge must still be there: re-run the down trace above the
+	// target. If the world changed mid-vault (a moving platform, a
+	// scripted collapse), cancel cleanly instead of landing in air.
+	UWorld* World = GetWorld();
+	if (World)
+	{
+		const FVector AboveTarget = MantleTargetLocation + FVector(0.0f, 0.0f, MaxMantleHeight + 40.0f);
+		const FVector BelowTarget = MantleTargetLocation - FVector(0.0f, 0.0f, 40.0f);
+		FHitResult RecheckHit;
+		FCollisionQueryParams QueryParams;
+		QueryParams.AddIgnoredActor(this);
+		if (!World->LineTraceSingleByChannel(RecheckHit, AboveTarget, BelowTarget, ECC_WorldStatic, QueryParams))
+		{
+			CancelMantle();
+			return;
+		}
+	}
+
+	// Straight line from feet to ledge top, plus a sine arc so the
+	// character rises over the ledge instead of sliding through it.
+	// At Alpha == 1 the arc is zero and the position is exactly the
+	// stand location. No sweep during the vault: the path was
+	// validated by the traces, and sweeping would snag on the ledge
+	// face the character is vaulting over.
+	FVector NewLocation = FMath::Lerp(MantleStartLocation, MantleTargetLocation, Alpha);
+	NewLocation.Z += FMath::Sin(Alpha * PI) * MantleArcHeight;
+	SetActorLocation(NewLocation, false);
+
+	if (Alpha >= 1.0f)
+	{
+		bIsMantling = false;
+		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+		// Final placement with a sweep so the character never ends
+		// inside geometry. If the sweep fails, the character stays
+		// at the last interpolated spot and the log says so.
+		if (!SetActorLocation(MantleTargetLocation, true))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Mantle landed: final swept placement failed, staying at vault end."));
+		}
+	}
+}
+
+void AEchoCharacter::CancelMantle()
+{
+	// Clean abort: stop the vault, restore normal movement at the
+	// current location, and let gravity sort out the rest (Walking
+	// with no floor under the character falls normally).
+	bIsMantling = false;
+	if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+	{
+		Movement->SetMovementMode(MOVE_Walking);
+	}
+	UE_LOG(LogTemp, Warning, TEXT("Mantle cancelled: ledge check failed mid-vault."));
+}
+
+void AEchoCharacter::StartTimelineSight()
+{
+	if (bIsTimelineSightActive)
+	{
+		return;
+	}
+	bIsTimelineSightActive = true;
+	OnTimelineSightChanged.Broadcast(true);
+}
+
+void AEchoCharacter::StopTimelineSight()
+{
+	if (!bIsTimelineSightActive)
+	{
+		return;
+	}
+	bIsTimelineSightActive = false;
+	OnTimelineSightChanged.Broadcast(false);
+}
+
+void AEchoCharacter::UpdateTimelineSight(float DeltaTime)
+{
+	if (!bIsTimelineSightActive)
+	{
+		return;
+	}
+
+	// The cost is the headache meter (game_state.py add_headache,
+	// clamped 0..100, shared with time travel). The game mode owns
+	// the save; without a game mode or a save there is nothing to
+	// drain, and the sight still works — the HUD hook fires either
+	// way, so a test level with no save still shows the highlight.
+	UWorld* World = GetWorld();
+	AEchoGameMode* GameMode = World ? World->GetAuthGameMode<AEchoGameMode>() : nullptr;
+	if (GameMode && GameMode->CurrentSave)
+	{
+		GameMode->CurrentSave->AddHeadache(TimelineSightHeadacheDrainRate * DeltaTime);
+		if (GameMode->CurrentSave->Headache >= 100.0f)
+		{
+			// The meter is full: the sight cuts out on its own.
+			// The player has to let the meter recover (time travel
+			// and the sight share it; nothing in C++ lowers it yet).
+			StopTimelineSight();
+			UE_LOG(LogTemp, Log, TEXT("Timeline Sight cut out: headache at 100."));
+		}
+	}
 }
