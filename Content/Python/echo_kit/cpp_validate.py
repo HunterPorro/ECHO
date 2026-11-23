@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("123 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 123 local commits")
-        check("code sprint 42" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 42")
+        check("124 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 124 local commits")
+        check("code sprint 43" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 43")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-two" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-two sprints")
+        check("all forty-three" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-three sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (123 total commits,
-    # 73 headers / 73 sources — refreshed to the sprint-42 tree in
-    # code sprint 42), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (124 total commits,
+    # 73 headers / 73 sources — refreshed to the sprint-43 tree in
+    # code sprint 43), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("123 total commits", "73 headers / 73 sources",
+        for pin in ("124 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10606,10 +10606,10 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("123 total commits" in audit3_text and
-              "122 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 123 total "
-              "commits, not 122")
+        check("124 total commits" in audit3_text and
+              "123 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 124 total "
+              "commits, not 123")
         check("73 headers / 73 sources" in audit3_text and
               "71 headers / 71 sources" not in audit3_text,
               "cpp-compile-readiness-3.md must pin 73 headers / "
@@ -10617,26 +10617,26 @@ def validate_compile_readiness_audit4_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("123 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 123 local commits")
-        check("code sprint 42" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 42")
+        check("124 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 124 local commits")
+        check("code sprint 43" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 43")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-two" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-two sprints")
+        check("all forty-three" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-three sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (123 total commits,
+    # 10. The new doc: it pins the current tree (124 total commits,
     # 73 headers / 73 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("123 total commits", "73 headers / 73 sources",
+        for pin in ("124 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -14479,8 +14479,10 @@ def validate_scrip_shop_classes():
               "the balance negative")
 
     # The loader: scrip_purchases round-trips in the UE JSON
-    # sidecar (read / write / validate) — and the Python-format
-    # export writes no purchases field (Python has none).
+    # sidecar (read / write / validate) — and, since code sprint
+    # 43, in the Python-format export too (game_state.py carries
+    # the field now; the sprint-42 "Python has none" rule is
+    # closed — see validate_scrip_purchases_roundtrip_classes).
     if os.path.exists(loader_cpp):
         text = read_text(loader_cpp)
         check("GetIntMap(JsonObject, TEXT(\"scrip_purchases\"), "
@@ -14494,12 +14496,11 @@ def validate_scrip_shop_classes():
         check(text.count('TEXT("scrip_purchases")') >= 3,
               "EchoSaveLoader.cpp must validate scrip_purchases "
               "as well as read / write it")
-        check("scrip_purchases" not in
+        check("scrip_purchases" in
               text.split("BuildPythonSaveObject")[1].split(
                   "Verify a save's checksum")[0],
-              "EchoSaveLoader.cpp must not write scrip_purchases "
-              "into the Python-format export (Python has no "
-              "purchases field)")
+              "EchoSaveLoader.cpp must write scrip_purchases "
+              "into the Python-format export too (code sprint 43)")
 
     # The quest director: the shop member, the creation in
     # BeginPlay after the journal and before AutoActivate, the
@@ -14761,6 +14762,353 @@ def validate_scrip_shop_classes():
               "TODO (ECHO-CODE-42)")
 
 
+def validate_scrip_purchases_roundtrip_classes():
+    """Code sprint 43: the Python-side scrip purchases field
+    (ECHO-CODE-43) — the follow-up sprint 42 named.
+
+    Checks the Python save field (game_state.py to_dict /
+    from_dict / validate_save_dict + the scrip_balance
+    property), the spend half (hub_economy.spent_scrip), the
+    balance rule (save_convert.derive_scrip is earned minus
+    spent, never below zero), the converter carrying the field
+    both ways, the C++ writer writing it (BuildPythonSaveObject
+    + the PythonIntObjectFields bare-int rule in both
+    serializers), and the C++ loader deriving the balance when
+    a loaded file carries no `scrip` field
+    (DeriveScripBalance). Plus the test hooks: the round-trip
+    (zero diffs, balance 40), the C++ -> Python -> C++
+    simulation, the legacy / overspend / bad-count rules, and
+    the checksum over the new field.
+    """
+    game_state = os.path.join(REPO_ROOT, "Content", "Python",
+                              "echo_kit", "game_state.py")
+    economy = os.path.join(REPO_ROOT, "Content", "Python",
+                           "echo_kit", "hub_economy.py")
+    converter = os.path.join(REPO_ROOT, "Content", "Python",
+                             "echo_kit", "save_convert.py")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private",
+                              "EchoSaveLoader.cpp")
+    save_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveGame.h")
+    shop_h = os.path.join(SOURCE_DIR, "Public", "EchoScripShop.h")
+    loader_h = os.path.join(SOURCE_DIR, "Public",
+                            "EchoSaveLoader.h")
+    doc = os.path.join(REPO_ROOT, "Docs",
+                       "cpp-scrip-purchases-roundtrip.md")
+
+    for path in (game_state, economy, converter, loader_cpp,
+                 save_h, shop_h, loader_h):
+        check(os.path.exists(path),
+              "missing scrip-purchases-roundtrip file %s" % path)
+
+    # The Python save field: to_dict writes it, from_dict reads
+    # it tolerantly, validate_save_dict checks it, and the
+    # balance property derives earned minus spent.
+    if os.path.exists(game_state):
+        text = read_text(game_state)
+        check('"scrip_purchases": dict(self.scrip_purchases)' in text,
+              "game_state.py to_dict must write scrip_purchases")
+        check("self.scrip_purchases = {}" in text,
+              "game_state.py must default scrip_purchases to {}")
+        check('d.get("scrip_purchases", {})' in text,
+              "game_state.py from_dict must read scrip_purchases")
+        check('"scrip_purchases" in d' in text,
+              "game_state.py validate_save_dict must check "
+              "scrip_purchases")
+        check("def scrip_balance" in text,
+              "game_state.py must expose the scrip_balance property")
+        check("SAVE_VERSION = 6" in text,
+              "game_state.py must NOT bump the save version for "
+              "scrip_purchases (tolerant load, same contract)")
+    if os.path.exists(economy):
+        text = read_text(economy)
+        check("def spent_scrip(purchases)" in text,
+              "hub_economy.py must define spent_scrip(purchases)")
+
+    # The converter: the balance rule, the field in UE_KEYS but
+    # not DERIVED_FIELDS, both directions carrying it, and the
+    # sample's two bandages.
+    if os.path.exists(converter):
+        text = read_text(converter)
+        check("def derive_scrip(quests_done, scrip_purchases=None)"
+              in text,
+              "save_convert.py derive_scrip must take the "
+              "purchases as its second argument")
+        check("max(0, earned - spent)" in text,
+              "save_convert.py derive_scrip must return earned "
+              "minus spent, never below zero")
+        check('"scrip_purchases"' in text,
+              "save_convert.py must name the scrip_purchases key")
+        check("DERIVED_FIELDS = (\"ending_lenses_earned\", "
+              "\"trial_progress\",\n                  \"anchor_progress\", "
+              "\"scrip\")" in text,
+              "save_convert.py DERIVED_FIELDS must still be only "
+              "the four derived fields (scrip_purchases is stored)")
+        check('"scrip_purchases": dict(gs.scrip_purchases)' in text,
+              "save_convert.py python_to_ue must carry "
+              "scrip_purchases into the UE payload")
+        check('"scrip_purchases": dict(gs.scrip_purchases)' in text
+              and text.count(
+                  '"scrip_purchases": dict(gs.scrip_purchases)') >= 2,
+              "save_convert.py write_python_save_mirror must carry "
+              "scrip_purchases too")
+        check('derive_scrip(gs.quests_done, gs.scrip_purchases)'
+              in text,
+              "save_convert.py python_to_ue must derive scrip as "
+              "earned minus spent")
+        check('gs.scrip_purchases = {"item_bandage": 2}' in text,
+              "save_convert.py build_sample_save must buy two "
+              "bandages (30 spent against 70 earned)")
+        check('if ue.get("scrip") != 40:' in text,
+              "save_convert.py validate_round_trip must pin scrip "
+              "40 (70 earned - 30 spent)")
+        check('if ue.get("scrip_purchases") != {"item_bandage": 2}:'
+              in text,
+              "save_convert.py validate_round_trip must pin the "
+              "purchases map")
+
+    # The C++ writer: the field in the Python payload, and the
+    # bare-int rule for nested counts in both serializers.
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check("PythonIntObjectFields" in text,
+              "EchoSaveLoader.cpp must define PythonIntObjectFields")
+        check('TEXT("scrip_purchases")' in text,
+              "EchoSaveLoader.cpp PythonIntObjectFields must name "
+              "scrip_purchases")
+        check("bIntValues" in text,
+              "EchoSaveLoader.cpp serializers must thread the "
+              "bIntValues flag")
+        check("Payload->SetObjectField(TEXT(\"scrip_purchases\"), "
+              "NameIntMap(Save->ScripPurchases))" in text,
+              "EchoSaveLoader.cpp BuildPythonSaveObject must write "
+              "scrip_purchases")
+        check("DeriveScripBalance" in text,
+              "EchoSaveLoader.cpp must define DeriveScripBalance")
+        check("bHasScripField" in text,
+              "EchoSaveLoader.cpp LoadFromJsonString must record "
+              "whether the scrip field was present")
+        check("Save->Scrip = DeriveScripBalance(Save);" in text,
+              "EchoSaveLoader.cpp must derive the balance when the "
+              "scrip field is absent")
+        check("FEchoQuestData::FindQuest(QuestId)" in text,
+              "EchoSaveLoader.cpp DeriveScripBalance must read "
+              "payouts off the quest table")
+        check("FEchoScripShopData::FindItem(Pair.Key)" in text,
+              "EchoSaveLoader.cpp DeriveScripBalance must read "
+              "prices off the shop catalog")
+        check('#include "EchoQuestData.h"' in text,
+              "EchoSaveLoader.cpp must include EchoQuestData.h")
+        check('#include "EchoScripShopData.h"' in text,
+              "EchoSaveLoader.cpp must include EchoScripShopData.h")
+        # The stale sprint-42 wording must be gone from the
+        # source: the field is no longer sidecar-only and the
+        # re-import no longer refunds spends.
+        check("round-trips in the UE JSON sidecar only" not in text,
+              "EchoSaveLoader.cpp must not still call the "
+              "purchases record sidecar-only")
+        check("Python has none" not in text,
+              "EchoSaveLoader.cpp must not still say Python has no "
+              "purchases field")
+
+    # The corrected comments in the three headers.
+    if os.path.exists(save_h):
+        text = read_text(save_h)
+        check("ECHO-CODE-43" in text,
+              "EchoSaveGame.h must cite ECHO-CODE-43 on "
+              "ScripPurchases")
+        check("round-trips in the UE JSON sidecar only" not in text,
+              "EchoSaveGame.h must not still call the purchases "
+              "record sidecar-only")
+        check("has no purchases field" not in text,
+              "EchoSaveGame.h must not still say Python has no "
+              "purchases field")
+    if os.path.exists(shop_h):
+        text = read_text(shop_h)
+        check("ECHO-CODE-43" in text,
+              "EchoScripShop.h must cite ECHO-CODE-43")
+        check("refunding spends" not in text,
+              "EchoScripShop.h must not still name the refund gap "
+              "as open")
+        check("writes no scrip field at all" not in text,
+              "EchoScripShop.h must not still say the Python "
+              "export writes no scrip field")
+    if os.path.exists(loader_h):
+        text = read_text(loader_h)
+        check("ECHO-CODE-43" in text,
+              "EchoSaveLoader.h must cite ECHO-CODE-43")
+        check("scrip_purchases is a STORED field" in text,
+              "EchoSaveLoader.h must say scrip_purchases is stored "
+              "in both formats")
+
+    # Test hooks: run the converter logic against the live
+    # directors (no Unreal needed).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import save_convert as _sc
+        from echo_kit import game_state as _GS
+        from echo_kit import hub_economy as _HE
+
+        # Hook 1 — the round-trip, executed: the sample save
+        # (70 earned, two bandages) round-trips Python -> UE ->
+        # Python with zero diffs, the UE scrip reads 40, and the
+        # UE dict validates clean.
+        sample = _sc.build_sample_save()
+        ue, back, diffs = _sc.round_trip(sample)
+        check(diffs == [],
+              "scrip purchases: round-trip lost %s" % (diffs,))
+        check(ue.get("scrip") == 40,
+              "scrip purchases: UE scrip is %r, expected 40 "
+              "(70 earned - 30 spent)" % (ue.get("scrip"),))
+        check(ue.get("scrip_purchases") == {"item_bandage": 2},
+              "scrip purchases: UE purchases are %r, expected "
+              "{'item_bandage': 2}" % (ue.get("scrip_purchases"),))
+        check(back.get("scrip_purchases") == {"item_bandage": 2},
+              "scrip purchases: round-tripped purchases are %r"
+              % (back.get("scrip_purchases"),))
+        for error in _sc.validate_round_trip():
+            check(False, "scrip purchases: round-trip hook: %s"
+                  % error)
+
+        # Hook 2 — C++ -> Python -> C++, simulated: a UE dict
+        # with a spent balance (scrip 40, two bandages) converts
+        # to Python and back with zero diffs on the purchase map
+        # and the balance intact both ways.
+        ue2 = dict(ue)
+        ue2["scrip"] = 40
+        py2 = _sc.ue_to_python(ue2)
+        ue3 = _sc.python_to_ue(py2)
+        check(ue3.get("scrip_purchases")
+              == ue2.get("scrip_purchases"),
+              "scrip purchases: C++ -> Python -> C++ changed the "
+              "purchase map (%r -> %r)"
+              % (ue2.get("scrip_purchases"),
+                 ue3.get("scrip_purchases")))
+        check(ue3.get("scrip") == 40,
+              "scrip purchases: C++ -> Python -> C++ changed the "
+              "balance (%r, expected 40)" % (ue3.get("scrip"),))
+
+        # Hook 3 — legacy + overspend + bad counts. A save
+        # without the field loads as zero purchases with the
+        # balance equal to earned; purchases costing more than
+        # earned clamp the balance at 0; a negative count is
+        # clamped to 0 on load and flagged by validation; a
+        # non-object field is flagged; an unknown item id is
+        # ignored for spend but kept in the record.
+        legacy = dict(sample)
+        legacy.pop("scrip_purchases")
+        legacy["checksum"] = _GS._save_checksum(
+            {k: v for k, v in legacy.items() if k != "checksum"})
+        gs_legacy = _GS.GameState.from_dict(legacy)
+        check(gs_legacy.scrip_purchases == {},
+              "scrip purchases: a legacy save must load as zero "
+              "purchases (got %r)" % (gs_legacy.scrip_purchases,))
+        check(gs_legacy.scrip_balance == 70,
+              "scrip purchases: a legacy save's balance must be "
+              "the earned total (got %d, expected 70)"
+              % gs_legacy.scrip_balance)
+        check(_sc.derive_scrip({"Q_S0_UNDERTAKER"},
+                               {"item_radio_battery": 1}) == 0,
+              "scrip purchases: overspending must clamp the "
+              "balance at 0, never negative")
+        check(_sc.derive_scrip({"Q_S0_UNDERTAKER"}) == 40,
+              "scrip purchases: derive_scrip with no purchases "
+              "must still return the earned total")
+        check(_HE.spent_scrip({"item_nope": 3}) == 0,
+              "scrip purchases: an unknown item id must price at 0")
+        gs_bad = _GS.GameState.from_dict(
+            {"scrip_purchases": {"item_bandage": -2,
+                                 "item_nope": 1, "bad": "x"}})
+        check(gs_bad.scrip_purchases == {"item_bandage": 0,
+                                         "item_nope": 1},
+              "scrip purchases: from_dict must clamp a negative "
+              "count to 0, drop a non-numeric count, and keep an "
+              "unknown id (got %r)" % (gs_bad.scrip_purchases,))
+        check(any("scrip_purchases['item_bandage']" in e
+                  for e in _GS.validate_save_dict(
+                      {"save_version": 6,
+                       "scrip_purchases": {"item_bandage": -1}})),
+              "scrip purchases: validation must flag a negative "
+              "count")
+        check(any("scrip_purchases is not an object" in e
+                  for e in _GS.validate_save_dict(
+                      {"save_version": 6, "scrip_purchases": [1]})),
+              "scrip purchases: validation must flag a non-object "
+              "field")
+        check(_GS.validate_save_dict(
+            {"save_version": 6, "chapter": "12",
+             "timeline_sid": "S3"}) == [],
+              "scrip purchases: a save without the field must "
+              "validate clean (legacy, not corrupt)")
+
+        # Hook 4 — the checksum covers the new field. The
+        # mirror-written file (sample save, purchases included)
+        # passes validate_save_dict with zero errors, its
+        # checksum equals Python's own to_dict checksum for the
+        # same payload, and its canonical JSON writes the count
+        # as the bare integer "item_bandage":2 (never 2.0 — the
+        # C++ int-object rule).
+        payload, canonical, file_text = \
+            _sc.write_python_save_mirror(ue)
+        check(_GS.validate_save_dict(payload) == [],
+              "scrip purchases: mirror-written save invalid: %s"
+              % (_GS.validate_save_dict(payload),))
+        check(payload.get("checksum")
+              == _sc.ue_to_python(ue).get("checksum"),
+              "scrip purchases: mirror checksum %r != Python "
+              "checksum %r" % (payload.get("checksum"),
+                               _sc.ue_to_python(ue).get("checksum")))
+        check('"item_bandage":2' in canonical,
+              "scrip purchases: canonical JSON must write the "
+              "purchase count as a bare integer")
+        check('"item_bandage": 2' in file_text,
+              "scrip purchases: file JSON must write the purchase "
+              "count as a bare integer")
+        for error in _sc.validate_cpp_writer_mirror():
+            check(False, "scrip purchases: writer mirror: %s"
+                  % error)
+    except ImportError as exc:
+        check(False, "scrip purchases: cannot import echo_kit for "
+              "the test hooks (%s)" % exc)
+
+    # The doc: what the piece owns, the exact field rules, the
+    # wiring, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-43", "124 total commits",
+                     "73 headers / 73 sources", "6 items", "200",
+                     "120", "scrip_purchases", "derive_scrip",
+                     "spent_scrip", "DeriveScripBalance",
+                     "PythonIntObjectFields", "bHasScripField",
+                     "BuildPythonSaveObject", "scrip_balance",
+                     "WBP_Shop", "M_SightOutline", "P_Smoke",
+                     "NS_Smoke", "M_EnemyFall", "M_ECHO_Mix",
+                     "M_RippleTear", "NS_RotorWash",
+                     "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-scrip-purchases-roundtrip.md must cover %s"
+                  % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-43" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-43 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-43) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-43)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-43)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-43)" not in read_text(doc),
+              "cpp-scrip-purchases-roundtrip.md must not still carry "
+              "TODO (ECHO-CODE-43)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -14808,6 +15156,7 @@ def main():
     validate_ripple_erasure_classes()
     validate_sight_reveal_hook_classes()
     validate_scrip_shop_classes()
+    validate_scrip_purchases_roundtrip_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

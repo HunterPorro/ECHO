@@ -82,24 +82,23 @@
 //     completing it neither pays nor spends scrip.
 //
 // One deliberate difference from the Python directors: Python
-// has NO buy function at all — no buy() / spend(), no purchases
-// field, and its "scrip" is derived (save_convert.py
-// derive_scrip: PAYOUTS summed over QuestsDone — scrip EARNED,
-// not the current balance). So this buy flow has no Python
-// counterpart to mirror line-for-line: the catalog, the
-// prices, the kinds, the one-time safehouse rule ("a one-time
-// upgrade to the safe house"), and the no-pay-to-win rule are
-// the mirrored parts, and the spend itself (SpendScrip, the
-// purchase record, the AlreadyOwned / InsufficientBalance
+// has NO buy function at all — no buy() / spend() — and its
+// "scrip" is derived (save_convert.py derive_scrip: PAYOUTS
+// summed over QuestsDone, minus hub_economy.spent_scrip over
+// scrip_purchases — the balance, never below zero). So this buy
+// flow has no Python counterpart to mirror line-for-line: the
+// catalog, the prices, the kinds, the one-time safehouse rule
+// ("a one-time upgrade to the safe house"), and the no-pay-to-win
+// rule are the mirrored parts, and the spend itself (SpendScrip,
+// the purchase record, the AlreadyOwned / InsufficientBalance
 // refusals) is new C++ behaviour built on them. The purchase
-// record round-trips in the UE JSON sidecar only — the
-// Python-format export (UEchoSaveLoader::WritePythonSave)
-// writes no scrip field at all, because Python re-derives it —
-// so a Python export loses the record, and a re-import
-// re-derives earned scrip (refunding spends). That is a known
-// gap, flagged in Docs/cpp-scrip-shop.md: the Python side
-// needs a purchases field (game_state.py to_dict +
-// derive_scrip) before a round-trip can preserve a spend.
+// record round-trips in the UE JSON sidecar AND in the
+// Python-format export (UEchoSaveLoader::WritePythonSave writes
+// scrip_purchases; game_state.py to_dict / from_dict carry it,
+// code sprint 43, ECHO-CODE-43), so a Python export and
+// re-import keeps the purchases and the balance — the refund
+// gap this comment used to name is closed; see
+// Docs/cpp-scrip-purchases-roundtrip.md.
 
 #pragma once
 

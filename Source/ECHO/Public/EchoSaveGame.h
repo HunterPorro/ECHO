@@ -126,17 +126,21 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
 	int32 Scrip = 0;
 
-	// Scrip purchases (code sprint 42, ECHO-CODE-42): item id ->
-	// times bought, through the scrip shop (UEchoScripShop::BuyItem
-	// is the only writer). A safehouse item reads 0 / 1 — the shop
-	// refuses a second buy — a recovery item counts repeat buys.
-	// NEW C++-side field: Python game_state.py has no purchases
-	// field (its "scrip" is derived — save_convert.py derive_scrip
-	// sums PAYOUTS over QuestsDone, scrip EARNED, not the current
-	// balance), so this round-trips in the UE JSON sidecar only
-	// ("scrip_purchases"); the Python-format export omits it, and
-	// a re-import re-derives earned scrip (refunding spends).
-	// See Docs/cpp-scrip-shop.md.
+	// Scrip purchases (code sprint 42, ECHO-CODE-42; Python
+	// round-trip closed in code sprint 43, ECHO-CODE-43): item
+	// id -> times bought, through the scrip shop
+	// (UEchoScripShop::BuyItem is the only writer). A safehouse
+	// item reads 0 / 1 — the shop refuses a second buy — a
+	// recovery item counts repeat buys. The record round-trips
+	// in the UE JSON sidecar ("scrip_purchases") AND in the
+	// Python-format export (game_state.py scrip_purchases,
+	// written by UEchoSaveLoader::WritePythonSave): a Python
+	// export and re-import keeps the purchases, and the balance
+	// is derived as earned minus spent, never below zero
+	// (save_convert.py derive_scrip; the loader derives the
+	// same way when a loaded file carries no `scrip` field).
+	// See Docs/cpp-scrip-shop.md and
+	// Docs/cpp-scrip-purchases-roundtrip.md.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
 	TMap<FName, int32> ScripPurchases;
 

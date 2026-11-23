@@ -207,7 +207,12 @@ prints it:
   decimal — `FMath::FloorToDouble(double(PlaytimeSeconds) * 10.0
   + 0.5) / 10.0`, in double so 22345.6f, which is 22345.5996… as a
   float, comes out as the clean 22345.6), `dialogue_log` (beat /
-  tag / timed_out per pick), `ngplus`, `ngplus_cycles`,
+  tag / timed_out per pick), `scrip_purchases` (item id -> times
+  bought, via `NameIntMap` — code sprint 43; the counts are
+  written as bare integers, `"2"` not `"2.0"`, by the
+  `PythonIntObjectFields` rule, so the checksum covers the same
+  canonical form Python's `json.dumps` produces), `ngplus`,
+  `ngplus_cycles`,
   `ngplus_chapters` (sorted), `label` (`PythonSlotLabel` — the
   Python format `"Chapter 12 — S3 — 6h 12m"`, built from
   `RoundToInt(PlaytimeSeconds)` — not the C++ `"Ch. …"` label),

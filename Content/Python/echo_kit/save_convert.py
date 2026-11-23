@@ -11,7 +11,8 @@ The two formats:
   Python save (game_state.GameState.to_dict):
     save_version, chapter, timeline_sid, completed_beats, choices,
     quests_done, erased_log, flags, headache, playtime_seconds,
-    dialogue_log, ngplus, ngplus_cycles, ngplus_chapters, label,
+    dialogue_log, scrip_purchases, ngplus, ngplus_cycles,
+    ngplus_chapters, label,
     checksum (SHA-256, first 16 hex, over the canonical JSON of the
     payload without the checksum field).
 
@@ -25,12 +26,20 @@ The two formats:
                             (T1 = B01..B12, T2..T7 = T2B..T7B)
       anchor_progress      — completed beats counted per anchor
                             (A2 = A2B.., A3 = A3B.., A4 = A4B..)
-      scrip                — hub_economy.PAYOUTS summed over the
-                            completed quests in quests_done. This is
-                            scrip EARNED, not the current balance:
-                            the Python save records no spending, so a
-                            converted save starts the C++ balance at
-                            everything the quests ever paid.
+      scrip                — the scrip BALANCE: hub_economy.PAYOUTS
+                            summed over the completed quests in
+                            quests_done, MINUS hub_economy.spent_scrip
+                            over the save's scrip_purchases, never
+                            below zero (derive_scrip, code sprint 43).
+                            Before sprint 43 this was scrip EARNED
+                            only — the Python save recorded no
+                            spending, so a converted save started the
+                            C++ balance at everything the quests ever
+                            paid and a re-import refunded spends.
+    scrip_purchases is NOT derived: it is a stored field that
+    travels in both formats (game_state.py to_dict /
+    UEchoSaveGame.ScripPurchases), so a Python export and re-import
+    keeps the purchase record and the balance.
 
 Rules both directions share (the tolerant-load contract):
   - A save NEWER than version 6 is REFUSED, never a crash — the same
@@ -73,9 +82,12 @@ SAVE_VERSION = GS.SAVE_VERSION
 
 # The UE JSON schema: the Python keys, plus slot_name, plus the four
 # derived fields. Nothing else belongs in a UE save file.
+# scrip_purchases is a Python key too (stored, not derived — code
+# sprint 43), so it sits in UE_KEYS but NOT in DERIVED_FIELDS.
 UE_KEYS = ("save_version", "slot_name", "label", "chapter", "timeline_sid",
            "completed_beats", "choices", "quests_done", "erased_log",
            "flags", "headache", "playtime_seconds", "dialogue_log",
+           "scrip_purchases",
            "ngplus", "ngplus_cycles", "ngplus_chapters",
            "ending_lenses_earned", "trial_progress", "anchor_progress",
            "scrip", "checksum")
@@ -126,12 +138,21 @@ def derive_lenses(gs):
     return list(EP.ending_for(gs)["earned"])
 
 
-def derive_scrip(quests_done):
-    """Scrip EARNED by the completed quests (hub_economy payouts).
-    Not the current balance — the Python save records no spending,
-    so a converted save starts the C++ balance at everything the
-    quests ever paid. See the module docstring."""
-    return sum(HE.PAYOUTS.get(qid, 0) for qid in (quests_done or []))
+def derive_scrip(quests_done, scrip_purchases=None):
+    """Scrip BALANCE for a save: scrip earned by the completed quests
+    (hub_economy payouts) minus scrip spent on shop purchases
+    (hub_economy.spent_scrip), never below zero. The second argument
+    is optional — a caller with no purchase record (a legacy save,
+    or a pre-sprint-43 call site) gets the earned total, exactly
+    what the old one-argument derive_scrip returned. A spend can
+    never drive the balance negative: overspending clamps at 0,
+    the same rule as UEchoSaveGame::SpendScrip's Max(0, ...) belt
+    and the C++ loader's derive-when-absent (EchoSaveLoader.cpp).
+    See the module docstring: before code sprint 43 this returned
+    earned only, so a Python re-import refunded spends."""
+    earned = sum(HE.PAYOUTS.get(qid, 0) for qid in (quests_done or []))
+    spent = HE.spent_scrip(scrip_purchases)
+    return max(0, earned - spent)
 
 
 def cpp_slot_label(chapter, timeline_sid, playtime_seconds):
@@ -206,13 +227,14 @@ def validate_ue_dict(d):
             break
     if not isinstance(d.get("ending_lenses_earned", []), list):
         errors.append("ending_lenses_earned is not a list")
-    for key in ("trial_progress", "anchor_progress"):
+    for key in ("trial_progress", "anchor_progress", "scrip_purchases"):
         progress = d.get(key, {})
         if not isinstance(progress, dict):
             errors.append("%s is not an object" % key)
             continue
         for trial, count in progress.items():
-            if not isinstance(count, int) or count < 0:
+            if (isinstance(count, bool) or not isinstance(count, int)
+                    or count < 0):
                 errors.append("%s[%r] is %r, expected a non-negative integer"
                               % (key, trial, count))
                 break
@@ -263,10 +285,11 @@ def python_to_ue(d, slot="slot_1"):
                "ngplus": gs.ngplus,
                "ngplus_cycles": gs.ngplus_cycles,
                "ngplus_chapters": sorted(gs.ngplus_chapters),
+               "scrip_purchases": dict(gs.scrip_purchases),
                "ending_lenses_earned": derive_lenses(gs),
                "trial_progress": derive_trial_progress(gs.completed_beats),
                "anchor_progress": derive_anchor_progress(gs.completed_beats),
-               "scrip": derive_scrip(gs.quests_done)}
+               "scrip": derive_scrip(gs.quests_done, gs.scrip_purchases)}
     payload["label"] = cpp_slot_label(payload["chapter"],
                                       payload["timeline_sid"],
                                       payload["playtime_seconds"])
@@ -311,8 +334,8 @@ def round_trip(d):
     diffs = []
     for key in ("chapter", "timeline_sid", "completed_beats", "choices",
                 "quests_done", "erased_log", "flags", "headache",
-                "playtime_seconds", "dialogue_log", "ngplus",
-                "ngplus_cycles", "ngplus_chapters"):
+                "playtime_seconds", "dialogue_log", "scrip_purchases",
+                "ngplus", "ngplus_cycles", "ngplus_chapters"):
         if back.get(key) != orig.get(key):
             diffs.append("%s: %r -> %r" % (key, orig.get(key), back.get(key)))
     return ue, back, diffs
@@ -333,6 +356,11 @@ def build_sample_save():
     gs.record_choice("P05", "tender")
     gs.record_choice("J08.5", "witness")
     gs.quests_done = {"Q_S0_UNDERTAKER", "Q_S1A_CLOCKMAKER", "Q_FAR_POSTERS"}
+    # Scrip purchases (code sprint 43): two bandages (15 each, 30
+    # spent) against 70 earned, so the derived balance is 40 — the
+    # round-trip pin below checks the purchases survive and the
+    # balance is earned minus spent, not earned.
+    gs.scrip_purchases = {"item_bandage": 2}
     gs.flags = {"squad_knows_josh", "told_squad_flash", "saved_cai_lun",
                 "saved_lorenzo", "saved_ryoma", "saved_child_1978",
                 "soldier_named", "ava_echo_kept", "guide_promised_medicine"}
@@ -369,7 +397,9 @@ def validate_round_trip(sample=None):
     errors.extend("UE dict invalid: %s" % e for e in ue_errors)
     # The sample's derived fields, checked against the live sources
     # (not hand-written numbers): 12 Trial 1 beats, 5 of Trial 2,
-    # 3 of Anchor 2, 40 + 30 scrip, seven lenses incl. quiet_return.
+    # 3 of Anchor 2, 70 earned minus 30 spent (two bandages) = 40
+    # scrip, the purchases themselves round-tripped, seven lenses
+    # incl. quiet_return.
     if ue.get("trial_progress", {}).get("T1") != 12:
         errors.append("trial_progress T1 is %r, expected 12"
                       % (ue.get("trial_progress", {}).get("T1"),))
@@ -379,9 +409,13 @@ def validate_round_trip(sample=None):
     if ue.get("anchor_progress", {}).get("A2") != 3:
         errors.append("anchor_progress A2 is %r, expected 3"
                       % (ue.get("anchor_progress", {}).get("A2"),))
-    if ue.get("scrip") != 70:
-        errors.append("scrip is %r, expected 70 (40 + 30)"
+    if ue.get("scrip") != 40:
+        errors.append("scrip is %r, expected 40 (70 earned - 30 spent)"
                       % (ue.get("scrip"),))
+    if ue.get("scrip_purchases") != {"item_bandage": 2}:
+        errors.append("scrip_purchases is %r, expected "
+                      "{'item_bandage': 2}"
+                      % (ue.get("scrip_purchases"),))
     lenses = set(ue.get("ending_lenses_earned", []))
     for lens in ("known_face", "witness", "remembered", "family",
                  "named", "echo", "price", "quiet_return"):
@@ -556,6 +590,7 @@ def write_python_save_mirror(ue):
                "flags": sorted(gs.flags), "headache": gs.headache,
                "playtime_seconds": round(gs.playtime_seconds, 1),
                "dialogue_log": [dict(e) for e in gs.dialogue_log],
+               "scrip_purchases": dict(gs.scrip_purchases),
                "ngplus": gs.ngplus, "ngplus_cycles": gs.ngplus_cycles,
                "ngplus_chapters": sorted(gs.ngplus_chapters)}
     payload["label"] = GS.slot_label_for_dict(payload)
@@ -582,6 +617,13 @@ def validate_cpp_writer_mirror(sample=None):
       (f) the mirror's checksum == the checksum Python's own
           to_dict produces for the same payload;
       (g) the mirror-written file loads back through from_dict.
+      (h) the purchase counts are bare integers in the canonical
+          JSON ("item_bandage":2, never 2.0): the C++ writer
+          stores them as FJsonValueNumber doubles, so its
+          int-object rule (EchoSaveLoader.cpp
+          PythonIntObjectFields, code sprint 43) must write them
+          as integers, or the checksum would cover a different
+          canonical form than Python's.
     """
     errors = []
     for v in (0.0, -0.0, 35.0, 22345.6, 0.1, 0.5, 1000000.0,
@@ -619,6 +661,11 @@ def validate_cpp_writer_mirror(sample=None):
     if file_text != want_file:
         errors.append("file JSON differs from json.dumps(indent=2, "
                       "sort_keys=True)")
+    if '"item_bandage":2' not in canonical:
+        errors.append("canonical JSON does not write the purchase "
+                      "count as a bare integer (want "
+                      '"item_bandage":2, got %r)'
+                      % (canonical[canonical.find("scrip_purchases"):][:80],))
     for e in GS.validate_save_dict(payload):
         errors.append("mirror-written save invalid: %s" % e)
     back = ue_to_python(ue)

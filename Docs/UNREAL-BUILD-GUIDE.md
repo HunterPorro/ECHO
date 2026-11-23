@@ -6,9 +6,9 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 23, 2026, after code sprint 42 (the scrip
-shop spend path):**
-123 local commits, nothing pushed via git. 1072 campaign beats (1124 in
+**Current state (Nov 23, 2026, after code sprint 43 (the
+Python-side scrip purchases round-trip):**
+124 local commits, nothing pushed via git. 1072 campaign beats (1124 in
 the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 263 VO beats / 527 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
@@ -16,7 +16,7 @@ the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 slices, a full-campaign walk (214 beats), 72 combat encounters,
 16 traversal routes, 79 puzzles, 29 cinematics, 16 set pieces.
 All offline validators pass; every QA case (520) is NOT RUN.
-The C++ module (`Source/ECHO/`, code sprints 1–42: core + combat +
+The C++ module (`Source/ECHO/`, code sprints 1–43: core + combat +
 enemy AI + save converter + fail-state listener + full mantle +
 time-travel gate + tool effects + companions + anchor jump +
 cinematics + set pieces + HUD + save/load menus + level loading +
@@ -29,7 +29,8 @@ anchor-chapter director + third audit + hub director + campaign
 director + intro director + save-slot delete + fourth audit +
 epilogue director + quest journal viewer + collectibles journal
 viewer + collection path + conversation session + ripple
-erasure + sight reveal hook + scrip shop) is
+erasure + sight reveal hook + scrip shop + scrip purchases
+round-trip) is
 written and
 validator-checked, NOT compiled — see
 `Docs/cpp-module.md`, `Docs/cpp-beat-hook-audit2.md`,

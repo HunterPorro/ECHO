@@ -437,11 +437,18 @@ Check these first when UBT/UHT reports an error.
   Ledger / journals / conversations / Erased) — the save
   already carries `QuestsDone` and `ErasedLog` for it, but no
   C++ journal widget or viewer exists.
-- The scrip shop: `AddScrip` pays scrip in, but there is no
-  spend path — `hub_economy.py` ITEMS (bandage 15, painkillers
-  25, canned food 20, extra cot 80, blackout curtains 60,
-  radio battery 120) has no C++ shop UI, by the Python doc's
-  own "Data-level only" note.
+- The scrip shop: `AddScrip` pays scrip in, and the spend path
+  is in C++ since code sprint 42 — `UEchoScripShop` sells the
+  `hub_economy.py` ITEMS (bandage 15, painkillers 25, canned food
+  20, extra cot 80, blackout curtains 60, radio battery 120)
+  through `SpendScrip` + the `ScripPurchases` record (see
+  `Docs/cpp-scrip-shop.md`); the Python-side round-trip closed
+  in code sprint 43 (see
+  `Docs/cpp-scrip-purchases-roundtrip.md`). (Sprint-24 record,
+  left as written below the correction: this line used to say
+  there was no spend path and no C++ shop UI, by the Python
+  doc's own "Data-level only" note — that was true in sprint
+  24 and is no longer true.)
 - The `M_SightOutline` material; the `P_Smoke` particle
   system; the `NS_Smoke` Niagara system; `M_EnemyFall`; the
   29 MRQ preset assets; the 4 LevelSequence assets; the

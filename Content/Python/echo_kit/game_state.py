@@ -18,6 +18,12 @@ What it holds:
     erased_log     (quest id, from_state, to_state) — the "Erased" page
     flags          micro-ripple flags ("warned_shopkeeper", ...)
     headache       0..100, shared by Timeline Sight and time travel
+    scrip_purchases  shop purchases (item id -> times bought); the
+                   scrip BALANCE is derived, not stored — earned
+                   (hub_economy PAYOUTS over quests_done) minus
+                   spent (hub_economy.spent_scrip over
+                   scrip_purchases), never below zero
+                   (save_convert.derive_scrip, code sprint 43)
 
 Persistence: in-memory always; `save()` / `load()` write JSON to a path
 the caller supplies. In the editor the directors pass
@@ -493,6 +499,26 @@ def validate_save_dict(d):
         errors.append("flags is not a list")
     if not isinstance(d.get("quests_done", []), list):
         errors.append("quests_done is not a list")
+    # Scrip purchases (code sprint 43): item id -> times bought.
+    # A missing field is a legacy (pre-sprint-43) save, not
+    # corruption — it loads as zero purchases. A present field
+    # must be an object of non-negative integers (the same rule
+    # as save_convert.validate_ue_dict's trial_progress /
+    # anchor_progress / scrip_purchases check); unknown item ids
+    # are tolerated — the shop refuses them as UnknownItem — so
+    # only the counts are validated here.
+    if "scrip_purchases" in d:
+        purchases = d["scrip_purchases"]
+        if not isinstance(purchases, dict):
+            errors.append("scrip_purchases is not an object")
+        else:
+            for item_id, count in purchases.items():
+                if (isinstance(count, bool) or not isinstance(count, int)
+                        or count < 0):
+                    errors.append(
+                        "scrip_purchases[%r] is %r, expected a "
+                        "non-negative integer" % (item_id, count))
+                    break
     for entry in (d.get("dialogue_log", []) or []):
         if not isinstance(entry, dict) or "beat" not in entry or "tag" not in entry:
             errors.append("dialogue_log entry %r is missing beat/tag" % (entry,))
@@ -612,6 +638,13 @@ TRIAL7_TO_15 = {"from_beat": "T7B.7", "to_chapter": "15",
 # (chapter + state + playtime), a dedicated quick slot, and load()
 # records a structured integrity report. A v5 save loads fine — a
 # missing label is derived from chapter / state / playtime.
+# v6, scrip_purchases (Nov 23, 2026, code sprint 43): every save
+# stores the shop purchases (item id -> times bought) and the scrip
+# balance is derived as earned minus spent, never below zero
+# (save_convert.derive_scrip) — a Python export and re-import no
+# longer refunds spends. The save version does NOT bump: a v6 save
+# without the field loads as zero purchases (tolerant load, the
+# same contract as the rest of save v6).
 SAVE_VERSION = 6
 
 
@@ -627,6 +660,14 @@ class GameState:
         self.erased_log = []
         self.flags = set()
         self.headache = 0.0
+        # Scrip shop purchases (item id -> times bought, code sprint
+        # 43): written by the C++ shop's BuyItem path through the
+        # save (UEchoScripShop / UEchoSaveGame.ScripPurchases) and
+        # round-tripped here. A save without the field loads as
+        # zero purchases — the tolerant-load contract, same as the
+        # rest of save v6. The balance is NOT stored: scrip_balance
+        # below derives it (earned minus spent, never below zero).
+        self.scrip_purchases = {}
         # Playtime (seconds, all sessions on this save). Tracked by the
         # directors, which call record_playtime() on save; the menus
         # show it in the slot summary. 0.0 means "unknown" on a v4 save.
@@ -929,6 +970,20 @@ class GameState:
     def far_trust(self):
         return Q.far_trust(sorted(self.quests_done))
 
+    @property
+    def scrip_balance(self):
+        """Current FAR scrip balance: earned (hub_economy PAYOUTS
+        over quests_done) minus spent (hub_economy.spent_scrip
+        over scrip_purchases), never below zero
+        (save_convert.derive_scrip, code sprint 43). The Python
+        directors have no shop, so nothing here spends — the
+        balance is derived, not stored, and a re-import keeps it
+        instead of refunding spends. Lazy import: save_convert
+        imports this module, so a top-level import would be
+        circular."""
+        from . import save_convert as _SC
+        return _SC.derive_scrip(self.quests_done, self.scrip_purchases)
+
     def can_enter_s3a(self):
         return self.far_trust >= Q.FAR_TRUST_FOR_S3A
 
@@ -975,6 +1030,7 @@ class GameState:
                    "flags": sorted(self.flags), "headache": self.headache,
                    "playtime_seconds": round(self.playtime_seconds, 1),
                    "dialogue_log": [dict(e) for e in self.dialogue_log],
+                   "scrip_purchases": dict(self.scrip_purchases),
                    "ngplus": self.ngplus, "ngplus_cycles": self.ngplus_cycles,
                    "ngplus_chapters": sorted(self.ngplus_chapters)}
         # Save deepening 3: the human-readable slot label travels with
@@ -1022,6 +1078,26 @@ class GameState:
         except (TypeError, ValueError):
             gs.playtime_seconds = 0.0
         gs.dialogue_log = [dict(e) for e in (d.get("dialogue_log", []) or [])]
+        # Scrip purchases (code sprint 43): a missing field is a
+        # legacy save and loads as zero purchases. A present field
+        # is read tolerantly, like the C++ loader's GetIntMap:
+        # integer / float counts are kept (coerced to int, clamped
+        # at 0), non-numeric counts are dropped; unknown item ids
+        # are kept — the shop refuses them as UnknownItem — so a
+        # round-trip never loses a record this build does not
+        # recognise.
+        purchases = d.get("scrip_purchases", {}) or {}
+        if isinstance(purchases, dict):
+            kept = {}
+            for item_id, count in purchases.items():
+                if (isinstance(count, bool)
+                        or not isinstance(count, (int, float))):
+                    continue
+                try:
+                    kept[str(item_id)] = max(0, int(count))
+                except (TypeError, ValueError, OverflowError):
+                    continue
+            gs.scrip_purchases = kept
         gs.ngplus = bool(d.get("ngplus", False))
         try:
             gs.ngplus_cycles = int(d.get("ngplus_cycles", 0) or 0)

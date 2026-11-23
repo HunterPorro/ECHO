@@ -7,6 +7,13 @@
 // (ending_lenses_earned, trial_progress, anchor_progress, scrip) —
 // so a Python save converted by save_convert.py loads here, and a
 // UE JSON written here converts back to a Python save.
+// scrip_purchases is a STORED field in both formats (code sprint 43,
+// ECHO-CODE-43 — game_state.py to_dict / from_dict carry it), so it
+// is not one of the four derived fields. The `scrip` field itself
+// is the balance: a Python-format file carries none (Python derives
+// it as earned minus spent), so LoadFromJsonString derives it the
+// same way when the field is absent (DeriveScripBalance in
+// EchoSaveLoader.cpp) instead of loading the balance as 0.
 //
 // The checksum IS verified on load (code sprint 14, ECHO-CODE-14
 // — FEchoSha256 closed the gap sprint 4 named). The rule mirrors
@@ -85,7 +92,10 @@ public:
 	// slot_name, none of the four derived fields), the label in
 	// the Python format ("Chapter 12 — S3 — 6h 12m"), and a valid
 	// checksum (SHA-256, first 16 hex, over the canonical JSON —
-	// FEchoSha256). The string is the FILE form: Python's
+	// FEchoSha256). scrip_purchases IS written (code sprint 43,
+	// ECHO-CODE-43 — it is a stored Python field, not derived),
+	// so a Python export and re-import keeps the purchases and
+	// the balance. The string is the FILE form: Python's
 	// json.dump(indent=2, sort_keys=True). Returns false on a null
 	// save or a non-finite headache / playtime.
 	//

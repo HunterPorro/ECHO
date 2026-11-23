@@ -26,14 +26,17 @@ through UBT/UHT. The first compile happens on Hunter's laptop — see
 
     save_version, chapter, timeline_sid, completed_beats, choices,
     quests_done, erased_log, flags, headache, playtime_seconds,
-    dialogue_log, ngplus, ngplus_cycles, ngplus_chapters, label,
-    checksum
+    dialogue_log, scrip_purchases, ngplus, ngplus_cycles,
+    ngplus_chapters, label, checksum
 
 `checksum` is SHA-256 (first 16 hex) over the canonical JSON of the
 payload without the checksum field. Slot files are
 `ECHO_save_slot1.json` / `slot2` / `slot3` / `autosave` / `quick`
 (`SLOT_FILENAMES`); the save dict itself carries NO slot name — the
-slot comes from the filename.
+slot comes from the filename. `scrip_purchases` (item id -> times
+bought) is a stored field since code sprint 43 — a save without it
+is a legacy save and loads as zero purchases; see
+`Docs/cpp-scrip-purchases-roundtrip.md`.
 
 **UE JSON** (what `UEchoSaveLoader` reads and writes): the same keys,
 plus `slot_name`, plus four fields the Python save does NOT store:
@@ -43,7 +46,7 @@ plus `slot_name`, plus four fields the Python save does NOT store:
 | `ending_lenses_earned` | Derived: `epilogue.ending_for(gs)["earned"]` — deterministic from flags / quests / erased log. `quiet_return` is always earned, so never empty. |
 | `trial_progress` | Derived: completed beats counted per trial — T1 = `B01`..`B12`, T2..T7 = `T2B.`..`T7B.` |
 | `anchor_progress` | Derived: completed beats counted per anchor — A2 = `A2B.`, A3 = `A3B.`, A4 = `A4B.` |
-| `scrip` | Derived: `hub_economy.PAYOUTS` summed over completed quests. This is scrip EARNED, not the current balance — the Python save records no spending, so a converted save starts the C++ balance at everything the quests ever paid (200 total). |
+| `scrip` | Derived: the scrip BALANCE — `hub_economy.PAYOUTS` summed over completed quests, MINUS `hub_economy.spent_scrip` over the save's `scrip_purchases`, never below zero (`derive_scrip`, code sprint 43). Before sprint 43 this was scrip EARNED only — the Python save recorded no spending, so a converted save started the C++ balance at everything the quests ever paid (200 total) and a re-import refunded spends. `scrip_purchases` itself is NOT derived: it is a stored field that travels in both formats. |
 
 Going UE -> Python the four derived fields are DROPPED (the Python
 directors re-derive them on demand) and the label + checksum are
@@ -68,13 +71,14 @@ check — `from_dict` would refuse the file as corrupt.
 | `headache` | `headache` | Clamped 0..100 |
 | `playtime_seconds` | `playtime_seconds` | Rounded to 1 dp; never negative |
 | `dialogue_log` | `dialogue_log` | `[{beat, tag, timed_out}, ...]` in order |
+| `scrip_purchases` | `scrip_purchases` | `{item id: times bought}` — stored both ways since code sprint 43; a legacy Python save without it loads as zero purchases |
 | `ngplus` | `ngplus` | bool |
 | `ngplus_cycles` | `ngplus_cycles` | int |
 | `ngplus_chapters` | `ngplus_chapters` | Sorted list, known chapters only |
 | — | `ending_lenses_earned` | Derived (see above) |
 | — | `trial_progress` | Derived: `{"T1": n, ... "T7": n}` |
 | — | `anchor_progress` | Derived: `{"A2": n, "A3": n, "A4": n}` |
-| — | `scrip` | Derived: total payouts earned |
+| — | `scrip` | Derived: the balance — total payouts earned minus `spent_scrip` over `scrip_purchases`, never below zero |
 | `checksum` | `checksum` | Recomputed over each format's own payload |
 
 **The label is a derived field, not round-tripped.** The Python
@@ -117,8 +121,9 @@ converter recomputes it on every conversion.
 - `validate_round_trip(sample=None)` — the round-trip test
   `cpp_validate.py` calls: zero diffs, UE dict valid, and the
   sample's derived fields checked against the live sources
-  (T1 = 12, T2 = 5, A2 = 3, scrip = 70 = 40 + 30, eight lenses
-  incl. `quiet_return`).
+  (T1 = 12, T2 = 5, A2 = 3, scrip = 40 = 70 earned − 30 spent
+  on two bandages, `scrip_purchases` = `{"item_bandage": 2}`,
+  eight lenses incl. `quiet_return`).
 - `convert_file(src, dst, direction, slot)` + CLI (`--to-ue`,
   `--to-python`, `--round-trip`, `--sample`, `--slot`).
 
@@ -191,7 +196,20 @@ verification only bites on Python-format saves. See
 - The four derived fields — dropped on the way back; the Python
   directors re-derive them from beats / quests / flags whenever
   they need them. Nothing is lost: lenses, trial/anchor progress,
-  and earned scrip are all functions of the stored fields.
+  and the scrip balance are all functions of the stored fields
+  (the balance is earned minus spent, so the purchases field is
+  what makes the re-derivation exact since code sprint 43).
+
+**Update, code sprint 43:** the Python save now stores
+`scrip_purchases`, `derive_scrip` returns the balance (earned
+minus spent, never below zero), the converter carries the field
+both ways, `WritePythonSave` writes it, and the C++ loader
+derives the balance when a loaded file carries no `scrip`
+field — so a Python export and re-import keeps the purchases
+and the balance. Full detail:
+`Docs/cpp-scrip-purchases-roundtrip.md`. The "derived" rows
+above are updated for the new rule; the sprint-4 record of
+the converter itself is unchanged.
 
 ## First compile (Hunter's laptop)
 

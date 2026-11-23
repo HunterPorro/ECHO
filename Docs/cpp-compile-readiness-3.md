@@ -4,8 +4,9 @@
 > sprint 34). The pins in the "Current state" line below, the §1.1
 > file count, and the §5 table header were refreshed in sprint 34
 > to the audit-4 tree, and again in sprints 35–38 to the sprint-38
-> tree (123 total commits, 73 headers / 73 sources, 146 C++
-> files), so the validators keep pinning the live tree; the §3
+> tree, and again in sprint 43 to the sprint-43 tree (124 total
+> commits, 73 headers / 73 sources, 146 C++ files), so the
+> validators keep pinning the live tree; the §3
 > per-sprint status text is the audit-3-time record and was left
 > untouched.
 
@@ -26,7 +27,7 @@ module (it supersedes `Docs/cpp-beat-hook-audit2.md` §4; that doc and
 `Docs/cpp-compile-readiness.md` stay as the sprint-22 and sprint-19
 records).
 
-**Current state:** 123 total commits (121 Cooper + Hunter's initial
+**Current state:** 124 total commits (123 Cooper + Hunter's initial
 repo commit), tree clean, `Source/ECHO/` 73 headers / 73 sources.
 No gameplay counts changed (audit + one wiring fix, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72

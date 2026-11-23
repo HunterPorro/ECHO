@@ -179,6 +179,15 @@ field (`game_state.py` `to_dict` + `derive_scrip`, plus a
 Until then, spends persist in C++ saves and the UE JSON sidecar
 only.
 
+**Update, code sprint 43:** the gap above is closed — see
+`Docs/cpp-scrip-purchases-roundtrip.md`. `game_state.py` now
+carries `scrip_purchases` (`to_dict` / `from_dict` /
+`validate_save_dict`), `derive_scrip` returns earned minus
+spent (never below zero), `save_convert.py` carries the field
+both ways, `WritePythonSave` writes it, and the loader derives
+the balance when a loaded file carries no `scrip` field. The
+paragraph above is the sprint-42 record, left as written.
+
 ## 3. Wiring
 
 | Piece | Call |
@@ -386,12 +395,14 @@ Check these first when UBT/UHT reports an error.
   the purchase + the record is the effect today (§2.3). When
   Hunter designs either system, it plugs into `BuyItem` after
   the record.
-- The Python-side purchases field: `game_state.py` has no
-  purchases field and `derive_scrip` re-derives earned scrip,
-  so a Python-format export loses the record and a re-import
-  refunds spends (§2.5). A Python follow-up (`to_dict` +
-  `derive_scrip` + `save_convert.py` key) before any round-trip
-  is expected to preserve a spend.
+- The Python-side purchases field: **closed in code sprint 43**
+  (`Docs/cpp-scrip-purchases-roundtrip.md`) — `game_state.py`
+  now has the purchases field and `derive_scrip` returns earned
+  minus spent, so a Python-format export keeps the record and a
+  re-import keeps the balance. (Sprint-42 record, left as
+  written: `game_state.py` had no purchases field and
+  `derive_scrip` re-derived earned scrip, so a Python-format
+  export lost the record and a re-import refunded spends.)
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded (unchanged).
 - The `M_SightOutline` material; the `P_Smoke` particle

@@ -58,6 +58,25 @@ def total_payouts():
     return sum(PAYOUTS.values())
 
 
+def spent_scrip(purchases):
+    """Scrip spent on the purchases in `purchases` (item id -> times
+    bought): price x count per item. Unknown ids are ignored — a
+    purchase of an item this build does not know cannot be priced —
+    negative counts are clamped at 0 and non-integer counts are
+    dropped, the same tolerant rules the C++ loader applies when it
+    reads the field (EchoSaveLoader.cpp GetIntMap). This is the
+    spend half of save_convert.derive_scrip (code sprint 43)."""
+    prices = {i["id"]: i["price"] for i in ITEMS}
+    total = 0
+    for item_id, count in (purchases or {}).items():
+        if item_id not in prices:
+            continue
+        if isinstance(count, bool) or not isinstance(count, (int, float)):
+            continue
+        total += prices[item_id] * max(0, int(count))
+    return total
+
+
 def max_item_price():
     """The most expensive thing scrip can buy."""
     return max(i["price"] for i in ITEMS)

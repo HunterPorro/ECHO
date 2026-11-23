@@ -1,7 +1,9 @@
 // Save loader — implementation.
 
 #include "EchoSaveLoader.h"
+#include "EchoQuestData.h"
 #include "EchoSaveGame.h"
+#include "EchoScripShopData.h"
 #include "EchoSha256.h"
 #include "EchoTimelineTypes.h"
 #include "Dom/JsonObject.h"
@@ -132,6 +134,17 @@ namespace
 	// The C++ itself is uncompiled here; the first thing to check
 	// on Hunter's laptop is the hash of a written file against
 	// the Python side (see Docs/cpp-pause-savewriter.md).
+
+	// Object fields whose VALUES are all integers in the Python
+	// save (code sprint 43, ECHO-CODE-43): scrip_purchases
+	// (item id -> times bought). FJsonValueNumber stores doubles,
+	// so the serializers take this set and write a nested
+	// object's numbers with FString::FromInt when its field name
+	// is in it — the same rule as PythonIntFields at the root
+	// (defined below). Without it the counts would canonicalize
+	// as "2.0" while Python's json.dumps writes the int 2, and
+	// the checksum would fail on a file this writer wrote.
+	const TSet<FString> PythonIntObjectFields = {TEXT("scrip_purchases")};
 
 	// Escape one string the way Python's json.dumps with
 	// ensure_ascii=True does: " and \ are backslash-escaped, the
@@ -396,7 +409,7 @@ namespace
 	void AppendPrettyValue(FString& Out, const TSharedPtr<FJsonValue>& Value, int32 Indent);
 
 	void AppendCanonicalObject(FString& Out, const TSharedPtr<FJsonObject>& Object,
-		const TSet<FString>& RootIntFields, bool bIsRoot)
+		const TSet<FString>& RootIntFields, bool bIsRoot, bool bIntValues = false)
 	{
 		if (!Object.IsValid())
 		{
@@ -419,12 +432,27 @@ namespace
 			Out += TEXT(":");
 			const TSharedPtr<FJsonValue>* Found = Object->Values.Find(Key);
 			const TSharedPtr<FJsonValue>& Value = Found ? *Found : nullptr;
-			if (bIsRoot && RootIntFields.Contains(Key) && Value.IsValid()
-				&& Value->Type == EJson::Number)
+			if (((bIsRoot && RootIntFields.Contains(Key)) || bIntValues)
+				&& Value.IsValid() && Value->Type == EJson::Number)
 			{
+				// An integer field (save_version / ngplus_cycles
+				// at the root, or any value of an int-object like
+				// scrip_purchases): written bare, "2", not "2.0"
+				// — Python's json.dumps writes an int that way,
+				// and the checksum covers this form.
 				double Number = 0.0;
 				Value->TryGetNumber(Number);
 				Out += FString::FromInt(FMath::RoundToInt(Number));
+			}
+			else if (Value.IsValid() && Value->Type == EJson::Object
+				&& PythonIntObjectFields.Contains(Key))
+			{
+				// A nested object whose values are all integers
+				// (scrip_purchases): recurse with bIntValues, so
+				// its counts canonicalize as bare integers.
+				const TSharedPtr<FJsonObject>* ChildObject = nullptr;
+				Value->TryGetObject(ChildObject);
+				AppendCanonicalObject(Out, ChildObject ? *ChildObject : nullptr, TSet<FString>(), false, true);
 			}
 			else
 			{
@@ -492,9 +520,13 @@ namespace
 		{
 			const TSharedPtr<FJsonObject>* Object = nullptr;
 			Value->TryGetObject(Object);
-			// Nested objects have no integer fields (the Python
-			// save's only nested numbers are none: choices are
-			// strings, dialogue entries are strings + a bool).
+			// Nested objects reached here are NOT int-objects:
+			// the int-object rule (scrip_purchases) is decided
+			// by field name in AppendCanonicalObject, which
+			// recurses with bIntValues instead of coming
+			// through here. The remaining nested objects have
+			// no integer values (choices are strings, dialogue
+			// entries are strings + a bool).
 			AppendCanonicalObject(Out, Object ? *Object : nullptr, TSet<FString>(), false);
 			break;
 		}
@@ -505,7 +537,7 @@ namespace
 	}
 
 	void AppendPrettyObject(FString& Out, const TSharedPtr<FJsonObject>& Object,
-		const TSet<FString>& RootIntFields, bool bIsRoot, int32 Indent)
+		const TSet<FString>& RootIntFields, bool bIsRoot, int32 Indent, bool bIntValues = false)
 	{
 		if (!Object.IsValid() || Object->Values.Num() == 0)
 		{
@@ -531,12 +563,26 @@ namespace
 			Out += TEXT(": ");
 			const TSharedPtr<FJsonValue>* Found = Object->Values.Find(Key);
 			const TSharedPtr<FJsonValue>& Value = Found ? *Found : nullptr;
-			if (bIsRoot && RootIntFields.Contains(Key) && Value.IsValid()
-				&& Value->Type == EJson::Number)
+			if (((bIsRoot && RootIntFields.Contains(Key)) || bIntValues)
+				&& Value.IsValid() && Value->Type == EJson::Number)
 			{
+				// An integer field (save_version / ngplus_cycles
+				// at the root, or any value of an int-object like
+				// scrip_purchases): written bare, "2", not "2.0"
+				// — Python's json.dump writes an int that way.
 				double Number = 0.0;
 				Value->TryGetNumber(Number);
 				Out += FString::FromInt(FMath::RoundToInt(Number));
+			}
+			else if (Value.IsValid() && Value->Type == EJson::Object
+				&& PythonIntObjectFields.Contains(Key))
+			{
+				// A nested object whose values are all integers
+				// (scrip_purchases): recurse with bIntValues, so
+				// its counts print as bare integers.
+				const TSharedPtr<FJsonObject>* ChildObject = nullptr;
+				Value->TryGetObject(ChildObject);
+				AppendPrettyObject(Out, ChildObject ? *ChildObject : nullptr, TSet<FString>(), false, Indent, true);
 			}
 			else
 			{
@@ -624,7 +670,9 @@ namespace
 
 	// The top-level fields that are integers in the Python save.
 	// (Only save_version and ngplus_cycles: every other number
-	// in the payload is a float.)
+	// at the root is a float. The nested integer values live in
+	// int-objects — see PythonIntObjectFields above, code sprint
+	// 43 — not here.)
 	const TSet<FString> PythonIntFields = {TEXT("save_version"), TEXT("ngplus_cycles")};
 
 	// The Python slot label (game_state.py slot_label_for_dict):
@@ -646,9 +694,12 @@ namespace
 	// keys only — no slot_name, none of the four derived fields
 	// (ending_lenses_earned, trial_progress, anchor_progress,
 	// scrip: the Python directors re-derive them on demand, see
-	// save_convert.py ue_to_python). The checksum is NOT in here
-	// yet — it is computed over the canonical form of this object
-	// and added by WritePythonSave.
+	// save_convert.py ue_to_python). scrip_purchases IS in here
+	// (code sprint 43, ECHO-CODE-43): it is a stored field, not
+	// derived — game_state.py to_dict writes it, and the balance
+	// (scrip) is derived from it on the Python side. The checksum
+	// is NOT in here yet — it is computed over the canonical form
+	// of this object and added by WritePythonSave.
 	TSharedRef<FJsonObject> BuildPythonSaveObject(const UEchoSaveGame* Save)
 	{
 		TSharedRef<FJsonObject> Payload = MakeShareable(new FJsonObject());
@@ -701,6 +752,15 @@ namespace
 		}
 		Payload->SetArrayField(TEXT("dialogue_log"), DialogueArray);
 
+		// Scrip purchases (code sprint 43): item id -> times
+		// bought, the same shape as the UE JSON sidecar's
+		// scrip_purchases (NameIntMap, sorted keys). The counts
+		// are integers in the Python file — the serializers'
+		// PythonIntObjectFields rule writes them bare ("2", not
+		// "2.0"), so the checksum covers the same canonical
+		// form Python's json.dumps produces.
+		Payload->SetObjectField(TEXT("scrip_purchases"), NameIntMap(Save->ScripPurchases));
+
 		Payload->SetBoolField(TEXT("ngplus"), Save->bNewGamePlus);
 		Payload->SetNumberField(TEXT("ngplus_cycles"), Save->NewGamePlusCycles);
 		Payload->SetArrayField(TEXT("ngplus_chapters"), NameArray(Save->NewGamePlusChapters));
@@ -748,6 +808,43 @@ namespace
 			return false;
 		}
 		return true;
+	}
+
+	// Derive the scrip balance for a save that carries no `scrip`
+	// field (code sprint 43, ECHO-CODE-43): a Python-format save.
+	// Mirrors save_convert.py derive_scrip exactly — earned
+	// (hub_economy.py PAYOUTS over QuestsDone, here the quest
+	// table's ScripPayout) minus spent (hub_economy.py prices
+	// over ScripPurchases, here the shop catalog's Price), never
+	// below zero. A quest or item this build does not know
+	// contributes nothing (an unknown quest pays 0 — FindQuest
+	// returns null; an unknown item prices at 0 — FindItem
+	// returns null), the same tolerant rule as
+	// hub_economy.spent_scrip. A UE JSON always carries `scrip`,
+	// so this only runs on Python-format files — the load that
+	// used to leave Scrip at 0 (refunding spends on re-import)
+	// now keeps the balance.
+	int32 DeriveScripBalance(const UEchoSaveGame* Save)
+	{
+		int32 Earned = 0;
+		for (const FName& QuestId : Save->QuestsDone)
+		{
+			const FEchoQuestSpec* Spec = FEchoQuestData::FindQuest(QuestId);
+			if (Spec)
+			{
+				Earned += Spec->ScripPayout;
+			}
+		}
+		int32 Spent = 0;
+		for (const TPair<FName, int32>& Pair : Save->ScripPurchases)
+		{
+			const FEchoScripShopItem* Item = FEchoScripShopData::FindItem(Pair.Key);
+			if (Item)
+			{
+				Spent += Item->Price * FMath::Max(0, Pair.Value);
+			}
+		}
+		return FMath::Max(0, Earned - Spent);
 	}
 }
 
@@ -975,9 +1072,18 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 			Save->AnchorProgress.Add(FName(Pair.Key), Pair.Value);
 		}
 	}
+	// Scrip: the UE JSON carries the balance, so this field is
+	// present on every sidecar load. A Python-format save carries
+	// none (Python derives the balance), so the field is optional
+	// here — and when it is absent the balance is derived below,
+	// after scrip_purchases is read (DeriveScripBalance, code
+	// sprint 43: earned minus spent, never below zero), instead
+	// of loading as 0, which refunded spends on re-import.
+	bool bHasScripField = false;
 	double Scrip = 0.0;
 	if (JsonObject->TryGetNumberField(TEXT("scrip"), Scrip))
 	{
+		bHasScripField = true;
 		Save->Scrip = FMath::Max(0, FMath::RoundToInt(Scrip));
 	}
 
@@ -985,8 +1091,9 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 	// Optional — a UE JSON without it loads with no purchases
 	// (the pre-shop saves), and a negative count is clamped
 	// the way a negative scrip balance is. The Python-format
-	// export writes no purchases field (Python has none), so
-	// this travels in the UE JSON sidecar only.
+	// export writes it too since code sprint 43 (game_state.py
+	// scrip_purchases), so this travels in both formats now —
+	// the sidecar-only gap sprint 42 named is closed.
 	Progress.Empty();
 	if (GetIntMap(JsonObject, TEXT("scrip_purchases"), Progress))
 	{
@@ -994,6 +1101,16 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 		{
 			Save->ScripPurchases.Add(FName(Pair.Key), FMath::Max(0, Pair.Value));
 		}
+	}
+
+	// No `scrip` field: a Python-format save. Derive the balance
+	// from the quests done and the purchases (DeriveScripBalance
+	// above) — earned minus spent, never below zero — so a
+	// Python export and re-import keeps the balance. QuestsDone
+	// and ScripPurchases are both read by now.
+	if (!bHasScripField)
+	{
+		Save->Scrip = DeriveScripBalance(Save);
 	}
 
 	// The checksum was verified up front (VerifySaveChecksum,

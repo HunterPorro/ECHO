@@ -855,6 +855,35 @@ chapter gate is not met, and never rewrites a fixed point.
   build-guide pins 122 -> 123 / sprint 41 -> 42,
   `cpp_validate.py`'s audit live-count checks 122 -> 123 /
   71 -> 73). See `Docs/cpp-scrip-shop.md`.
+- ECHO-CODE-43: (done in code sprint 43) the Python-side scrip
+  purchases field — the follow-up sprint 42 named: the
+  `scrip_purchases` record (item id -> times bought) now
+  round-trips in the Python save too, not just the UE JSON
+  sidecar. `game_state.py` carries the field (`to_dict` /
+  `from_dict` / `validate_save_dict`, plus the `scrip_balance`
+  property); a legacy save without it loads as zero purchases
+  (tolerant load, no version bump — `SAVE_VERSION` stays 6).
+  `hub_economy.spent_scrip` prices the purchases, and
+  `save_convert.derive_scrip` is now the balance — earned
+  (PAYOUTS over `quests_done`) minus spent, never below zero.
+  `save_convert.py` carries the field both ways (`UE_KEYS`
+  gains it; it is stored, not one of the four derived fields);
+  the sample save buys two bandages, so the round-trip pin
+  reads scrip 40 (70 earned − 30 spent) with
+  `scrip_purchases == {"item_bandage": 2}`. The C++ writer
+  (`BuildPythonSaveObject`) writes the field, the serializers
+  gain the `PythonIntObjectFields` rule so nested counts write
+  as bare integers (`"2"`, not `"2.0"`) in both the canonical
+  (checksum) and pretty (file) forms, and the loader derives
+  the balance (`DeriveScripBalance` — quest-table payouts
+  minus shop-catalog prices, never below zero) when a loaded
+  file carries no `scrip` field, i.e. a Python-format file.
+  The stale pins refreshed (audit 3's + audit 4's docs 123 ->
+  124 commits, the build guide 123 -> 124 commits / sprint 42
+  -> 43, the Grok handoff forty-two -> forty-three,
+  `echo_validate.py`'s build-guide pins 123 -> 124 / sprint 42
+  -> 43, `cpp_validate.py`'s audit live-count checks 123 ->
+  124). See `Docs/cpp-scrip-purchases-roundtrip.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
