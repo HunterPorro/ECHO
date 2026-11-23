@@ -19,8 +19,8 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 120 total commits (119 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 70 headers / 70
+**Current state:** 121 total commits (120 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 71 headers / 71
 sources. No gameplay counts changed (a session + wiring sprint,
 not content): 1,072 beats (1,124 in data), 1,282 triggers,
 97 quests (57 hub + 40 historic), 634 quest beats, 287 quest
@@ -522,12 +522,12 @@ Check these first when UBT/UHT reports an error.
 - The Erased-log write on a ripple for conversations
   (`hub_life.py hub_erased_on_ripple` — available in the
   state left, not in the state landed in, not yet talked):
-  the C++ time-travel manager only erases quests today
-  (`RequestTimelineShift` records `ErasedQuestsForShift`) —
-  no conversation id lands in `ErasedLog` from C++ yet. The
-  journal already shows the log's conversation rows when
-  Python writes them. The session's expiry gate is the
-  in-session rule; the ripple write is the missing half.
+  BUILT in code sprint 40 (ECHO-CODE-40) — the time-travel
+  manager writes the killed hub conversations into
+  `ErasedLog` alongside the erased quests (the same
+  `FEchoErasedEntry` shape), and the session refuses an
+  erased conversation as erased (`IsConversationErased`),
+  with the ripple named. See `Docs/cpp-ripple-erasure.md`.
 - The Timeline Sight hold completion hook into the award path
   (unchanged — the sight visuals exist, wiring the hold's
   completion into `AwardCollectible` is still the next

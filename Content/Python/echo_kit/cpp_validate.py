@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 70,
-          "audit 3: %d headers, expected 70" % len(headers))
-    check(len(sources) == 70,
-          "audit 3: %d sources, expected 70" % len(sources))
+    check(len(headers) == 71,
+          "audit 3: %d headers, expected 71" % len(headers))
+    check(len(sources) == 71,
+          "audit 3: %d sources, expected 71" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("120 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 120 local commits")
-        check("code sprint 39" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 39")
+        check("121 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 121 local commits")
+        check("code sprint 40" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 40")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-nine" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-nine sprints")
+        check("all forty" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (120 total commits,
-    # 70 headers / 70 sources — refreshed to the sprint-39 tree in
-    # code sprint 39), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (121 total commits,
+    # 71 headers / 71 sources — refreshed to the sprint-40 tree in
+    # code sprint 40), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("120 total commits", "70 headers / 70 sources",
+        for pin in ("121 total commits", "71 headers / 71 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 70,
-          "audit 4: %d headers, expected 70" % len(headers))
-    check(len(sources) == 70,
-          "audit 4: %d sources, expected 70" % len(sources))
+    check(len(headers) == 71,
+          "audit 4: %d headers, expected 71" % len(headers))
+    check(len(sources) == 71,
+          "audit 4: %d sources, expected 71" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("120 total commits" in audit3_text and
+        check("121 total commits" in audit3_text and
               "119 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 120 total "
+              "cpp-compile-readiness-3.md must pin 121 total "
               "commits, not 119")
-        check("70 headers / 70 sources" in audit3_text and
+        check("71 headers / 71 sources" in audit3_text and
               "69 headers / 69 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 70 headers / "
-              "70 sources, not 69")
+              "cpp-compile-readiness-3.md must pin 71 headers / "
+              "71 sources, not 69")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("120 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 120 local commits")
-        check("code sprint 39" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 39")
+        check("121 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 121 local commits")
+        check("code sprint 40" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 40")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-nine" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-nine sprints")
+        check("all forty" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (120 total commits,
-    # 70 headers / 70 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (121 total commits,
+    # 71 headers / 71 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("120 total commits", "70 headers / 70 sources",
+        for pin in ("121 total commits", "71 headers / 71 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -13457,6 +13457,410 @@ def validate_conversation_session_classes():
               "TODO (ECHO-CODE-39)")
 
 
+def validate_ripple_erasure_classes():
+    """Code sprint 40: the Erased-log write on a ripple for
+    conversations (ECHO-CODE-40).
+
+    Checks the generated ripple-erasure table (parsed back
+    field-for-field against hub_life.py hub_erased_on_ripple
+    for every forward pair in TL.ORDER), the manager's write
+    (the table + the talked filter + the ErasedLog dedupe,
+    alongside the quest write and before ApplyTimelineState),
+    the session's erased gate (IsConversationErased + the
+    erased-first refusal in StartConversation, with the
+    ripple named), the HUD forward, the journal + loader
+    (verified by source inspection — the journal already
+    reads ErasedLog in order for quests AND conversations,
+    and the loader already reads the first triple element
+    untyped), the test hooks (a shift that erases a
+    conversation writes exactly one ErasedLog entry; the
+    erased / expired split), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-40) in Source or the new doc).
+    The pairing / own-header-first / TODO-ticket /
+    absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-ripple-erasure.md")
+    check(os.path.exists(doc), "missing ripple erasure doc %s" % doc)
+
+    # The new pieces: the generator, the generated table, the
+    # manager / session / HUD additions, the shared entry
+    # shape, the loader comment.
+    gen = os.path.join(REPO_ROOT, "Kit", "tools",
+                       "gen_ripple_erasure_data.py")
+    data_h = os.path.join(pub_dir, "EchoRippleErasureData.h")
+    data_cpp = os.path.join(priv_dir, "EchoRippleErasureData.cpp")
+    mgr_h = os.path.join(pub_dir, "TimeTravelManager.h")
+    mgr_cpp = os.path.join(priv_dir, "TimeTravelManager.cpp")
+    types_h = os.path.join(pub_dir, "EchoTimelineTypes.h")
+    ses_h = os.path.join(pub_dir, "EchoConversationSession.h")
+    ses_cpp = os.path.join(priv_dir, "EchoConversationSession.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    loader_cpp = os.path.join(priv_dir, "EchoSaveLoader.cpp")
+    journal_cpp = os.path.join(priv_dir, "EchoCollectiblesJournal.cpp")
+    for path in (gen, data_h, data_cpp, doc):
+        check(os.path.exists(path),
+              "missing ripple erasure file %s" % path)
+
+    # The generator: register()s first, the Python function as
+    # the source of truth, the pinned counts.
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("_DP.register()", "_D3.register()",
+                    "_D4.register()", "_SD5.register()",
+                    "hub_erased_on_ripple",
+                    "EXPECTED_NONEMPTY_PAIRS = 19",
+                    "EXPECTED_ERASABLE = 11",
+                    "EXPECTED_HUB_CONVERSATIONS = 12",
+                    "hl_conv_far_restored",
+                    "EchoRippleErasureData.h",
+                    "EchoRippleErasureData.cpp"):
+            check(pin in text,
+                  "gen_ripple_erasure_data.py must carry %s" % pin)
+
+    # The generated table header: one static accessor, no
+    # second entry shape.
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        check("FEchoRippleErasureData" in text,
+              "EchoRippleErasureData.h must declare "
+              "FEchoRippleErasureData")
+        check("GetErasedConversationsForRipple" in text,
+              "EchoRippleErasureData.h must declare "
+              "GetErasedConversationsForRipple")
+        check("GENERATED FILE" in text,
+              "EchoRippleErasureData.h must say it is generated")
+
+    # The manager: the property, the filtered lookup, the
+    # write alongside the quest write.
+    if os.path.exists(mgr_h):
+        text = read_text(mgr_h)
+        for name in ("LastErasedConversations",
+                     "ErasedConversationsForShift"):
+            check(name in text,
+                  "TimeTravelManager.h must declare %s" % name)
+    if os.path.exists(mgr_cpp):
+        text = read_text(mgr_cpp)
+        check("EchoRippleErasureData.h" in text,
+              "TimeTravelManager.cpp must include the generated "
+              "ripple-erasure table")
+        check("FEchoRippleErasureData::GetErasedConversationsForRipple"
+              in text,
+              "TimeTravelManager.cpp must read the ripple table")
+        # The talked filter: talked_<id> against the save's Flags.
+        check('TEXT("talked_%s")' in text,
+              "TimeTravelManager.cpp must apply the talked "
+              "filter (talked_<id> against the save's Flags)")
+        check("Save->Flags.Contains(TalkedFlag)" in text,
+              "TimeTravelManager.cpp must skip a talked "
+              "conversation")
+        # The ErasedLog dedupe (the game_state.py rule).
+        check("Entry.QuestId == ConversationId" in text,
+              "TimeTravelManager.cpp must dedupe the "
+              "conversation write against the ErasedLog")
+        # The write: the filtered list, in the same shape as
+        # the quest loop, before ApplyTimelineState.
+        check("LastErasedConversations = "
+              "ErasedConversationsForShift(FromState, TargetState)"
+              in text,
+              "TimeTravelManager.cpp must record the erased "
+              "conversations for the shift")
+        write_at = text.find("LastErasedConversations = "
+                             "ErasedConversationsForShift")
+        apply_at = text.find("ApplyTimelineState(TargetState)")
+        check(0 <= write_at < apply_at,
+              "TimeTravelManager.cpp must write the erased "
+              "conversations before ApplyTimelineState")
+        check("quest(s) and %d conversation(s) erased" in text,
+              "TimeTravelManager.cpp must log both erased counts")
+        # Exactly two ErasedLog writes in the manager: the
+        # quest loop and the conversation loop. A jump writes
+        # nothing — JumpToAnchor must not touch the log.
+        check(text.count("Save->ErasedLog.Add(Entry);") == 2,
+              "TimeTravelManager.cpp must write the ErasedLog "
+              "exactly twice (quests + conversations, never a "
+              "jump)")
+        # No second entry shape: both loops build the same
+        # FEchoErasedEntry.
+        check(text.count("FEchoErasedEntry Entry;") == 2,
+              "TimeTravelManager.cpp must build the same "
+              "FEchoErasedEntry for quests and conversations")
+
+    # The shared entry shape: the QuestId field carries a
+    # conversation id too (the name stays).
+    if os.path.exists(types_h):
+        text = read_text(types_h)
+        check("a hub conversation" in text,
+              "EchoTimelineTypes.h must say FEchoErasedEntry "
+              "carries conversation ids too")
+
+    # The session: the erased getter, the one scan, the
+    # erased-first refusal.
+    if os.path.exists(ses_h):
+        text = read_text(ses_h)
+        for name in ("IsConversationErased", "FindErasedEntry"):
+            check(name in text,
+                  "EchoConversationSession.h must declare %s" % name)
+        check('#include "EchoTimelineTypes.h"' in text,
+              "EchoConversationSession.h must include "
+              "EchoTimelineTypes.h for FEchoErasedEntry")
+        check("no conversation id lands in ErasedLog from C++ yet"
+              not in text,
+              "EchoConversationSession.h must not still say no "
+              "conversation id lands in ErasedLog")
+    if os.path.exists(ses_cpp):
+        text = read_text(ses_cpp)
+        check("FindErasedEntry(ConversationId, ErasedEntry)" in text,
+              "EchoConversationSession.cpp must check the "
+              "ErasedLog before the journal gate")
+        check("was erased on the ripple" in text,
+              "EchoConversationSession.cpp must refuse an "
+              "erased conversation with the ripple named")
+        # The refusal comes before the journal gate.
+        erased_at = text.find(
+            "FindErasedEntry(ConversationId, ErasedEntry)")
+        gate_at = text.find(
+            "IsCollectibleAvailableNow(ConversationId)")
+        check(0 <= erased_at < gate_at,
+              "EchoConversationSession.cpp must check erased "
+              "before the journal's availability gate")
+        # The getter is the log scan with the Conversation-type
+        # requirement: an erased quest id reads false.
+        check("Spec->Type != EEchoCollectibleType::Conversation"
+              in text,
+              "EchoConversationSession.cpp must require a "
+              "Conversation row for the erased check")
+        check("Entry.QuestId == ConversationId" in text,
+              "EchoConversationSession.cpp must scan the "
+              "ErasedLog for the conversation id")
+
+    # The HUD forward.
+    if os.path.exists(hud_h):
+        check("IsConversationErased" in read_text(hud_h),
+              "EchoHUD.h must forward IsConversationErased")
+    if os.path.exists(hud_cpp):
+        check("CachedConversationSession->IsConversationErased"
+              in read_text(hud_cpp),
+              "EchoHUD.cpp must forward IsConversationErased "
+              "to the session")
+
+    # The journal + the loader, verified by source inspection
+    # (no change needed in either — the journal already reads
+    # ErasedLog in order for quests AND conversations, and the
+    # loader already reads the first triple element untyped).
+    if os.path.exists(journal_cpp):
+        text = read_text(journal_cpp)
+        check("for (const FEchoErasedEntry& Entry : "
+              "Save->ErasedLog)" in text,
+              "EchoCollectiblesJournal.cpp must walk the "
+              "ErasedLog for its erased rows")
+        check("Row.CollectibleId = Entry.QuestId" in text,
+              "EchoCollectiblesJournal.cpp must build erased "
+              "rows off the log entries")
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check("Erased.QuestId = FName(Quest);" in text,
+              "EchoSaveLoader.cpp must read the erased id "
+              "untyped into Erased.QuestId")
+        check("quest-or-conversation id" in text,
+              "EchoSaveLoader.cpp must say the erased triples "
+              "carry quest-or-conversation ids")
+
+    # The generated table, parsed back field-for-field against
+    # the Python directors: every forward pair's exact list,
+    # in hub_erased_on_ripple order; empty everywhere else.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import collectibles as _CX6
+        from echo_kit import hub_life as _HL6
+        from echo_kit import timeline as _TL6
+        _cpp = read_text(data_cpp)
+        # Static arrays: name -> [ids].
+        _arrays = {}
+        for _m in re.finditer(
+                r'static const TArray<FName> (\w+) = '
+                r'\{ ([^}]*) \};', _cpp):
+            _arrays[_m.group(1)] = re.findall(
+                r'TEXT\("([^"]+)"\)', _m.group(2))
+        check(len(_arrays) == 5,
+              "ripple erasure: the generated table must carry "
+              "5 named static arrays (one per state left, got "
+              "%d)" % len(_arrays))
+        check("static const TArray<FName> None;" in _cpp,
+              "ripple erasure: the generated table must carry "
+              "the empty None array for pairs that erase "
+              "nothing")
+        # The switch: outer cases set the from-state, inner
+        # cases return an array for the to-state.
+        _pairs = {}
+        _from = None
+        for _m in re.finditer(
+                r'case ETimelineState::(\w+):'
+                r'(?: return (\w+);)?', _cpp):
+            if _m.group(2) is None:
+                _from = _m.group(1)
+            else:
+                check(_from is not None,
+                      "ripple erasure: an inner case must sit "
+                      "inside an outer case")
+                _pairs[(_from, _m.group(1))] = _m.group(2)
+        check(len(_pairs) == 19,
+              "ripple erasure: the generated table must carry "
+              "19 non-empty pairs (got %d)" % len(_pairs))
+        for _from_sid in _TL6.ORDER:
+            for _to_sid in _TL6.ORDER:
+                # The table covers forward ripples only: the
+                # manager refuses a backward shift before ever
+                # consulting it, so a backward pair must have
+                # no entry — even though hub_erased_on_ripple
+                # itself is direction-agnostic (it would return
+                # the from-state talks for S3 -> S1 too).
+                # Same-state pairs erase nothing either.
+                if _TL6.ORDER.index(_to_sid) \
+                        <= _TL6.ORDER.index(_from_sid):
+                    check((_from_sid, _to_sid) not in _pairs,
+                          "ripple erasure: %s -> %s is not a "
+                          "forward ripple and must have no entry"
+                          % (_from_sid, _to_sid))
+                    continue
+                _expected = _HL6.hub_erased_on_ripple(
+                    _from_sid, _to_sid)
+                if _expected:
+                    _got = _arrays.get(
+                        _pairs.get((_from_sid, _to_sid), ""), None)
+                    check(_got == _expected,
+                          "ripple erasure: %s -> %s must erase "
+                          "%r (got %r)" % (_from_sid, _to_sid,
+                                           _expected, _got))
+                else:
+                    check((_from_sid, _to_sid) not in _pairs,
+                          "ripple erasure: %s -> %s must erase "
+                          "nothing" % (_from_sid, _to_sid))
+        # Every erased id is a Conversation row of the merged
+        # table (the journal must know it to show it).
+        _merged = {c[0] for c in _CX6.CONVERSATIONS}
+        _erasable = sorted({_cid for _pair in _pairs.values()
+                            for _cid in _arrays[_pair]})
+        check(len(_erasable) == 11,
+              "ripple erasure: 11 conversations must be "
+              "erasable (got %d)" % len(_erasable))
+        for _cid in _erasable:
+            check(_cid in _merged,
+                  "ripple erasure: erased id %s must be a "
+                  "Conversation row" % _cid)
+        check("hl_conv_far_restored" not in _erasable,
+              "ripple erasure: hl_conv_far_restored (S5-only) "
+              "must never be erased")
+    except ImportError as exc:
+        check(False, "ripple erasure: cannot import echo_kit "
+              "for the generated-table check (%s)" % exc)
+
+    # Test hook 1 — a shift that erases a conversation writes
+    # exactly one ErasedLog entry. A save at S1 with
+    # talked_hl_conv_ava_bodega already set advances to S1a:
+    # only hl_conv_dylan_seam is erased (one entry, S1 ->
+    # S1a); a second advance (S1a -> S1b) writes nothing more
+    # for it (the dedupe). The C++ side is checked by source
+    # inspection above (the table pair, the talked filter,
+    # the dedupe scan, the single ErasedLog.Add per id).
+    # Test hook 2 — the erased / expired split: at S1a,
+    # hl_conv_dylan_seam is erased but NOT expired by the
+    # index rule (its expiry IS S1a); hl_conv_far_restored is
+    # never erased on any forward move. The C++ side is
+    # checked by source inspection above (the session's
+    # IsConversationErased log scan vs IsConversationExpired
+    # index comparison).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content",
+                                        "Python"))
+        from echo_kit import collectibles as _CX6b
+        from echo_kit import game_state as _GS6
+        from echo_kit import hub_life as _HL6b
+        from echo_kit import timeline as _TL6b
+        _gs = _GS6.GameState("7", "S1")
+        _gs.flags = {"talked_hl_conv_ava_bodega"}
+        _gs.advance_timeline("S1a")
+        check(_gs.erased_log ==
+              [("hl_conv_dylan_seam", "S1", "S1a")],
+              "ripple erasure: S1 -> S1a with ava_bodega "
+              "talked must write exactly one entry "
+              "(hl_conv_dylan_seam, S1, S1a), got %r"
+              % (_gs.erased_log,))
+        _gs.advance_timeline("S1b")
+        check(sum(1 for _e in _gs.erased_log
+                  if _e[0] == "hl_conv_dylan_seam") == 1,
+              "ripple erasure: hl_conv_dylan_seam must be "
+              "logged exactly once across two advances")
+        check("hl_conv_dylan_seam" in _gs.erased_quests(),
+              "ripple erasure: hl_conv_dylan_seam must be in "
+              "erased_quests() after the S1 -> S1a ripple")
+        _seam_expiry = next(c[5] for c in _CX6b.CONVERSATIONS
+                            if c[0] == "hl_conv_dylan_seam")
+        check(_seam_expiry == "S1a",
+              "ripple erasure: hl_conv_dylan_seam must expire "
+              "after S1a (got %s)" % _seam_expiry)
+        check(not (_TL6b.ORDER.index("S1a")
+                   > _TL6b.ORDER.index(_seam_expiry)),
+              "ripple erasure: hl_conv_dylan_seam must not be "
+              "expired by the index rule at S1a (expiry S1a)")
+        for _from_sid in _TL6b.ORDER:
+            for _to_sid in _TL6b.ORDER:
+                if _TL6b.ORDER.index(_to_sid) \
+                        <= _TL6b.ORDER.index(_from_sid):
+                    continue
+                check("hl_conv_far_restored" not in
+                      _HL6b.hub_erased_on_ripple(_from_sid, _to_sid),
+                      "ripple erasure: hl_conv_far_restored "
+                      "must never be erased (%s -> %s)"
+                      % (_from_sid, _to_sid))
+    except ImportError as exc:
+        check(False, "ripple erasure: cannot import echo_kit "
+              "for the test hooks (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # wiring, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-40", "19", "11",
+                     "hl_conv_dylan_seam", "hl_conv_far_restored",
+                     "GetErasedConversationsForRipple",
+                     "ErasedConversationsForShift",
+                     "LastErasedConversations",
+                     "IsConversationErased", "FindErasedEntry",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-ripple-erasure.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-40" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-40 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-40) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-40)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-40)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-40)" not in read_text(doc),
+              "cpp-ripple-erasure.md must not still carry "
+              "TODO (ECHO-CODE-40)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -13501,6 +13905,7 @@ def main():
     validate_collectibles_journal_classes()
     validate_collection_path_classes()
     validate_conversation_session_classes()
+    validate_ripple_erasure_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

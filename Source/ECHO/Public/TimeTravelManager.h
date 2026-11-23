@@ -2,8 +2,8 @@
 //
 // The gate for every timeline shift. It validates a requested shift
 // against the state machine from timeline.py, records the ripple
-// (erased quests, headache), and only then tells the game mode to
-// apply the new state.
+// (erased quests and erased hub conversations, headache), and only
+// then tells the game mode to apply the new state.
 //
 // Validation rules (all mirrored from the Python directors):
 //   1. The target must be a known state (S0..S5).
@@ -141,10 +141,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimeTravel")
 	FText GetShiftBlockReason(ETimelineState TargetState) const;
 
-	// Attempt the shift. On success: erased quests are appended to
-	// the save's Erased log, headache rises, the game mode applies
-	// the new state, and OnTimelineShifted fires. On failure: nothing
-	// changes, and the result explains why.
+	// Attempt the shift. On success: erased quests AND erased
+	// hub conversations are appended to the save's Erased log,
+	// headache rises, the game mode applies the new state, and
+	// OnTimelineShifted fires. On failure: nothing changes, and
+	// the result explains why.
 	// SourceBeat is the beat that triggered the shift (e.g. the Trial
 	// 1 final beat); it is logged, not validated — the beat-level
 	// gate reads the save's CompletedBeats, not this argument.
@@ -155,6 +156,18 @@ public:
 	// Read this after OnTimelineShifted fires.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimeTravel")
 	TArray<FName> LastErasedQuests;
+
+	// Hub conversations erased by the most recent successful
+	// shift, if any (ECHO-CODE-40: hub_life.py
+	// hub_erased_on_ripple — available in the state left, not
+	// in the state landed in, not yet talked). Read this after
+	// OnTimelineShifted fires, next to LastErasedQuests. A
+	// conversation already talked is never in here (the talked
+	// filter), and neither is one already in the ErasedLog
+	// (the dedupe) — this is the list that was actually
+	// written, not the raw table list.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimeTravel")
+	TArray<FName> LastErasedConversations;
 
 	// Headache added per successful shift (game_state.py headache
 	// meter, 0..100, shared by Timeline Sight and time travel).
@@ -326,6 +339,29 @@ protected:
 	// Quests that expire when the world moves INTO this state
 	// (timeline.py STATES[state].erased_quests).
 	TArray<FName> ErasedQuestsForShift(ETimelineState ToState) const;
+
+	// Hub conversations this ripple kills, ready to write
+	// (ECHO-CODE-40): the raw table list for the (FromState,
+	// ToState) pair (FEchoRippleErasureData, generated from
+	// hub_life.py hub_erased_on_ripple), minus the ones the
+	// Python directors would not write — a conversation
+	// already talked (its talked_<id> flag is on the save;
+	// hub_erased_on_ripple's talked filter, fed by
+	// game_state.advance_timeline from the save's flags) and
+	// a conversation already in the save's ErasedLog (the
+	// game_state.py dedupe-by-id rule — the quest director's
+	// HandleTimelineStateChanged applies the same dedupe for
+	// quests, and the collectibles journal dedupes its erased
+	// rows defensively too). The quest half has no talked
+	// filter — quests are never "talked" — so it stays a raw
+	// table read; this half needs the save, so it reads it
+	// here instead of in RequestTimelineShift, keeping the
+	// write loop the same shape as the quest loop. Empty
+	// when the ripple erases nothing (most shifts), and empty
+	// when there is no game mode or no save loaded — a shift
+	// cannot succeed then anyway (CanShiftTo refuses it), so
+	// an empty list here never hides a missed write.
+	TArray<FName> ErasedConversationsForShift(ETimelineState FromState, ETimelineState ToState) const;
 
 	AEchoGameMode* GetEchoGameMode() const;
 

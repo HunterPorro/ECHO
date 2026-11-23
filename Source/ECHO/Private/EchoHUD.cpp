@@ -675,6 +675,11 @@ bool AEchoHUD::IsConversationExpired(FName ConversationId) const
 	return CachedConversationSession ? CachedConversationSession->IsConversationExpired(ConversationId) : false;
 }
 
+bool AEchoHUD::IsConversationErased(FName ConversationId) const
+{
+	return CachedConversationSession ? CachedConversationSession->IsConversationErased(ConversationId) : false;
+}
+
 bool AEchoHUD::IsQuestActive() const
 {
 	return CachedQuestDirector ? !CachedQuestDirector->GetActiveQuestId().IsNone() : false;

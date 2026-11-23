@@ -34,14 +34,26 @@ enum class ETimelineState : uint8
 	Invalid UMETA(DisplayName = "Invalid", Hidden)
 };
 
-// One entry of the "Erased" log: a side quest that expired when the
-// timeline moved (game_state.py erased_log, timeline.py erased_quests).
+// One entry of the "Erased" log: a side quest — or, since code
+// sprint 40 (ECHO-CODE-40), a hub conversation — that expired
+// when the timeline moved (game_state.py erased_log,
+// timeline.py erased_quests, hub_life.py hub_erased_on_ripple).
+// The Python log entry is an untyped (id, from_state,
+// to_state) tuple — a quest id and a conversation id are both
+// just ids in it — so this one struct carries both, and the
+// field keeps its name: renaming it would break the save
+// loader, both journals, and the quest director, for no
+// behaviour change. The collectibles journal's Erased tab
+// already showed both kinds (it reads the log, not the type);
+// the time-travel manager is what writes the conversation
+// rows, and the conversation session is what refuses them.
 USTRUCT(BlueprintType)
 struct FEchoErasedEntry
 {
 	GENERATED_BODY()
 
-	// Quest id that expired, e.g. Q_FAR_POSTERS.
+	// Quest id — or hub conversation id, since ECHO-CODE-40 —
+	// that expired, e.g. Q_FAR_POSTERS, hl_conv_dylan_seam.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Timeline")
 	FName QuestId;
 

@@ -95,16 +95,22 @@
 //     available list) and forwards this session's events; the
 //     widget binds its advance key to AdvanceConversation
 //     and its finish to FinishConversation.
-//   - the Erased-log write on a ripple. The start gate reads
-//     the expiry, but when a timeline shift kills a
+//   - the Erased-log write on a ripple. BUILT in code sprint
+//     40 (ECHO-CODE-40): when a timeline shift kills a
 //     conversation (hub_life.py hub_erased_on_ripple —
 //     available in the state left, not in the state landed
-//     in, not yet talked), the C++ time-travel manager only
-//     erases quests today (ATimeTravelManager::
-//     RequestTimelineShift records ErasedQuestsForShift) —
-//     no conversation id lands in ErasedLog from C++ yet.
-//     The journal already shows the log's conversation rows
-//     when Python writes them; the C++ write is a later step.
+//     in, not yet talked), the C++ time-travel manager
+//     writes the conversation id into ErasedLog
+//     (ATimeTravelManager::RequestTimelineShift, through
+//     ErasedConversationsForShift — the same FEchoErasedEntry
+//     shape as the quest erasures), and this session reads
+//     the log back: IsConversationErased is the ErasedLog
+//     rule, and StartConversation refuses an erased
+//     conversation as erased — with the ripple named —
+//     instead of letting the journal gate refuse it as
+//     merely unavailable (wrong state / expired). The
+//     journal already shows the log's conversation rows in
+//     ErasedLog order (sprint 37), so no second list exists.
 //
 // One deliberate difference from the Python directors: the
 // Python ConversationSession has no cancel — a session is
@@ -150,6 +156,7 @@
 
 #include "CoreMinimal.h"
 #include "EchoCollectiblesData.h"
+#include "EchoTimelineTypes.h"
 #include "EchoConversationSession.generated.h"
 
 class APlayerController;
@@ -326,6 +333,25 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Conversation")
 	bool IsConversationExpired(FName ConversationId) const;
 
+	// True when the conversation is in the save's ErasedLog —
+	// a timeline shift killed it (hub_life.py
+	// hub_erased_on_ripple, written by the time-travel
+	// manager in code sprint 40, ECHO-CODE-40). False for an
+	// unknown id, a non-conversation id (an erased QUEST id
+	// is not an erased conversation — the log holds both, and
+	// this checks the id against the Conversation rows), while
+	// unbound, or with no save loaded. Erased and expired are
+	// different rules: an erased conversation is always gone
+	// (the journal gate already excludes it), but it is not
+	// always "expired" by the index rule — hl_conv_dylan_seam
+	// is erased by the S1 -> S1a ripple yet its expiry is
+	// S1a, so at S1a it reads erased but not expired. The
+	// widget's "gone" state reads this one when it wants the
+	// ripple named; the start gate checks this one first so a
+	// refused start says "erased", not "unavailable".
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Conversation")
+	bool IsConversationErased(FName ConversationId) const;
+
 	// Fired when a session opens: the conversation id, its
 	// companion, and its display title. The widget reads the
 	// first line off AdvanceConversation.
@@ -397,4 +423,16 @@ private:
 	// session refuses to open then (the gate is the save's
 	// state).
 	UEchoSaveGame* FindSaveGame() const;
+
+	// The save's ErasedLog entry for this conversation, or
+	// false when there is none. The erased check in one
+	// place: IsConversationErased and the StartConversation
+	// refusal both call this, so the refusal and the getter
+	// can never drift apart. False for an unknown id, a
+	// non-conversation id (an erased quest id is not an
+	// erased conversation), while unbound, or with no save
+	// loaded. The entry is copied out — the caller logs its
+	// FromState / ToState (which ripple killed it) without
+	// holding a pointer into the save's array.
+	bool FindErasedEntry(FName ConversationId, FEchoErasedEntry& OutEntry) const;
 };

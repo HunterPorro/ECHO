@@ -4,6 +4,7 @@
 #include "EchoAnchorDirector.h"
 #include "EchoGameMode.h"
 #include "EchoLevelLoader.h"
+#include "EchoRippleErasureData.h"
 #include "EchoSaveGame.h"
 #include "Engine/World.h"
 
@@ -43,6 +44,56 @@ AEchoAnchorDirector* ATimeTravelManager::GetAnchorDirector() const
 TArray<FName> ATimeTravelManager::ErasedQuestsForShift(ETimelineState ToState) const
 {
 	return FEchoTimelineData::GetErasedQuestsForState(ToState);
+}
+
+TArray<FName> ATimeTravelManager::ErasedConversationsForShift(ETimelineState FromState, ETimelineState ToState) const
+{
+	TArray<FName> Erased;
+	AEchoGameMode* GameMode = GetEchoGameMode();
+	UEchoSaveGame* Save = GameMode ? GameMode->CurrentSave : nullptr;
+	if (!Save)
+	{
+		return Erased;
+	}
+	// The raw table list for this ripple (generated from
+	// hub_life.py hub_erased_on_ripple — available in the
+	// state left, not in the state landed in).
+	for (const FName& ConversationId : FEchoRippleErasureData::GetErasedConversationsForRipple(FromState, ToState))
+	{
+		// Already talked: the Python talked filter
+		// (game_state.advance_timeline passes the save's
+		// talked_* flags in). A talked conversation
+		// survived the ripple — the player had it — so it
+		// is never erased.
+		const FName TalkedFlag(*FString::Printf(TEXT("talked_%s"), *ConversationId.ToString()));
+		if (Save->Flags.Contains(TalkedFlag))
+		{
+			continue;
+		}
+		// Already in the ErasedLog: the game_state.py
+		// dedupe-by-id rule. A hub conversation is
+		// available in exactly one state, so the table
+		// can only return it on the one ripple out of
+		// that state — this is belt-and-braces, not a
+		// behaviour change — but the rule is the same
+		// one the quest director applies for quests, so
+		// it lives here too instead of relying on it.
+		bool bAlreadyLogged = false;
+		for (const FEchoErasedEntry& Entry : Save->ErasedLog)
+		{
+			if (Entry.QuestId == ConversationId)
+			{
+				bAlreadyLogged = true;
+				break;
+			}
+		}
+		if (bAlreadyLogged)
+		{
+			continue;
+		}
+		Erased.Add(ConversationId);
+	}
+	return Erased;
 }
 
 ETimelineShiftResult ATimeTravelManager::CanShiftTo(ETimelineState TargetState) const
@@ -198,16 +249,42 @@ bool ATimeTravelManager::RequestTimelineShift(ETimelineState TargetState, FName 
 		Save->ErasedLog.Add(Entry);
 	}
 
+	// And the hub conversations the same ripple kills
+	// (ECHO-CODE-40: game_state.advance_timeline calls
+	// hub_life.hub_erased_on_ripple and writes its result into
+	// the SAME Erased log, in the same (id, from, to) shape —
+	// so the entry is the same FEchoErasedEntry, with the
+	// conversation id in its QuestId field, not a second entry
+	// shape). The list is already filtered (not-yet-talked,
+	// not-already-logged) by ErasedConversationsForShift, so
+	// this loop is the same shape as the quest loop above.
+	// Only the 12 hub conversations can ever land here — the
+	// other 70 conversations expire by the conversations_for
+	// rule but are never written to the log by the Python
+	// directors, so they are never written here either. An
+	// anchor jump writes nothing: a jump is a side visit,
+	// and the macro state moves only through this function.
+	LastErasedConversations = ErasedConversationsForShift(FromState, TargetState);
+	for (const FName& ConversationId : LastErasedConversations)
+	{
+		FEchoErasedEntry Entry;
+		Entry.QuestId = ConversationId;
+		Entry.FromState = FromState;
+		Entry.ToState = TargetState;
+		Save->ErasedLog.Add(Entry);
+	}
+
 	// The shift hurts: headache rises (shared meter, clamped 0..100).
 	Save->AddHeadache(HeadachePerShift);
 
 	GameMode->ApplyTimelineState(TargetState);
 
-	UE_LOG(LogTemp, Log, TEXT("ECHO: timeline shifted %s -> %s (source beat %s, %d quest(s) erased)."),
+	UE_LOG(LogTemp, Log, TEXT("ECHO: timeline shifted %s -> %s (source beat %s, %d quest(s) and %d conversation(s) erased)."),
 		*FEchoTimelineData::StateToString(FromState),
 		*FEchoTimelineData::StateToString(TargetState),
 		*SourceBeat.ToString(),
-		LastErasedQuests.Num());
+		LastErasedQuests.Num(),
+		LastErasedConversations.Num());
 
 	OnTimelineShifted.Broadcast(FromState, TargetState);
 

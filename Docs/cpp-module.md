@@ -774,6 +774,32 @@ chapter gate is not met, and never rewrites a fixed point.
   thirty-nine, `echo_validate.py`'s build-guide pins 119 -> 120 /
   sprint 38 -> 39, `cpp_validate.py`'s audit live-count checks
   119 -> 120 / 69 -> 70). See `Docs/cpp-conversation-session.md`.
+- ECHO-CODE-40: (done in code sprint 40) the Erased-log write on a
+  ripple for conversations: `FEchoRippleErasureData` (generated from
+  `hub_life.py hub_erased_on_ripple` by
+  `Kit/tools/gen_ripple_erasure_data.py` — 19 non-empty forward
+  pairs, 11 erasable hub conversations of 12,
+  `hl_conv_far_restored` never erased) drives the time-travel
+  manager's `ErasedConversationsForShift` (table + talked filter +
+  ErasedLog dedupe), and `RequestTimelineShift` writes the killed
+  conversations into the save's `ErasedLog` alongside the erased
+  quests, in the same `FEchoErasedEntry` shape (the conversation id
+  in its `QuestId` field — the Python log entry is an untyped id
+  tuple); the conversation session gains `IsConversationErased`
+  (the ErasedLog rule — erased is not expired:
+  `hl_conv_dylan_seam` is erased by the S1 -> S1a ripple yet
+  expires after S1a) and refuses an erased conversation first in
+  `StartConversation`, with the ripple named, and the HUD forwards
+  `IsConversationErased`; the collectibles journal's Erased tab
+  already showed the log's conversation rows in log order
+  (verified, not rebuilt), and the save loader already round-trips
+  the ids untyped. The stale pins refreshed (audit 3's + audit 4's
+  docs 120 -> 121 commits / 70 -> 71 headers / 71 sources /
+  140 -> 142 C++ files, the build guide 120 -> 121 commits /
+  sprint 39 -> 40, the Grok handoff thirty-nine -> forty,
+  `echo_validate.py`'s build-guide pins 120 -> 121 / sprint 39 ->
+  40, `cpp_validate.py`'s audit live-count checks 120 -> 121 /
+  70 -> 71). See `Docs/cpp-ripple-erasure.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

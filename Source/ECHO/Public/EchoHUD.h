@@ -383,6 +383,18 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	bool IsConversationExpired(FName ConversationId) const;
 
+	// True when the conversation is in the save's ErasedLog —
+	// a timeline shift killed it (ECHO-CODE-40). False for an
+	// unknown id, a non-conversation id (an erased quest id
+	// is not an erased conversation), or when no session is
+	// bound. Erased is not expired: hl_conv_dylan_seam is
+	// erased by the S1 -> S1a ripple yet expires after S1a,
+	// so at S1a it reads erased but not expired — the widget's
+	// "gone" state reads this one when it wants the ripple
+	// named.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsConversationErased(FName ConversationId) const;
+
 	// -- Quest tracker (code sprint 24) -----------------------------------
 	// The placed quest director, or nullptr when the level placed
 	// none. The widget calls AcceptQuest / AdvanceStage on it.

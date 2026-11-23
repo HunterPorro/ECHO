@@ -53,6 +53,26 @@ bool UEchoConversationSession::StartConversation(FName ConversationId)
 		return false;
 	}
 
+	// Erased first (ECHO-CODE-40): a conversation the timeline
+	// killed is refused as erased — with the ripple named —
+	// not as merely unavailable. The journal gate below would
+	// refuse it too (the state no longer matches), but it
+	// would say "not available in state", and an erased
+	// conversation is not merely unavailable: the world that
+	// held it is gone, and the Erased page says so. Checked
+	// before the journal gate, and before the talked / state /
+	// expiry reasons, so the refusal names the ripple.
+	FEchoErasedEntry ErasedEntry;
+	if (FindErasedEntry(ConversationId, ErasedEntry))
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoConversationSession: conversation '%s' was erased on the ripple %s -> %s — that timeline is gone."),
+			*ConversationId.ToString(),
+			*FEchoTimelineData::StateToString(ErasedEntry.FromState),
+			*FEchoTimelineData::StateToString(ErasedEntry.ToState));
+		return false;
+	}
+
 	// The start gate is conversations_for, read through the
 	// journal's IsCollectibleAvailableNow (one rule, one
 	// place): the state matches, the entry is not yet talked,
@@ -283,6 +303,44 @@ bool UEchoConversationSession::IsConversationExpired(FName ConversationId) const
 	// moved past the expiry — an integer comparison on the
 	// ladder-ordered enum, the journal's shape.
 	return static_cast<int32>(Save->TimelineState) > static_cast<int32>(FEchoTimelineData::StateFromString(Spec->ExpiresState.ToString()));
+}
+
+bool UEchoConversationSession::IsConversationErased(FName ConversationId) const
+{
+	FEchoErasedEntry ErasedEntry;
+	return FindErasedEntry(ConversationId, ErasedEntry);
+}
+
+bool UEchoConversationSession::FindErasedEntry(FName ConversationId, FEchoErasedEntry& OutEntry) const
+{
+	// Not a conversation, not an erased conversation: the
+	// log holds quest ids too, and an erased quest
+	// (Q_FAR_POSTERS) must not read as an erased
+	// conversation. The Type check is the same one
+	// StartConversation makes — the id must be a
+	// Conversation row of the generated table first.
+	const FEchoCollectibleSpec* Spec = FEchoCollectiblesData::FindCollectible(ConversationId);
+	if (!Spec || Spec->Type != EEchoCollectibleType::Conversation)
+	{
+		return false;
+	}
+	UEchoSaveGame* Save = FindSaveGame();
+	if (!Save)
+	{
+		return false;
+	}
+	// The log dedupes by id (the game_state.py rule), so
+	// there is at most one entry per conversation — the
+	// first match is the entry.
+	for (const FEchoErasedEntry& Entry : Save->ErasedLog)
+	{
+		if (Entry.QuestId == ConversationId)
+		{
+			OutEntry = Entry;
+			return true;
+		}
+	}
+	return false;
 }
 
 bool UEchoConversationSession::TakePlayerInput()

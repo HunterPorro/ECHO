@@ -858,8 +858,11 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 		}
 	}
 
-	// Erased log: [quest, from_state, to_state] triples. A short
-	// or malformed entry is skipped, never a crash.
+	// Erased log: [quest-or-conversation id, from_state,
+	// to_state] triples (ECHO-CODE-40: the first element is
+	// an untyped id — a quest id or a hub conversation id —
+	// and only the two states are validated). A short or
+	// malformed entry is skipped, never a crash.
 	const TArray<TSharedPtr<FJsonValue>>* ErasedArray = nullptr;
 	if (JsonObject->TryGetArrayField(TEXT("erased_log"), ErasedArray) && ErasedArray)
 	{

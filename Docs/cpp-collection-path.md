@@ -18,8 +18,8 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 120 total commits (119 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 70 headers / 70
+**Current state:** 121 total commits (120 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 71 headers / 71
 sources. No gameplay counts changed (an award path + wiring
 sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers,
 97 quests (57 hub + 40 historic), 634 quest beats, 287 quest
