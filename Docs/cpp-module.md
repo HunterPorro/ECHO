@@ -554,6 +554,32 @@ chapter gate is not met, and never rewrites a fixed point.
   fifth forward — the autosave stays after all five), and the HUD
   gains the hub-progress binding, getters, and eight forwarded
   events. See `Docs/cpp-hub-director.md`.
+- ECHO-CODE-31: (done in code sprint 31) the first C++ campaign
+  director — the top-level orchestrator that strings the chapter
+  families together. A generated 31-chapter / 363-beat /
+  214-campaign-beat table (`EchoCampaignData`, from
+  `Kit/tools/gen_campaign_data.py`) drives `AEchoCampaignDirector`:
+  the 214-beat campaign order (`campaign_walk.CAMPAIGN_BEATS`,
+  direct path only — the six Trials detour chapters are carried
+  in the table but never walked); chapter transitions in both
+  orders (full order via the detour, direct order skipping it —
+  chapter 6 only, `handoff_trial1_to_s1` to 7 via `L_Hub_Lakemont`
+  vs `handoff_trial1_to_trials2` to 6b); timeline-state
+  progression (chapter entry states, the 11 ripples, the 2 silent
+  entry moves at ch. 12 from S2a and ch. 16 from S3a, the shift
+  beat playing in its From state); ending selection read off the
+  hub director, never re-derived, the gating question NOT
+  decided; start / resume (first chapter in campaign order with
+  a beat complete and a beat still open) / leave; the game mode
+  gains `StartCampaign` / `GetCampaignDirector` and forwards
+  every completed beat to `NotifyBeatCompleted` after the hub
+  director (the sixth forward — the autosave stays after all
+  six), and the HUD gains the campaign-progress binding,
+  getters, and seven forwarded events. The director owns order +
+  transitions only: it never walks a beat, never moves timeline
+  state, never sets the chapter, never jumps, never starts a
+  quest, never touches a fixed point — enforced by source
+  inspection. See `Docs/cpp-campaign-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

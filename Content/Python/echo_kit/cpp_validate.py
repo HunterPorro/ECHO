@@ -8038,6 +8038,938 @@ def validate_hub_director_classes():
               "TODO (ECHO-CODE-30)")
 
 
+def validate_campaign_director_classes():
+    """Code sprint 31: the first C++ campaign director (ECHO-CODE-31).
+
+    Checks the director (the 214-beat campaign order, in
+    campaign_walk.CAMPAIGN_BEATS order / chapter transitions in
+    the full 31-chapter order and the direct 25-chapter order,
+    via the game_state.py handoff methods and constants — the
+    full order lands on the detour, the direct order skips it,
+    chapter 6 only / timeline-state progression — the chapter
+    entry states, the 11 ripples, the 2 silent entry moves,
+    the shift beat playing in its From state / ending selection
+    — the earned lenses read off the hub director, never
+    re-derived, the gating question undecided / the split — the
+    campaign director owns order + transitions only: it never
+    walks a beat, never moves the timeline state, never sets
+    the chapter, never jumps, never starts a quest, never
+    touches a fixed point / the shift gates and the ending
+    lenses consulted, not re-implemented / resume — the first
+    chapter in campaign order with a beat complete and a beat
+    still open / NotifyBeatCompleted advancing without
+    re-reporting), the generated 31-chapter / 363-beat /
+    214-beat-order table (parsed back from the generated .cpp
+    and compared field-for-field against the Python directors:
+    every chapter's name / map / entry state / owner / trial /
+    detour entry state / detour beat / beat list / next /
+    next-direct / next map / direct next map / handoff /
+    direct handoff / shift beat / ripple / silent entry move /
+    arrive state, and every order beat's id / chapter / name /
+    objective), the wiring (game mode StartCampaign /
+    GetCampaignDirector, OnBeatCompleted forwarding every
+    completed beat to NotifyBeatCompleted after the hub director
+    and before the autosave, HUD binding + progress getters +
+    events), the resume test hook (resuming from a mid-campaign
+    save lands on the first unfinished beat — simulated in
+    Python, and the C++ split checked by source inspection),
+    the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-31) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-campaign-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_campaign_data.py")
+    check(os.path.exists(doc), "missing campaign director doc %s" % doc)
+    check(os.path.exists(gen), "missing campaign data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_CHAPTERS = 31",
+                    "EXPECTED_CAMPAIGN_CHAPTERS = 25",
+                    "EXPECTED_CAMPAIGN_BEATS = 214",
+                    "EXPECTED_TOTAL_BEATS = 363",
+                    "EXPECTED_SHIFT_BEATS = 13",
+                    "EXPECTED_RIPPLES = 11",
+                    "EXPECTED_SILENT_ENTRY_MOVES = 2"):
+            check(pin in text,
+                  "gen_campaign_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_campaign_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("INTRO_CHAPTER_NAMES", "TRIAL_CHAPTER_NAMES",
+                     "JOSH_CHAPTER_NAMES", "CHAPTER_OWNERS",
+                     "CHAPTER_FOR_TRIAL", "DETOUR_CHAPTERS",
+                     "FULL_HANDOFFS", "DIRECT_HANDOFFS",
+                     "HANDOFF_CONSTANTS", "SHIFT_BEATS_BY_CHAPTER",
+                     "RIPPLES_BY_CHAPTER",
+                     "SILENT_ENTRY_MOVES_BY_CHAPTER"):
+            check(name in text,
+                  "gen_campaign_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoCampaignDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoCampaignDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoCampaignData.h")
+    data_cpp = os.path.join(priv_dir, "EchoCampaignData.cpp")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing campaign file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoCampaignDirector",
+                     "ECampaignChapterOwner",
+                     "StartCampaign", "ResumeCampaign",
+                     "LeaveCampaign", "NotifyBeatCompleted",
+                     "IsChapterKnown", "GetChapterIds",
+                     "GetCampaignChapterIds", "GetDetourChapterIds",
+                     "IsDetourChapter", "GetCurrentChapter",
+                     "GetCurrentCampaignBeat", "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetCurrentBeatObjective",
+                     "GetCurrentChapterName", "GetChapterName",
+                     "GetChapterOwner", "GetChapterTrialId",
+                     "GetChapterMap", "GetChapterEntryState",
+                     "GetChapterArriveState",
+                     "GetChapterSilentEntryMoveFrom",
+                     "GetChapterDetourEntryState",
+                     "GetChapterDetourBeat", "GetChapterBeatCount",
+                     "GetCompletedBeatCount", "IsChapterComplete",
+                     "IsCampaignComplete",
+                     "GetCampaignCompletedBeats",
+                     "GetCampaignTotalBeats",
+                     "GetCampaignProgressPercent",
+                     "GetChapterForBeat", "IsCampaignBeat",
+                     "GetChapterFirstBeat", "GetChapterLastBeat",
+                     "GetNextChapter", "GetNextDirectChapter",
+                     "GetNextChapterMap", "GetDirectNextChapterMap",
+                     "GetHandoffMethod", "GetDirectHandoffMethod",
+                     "IsShiftBeat", "GetShiftBeatId",
+                     "GetShiftRippleFrom", "GetShiftRippleTo",
+                     "GetStateAtBeat", "GetExpectedTimelineState",
+                     "IsTimelineStateInSync", "GetNextShiftBeat",
+                     "GetNextShiftTargetState",
+                     "CanShiftToNextState",
+                     "GetNextShiftBlockReason",
+                     "GetEarnedEndingLenses",
+                     "GetPrimaryEndingLens", "FindSaveGame",
+                     "FindGameMode", "FindHubDirector",
+                     "FindTimeTravelManager",
+                     "GetBeatIndexFromSave",
+                     "GetCurrentChapterFromSave",
+                     "UpdateActiveChapterFromSave",
+                     "ResumeStartedCampaign",
+                     "BroadcastProgressChanged",
+                     "FOnCampaignStarted", "FOnCampaignResumed",
+                     "FOnCampaignBeatCompleted",
+                     "FOnCampaignChapterChanged",
+                     "FOnCampaignChapterCompleted",
+                     "FOnCampaignCompleted",
+                     "FOnCampaignProgressChanged",
+                     "ActiveChapterId"):
+            check(name in text,
+                  "EchoCampaignDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("FEchoCampaignBeatSpec",
+                     "FEchoCampaignChapterSpec",
+                     "FEchoCampaignData", "GetChapters",
+                     "GetChapterOrder", "GetCampaignChapterOrder",
+                     "GetDetourChapterOrder", "GetCampaignBeats",
+                     "FindChapter", "FindChapterForBeat",
+                     "FindCampaignBeat", "GetCampaignBeatIndex",
+                     "IsCampaignBeat", "GetArrivalBeatId",
+                     "GetCompletionBeatId", "HasBeat"):
+            check(name in text,
+                  "EchoCampaignData.h must declare %s" % name)
+
+    # The director owns order + transitions only: it never
+    # walks a beat itself, never moves the timeline state,
+    # never sets the chapter through the game mode, never
+    # jumps, never starts a quest, never touches a fixed
+    # point, and never writes a timeline state. The shift
+    # gates live in the time-travel manager (CanShiftTo /
+    # GetShiftBlockReason) and the ending lenses in the hub
+    # director (GetEarnedEndingLenses / GetPrimaryEndingLens)
+    # — consulted here, never re-implemented.
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        check("SetChapter" not in text,
+              "campaign: EchoCampaignDirector.cpp must not set "
+              "the chapter (StartCampaign writes Save->"
+              "CurrentChapter directly, the hub director's rule)")
+        check('Save->CurrentChapter = TEXT("P")' in text,
+              "campaign: StartCampaign must write the save's "
+              "CurrentChapter directly")
+        check("JumpToAnchor" not in text,
+              "campaign: EchoCampaignDirector.cpp must not call "
+              "JumpToAnchor")
+        check("RequestTimelineShift" not in text,
+              "campaign: EchoCampaignDirector.cpp must not call "
+              "RequestTimelineShift")
+        check("ApplyTimelineState" not in text,
+              "campaign: EchoCampaignDirector.cpp must not call "
+              "ApplyTimelineState")
+        check(re.search(r"TimelineState\s*=(?!=)", text) is None,
+              "campaign: EchoCampaignDirector.cpp must never "
+              "write a timeline state")
+        check("StartQuest" not in text,
+              "campaign: EchoCampaignDirector.cpp must not call "
+              "StartQuest")
+        check("QuestsDone" not in text,
+              "campaign: EchoCampaignDirector.cpp must not touch "
+              "QuestsDone")
+        check("TouchFixedPoint" not in text,
+              "campaign: EchoCampaignDirector.cpp must not call "
+              "the manager's fixed-point call")
+        check("Manager->CanShiftTo(Target)" in text,
+              "campaign: CanShiftToNextState must consult the "
+              "placed time-travel manager's CanShiftTo")
+        check("Manager->GetShiftBlockReason(Target)" in text,
+              "campaign: GetNextShiftBlockReason must consult "
+              "the placed time-travel manager's "
+              "GetShiftBlockReason")
+        check("HubDirector->GetEarnedEndingLenses()" in text,
+              "campaign: GetEarnedEndingLenses must consult "
+              "the placed hub director")
+        check("HubDirector->GetPrimaryEndingLens()" in text,
+              "campaign: GetPrimaryEndingLens must consult the "
+              "placed hub director")
+        check("ResumeStartedCampaign();" in text,
+              "campaign: BeginPlay must resume a started "
+              "campaign")
+        check("OnCampaignBeatCompleted.Broadcast" in text,
+              "campaign: NotifyBeatCompleted must broadcast "
+              "the beat completion")
+        check("OnCampaignChapterCompleted.Broadcast" in text,
+              "campaign: NotifyBeatCompleted must broadcast "
+              "the chapter completion on the chapter's last beat")
+        check("OnCampaignCompleted.Broadcast" in text,
+              "campaign: NotifyBeatCompleted must broadcast "
+              "the campaign completion on JE.9")
+        check("OnCampaignProgressChanged.Broadcast" in text,
+              "campaign: the director must broadcast progress "
+              "changes")
+        check("GetBeatIndexFromSave(*Spec) > 0" in text,
+              "campaign: ResumeCampaign must resume the first "
+              "chapter with a beat complete and a beat still open")
+
+    # The wiring: game mode finder + start, the sixth forward
+    # in OnBeatCompleted (after the hub forward, before the
+    # autosave — ECHO-CODE-29's ordering), HUD binding +
+    # progress getters + events.
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("AEchoCampaignDirector", "StartCampaign",
+                     "GetCampaignDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check('#include "EchoCampaignDirector.h"' in text,
+              "EchoGameMode.cpp must include "
+              "EchoCampaignDirector.h")
+        check("It->StartCampaign()" in text,
+              "EchoGameMode.cpp must forward StartCampaign to "
+              "the placed campaign director")
+        check("CampaignDirector->NotifyBeatCompleted(BeatId)"
+              in text,
+              "EchoGameMode.cpp must forward OnBeatCompleted to "
+              "the placed campaign director")
+        _hub_fwd = text.find(
+            "HubDirector->NotifyBeatCompleted(BeatId)")
+        _camp_fwd = text.find(
+            "CampaignDirector->NotifyBeatCompleted(BeatId)")
+        _autosave = text.find("TriggerAutosaveForBeat(BeatId)")
+        check(0 <= _hub_fwd < _camp_fwd < _autosave,
+              "campaign: the campaign forward must sit after "
+              "the hub forward and before the autosave")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("AEchoCampaignDirector",
+                     "GetCampaignDirector",
+                     "GetCampaignProgressChapterId",
+                     "GetCampaignProgressChapterName",
+                     "GetCampaignProgressBeatText",
+                     "GetCampaignProgressStageText",
+                     "GetCampaignProgressCompletedBeats",
+                     "GetCampaignProgressTotalBeats",
+                     "GetCampaignProgressPercent",
+                     "OnCampaignStarted", "OnCampaignResumed",
+                     "OnCampaignBeatCompleted",
+                     "OnCampaignChapterChanged",
+                     "OnCampaignChapterCompleted",
+                     "OnCampaignCompleted",
+                     "OnCampaignProgressChanged",
+                     "HandleCampaignStarted",
+                     "HandleCampaignResumed",
+                     "HandleCampaignBeatCompleted",
+                     "HandleCampaignChapterChanged",
+                     "HandleCampaignChapterCompleted",
+                     "HandleCampaignCompleted",
+                     "HandleCampaignProgressChanged",
+                     "CachedCampaignDirector",
+                     "bBoundCampaignDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check('#include "EchoCampaignDirector.h"' in text,
+              "EchoHUD.cpp must include EchoCampaignDirector.h")
+        for name in ("OnCampaignStarted.AddDynamic",
+                     "OnCampaignResumed.AddDynamic",
+                     "OnCampaignBeatCompleted.AddDynamic",
+                     "OnCampaignChapterChanged.AddDynamic",
+                     "OnCampaignChapterCompleted.AddDynamic",
+                     "OnCampaignCompleted.AddDynamic",
+                     "OnCampaignProgressChanged.AddDynamic",
+                     "GetCampaignProgressChapterId",
+                     "GetCampaignProgressChapterName",
+                     "GetCampaignProgressBeatText",
+                     "GetCampaignProgressStageText",
+                     "GetCampaignProgressCompletedBeats",
+                     "GetCampaignProgressTotalBeats",
+                     "GetCampaignProgressPercent",
+                     "HandleCampaignStarted",
+                     "HandleCampaignResumed",
+                     "HandleCampaignBeatCompleted",
+                     "HandleCampaignChapterChanged",
+                     "HandleCampaignChapterCompleted",
+                     "HandleCampaignCompleted",
+                     "HandleCampaignProgressChanged"):
+            check(name in text,
+                  "EchoHUD.cpp must implement %s" % name)
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per chapter, one block per order beat,
+    # three order arrays; the \u escapes are decoded first)
+    # and every field is compared against the live Python
+    # tables: every chapter's name / map / entry state /
+    # owner / trial / detour entry state / detour beat / beat
+    # list / next / next-direct / next map / direct next map /
+    # handoff / direct handoff / shift beat / ripple / silent
+    # entry move / arrive state, and every order beat's id /
+    # chapter / name / objective. The pinned design tables
+    # (chapter names, handoff tables, shift beats, ripples,
+    # silent moves) are checked against the live triggers /
+    # constants / state walk first, so a generator-side drift
+    # fails here too.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import campaign_walk as _CW
+        from echo_kit import epilogue as _EP
+        from echo_kit import game_state as _GS
+        from echo_kit import intro_beats as _IB
+        from echo_kit import josh_beats as _JB
+        from echo_kit import state_diffs as _SD
+        from echo_kit import timeline as _TL
+        from echo_kit import trial1_beats as _T1B
+        from echo_kit import trials_beats as _TB
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_campaign_data import (
+            INTRO_CHAPTER_NAMES as _INAMES,
+            TRIAL_CHAPTER_NAMES as _TNAMES,
+            JOSH_CHAPTER_NAMES as _JNAMES,
+            CHAPTER_OWNERS as _OWNERS,
+            TRIAL_FOR_CHAPTER as _TRIAL_FOR,
+            DETOUR_CHAPTERS as _DETOURS,
+            FULL_HANDOFFS as _FULL,
+            DIRECT_HANDOFFS as _DIRECT,
+            SHIFT_BEATS_BY_CHAPTER as _SHIFT,
+            RIPPLES_BY_CHAPTER as _RIPPLES,
+            SILENT_ENTRY_MOVES_BY_CHAPTER as _SILENT)
+        # The beat lists, per chapter, from the live beat
+        # tables. Ch. E is the Josh E beats (JE.1-JE.3) plus
+        # the epilogue walk (JE.4-JE.9).
+        _beats_by_chapter = {}
+        for _b in _IB.BEATS:
+            _beats_by_chapter.setdefault(_b["chapter"], []).append(_b)
+        for _b in _T1B.BEATS:
+            _beats_by_chapter.setdefault("6", []).append(_b)
+        for _b in _TB.BEATS:
+            _beats_by_chapter.setdefault(_b["chapter"], []).append(_b)
+        for _b in _JB.BEATS:
+            _beats_by_chapter.setdefault(_b["chapter"], []).append(_b)
+        for _b in _EP.EPILOGUE_BEATS:
+            _beats_by_chapter.setdefault("E", []).append(_b)
+        check(len(_GS.CHAPTERS) == 31,
+              "campaign: expected 31 chapters, found %d"
+              % len(_GS.CHAPTERS))
+        check(len(_CW.CAMPAIGN_CHAPTERS) == 25,
+              "campaign: expected 25 direct chapters, found %d"
+              % len(_CW.CAMPAIGN_CHAPTERS))
+        check(list(_CW.CAMPAIGN_CHAPTERS) ==
+              [c for c in _GS.CHAPTERS if c not in _DETOURS],
+              "campaign: CAMPAIGN_CHAPTERS is not CHAPTERS "
+              "minus the detours")
+        check(len(_CW.CAMPAIGN_BEATS) == 214,
+              "campaign: expected 214 order beats, found %d"
+              % len(_CW.CAMPAIGN_BEATS))
+        _total = sum(len(v) for v in _beats_by_chapter.values())
+        check(_total == 363,
+              "campaign: expected 363 beats across the 31 "
+              "chapters, found %d" % _total)
+        _beat_chapter = {}
+        for _ch, _beats in _beats_by_chapter.items():
+            for _b in _beats:
+                _beat_chapter[_b["id"]] = _ch
+        _beat_src = {}
+        for _ch, _beats in _beats_by_chapter.items():
+            for _b in _beats:
+                _beat_src[_b["id"]] = _b
+        # The shift beats, from the live triggers: exactly one
+        # trigger-kind-"shift" beat per chapter in
+        # SHIFT_BEATS_BY_CHAPTER, none anywhere else.
+        _trigger_tables = {}
+        for _ch in ("P", "1", "2", "3", "4", "5"):
+            _trigger_tables[_ch] = _IB.TRIGGERS
+        _trigger_tables["6"] = _T1B.TRIGGERS
+        for _ch in ("6b", "6c", "T4", "T5", "T6", "T7"):
+            _trigger_tables[_ch] = _TB.TRIGGERS
+        for _ch in _JB.CHAPTERS:
+            _trigger_tables[_ch] = _JB.TRIGGERS
+        _trigger_tables["E"] = dict(_JB.TRIGGERS)
+        _trigger_tables["E"].update(_EP.TRIGGERS)
+        _live_shift = {}
+        _live_ripples = {}
+        for _ch, _beats in _beats_by_chapter.items():
+            for _b in _beats:
+                _t = _trigger_tables[_ch].get(_b["trigger"])
+                check(_t is not None,
+                      "campaign: chapter %s beat %s names unknown "
+                      "trigger %s" % (_ch, _b["id"], _b["trigger"]))
+                if _t and _t[0] == "shift":
+                    check(_ch not in _live_shift,
+                          "campaign: chapter %s has two shift "
+                          "beats" % _ch)
+                    _live_shift[_ch] = _b["id"]
+                    _extra = _t[5] if len(_t) > 5 else {}
+                    _ripple = tuple(_extra.get("ripple", ())) or None
+                    if _ripple is not None:
+                        _live_ripples[_ch] = _ripple
+        check(_live_shift == _SHIFT,
+              "campaign: shift beats drifted: %s"
+              % sorted(_live_shift))
+        check(len(_live_shift) == 13,
+              "campaign: expected 13 shift beats, found %d"
+              % len(_live_shift))
+        # B11's ripple is not on its trigger — it comes from
+        # the handoff_trial1_to_s1 constant (to_state S1).
+        check(_live_shift["6"] == "B11"
+              and "6" not in _live_ripples,
+              "campaign: B11's trigger must carry no ripple")
+        check(_GS.TRIAL1_TO_S1.get("to_state") == "S1",
+              "campaign: TRIAL1_TO_S1 to_state is not S1")
+        _live_ripples["6"] = ("S0", "S1")
+        check(_live_ripples == _RIPPLES,
+              "campaign: ripples drifted: %s" % _live_ripples)
+        check(len(_live_ripples) == 11,
+              "campaign: expected 11 ripples, found %d"
+              % len(_live_ripples))
+        _ladder_pairs = {(a, b) for a, b, _c, _d in _SD.FULL_LADDER}
+        for _ch, (_frm, _to) in _live_ripples.items():
+            check(_TL.ORDER.index(_to) > _TL.ORDER.index(_frm),
+                  "campaign: ripple %s %s->%s does not move "
+                  "forward" % (_ch, _frm, _to))
+            check((_frm, _to) in _ladder_pairs
+                  or (_frm, _to) == ("S1", "S2"),
+                  "campaign: ripple %s %s->%s is not a "
+                  "FULL_LADDER step (S1->S2 is the direct-path "
+                  "ch. 7 ripple)" % (_ch, _frm, _to))
+        check(_live_shift["5"] == "S04"
+              and _live_shift["19"] == "J19.4"
+              and "5" not in _live_ripples
+              and "19" not in _live_ripples,
+              "campaign: S04 / J19.4 must be shift beats with "
+              "no ripple (the portal / the UNRESOLVED final "
+              "ripple)")
+        check(set(_GS.DETOUR_ARRIVALS) == {"7", "11b", "13c", "15"},
+              "campaign: DETOUR_ARRIVALS gained a chapter: %s"
+              % sorted(_GS.DETOUR_ARRIVALS))
+        for _ch, (_beat, _sid) in _GS.DETOUR_ARRIVALS.items():
+            check(_beat in _beat_chapter
+                  and _beat_chapter[_beat] != _ch,
+                  "campaign: detour arrival beat %s is not a "
+                  "beat of another chapter" % _beat)
+        # The expected chapter specs: names, owners, trials,
+        # maps, entry states, detour arrivals, ripples, then
+        # the direct-path state walk (arrive state, silent
+        # entry move, ripple), then the transitions in both
+        # orders.
+        _names = dict(_INAMES)
+        _names.update(_TNAMES)
+        _names.update(_JNAMES)
+        _full = list(_GS.CHAPTERS)
+        _direct = list(_CW.CAMPAIGN_CHAPTERS)
+        _specs = {}
+        for _ch in _full:
+            _map, _entry = _GS.CHAPTER_MAP[_ch]
+            _spec = {
+                "name": _names[_ch], "owner": _OWNERS[_ch],
+                "trial": _TRIAL_FOR.get(_ch, ""),
+                "map": _map, "entry": _entry,
+                "detour_entry": "", "detour_beat": "",
+                "beats": [b["id"] for b in _beats_by_chapter[_ch]],
+                "is_detour": _ch in _DETOURS,
+                "arrive": "", "silent_from": "",
+                "shift_beat": _SHIFT.get(_ch, ""),
+                "ripple_from": "", "ripple_to": "",
+            }
+            if _ch in _GS.DETOUR_ARRIVALS:
+                _beat, _sid = _GS.DETOUR_ARRIVALS[_ch]
+                _spec["detour_entry"] = _sid
+                _spec["detour_beat"] = _beat
+            if _ch in _RIPPLES:
+                _spec["ripple_from"], _spec["ripple_to"] = \
+                    _RIPPLES[_ch]
+            _specs[_ch] = _spec
+        _state = "S0"
+        _walk_moves = {}
+        for _ch in _direct:
+            _spec = _specs[_ch]
+            _spec["arrive"] = _state
+            if _TL.ORDER.index(_spec["entry"]) > \
+                    _TL.ORDER.index(_state):
+                _spec["silent_from"] = _state
+                _walk_moves[_ch] = _state
+                _state = _spec["entry"]
+            if _spec["ripple_to"]:
+                _state = _spec["ripple_to"]
+        check(_state == "S5",
+              "campaign: direct-path state walk ends at %s, "
+              "expected S5" % _state)
+        check(_walk_moves == _SILENT,
+              "campaign: silent entry moves are %s, expected %s"
+              % (_walk_moves, _SILENT))
+        check(len(_walk_moves) == 2,
+              "campaign: expected 2 silent entry moves, found %d"
+              % len(_walk_moves))
+        for _idx, _ch in enumerate(_full):
+            _spec = _specs[_ch]
+            _next = _full[_idx + 1] if _idx + 1 < len(_full) else ""
+            _spec["next"] = _next
+            _after = [c for c in _full[_idx + 1:] if c in _direct]
+            _spec["next_direct"] = _after[0] if _after else ""
+            if _ch in _FULL:
+                _method, _to_ch, _to_map, _to_state = _FULL[_ch]
+                _spec["next_map"] = _to_map
+                _spec["handoff"] = _method
+            elif _next:
+                _spec["next_map"] = _GS.CHAPTER_MAP[_next][0]
+                _spec["handoff"] = ""
+            else:
+                _spec["next_map"] = ""
+                _spec["handoff"] = ""
+            if _ch in _DIRECT:
+                _method, _to_ch, _to_map, _to_state = _DIRECT[_ch]
+                _spec["direct_next_map"] = _to_map
+                _spec["direct_handoff"] = _method
+            elif _ch in _FULL and _FULL[_ch][1] == _spec["next_direct"]:
+                _spec["direct_next_map"] = _spec["next_map"]
+                _spec["direct_handoff"] = _spec["handoff"]
+            elif _spec["next_direct"]:
+                _spec["direct_next_map"] = \
+                    _GS.CHAPTER_MAP[_spec["next_direct"]][0]
+                _spec["direct_handoff"] = ""
+            else:
+                _spec["direct_next_map"] = ""
+                _spec["direct_handoff"] = ""
+        check(_specs["6"]["next"] == "6b"
+              and _specs["6"]["next_direct"] == "7",
+              "campaign: chapter 6 exits are not 6b (detour) / "
+              "7 (direct)")
+        _expected_order = []
+        for _bid in _CW.CAMPAIGN_BEATS:
+            _src = _beat_src[_bid]
+            _expected_order.append(
+                (_bid, _beat_chapter[_bid], _src["name"],
+                 _src["objective"]))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+            for pin in ("31 chapters, 363 beats, 214 campaign "
+                        "beats, 13 shift beats, 11 ripples, "
+                        "2 silent entry moves",):
+                check(pin in _cpp,
+                      "EchoCampaignData.cpp must pin %s" % pin)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fbool(_field, _src):
+                _mm = re.search(_field + r' = (true|false);', _src)
+                return _mm.group(1) == "true" if _mm else None
+
+            def _fstate(_field, _src):
+                _mm = re.search(_field + r' = ETimelineState::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _fowner(_field, _src):
+                _mm = re.search(_field + r' = ECampaignChapterOwner::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _order_array(_func):
+                _mm = re.search(
+                    re.escape(_func) + r"\(\)\s*\{.*?static const "
+                    r"TArray<FName> Order = \{(.*?)\};", _cpp, re.S)
+                if not _mm:
+                    return None
+                return re.findall(r'FName\(TEXT\("([^"]+)"\)\)',
+                                  _mm.group(1))
+
+            check(_order_array("FEchoCampaignData::GetChapterOrder")
+                  == _full,
+                  "campaign: GetChapterOrder is not the 31 "
+                  "CHAPTERS order")
+            check(_order_array(
+                "FEchoCampaignData::GetCampaignChapterOrder")
+                == _direct,
+                "campaign: GetCampaignChapterOrder is not the "
+                "25 direct chapters")
+            check(_order_array(
+                "FEchoCampaignData::GetDetourChapterOrder")
+                == [c for c in _full if c in _DETOURS],
+                "campaign: GetDetourChapterOrder is not the 6 "
+                "detour chapters")
+            _ch_blocks = _cpp.split(
+                'Chapter.ChapterId = FName(TEXT("')[1:]
+            check(len(_ch_blocks) == 31,
+                  "campaign: expected 31 chapter blocks, found %d"
+                  % len(_ch_blocks))
+            _got_order = []
+            for _block in _ch_blocks:
+                _cid = _block.split('"));', 1)[0]
+                _got_order.append(_cid)
+                _exp = _specs[_cid]
+                _got_beats = re.findall(
+                    r'Chapter\.Beats\.Add\(FName\(TEXT\("([^"]+)"\)\)\);',
+                    _block)
+
+                def _norm(_value):
+                    return "" if _value in ("NAME_None", "Invalid") \
+                        else _value
+
+                check(_fstr(r"Chapter\.Name", _block)
+                      == _exp["name"],
+                      "campaign: chapter %s name is %r, expected "
+                      "%r" % (_cid, _fstr(r"Chapter\.Name", _block),
+                              _exp["name"]))
+                check(_fowner(r"Chapter\.Owner", _block)
+                      == _exp["owner"],
+                      "campaign: chapter %s owner is %r, expected "
+                      "%r" % (_cid, _fowner(r"Chapter\.Owner", _block),
+                              _exp["owner"]))
+                check(_norm(_fname(r"Chapter\.TrialId", _block))
+                      == _exp["trial"],
+                      "campaign: chapter %s trial is %r, expected "
+                      "%r" % (_cid, _fname(r"Chapter\.TrialId", _block),
+                              _exp["trial"]))
+                check(_fname(r"Chapter\.Map", _block)
+                      == _exp["map"],
+                      "campaign: chapter %s map is %r, expected "
+                      "%r" % (_cid, _fname(r"Chapter\.Map", _block),
+                              _exp["map"]))
+                check(_fstate(r"Chapter\.EntryState", _block)
+                      == _exp["entry"],
+                      "campaign: chapter %s entry state is %r, "
+                      "expected %r"
+                      % (_cid, _fstate(r"Chapter\.EntryState", _block),
+                         _exp["entry"]))
+                check(_norm(_fstate(
+                    r"Chapter\.DetourEntryState", _block))
+                    == _exp["detour_entry"],
+                    "campaign: chapter %s detour entry state is "
+                    "%r, expected %r"
+                    % (_cid, _fstate(r"Chapter\.DetourEntryState",
+                                     _block),
+                       _exp["detour_entry"]))
+                check(_norm(_fname(r"Chapter\.DetourBeat", _block))
+                      == _exp["detour_beat"],
+                      "campaign: chapter %s detour beat is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.DetourBeat", _block),
+                         _exp["detour_beat"]))
+                check(_got_beats == _exp["beats"],
+                      "campaign: chapter %s beats are %r, "
+                      "expected %r" % (_cid, _got_beats,
+                                       _exp["beats"]))
+                check(_fbool(r"Chapter\.bIsDetour", _block)
+                      == _exp["is_detour"],
+                      "campaign: chapter %s bIsDetour is %r, "
+                      "expected %r"
+                      % (_cid, _fbool(r"Chapter\.bIsDetour", _block),
+                         _exp["is_detour"]))
+                check(_norm(_fname(r"Chapter\.NextChapter", _block))
+                      == _exp["next"],
+                      "campaign: chapter %s next is %r, expected "
+                      "%r" % (_cid, _fname(r"Chapter\.NextChapter",
+                                           _block),
+                              _exp["next"]))
+                check(_norm(_fname(
+                    r"Chapter\.NextDirectChapter", _block))
+                    == _exp["next_direct"],
+                    "campaign: chapter %s next-direct is %r, "
+                    "expected %r"
+                    % (_cid, _fname(r"Chapter\.NextDirectChapter",
+                                    _block),
+                       _exp["next_direct"]))
+                check(_norm(_fname(r"Chapter\.NextMap", _block))
+                      == _exp["next_map"],
+                      "campaign: chapter %s next map is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.NextMap", _block),
+                         _exp["next_map"]))
+                check(_norm(_fname(r"Chapter\.DirectNextMap", _block))
+                      == _exp["direct_next_map"],
+                      "campaign: chapter %s direct next map is "
+                      "%r, expected %r"
+                      % (_cid, _fname(r"Chapter\.DirectNextMap",
+                                      _block),
+                         _exp["direct_next_map"]))
+                check(_norm(_fname(r"Chapter\.HandoffMethod", _block))
+                      == _exp["handoff"],
+                      "campaign: chapter %s handoff is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.HandoffMethod",
+                                      _block),
+                         _exp["handoff"]))
+                check(_norm(_fname(
+                    r"Chapter\.DirectHandoffMethod", _block))
+                    == _exp["direct_handoff"],
+                    "campaign: chapter %s direct handoff is %r, "
+                    "expected %r"
+                    % (_cid, _fname(
+                        r"Chapter\.DirectHandoffMethod", _block),
+                       _exp["direct_handoff"]))
+                check(_norm(_fname(r"Chapter\.ShiftBeat", _block))
+                      == _exp["shift_beat"],
+                      "campaign: chapter %s shift beat is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.ShiftBeat", _block),
+                         _exp["shift_beat"]))
+                check(_norm(_fstate(r"Chapter\.RippleFrom", _block))
+                      == _exp["ripple_from"],
+                      "campaign: chapter %s ripple-from is %r, "
+                      "expected %r"
+                      % (_cid, _fstate(r"Chapter\.RippleFrom", _block),
+                         _exp["ripple_from"]))
+                check(_norm(_fstate(r"Chapter\.RippleTo", _block))
+                      == _exp["ripple_to"],
+                      "campaign: chapter %s ripple-to is %r, "
+                      "expected %r"
+                      % (_cid, _fstate(r"Chapter\.RippleTo", _block),
+                         _exp["ripple_to"]))
+                check(_norm(_fstate(
+                    r"Chapter\.SilentEntryMoveFrom", _block))
+                    == _exp["silent_from"],
+                    "campaign: chapter %s silent entry move is "
+                    "%r, expected %r"
+                    % (_cid, _fstate(
+                        r"Chapter\.SilentEntryMoveFrom", _block),
+                       _exp["silent_from"]))
+                check(_norm(_fstate(r"Chapter\.ArriveState", _block))
+                      == _exp["arrive"],
+                      "campaign: chapter %s arrive state is %r, "
+                      "expected %r"
+                      % (_cid, _fstate(r"Chapter\.ArriveState",
+                                       _block),
+                         _exp["arrive"]))
+            check(_got_order == _full,
+                  "campaign: chapter blocks are not in CHAPTERS "
+                  "order: %r" % _got_order)
+            _beat_blocks = _cpp.split(
+                'Beat.BeatId = FName(TEXT("')[1:]
+            check(len(_beat_blocks) == 214,
+                  "campaign: expected 214 order-beat blocks, "
+                  "found %d" % len(_beat_blocks))
+            _got_order_beats = []
+            for _block in _beat_blocks:
+                _bid = _block.split('"));', 1)[0]
+                _got_order_beats.append((
+                    _bid,
+                    _fname(r"Beat\.ChapterId", _block),
+                    _fstr(r"Beat\.Name", _block),
+                    _fstr(r"Beat\.Objective", _block)))
+            check(_got_order_beats == _expected_order,
+                  "campaign: the 214-beat order table does not "
+                  "match campaign_walk.CAMPAIGN_BEATS "
+                  "field-for-field (first mismatch at index %d)"
+                  % next((i for i, (a, b) in enumerate(zip(
+                      _got_order_beats, _expected_order))
+                      if a != b), -1))
+    except ImportError as exc:
+        check(False, "campaign: cannot import echo_kit for the "
+              "table check (%s)" % exc)
+
+    # Test hook 2: resuming from a mid-campaign save lands on
+    # the first unfinished beat. Simulated in Python (complete
+    # the first 33 campaign beats — intro P-5 — and the current
+    # beat is CAMPAIGN_BEATS[33], B01 in ch. 6; complete the
+    # next five order beats as well (B01, B01a, B02, B02a, B03
+    # — Trial 1 interleaves its .a beats) and it is
+    # CAMPAIGN_BEATS[38], B03a; complete every detour beat and
+    # the current beat does NOT move — detour beats are not in
+    # the order; complete all 214 and the campaign is done,
+    # ending The Witness via epilogue.ending_for on a flag-free
+    # save), and checked in C++ by source inspection
+    # (GetCurrentCampaignBeat returns the first order beat not
+    # in CompletedBeats, ResumeCampaign / ResumeStartedCampaign
+    # resume the first chapter with a beat complete and a beat
+    # still open, IsCampaignComplete is the current beat being
+    # NAME_None).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import campaign_walk as _CW2
+        from echo_kit import epilogue as _EP2
+        from echo_kit import game_state as _GS2
+        from echo_kit import trials_beats as _TB2
+        _gs = _GS2.GameState()
+
+        def _current(_save):
+            for _bid in _CW2.CAMPAIGN_BEATS:
+                if _bid not in _save.completed_beats:
+                    return _bid
+            return None
+
+        check(_current(_gs) == "P01",
+              "campaign: a fresh save must start on P01")
+        for _bid in _CW2.CAMPAIGN_BEATS[:33]:
+            _gs.complete_beat(_bid)
+        check(_current(_gs) == _CW2.CAMPAIGN_BEATS[33],
+              "campaign: after the 33 intro beats the current "
+              "beat must be CAMPAIGN_BEATS[33] (B01 in ch. 6, "
+              "got %s)" % _current(_gs))
+        for _bid in _CW2.CAMPAIGN_BEATS[33:38]:
+            _gs.complete_beat(_bid)
+        check(_current(_gs) == _CW2.CAMPAIGN_BEATS[38],
+              "campaign: after the next five order beats the "
+              "current beat must be CAMPAIGN_BEATS[38] (B03a, "
+              "got %s)" % _current(_gs))
+        for _b in _TB2.BEATS:
+            if _b["chapter"] in ("6b", "6c"):
+                _gs.complete_beat(_b["id"])
+        check(_current(_gs) == _CW2.CAMPAIGN_BEATS[38],
+              "campaign: completing every Trials 2-3 detour "
+              "beat must NOT move the current beat (got %s)"
+              % _current(_gs))
+        for _bid in _CW2.CAMPAIGN_BEATS:
+            _gs.complete_beat(_bid)
+        check(_current(_gs) is None,
+              "campaign: completing all 214 beats must finish "
+              "the campaign")
+        _res = _EP2.ending_for(_gs)
+        check(_res["primary"]["id"] == "quiet_return",
+              "campaign: a flag-free completed campaign must "
+              "end The Witness (primary quiet_return, got %s)"
+              % _res["primary"]["id"])
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("for (const FEchoCampaignBeatSpec& Beat : "
+                  "FEchoCampaignData::GetCampaignBeats())" in _text
+                  and "if (!Save->CompletedBeats.Contains"
+                  "(Beat.BeatId))" in _text,
+                  "campaign: GetCurrentCampaignBeat must derive "
+                  "the current beat from CompletedBeats")
+            check("GetCurrentCampaignBeat().IsNone()" in _text,
+                  "campaign: IsCampaignComplete must be the "
+                  "current beat being NAME_None")
+            check("GetBeatIndexFromSave(*Spec) > 0" in _text,
+                  "campaign: the resume rule must be "
+                  "GetBeatIndexFromSave > 0")
+    except ImportError as exc:
+        check(False, "campaign: cannot import echo_kit for the "
+              "resume check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # chapter-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-31", "31", "214", "363", "13", "11",
+                     "2", "StartCampaign", "ResumeCampaign",
+                     "LeaveCampaign", "NotifyBeatCompleted",
+                     "GetCampaignDirector", "GetCurrentCampaignBeat",
+                     "GetCampaignProgressChapterName",
+                     "GetCampaignProgressBeatText",
+                     "OnCampaignProgressChanged",
+                     "OnCampaignChapterCompleted",
+                     "OnCampaignCompleted", "handoff_trial1_to_s1",
+                     "handoff_trial1_to_trials2",
+                     "handoff_trials3_to_josh", "J19.4",
+                     "UNRESOLVED", "S0", "S5", "The Witness",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke",
+                     "NS_Smoke", "M_EnemyFall", "M_ECHO_Mix",
+                     "M_RippleTear", "NS_RotorWash",
+                     "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-campaign-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-31) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-31)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-31)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-31)" not in read_text(doc),
+              "cpp-campaign-director.md must not still carry "
+              "TODO (ECHO-CODE-31)")
+
+
 def validate_compile_readiness_audit3_classes():
     """Code sprint 29: the third full-module compile-readiness
     audit (ECHO-CODE-29).
@@ -8073,10 +9005,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 57,
-          "audit 3: %d headers, expected 57" % len(headers))
-    check(len(sources) == 57,
-          "audit 3: %d sources, expected 57" % len(sources))
+    check(len(headers) == 59,
+          "audit 3: %d headers, expected 59" % len(headers))
+    check(len(sources) == 59,
+          "audit 3: %d sources, expected 59" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -8197,10 +9129,10 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("111 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 111 local commits")
-        check("code sprint 30" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 30")
+        check("112 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 112 local commits")
+        check("code sprint 31" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 31")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
         check("all thirty" in read_text(grok),
@@ -8301,6 +9233,7 @@ def main():
     validate_anchor_chapter_director_classes()
     validate_compile_readiness_audit3_classes()
     validate_hub_director_classes()
+    validate_campaign_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

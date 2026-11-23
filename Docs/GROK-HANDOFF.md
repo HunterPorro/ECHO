@@ -170,7 +170,8 @@ run has happened yet.
   sprint 26), and the first C++ trials director (code sprint
   27), and the first C++ anchor-chapter director (code sprint
   28), and the third full-module compile-readiness audit (code
-  sprint 29), and the first C++ hub director (code sprint 30); all thirty
+  sprint 29), and the first C++ hub director (code sprint 30), and
+  the first C++ campaign director (code sprint 31); all thirty-one
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

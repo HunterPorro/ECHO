@@ -103,6 +103,7 @@
 
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
+class AEchoCampaignDirector;
 class AEchoHubDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
@@ -507,6 +508,52 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetHubProgressTotalBeats() const;
 
+	// -- Campaign progress (code sprint 31) --------------------------
+	// The placed campaign director, or nullptr when the level
+	// placed none. The widget calls StartCampaign /
+	// ResumeCampaign on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoCampaignDirector* GetCampaignDirector() const { return CachedCampaignDirector; }
+
+	// The current campaign chapter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCampaignProgressChapterId() const;
+
+	// The current chapter's display name ("The Unveiling"), or
+	// empty when the campaign is complete or no save is loaded.
+	// The WBP_HUD campaign-progress panel shows this with the
+	// beat text below it. The names are descriptive labels from
+	// Docs/intro-plan.md, the trials director's names, and
+	// Docs/josh-arc-plan.md — not Hunter-approved titles.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCampaignProgressChapterName() const;
+
+	// "Beat 137 of 214 — The Severed Line": the campaign's
+	// current beat line, or empty when the campaign is complete
+	// or no save is loaded. This is the progress line — the
+	// layout (where it sits, the font) is the designer's
+	// WBP_HUD step, this is only the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCampaignProgressBeatText() const;
+
+	// The campaign's current beat objective, or empty when the
+	// campaign is complete or no save is loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCampaignProgressStageText() const;
+
+	// How many of the 214 campaign beats are complete, and the
+	// campaign total (0 when no save is loaded). Detour beats
+	// never count — they are not in the order.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCampaignProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCampaignProgressTotalBeats() const;
+
+	// Campaign progress, 0.0-100.0 (completed / 214).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetCampaignProgressPercent() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -818,6 +865,54 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnHubEndingLensesChanged();
 
+	// -- Campaign progress events (code sprint 31) --------------------
+	// Fired when the campaign starts: the chapter id ("P"). The
+	// widget reads the chapter name and beat text off the
+	// getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignStarted(FName ChapterId);
+
+	// Fired when the campaign resumes from a save: the chapter
+	// resumed at.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignResumed(FName ChapterId);
+
+	// Fired when a campaign beat completes: the chapter and
+	// the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignBeatCompleted(FName ChapterId, FName BeatId);
+
+	// Fired when the derived current chapter moves: the old
+	// chapter and the new one (NAME_None when the campaign
+	// just completed).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignChapterChanged(FName OldChapter, FName NewChapter);
+
+	// Fired when a chapter's last beat completes: the chapter,
+	// the next chapter in the full order (via the detour),
+	// the next chapter on the direct path, and the direct next
+	// map (the map the campaign lands on when following the
+	// direct path — level code checks the trials director
+	// first at the four trial joints).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignChapterCompleted(FName ChapterId, FName NextChapter, FName NextDirectChapter, FName NextMap);
+
+	// Fired when the campaign's last beat (JE.9) completes:
+	// the primary ending lens. The widget reads the earned
+	// set off the director (GetEarnedEndingLenses).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignCompleted(FName PrimaryLens);
+
+	// Fired whenever the campaign progress changes (campaign
+	// started / resumed / left, beat completed, chapter
+	// changed): the active chapter (NAME_None when none is
+	// active), the current beat's 0-based index in the
+	// 214-beat order (-1 when the campaign is complete), and
+	// the campaign's total beat count (214). The widget
+	// re-reads the progress getters on this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -980,6 +1075,27 @@ protected:
 	void HandleHubEndingLensesChanged();
 
 	UFUNCTION()
+	void HandleCampaignStarted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleCampaignResumed(FName ChapterId);
+
+	UFUNCTION()
+	void HandleCampaignBeatCompleted(FName ChapterId, FName BeatId);
+
+	UFUNCTION()
+	void HandleCampaignChapterChanged(FName OldChapter, FName NewChapter);
+
+	UFUNCTION()
+	void HandleCampaignChapterCompleted(FName ChapterId, FName NextChapter, FName NextDirectChapter, FName NextMap);
+
+	UFUNCTION()
+	void HandleCampaignCompleted(FName PrimaryLens);
+
+	UFUNCTION()
+	void HandleCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -1028,6 +1144,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoHubDirector> CachedHubDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoCampaignDirector> CachedCampaignDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -1067,6 +1186,7 @@ protected:
 	bool bBoundTrialsDirector = false;
 	bool bBoundAnchorChapterDirector = false;
 	bool bBoundHubDirector = false;
+	bool bBoundCampaignDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

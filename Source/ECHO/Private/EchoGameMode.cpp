@@ -2,6 +2,7 @@
 
 #include "EchoGameMode.h"
 #include "EchoAnchorChapterDirector.h"
+#include "EchoCampaignDirector.h"
 #include "EchoHubDirector.h"
 #include "EchoAnchorDirector.h"
 #include "EchoAudioDirector.h"
@@ -375,6 +376,36 @@ AEchoHubDirector* AEchoGameMode::GetHubDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartCampaign()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoCampaignDirector> It(World); It; ++It)
+	{
+		return It->StartCampaign();
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no campaign director is placed in the level — cannot start the campaign."));
+	return false;
+}
+
+AEchoCampaignDirector* AEchoGameMode::GetCampaignDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoCampaignDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -603,6 +634,24 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		HubDirector->NotifyBeatCompleted(BeatId);
 	}
+	// A campaign beat completed by another director advances
+	// the campaign order (ECHO-CODE-31): the placed campaign
+	// director picks it up through NotifyBeatCompleted — which
+	// advances WITHOUT re-reporting the beat (it is already
+	// marked), so this cannot loop. No director placed, or the
+	// beat belongs to no campaign chapter, is a silent no-op
+	// there. The hub director above runs first, so the order
+	// stays uniform across directors (quest -> historic ->
+	// trials -> anchor chapter -> hub -> campaign); a campaign
+	// beat is a no-op in the first five when it belongs to no
+	// chapter they own, and the campaign director never walks
+	// a beat itself — it only tracks the order. Detour beats,
+	// Rivers beats, anchor / historic / quest beats are all
+	// silent no-ops here (they are not in the 214-beat order).
+	if (AEchoCampaignDirector* CampaignDirector = GetCampaignDirector())
+	{
+		CampaignDirector->NotifyBeatCompleted(BeatId);
+	}
 	// The autosave fires AFTER the director forwards, not before
 	// them (ECHO-CODE-29): the directors' NotifyBeatCompleted
 	// paths write state the autosave must capture — the trials
@@ -611,7 +660,10 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	// (QuestsDone / scrip / the historic completion flag), the
 	// historic / anchor-chapter beat effects, and the hub
 	// director's beat effects + earned ending lenses
-	// (EndingLensesEarned). Firing it
+	// (EndingLensesEarned). The campaign director's forward
+	// (ECHO-CODE-31) writes no save state — it only tracks the
+	// order and broadcasts — so its position relative to the
+	// autosave cannot stale anything. Firing it
 	// first wrote the autosave one beat behind on every trial
 	// checkpoint (B12, T2B.12, T3B.12, T4B.7–T7B.7, T4B.1–T7B.1):
 	// TrialProgress read one lower, and at B12 the detour flag

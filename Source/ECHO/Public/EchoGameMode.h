@@ -40,6 +40,7 @@
 
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
+class AEchoCampaignDirector;
 class AEchoHubDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
@@ -397,6 +398,29 @@ public:
 	// counts) and the earned ending lenses.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Hub")
 	AEchoHubDirector* GetHubDirector();
+
+	// -- Campaign (ECHO-CODE-31) -------------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed campaign director in the world and starts the
+	// campaign on it. False when no director is placed (the level
+	// never placed one) or the save already has campaign beats
+	// (a started campaign is resumed, never restarted — call
+	// ResumeCampaign on the director then) — the log says which.
+	// The campaign director never walks a beat itself: it owns
+	// the 214-beat order and the chapter transitions, and the
+	// chapter directors own the walking.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Campaign")
+	bool StartCampaign();
+
+	// The placed campaign director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// campaign (StartCampaign / ResumeCampaign /
+	// NotifyBeatCompleted) and to read the progress (current
+	// chapter + current beat text + completed / 214 counts),
+	// the chapter transitions, the timeline-state progression,
+	// and the earned ending lenses.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Campaign")
+	AEchoCampaignDirector* GetCampaignDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

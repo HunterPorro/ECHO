@@ -7,6 +7,7 @@
 
 #include "EchoHUD.h"
 #include "EchoAnchorChapterDirector.h"
+#include "EchoCampaignDirector.h"
 #include "EchoHubDirector.h"
 #include "EchoAnchorData.h"
 #include "EchoAnchorDirector.h"
@@ -235,6 +236,24 @@ void AEchoHUD::BindWorldActors()
 			CachedHubDirector->OnHubEndingLensEarned.AddDynamic(this, &AEchoHUD::HandleHubEndingLensEarned);
 			CachedHubDirector->OnHubEndingLensesChanged.AddDynamic(this, &AEchoHUD::HandleHubEndingLensesChanged);
 			bBoundHubDirector = true;
+			break;
+		}
+	}
+
+	// Campaign director: bind to the first placed one.
+	if (!CachedCampaignDirector && !bBoundCampaignDirector)
+	{
+		for (TActorIterator<AEchoCampaignDirector> It(World); It; ++It)
+		{
+			CachedCampaignDirector = *It;
+			CachedCampaignDirector->OnCampaignStarted.AddDynamic(this, &AEchoHUD::HandleCampaignStarted);
+			CachedCampaignDirector->OnCampaignResumed.AddDynamic(this, &AEchoHUD::HandleCampaignResumed);
+			CachedCampaignDirector->OnCampaignBeatCompleted.AddDynamic(this, &AEchoHUD::HandleCampaignBeatCompleted);
+			CachedCampaignDirector->OnCampaignChapterChanged.AddDynamic(this, &AEchoHUD::HandleCampaignChapterChanged);
+			CachedCampaignDirector->OnCampaignChapterCompleted.AddDynamic(this, &AEchoHUD::HandleCampaignChapterCompleted);
+			CachedCampaignDirector->OnCampaignCompleted.AddDynamic(this, &AEchoHUD::HandleCampaignCompleted);
+			CachedCampaignDirector->OnCampaignProgressChanged.AddDynamic(this, &AEchoHUD::HandleCampaignProgressChanged);
+			bBoundCampaignDirector = true;
 			break;
 		}
 	}
@@ -721,6 +740,43 @@ int32 AEchoHUD::GetHubProgressTotalBeats() const
 	return CachedHubDirector->GetChapterBeatCount(CachedHubDirector->GetActiveChapterId());
 }
 
+// -- Campaign progress (code sprint 31) ----------------------------------
+
+FName AEchoHUD::GetCampaignProgressChapterId() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCurrentChapter() : NAME_None;
+}
+
+FString AEchoHUD::GetCampaignProgressChapterName() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCurrentChapterName() : FString();
+}
+
+FString AEchoHUD::GetCampaignProgressBeatText() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetCampaignProgressStageText() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetCampaignProgressCompletedBeats() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCampaignCompletedBeats() : 0;
+}
+
+int32 AEchoHUD::GetCampaignProgressTotalBeats() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCampaignTotalBeats() : 0;
+}
+
+float AEchoHUD::GetCampaignProgressPercent() const
+{
+	return CachedCampaignDirector ? CachedCampaignDirector->GetCampaignProgressPercent() : 0.0f;
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -973,6 +1029,41 @@ void AEchoHUD::HandleHubEndingLensEarned(FName LensId)
 void AEchoHUD::HandleHubEndingLensesChanged()
 {
 	OnHubEndingLensesChanged();
+}
+
+void AEchoHUD::HandleCampaignStarted(FName ChapterId)
+{
+	OnCampaignStarted(ChapterId);
+}
+
+void AEchoHUD::HandleCampaignResumed(FName ChapterId)
+{
+	OnCampaignResumed(ChapterId);
+}
+
+void AEchoHUD::HandleCampaignBeatCompleted(FName ChapterId, FName BeatId)
+{
+	OnCampaignBeatCompleted(ChapterId, BeatId);
+}
+
+void AEchoHUD::HandleCampaignChapterChanged(FName OldChapter, FName NewChapter)
+{
+	OnCampaignChapterChanged(OldChapter, NewChapter);
+}
+
+void AEchoHUD::HandleCampaignChapterCompleted(FName ChapterId, FName NextChapter, FName NextDirectChapter, FName NextMap)
+{
+	OnCampaignChapterCompleted(ChapterId, NextChapter, NextDirectChapter, NextMap);
+}
+
+void AEchoHUD::HandleCampaignCompleted(FName PrimaryLens)
+{
+	OnCampaignCompleted(PrimaryLens);
+}
+
+void AEchoHUD::HandleCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
+{
+	OnCampaignProgressChanged(ChapterId, BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)
