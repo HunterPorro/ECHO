@@ -20,8 +20,8 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 119 total commits (118 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 69 headers / 68
+**Current state:** 120 total commits (119 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 70 headers / 70
 sources. No gameplay counts changed (an award path + wiring
 sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers, 97
 quests (57 hub + 40 historic), 634 quest beats, 287 quest
@@ -493,7 +493,9 @@ Check these first when UBT/UHT reports an error.
   collectible; the three orphan `echo_*` beat flags are story
   flags, not journal awards). The Timeline Sight hold that
   reveals an Echo still has no completion hook into the award
-  path, and there is still no C++ conversation session.
+  path. The C++ conversation session is BUILT in code sprint 39
+  (`Docs/cpp-conversation-session.md`): `UEchoConversationSession`
+  walks the lines and finishes through the award path.
 - The scrip shop: the quest journal already shows the balance,
   but there is no spend path — `hub_economy.py` ITEMS (bandage
   15, painkillers 25, canned food 20, extra cot 80, blackout

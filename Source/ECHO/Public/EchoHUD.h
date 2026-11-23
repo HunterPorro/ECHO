@@ -40,6 +40,16 @@
 //     in accessibility.NARRATION — the response belongs to the
 //     picked choice, not to the beat, so the director sends
 //     the text with it).
+//   - the conversation session (code sprint 39): the session
+//     owned by the game mode (UEchoConversationSession —
+//     start a conversation by id, walk its 3 lines one at a
+//     time, finish, which awards the conversation
+//     collectible). The HUD hands the widget the conversation,
+//     the companion, the prompt, the current line, and the
+//     available list; each line carries its own text (the
+//     dialogue-response shape — a conversation line has no
+//     NARRATION entry to look up by id, so the session sends
+//     the text with the event).
 //   - the checkpoint-replay notice: the fail-state listener's
 //     OnCheckpointReplayed ("Seen — back to the checkpoint").
 //   - the quest tracker (code sprint 24): the quest director's
@@ -142,6 +152,7 @@ class AEchoTrialsDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
 class UEchoQuestJournal;
+class UEchoConversationSession;
 class UUserWidget;
 
 UCLASS()
@@ -299,6 +310,78 @@ public:
 	// open session is untimed (or no session is open).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	float GetDialogueSecondsLeft() const;
+
+	// -- Conversation (code sprint 39) ----------------------------------
+	// The conversation session, owned by the game mode
+	// (created in its BeginPlay), or nullptr when the level
+	// runs the template game mode. The widget calls
+	// StartConversation / AdvanceConversation /
+	// FinishConversation on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	UEchoConversationSession* GetConversationSession() const;
+
+	// True while a conversation session is open.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsConversationOpen() const;
+
+	// The conversation the open session is for, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentConversationId() const;
+
+	// The companion of the open session ("Dylan", "Charlie",
+	// "Ava", "FAR leader"), or NAME_None when idle.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentConversationCompanion() const;
+
+	// The display title of the open session ("<companion> —
+	// <prompt>"), or empty when idle.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCurrentConversationPrompt() const;
+
+	// 0-based index of the last line shown, or -1 when no line
+	// has been shown yet (or no session is open).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCurrentConversationLineIndex() const;
+
+	// How many lines the open conversation has (3 for every
+	// conversation today), or 0 when idle.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCurrentConversationTotalLines() const;
+
+	// True while the open session still has a line to show.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool HasMoreConversationLines() const;
+
+	// Speaker + text of the last line shown. While a session
+	// is open and a line has been shown, this is the live
+	// line; after the session closes it is the last line the
+	// HUD saw, so the final line stays readable on screen.
+	// Empty when no line has ever been shown.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCurrentConversationLineSpeaker() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetCurrentConversationLineText() const;
+
+	// The conversations available right now
+	// (collectibles.py conversations_for): state matches, not
+	// yet talked, state not past expiry — in generated table
+	// order. Empty when no session is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FName> GetAvailableConversations() const;
+
+	// True when the conversation can be started right now.
+	// False for an unknown id, a non-conversation id, or when
+	// no session is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsConversationAvailable(FName ConversationId) const;
+
+	// True when the conversation has expired — the current
+	// timeline state has moved past its ExpiresState. False
+	// for an unknown id, a non-conversation id, or when no
+	// session is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsConversationExpired(FName ConversationId) const;
 
 	// -- Quest tracker (code sprint 24) -----------------------------------
 	// The placed quest director, or nullptr when the level placed
@@ -945,6 +1028,35 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
 
+	// -- Conversation events (code sprint 39) ---------------------------
+	// Fired when a conversation session opens: the
+	// conversation id, its companion, and its display title.
+	// The widget reads the first line off
+	// AdvanceConversation.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnConversationStarted(FName ConversationId, FName Companion, FString DisplayTitle);
+
+	// Fired when a conversation line is shown: the
+	// conversation id, the speaker, the line text, its
+	// 0-based index, and the total line count. The widget
+	// shows the speaker + text as the conversation subtitle —
+	// the text comes with the event, because the line belongs
+	// to the conversation, not to a beat the widget could look
+	// up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnConversationLine(FName ConversationId, FString Speaker, FString LineText, int32 LineIndex, int32 TotalLines);
+
+	// Fired when a conversation session finishes: the
+	// conversation id and whether the award landed (the
+	// talked_<id> flag was newly recorded).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnConversationFinished(FName ConversationId, bool bAwarded);
+
+	// Fired when a conversation session is cancelled with no
+	// finish.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnConversationCancelled(FName ConversationId);
+
 	// -- Quest tracker events (code sprint 24) ----------------------------
 	// Fired when a quest is accepted: the quest id. The widget
 	// reads the name and stage text off the getters.
@@ -1389,6 +1501,18 @@ protected:
 	void HandleDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
 
 	UFUNCTION()
+	void HandleConversationStarted(FName ConversationId, FName Companion, FString DisplayTitle);
+
+	UFUNCTION()
+	void HandleConversationLine(FName ConversationId, FString Speaker, FString LineText, int32 LineIndex, int32 TotalLines);
+
+	UFUNCTION()
+	void HandleConversationFinished(FName ConversationId, bool bAwarded);
+
+	UFUNCTION()
+	void HandleConversationCancelled(FName ConversationId);
+
+	UFUNCTION()
 	void HandleQuestAccepted(FName QuestId);
 
 	UFUNCTION()
@@ -1572,6 +1696,15 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoDialogueDirector> CachedDialogueDirector = nullptr;
 
+	// The conversation session, owned by the game mode
+	// (created in its BeginPlay). Cached from CachedGameMode
+	// — the session is a UObject on the game mode, not a
+	// placed actor, so there is no TActorIterator scan for it;
+	// the HUD re-resolves it in BindWorldActors while null,
+	// the same way it re-resolves the collectibles journal.
+	UPROPERTY()
+	TObjectPtr<UEchoConversationSession> CachedConversationSession = nullptr;
+
 	UPROPERTY()
 	TObjectPtr<AEchoQuestDirector> CachedQuestDirector = nullptr;
 
@@ -1648,10 +1781,19 @@ protected:
 	FString LastDialogueSpeaker;
 	FString LastDialogueResponse;
 
+	// Last conversation line from the session. The getters
+	// read the live line while a session is open and a line
+	// has been shown; after the session closes they fall back
+	// to these, so the final line stays readable on screen.
+	FName LastConversationId;
+	FString LastConversationSpeaker;
+	FString LastConversationLineText;
+
 	// Bind-once flags, one per source (AddDynamic does not dedupe).
 	bool bBoundFailListener = false;
 	bool bBoundCinematicDirector = false;
 	bool bBoundDialogueDirector = false;
+	bool bBoundConversationSession = false;
 	bool bBoundQuestDirector = false;
 	bool bBoundCollectiblesJournal = false;
 	bool bBoundAnchorDirector = false;

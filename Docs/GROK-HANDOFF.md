@@ -178,7 +178,8 @@ run has happened yet.
   (code sprint 35), and the first C++ quest journal viewer
   (code sprint 36), and the first C++ collectibles journal
   viewer (code sprint 37), and the first C++ collection
-  path (code sprint 38); all thirty-eight
+  path (code sprint 38), and the first C++ conversation
+  session (code sprint 39); all thirty-nine
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

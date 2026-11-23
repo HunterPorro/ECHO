@@ -12,6 +12,7 @@
 #include "EchoCinematicDirector.h"
 #include "EchoCollectibleAward.h"
 #include "EchoCollectiblesJournal.h"
+#include "EchoConversationSession.h"
 #include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
@@ -99,6 +100,21 @@ void AEchoGameMode::BeginPlay()
 		if (CollectibleAward)
 		{
 			CollectibleAward->Initialize(this);
+		}
+	}
+
+	// The C++ conversation session (ECHO-CODE-39): created
+	// here, right after the award path, so the award path
+	// exists when the session first finishes a conversation
+	// (the finish awards through it). Same ownership shape
+	// as the journal and the award path — created once, with
+	// this game mode as Outer, bound to it.
+	if (!ConversationSession)
+	{
+		ConversationSession = NewObject<UEchoConversationSession>(this, TEXT("ConversationSession"));
+		if (ConversationSession)
+		{
+			ConversationSession->Initialize(this);
 		}
 	}
 
@@ -343,6 +359,51 @@ bool AEchoGameMode::IsCollectibleFound(FName CollectibleId) const
 		return false;
 	}
 	return CollectibleAward->IsCollectibleFound(CollectibleId);
+}
+
+UEchoConversationSession* AEchoGameMode::GetConversationSession()
+{
+	// The session lives ON this game mode (created in
+	// BeginPlay, right after the award path) — no finder is
+	// needed, the owner returns its own member. Null before
+	// BeginPlay creates it.
+	return ConversationSession;
+}
+
+bool AEchoGameMode::StartConversation(FName ConversationId)
+{
+	if (!ConversationSession)
+	{
+		return false;
+	}
+	return ConversationSession->StartConversation(ConversationId);
+}
+
+bool AEchoGameMode::AdvanceConversation()
+{
+	if (!ConversationSession)
+	{
+		return false;
+	}
+	return ConversationSession->AdvanceConversation();
+}
+
+bool AEchoGameMode::FinishConversation()
+{
+	if (!ConversationSession)
+	{
+		return false;
+	}
+	return ConversationSession->FinishConversation();
+}
+
+void AEchoGameMode::CancelConversation()
+{
+	if (!ConversationSession)
+	{
+		return;
+	}
+	ConversationSession->CancelConversation();
 }
 
 bool AEchoGameMode::StartHistoricChapter(FName ChapterId)

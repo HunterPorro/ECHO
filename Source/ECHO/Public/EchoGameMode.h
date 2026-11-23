@@ -55,6 +55,7 @@ class ATimeTravelManager;
 class UEchoAudioDirector;
 class UEchoCollectibleAward;
 class UEchoCollectiblesJournal;
+class UEchoConversationSession;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
 class UEchoQuestJournal;
@@ -286,6 +287,63 @@ public:
 	// flags are story flags, never FoundFlags.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Collectible")
 	TObjectPtr<UEchoCollectibleAward> CollectibleAward = nullptr;
+
+	// -- Conversation session (ECHO-CODE-39) ---------------------------
+	// The C++ conversation session (UEchoConversationSession,
+	// code sprint 39, ECHO-CODE-39): the walk-and-talk session
+	// — start a conversation by id, walk its lines one at a
+	// time, finish (which awards the conversation collectible
+	// through the award path above). Created in BeginPlay
+	// right after the award path (the finish awards through
+	// it) and bound to this game mode; nullptr before
+	// BeginPlay. Level code starts a conversation through
+	// here; the HUD reads the session through here. The
+	// session is a UObject on the game mode, not a placed
+	// actor — a conversation is data-driven (any of the 82
+	// ids, on any map), so there is nothing per-level to
+	// place, the same ownership shape as the journal and the
+	// award path. No TActorIterator finder: the owner returns
+	// its own member.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Collectible")
+	TObjectPtr<UEchoConversationSession> ConversationSession = nullptr;
+
+	// The conversation session, owned by THIS game mode (code
+	// sprint 39, ECHO-CODE-39). Null before BeginPlay creates
+	// it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Collectible")
+	UEchoConversationSession* GetConversationSession();
+
+	// Start a conversation by id through the session:
+	// unknown id, non-conversation id, no save loaded,
+	// already talked, wrong state, or past its expiry all
+	// return false (the log says which). Starting a new
+	// conversation cancels the open one first. False when no
+	// session exists yet (before BeginPlay).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	bool StartConversation(FName ConversationId);
+
+	// Show the next line of the open conversation. False when
+	// no session is open, no session exists yet, or the last
+	// line has already been shown (call FinishConversation
+	// from there).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	bool AdvanceConversation();
+
+	// Finish the open conversation: award the conversation
+	// collectible through the award path and close the
+	// session. Returns the award result — true when the
+	// talked_<id> flag was newly recorded. False when no
+	// session is open, no session exists yet, or the award
+	// was refused (the session still closes). A conversation
+	// is not a campaign beat: finishing one never calls
+	// OnBeatCompleted.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	bool FinishConversation();
+
+	// Cancel the open conversation without finishing: no
+	// line, no award. No-op when nothing is open.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Collectible")
+	void CancelConversation();
 
 	// -- Cinematics / set pieces (ECHO-CODE-10) -------------------------
 	// The game mode is the entry point level code calls: it finds

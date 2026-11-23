@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 69,
-          "audit 3: %d headers, expected 69" % len(headers))
-    check(len(sources) == 69,
-          "audit 3: %d sources, expected 69" % len(sources))
+    check(len(headers) == 70,
+          "audit 3: %d headers, expected 70" % len(headers))
+    check(len(sources) == 70,
+          "audit 3: %d sources, expected 70" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("119 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 119 local commits")
-        check("code sprint 38" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 38")
+        check("120 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 120 local commits")
+        check("code sprint 39" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 39")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-eight" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-eight sprints")
+        check("all thirty-nine" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-nine sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (119 total commits,
-    # 69 headers / 69 sources — refreshed to the sprint-38 tree in
-    # code sprint 38), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (120 total commits,
+    # 70 headers / 70 sources — refreshed to the sprint-39 tree in
+    # code sprint 39), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("119 total commits", "69 headers / 69 sources",
+        for pin in ("120 total commits", "70 headers / 70 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 69,
-          "audit 4: %d headers, expected 69" % len(headers))
-    check(len(sources) == 69,
-          "audit 4: %d sources, expected 69" % len(sources))
+    check(len(headers) == 70,
+          "audit 4: %d headers, expected 70" % len(headers))
+    check(len(sources) == 70,
+          "audit 4: %d sources, expected 70" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("119 total commits" in audit3_text and
-              "118 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 119 total "
-              "commits, not 118")
-        check("69 headers / 69 sources" in audit3_text and
-              "66 headers / 66 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 69 headers / "
-              "69 sources, not 66")
+        check("120 total commits" in audit3_text and
+              "119 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 120 total "
+              "commits, not 119")
+        check("70 headers / 70 sources" in audit3_text and
+              "69 headers / 69 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 70 headers / "
+              "70 sources, not 69")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("119 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 119 local commits")
-        check("code sprint 38" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 38")
+        check("120 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 120 local commits")
+        check("code sprint 39" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 39")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-eight" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-eight sprints")
+        check("all thirty-nine" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-nine sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (119 total commits,
-    # 69 headers / 69 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (120 total commits,
+    # 70 headers / 70 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("119 total commits", "69 headers / 69 sources",
+        for pin in ("120 total commits", "70 headers / 70 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -12886,6 +12886,577 @@ def validate_collection_path_classes():
               "TODO (ECHO-CODE-38)")
 
 
+def validate_conversation_session_classes():
+    """Code sprint 39: the first C++ conversation session
+    (ECHO-CODE-39).
+
+    Checks the session (start by id through the
+    conversations_for gate, the line walk in table order, the
+    finish awarding through the game mode's award path, the
+    cancel, the expiry getter, the available list — reading
+    the Conversation rows of the generated collectibles table,
+    with no second generated table), the generated table
+    (parsed back field-for-field against the Python directors:
+    all 82 conversation rows — id, companion, states, expiry,
+    prompt, and all 246 lines in order), the wiring (the
+    session lives on the game mode, created in BeginPlay after
+    the award path; the HUD's session hook, current-line
+    getters, and the four forwarded events), the test hooks
+    (the available list matches the Python directors for a
+    sample save; a session walks its lines and its finish
+    awards), the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-39) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-conversation-session.md")
+    check(os.path.exists(doc), "missing conversation session doc %s" % doc)
+
+    # The new class: header, source, declarations.
+    ses_h = os.path.join(pub_dir, "EchoConversationSession.h")
+    ses_cpp = os.path.join(priv_dir, "EchoConversationSession.cpp")
+    data_cpp = os.path.join(priv_dir, "EchoCollectiblesData.cpp")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    award_h = os.path.join(pub_dir, "EchoCollectibleAward.h")
+    for path in (ses_h, ses_cpp):
+        check(os.path.exists(path),
+              "missing conversation session file %s" % path)
+    if os.path.exists(ses_h):
+        text = read_text(ses_h)
+        for name in ("class ECHO_API UEchoConversationSession",
+                     "EEchoConversationState",
+                     "FOnConversationStarted",
+                     "FOnConversationLine",
+                     "FOnConversationFinished",
+                     "FOnConversationCancelled",
+                     "Initialize", "IsBound", "GetGameMode",
+                     "StartConversation", "AdvanceConversation",
+                     "FinishConversation", "CancelConversation",
+                     "IsSessionOpen", "GetCurrentConversationId",
+                     "GetCurrentCompanion", "GetCurrentPrompt",
+                     "GetCurrentLineIndex", "GetTotalLines",
+                     "HasMoreLines", "GetCurrentLineSpeaker",
+                     "GetCurrentLineText",
+                     "GetAvailableConversations",
+                     "IsConversationAvailable",
+                     "IsConversationExpired",
+                     "OnConversationStarted", "OnConversationLine",
+                     "OnConversationFinished",
+                     "OnConversationCancelled",
+                     "CurrentSpec", "CurrentLineIndex",
+                     "CurrentLine", "SessionController",
+                     "TakePlayerInput", "RestorePlayerInput",
+                     "FindSaveGame", "GameMode"):
+            check(name in text,
+                  "EchoConversationSession.h must declare %s" % name)
+        # The line table is the Conversation rows of the
+        # generated collectibles table — no second generated
+        # table, so no second data header exists to check.
+        check("FEchoCollectibleSpec CurrentSpec" in text,
+              "EchoConversationSession.h must hold the "
+              "conversation's spec (a copy of the generated "
+              "table entry)")
+    if os.path.exists(ses_cpp):
+        text = read_text(ses_cpp)
+        # The session reads the generated table and requires a
+        # Conversation row.
+        check("FEchoCollectiblesData::FindCollectible" in text,
+              "EchoConversationSession.cpp must read the "
+              "conversation spec from the generated "
+              "collectibles table")
+        check("Spec->Type != EEchoCollectibleType::Conversation"
+              in text,
+              "EchoConversationSession.cpp must refuse a "
+              "non-conversation id")
+        # The start gate is the journal's availability rule
+        # (conversations_for), with the talked / state /
+        # expiry refusal reasons.
+        check("IsCollectibleAvailableNow(ConversationId)" in text,
+              "EchoConversationSession.cpp must gate the start "
+              "on the journal's IsCollectibleAvailableNow")
+        for reason in ("already talked", "is not available in state",
+                       "expired after state"):
+            check(reason in text,
+                  "EchoConversationSession.cpp must name the "
+                  "start refusal reason (%s)" % reason)
+        # A session already open is cancelled first.
+        check("CancelConversation();" in text,
+              "EchoConversationSession.cpp must cancel an open "
+              "session before starting another")
+        # No save, no session (the deliberate difference from
+        # the dialogue director).
+        check("no save is loaded" in text,
+              "EchoConversationSession.cpp must refuse to open "
+              "with no save loaded")
+        # The line walk: next index, the IsValidIndex guard,
+        # the broadcast with speaker + text + index + total.
+        check("CurrentLineIndex + 1" in text,
+              "EchoConversationSession.cpp must advance to the "
+              "next line index")
+        check("CurrentSpec.Lines.IsValidIndex(NextIndex)" in text,
+              "EchoConversationSession.cpp must guard the line "
+              "walk with IsValidIndex")
+        check("OnConversationLine.Broadcast(CurrentSpec."
+              "CollectibleId, CurrentLine.Speaker, "
+              "CurrentLine.Text, CurrentLineIndex, "
+              "CurrentSpec.Lines.Num())" in text,
+              "EchoConversationSession.cpp must broadcast each "
+              "line with speaker + text + index + total")
+        # The finish awards through the game mode's award path
+        # and closes; the session never writes Flags itself
+        # and never reports a beat (a conversation is not a
+        # campaign beat).
+        check("GameMode->AwardCollectible(FinishedId)" in text,
+              "EchoConversationSession.cpp must finish through "
+              "the game mode's AwardCollectible")
+        check("OnConversationFinished.Broadcast(FinishedId, "
+              "bAwarded)" in text,
+              "EchoConversationSession.cpp must broadcast the "
+              "finish with the award result")
+        check("Flags.Add" not in text,
+              "EchoConversationSession.cpp must never write "
+              "Flags itself — the award path is the only writer")
+        check("OnBeatCompleted(" not in text,
+              "EchoConversationSession.cpp must never report a "
+              "beat — a conversation is not a campaign beat")
+        # Input take / restore (the dialogue-director
+        # pattern).
+        for call in ("SetIgnoreMoveInput(true)",
+                     "SetIgnoreLookInput(true)",
+                     "SetIgnoreMoveInput(false)",
+                     "SetIgnoreLookInput(false)"):
+            check(call in text,
+                  "EchoConversationSession.cpp must %s" % call)
+        # The expiry getter compares the current state against
+        # the expiry on the enum values (the journal's shape).
+        check("static_cast<int32>(Save->TimelineState) > "
+              "static_cast<int32>(FEchoTimelineData::"
+              "StateFromString" in text,
+              "EchoConversationSession.cpp must compare the "
+              "current state against the expiry on the enum "
+              "values in IsConversationExpired")
+        # The available list walks the generated order and
+        # filters by type + the journal gate.
+        check("FEchoCollectiblesData::GetCollectibleOrder()" in text,
+              "EchoConversationSession.cpp must walk the "
+              "generated table order for the available list")
+        check("Spec->Type != EEchoCollectibleType::Conversation"
+              in text,
+              "EchoConversationSession.cpp must filter the "
+              "available list to Conversation rows")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        check("class UEchoConversationSession;" in text,
+              "EchoGameMode.h must forward-declare "
+              "UEchoConversationSession")
+        check("TObjectPtr<UEchoConversationSession> "
+              "ConversationSession" in text,
+              "EchoGameMode.h must hold the session as a "
+              "UPROPERTY TObjectPtr")
+        for name in ("GetConversationSession",
+                     "StartConversation(FName ConversationId)",
+                     "AdvanceConversation",
+                     "FinishConversation", "CancelConversation"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("EchoConversationSession.h" in text,
+              "EchoGameMode.cpp must include "
+              "EchoConversationSession.h")
+        check('NewObject<UEchoConversationSession>(this, '
+              'TEXT("ConversationSession"))' in text,
+              "EchoGameMode.cpp must create the session in "
+              "BeginPlay with the game mode as Outer")
+        check("ConversationSession->Initialize(this)" in text,
+              "EchoGameMode.cpp must bind the session to the "
+              "game mode in BeginPlay")
+        award_new = text.find(
+            "NewObject<UEchoCollectibleAward>")
+        session_new = text.find(
+            "NewObject<UEchoConversationSession>")
+        check(award_new >= 0 and session_new > award_new,
+              "EchoGameMode.cpp must create the session in "
+              "BeginPlay after the award path")
+        check("return ConversationSession;" in text,
+              "EchoGameMode.cpp must return the owned session "
+              "member from GetConversationSession, not build one")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("UEchoConversationSession",
+                     "GetConversationSession",
+                     "IsConversationOpen",
+                     "GetCurrentConversationId",
+                     "GetCurrentConversationCompanion",
+                     "GetCurrentConversationPrompt",
+                     "GetCurrentConversationLineIndex",
+                     "GetCurrentConversationTotalLines",
+                     "HasMoreConversationLines",
+                     "GetCurrentConversationLineSpeaker",
+                     "GetCurrentConversationLineText",
+                     "GetAvailableConversations",
+                     "IsConversationAvailable",
+                     "IsConversationExpired",
+                     "OnConversationStarted",
+                     "OnConversationLine",
+                     "OnConversationFinished",
+                     "OnConversationCancelled",
+                     "HandleConversationStarted",
+                     "HandleConversationLine",
+                     "HandleConversationFinished",
+                     "HandleConversationCancelled",
+                     "CachedConversationSession",
+                     "bBoundConversationSession",
+                     "LastConversationId",
+                     "LastConversationSpeaker",
+                     "LastConversationLineText"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("EchoConversationSession.h" in text,
+              "EchoHUD.cpp must include EchoConversationSession.h")
+        for name in ("OnConversationStarted.AddDynamic(this, "
+                     "&AEchoHUD::HandleConversationStarted)",
+                     "OnConversationLine.AddDynamic(this, "
+                     "&AEchoHUD::HandleConversationLine)",
+                     "OnConversationFinished.AddDynamic(this, "
+                     "&AEchoHUD::HandleConversationFinished)",
+                     "OnConversationCancelled.AddDynamic(this, "
+                     "&AEchoHUD::HandleConversationCancelled)"):
+            check(name in text,
+                  "EchoHUD.cpp must bind %s in BindWorldActors"
+                  % name)
+        _start = text.find("void AEchoHUD::HandleConversationLine")
+        check(_start >= 0,
+              "EchoHUD.cpp must keep HandleConversationLine")
+        if _start >= 0:
+            _end = text.find("\n}\n", _start)
+            _body = text[_start:_end if _end >= 0 else
+                         _start + 600]
+            check("OnConversationLine(ConversationId, Speaker, "
+                  "LineText, LineIndex, TotalLines);" in _body,
+                  "EchoHUD.cpp HandleConversationLine must "
+                  "forward OnConversationLine")
+            check("LastConversationLineText = LineText;" in _body,
+                  "EchoHUD.cpp HandleConversationLine must keep "
+                  "the last line text for the post-close getter")
+    if os.path.exists(award_h):
+        check("no C++ ConversationSession yet" not in
+              read_text(award_h),
+              "EchoCollectibleAward.h must not still say no C++ "
+              "ConversationSession exists")
+
+    # The generated table, parsed back field-for-field against
+    # the Python directors: all 82 conversation rows — id,
+    # companion, states, expiry, prompt (the title's
+    # "<companion> — <prompt>" form), and all 246 lines in
+    # order. The session reads this table; this check is the
+    # drift guard (a hand edit to the generated file fails
+    # here, and a Python change without a regeneration fails
+    # here too). The generated file is pure ASCII with \\u
+    # escapes for non-ASCII, so the escapes are decoded
+    # before comparing.
+    def _cpp_unescape(_s):
+        _out = []
+        _i = 0
+        while _i < len(_s):
+            _c = _s[_i]
+            if _c == "\\" and _i + 1 < len(_s):
+                _n = _s[_i + 1]
+                if _n == "n":
+                    _out.append("\n")
+                    _i += 2
+                elif _n == '"':
+                    _out.append('"')
+                    _i += 2
+                elif _n == "\\":
+                    _out.append("\\")
+                    _i += 2
+                elif _n == "u" and _i + 6 <= len(_s):
+                    _out.append(chr(int(_s[_i + 2:_i + 6], 16)))
+                    _i += 6
+                else:
+                    _out.append(_c)
+                    _i += 1
+            else:
+                _out.append(_c)
+                _i += 1
+        return "".join(_out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        from echo_kit import systems_deep as _SD5
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        _SD5.register()
+        from echo_kit import collectibles as _CX
+        from echo_kit import timeline as _TL
+
+        _expected = []  # (id, companion, map, states, expires,
+        # title, flag, lines) in CONVERSATIONS order
+        for _conv in _CX.CONVERSATIONS:
+            _cid, _comp, _map, _c, _states, _expires, _prompt, \
+                _lines = _conv
+            _expected.append((_cid, _comp, _map, list(_states),
+                              _expires,
+                              "%s — %s" % (_comp, _prompt),
+                              "talked_%s" % _cid,
+                              [(s, t) for s, t in _lines]))
+        check(len(_expected) == 82,
+              "conversations: the Python directors must hold 82 "
+              "conversations (got %d)" % len(_expected))
+        check(len({_e[0] for _e in _expected}) == 82,
+              "conversations: the ids must be unique")
+        _by_comp = {}
+        for _e in _expected:
+            _by_comp[_e[1]] = _by_comp.get(_e[1], 0) + 1
+        check(_by_comp == {"Dylan": 26, "Charlie": 22,
+                           "Ava": 20, "FAR leader": 14},
+              "conversations: by companion are %r, expected "
+              "Dylan 26 / Charlie 22 / Ava 20 / FAR leader 14"
+              % _by_comp)
+        _total_lines = sum(len(_e[7]) for _e in _expected)
+        check(_total_lines == 246,
+              "conversations: the total line count is %d, "
+              "expected 246" % _total_lines)
+        check(all(len(_e[7]) == 3 for _e in _expected),
+              "conversations: every conversation must have "
+              "exactly 3 lines")
+        check(all(_e[4] in _TL.STATES for _e in _expected),
+              "conversations: every expiry must be a known state")
+        check(all(any(_TL.ORDER.index(_s)
+                      > _TL.ORDER.index(_e[4])
+                      for _s in _e[3]) is False
+                  for _e in _expected),
+              "conversations: no conversation may be available "
+              "after its expiry")
+
+        _cpp = read_text(data_cpp) if os.path.exists(data_cpp) else ""
+        _text_pat = r'TEXT\("((?:[^"\\]|\\.)*)"\)'
+        _blocks = _cpp.split(
+            "\t{\n\t\tFEchoCollectibleSpec Spec;\n")[1:]
+        _gen = []
+        for _block in _blocks:
+            if "Collectibles.Add(Spec.CollectibleId, Spec);" \
+                    not in _block:
+                continue
+            _m = re.search(r'Spec\.CollectibleId = FName\('
+                           + _text_pat + r'\);', _block)
+            _typ = re.search(r'Spec\.Type = '
+                             r'EEchoCollectibleType::(\w+);', _block)
+            if not _m or not _typ:
+                continue
+            if _typ.group(1) != "Conversation":
+                continue
+            _title = re.search(r'Spec\.Title = FString\('
+                               + _text_pat + r'\);', _block)
+            _flag = re.search(r'Spec\.FoundFlag = FName\('
+                              + _text_pat + r'\);', _block)
+            _map = re.search(r'Spec\.Map = FName\('
+                             + _text_pat + r'\);', _block)
+            _states = re.findall(r'Spec\.VisibleStates\.Add\('
+                                 r'FName\(TEXT\("([^"]+)"\)\)\);',
+                                 _block)
+            _comp = re.search(r'Spec\.Companion = FName\('
+                              + _text_pat + r'\);', _block)
+            _exp = re.search(r'Spec\.ExpiresState = FName\('
+                             + _text_pat + r'\);', _block)
+            _speakers = re.findall(r'Line\.Speaker = FString\('
+                                   + _text_pat + r'\);', _block)
+            _texts = re.findall(r'Line\.Text = FString\('
+                                + _text_pat + r'\);', _block)
+            _gen.append((_cpp_unescape(_m.group(1)),
+                         _cpp_unescape(_comp.group(1))
+                         if _comp else "",
+                         _cpp_unescape(_map.group(1))
+                         if _map else "",
+                         list(_states),
+                         _exp.group(1) if _exp else "",
+                         _cpp_unescape(_title.group(1))
+                         if _title else "",
+                         _cpp_unescape(_flag.group(1))
+                         if _flag else "",
+                         [(_cpp_unescape(s), _cpp_unescape(t))
+                          for s, t in zip(_speakers, _texts)]))
+        check(len(_gen) == 82,
+              "conversations: the generated table must carry 82 "
+              "Conversation rows (got %d)" % len(_gen))
+        check([_g[0] for _g in _gen] ==
+              [_e[0] for _e in _expected],
+              "conversations: the generated table's conversation "
+              "ids must match the Python directors in "
+              "CONVERSATIONS order")
+        for _i, (_g, _e) in enumerate(zip(_gen, _expected)):
+            check(_g == _e,
+                  "conversations: row %d (%s) must match the "
+                  "Python directors field-for-field "
+                  "(companion / map / states / expiry / title / "
+                  "flag / lines)" % (_i, _e[0]))
+        # Spot line (pure ASCII, so the \\u escapes in the
+        # generated file cannot hide it).
+        check("My dad used to buy cigarettes here" in _cpp,
+              "conversations: the generated table must carry "
+              "the dylan_bodega first line")
+    except ImportError as exc:
+        check(False, "conversations: cannot import echo_kit for "
+              "the generated-table check (%s)" % exc)
+
+    # Test hook 1 — the session's available list matches the
+    # Python directors for a sample save. The sample save is
+    # the sprint-37 one (S3, chapter 13b, the same flags,
+    # completed beats = J9B.1a). The expected list is derived
+    # with the Python rule (conversations_for: state matches,
+    # not yet talked, state not past expiry); the C++ side is
+    # checked by source inspection above (the
+    # GetCollectibleOrder walk + the journal gate).
+    # Test hook 2 — a session walks its lines and its finish
+    # awards, simulated through the Python directors
+    # (open_conversation / next_line / done / finish); the C++
+    # side is checked by source inspection above (the
+    # IsValidIndex walk, the finish's AwardCollectible call,
+    # and the award path's own test hook — sprint 38 — which
+    # already proves finishing dylan_sewers awards on the
+    # sample save and finishing dylan_bodega again is
+    # refused).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import collectibles as _CX5
+        from echo_kit import game_state as _GS5
+        from echo_kit import timeline as _TL5
+        _flags = {"echo_echo_bodega_menu",
+                  "echo_echo_train_ticket",
+                  "echo_echo_paper_sheet", "ledger_S1",
+                  "journal_rivers_journal_1",
+                  "journal_rivers_journal_2",
+                  "note_historic_note_1",
+                  "note_anchor_note_a2", "fieldnote_market",
+                  "talked_dylan_bodega", "talked_charlie_wall",
+                  "trial1_complete", "anchor_a2_open",
+                  "anchor_a2_complete", "historic_h1_complete"}
+        _gs = _GS5.GameState()
+        _gs.timeline_sid = "S3"
+        _gs.flags = set(_flags)
+        _avail_s3 = [c[0] for c in _CX5.conversations_for(_gs)]
+        check("dylan_sewers" in _avail_s3,
+              "conversations: dylan_sewers must be available "
+              "on the S3 sample save")
+        check("dylan_bodega" not in _avail_s3,
+              "conversations: dylan_bodega must not be "
+              "available on the S3 sample save (already talked)")
+        check("hub3_talk_painter" not in _avail_s3,
+              "conversations: hub3_talk_painter must not be "
+              "available on the S3 sample save (S0-only)")
+        check(all(_TL5.ORDER.index("S3")
+                  <= _TL5.ORDER.index(
+                      next(c[5] for c in _CX5.CONVERSATIONS
+                           if c[0] == _cid))
+                  for _cid in _avail_s3),
+              "conversations: every S3-available conversation "
+              "must expire at S3 or later")
+        _gs1 = _GS5.GameState()
+        _gs1.timeline_sid = "S1"
+        _gs1.flags = set()
+        check([c[0] for c in _CX5.conversations_for(_gs1)] ==
+              ["dylan_bodega", "hl_conv_dylan_seam",
+               "hl_conv_ava_bodega", "d4_deli_sign",
+               "hb2_conv_dylan_ferry"],
+              "conversations: the S1 available list must be "
+              "[dylan_bodega, hl_conv_dylan_seam, "
+              "hl_conv_ava_bodega, d4_deli_sign, "
+              "hb2_conv_dylan_ferry]")
+        # Expiry, in Python terms: dylan_bodega expires after
+        # S1a, so S3 is past it; dylan_sewers is not expired
+        # at S3 (its award succeeds there — sprint 38).
+        _exp = {c[0]: c[5] for c in _CX5.CONVERSATIONS}
+        check(_TL5.ORDER.index("S3")
+              > _TL5.ORDER.index(_exp["dylan_bodega"]),
+              "conversations: dylan_bodega must be expired at S3")
+        check(_TL5.ORDER.index("S3")
+              <= _TL5.ORDER.index(_exp["dylan_sewers"]),
+              "conversations: dylan_sewers must not be expired "
+              "at S3")
+        _s = _CX5.open_conversation("dylan_bodega")
+        _lines = []
+        while True:
+            _line = _s.next_line()
+            if _line is None:
+                break
+            _lines.append(_line)
+        check(len(_lines) == 3 and _s.done(),
+              "conversations: dylan_bodega must play 3 lines")
+        check(_lines[0][0] == "Dylan",
+              "conversations: dylan_bodega first line is not Dylan")
+        check(_s.next_line() is None,
+              "conversations: next_line past the last line "
+              "must return None")
+        _s.finish(_gs1)
+        check("talked_dylan_bodega" in _gs1.flags,
+              "conversations: finishing dylan_bodega must "
+              "record talked_dylan_bodega")
+        check("dylan_bodega" not in
+              [c[0] for c in _CX5.conversations_for(_gs1)],
+              "conversations: dylan_bodega must leave the "
+              "available list after finishing")
+        check(_CX5.open_conversation("no_such_talk") is None,
+              "conversations: open_conversation must return "
+              "None for an unknown id")
+    except ImportError as exc:
+        check(False, "conversations: cannot import echo_kit for "
+              "the sample-save test hooks (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # dialogue-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-39", "82", "246",
+                     "dylan_bodega", "talked_dylan_bodega",
+                     "dylan_sewers", "hl_conv_dylan_seam",
+                     "StartConversation", "AdvanceConversation",
+                     "FinishConversation", "CancelConversation",
+                     "GetConversationSession",
+                     "IsConversationExpired",
+                     "GetAvailableConversations",
+                     "OnConversationLine", "OnConversationFinished",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-conversation-session.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-39" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-39 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-39) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-39)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-39)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-39)" not in read_text(doc),
+              "cpp-conversation-session.md must not still carry "
+              "TODO (ECHO-CODE-39)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -12929,6 +13500,7 @@ def main():
     validate_quest_journal_classes()
     validate_collectibles_journal_classes()
     validate_collection_path_classes()
+    validate_conversation_session_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

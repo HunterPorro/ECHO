@@ -15,6 +15,7 @@
 #include "EchoAnchorDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
+#include "EchoConversationSession.h"
 #include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
@@ -141,6 +142,26 @@ void AEchoHUD::BindWorldActors()
 			CachedDialogueDirector->OnDialogueResponse.AddDynamic(this, &AEchoHUD::HandleDialogueResponse);
 			bBoundDialogueDirector = true;
 			break;
+		}
+	}
+
+	// Conversation session: bind to the game mode's session.
+	// The session is a UObject on the game mode (created in
+	// its BeginPlay), not a placed actor, so there is no
+	// TActorIterator scan — the HUD reads it off the cached
+	// game mode and re-tries while null (BindWorldActors runs
+	// every tick until everything is bound), the same shape
+	// as the collectibles journal binding below.
+	if (!CachedConversationSession && !bBoundConversationSession)
+	{
+		if (UEchoConversationSession* Session = GetConversationSession())
+		{
+			CachedConversationSession = Session;
+			CachedConversationSession->OnConversationStarted.AddDynamic(this, &AEchoHUD::HandleConversationStarted);
+			CachedConversationSession->OnConversationLine.AddDynamic(this, &AEchoHUD::HandleConversationLine);
+			CachedConversationSession->OnConversationFinished.AddDynamic(this, &AEchoHUD::HandleConversationFinished);
+			CachedConversationSession->OnConversationCancelled.AddDynamic(this, &AEchoHUD::HandleConversationCancelled);
+			bBoundConversationSession = true;
 		}
 	}
 
@@ -573,6 +594,85 @@ TArray<FEchoDialogueChoice> AEchoHUD::GetAvailableChoices() const
 float AEchoHUD::GetDialogueSecondsLeft() const
 {
 	return CachedDialogueDirector ? CachedDialogueDirector->GetSecondsLeft() : -1.0f;
+}
+
+UEchoConversationSession* AEchoHUD::GetConversationSession() const
+{
+	return CachedGameMode ? CachedGameMode->GetConversationSession() : nullptr;
+}
+
+bool AEchoHUD::IsConversationOpen() const
+{
+	return CachedConversationSession ? CachedConversationSession->IsSessionOpen() : false;
+}
+
+FName AEchoHUD::GetCurrentConversationId() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetCurrentConversationId() : NAME_None;
+}
+
+FName AEchoHUD::GetCurrentConversationCompanion() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetCurrentCompanion() : NAME_None;
+}
+
+FString AEchoHUD::GetCurrentConversationPrompt() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetCurrentPrompt() : FString();
+}
+
+int32 AEchoHUD::GetCurrentConversationLineIndex() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetCurrentLineIndex() : -1;
+}
+
+int32 AEchoHUD::GetCurrentConversationTotalLines() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetTotalLines() : 0;
+}
+
+bool AEchoHUD::HasMoreConversationLines() const
+{
+	return CachedConversationSession ? CachedConversationSession->HasMoreLines() : false;
+}
+
+FString AEchoHUD::GetCurrentConversationLineSpeaker() const
+{
+	if (CachedConversationSession && CachedConversationSession->IsSessionOpen()
+		&& CachedConversationSession->GetCurrentLineIndex() >= 0)
+	{
+		return CachedConversationSession->GetCurrentLineSpeaker();
+	}
+	// After the session closes, the last line the HUD saw
+	// stays readable — the session itself clears its line on
+	// finish, the same reason the dialogue getters keep
+	// LastDialogueResponse.
+	return LastConversationSpeaker;
+}
+
+FString AEchoHUD::GetCurrentConversationLineText() const
+{
+	if (CachedConversationSession && CachedConversationSession->IsSessionOpen()
+		&& CachedConversationSession->GetCurrentLineIndex() >= 0)
+	{
+		return CachedConversationSession->GetCurrentLineText();
+	}
+	return LastConversationLineText;
+}
+
+TArray<FName> AEchoHUD::GetAvailableConversations() const
+{
+	return CachedConversationSession ? CachedConversationSession->GetAvailableConversations() : TArray<FName>();
+}
+
+bool AEchoHUD::IsConversationAvailable(FName ConversationId) const
+{
+	return CachedConversationSession ? CachedConversationSession->IsConversationAvailable(ConversationId) : false;
+}
+
+bool AEchoHUD::IsConversationExpired(FName ConversationId) const
+{
+	return CachedConversationSession ? CachedConversationSession->IsConversationExpired(ConversationId) : false;
 }
 
 bool AEchoHUD::IsQuestActive() const
@@ -1256,6 +1356,30 @@ void AEchoHUD::HandleDialogueResponse(FName BeatId, FString Speaker, FString Res
 	LastDialogueSpeaker = Speaker;
 	LastDialogueResponse = ResponseText;
 	OnDialogueResponse(BeatId, Speaker, ResponseText);
+}
+
+void AEchoHUD::HandleConversationStarted(FName ConversationId, FName Companion, FString DisplayTitle)
+{
+	LastConversationId = ConversationId;
+	OnConversationStarted(ConversationId, Companion, DisplayTitle);
+}
+
+void AEchoHUD::HandleConversationLine(FName ConversationId, FString Speaker, FString LineText, int32 LineIndex, int32 TotalLines)
+{
+	LastConversationId = ConversationId;
+	LastConversationSpeaker = Speaker;
+	LastConversationLineText = LineText;
+	OnConversationLine(ConversationId, Speaker, LineText, LineIndex, TotalLines);
+}
+
+void AEchoHUD::HandleConversationFinished(FName ConversationId, bool bAwarded)
+{
+	OnConversationFinished(ConversationId, bAwarded);
+}
+
+void AEchoHUD::HandleConversationCancelled(FName ConversationId)
+{
+	OnConversationCancelled(ConversationId);
 }
 
 void AEchoHUD::HandleQuestAccepted(FName QuestId)

@@ -62,11 +62,12 @@
 //     completion hook that calls this class is still a later
 //     step; today the interactable actor is the entry point.
 //   - the conversation walk itself (the lines, in order) —
-//     there is no C++ ConversationSession yet. Awarding a
-//     conversation IS its finish step: level code walks the
-//     lines (dialogue director / Blueprint) and calls
-//     AwardCollectible when the last line plays. The state +
-//     expiry gate here is the conversations_for rule.
+//     that is UEchoConversationSession (code sprint 39,
+//     ECHO-CODE-39), owned by the game mode like this class.
+//     Awarding a conversation IS its finish step: the session
+//     walks the lines and calls AwardCollectible when the
+//     player finishes. The state + expiry gate here is the
+//     conversations_for rule.
 //   - the scrip shop spend path (unchanged — no shop UI).
 //   - its own delegate. The found announcement is the
 //     journal's OnCollectibleFound, fired by

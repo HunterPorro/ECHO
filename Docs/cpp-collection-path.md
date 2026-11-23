@@ -18,8 +18,8 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 119 total commits (118 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 69 headers / 68
+**Current state:** 120 total commits (119 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 70 headers / 70
 sources. No gameplay counts changed (an award path + wiring
 sprint, not content): 1,072 beats (1,124 in data), 1,282 triggers,
 97 quests (57 hub + 40 historic), 634 quest beats, 287 quest
@@ -499,12 +499,13 @@ Check these first when UBT/UHT reports an error.
   sight visuals exist (sprints 6 / 14); wiring the hold's
   completion into `AwardCollectible` is the next
   interaction-component step, not this one.
-- The C++ conversation session (the walk-and-talk lines, in
-  order). Awarding a conversation IS its finish step, but
-  the lines themselves are still walked by level code /
-  Blueprint — there is no C++ `ConversationSession` that
-  opens a conversation, plays its lines, and calls the award
-  on the last one.
+- The C++ conversation session — BUILT in code sprint 39
+  (`Docs/cpp-conversation-session.md`): `UEchoConversationSession`
+  (owned by the game mode, created in `BeginPlay` right after the
+  award path) opens a conversation by id, walks its lines one at a
+  time through the HUD's subtitle path, and finishes through the
+  award path (`AwardCollectible`), which records `talked_<id>` and
+  fires the journal's found announcement.
 - The three orphan beat flags have no journal entries
   (`echo_chicago_photo` / `echo_medici_coin` /
   `echo_archimedes_mirror`). Whether the photograph, the

@@ -745,6 +745,35 @@ chapter gate is not met, and never rewrites a fixed point.
   thirty-eight, `echo_validate.py`'s build-guide pins 118 -> 119 /
   sprint 37 -> 38, `cpp_validate.py`'s audit live-count checks
   118 -> 119 / 66 -> 69 / 68). See `Docs/cpp-collection-path.md`.
+- ECHO-CODE-39: (done in code sprint 39) the first C++ conversation
+  session: `UEchoConversationSession` (owned by the game mode,
+  created in `BeginPlay` right after the award path) starts a
+  conversation by id through the `conversations_for` gate (state
+  matches, not yet talked, state not past expiry — read through the
+  journal's `IsCollectibleAvailableNow`), walks its lines one at a
+  time (speaker + text per line, broadcast as `OnConversationLine`
+  through the HUD's subtitle path — the dialogue-response shape),
+  and finishes through the game mode's `AwardCollectible` (the
+  `talked_<id>` flag, then the journal's found announcement) — no
+  beat is reported (a conversation is not a campaign beat), no VO
+  or ducking (`audio.py` has none for conversations), input is
+  ignored while open (the dialogue-director pattern); no second
+  generated table — the lines are the Conversation rows of the
+  generated collectibles table (82 conversations / 246 lines, 3
+  each), read through `FindCollectible` with a `Type ==
+  Conversation` requirement. The game mode gains
+  `GetConversationSession()` / `StartConversation()` /
+  `AdvanceConversation()` / `FinishConversation()` /
+  `CancelConversation()`; the HUD gains the session hook, the
+  current-line getters, `GetAvailableConversations()`,
+  `IsConversationAvailable()` / `IsConversationExpired()`, and
+  four forwarded events. The stale pins refreshed (audit 3's +
+  audit 4's docs 119 -> 120 commits / 69 -> 70 headers / 70
+  sources / 138 -> 140 C++ files, the build guide 119 -> 120
+  commits / sprint 38 -> 39, the Grok handoff thirty-eight ->
+  thirty-nine, `echo_validate.py`'s build-guide pins 119 -> 120 /
+  sprint 38 -> 39, `cpp_validate.py`'s audit live-count checks
+  119 -> 120 / 69 -> 70). See `Docs/cpp-conversation-session.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
