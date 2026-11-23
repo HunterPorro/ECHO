@@ -5765,6 +5765,728 @@ def validate_historic_director_classes():
               "cpp-historic-director.md must not still carry "
               "TODO (ECHO-CODE-26)")
 
+def validate_trials_director_classes():
+    """Code sprint 27: the first C++ trials director (ECHO-CODE-27).
+
+    Checks the director (enter gate / beat-order rule / choice
+    record with the save-the-child-or-the-building flags /
+    fail-state retry with the +5 headache cost / beat report /
+    re-entrancy guard / completion DETECTION from CompletedBeats
+    with the flag written HERE (there is no quest link — the
+    quest director never touches a trial) / live trial progress
+    on the save), the generated 7-trial / 169-beat / 68-choice-
+    effect / 8-fail-state table (parsed back from the generated
+    .cpp and compared field-for-field against the Python
+    directors: every trial's chapter / map / entry state /
+    play-as / return chapter / map / state / open flag /
+    complete flag / detour / shift beat / ripple / seconds /
+    headache / difficulty, every beat's id / name / objective /
+    trigger / mechanic / on_start / on_done / script ref /
+    checkpoint / reads_flags / checklist, every choice's tag /
+    flag / followup, and every fail state's fail / retry /
+    consequence / cost), the wiring (game mode StartTrial /
+    GetTrialsDirector, OnBeatCompleted forwarding every
+    completed beat to NotifyBeatCompleted after the historic
+    director, HUD binding + progress getters + events), the
+    trial-completion test hook (a trial whose beats are all
+    complete sets trialN_complete through the trials director,
+    never QuestsDone — simulated in Python, and the C++ split
+    checked by source inspection), the doc, and the
+    closed-ticket check (no TODO (ECHO-CODE-27) in Source or
+    the new doc). The pairing / own-header-first / TODO-ticket
+    / absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-trials-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_trials_data.py")
+    check(os.path.exists(doc), "missing trials director doc %s" % doc)
+    check(os.path.exists(gen), "missing trials data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_TRIALS = 7",
+                    "EXPECTED_BEATS = 169",
+                    "EXPECTED_CHOICE_EFFECTS = 68",
+                    "EXPECTED_FAIL_STATES = 8",
+                    "EXPECTED_CHECKLIST_BEATS = 7",
+                    "EXPECTED_CHECKLIST_ITEMS = 18"):
+            check(pin in text,
+                  "gen_trials_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_trials_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("CHAPTER_FOR_TRIAL", "TRIAL_NAMES",
+                     "TRIAL_FLAGS", "HANDOFFS", "TONE_ONLY_BEATS",
+                     "FULL_LADDER"):
+            check(name in text,
+                  "gen_trials_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoTrialsDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoTrialsDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoTrialsData.h")
+    data_cpp = os.path.join(priv_dir, "EchoTrialsData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing trials file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoTrialsDirector",
+                     "EnterTrial", "LeaveTrial", "AdvanceBeat",
+                     "RecordTrialChoice", "NotifyBeatCompleted",
+                     "FailBeat", "IsTrialKnown", "GetTrialIds",
+                     "GetActiveTrialId", "GetCurrentBeat",
+                     "GetCurrentBeatObjective", "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetActiveTrialName", "GetTrialName",
+                     "GetChapterForTrial", "GetTrialForChapter",
+                     "GetTrialMap", "GetTrialPlayAs",
+                     "GetTrialBeatCount", "GetTrialProgress",
+                     "GetCompletedBeatCount", "IsTrialComplete",
+                     "IsTrialOpen", "GetAvailableTrials",
+                     "GetCompletedTrials", "GetChoiceTags",
+                     "GetChoiceFlag", "GetChoiceFollowup",
+                     "GetBeatFailText", "GetBeatFailRetryBeat",
+                     "GetBeatFailConsequence",
+                     "GetBeatFailHeadacheCost",
+                     "GetBeatCheckpointLocation",
+                     "GetBeatCheckpointYaw", "GetBeatReadsFlags",
+                     "GetBeatChecklistTriggers",
+                     "GetBeatChecklistLabels", "GetShiftBeatId",
+                     "GetShiftRippleFrom", "GetShiftRippleTo",
+                     "GetShiftSeconds", "GetShiftHeadacheCost",
+                     "GetTrialHardPart", "GetTrialSkill",
+                     "GetTrialRetryFrom", "GetTrialWorstCaseResume",
+                     "GetTrialRetryCost", "GetReturnChapter",
+                     "GetReturnMap", "GetReturnState",
+                     "GetDetourChapter", "GetDetourMap",
+                     "GetDetourFromBeat",
+                     "FOnTrialStarted", "FOnTrialBeatCompleted",
+                     "FOnTrialCompleted", "FOnTrialChoiceMade",
+                     "FOnTrialBeatFailed", "FOnTrialsProgressChanged",
+                     "FinishTrial", "AdvanceBeatInternal",
+                     "ResumeStartedTrial", "BroadcastProgressChanged",
+                     "ReportBeatCompleted", "bReportingBeat",
+                     "GetBeatIndexFromSave",
+                     "UpdateTrialProgressOnSave"):
+            check(name in text,
+                  "EchoTrialsDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoTrialBeatSpec",
+                     "struct FEchoTrialDifficulty",
+                     "struct FEchoTrialFailState",
+                     "struct FEchoTrialChoiceEffect",
+                     "struct FEchoTrialSpec",
+                     "struct FEchoTrialsData",
+                     "GetTrials", "GetTrialOrder", "FindTrial",
+                     "FindTrialForBeat", "GetChapterForTrial",
+                     "GetTrialForChapter", "IsBeatOfTrial",
+                     "GetChoiceEffects", "FindChoiceEffect",
+                     "GetChoiceTags", "GetFailStates",
+                     "FindFailState", "GetArrivalBeatId",
+                     "GetCompletionBeatId", "FindBeat"):
+            check(name in text,
+                  "EchoTrialsData.h must declare %s" % name)
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ("FEchoTimelineData::GetStateIndex(Save->TimelineState)",
+                 "EnterTrial must read the live timeline state index for the entry gate"),
+                ("LiveIndex < EntryIndex",
+                 "EnterTrial must refuse when the live state is behind the trial's entry state"),
+                ("Save->Flags.Add(Spec->OpenFlag)",
+                 "EnterTrial must write the trial's open flag directly on the save (trial flags are not anchors)"),
+                ("Save->Flags.Add(TEXT(\"trials_2_3_open\"))",
+                 "AdvanceBeatInternal must set the detour flag when B12 completes"),
+                ("OnTrialBeatCompleted.Broadcast(ActiveTrialId, BeatId)",
+                 "AdvanceBeatInternal must broadcast OnTrialBeatCompleted"),
+                ("OnTrialCompleted.Broadcast(Spec.TrialId, Spec.ChapterId, Spec.ReturnChapter, Spec.ReturnMap)",
+                 "FinishTrial must broadcast OnTrialCompleted with the return chapter and map"),
+                ("OnTrialChoiceMade.Broadcast(BeatId, Tag, Effect->Flag, Effect->Followup)",
+                 "RecordTrialChoice must broadcast OnTrialChoiceMade with the flag and followup"),
+                ("OnTrialBeatFailed.Broadcast(BeatId, FailState->RetryFrom, FailState->Consequence)",
+                 "FailBeat must broadcast OnTrialBeatFailed with the retry beat and consequence"),
+                ("Save->AddHeadache(FailState->HeadacheCost)",
+                 "FailBeat must apply the fail's headache cost to the save"),
+                ("if (bReportingBeat)",
+                 "NotifyBeatCompleted must skip the nested notification while this director is reporting"),
+                ("ReportBeatCompleted(BeatId)",
+                 "AdvanceBeatInternal must report the beat to the game mode on the report path"),
+                ("GetBeatIndexFromSave(*Spec) < 0",
+                 "IsTrialComplete / the finish check must derive completion from CompletedBeats (next_beat is None)"),
+                ("Save->Flags.Add(Spec.CompleteFlag)",
+                 "FinishTrial must write the completion flag itself (there is no quest link)"),
+                ("Save->Flags.Add(Effect->Flag)",
+                 "RecordTrialChoice must set the choice's flag on the save"),
+                ("UpdateTrialProgressOnSave(Save)",
+                 "AdvanceBeatInternal must write the live trial progress after every beat completion"),
+                ("Save->TrialProgress.Add(TrialId, Count)",
+                 "UpdateTrialProgressOnSave must write the live counts into the save's TrialProgress map"),
+                ("IsBeatOfTrial(TrialId, BeatId)",
+                 "the live progress must use the save converter's prefix rule (Trial 1 base beats only)"),
+                ("ResumeStartedTrial()",
+                 "BeginPlay must resume the first started-but-unfinished trial")):
+            check(snippet in text,
+                  "EchoTrialsDirector.cpp must carry %s: %s" % (snippet, why))
+        # The split, enforced: this director never calls
+        # StartQuest and never touches QuestsDone (there is no
+        # quest link — zero overlap between the quest-stage
+        # beats and the trial beats), never jumps to a map and
+        # never sets the chapter (the return shift is level
+        # code's job), and never marks an anchor open (trial
+        # flags are not anchors).
+        check("StartQuest" not in text,
+              "EchoTrialsDirector.cpp must never call StartQuest (no trial beat is a quest stage beat)")
+        check("QuestsDone" not in text,
+              "EchoTrialsDirector.cpp must never touch QuestsDone (there is no quest link)")
+        check("JumpToAnchor" not in text,
+              "EchoTrialsDirector.cpp must never call JumpToAnchor (the manager owns the jump)")
+        check("SetChapter" not in text,
+              "EchoTrialsDirector.cpp must never set the chapter (the return shift is level code's job)")
+        check("MarkAnchorOpen" not in text,
+              "EchoTrialsDirector.cpp must never call MarkAnchorOpen (trial flags are not anchors)")
+
+    # The wiring: game mode finder + entry point + the beat
+    # forward, HUD binding + progress getters + events.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartTrial", "GetTrialsDirector",
+                     "class AEchoTrialsDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        for snippet, why in (
+                ("#include \"EchoTrialsDirector.h\"",
+                 "EchoGameMode.cpp must include the trials director header"),
+                ("It->EnterTrial(TrialId)",
+                 "StartTrial must enter the trial on the placed director"),
+                ("TrialsDirector->NotifyBeatCompleted(BeatId)",
+                 "OnBeatCompleted must forward every completed beat to the trials director"),
+                ("TActorIterator<AEchoTrialsDirector>",
+                 "GetTrialsDirector must use the TActorIterator finder pattern")):
+            check(snippet in text,
+                  "EchoGameMode.cpp must carry %s: %s" % (snippet, why))
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetTrialsDirector",
+                     "GetTrialsProgressTrialId",
+                     "GetTrialsProgressTrialName",
+                     "GetTrialsProgressBeatText",
+                     "GetTrialsProgressStageText",
+                     "GetTrialsProgressCompletedBeats",
+                     "GetTrialsProgressTotalBeats",
+                     "OnTrialStarted", "OnTrialBeatCompleted",
+                     "OnTrialCompleted", "OnTrialChoiceMade",
+                     "OnTrialBeatFailed", "OnTrialsProgressChanged",
+                     "HandleTrialStarted",
+                     "HandleTrialBeatCompleted",
+                     "HandleTrialCompleted", "HandleTrialChoiceMade",
+                     "HandleTrialBeatFailed",
+                     "HandleTrialsProgressChanged",
+                     "CachedTrialsDirector",
+                     "bBoundTrialsDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for snippet, why in (
+                ("#include \"EchoTrialsDirector.h\"",
+                 "EchoHUD.cpp must include the trials director header"),
+                ("CachedTrialsDirector->OnTrialStarted.AddDynamic",
+                 "BindWorldActors must bind the trials director's trial-started event"),
+                ("CachedTrialsDirector->OnTrialsProgressChanged.AddDynamic",
+                 "BindWorldActors must bind the trials director's progress event"),
+                ("GetCurrentBeatProgressText()",
+                 "GetTrialsProgressBeatText must read the director's progress text"),
+                ("GetActiveTrialName()",
+                 "GetTrialsProgressTrialName must read the director's trial name")):
+            check(snippet in text,
+                  "EchoHUD.cpp must carry %s: %s" % (snippet, why))
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per trial, one sub-block per beat, one
+    # block per choice effect, one block per fail state; the
+    # \u escapes are decoded first) and every field is
+    # compared against the live Python tables: every trial's
+    # chapter / map / entry state / play-as / return chapter /
+    # map / state / open flag / complete flag / extra flags /
+    # detour / shift beat / ripple / seconds / headache /
+    # difficulty, every beat's id / name / objective / trigger /
+    # mechanic / on_start / on_done / script ref / checkpoint /
+    # reads_flags / checklist, every choice's tag / flag /
+    # followup, and every fail state's fail / retry /
+    # consequence / cost.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import trial1_beats as _T1B
+        from echo_kit import trials_beats as _TB
+        from echo_kit import dialogue as _DLG
+        from echo_kit import game_state as _GS
+        from echo_kit import state_diffs as _SD
+        from echo_kit import timeline_runtime as _TR
+        from echo_kit import trials_difficulty as _TD
+        from echo_kit import settings as _ST
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_trials_data import (CHAPTER_FOR_TRIAL as _CFT,
+                                     TRIAL_NAMES as _NAMES,
+                                     TRIAL_FLAGS as _FLAGS,
+                                     HANDOFFS as _HANDOFFS,
+                                     TONE_ONLY_BEATS as _TONE_ONLY)
+        check(_TD.CHAPTER_FOR_TRIAL == _CFT,
+              "trials: trials_difficulty.CHAPTER_FOR_TRIAL drifted from the generator's copy")
+        check(not _TD.validate_trials_difficulty(),
+              "trials: validate_trials_difficulty() must pass (%s)"
+              % _TD.validate_trials_difficulty())
+        _ladder_steps = {(s[0], s[1]) for s in _SD.FULL_LADDER}
+        _trials = {}
+        for _trial in ("T1", "T2", "T3", "T4", "T5", "T6", "T7"):
+            _chapter = _CFT[_trial]
+            _map, _entry = _GS.CHAPTER_MAP[_chapter]
+            if _trial == "T1":
+                _beats_src = _T1B.BEATS
+                _who = "Rivers (+Tyler, John)"
+                _detour = _GS.TRIAL1_TO_TRIALS2
+            else:
+                _beats_src = _TB.chapter_beats(_chapter)
+                _map2, _sid, _who = _TB.CHAPTERS[_chapter]
+                check(_map2 == _map and _sid == _entry,
+                      "trials: trial %s map/entry mismatch: trials_beats %r vs CHAPTER_MAP %r"
+                      % (_trial, (_map2, _sid), (_map, _entry)))
+                _detour = None
+            _handoff = _HANDOFFS[_trial]
+            _shift = [b for b in _beats_src
+                      if b["mechanic"].startswith("shift")
+                      or b["mechanic"].startswith("SHIFT")]
+            check(len(_shift) == 1,
+                  "trials: trial %s must have exactly one shift beat, found %d"
+                  % (_trial, len(_shift)))
+            _shift = _shift[0] if _shift else None
+            _trials[_trial] = {
+                "chapter": _chapter, "name": _NAMES[_trial],
+                "map": _map, "entry": _entry, "who": _who,
+                "return_chapter": _handoff["to_chapter"],
+                "return_map": _handoff["to_map"],
+                "return_state": _handoff["to_state"],
+                "open_flag": _FLAGS[_trial][0],
+                "complete_flag": _FLAGS[_trial][1],
+                "extra_flags": list(_FLAGS[_trial][2]),
+                "detour_chapter": _detour["to_chapter"] if _detour else "",
+                "detour_map": _detour["to_map"] if _detour else "",
+                "detour_from_beat": _detour["from_beat"] if _detour else "",
+                "shift_beat": _shift["id"] if _shift else None,
+                "shift_from": _entry,
+                "shift_to": _handoff["to_state"],
+                "shift_seconds": (float(_ST.T1_SHIFT_FRAMES) / float(_ST.FPS)
+                                  if _trial == "T1" else float(_TR.RIPPLE_SECONDS)),
+                "shift_headache": float(_TR.RIPPLE_HEADACHE),
+                "difficulty": _TD.DIFFICULTY[_trial],
+                "beats": _beats_src,
+                "handoff": _handoff,
+            }
+        check(len(_trials) == 7,
+              "trials: expected 7 live trials, found %d" % len(_trials))
+        _total = sum(len(v["beats"]) for v in _trials.values())
+        check(_total == 169,
+              "trials: expected 169 live beats, found %d" % _total)
+        _is_trial_beat = lambda _bid: (
+            re.match(r"^T[1-7]B\.", _bid) is not None
+            or re.match(r"^B\d+[a-z]?$", _bid) is not None)
+        _choices = {}
+        for (_bid, _tag), _fx in _DLG.CHOICE_EFFECTS.items():
+            if _is_trial_beat(_bid):
+                _choices[(_bid, _tag)] = _fx
+        check(len(_choices) == 68,
+              "trials: expected 68 live choice effects, found %d"
+              % len(_choices))
+        check(len(_TB.FAIL_STATES) == 8,
+              "trials: expected 8 live fail states, found %d"
+              % len(_TB.FAIL_STATES))
+        _dialogue_beats = sorted(
+            b["id"] for v in _trials.values() for b in v["beats"]
+            if b["mechanic"].startswith("dialogue"))
+        _choice_beats = sorted({bid for (bid, _tag) in _choices})
+        check(sorted(set(_dialogue_beats) - set(_choice_beats)) == sorted(_TONE_ONLY),
+              "trials: dialogue beats without choice entries changed: %s"
+              % sorted(set(_dialogue_beats) - set(_choice_beats)))
+        check(len(_TB.DIALOGUE.get("T4B.4", [])) == 3,
+              "trials: T4B.4 must offer 3 dialogue options (got %d)"
+              % len(_TB.DIALOGUE.get("T4B.4", [])))
+        _checklist_beats = sum(
+            1 for v in _trials.values() for b in v["beats"]
+            if _TB.CHECKLIST.get(b["id"]))
+        _checklist_items = sum(
+            len(_TB.CHECKLIST.get(b["id"], []))
+            for v in _trials.values() for b in v["beats"])
+        check(_checklist_beats == 7,
+              "trials: expected 7 live checklist beats, found %d"
+              % _checklist_beats)
+        check(_checklist_items == 18,
+              "trials: expected 18 live checklist items, found %d"
+              % _checklist_items)
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fnum(_field, _src):
+                _mm = re.search(_field + r' = ([0-9.eE+-]+)f;', _src)
+                return float(_mm.group(1)) if _mm else None
+
+            def _fstate(_field, _src):
+                _mm = re.search(_field + r' = ETimelineState::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _fvec(_field, _src):
+                _mm = re.search(_field + r' = FVector\(([^)]+)\);', _src)
+                if not _mm:
+                    return None
+                return tuple(float(_v) for _v in _mm.group(1).split(","))
+
+            def _fadds(_field, _src):
+                return re.findall(_field + r'\.Add\(FName\(TEXT\("([^"]*)"\)\)\);', _src)
+
+            def _fadds_str(_field, _src):
+                return [_unescape(_v) for _v in re.findall(
+                    _field + r'\.Add\(FString\(TEXT\("((?:\\.|[^"\\])*)"\)\)\);', _src)]
+
+            _tblocks = _cpp.split("\t\tTrial.TrialId = FName(TEXT(\"")
+            check(len(_tblocks) - 1 == 7,
+                  "trials: the generated table holds %d trials, expected 7"
+                  % (len(_tblocks) - 1))
+            _seen_trials = set()
+            _seen_beats = set()
+            _cpp_checklist_beats = 0
+            _cpp_checklist_items = 0
+            for _block in _tblocks[1:]:
+                _trial = _block.split('"));', 1)[0]
+                _seen_trials.add(_trial)
+                if _trial not in _trials:
+                    check(False, "trials: generated trial %s is not a Python trial" % _trial)
+                    continue
+                _exp = _trials[_trial]
+                check(_fname(r"Trial\.ChapterId", _block) == _exp["chapter"]
+                      and _fstr(r"Trial\.Name", _block) == _exp["name"]
+                      and _fname(r"Trial\.Map", _block) == _exp["map"]
+                      and _fstate(r"Trial\.EntryState", _block) == _exp["entry"]
+                      and _fstr(r"Trial\.PlayAs", _block) == _exp["who"]
+                      and _fname(r"Trial\.ReturnChapter", _block) == _exp["return_chapter"]
+                      and _fname(r"Trial\.ReturnMap", _block) == _exp["return_map"]
+                      and _fstate(r"Trial\.ReturnState", _block) == _exp["return_state"],
+                      "trials: generated trial %s chapter/name/map/entry/play-as/return mismatch" % _trial)
+                _open = _fname(r"Trial\.OpenFlag", _block)
+                check((_open == _exp["open_flag"])
+                      or (_open == "NAME_None" and not _exp["open_flag"]),
+                      "trials: generated trial %s open flag mismatch (got %r, expected %r)"
+                      % (_trial, _open, _exp["open_flag"]))
+                check(_fname(r"Trial\.CompleteFlag", _block) == _exp["complete_flag"],
+                      "trials: generated trial %s complete flag mismatch" % _trial)
+                check(_fadds(r"Trial\.ExtraCompleteFlags", _block) == _exp["extra_flags"],
+                      "trials: generated trial %s extra complete flags mismatch" % _trial)
+                _det_ch = _fname(r"Trial\.DetourChapter", _block)
+                _det_map = _fname(r"Trial\.DetourMap", _block)
+                _det_beat = _fname(r"Trial\.DetourFromBeat", _block)
+                check(((_det_ch == _exp["detour_chapter"])
+                       or (_det_ch == "NAME_None" and not _exp["detour_chapter"]))
+                      and ((_det_map == _exp["detour_map"])
+                           or (_det_map == "NAME_None" and not _exp["detour_map"]))
+                      and ((_det_beat == _exp["detour_from_beat"])
+                           or (_det_beat == "NAME_None" and not _exp["detour_from_beat"])),
+                      "trials: generated trial %s detour mismatch" % _trial)
+                check(_fname(r"Trial\.ShiftBeatId", _block) == _exp["shift_beat"],
+                      "trials: generated trial %s shift beat mismatch" % _trial)
+                check(_fstate(r"Trial\.ShiftFrom", _block) == _exp["shift_from"]
+                      and _fstate(r"Trial\.ShiftTo", _block) == _exp["shift_to"],
+                      "trials: generated trial %s shift ripple mismatch" % _trial)
+                check((_exp["shift_from"], _exp["shift_to"]) in _ladder_steps,
+                      "trials: trial %s shift %s -> %s is not a FULL_LADDER step"
+                      % (_trial, _exp["shift_from"], _exp["shift_to"]))
+                _secs = _fnum(r"Trial\.ShiftSeconds", _block)
+                check(_secs is not None and abs(_secs - _exp["shift_seconds"]) < 0.001,
+                      "trials: generated trial %s shift seconds mismatch (got %r, expected %r)"
+                      % (_trial, _secs, _exp["shift_seconds"]))
+                _ache = _fnum(r"Trial\.ShiftHeadacheCost", _block)
+                check(_ache is not None and abs(_ache - _exp["shift_headache"]) < 0.001,
+                      "trials: generated trial %s shift headache mismatch" % _trial)
+                _diff = _exp["difficulty"]
+                check(_fstr(r"Trial\.Difficulty\.HardPart", _block) == _diff["hard_part"]
+                      and _fstr(r"Trial\.Difficulty\.Skill", _block) == _diff["skill"]
+                      and _fname(r"Trial\.Difficulty\.RetryFrom", _block) == _diff["retry_from"]
+                      and _fname(r"Trial\.Difficulty\.WorstCaseResume", _block) == _diff["worst_case_resume"]
+                      and _fstr(r"Trial\.Difficulty\.RetryCost", _block) == _diff["retry_cost"],
+                      "trials: generated trial %s difficulty mismatch" % _trial)
+                check(_exp["handoff"]["from_beat"] in [b["id"] for b in _exp["beats"]],
+                      "trials: trial %s handoff from_beat %s is not in its chain"
+                      % (_trial, _exp["handoff"]["from_beat"]))
+                _bblocks = _block.split("\t\t\tBeat.BeatId = FName(TEXT(\"")
+                check(len(_bblocks) - 1 == len(_exp["beats"]),
+                      "trials: generated trial %s holds %d beats, expected %d"
+                      % (_trial, len(_bblocks) - 1, len(_exp["beats"])))
+                for _bb, _eb in zip(_bblocks[1:], _exp["beats"]):
+                    _bid = _bb.split('"));', 1)[0]
+                    _seen_beats.add(_bid)
+                    check(_bid == _eb["id"],
+                          "trials: generated beat %s out of order (expected %s in %s)"
+                          % (_bid, _eb["id"], _trial))
+                    _cp = _eb.get("checkpoint", (0.0, 0.0, 0.0, 0))
+                    _loc = _fvec(r"Beat\.CheckpointLocation", _bb)
+                    _yaw = _fnum(r"Beat\.CheckpointYaw", _bb)
+                    check(_fstr(r"Beat\.Name", _bb) == _eb["name"]
+                          and _fstr(r"Beat\.Objective", _bb) == _eb["objective"]
+                          and _fname(r"Beat\.Trigger", _bb) == _eb["trigger"]
+                          and _fstr(r"Beat\.Mechanic", _bb) == _eb["mechanic"]
+                          and _fstr(r"Beat\.OnStart", _bb) == (_eb.get("on_start") or "")
+                          and _fstr(r"Beat\.OnDone", _bb) == (_eb.get("on_done") or "")
+                          and _fstr(r"Beat\.ScriptRef", _bb) == (_eb.get("script") or "")
+                          and _loc is not None
+                          and all(abs(_a - _b) < 0.001 for _a, _b in zip(_loc, _cp[:3]))
+                          and _yaw is not None and abs(_yaw - float(_cp[3])) < 0.001,
+                          "trials: generated beat %s field/checkpoint mismatch" % _bid)
+                    _exp_reads = list(_eb.get("reads_flags", ()))
+                    check(_fadds(r"Beat\.ReadsFlags", _bb) == _exp_reads,
+                          "trials: generated beat %s reads_flags mismatch (got %r, expected %r)"
+                          % (_bid, _fadds(r"Beat\.ReadsFlags", _bb), _exp_reads))
+                    _exp_check = _TB.CHECKLIST.get(_bid, []) if _trial != "T1" else []
+                    _got_trigs = _fadds(r"Beat\.ChecklistTriggers", _bb)
+                    _got_labels = _fadds_str(r"Beat\.ChecklistLabels", _bb)
+                    check(_got_trigs == [_t for _t, _l in _exp_check]
+                          and _got_labels == [_l for _t, _l in _exp_check],
+                          "trials: generated beat %s checklist mismatch" % _bid)
+                    if _got_trigs:
+                        _cpp_checklist_beats += 1
+                        _cpp_checklist_items += len(_got_trigs)
+            check(_seen_trials == set(_trials),
+                  "trials: the generated table is missing trials: %s"
+                  % sorted(set(_trials) - _seen_trials))
+            _all_ids = [b["id"] for v in _trials.values() for b in v["beats"]]
+            check(_seen_beats == set(_all_ids),
+                  "trials: the generated table is missing beats: %s"
+                  % sorted(set(_all_ids) - _seen_beats))
+            check(_cpp_checklist_beats == 7,
+                  "trials: the generated table holds %d checklist beats, expected 7"
+                  % _cpp_checklist_beats)
+            check(_cpp_checklist_items == 18,
+                  "trials: the generated table holds %d checklist items, expected 18"
+                  % _cpp_checklist_items)
+            _chblocks = _cpp.split("\t\tChoice.BeatId = FName(TEXT(\"")
+            check(len(_chblocks) - 1 == 68,
+                  "trials: the generated table holds %d choice effects, expected 68"
+                  % (len(_chblocks) - 1))
+            _seen_choices = set()
+            for _block in _chblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _tag = _fname(r"Choice\.Tag", _block)
+                _flag = _fname(r"Choice\.Flag", _block)
+                _follow = _fstr(r"Choice\.Followup", _block)
+                _seen_choices.add((_bid, _tag))
+                if (_bid, _tag) not in _choices:
+                    check(False, "trials: generated choice (%s, %s) is not a Python choice"
+                          % (_bid, _tag))
+                    continue
+                _exp = _choices[(_bid, _tag)]
+                _exp_flag = _exp.get("flag", "") or None
+                check((_flag if _flag != "NAME_None" else None) in (None, _exp_flag) and
+                      (_flag == _exp_flag or (_flag == "NAME_None" and not _exp_flag)),
+                      "trials: generated choice (%s, %s) flag mismatch (got %r, expected %r)"
+                      % (_bid, _tag, _flag, _exp_flag))
+                check(_follow == _exp.get("followup", ""),
+                      "trials: generated choice (%s, %s) followup mismatch" % (_bid, _tag))
+            check(_seen_choices == set(_choices),
+                  "trials: the generated table is missing choices: %s"
+                  % sorted(set(_choices) - _seen_choices))
+            _fblocks = _cpp.split("\t\tState.BeatId = FName(TEXT(\"")
+            check(len(_fblocks) - 1 == 8,
+                  "trials: the generated table holds %d fail states, expected 8"
+                  % (len(_fblocks) - 1))
+            _seen_fails = set()
+            for _block in _fblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen_fails.add(_bid)
+                _exp = _TB.FAIL_STATES.get(_bid)
+                if _exp is None:
+                    check(False, "trials: generated fail state %s is not a Python fail state" % _bid)
+                    continue
+                check(_fstr(r"State\.Fail", _block) == _exp["fail"]
+                      and _fname(r"State\.RetryFrom", _block) == _exp["retry_from"]
+                      and _fstr(r"State\.Consequence", _block) == _exp["consequence"],
+                      "trials: generated fail state %s field mismatch" % _bid)
+                _cost = _fnum(r"State\.HeadacheCost", _block)
+                check(_cost is not None and abs(_cost - 5.0) < 0.001,
+                      "trials: generated fail state %s headache cost must be 5.0 (got %r)"
+                      % (_bid, _cost))
+            check(_seen_fails == set(_TB.FAIL_STATES),
+                  "trials: the generated table is missing fail states: %s"
+                  % sorted(set(_TB.FAIL_STATES) - _seen_fails))
+            _order_fn = re.search(
+                r'GetTrialOrder\(\)\s*\{(.*?)\n\}', _cpp, re.S)
+            _got_order = (re.findall(r'FName\(TEXT\("(T\d)"\)\)',
+                                     _order_fn.group(1)) if _order_fn else [])
+            check(_got_order == ["T%d" % _n for _n in range(1, 8)],
+                  "trials: the generated trial order must be T1..T7 (got %r)"
+                  % _got_order)
+    except ImportError as exc:
+        check(False, "trials: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a trial completion is detected from
+    # CompletedBeats only. Simulated in Python (complete every
+    # T2 beat; next_beat is None; the handoff sets
+    # trial2_complete + chapter 6c + state S1a; T2B.6
+    # save_child sets saved_child_1978; the trial-progress rule
+    # counts T1 at 12 max vs T2 at all 30), and checked in C++
+    # by source inspection (IsTrialComplete reads
+    # CompletedBeats, never the flag; FinishTrial writes the
+    # flag; the director never calls StartQuest and never
+    # touches QuestsDone). Plus the known Python discrepancy:
+    # trials_runtime._advance_chapter still writes
+    # trial_tN_complete while the handoffs write
+    # trialN_complete — the C++ mirrors the handoff form, and
+    # this check pins the discrepancy so a silent fix on either
+    # side is noticed.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import trials_beats as _TB2
+        from echo_kit import trial1_beats as _T1B2
+        from echo_kit import dialogue as _DLG2
+        from echo_kit import game_state as _GS2
+        from echo_kit import save_convert as _SC2
+        _gs = _GS2.GameState()
+        _done = set()
+        for _b in _TB2.chapter_beats("6b"):
+            _gs.complete_beat(_b["id"])
+            _done.add(_b["id"])
+        check(_TB2.next_beat("6b", _done) is None,
+              "trials: next_beat must be None once every T2 beat is complete")
+        _gs.handoff_trials2_to_trials3()
+        check("trial2_complete" in _gs.flags,
+              "trials: the T2 handoff must set trial2_complete")
+        check(_gs.chapter == "6c",
+              "trials: the T2 handoff must return to chapter 6c (got %r)" % _gs.chapter)
+        check(_gs.timeline_sid == "S1a",
+              "trials: the T2 handoff must return to state S1a (got %r)" % _gs.timeline_sid)
+        check("trial2_complete" == "trial%d_complete" % 2,
+              "trials: the completion flag for T2 must be trial2_complete")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("T2B.6", "save_child"), {})
+        check(_fx.get("flag") == "saved_child_1978",
+              "trials: T2B.6 save_child must set saved_child_1978")
+        _fx = _DLG2.CHOICE_EFFECTS.get(("T2B.6", "save_building"), {})
+        check(_fx.get("flag") == "saved_building_1978",
+              "trials: T2B.6 save_building must set saved_building_1978")
+        _t1_ids = [b["id"] for b in _T1B2.BEATS]
+        _t2_ids = [b["id"] for b in _TB2.chapter_beats("6b")]
+        _progress = _SC2.derive_trial_progress(set(_t1_ids) | set(_t2_ids))
+        check(_progress["T1"] == 12,
+              "trials: trial progress must count T1 at 12 max (got %d)" % _progress["T1"])
+        check(_progress["T2"] == 30,
+              "trials: trial progress must count every T2 beat (got %d)" % _progress["T2"])
+        _runtime = read_text(os.path.join(
+            REPO_ROOT, "Content", "Python", "echo_kit", "trials_runtime.py"))
+        check('"trial_%s_complete" % cur.lower()' in _runtime,
+              "trials: trials_runtime.py is expected to still write trial_tN_complete "
+              "(the known discrepancy — the C++ mirrors the handoff form trialN_complete; "
+              "if the runtime is fixed, update the doc and this check)")
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("Save->Flags.Add(Spec.CompleteFlag)" in _text,
+                  "trials: FinishTrial must write the completion flag itself")
+            check("GetBeatIndexFromSave(*Spec) < 0" in _text,
+                  "trials: IsTrialComplete must derive completion from CompletedBeats")
+            check("StartQuest" not in _text,
+                  "trials: EchoTrialsDirector.cpp must not call StartQuest")
+            check("QuestsDone" not in _text,
+                  "trials: EchoTrialsDirector.cpp must not touch QuestsDone")
+    except ImportError as exc:
+        check(False, "trials: cannot import echo_kit for the completion check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # quest / historic-director split, and the not-yet-in-C++
+    # list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-27", "7", "169", "68", "8",
+                     "EnterTrial", "AdvanceBeat",
+                     "RecordTrialChoice", "FailBeat",
+                     "NotifyBeatCompleted", "saved_child_1978",
+                     "saved_building_1978", "trial2_complete",
+                     "IsTrialComplete", "GetCurrentBeatProgressText",
+                     "GetTrialsDirector", "StartTrial",
+                     "OnTrialsProgressChanged",
+                     "GetTrialsProgressTrialName",
+                     "GetTrialsProgressBeatText",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-trials-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-27) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-27)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-27)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-27)" not in read_text(doc),
+              "cpp-trials-director.md must not still carry "
+              "TODO (ECHO-CODE-27)")
+
 def main():
     validate_uproject()
     validate_targets()
@@ -5796,6 +6518,7 @@ def main():
     validate_quest_director_classes()
     validate_anchor_director_classes()
     validate_historic_director_classes()
+    validate_trials_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

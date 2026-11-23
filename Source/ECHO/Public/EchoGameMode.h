@@ -45,6 +45,7 @@ class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
 class AEchoQuestDirector;
 class AEchoHistoricDirector;
+class AEchoTrialsDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
 class UEchoFailStateListener;
@@ -322,6 +323,29 @@ public:
 	// + current beat text + counts).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Historic")
 	AEchoHistoricDirector* GetHistoricDirector();
+
+	// -- Trials (ECHO-CODE-27) -------------------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed trials director in the world and enters the
+	// trial on it. False when no director is placed (the level
+	// never placed one) or the trial cannot be entered (unknown
+	// id, already complete, or the current timeline state is
+	// behind the trial's entry state) — the log says which.
+	// Entering a trial accepts NO quest — the data gives no
+	// quest link (no trial beat is a quest stage beat), so this
+	// director never calls StartQuest. The jump to the trial's
+	// map is NOT done here: level code calls TravelToAnchor
+	// first.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Trials")
+	bool StartTrial(FName TrialId);
+
+	// The placed trials director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// trial walk (EnterTrial / AdvanceBeat / RecordTrialChoice /
+	// FailBeat) and to read the progress (trial name + current
+	// beat text + counts).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Trials")
+	AEchoTrialsDirector* GetTrialsDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

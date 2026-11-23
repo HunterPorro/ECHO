@@ -66,6 +66,15 @@
 //     counts and fires OnHistoricProgressChanged whenever the
 //     progress moves (chapter entered / left, beat completed,
 //     choice made), plus the chapter / beat / choice events.
+//   - the trials progress (code sprint 27): the trials
+//     director's active trial (trial name + current beat text
+//     + completed / total beat counts), so the WBP_HUD
+//     trials-progress panel can show it. The layout is the
+//     designer's; this class only hands over the strings and
+//     counts and fires OnTrialsProgressChanged whenever the
+//     progress moves (trial entered / left, beat completed,
+//     choice made, beat failed), plus the trial / beat /
+//     choice / fail events.
 //   - cinematic started / finished / skipped: so the widget can
 //     hide the gameplay HUD while a sequence plays.
 //
@@ -100,6 +109,7 @@ class AEchoEncounterDirector;
 class AEchoGameMode;
 class AEchoQuestDirector;
 class AEchoHistoricDirector;
+class AEchoTrialsDirector;
 class UEchoFailStateListener;
 class UEchoInteractionComponent;
 class UUserWidget;
@@ -374,6 +384,48 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetHistoricProgressTotalBeats() const;
 
+	// -- Trials progress (code sprint 27) --------------------------------
+	// The placed trials director, or nullptr when the level
+	// placed none. The widget calls EnterTrial / AdvanceBeat /
+	// RecordTrialChoice / FailBeat on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoTrialsDirector* GetTrialsDirector() const { return CachedTrialsDirector; }
+
+	// The active trial, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetTrialsProgressTrialId() const;
+
+	// The active trial's display name ("The Fire of '78"), or
+	// empty when no trial is active. The WBP_HUD
+	// trials-progress panel shows this with the beat text
+	// below it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetTrialsProgressTrialName() const;
+
+	// "Beat 3 of 30 — Rooftop Chase": the active trial's
+	// current beat line, or empty when no trial is active.
+	// This is the progress line — the layout (where it sits,
+	// the font) is the designer's WBP_HUD step, this is only
+	// the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetTrialsProgressBeatText() const;
+
+	// The active trial's current beat objective, or empty
+	// when no trial is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetTrialsProgressStageText() const;
+
+	// How many of the active trial's beats are complete, and
+	// how many the trial has (0 when no trial is active).
+	// The completed count counts every beat of the chain
+	// (including Trial 1's suffixed beats) — the HUD count,
+	// not the TrialProgress save rule.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetTrialsProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetTrialsProgressTotalBeats() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -555,6 +607,44 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
+	// -- Trials progress events (code sprint 27) ------------------------
+	// Fired when a trial is entered: the trial id. The widget
+	// reads the trial name and beat text off the getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialStarted(FName TrialId);
+
+	// Fired when a trial beat completes: the trial and the
+	// beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialBeatCompleted(FName TrialId, FName BeatId);
+
+	// Fired when a trial's last beat completes: the trial, its
+	// chapter, the return chapter, and the return map.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialCompleted(FName TrialId, FName ChapterId, FName ReturnChapter, FName ReturnMap);
+
+	// Fired when a trial choice is recorded: the beat, the tag,
+	// the flag set, and the follow-up line. The widget shows
+	// the follow-up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired when a trial beat fails: the beat, the retry beat
+	// (always the beat itself), and the world reaction. The
+	// widget shows the reaction; the beat stays current, so
+	// the player retries it.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialBeatFailed(FName BeatId, FName RetryBeat, FString Consequence);
+
+	// Fired whenever the trials progress changes (trial
+	// entered / left, beat completed, choice made, beat
+	// failed): the active trial (NAME_None when none is
+	// active), the current beat's 0-based index (-1 when
+	// none), and the trial's beat count. The widget re-reads
+	// the progress getters on this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -657,6 +747,24 @@ protected:
 	void HandleHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
 	UFUNCTION()
+	void HandleTrialStarted(FName TrialId);
+
+	UFUNCTION()
+	void HandleTrialBeatCompleted(FName TrialId, FName BeatId);
+
+	UFUNCTION()
+	void HandleTrialCompleted(FName TrialId, FName ChapterId, FName ReturnChapter, FName ReturnMap);
+
+	UFUNCTION()
+	void HandleTrialChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleTrialBeatFailed(FName BeatId, FName RetryBeat, FString Consequence);
+
+	UFUNCTION()
+	void HandleTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -696,6 +804,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoHistoricDirector> CachedHistoricDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoTrialsDirector> CachedTrialsDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -732,6 +843,7 @@ protected:
 	bool bBoundQuestDirector = false;
 	bool bBoundAnchorDirector = false;
 	bool bBoundHistoricDirector = false;
+	bool bBoundTrialsDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

@@ -17,6 +17,7 @@
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
 #include "EchoSetPieceDirector.h"
+#include "EchoTrialsDirector.h"
 #include "TimeTravelManager.h"
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
@@ -279,6 +280,37 @@ AEchoHistoricDirector* AEchoGameMode::GetHistoricDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartTrial(FName TrialId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoTrialsDirector> It(World); It; ++It)
+	{
+		return It->EnterTrial(TrialId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no trials director is placed in the level — cannot enter trial '%s'."),
+		*TrialId.ToString());
+	return false;
+}
+
+AEchoTrialsDirector* AEchoGameMode::GetTrialsDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoTrialsDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -460,6 +492,20 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	if (AEchoHistoricDirector* HistoricDirector = GetHistoricDirector())
 	{
 		HistoricDirector->NotifyBeatCompleted(BeatId);
+	}
+	// A trial beat completed by another director advances the
+	// trial (ECHO-CODE-27): the placed trials director picks
+	// it up through NotifyBeatCompleted — which advances
+	// WITHOUT re-reporting the beat (it is already marked), so
+	// this cannot loop. No director placed, or the beat belongs
+	// to no trial, is a silent no-op there. The historic
+	// director above runs first, so the order stays uniform
+	// across directors (quest -> historic -> trials); a trial
+	// beat is a no-op in the first two, and there is no quest
+	// link for it to disturb.
+	if (AEchoTrialsDirector* TrialsDirector = GetTrialsDirector())
+	{
+		TrialsDirector->NotifyBeatCompleted(BeatId);
 	}
 }
 

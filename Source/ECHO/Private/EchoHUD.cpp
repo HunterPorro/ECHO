@@ -17,6 +17,7 @@
 #include "EchoInteractionComponent.h"
 #include "EchoQuestDirector.h"
 #include "EchoHistoricDirector.h"
+#include "EchoTrialsDirector.h"
 #include "EchoSaveGame.h"
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
@@ -179,6 +180,23 @@ void AEchoHUD::BindWorldActors()
 			CachedHistoricDirector->OnHistoricChoiceMade.AddDynamic(this, &AEchoHUD::HandleHistoricChoiceMade);
 			CachedHistoricDirector->OnHistoricProgressChanged.AddDynamic(this, &AEchoHUD::HandleHistoricProgressChanged);
 			bBoundHistoricDirector = true;
+			break;
+		}
+	}
+
+	// Trials director: bind to the first placed one.
+	if (!CachedTrialsDirector && !bBoundTrialsDirector)
+	{
+		for (TActorIterator<AEchoTrialsDirector> It(World); It; ++It)
+		{
+			CachedTrialsDirector = *It;
+			CachedTrialsDirector->OnTrialStarted.AddDynamic(this, &AEchoHUD::HandleTrialStarted);
+			CachedTrialsDirector->OnTrialBeatCompleted.AddDynamic(this, &AEchoHUD::HandleTrialBeatCompleted);
+			CachedTrialsDirector->OnTrialCompleted.AddDynamic(this, &AEchoHUD::HandleTrialCompleted);
+			CachedTrialsDirector->OnTrialChoiceMade.AddDynamic(this, &AEchoHUD::HandleTrialChoiceMade);
+			CachedTrialsDirector->OnTrialBeatFailed.AddDynamic(this, &AEchoHUD::HandleTrialBeatFailed);
+			CachedTrialsDirector->OnTrialsProgressChanged.AddDynamic(this, &AEchoHUD::HandleTrialsProgressChanged);
+			bBoundTrialsDirector = true;
 			break;
 		}
 	}
@@ -545,6 +563,46 @@ int32 AEchoHUD::GetHistoricProgressTotalBeats() const
 	return CachedHistoricDirector->GetChapterBeatCount(CachedHistoricDirector->GetActiveChapterId());
 }
 
+// -- Trials progress (code sprint 27) -----------------------------------
+
+FName AEchoHUD::GetTrialsProgressTrialId() const
+{
+	return CachedTrialsDirector ? CachedTrialsDirector->GetActiveTrialId() : NAME_None;
+}
+
+FString AEchoHUD::GetTrialsProgressTrialName() const
+{
+	return CachedTrialsDirector ? CachedTrialsDirector->GetActiveTrialName() : FString();
+}
+
+FString AEchoHUD::GetTrialsProgressBeatText() const
+{
+	return CachedTrialsDirector ? CachedTrialsDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetTrialsProgressStageText() const
+{
+	return CachedTrialsDirector ? CachedTrialsDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetTrialsProgressCompletedBeats() const
+{
+	if (!CachedTrialsDirector)
+	{
+		return 0;
+	}
+	return CachedTrialsDirector->GetCompletedBeatCount(CachedTrialsDirector->GetActiveTrialId());
+}
+
+int32 AEchoHUD::GetTrialsProgressTotalBeats() const
+{
+	if (!CachedTrialsDirector)
+	{
+		return 0;
+	}
+	return CachedTrialsDirector->GetTrialBeatCount(CachedTrialsDirector->GetActiveTrialId());
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -697,6 +755,36 @@ void AEchoHUD::HandleHistoricChoiceMade(FName BeatId, FName Tag, FName Flag, FSt
 void AEchoHUD::HandleHistoricProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
 {
 	OnHistoricProgressChanged(ChapterId, BeatIndex, BeatCount);
+}
+
+void AEchoHUD::HandleTrialStarted(FName TrialId)
+{
+	OnTrialStarted(TrialId);
+}
+
+void AEchoHUD::HandleTrialBeatCompleted(FName TrialId, FName BeatId)
+{
+	OnTrialBeatCompleted(TrialId, BeatId);
+}
+
+void AEchoHUD::HandleTrialCompleted(FName TrialId, FName ChapterId, FName ReturnChapter, FName ReturnMap)
+{
+	OnTrialCompleted(TrialId, ChapterId, ReturnChapter, ReturnMap);
+}
+
+void AEchoHUD::HandleTrialChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnTrialChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleTrialBeatFailed(FName BeatId, FName RetryBeat, FString Consequence)
+{
+	OnTrialBeatFailed(BeatId, RetryBeat, Consequence);
+}
+
+void AEchoHUD::HandleTrialsProgressChanged(FName TrialId, int32 BeatIndex, int32 BeatCount)
+{
+	OnTrialsProgressChanged(TrialId, BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

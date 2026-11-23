@@ -449,6 +449,34 @@ chapter gate is not met, and never rewrites a fixed point.
   the quest director, and the HUD gains the historic-progress
   binding, getters, and forwarded events),
   see `Docs/cpp-historic-director.md`.
+- ECHO-CODE-27: (done in code sprint 27) the first C++ trials
+  director (`AEchoTrialsDirector`: enter / leave / advance /
+  choice / fail / notify from the generated table of all 7
+  trials / 169 beats / 68 choice effects / 8 fail states,
+  parsed back and checked field-for-field against the Python
+  directors; the trial walk derives the current beat from the
+  save's `CompletedBeats`, so no new save field; the entry
+  gate is the live timeline state at or ahead of the trial's
+  entry state; the T2B.6 choice is save the child
+  (`saved_child_1978`) vs save the building
+  (`saved_building_1978`) — WHICH, not whether; fail states
+  are a retry, never a death (+5 headache, beat stays
+  current); completion is DETECTED from `CompletedBeats` and
+  the `trialN_complete` flag is written HERE — there is no
+  quest link (zero overlap between the 634 quest-stage beats
+  and the 169 trial beats), so the director never calls
+  `StartQuest` and never touches `QuestsDone`, enforced by
+  source inspection; the live trial progress is written to the
+  save's `TrialProgress` map after every beat (Trial 1 counts
+  only its 12 base beats); Trial 1's B12 completion sets
+  `trials_2_3_open` (the detour flag); the shift beat's
+  timeline move and the return shift stay the time-travel
+  manager's / level code's job; the game mode gains
+  `StartTrial` / `GetTrialsDirector` and forwards every
+  completed beat to `NotifyBeatCompleted` after the historic
+  director, and the HUD gains the trials-progress binding,
+  getters, and forwarded events),
+  see `Docs/cpp-trials-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
