@@ -39,6 +39,7 @@
 #include "EchoGameMode.generated.h"
 
 class AEchoCharacter;
+class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
@@ -298,6 +299,18 @@ public:
 	// read the tracker (quest name + current stage text).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	AEchoQuestDirector* GetQuestDirector();
+
+	// -- Anchors (ECHO-CODE-25) -------------------------------------------
+	// The placed anchor director, or nullptr when the level
+	// placed none. Level code and the HUD use this to read anchor
+	// state (availability, travelled flags, micro-ripples) and
+	// to drive the anchor lifecycle (MarkAnchorOpen /
+	// MarkAnchorComplete / NotifyAnchorArrived /
+	// ApplyMicroRipple). The time-travel manager consults it
+	// directly for availability — the game mode is not in that
+	// path; this finder is the entry point for everything else.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Anchor")
+	AEchoAnchorDirector* GetAnchorDirector();
 
 	// The placed set-piece director, or nullptr when the level
 	// placed none. Level code uses this to drive the four state

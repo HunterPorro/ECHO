@@ -49,6 +49,15 @@
 //     strings and fires OnQuestTrackerChanged whenever the
 //     tracked quest or its stage changes (accepted, stage
 //     advanced, completed, erased, failed).
+//   - the anchor list (code sprint 25): the anchor director's
+//     known anchors (all 54, in ANCHORS order) with their
+//     display name / date and travelled state, so the WBP_HUD
+//     anchor-list panel can show them. The layout is the
+//     designer's; this class only hands over the ids and the
+//     travelled / available state and fires OnAnchorListChanged
+//     whenever the list changes (a jump landed, the field rig
+//     unlocked), plus OnMicroRippleApplied and OnAnchorArrived
+//     for the effect and arrival lines.
 //   - cinematic started / finished / skipped: so the widget can
 //     hide the gameplay HUD while a sequence plays.
 //
@@ -76,6 +85,7 @@
 #include "EchoHUD.generated.h"
 
 class AEchoCharacter;
+class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
 class AEchoEncounterDirector;
@@ -269,6 +279,53 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FString GetQuestTrackerStageText() const;
 
+	// -- Anchor list (code sprint 25) ---------------------------------
+	// The placed anchor director, or nullptr when the level
+	// placed none. The widget calls MarkAnchorOpen /
+	// MarkAnchorComplete / NotifyAnchorArrived /
+	// ApplyMicroRipple on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoAnchorDirector* GetAnchorDirector() const { return CachedAnchorDirector; }
+
+	// All 54 anchor ids, in time_travel.py ANCHORS order
+	// (A1..A11, R1..R3, H1..H40) — the order the WBP_HUD anchor
+	// list shows them in. Empty when no director is placed
+	// (the list itself is data, but the travelled state it
+	// shows needs the director — without one there is nothing
+	// to list).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FName> GetKnownAnchors() const;
+
+	// Anchors Josh can travel to right now (the director's
+	// available list). Empty when no director is placed.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FName> GetAvailableAnchors() const;
+
+	// Anchors the save has travelled to, in anchor order.
+	// Empty when no director is placed.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FName> GetTravelledAnchors() const;
+
+	// True when the save carries the travelled_<anchor> flag.
+	// False when no director is placed.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsAnchorTravelled(FName AnchorId) const;
+
+	// True when the anchor is known and available right now.
+	// False when no director is placed.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsAnchorAvailable(FName AnchorId) const;
+
+	// The anchor's display name ("2010, the bodega robbery
+	// day") and date ("Jan 22, 2010"), from FEchoAnchorData —
+	// the table, not the director, so a row can be named even
+	// before any director is placed. Empty for an unknown id.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetAnchorDisplayName(FName AnchorId) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetAnchorDisplayDate(FName AnchorId) const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -398,6 +455,26 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnQuestTrackerChanged(FName QuestId, FString QuestName, FString StageText);
 
+	// -- Anchor list events (code sprint 25) --------------------------
+	// Fired whenever the anchor list changes (a jump landed, the
+	// field rig unlocked, an anchor opened / completed). The
+	// widget re-reads GetKnownAnchors / GetAvailableAnchors /
+	// GetTravelledAnchors on this — the list itself is data,
+	// not an event payload.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorListChanged();
+
+	// Fired when a micro-ripple lands: the anchor, the act, the
+	// flag set, and the present-state effect text. The widget
+	// shows the effect line.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnMicroRippleApplied(FName AnchorId, FName Act, FName Flag, FString Effect);
+
+	// Fired when the player arrives in an anchor map: the anchor
+	// and its arrival beat. The widget shows the arrival line.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnAnchorArrived(FName AnchorId, FName ArrivalBeat);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -476,6 +553,15 @@ protected:
 	void HandleQuestFailed(FName QuestId, FString Reason);
 
 	UFUNCTION()
+	void HandleAnchorListChanged();
+
+	UFUNCTION()
+	void HandleMicroRippleApplied(FName AnchorId, FName Act, FName Flag, FString Effect);
+
+	UFUNCTION()
+	void HandleAnchorArrived(FName AnchorId, FName ArrivalBeat);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -508,6 +594,9 @@ protected:
 
 	UPROPERTY()
 	TObjectPtr<AEchoQuestDirector> CachedQuestDirector = nullptr;
+
+	UPROPERTY()
+	TObjectPtr<AEchoAnchorDirector> CachedAnchorDirector = nullptr;
 
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
@@ -543,6 +632,7 @@ protected:
 	bool bBoundCinematicDirector = false;
 	bool bBoundDialogueDirector = false;
 	bool bBoundQuestDirector = false;
+	bool bBoundAnchorDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

@@ -1196,8 +1196,11 @@ def validate_anchor_jump_classes():
                   "TimeTravelManager.cpp must implement %s" % name)
         check("AddHeadache(HeadachePerJump)" in text,
               "TimeTravelManager.cpp must add HeadachePerJump on a jump")
-        check("AddHeadache(ParadoxHeadache)" in text,
-              "TimeTravelManager.cpp must add ParadoxHeadache on a snap-back")
+        check("AddHeadache(ParadoxHeadache)" in text or
+              "AddHeadache(Director ? Director->ParadoxHeadache : ParadoxHeadache)" in text,
+              "TimeTravelManager.cpp must add ParadoxHeadache on a snap-back "
+              "(sprint 25: the director's ParadoxHeadache when one is placed, "
+              "the manager's own as the fallback)")
         check("ErasedLog" not in text.split("JumpToAnchor")[1].split("TouchFixedPoint")[0]
               if "JumpToAnchor" in text and "TouchFixedPoint" in text else True,
               "JumpToAnchor must not write erased quests (a jump is a side visit)")
@@ -4782,6 +4785,474 @@ def validate_quest_director_classes():
               "TODO (ECHO-CODE-24)")
 
 
+def validate_anchor_director_classes():
+    """Code sprint 25: the first C++ anchor director (ECHO-CODE-25).
+
+    Checks the director (availability / travelled flags / field
+    rig / handoff open-complete flags / fixed-point check, cost,
+    and message / micro-ripple apply with the already-done path
+    / beat -> ripple and beat -> fixed-point lookups / arrival
+    beat report through the game mode, never from the jump), the
+    generated 57-ripple / 48-beat-effect / 54-arrival-beat table
+    (parsed back from the generated .cpp and compared
+    field-for-field against the Python directors: every ripple's
+    anchor / act / flag / effect, every beat effect's ripple
+    and fixed point, every arrival beat against its Python BEATS
+    list, and the anchor order against ANCHORS order), the wiring
+    (the time-travel manager consults the director for
+    availability, the A5 lock, the fixed-point check, and the
+    paradox cost, with its own identical fallback when no
+    director is placed; game mode GetAnchorDirector; HUD binding
+    + list getters + events), the availability test hook (the
+    availability rules simulated in Python, and the C++ side
+    carrying the same rig chapters, J17.4 lock, and travelled
+    flag), the jump-to-unknown-anchor test hook (Python raises,
+    C++ refuses cleanly), the doc, and the closed-ticket check
+    (no TODO (ECHO-CODE-25) in Source or the new doc). The
+    pairing / own-header-first / TODO-ticket / absolute-path
+    checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-anchor-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_anchor_director_data.py")
+    check(os.path.exists(doc), "missing anchor director doc %s" % doc)
+    check(os.path.exists(gen), "missing anchor director data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_RIPPLES = 57",
+                    "EXPECTED_BEAT_EFFECTS = 48",
+                    "EXPECTED_ARRIVAL_BEATS = 54"):
+            check(pin in text,
+                  "gen_anchor_director_data.py must pin %s" % pin)
+        check("_D4.register()" in text,
+              "gen_anchor_director_data.py must call deepen4.register() first "
+              "(the 8 deepen4 ripples live in the register() merge)")
+        check("ARRIVAL_BEATS" in text and '"A1": "B01"' in text
+              and '"A5": "J18.1"' in text,
+              "gen_anchor_director_data.py must carry the arrival-beat map "
+              "(A1 -> B01, A5 -> J18.1 are the exceptions to <anchor>B.1)")
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoAnchorDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoAnchorDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoAnchorDirectorData.h")
+    data_cpp = os.path.join(priv_dir, "EchoAnchorDirectorData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing anchor file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoAnchorDirector",
+                     "IsTravelUnlocked", "HasFieldRig",
+                     "UnlockFieldRig", "GetAvailableAnchors",
+                     "GetKnownAnchors", "IsAnchorKnown",
+                     "IsAnchorAvailable", "HasTravelled",
+                     "GetTravelledAnchors",
+                     "GetUntravelledAvailableAnchors",
+                     "MarkAnchorOpen", "MarkAnchorComplete",
+                     "IsAnchorOpen", "IsAnchorComplete",
+                     "GetReturnChapter", "GetReturnMap",
+                     "IsFixedPoint", "GetFixedPoints",
+                     "ParadoxHeadache", "GetFixedPointMessage",
+                     "HasMicroRipple", "GetMicroRippleFlag",
+                     "GetMicroRippleEffect", "GetMicroRippleActs",
+                     "ApplyMicroRipple", "GetMicroRippleMessage",
+                     "GetBeatMicroRippleAnchor",
+                     "GetBeatMicroRippleAct", "GetBeatFixedPoint",
+                     "GetArrivalBeat", "NotifyAnchorArrived",
+                     "HandleAnchorJumped", "FindSaveGame",
+                     "ReportBeatCompleted", "GetHandoffFlag",
+                     "IsHandoffAnchor", "FOnAnchorOpened",
+                     "FOnAnchorCompleted", "FOnAnchorArrived",
+                     "FOnMicroRippleApplied",
+                     "FOnAnchorListChanged"):
+            check(name in text,
+                  "EchoAnchorDirector.h must declare %s" % name)
+        check("travelled_%s" not in text,
+              "EchoAnchorDirector.h must not hard-code the travelled flag "
+              "(it lives in the .cpp, next to the other flag builders)")
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoMicroRippleSpec",
+                     "struct FEchoAnchorBeatEffect",
+                     "struct FEchoAnchorDirectorData",
+                     "GetMicroRipples", "FindMicroRipple",
+                     "GetRipplesForAnchor", "GetBeatEffects",
+                     "FindBeatEffect", "GetArrivalBeats",
+                     "FindArrivalBeat", "GetAnchorOrder"):
+            check(name in text,
+                  "EchoAnchorDirectorData.h must declare %s" % name)
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ('FString::Printf(TEXT("travelled_%s")',
+                 "HasTravelled must build the travelled_<anchor> flag (time_travel.py jump)"),
+                ('TEXT("field_rig")',
+                 "IsTravelUnlocked / UnlockFieldRig must use the field_rig flag"),
+                ('TEXT("13b"), TEXT("13c"), TEXT("14"), TEXT("15")',
+                 "IsTravelUnlocked must copy the rig chapter list verbatim (travel_unlocked)"),
+                ('FName(TEXT("J17.4"))',
+                 "GetAvailableAnchors must lock A5 until the J17.4 beat (anchors_available)"),
+                ('Anchor->UnlockedBy == FName(TEXT("17"))',
+                 "GetAvailableAnchors must generalise the A5 lock on UnlockedBy == \"17\""),
+                ('historic_%s_%s',
+                 "GetHandoffFlag must build the historic_<id>_open/complete flag"),
+                ('anchor_%s_%s',
+                 "GetHandoffFlag must build the anchor_<id>_open/complete flag"),
+                ('OnAnchorOpened.Broadcast(AnchorId)',
+                 "MarkAnchorOpen must broadcast OnAnchorOpened"),
+                ('OnAnchorCompleted.Broadcast(AnchorId)',
+                 "MarkAnchorComplete must broadcast OnAnchorCompleted"),
+                ('OnMicroRippleApplied.Broadcast(AnchorId, Act, Ripple->Flag, Ripple->Effect)',
+                 "ApplyMicroRipple must broadcast OnMicroRippleApplied on a new ripple"),
+                ('Already done: {0}',
+                 "GetMicroRippleMessage must carry the already-done line (micro_ripple)"),
+                ('Micro-ripple: {0}',
+                 "GetMicroRippleMessage must carry the new-ripple line (micro_ripple)"),
+                ('GameMode->OnBeatCompleted(BeatId)',
+                 "ReportBeatCompleted must call the game mode's OnBeatCompleted"),
+                ('MarkAnchorOpen(AnchorId)',
+                 "NotifyAnchorArrived must mark the anchor open on arrival"),
+                ('OnAnchorArrived.Broadcast(AnchorId, ArrivalBeat)',
+                 "NotifyAnchorArrived must broadcast OnAnchorArrived"),
+                ('OnAnchorJumped.AddDynamic',
+                 "BeginPlay must bind the manager's OnAnchorJumped (the list changes on a jump)"),
+                ('OnAnchorJumped.RemoveDynamic',
+                 "EndPlay must unbind the manager's OnAnchorJumped"),
+                ('OnAnchorListChanged.Broadcast()',
+                 "HandleAnchorJumped must fire OnAnchorListChanged")):
+            check(snippet in text,
+                  "EchoAnchorDirector.cpp: %s" % why)
+        # The jump reports nothing: NotifyAnchorArrived is the
+        # only path that reports an arrival beat, and the
+        # director never calls JumpToAnchor.
+        check("JumpToAnchor" not in text,
+              "EchoAnchorDirector.cpp must never call JumpToAnchor "
+              "(the jump reports nothing — sprint 22 rule)")
+        # MarkAnchorComplete sets the flag only: it must not set
+        # the chapter or load a map — the return shift is level
+        # code's job.
+        _complete_body = text.split("bool AEchoAnchorDirector::MarkAnchorComplete", 1)[1].split("\n}\n", 1)[0] if "bool AEchoAnchorDirector::MarkAnchorComplete" in text else ""
+        check("SetChapter" not in _complete_body and "LoadMap" not in _complete_body,
+              "MarkAnchorComplete must not set the chapter or load a map (the return shift is level code's job)")
+
+    # The manager consults the director (with its own identical
+    # fallback when no director is placed), and the game mode
+    # gains the finder.
+    mgr_h = os.path.join(pub_dir, "TimeTravelManager.h")
+    mgr_cpp = os.path.join(priv_dir, "TimeTravelManager.cpp")
+    if os.path.exists(mgr_h):
+        text = read_text(mgr_h)
+        check("class AEchoAnchorDirector;" in text,
+              "TimeTravelManager.h must forward-declare AEchoAnchorDirector")
+        check("GetAnchorDirector() const" in text,
+              "TimeTravelManager.h must declare GetAnchorDirector")
+    if os.path.exists(mgr_cpp):
+        text = read_text(mgr_cpp)
+        for snippet, why in (
+                ('#include "EchoAnchorDirector.h"',
+                 "TimeTravelManager.cpp must include the director header"),
+                ("Director->IsTravelUnlocked()",
+                 "IsTravelUnlocked must consult the director when one is placed"),
+                ("Director->GetAvailableAnchors()",
+                 "GetAvailableAnchors must consult the director when one is placed"),
+                ("Director->IsAnchorAvailable(AnchorId)",
+                 "CheckAnchorJump must consult the director for the A5 lock"),
+                ("Director->IsFixedPoint(FixedPoint)",
+                 "TouchFixedPoint must consult the director for the fixed-point check"),
+                ("Director->ParadoxHeadache",
+                 "TouchFixedPoint must consult the director for the paradox cost"),
+                ("Director->GetFixedPointMessage(FixedPoint)",
+                 "GetFixedPointMessage must consult the director when one is placed")):
+            check(snippet in text,
+                  "TimeTravelManager.cpp: %s" % why)
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    if os.path.exists(gm_h):
+        check("GetAnchorDirector" in read_text(gm_h),
+              "EchoGameMode.h must declare GetAnchorDirector")
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()" in text,
+              "EchoGameMode.cpp must define GetAnchorDirector")
+        check("TActorIterator<AEchoAnchorDirector>" in text,
+              "GetAnchorDirector must use the TActorIterator pattern")
+
+    # The HUD: binding + list getters + events.
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetAnchorDirector", "GetKnownAnchors",
+                     "GetAvailableAnchors", "GetTravelledAnchors",
+                     "IsAnchorTravelled", "IsAnchorAvailable",
+                     "GetAnchorDisplayName", "GetAnchorDisplayDate",
+                     "OnAnchorListChanged", "OnMicroRippleApplied",
+                     "OnAnchorArrived", "HandleAnchorListChanged",
+                     "HandleMicroRippleApplied", "HandleAnchorArrived",
+                     "CachedAnchorDirector", "bBoundAnchorDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for snippet, why in (
+                ('#include "EchoAnchorDirector.h"',
+                 "EchoHUD.cpp must include the director header"),
+                ("OnAnchorListChanged.AddDynamic",
+                 "BindWorldActors must bind the director's OnAnchorListChanged"),
+                ("OnMicroRippleApplied.AddDynamic",
+                 "BindWorldActors must bind the director's OnMicroRippleApplied"),
+                ("OnAnchorArrived.AddDynamic",
+                 "BindWorldActors must bind the director's OnAnchorArrived"),
+                ("CachedAnchorDirector->GetKnownAnchors()",
+                 "GetKnownAnchors must read the director's list"),
+                ("CachedAnchorDirector->HasTravelled(AnchorId)",
+                 "IsAnchorTravelled must read the director's travelled flag"),
+                ("FEchoAnchorData::FindAnchor(AnchorId)",
+                 "GetAnchorDisplayName/Date must read FEchoAnchorData")):
+            check(snippet in text,
+                  "EchoHUD.cpp: %s" % why)
+
+    # Test hook 1: the generated tables match the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per ripple / beat effect, one line per
+    # arrival beat and per anchor-order entry) and every field
+    # is compared against the live Python tables — every
+    # ripple's anchor / act / flag / effect, every beat
+    # effect's ripple and fixed point, every arrival beat
+    # against its Python BEATS list (and its map, where the
+    # beat dict carries one), and the anchor order against
+    # ANCHORS order. The \\u2014 escapes in the generated file
+    # are decoded first, so the comparison is on the real
+    # strings.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from echo_kit import time_travel as _TT
+        from echo_kit import anchors_beats as _AB
+        from echo_kit import historic_beats as _HB
+        from echo_kit import trials_beats as _TB
+        from echo_kit import trial1_beats as _T1
+        from echo_kit import josh_beats as _JB
+        from echo_kit import rescue_anchors as _RA
+        from echo_kit import deepen4 as _D4
+        from gen_anchor_director_data import ARRIVAL_BEATS as _ARRIVAL
+        _D4.register()
+        _ripples = _TT.MICRO_RIPPLES
+        check(len(_ripples) == 57,
+              "anchor: expected 57 live micro-ripples (time_travel + deepen4.register()), found %d"
+              % len(_ripples))
+        _effects = []
+        for _source in (_AB.BEAT_EFFECTS, _HB.BEAT_EFFECTS):
+            for _bid, _fx in _source.items():
+                if "micro_ripple" not in _fx and "fixed_point" not in _fx:
+                    continue
+                _aid, _act = _fx.get("micro_ripple", (None, None))
+                _effects.append((_bid, _aid, _act, _fx.get("fixed_point")))
+        _effects.sort()
+        check(len(_effects) == 48,
+              "anchor: expected 48 Python beat effects, found %d" % len(_effects))
+        check(len(_ARRIVAL) == 54 and set(_ARRIVAL) == set(_TT.ANCHORS),
+              "anchor: the arrival-beat map must cover exactly the 54 anchors")
+        _sources = {"A1": _T1.BEATS, "A2": _AB.BEATS, "A3": _AB.BEATS,
+                    "A4": _AB.BEATS, "A5": _JB.BEATS, "A6": _TB.BEATS,
+                    "A7": _TB.BEATS, "A8": _TB.BEATS, "A9": _TB.BEATS,
+                    "A10": _TB.BEATS, "A11": _TB.BEATS, "R1": _RA.BEATS,
+                    "R2": _RA.BEATS, "R3": _RA.BEATS}
+        for _n in range(1, 41):
+            _sources["H%d" % _n] = _HB.BEATS
+        for _aid, _bid in _ARRIVAL.items():
+            _found = [b for b in _sources[_aid] if b["id"] == _bid]
+            check(len(_found) == 1,
+                  "anchor: arrival beat %s for %s not found in its Python BEATS list"
+                  % (_bid, _aid))
+            if _found and "map" in _found[0]:
+                check(_found[0]["map"] == _TT.ANCHORS[_aid]["map"],
+                      "anchor: arrival beat %s is on the wrong map for %s"
+                      % (_bid, _aid))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            _blocks = _cpp.split("\t\tRipple.AnchorId = FName(TEXT(\"")
+            check(len(_blocks) - 1 == 57,
+                  "anchor: the generated table holds %d micro-ripples, expected 57"
+                  % (len(_blocks) - 1))
+            _seen = set()
+            for _block in _blocks[1:]:
+                _aid = _block.split('"));', 1)[0]
+                _act = _fname(r"Ripple\.Act", _block)
+                _flag = _fname(r"Ripple\.Flag", _block)
+                _effect = _fstr(r"Ripple\.Effect", _block)
+                _seen.add((_aid, _act))
+                if (_aid, _act) not in _ripples:
+                    check(False, "anchor: generated ripple (%s, %s) is not a Python ripple"
+                          % (_aid, _act))
+                    continue
+                _exp_flag, _exp_effect = _ripples[(_aid, _act)]
+                check(_flag == _exp_flag and _effect == _exp_effect,
+                      "anchor: generated ripple (%s, %s) flag/effect mismatch (got %r / %r)"
+                      % (_aid, _act, _flag, _effect))
+            _missing = sorted(set(_ripples) - _seen)
+            check(not _missing,
+                  "anchor: the generated table is missing Python ripples: %s" % _missing)
+            _eblocks = _cpp.split("\t\tEffect.BeatId = FName(TEXT(\"")
+            check(len(_eblocks) - 1 == 48,
+                  "anchor: the generated table holds %d beat effects, expected 48"
+                  % (len(_eblocks) - 1))
+            _eseen = set()
+            for _block in _eblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _eseen.add(_bid)
+                _exp = [e for e in _effects if e[0] == _bid]
+                if not _exp:
+                    check(False, "anchor: generated beat effect %s is not a Python beat effect" % _bid)
+                    continue
+                _exp = _exp[0]
+                if _exp[1] is None:
+                    check("Effect.MicroRippleAnchor = NAME_None;" in _block
+                          and "Effect.MicroRippleAct = NAME_None;" in _block,
+                          "anchor: beat %s must set its ripple anchor/act NAME_None" % _bid)
+                else:
+                    check(_fname(r"Effect\.MicroRippleAnchor", _block) == _exp[1]
+                          and _fname(r"Effect\.MicroRippleAct", _block) == _exp[2],
+                          "anchor: beat %s ripple mismatch (got %r / %r, expected %r / %r)"
+                          % (_bid, _fname(r"Effect\.MicroRippleAnchor", _block),
+                             _fname(r"Effect\.MicroRippleAct", _block), _exp[1], _exp[2]))
+                if _exp[3] is None:
+                    check("Effect.FixedPoint = NAME_None;" in _block,
+                          "anchor: beat %s must set its fixed point NAME_None" % _bid)
+                else:
+                    check(_fname(r"Effect\.FixedPoint", _block) == _exp[3],
+                          "anchor: beat %s fixed point mismatch (got %r, expected %r)"
+                          % (_bid, _fname(r"Effect\.FixedPoint", _block), _exp[3]))
+            _emissing = sorted(set(e[0] for e in _effects) - _eseen)
+            check(not _emissing,
+                  "anchor: the generated table is missing Python beat effects: %s" % _emissing)
+            _got_arrival = re.findall(
+                r'ArrivalBeats\.Add\(FName\(TEXT\("([^"]+)"\)\), FName\(TEXT\("([^"]+)"\)\)\);', _cpp)
+            check(dict(_got_arrival) == _ARRIVAL,
+                  "anchor: the generated arrival beats differ from the Python map")
+            _got_order = re.findall(r'Order\.Add\(FName\(TEXT\("([^"]+)"\)\)\);', _cpp)
+            check(_got_order == list(_TT.ANCHORS),
+                  "anchor: the generated anchor order must be ANCHORS order")
+    except ImportError as exc:
+        check(False, "anchor: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a jump to an unknown anchor is refused.
+    # Python raises ValueError; C++ refuses cleanly — the
+    # manager returns UnknownAnchor when FindAnchor is null,
+    # and the director's IsAnchorAvailable is false for an
+    # unknown id. Simulated in Python, and the C++ refusal
+    # paths are checked by source inspection.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import time_travel as _TT2
+        from echo_kit import game_state as _GS2
+        _gs = _GS2.GameState()
+        try:
+            _TT2.jump(_gs, "A99")
+            check(False, "anchor: jump to an unknown anchor did not raise")
+        except ValueError:
+            pass
+        try:
+            _TT2.jump(_gs, "NOT_AN_ANCHOR")
+            check(False, "anchor: jump to a nonsense anchor did not raise")
+        except ValueError:
+            pass
+        # Availability: nothing before the rig, everything but
+        # A5 after it, A5 only after J17.4 — the rules the C++
+        # director mirrors.
+        check(_TT2.anchors_available(_gs) == [],
+              "anchor: anchors must be empty before the field rig")
+        _gs.flags.add("field_rig")
+        _avail = _TT2.anchors_available(_gs)
+        check(len(_avail) == 53 and "A5" not in _avail,
+              "anchor: 53 anchors must be available with the rig (A5 locked), got %d"
+              % len(_avail))
+        _gs.complete_beat("J17.4")
+        check("A5" in _TT2.anchors_available(_gs),
+              "anchor: A5 must unlock after J17.4")
+        if os.path.exists(mgr_cpp):
+            _text = read_text(mgr_cpp)
+            check("return EAnchorJumpResult::UnknownAnchor;" in _text,
+                  "anchor: CheckAnchorJump must return UnknownAnchor for an unknown id")
+            check("FEchoAnchorData::FindAnchor(AnchorId)" in _text,
+                  "anchor: CheckAnchorJump must refuse an anchor FindAnchor does not know")
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("if (!IsAnchorKnown(AnchorId))" in _text,
+                  "anchor: IsAnchorAvailable must refuse an unknown anchor id")
+    except ImportError as exc:
+        check(False, "anchor: cannot import echo_kit.time_travel for the refusal check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # manager-vs-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-25", "57", "48", "54",
+                     "IsTravelUnlocked", "GetAvailableAnchors",
+                     "HasTravelled", "UnlockFieldRig",
+                     "MarkAnchorOpen", "MarkAnchorComplete",
+                     "ApplyMicroRipple", "NotifyAnchorArrived",
+                     "GetAnchorDirector", "OnAnchorListChanged",
+                     "GetKnownAnchors", "GetTravelledAnchors",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-anchor-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-25) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-25)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-25)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-25)" not in read_text(doc),
+              "cpp-anchor-director.md must not still carry "
+              "TODO (ECHO-CODE-25)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -4811,6 +5282,7 @@ def main():
     validate_dialogue_director_classes()
     validate_beat_hook_audit2_classes()
     validate_quest_director_classes()
+    validate_anchor_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

@@ -6,6 +6,8 @@
 // the UMG widget (WBP_HUD) owns the look.
 
 #include "EchoHUD.h"
+#include "EchoAnchorData.h"
+#include "EchoAnchorDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
 #include "EchoDialogueDirector.h"
@@ -146,6 +148,20 @@ void AEchoHUD::BindWorldActors()
 			CachedQuestDirector->OnQuestErased.AddDynamic(this, &AEchoHUD::HandleQuestErased);
 			CachedQuestDirector->OnQuestFailed.AddDynamic(this, &AEchoHUD::HandleQuestFailed);
 			bBoundQuestDirector = true;
+			break;
+		}
+	}
+
+	// Anchor director: bind to the first placed one.
+	if (!CachedAnchorDirector && !bBoundAnchorDirector)
+	{
+		for (TActorIterator<AEchoAnchorDirector> It(World); It; ++It)
+		{
+			CachedAnchorDirector = *It;
+			CachedAnchorDirector->OnAnchorListChanged.AddDynamic(this, &AEchoHUD::HandleAnchorListChanged);
+			CachedAnchorDirector->OnMicroRippleApplied.AddDynamic(this, &AEchoHUD::HandleMicroRippleApplied);
+			CachedAnchorDirector->OnAnchorArrived.AddDynamic(this, &AEchoHUD::HandleAnchorArrived);
+			bBoundAnchorDirector = true;
 			break;
 		}
 	}
@@ -428,6 +444,45 @@ FString AEchoHUD::GetQuestTrackerQuestName() const
 	return CachedQuestDirector ? CachedQuestDirector->GetActiveQuestName() : FString();
 }
 
+// -- Anchor list (code sprint 25) ---------------------------------------
+
+TArray<FName> AEchoHUD::GetKnownAnchors() const
+{
+	return CachedAnchorDirector ? CachedAnchorDirector->GetKnownAnchors() : TArray<FName>();
+}
+
+TArray<FName> AEchoHUD::GetAvailableAnchors() const
+{
+	return CachedAnchorDirector ? CachedAnchorDirector->GetAvailableAnchors() : TArray<FName>();
+}
+
+TArray<FName> AEchoHUD::GetTravelledAnchors() const
+{
+	return CachedAnchorDirector ? CachedAnchorDirector->GetTravelledAnchors() : TArray<FName>();
+}
+
+bool AEchoHUD::IsAnchorTravelled(FName AnchorId) const
+{
+	return CachedAnchorDirector ? CachedAnchorDirector->HasTravelled(AnchorId) : false;
+}
+
+bool AEchoHUD::IsAnchorAvailable(FName AnchorId) const
+{
+	return CachedAnchorDirector ? CachedAnchorDirector->IsAnchorAvailable(AnchorId) : false;
+}
+
+FString AEchoHUD::GetAnchorDisplayName(FName AnchorId) const
+{
+	const FEchoAnchorSpec* Anchor = FEchoAnchorData::FindAnchor(AnchorId);
+	return Anchor ? Anchor->Name : FString();
+}
+
+FString AEchoHUD::GetAnchorDisplayDate(FName AnchorId) const
+{
+	const FEchoAnchorSpec* Anchor = FEchoAnchorData::FindAnchor(AnchorId);
+	return Anchor ? Anchor->Date : FString();
+}
+
 FString AEchoHUD::GetQuestTrackerStageText() const
 {
 	return CachedQuestDirector ? CachedQuestDirector->GetCurrentStageObjective() : FString();
@@ -545,6 +600,21 @@ void AEchoHUD::HandleQuestFailed(FName QuestId, FString Reason)
 {
 	OnQuestFailed(QuestId, Reason);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
+}
+
+void AEchoHUD::HandleAnchorListChanged()
+{
+	OnAnchorListChanged();
+}
+
+void AEchoHUD::HandleMicroRippleApplied(FName AnchorId, FName Act, FName Flag, FString Effect)
+{
+	OnMicroRippleApplied(AnchorId, Act, Flag, Effect);
+}
+
+void AEchoHUD::HandleAnchorArrived(FName AnchorId, FName ArrivalBeat)
+{
+	OnAnchorArrived(AnchorId, ArrivalBeat);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

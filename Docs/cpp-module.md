@@ -410,6 +410,25 @@ chapter gate is not met, and never rewrites a fixed point.
   `NotifyBeatCompleted`, and the HUD gains the quest-tracker
   binding, getters, and forwarded events),
   see `Docs/cpp-quest-director.md`.
+- ECHO-CODE-25: (done in code sprint 25) the first C++ anchor
+  director (`AEchoAnchorDirector`: availability, travelled
+  flags, field rig, handoff open/complete flags, fixed-point
+  check + cost + message, micro-ripples, arrival-beat report,
+  from the generated table of all 57 micro-ripples (49 in
+  time_travel.py + 8 merged by deepen4.register()), 48 beat
+  effects, and 54 arrival beats, parsed back and checked
+  field-for-field against the Python directors; the anchor
+  table itself is reused from `FEchoAnchorData`, never
+  duplicated; the time-travel manager consults the director
+  for availability, the A5 lock, the fixed-point check, and the
+  paradox cost, with its own identical computation as the
+  fallback when no director is placed — the director owns the
+  state, the manager owns the jump; the jump still reports
+  nothing (sprint 22 rule) and the arrival beat reports only
+  through `NotifyAnchorArrived`, called by level code; the
+  game mode gains `GetAnchorDirector` and the HUD gains the
+  anchor-list binding, getters, and forwarded events),
+  see `Docs/cpp-anchor-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

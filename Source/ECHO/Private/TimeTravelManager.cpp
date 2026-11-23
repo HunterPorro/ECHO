@@ -1,6 +1,7 @@
 // Time-travel manager — implementation.
 
 #include "TimeTravelManager.h"
+#include "EchoAnchorDirector.h"
 #include "EchoGameMode.h"
 #include "EchoLevelLoader.h"
 #include "EchoSaveGame.h"
@@ -23,6 +24,20 @@ AEchoGameMode* ATimeTravelManager::GetEchoGameMode() const
 		return nullptr;
 	}
 	return Cast<AEchoGameMode>(World->GetAuthGameMode());
+}
+
+AEchoAnchorDirector* ATimeTravelManager::GetAnchorDirector() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoAnchorDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
 }
 
 TArray<FName> ATimeTravelManager::ErasedQuestsForShift(ETimelineState ToState) const
@@ -226,6 +241,15 @@ void ATimeTravelManager::ReportBeatCompleted(FName BeatId)
 
 bool ATimeTravelManager::IsTravelUnlocked() const
 {
+	// ECHO-CODE-25: when an anchor director is placed, the
+	// director owns the rig state — consult it. The fallback
+	// below is the identical computation, so a level without a
+	// director behaves exactly the same.
+	if (AEchoAnchorDirector* Director = GetAnchorDirector())
+	{
+		return Director->IsTravelUnlocked();
+	}
+
 	// time_travel.py travel_unlocked: the "field_rig" flag, or
 	// chapter 13b..19/E. The list is copied verbatim — the T4/T5/
 	// T6/T7 detour chapters are NOT in it, so a detour chapter
@@ -248,6 +272,14 @@ bool ATimeTravelManager::IsTravelUnlocked() const
 
 TArray<FName> ATimeTravelManager::GetAvailableAnchors() const
 {
+	// ECHO-CODE-25: when an anchor director is placed, the
+	// director owns the availability list — consult it. The
+	// fallback below is the identical computation.
+	if (AEchoAnchorDirector* Director = GetAnchorDirector())
+	{
+		return Director->GetAvailableAnchors();
+	}
+
 	TArray<FName> Available;
 	if (!IsTravelUnlocked())
 	{
@@ -363,9 +395,21 @@ EAnchorJumpResult ATimeTravelManager::CheckAnchorJump(FName AnchorId, FName& Out
 	}
 
 	// A5 (1989 Miami) is locked until ch. 17 is done — the J17.4
-	// beat (time_travel.py anchors_available). Generalised on
-	// UnlockedBy == "17", as in GetAvailableAnchors.
-	if (Anchor->UnlockedBy == FName(TEXT("17")) &&
+	// beat (time_travel.py anchors_available). When an anchor
+	// director is placed (ECHO-CODE-25), the director owns
+	// availability: the rig check above already ran, so the
+	// only way a known anchor is missing from its available
+	// list is the A5 lock. With no director placed, the lock
+	// is generalised on UnlockedBy == "17", as in
+	// GetAvailableAnchors.
+	if (AEchoAnchorDirector* Director = GetAnchorDirector())
+	{
+		if (!Director->IsAnchorAvailable(AnchorId))
+		{
+			return EAnchorJumpResult::AnchorLocked;
+		}
+	}
+	else if (Anchor->UnlockedBy == FName(TEXT("17")) &&
 		!GameMode->CurrentSave->CompletedBeats.Contains(FName(TEXT("J17.4"))))
 	{
 		return EAnchorJumpResult::AnchorLocked;
@@ -491,7 +535,16 @@ bool ATimeTravelManager::JumpToAnchor(FName AnchorId)
 
 EFixedPointResult ATimeTravelManager::TouchFixedPoint(FName FixedPoint)
 {
-	if (!FEchoAnchorData::IsFixedPoint(FixedPoint))
+	// ECHO-CODE-25: when an anchor director is placed, the
+	// director owns the fixed-point check and the paradox cost
+	// — consult both. The fallback is the identical table and
+	// this manager's own ParadoxHeadache, so a level without a
+	// director behaves exactly the same.
+	AEchoAnchorDirector* Director = GetAnchorDirector();
+	const bool bIsFixedPoint = Director
+		? Director->IsFixedPoint(FixedPoint)
+		: FEchoAnchorData::IsFixedPoint(FixedPoint);
+	if (!bIsFixedPoint)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("ECHO: %s is not a fixed point."), *FixedPoint.ToString());
 		return EFixedPointResult::UnknownFixedPoint;
@@ -511,7 +564,7 @@ EFixedPointResult ATimeTravelManager::TouchFixedPoint(FName FixedPoint)
 	// the khan erasure with Hunter's approval, but that bend
 	// lives in the quest, not here: this function still enforces
 	// all six fixed points, exactly as the Python does.
-	Save->AddHeadache(ParadoxHeadache);
+	Save->AddHeadache(Director ? Director->ParadoxHeadache : ParadoxHeadache);
 	const FName ReturnAnchor = LastStableAnchorId;
 	CurrentAnchorId = LastStableAnchorId;
 
@@ -523,6 +576,14 @@ EFixedPointResult ATimeTravelManager::TouchFixedPoint(FName FixedPoint)
 
 FText ATimeTravelManager::GetFixedPointMessage(FName FixedPoint) const
 {
+	// ECHO-CODE-25: when an anchor director is placed, the
+	// director owns the snap-back message — consult it. The
+	// fallback below is the identical message.
+	if (AEchoAnchorDirector* Director = GetAnchorDirector())
+	{
+		return Director->GetFixedPointMessage(FixedPoint);
+	}
+
 	if (!FEchoAnchorData::IsFixedPoint(FixedPoint))
 	{
 		return FText::GetEmpty();

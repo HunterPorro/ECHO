@@ -66,6 +66,7 @@
 #include "TimeTravelManager.generated.h"
 
 class AEchoGameMode;
+class AEchoAnchorDirector;
 class UEchoLevelLoader;
 
 UENUM(BlueprintType)
@@ -175,12 +176,20 @@ public:
 
 	// Has Josh got the field portal rig? (time_travel.py
 	// travel_unlocked: the "field_rig" flag, or chapter 13b..19/E.)
+	// When an anchor director is placed (ECHO-CODE-25), this
+	// consults the director — the director owns the rig state,
+	// the manager owns the jump — and falls back to the
+	// computation below when none is placed, so a level without
+	// a director behaves exactly the same.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimeTravel")
 	bool IsTravelUnlocked() const;
 
 	// Anchor ids Josh can travel to right now (time_travel.py
 	// anchors_available): empty before the field rig; A5 (1989
-	// Miami) stays out until the J17.4 beat is complete.
+	// Miami) stays out until the J17.4 beat is complete. When
+	// an anchor director is placed, this consults the
+	// director's list; otherwise it computes the same list
+	// itself (see IsTravelUnlocked).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimeTravel")
 	TArray<FName> GetAvailableAnchors() const;
 
@@ -209,7 +218,12 @@ public:
 	// returns to the last stable anchor, and OnParadoxSnapBack
 	// fires. Returns SnapBack for a known point, UnknownFixedPoint
 	// otherwise (the Python raises ValueError there — C++ refuses
-	// cleanly instead, never a crash).
+	// cleanly instead, never a crash). The fixed-point CHECK, the
+	// +25 cost, and the message live on the anchor director
+	// (ECHO-CODE-25) when one is placed; the snap-back ACTION
+	// stays here. With no director placed, the check reads
+	// FEchoAnchorData directly and the cost is this manager's
+	// ParadoxHeadache — same behaviour either way.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|TimeTravel")
 	EFixedPointResult TouchFixedPoint(FName FixedPoint);
 
@@ -314,6 +328,14 @@ protected:
 	TArray<FName> ErasedQuestsForShift(ETimelineState ToState) const;
 
 	AEchoGameMode* GetEchoGameMode() const;
+
+	// The placed anchor director (ECHO-CODE-25), or nullptr
+	// when the level placed none. The availability, fixed-point,
+	// and paradox-cost consults below use this; with no
+	// director placed they fall back to the manager's own
+	// identical computation, so a level without a director
+	// behaves exactly the same.
+	AEchoAnchorDirector* GetAnchorDirector() const;
 
 	// Report a completed beat to the game mode (ECHO-CODE-22):
 	// the game mode's OnBeatCompleted marks the beat on the

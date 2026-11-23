@@ -1,6 +1,7 @@
 // Game mode — implementation.
 
 #include "EchoGameMode.h"
+#include "EchoAnchorDirector.h"
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
@@ -240,6 +241,20 @@ AEchoQuestDirector* AEchoGameMode::GetQuestDirector()
 		return nullptr;
 	}
 	for (TActorIterator<AEchoQuestDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoAnchorDirector> It(World); It; ++It)
 	{
 		return *It;
 	}
