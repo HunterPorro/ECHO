@@ -31,6 +31,15 @@
 //     caption TEXT lives in accessibility.py NARRATION — the HUD
 //     hands the widget the beat id and the widget looks the
 //     caption up. The HUD never prints captions itself.
+//   - the dialogue session (code sprint 23): the dialogue
+//     director's OnDialogueOpened / Picked / Closed /
+//     Cancelled / Response. The HUD hands the widget the beat,
+//     the speaker, the offered choices, and the seconds left;
+//     the response line carries its own text (unlike the
+//     cinematic subtitle beat, which the widget looks up by id
+//     in accessibility.NARRATION — the response belongs to the
+//     picked choice, not to the beat, so the director sends
+//     the text with it).
 //   - the checkpoint-replay notice: the fail-state listener's
 //     OnCheckpointReplayed ("Seen — back to the checkpoint").
 //   - cinematic started / finished / skipped: so the widget can
@@ -44,7 +53,8 @@
 //     if a health system is designed later, it plugs into the
 //     same event pattern (a getter + an OnHealthChanged event).
 //     No health value is invented here.
-//   - the widget layout itself (WBP_HUD), or any canvas drawing.
+//   - the widget layout itself (WBP_HUD and
+//     WBP_DialogueChoice), or any canvas drawing.
 //     (The Timeline Sight visual effect and the flare / smoke
 //     visuals used to be on this list too — they are in C++ now,
 //     code sprint 14, ECHO-CODE-14.)
@@ -54,11 +64,13 @@
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
 #include "EchoCombatTypes.h"
+#include "EchoDialogueData.h"
 #include "EchoTimelineTypes.h"
 #include "EchoHUD.generated.h"
 
 class AEchoCharacter;
 class AEchoCinematicDirector;
+class AEchoDialogueDirector;
 class AEchoEncounterDirector;
 class AEchoGameMode;
 class UEchoFailStateListener;
@@ -191,6 +203,36 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FName GetLastCheckpointBeat() const;
 
+	// -- Dialogue (code sprint 23) ----------------------------------------
+	// The placed dialogue director, or nullptr when the level
+	// placed none. The widget calls ChooseChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoDialogueDirector* GetDialogueDirector() const { return CachedDialogueDirector; }
+
+	// True while a dialogue session is open.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsDialogueOpen() const;
+
+	// The beat the open dialogue session is for, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetCurrentDialogueBeat() const;
+
+	// The speaker of the open session, or empty when idle.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetDialogueSpeaker() const;
+
+	// The choices the player may pick right now — the
+	// trust-filtered offered list, in print order. Empty when
+	// no session is open. The WBP_DialogueChoice widget reads
+	// the option texts off this.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoDialogueChoice> GetAvailableChoices() const;
+
+	// Seconds left on a timed dialogue session, or -1 when the
+	// open session is untimed (or no session is open).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetDialogueSecondsLeft() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -257,6 +299,36 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
+	// Fired when a dialogue session opens: the beat and its
+	// speaker. The widget reads the choices off
+	// GetAvailableChoices.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnDialogueOpened(FName BeatId, FString Speaker);
+
+	// Fired when the player picks (or the timer auto-picks):
+	// the beat, the choice id the save records, the option
+	// tag, and the effect followup line.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnDialogueChoicePicked(FName BeatId, FName ChoiceId, FName ChoiceTag, FString Followup);
+
+	// Fired when a dialogue session closes with a pick: the
+	// beat, the choice id, and whether the pick was a timed-out
+	// default.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnDialogueClosed(FName BeatId, FName ChoiceId, bool bTimedOut);
+
+	// Fired when a dialogue session is cancelled with no pick.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnDialogueCancelled(FName BeatId);
+
+	// Fired when a pick is made: the beat, the speaker, and the
+	// response line the game shows back. The widget shows this
+	// as the dialogue subtitle — the text comes with the event,
+	// because the response belongs to the picked choice, not
+	// to the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -305,6 +377,21 @@ protected:
 	void HandleCinematicSubtitle(FName SubtitleBeat, FName FocusActor);
 
 	UFUNCTION()
+	void HandleDialogueOpened(FName BeatId, FString Speaker);
+
+	UFUNCTION()
+	void HandleDialogueChoicePicked(FName BeatId, FName ChoiceId, FName ChoiceTag, FString Followup);
+
+	UFUNCTION()
+	void HandleDialogueClosed(FName BeatId, FName ChoiceId, bool bTimedOut);
+
+	UFUNCTION()
+	void HandleDialogueCancelled(FName BeatId);
+
+	UFUNCTION()
+	void HandleDialogueResponse(FName BeatId, FString Speaker, FString ResponseText);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -332,6 +419,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoCinematicDirector> CachedCinematicDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoDialogueDirector> CachedDialogueDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -355,9 +445,16 @@ protected:
 	FName LastSubtitleBeat;
 	FName LastSubtitleFocusActor;
 
+	// Last dialogue beat / speaker / response from the dialogue
+	// director. NAME_None / empty when no session has opened yet.
+	FName LastDialogueBeat;
+	FString LastDialogueSpeaker;
+	FString LastDialogueResponse;
+
 	// Bind-once flags, one per source (AddDynamic does not dedupe).
 	bool bBoundFailListener = false;
 	bool bBoundCinematicDirector = false;
+	bool bBoundDialogueDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

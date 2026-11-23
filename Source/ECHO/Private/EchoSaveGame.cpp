@@ -48,6 +48,24 @@ void UEchoSaveGame::MarkBeatComplete(FName BeatId, FName ChoiceTag)
 	}
 }
 
+void UEchoSaveGame::RecordDialoguePick(FName BeatId, FName ChoiceId, bool bTimedOut, FName Flag)
+{
+	// dialogue.py record_choice: complete_beat(beat, id) then
+	// record_choice(beat, id, timed_out) then the effect flag.
+	// MarkBeatComplete records the choice id in Choices (the
+	// Python save's choices[beat] is the id, not the tag).
+	MarkBeatComplete(BeatId, ChoiceId);
+	FDialoguePick Pick;
+	Pick.BeatId = BeatId;
+	Pick.Tag = ChoiceId;
+	Pick.bTimedOut = bTimedOut;
+	DialogueLog.Add(Pick);
+	if (!Flag.IsNone())
+	{
+		Flags.Add(Flag);
+	}
+}
+
 int32 UEchoSaveGame::GetFarTrust() const
 {
 	// quests.py far_trust, copied verbatim: every completed quest

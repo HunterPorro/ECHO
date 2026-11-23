@@ -40,6 +40,7 @@
 
 class AEchoCharacter;
 class AEchoCinematicDirector;
+class AEchoDialogueDirector;
 class AEchoSetPieceDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
@@ -257,6 +258,26 @@ public:
 	// staged for that beat.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
 	bool PlaySetPieceForBeat(FName BeatId);
+
+	// -- Dialogue (ECHO-CODE-23) -----------------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed dialogue director in the world and opens the
+	// session for a beat. False when no director is placed (the
+	// level never placed one) or the beat has no dialogue — the
+	// log says which. A session takes move/look input while it
+	// is open and hands it back on pick or cancel; the beat
+	// reports to OnBeatCompleted through the director.
+
+	// Open a dialogue session for a beat.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Dialogue")
+	bool PlayDialogue(FName BeatId);
+
+	// The placed dialogue director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// session (ChooseChoice / CancelSession) and to read the
+	// offered choices.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Dialogue")
+	AEchoDialogueDirector* GetDialogueDirector();
 
 	// The placed set-piece director, or nullptr when the level
 	// placed none. Level code uses this to drive the four state

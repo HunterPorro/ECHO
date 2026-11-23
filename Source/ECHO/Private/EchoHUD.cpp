@@ -8,6 +8,7 @@
 #include "EchoHUD.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
+#include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
 #include "EchoGameMode.h"
@@ -112,6 +113,22 @@ void AEchoHUD::BindWorldActors()
 			CachedCinematicDirector->OnCinematicShotChanged.AddDynamic(this, &AEchoHUD::HandleCinematicShotChanged);
 			CachedCinematicDirector->OnCinematicSubtitle.AddDynamic(this, &AEchoHUD::HandleCinematicSubtitle);
 			bBoundCinematicDirector = true;
+			break;
+		}
+	}
+
+	// Dialogue director: bind to the first placed one.
+	if (!CachedDialogueDirector && !bBoundDialogueDirector)
+	{
+		for (TActorIterator<AEchoDialogueDirector> It(World); It; ++It)
+		{
+			CachedDialogueDirector = *It;
+			CachedDialogueDirector->OnDialogueOpened.AddDynamic(this, &AEchoHUD::HandleDialogueOpened);
+			CachedDialogueDirector->OnDialogueChoicePicked.AddDynamic(this, &AEchoHUD::HandleDialogueChoicePicked);
+			CachedDialogueDirector->OnDialogueClosed.AddDynamic(this, &AEchoHUD::HandleDialogueClosed);
+			CachedDialogueDirector->OnDialogueCancelled.AddDynamic(this, &AEchoHUD::HandleDialogueCancelled);
+			CachedDialogueDirector->OnDialogueResponse.AddDynamic(this, &AEchoHUD::HandleDialogueResponse);
+			bBoundDialogueDirector = true;
 			break;
 		}
 	}
@@ -354,6 +371,31 @@ FName AEchoHUD::GetSubtitleFocusActor() const
 	return LastSubtitleFocusActor;
 }
 
+bool AEchoHUD::IsDialogueOpen() const
+{
+	return CachedDialogueDirector ? CachedDialogueDirector->IsSessionOpen() : false;
+}
+
+FName AEchoHUD::GetCurrentDialogueBeat() const
+{
+	return CachedDialogueDirector ? CachedDialogueDirector->GetCurrentBeatId() : NAME_None;
+}
+
+FString AEchoHUD::GetDialogueSpeaker() const
+{
+	return CachedDialogueDirector ? CachedDialogueDirector->GetCurrentSpeaker() : FString();
+}
+
+TArray<FEchoDialogueChoice> AEchoHUD::GetAvailableChoices() const
+{
+	return CachedDialogueDirector ? CachedDialogueDirector->GetAvailableChoices() : TArray<FEchoDialogueChoice>();
+}
+
+float AEchoHUD::GetDialogueSecondsLeft() const
+{
+	return CachedDialogueDirector ? CachedDialogueDirector->GetSecondsLeft() : -1.0f;
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -406,6 +448,36 @@ void AEchoHUD::HandleCinematicSubtitle(FName SubtitleBeat, FName FocusActor)
 	LastSubtitleBeat = SubtitleBeat;
 	LastSubtitleFocusActor = FocusActor;
 	OnCinematicSubtitle(SubtitleBeat, FocusActor);
+}
+
+void AEchoHUD::HandleDialogueOpened(FName BeatId, FString Speaker)
+{
+	LastDialogueBeat = BeatId;
+	LastDialogueSpeaker = Speaker;
+	OnDialogueOpened(BeatId, Speaker);
+}
+
+void AEchoHUD::HandleDialogueChoicePicked(FName BeatId, FName ChoiceId, FName ChoiceTag, FString Followup)
+{
+	OnDialogueChoicePicked(BeatId, ChoiceId, ChoiceTag, Followup);
+}
+
+void AEchoHUD::HandleDialogueClosed(FName BeatId, FName ChoiceId, bool bTimedOut)
+{
+	OnDialogueClosed(BeatId, ChoiceId, bTimedOut);
+}
+
+void AEchoHUD::HandleDialogueCancelled(FName BeatId)
+{
+	OnDialogueCancelled(BeatId);
+}
+
+void AEchoHUD::HandleDialogueResponse(FName BeatId, FString Speaker, FString ResponseText)
+{
+	LastDialogueBeat = BeatId;
+	LastDialogueSpeaker = Speaker;
+	LastDialogueResponse = ResponseText;
+	OnDialogueResponse(BeatId, Speaker, ResponseText);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

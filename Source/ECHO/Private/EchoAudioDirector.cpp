@@ -56,6 +56,17 @@ float UEchoAudioDirector::GetAmbienceVolumeFactor() const
 		* (static_cast<float>(MasterVolume) / 100.0f);
 }
 
+float UEchoAudioDirector::GetVoVolumeFactor() const
+{
+	const UWorld* World = GetWorld();
+	const AEchoGameMode* GameMode = World
+		? Cast<AEchoGameMode>(World->GetAuthGameMode()) : nullptr;
+	const int32 VoVolume = GameMode ? GameMode->PlayerSettings.VoVolume : 90;
+	const int32 MasterVolume = GameMode ? GameMode->PlayerSettings.MasterVolume : 80;
+	return (static_cast<float>(VoVolume) / 100.0f)
+		* (static_cast<float>(MasterVolume) / 100.0f);
+}
+
 void UEchoAudioDirector::UpdateMusicVolume()
 {
 	if (!MusicAudio)
@@ -187,6 +198,60 @@ bool UEchoAudioDirector::PlaySfx2D(FName EventId)
 	}
 	UGameplayStatics::SpawnSound2D(World, Sound, GetSfxVolumeFactor());
 	return true;
+}
+
+bool UEchoAudioDirector::PlayVoLine(FName LineId)
+{
+	if (LineId.IsNone())
+	{
+		return false;
+	}
+
+	// One line at a time: the old one stops first.
+	StopVoLine();
+	CurrentVoLine = LineId;
+
+	TObjectPtr<USoundBase> Sound = VoLineSounds.FindRef(LineId);
+	if (!Sound)
+	{
+		// The line id is the instruction, the sound is the
+		// wiring: the line is still "playing" (CurrentVoLine
+		// is set) and the request broadcasts, so a MetaSound
+		// / Sound Cue can be wired in Blueprint — the
+		// dialogue still completes. No VO has been recorded
+		// yet (263 beats / 527 lines scripted — 258 dialogue
+		// beats / 520 choice lines + 5 bark beats / 7 lines
+		// in VO_DEEP), so this is the normal case today, not
+		// an error.
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoAudioDirector: no sound assigned for VO line '%s' — assign VoLineSounds['%s'] on the game mode's audio director, or bind OnVoLineRequested."),
+			*LineId.ToString(), *LineId.ToString());
+		OnVoLineRequested.Broadcast(LineId);
+		return true;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	VoAudio = UGameplayStatics::SpawnSound2D(World, Sound, GetVoVolumeFactor());
+	return true;
+}
+
+void UEchoAudioDirector::StopVoLine()
+{
+	if (VoAudio)
+	{
+		VoAudio->Stop();
+		VoAudio = nullptr;
+	}
+	CurrentVoLine = NAME_None;
+}
+
+bool UEchoAudioDirector::IsVoLinePlaying() const
+{
+	return VoAudio != nullptr && VoAudio->IsPlaying();
 }
 
 UAudioComponent* UEchoAudioDirector::PlaySfxLoopAttached(FName EventId, USceneComponent* AttachTo)

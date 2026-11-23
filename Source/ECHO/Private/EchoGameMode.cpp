@@ -4,6 +4,7 @@
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
+#include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
 #include "EchoHUD.h"
@@ -176,6 +177,37 @@ AEchoSetPieceDirector* AEchoGameMode::GetSetPieceDirector()
 		return nullptr;
 	}
 	for (TActorIterator<AEchoSetPieceDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+bool AEchoGameMode::PlayDialogue(FName BeatId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoDialogueDirector> It(World); It; ++It)
+	{
+		return It->OpenSession(BeatId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no dialogue director is placed in the level — cannot open dialogue for beat '%s'."),
+		*BeatId.ToString());
+	return false;
+}
+
+AEchoDialogueDirector* AEchoGameMode::GetDialogueDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoDialogueDirector> It(World); It; ++It)
 	{
 		return *It;
 	}

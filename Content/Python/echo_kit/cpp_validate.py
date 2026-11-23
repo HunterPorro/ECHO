@@ -3829,6 +3829,375 @@ def validate_compile_readiness_audit():
               "TODO (ECHO-CODE-19)")
 
 
+def validate_dialogue_director_classes():
+    """Code sprint 23: the first C++ dialogue director
+    (ECHO-CODE-23).
+
+    Checks the director (session open / pick by number, tag, or
+    id / cancel / timed auto-pick / trust-gated offered list /
+    move-look input take and restore / VO line id to the audio
+    director / ducking contexts / save record / beat report),
+    the generated 258-beat / 520-choice table (parsed back from
+    the generated .cpp and compared field-for-field against the
+    Python directors: speaker, timed seconds, and every choice's
+    id / tag / text / response / effect flag / followup / index),
+    the wiring (game mode PlayDialogue / GetDialogueDirector,
+    HUD binding + getters + events, audio PlayVoLine, save
+    RecordDialoguePick), the low-trust test hook (a trust-0
+    session excludes the gated choices and still offers a real
+    one — simulated in Python, and the C++ offered-list builder
+    must call the sprint-21 gate), the doc, and the closed-ticket
+    check (no TODO (ECHO-CODE-23) in Source or the new doc).
+    The pairing / own-header-first / TODO-ticket /
+    absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-dialogue-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_dialogue_data.py")
+    check(os.path.exists(doc), "missing dialogue director doc %s" % doc)
+    check(os.path.exists(gen), "missing dialogue data generator %s" % gen)
+    if os.path.exists(gen):
+        check("EXPECTED_BEATS = 258" in read_text(gen),
+              "gen_dialogue_data.py must pin 258 expected beats")
+        check("EXPECTED_CHOICES = 520" in read_text(gen),
+              "gen_dialogue_data.py must pin 520 expected choices")
+
+    # The new classes: headers, sources, declarations.
+    dlg_h = os.path.join(pub_dir, "EchoDialogueDirector.h")
+    dlg_cpp = os.path.join(priv_dir, "EchoDialogueDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoDialogueData.h")
+    data_cpp = os.path.join(priv_dir, "EchoDialogueData.cpp")
+    for path in (dlg_h, dlg_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing dialogue file %s" % path)
+    if os.path.exists(dlg_h):
+        text = read_text(dlg_h)
+        for name in ("class ECHO_API AEchoDialogueDirector",
+                     "OpenSession", "ChooseChoice", "ChooseChoiceByTag",
+                     "ChooseChoiceById", "CancelSession",
+                     "GetEffectiveTimedSeconds", "GetAvailableChoices",
+                     "GetSecondsLeft", "ReportBeatCompleted",
+                     "FOnDialogueOpened", "FOnDialogueChoicePicked",
+                     "FOnDialogueClosed", "FOnDialogueCancelled",
+                     "FOnDialogueResponse", "EEchoDialogueState"):
+            check(name in text,
+                  "EchoDialogueDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoDialogueChoice",
+                     "struct FEchoDialogueSpec",
+                     "struct FEchoDialogueData",
+                     "GetDialogues", "FindDialogue", "FindChoice",
+                     "GetVoLineId"):
+            check(name in text,
+                  "EchoDialogueData.h must declare %s" % name)
+        check('FString::Printf(TEXT("%s.%d")' in text,
+              "EchoDialogueData.h GetVoLineId must build the "
+              "\"<beat>.<index>\" VO line id (audio.py vo_lines)")
+    if os.path.exists(dlg_cpp):
+        text = read_text(dlg_cpp)
+        for snippet, why in (
+                ("SetIgnoreMoveInput(true)",
+                 "OpenSession must ignore move input while choosing"),
+                ("SetIgnoreLookInput(true)",
+                 "OpenSession must ignore look input while choosing"),
+                ("SetIgnoreMoveInput(false)",
+                 "the session must restore move input on close"),
+                ("SetIgnoreLookInput(false)",
+                 "the session must restore look input on close"),
+                ("IsTrustGatedChoiceAvailable",
+                 "the offered list must filter through the sprint-21 trust gate"),
+                ("GetFarTrust()",
+                 "OpenSession must read the save's FAR trust"),
+                ('ApplyDucking(FName(TEXT("dialogue_choice_open")))',
+                 "OpenSession must duck dialogue_choice_open while choosing"),
+                ('ApplyDucking(FName(TEXT("dialogue_line_playing")))',
+                 "FinishPick must duck dialogue_line_playing while the VO line plays"),
+                ("PlayVoLine(",
+                 "FinishPick must send the picked line id to the audio director"),
+                ("RecordDialoguePick(",
+                 "FinishPick must record the pick on the save"),
+                ("GameMode->OnBeatCompleted(BeatId)",
+                 "ReportBeatCompleted must call the game mode's OnBeatCompleted"),
+                ("FinishPick(OfferedChoices[0], true)",
+                 "Tick must auto-pick the first offered choice on timeout"),
+                ("FPlatformTime::Seconds()",
+                 "the timed deadline must be wall-clock (FPlatformTime::Seconds)")):
+            check(snippet in text,
+                  "EchoDialogueDirector.cpp: %s" % why)
+
+    # The wiring: game mode, HUD, audio director, save game.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("PlayDialogue", "GetDialogueDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check("TActorIterator<AEchoDialogueDirector>" in text,
+              "EchoGameMode.cpp must find the dialogue director with a TActorIterator")
+        check("It->OpenSession(BeatId)" in text,
+              "EchoGameMode::PlayDialogue must open the session on the placed director")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetDialogueDirector", "IsDialogueOpen",
+                     "GetCurrentDialogueBeat", "GetDialogueSpeaker",
+                     "GetAvailableChoices", "GetDialogueSecondsLeft",
+                     "OnDialogueOpened", "OnDialogueChoicePicked",
+                     "OnDialogueClosed", "OnDialogueCancelled",
+                     "OnDialogueResponse", "CachedDialogueDirector"):
+            check(name in text, "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("TActorIterator<AEchoDialogueDirector>" in text,
+              "EchoHUD.cpp must find the dialogue director with a TActorIterator")
+        check("OnDialogueOpened.AddDynamic" in text,
+              "EchoHUD.cpp must bind the dialogue director's OnDialogueOpened")
+        check("OnDialogueResponse.AddDynamic" in text,
+              "EchoHUD.cpp must bind the dialogue director's OnDialogueResponse")
+    au_h = os.path.join(pub_dir, "EchoAudioDirector.h")
+    au_cpp = os.path.join(priv_dir, "EchoAudioDirector.cpp")
+    if os.path.exists(au_h):
+        text = read_text(au_h)
+        for name in ("PlayVoLine", "StopVoLine", "GetCurrentVoLine",
+                     "IsVoLinePlaying", "VoLineSounds",
+                     "OnVoLineRequested", "GetVoVolumeFactor"):
+            check(name in text,
+                  "EchoAudioDirector.h must declare %s" % name)
+    if os.path.exists(au_cpp):
+        text = read_text(au_cpp)
+        check("GetVoVolumeFactor()" in text,
+              "EchoAudioDirector.cpp must define the VO volume factor")
+        check("OnVoLineRequested.Broadcast(LineId)" in text,
+              "EchoAudioDirector.cpp must broadcast the VO line id when no sound is assigned")
+        check("SpawnSound2D(World, Sound, GetVoVolumeFactor())" in text,
+              "EchoAudioDirector.cpp must play an assigned VO line 2D at the VO volume")
+    save_h = os.path.join(pub_dir, "EchoSaveGame.h")
+    save_cpp = os.path.join(priv_dir, "EchoSaveGame.cpp")
+    if os.path.exists(save_h):
+        check("RecordDialoguePick" in read_text(save_h),
+              "EchoSaveGame.h must declare RecordDialoguePick")
+    if os.path.exists(save_cpp):
+        text = read_text(save_cpp)
+        check("RecordDialoguePick" in text,
+              "EchoSaveGame.cpp must define RecordDialoguePick")
+        check("DialogueLog.Add(Pick)" in text,
+              "RecordDialoguePick must append the pick to DialogueLog")
+        check("Flags.Add(Flag)" in text,
+              "RecordDialoguePick must add the effect flag to Flags")
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per beat, one sub-block per choice) and
+    # every field is compared against the live Python tables
+    # — speaker (accessibility.subtitle_for), timed seconds
+    # (dialogue.TIMED_SECONDS), and every choice's id / tag /
+    # text / response / effect flag / followup / index
+    # (dialogue.normalize_choices + effect_for). The \u2014
+    # escapes in the generated file are decoded first, so the
+    # comparison is on the real strings.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import accessibility as _ACC
+        from echo_kit import dialogue as _DLG
+        # The deepen registers merge extra CHOICE_EFFECTS into
+        # dialogue.py — call them here, explicitly, so this
+        # check does not depend on an earlier validator section
+        # (audit6) having run first in this process.
+        from echo_kit import deepen as _DP
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _DP.register()
+        _D3.register()
+        _D4.register()
+        _sources = (
+            ("intro_beats", "text_response_tag"),
+            ("quest_beats", "tag_text_response"),
+            ("josh_beats", "tag_text_response"),
+            ("trials_beats", "tag_text_response"),
+            ("anchors_beats", "tag_text_response"),
+            ("historic_beats", "tag_text_response"),
+            ("rivers_beats", "tag_text_response"),
+            ("rescue_anchors", "tag_text_response"),
+            ("epilogue", "tag_text_response"),
+            ("trial1_beats", "tag_text_response"),
+        )
+        _expected = {}
+        for _mod_name, _order in _sources:
+            _mod = __import__("echo_kit.%s" % _mod_name, fromlist=["DIALOGUE"])
+            for _bid in sorted(_mod.DIALOGUE):
+                _choices = _DLG.normalize_choices(_bid, _mod.DIALOGUE[_bid], _order)
+                _caps = _ACC.subtitle_for(_bid)
+                _norm = []
+                for _cap, _choice in zip(_caps, _choices):
+                    _effect = _DLG.effect_for(_bid, _choice["tag"])
+                    _norm.append({"id": _choice["id"], "tag": _choice["tag"],
+                                  "text": _choice["text"],
+                                  "response": _choice["response"],
+                                  "flag": _effect.get("flag", ""),
+                                  "followup": _effect.get("followup", ""),
+                                  "index": _choice["index"]})
+                _expected[_bid] = {
+                    "speaker": _caps[0]["speaker"] if _caps else "",
+                    "timed": float(_DLG.TIMED_SECONDS.get(_bid, 0.0)),
+                    "choices": _norm,
+                }
+        check(len(_expected) == 258,
+              "dialogue: expected 258 Python dialogue beats, found %d"
+              % len(_expected))
+        check(sum(len(b["choices"]) for b in _expected.values()) == 520,
+              "dialogue: expected 520 Python dialogue choices, found %d"
+              % sum(len(b["choices"]) for b in _expected.values()))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+            _blocks = _cpp.split("\t\tDialogue.BeatId = FName(TEXT(\"")
+            check(len(_blocks) - 1 == 258,
+                  "dialogue: the generated table holds %d beats, expected 258"
+                  % (len(_blocks) - 1))
+            _seen = set()
+            for _block in _blocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen.add(_bid)
+                if _bid not in _expected:
+                    check(False, "dialogue: generated beat %s is not a Python dialogue beat" % _bid)
+                    continue
+                _exp = _expected[_bid]
+                _m = re.search(r'Dialogue\.Speaker = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _block)
+                check(_m is not None and _unescape(_m.group(1)) == _exp["speaker"],
+                      "dialogue: generated speaker for %s is %r, expected %r"
+                      % (_bid, _unescape(_m.group(1)) if _m else None, _exp["speaker"]))
+                _m = re.search(r'Dialogue\.TimedSeconds = ([\d.]+)f;', _block)
+                check(_m is not None and abs(float(_m.group(1)) - _exp["timed"]) < 0.01,
+                      "dialogue: generated timed seconds for %s is %s, expected %s"
+                      % (_bid, _m.group(1) if _m else None, _exp["timed"]))
+                _choice_blocks = _block.split("\t\t\tFEchoDialogueChoice Choice;")[1:]
+                check(len(_choice_blocks) == len(_exp["choices"]),
+                      "dialogue: generated beat %s holds %d choices, expected %d"
+                      % (_bid, len(_choice_blocks), len(_exp["choices"])))
+                for _cb, _ec in zip(_choice_blocks, _exp["choices"]):
+                    def _fstr(_field):
+                        _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _cb)
+                        return _unescape(_mm.group(1)) if _mm else None
+                    def _fname(_field):
+                        _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _cb)
+                        if _mm:
+                            return _unescape(_mm.group(1))
+                        # No FName assignment: the field must be the
+                        # NAME_None fallback (an unflagged choice).
+                        _plain = _field.replace("\\.", ".")
+                        _tail = _cb.split(_plain, 1)[1][:40] if _plain in _cb else ""
+                        return "" if "NAME_None" in _tail else None
+                    def _fint(_field):
+                        _mm = re.search(_field + r' = (\d+);', _cb)
+                        return int(_mm.group(1)) if _mm else None
+                    _got = {"id": _fname("Choice\\.ChoiceId"), "tag": _fname("Choice\\.Tag"),
+                            "text": _fstr("Choice\\.Text"), "response": _fstr("Choice\\.Response"),
+                            "flag": _fname("Choice\\.Flag"), "followup": _fstr("Choice\\.Followup"),
+                            "index": _fint("Choice\\.ChoiceIndex")}
+                    for _key in ("id", "tag", "text", "response", "flag", "followup", "index"):
+                        check(_got[_key] == _ec[_key],
+                              "dialogue: %s choice %d %s is %r, expected %r"
+                              % (_bid, _ec["index"], _key, _got[_key], _ec[_key]))
+            _missing = sorted(set(_expected) - _seen)
+            check(not _missing,
+                  "dialogue: the generated table is missing Python beats: %s" % _missing)
+    except ImportError as exc:
+        check(False, "dialogue: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a low-trust session excludes the gated choices
+    # and still offers a real one — the director's offered-list
+    # rule, simulated through dialogue.open_session, plus the
+    # C++ side: the generated table must keep each gated option
+    # off the first slot (so the low-trust list is never empty).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import dialogue as _DLG2
+        from echo_kit import quest_beats as _QB2
+        for (_bid, _tag), _need in sorted(_DLG2.TRUST_GATED_CHOICES.items()):
+            _low = _DLG2.open_session(_bid, _QB2.DIALOGUE[_bid], "tag_text_response", far_trust=0)
+            check(_tag not in [c["tag"] for c in _low.choices],
+                  "dialogue: open_session offered gated %s/%s at trust 0" % (_bid, _tag))
+            check(len(_low.choices) >= 1,
+                  "dialogue: open_session offered no choice at trust 0 for %s" % _bid)
+            _high = _DLG2.open_session(_bid, _QB2.DIALOGUE[_bid], "tag_text_response", far_trust=_need)
+            check(_tag in [c["tag"] for c in _high.choices],
+                  "dialogue: open_session hid gated %s/%s at trust %d" % (_bid, _tag, _need))
+            if os.path.exists(data_cpp):
+                _cpp = read_text(data_cpp)
+                _seg = _cpp.split('Dialogue.BeatId = FName(TEXT("%s"));' % _bid, 1)
+                check(len(_seg) == 2,
+                      "dialogue: generated table has no block for gated beat %s" % _bid)
+                if len(_seg) == 2:
+                    _tags = re.findall(r'Choice\.Tag = FName\(TEXT\("([^"]+)"\)\);',
+                                       _seg[1].split("Dialogues.Add(", 1)[0])
+                    check(_tag in _tags and _tags.index(_tag) != 0,
+                          "dialogue: generated %s keeps gated %s off the first slot (tags %s)"
+                          % (_bid, _tag, _tags))
+    except ImportError as exc:
+        check(False, "dialogue: cannot import echo_kit.dialogue for the low-trust check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # input pattern, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-23", "258", "520", "OpenSession",
+                     "ChooseChoice", "CancelSession",
+                     "IsTrustGatedChoiceAvailable", "RecordDialoguePick",
+                     "PlayVoLine", "dialogue_choice_open",
+                     "dialogue_line_playing", "WBP_DialogueChoice",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-dialogue-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-23) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-23)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-23)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-23)" not in read_text(doc),
+              "cpp-dialogue-director.md must not still carry "
+              "TODO (ECHO-CODE-23)")
+
+
 def validate_beat_hook_audit2_classes():
     """Code sprint 22: OnBeatCompleted wired into every C++ director
     + the second full-module compile-readiness audit (ECHO-CODE-22).
@@ -4024,6 +4393,7 @@ def main():
     validate_compile_readiness_audit()
     validate_mix_ripple_rotor_classes()
     validate_director_hooks_classes()
+    validate_dialogue_director_classes()
     validate_beat_hook_audit2_classes()
     validate_banned_patterns()
     if ERRORS:

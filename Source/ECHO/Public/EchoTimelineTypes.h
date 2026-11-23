@@ -63,7 +63,13 @@ struct FDialoguePick
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Dialogue")
 	FName BeatId;
 
-	// Tone tag the player picked, e.g. "witness", "named", "echo".
+	// The choice id the player picked (dialogue.py
+	// record_choice records choice["id"]: the tag when the
+	// beat's tags are unique, else "<beat>.<n>"). Named Tag
+	// because the Python dialogue_log entry calls the field
+	// "tag" — but the value stored here is the id, not the
+	// raw tag (they are the same whenever the tags are
+	// unique, which is most beats).
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Dialogue")
 	FName Tag;
 

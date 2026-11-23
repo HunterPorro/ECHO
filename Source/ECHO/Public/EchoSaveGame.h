@@ -141,6 +141,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	void MarkBeatComplete(FName BeatId, FName ChoiceTag = NAME_None);
 
+	// Record a dialogue pick (code sprint 23, ECHO-CODE-23):
+	// dialogue.py record_choice, exactly — the beat is marked
+	// complete with the choice id, the pick is appended to
+	// DialogueLog with its timed-out flag, and the effect flag
+	// is added to Flags when one is given (NAME_None for a
+	// tone-only pick). The recorded value is the choice ID
+	// (the tag when the beat's tags are unique, else
+	// "<beat>.<n>") — not the raw tag — because that is what
+	// the Python save records (record_choice receives
+	// choice["id"]). The dialogue director calls this on
+	// every pick, including a timed-out auto-pick.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void RecordDialoguePick(FName BeatId, FName ChoiceId, bool bTimedOut, FName Flag = NAME_None);
+
 	// FAR trust from the completed quests (game_state.py far_trust
 	// -> quests.py far_trust): +2 for each of Q_FAR_RADIO,
 	// Q_FAR_CONVOY, Q_FAR_WALL, +1 for any other completed quest in

@@ -374,6 +374,23 @@ chapter gate is not met, and never rewrites a fixed point.
   fresh ranked 12-item first-compile list that supersedes the
   sprint-19 list),
   see `Docs/cpp-beat-hook-audit2.md`.
+- ECHO-CODE-23: (done in code sprint 23) the first C++ dialogue
+  director (`AEchoDialogueDirector`: the session — open / pick
+  by number, tag, or id / cancel / timed auto-pick — the
+  trust-gated offered list through the sprint-21
+  `IsTrustGatedChoiceAvailable` surface, move/look input
+  take and restore like a cinematic, the response line as a
+  subtitle, the picked choice's `"<beat>.<index>"` VO line id
+  to the audio director's new `PlayVoLine`, the
+  `dialogue_choice_open` / `dialogue_line_playing` ducking
+  contexts, the pick recorded on the save by
+  `RecordDialoguePick`, and the beat reported to
+  `OnBeatCompleted`; the generated table holds all 258 dialogue
+  beats / 520 choices, parsed back and checked field-for-field
+  against the Python directors; the game mode gains
+  `PlayDialogue` / `GetDialogueDirector` and the HUD the
+  dialogue binding, getters, and forwarded events),
+  see `Docs/cpp-dialogue-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

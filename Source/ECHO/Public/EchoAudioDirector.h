@@ -89,6 +89,12 @@
 // UEchoDestruction, owned by the set-piece director — this
 // director still does not own it; see
 // Docs/cpp-destruction-vehicles.md.)
+// (Code sprint 23, ECHO-CODE-23: the dialogue-director VO hook
+// IS now keyed by line — PlayVoLine takes a "<beat>.<index>"
+// line id from the dialogue director. The sentence above still
+// holds for set-piece dialogue events: those stay a broadcast,
+// and the HUD subtitle system shows them; no VO is keyed by a
+// set-piece line.)
 
 #pragma once
 
@@ -106,6 +112,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSfxRequested, FName, EventId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAmbienceStarted, FName, StateId, FName, Bed, FName, MusicKey);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDuckingChanged, FName, ContextId, float, MusicDb, float, AmbienceDb);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnLightCueApplied, FName, LightName, float, Multiplier);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnVoLineRequested, FName, LineId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSetPieceSoundUnresolved, FString, Detail);
 
 UCLASS(BlueprintType)
@@ -179,6 +186,42 @@ public:
 	// does not swallow the caller's fallback.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
 	bool HasSfxSound(FName EventId) const;
+
+	// Play one VO line by id (code sprint 23, ECHO-CODE-23):
+	// "<beat>.<index>" (audio.py vo_lines — the dialogue
+	// director passes the picked choice's line id). One line
+	// at a time; a new line stops the old one. The sound is
+	// designer-assigned per line id (VoLineSounds); with no
+	// sound assigned the line is still "playing"
+	// (CurrentVoLine is set) and OnVoLineRequested
+	// broadcasts, so a MetaSound / Sound Cue can be wired in
+	// Blueprint — the dialogue still completes, because the
+	// recording is the missing piece, not the call. Returns
+	// false only for a NAME_None id or with no world to play
+	// in. There is no generated VO table to validate against
+	// here — the line ids live in the dialogue table
+	// (EchoDialogueData), and only the dialogue director
+	// calls this, with ids it built from that table.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
+	bool PlayVoLine(FName LineId);
+
+	// Stop the VO line currently playing. A no-op when none
+	// is playing (or when the line was request-only, with no
+	// sound assigned).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Audio")
+	void StopVoLine();
+
+	// The VO line currently playing (or requested), or
+	// NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	FName GetCurrentVoLine() const { return CurrentVoLine; }
+
+	// True while a VO sound is actually playing (a sound
+	// assigned and still sounding — not request-only). The
+	// dialogue director reads this to know when the line
+	// duck (dialogue_line_playing) may clear.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
+	bool IsVoLinePlaying() const;
 
 	// Start the ambience bed for a timeline state (audio.
 	// AMBIENCE). Returns false when the state is unknown. The
@@ -265,6 +308,16 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Audio")
 	FOnSfxRequested OnSfxRequested;
 
+	// Fired when a VO line is requested but no sound is
+	// assigned for it (code sprint 23, ECHO-CODE-23). A
+	// MetaSound / Sound Cue listens here. No VO has been
+	// recorded yet — 263 beats / 527 lines scripted (258
+	// dialogue beats / 520 choice lines + 5 bark beats / 7
+	// lines in VO_DEEP) — so this is the normal case today,
+	// not an error.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Audio")
+	FOnVoLineRequested OnVoLineRequested;
+
 	// Fired when an ambience bed starts: the state, the bed
 	// name, and the music cue it leans on.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Audio")
@@ -307,6 +360,16 @@ public:
 	// cue and still broadcasts OnAmbienceStarted.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Audio")
 	TMap<FName, TObjectPtr<USoundBase>> AmbienceSounds;
+
+	// The sound for each VO line, by line id
+	// ("<beat>.<index>", audio.py vo_lines — code sprint 23,
+	// ECHO-CODE-23). Assigned on the game mode's audio
+	// director in the editor. Null until assigned — a line
+	// with no sound broadcasts OnVoLineRequested instead of
+	// playing. All 520 lines are unassigned today (no VO has
+	// been recorded); the map is empty by default.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Audio")
+	TMap<FName, TObjectPtr<USoundBase>> VoLineSounds;
 
 	// The SoundMix (code sprint 20, ECHO-CODE-20), created in
 	// the constructor. It holds the mix spec from MIX_DUCKING
@@ -355,6 +418,15 @@ private:
 	// (request-only cue, or nothing playing).
 	TObjectPtr<UAudioComponent> MusicAudio = nullptr;
 
+	// The VO component playing the current line, or nullptr
+	// (request-only line, or nothing playing — code sprint 23).
+	TObjectPtr<UAudioComponent> VoAudio = nullptr;
+
+	// The VO line currently playing (or requested), or
+	// NAME_None. Set even when no sound is assigned — the
+	// line id is the instruction, the sound is the wiring.
+	FName CurrentVoLine = NAME_None;
+
 	// Base intensities of the lights this director has touched,
 	// by component. A second cue for the same light multiplies
 	// from the base, never from the last cue; RestoreLights
@@ -374,6 +446,12 @@ private:
 	// The SFX volume factor (sfx volume times master volume,
 	// 0..1). Same fallback as GetMusicVolumeFactor.
 	float GetSfxVolumeFactor() const;
+
+	// The VO volume factor (vo volume times master volume,
+	// 0..1 — code sprint 23, ECHO-CODE-23). Same fallback as
+	// GetMusicVolumeFactor (vo 90, master 80 — menus.py
+	// PlayerSettings defaults).
+	float GetVoVolumeFactor() const;
 
 	// The ambience volume factor (ambience volume times master
 	// volume, 0..1). Same fallback as GetMusicVolumeFactor.
