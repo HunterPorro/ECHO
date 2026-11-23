@@ -2,12 +2,14 @@
 
 #include "EchoToolEffects.h"
 #include "EchoCombatTypes.h"
+#include "Components/AudioComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Particles/ParticleSystem.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "Sound/SoundBase.h"
 
 bool UEchoToolEffects::SpawnFlareVisual(FVector Location)
 {
@@ -44,6 +46,36 @@ bool UEchoToolEffects::SpawnFlareVisual(FVector Location)
 	Visual.Light = Light;
 	Visual.RemainingSeconds = FlareDurationSeconds;
 	Visual.DurationSeconds = FlareDurationSeconds;
+
+	// Audio (code sprint 15): the ignition one-shot, then the
+	// burn loop attached to the light — it burns with the light
+	// and stops when the light goes out (Tick). A missing slot
+	// is best-effort, like the smoke template: the flare still
+	// burns, silently, and the log says so once per flare.
+	if (FlareIgnitionSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(World, FlareIgnitionSound, Location);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoToolEffects: no flare ignition sound assigned — the flare burns silently. Assign S_FlareIgnition on the director's ToolEffects."));
+	}
+	if (FlareBurnLoopSound)
+	{
+		if (USceneComponent* Root = Light->GetRootComponent())
+		{
+			Visual.BurnAudio = UGameplayStatics::SpawnSoundAttached(
+				FlareBurnLoopSound, Root, NAME_None, FVector::ZeroVector,
+				EAttachLocation::KeepRelativeOffset, true);
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoToolEffects: no flare burn loop assigned — the flare burns silently after ignition. Assign S_FlareBurnLoop on the director's ToolEffects."));
+	}
+
 	ActiveFlareVisuals.Add(Visual);
 	return true;
 }
@@ -82,6 +114,33 @@ bool UEchoToolEffects::SpawnSmokeVisual(FVector Location, float DurationSeconds)
 	Visual.Emitter = Emitter;
 	Visual.RemainingSeconds = DurationSeconds;
 	Visual.DurationSeconds = DurationSeconds;
+
+	// Audio (code sprint 15): the pop one-shot, then the hiss
+	// loop attached to the emitter — it hisses with the cloud
+	// and stops when the cloud clears (Tick). A missing slot is
+	// best-effort, like the smoke template: the cloud still caps
+	// sight, silently, and the log says so once per cloud.
+	if (SmokePopSound)
+	{
+		UGameplayStatics::PlaySoundAtLocation(World, SmokePopSound, Location);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoToolEffects: no smoke pop sound assigned — the cloud pops silently. Assign S_SmokePop on the director's ToolEffects."));
+	}
+	if (SmokeHissLoopSound)
+	{
+		Visual.HissAudio = UGameplayStatics::SpawnSoundAttached(
+			SmokeHissLoopSound, Emitter, NAME_None, FVector::ZeroVector,
+			EAttachLocation::KeepRelativeOffset, true);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("UEchoToolEffects: no smoke hiss loop assigned — the cloud hisses silently after the pop. Assign S_SmokeHiss on the director's ToolEffects."));
+	}
+
 	ActiveSmokeVisuals.Add(Visual);
 	return true;
 }
@@ -91,12 +150,17 @@ void UEchoToolEffects::Tick(float DeltaTime)
 	// Flares: decay the light linearly to 0 over the lifetime,
 	// then destroy it. A light destroyed from outside (level
 	// travel, a designer deleting it) is dropped, never touched.
+	// The burn loop stops with the light (code sprint 15).
 	for (int32 i = ActiveFlareVisuals.Num() - 1; i >= 0; --i)
 	{
 		FEchoFlareVisual& Visual = ActiveFlareVisuals[i];
 		Visual.RemainingSeconds -= DeltaTime;
 		if (!IsValid(Visual.Light) || Visual.RemainingSeconds <= 0.0f)
 		{
+			if (IsValid(Visual.BurnAudio))
+			{
+				Visual.BurnAudio->Stop();
+			}
 			if (IsValid(Visual.Light))
 			{
 				Visual.Light->Destroy();
@@ -116,13 +180,18 @@ void UEchoToolEffects::Tick(float DeltaTime)
 
 	// Smoke: when the cloud's time is up, stop the emitter and
 	// destroy the component. An emitter destroyed from outside
-	// is dropped, never touched.
+	// is dropped, never touched. The hiss loop stops with the
+	// cloud (code sprint 15).
 	for (int32 i = ActiveSmokeVisuals.Num() - 1; i >= 0; --i)
 	{
 		FEchoSmokeVisual& Visual = ActiveSmokeVisuals[i];
 		Visual.RemainingSeconds -= DeltaTime;
 		if (!IsValid(Visual.Emitter) || Visual.RemainingSeconds <= 0.0f)
 		{
+			if (IsValid(Visual.HissAudio))
+			{
+				Visual.HissAudio->Stop();
+			}
 			if (IsValid(Visual.Emitter))
 			{
 				Visual.Emitter->DeactivateSystem();

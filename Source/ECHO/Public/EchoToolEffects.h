@@ -20,6 +20,15 @@
 //     says the visual is missing, once per cloud. The emitter is
 //     deactivated and destroyed when the cloud expires.
 //
+//   - Audio (code sprint 15, ECHO-CODE-15): the same two calls
+//     play the tools' sounds — a flare ignition one-shot plus a
+//     burn loop attached to the light, a smoke pop one-shot plus
+//     a hiss loop attached to the emitter. Four USoundBase slots,
+//     null until assigned (S_FlareIgnition / S_FlareBurnLoop /
+//     S_SmokePop / S_SmokeHiss — see the doc; audio.py has no
+//     matching SFX_EVENTS entries yet). A tool with no sound
+//     still does its fiction, silently.
+//
 // The visuals are best-effort, never the contract: a flare with
 // no light still pulls patrols, smoke with no emitter still caps
 // sight. And they only exist while an encounter director exists —
@@ -38,6 +47,8 @@
 class APointLight;
 class UParticleSystem;
 class UParticleSystemComponent;
+class USoundBase;
+class UAudioComponent;
 
 // One burning flare: the spawned light and how long it has left.
 // The intensity is FlareLightIntensity * (Remaining / Duration).
@@ -57,6 +68,12 @@ struct FEchoFlareVisual
 	// The flare's full lifetime (EchoCombat::FlareDurationSeconds).
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
 	float DurationSeconds = 0.0f;
+
+	// The burn-loop audio, or nullptr when no loop sound was
+	// assigned (the flare still burns silently then). Stopped
+	// when the light goes out.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UAudioComponent> BurnAudio = nullptr;
 };
 
 // One smoke cloud's visual: the spawned emitter and how long it
@@ -79,6 +96,12 @@ struct FEchoSmokeVisual
 	// The cloud's full lifetime (EchoCombat::SmokeDurationSeconds).
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
 	float DurationSeconds = 0.0f;
+
+	// The hiss-loop audio, or nullptr when no loop sound was
+	// assigned (the cloud still caps sight silently then).
+	// Stopped when the emitter clears.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UAudioComponent> HissAudio = nullptr;
 };
 
 UCLASS(BlueprintType)
@@ -145,6 +168,47 @@ public:
 	// cloud still caps sight, it just has no picture.
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
 	TObjectPtr<UParticleSystem> SmokeParticleTemplate = nullptr;
+
+	// -- Audio (code sprint 15, ECHO-CODE-15) -------------------------
+	// The four sound slots for the tools, assigned in the editor.
+	// Null until assigned: a tool with no sound still does its
+	// fiction (the light still burns, the cloud still caps
+	// sight) and the log says the sound is missing, once per
+	// use — the same best-effort rule as the smoke template.
+	// There are NO matching SFX_EVENTS entries in audio.py yet:
+	// the Python table has no flare or smoke events (the
+	// closest are the fire_crackle bed and the gas_hiss event),
+	// so these four names are the spec the audio pass must add
+	// — S_FlareIgnition / S_FlareBurnLoop / S_SmokePop /
+	// S_SmokeHiss, as USoundBase assets on the director's
+	// ToolEffects (see Docs/cpp-polish-sprint15.md). Volumes
+	// are the sounds' own: the player-settings SFX volume has
+	// no C++ audio session to apply to yet (see
+	// Docs/cpp-pause-savewriter.md).
+	//
+	// Flare ignition: a one-shot strike, played at the flare
+	// location when the light spawns.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools|Audio")
+	TObjectPtr<USoundBase> FlareIgnitionSound = nullptr;
+
+	// Flare burn: a loop, attached to the flare light, burning
+	// for the flare's lifetime and stopped when the light goes
+	// out. The loop must be a looping asset (a USoundWave with
+	// looping enabled, or a Sound Cue set to loop) — a
+	// one-shot asset here would play once and go quiet.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools|Audio")
+	TObjectPtr<USoundBase> FlareBurnLoopSound = nullptr;
+
+	// Smoke pop: a one-shot hiss-burst, played at the cloud
+	// location when the canister pops.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools|Audio")
+	TObjectPtr<USoundBase> SmokePopSound = nullptr;
+
+	// Smoke hiss: a loop, attached to the smoke emitter,
+	// hissing for the cloud's lifetime and stopped when the
+	// cloud clears. Same looping-asset rule as the burn loop.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools|Audio")
+	TObjectPtr<USoundBase> SmokeHissLoopSound = nullptr;
 
 private:
 	// The visuals currently burning / clearing.

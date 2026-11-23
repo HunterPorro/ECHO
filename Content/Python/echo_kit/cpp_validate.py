@@ -97,6 +97,24 @@ What it checks:
      writer's float / string / JSON rules, which must match
      json.dumps byte-for-byte;
      Docs/cpp-pause-savewriter.md documents both pieces.
+ 16. (Code sprint 14) The Timeline Sight visual + flare/smoke
+     visuals + the GameInstance home + load-side checksum
+     verification (ECHO-CODE-14): the sight effect ramps the
+     camera grade and stencils the focused interactable, the
+     tool effects spawn the flare light and the smoke emitter,
+     the GameInstance holds the loader's cross-level state, and
+     the loader refuses a Python save whose checksum does not
+     match; Docs/cpp-visuals-gameinstance.md documents all four.
+ 17. (Code sprint 15) The polish sprint (ECHO-CODE-15): the
+     incapacitated fall-down (ragdoll with a physics asset, a
+     code-driven lying pose without one), lockpick movement
+     cancellation (mantle / moved / unfocused, with the
+     cancelled delegate), the wider Timeline Sight highlight set
+     (living enemies on the stencil, spotted-route waypoints and
+     the 125 generated flicker points as HUD points, all
+     budget-capped), and the flare/smoke audio hooks (four
+     USoundBase slots, one-shots + loops, stopped on expiry);
+     Docs/cpp-polish-sprint15.md documents all four.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -2279,6 +2297,230 @@ def validate_visuals_gameinstance_classes():
               "Docs/cpp-visuals-gameinstance.md must say the C++ is NOT compiled")
 
 
+def validate_polish_sprint15_classes():
+    """Code sprint 15: the incapacitated fall-down, lockpick
+    movement cancellation, the wider Timeline Sight highlight set
+    (with the generated flicker table), and the flare/smoke audio
+    hooks (ECHO-CODE-15).
+
+    Checks the enemy ragdoll / lying pose (both paths, both
+    flags), the lockpick tick-cancel (tick, start location,
+    mantle / moved / unfocused, the cancelled delegate), the
+    sight effect's wider set (enemy stencil, spotted-route
+    waypoints, flicker points, the point list + change event,
+    the ranges and budgets), the generated flicker table (125
+    points against the Python directors), the tool audio slots
+    (four sounds, one-shots + loops, stop on expiry), the doc,
+    and the closed-ticket check (no TODO (ECHO-CODE-15) in
+    Source or the new doc). Plus a test hook: the generated
+    flicker table matches the Python TRIGGERS / CHECKLIST
+    exactly — every trigger id, anchor, beat, location, and
+    label.
+    """
+    enemy_h = os.path.join(SOURCE_DIR, "Public", "EchoEnemy.h")
+    enemy_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEnemy.cpp")
+    combat_h = os.path.join(SOURCE_DIR, "Public", "EchoCombatComponent.h")
+    combat_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCombatComponent.cpp")
+    sight_h = os.path.join(SOURCE_DIR, "Public", "EchoTimelineSightEffect.h")
+    sight_cpp = os.path.join(SOURCE_DIR, "Private", "EchoTimelineSightEffect.cpp")
+    tools_h = os.path.join(SOURCE_DIR, "Public", "EchoToolEffects.h")
+    tools_cpp = os.path.join(SOURCE_DIR, "Private", "EchoToolEffects.cpp")
+    flicker_h = os.path.join(SOURCE_DIR, "Public", "EchoFlickerData.h")
+    flicker_cpp = os.path.join(SOURCE_DIR, "Private", "EchoFlickerData.cpp")
+    generator = os.path.join(REPO_ROOT, "Kit", "tools", "gen_flicker_data.py")
+
+    for path in (enemy_h, enemy_cpp, combat_h, combat_cpp,
+                 sight_h, sight_cpp, tools_h, tools_cpp,
+                 flicker_h, flicker_cpp, generator):
+        check(os.path.exists(path), "missing polish-sprint-15 file %s" % path)
+
+    # 1. The fall-down: ragdoll when the mesh has a physics
+    # asset, the code-driven lying pose when it does not.
+    if os.path.exists(enemy_h):
+        text = read_text(enemy_h)
+        check("bRagdolled" in text and "bLyingPose" in text,
+              "EchoEnemy.h must carry bRagdolled and bLyingPose")
+    if os.path.exists(enemy_cpp):
+        text = read_text(enemy_cpp)
+        check("GetPhysicsAsset" in text,
+              "EchoEnemy.cpp must check the mesh's physics asset for the ragdoll path")
+        check("SetSimulatePhysics" in text and "WakeAllRigidBodies" in text,
+              "EchoEnemy.cpp must ragdoll the mesh with SetSimulatePhysics + WakeAllRigidBodies")
+        check("SetCollisionEnabled(ECollisionEnabled::NoCollision)" in text,
+              "EchoEnemy.cpp must stop the capsule colliding while ragdolled")
+        check('SetCollisionProfileName(TEXT("Ragdoll"))' in text,
+              "EchoEnemy.cpp must put the mesh on the Ragdoll collision profile")
+        check("SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f))" in text,
+              "EchoEnemy.cpp must pitch the mesh flat for the lying-pose fallback")
+        check("SetMovementMode(MOVE_None)" in text,
+              "EchoEnemy.cpp must stop the movement component driving the capsule before the ragdoll")
+
+    # 2. Lockpick movement cancellation: the tick, the start
+    # location, the three cancel reasons, the delegate.
+    if os.path.exists(combat_h):
+        text = read_text(combat_h)
+        check("OnLockpickCancelled" in text,
+              "EchoCombatComponent.h must declare the OnLockpickCancelled event")
+        check("FOnLockpickCancelled" in text,
+              "EchoCombatComponent.h must declare the FOnLockpickCancelled delegate")
+        check("LockpickCancelDistanceCm = 25.0f" in text,
+              "EchoCombatComponent.h must carry LockpickCancelDistanceCm = 25.0f")
+        check("LockpickStartLocation" in text,
+              "EchoCombatComponent.h must record LockpickStartLocation")
+        check("CancelLockpickWithReason" in text,
+              "EchoCombatComponent.h must declare CancelLockpickWithReason")
+        check("TickComponent" in text,
+              "EchoCombatComponent.h must declare TickComponent")
+    if os.path.exists(combat_cpp):
+        text = read_text(combat_cpp)
+        check("PrimaryComponentTick.bCanEverTick = true" in text,
+              "EchoCombatComponent.cpp must enable ticking for the lockpick watch")
+        check("bIsMantling" in text and '"mantle"' in text,
+              "EchoCombatComponent.cpp must cancel the lockpick on a mantle")
+        check("LockpickCancelDistanceCm" in text and '"moved"' in text,
+              "EchoCombatComponent.cpp must cancel the lockpick when the player moves")
+        check('"unfocused"' in text,
+              "EchoCombatComponent.cpp must cancel the lockpick when the target loses focus")
+        check("OnLockpickCancelled.Broadcast" in text,
+              "EchoCombatComponent.cpp must broadcast OnLockpickCancelled on a cancel")
+        check("LockpickStartLocation = Owner->GetActorLocation()" in text,
+              "EchoCombatComponent.cpp must record where the hold started")
+
+    # 3. The wider sight set: enemy stencil, spotted-route
+    # waypoints, flicker points, the point list + change event,
+    # the ranges and budgets.
+    if os.path.exists(sight_h):
+        text = read_text(sight_h)
+        check("FEchoSightPoint" in text,
+              "EchoTimelineSightEffect.h must declare FEchoSightPoint")
+        check("GetVisibleSightPoints" in text,
+              "EchoTimelineSightEffect.h must declare GetVisibleSightPoints")
+        check("OnSightPointsChanged" in text,
+              "EchoTimelineSightEffect.h must declare the OnSightPointsChanged event")
+        check("SightEnemyRangeCm = 2000.0f" in text,
+              "EchoTimelineSightEffect.h must carry SightEnemyRangeCm = 2000.0f")
+        check("SightHighlightRangeCm = 2500.0f" in text,
+              "EchoTimelineSightEffect.h must carry SightHighlightRangeCm = 2500.0f")
+        check("MaxSightEnemyHighlights = 8" in text,
+              "EchoTimelineSightEffect.h must carry MaxSightEnemyHighlights = 8")
+        check("MaxSightHighlights = 12" in text,
+              "EchoTimelineSightEffect.h must carry MaxSightHighlights = 12")
+        check("SpottedRouteIds" in text,
+              "EchoTimelineSightEffect.h must remember spotted patrol routes")
+        check("HandleRouteSpotted" in text,
+              "EchoTimelineSightEffect.h must declare HandleRouteSpotted")
+    if os.path.exists(sight_cpp):
+        text = read_text(sight_cpp)
+        check("UpdateEnemyHighlights" in text,
+              "EchoTimelineSightEffect.cpp must implement UpdateEnemyHighlights")
+        check("UpdateSightPoints" in text,
+              "EchoTimelineSightEffect.cpp must implement UpdateSightPoints")
+        check("FindFlickersForAnchor" in text,
+              "EchoTimelineSightEffect.cpp must read the current anchor's flickers")
+        check("FindPatrolRoute" in text,
+              "EchoTimelineSightEffect.cpp must read spotted routes' waypoints")
+        check("GetCurrentAnchorId" in text,
+              "EchoTimelineSightEffect.cpp must read the current anchor from the time-travel manager")
+        check("OnRouteSpotted.AddDynamic" in text,
+              "EchoTimelineSightEffect.cpp must bind HandleRouteSpotted to OnRouteSpotted")
+        check("bIncapacitated" in text,
+              "EchoTimelineSightEffect.cpp must never highlight an incapacitated enemy")
+
+    # 4. The generated flicker table: 125 points, and the test
+    # hook — every generated point matches the Python directors
+    # exactly (trigger, anchor, beat, location, label).
+    if os.path.exists(flicker_h):
+        text = read_text(flicker_h)
+        check("FEchoFlickerPoint" in text and "FEchoFlickerData" in text,
+              "EchoFlickerData.h must declare FEchoFlickerPoint and FEchoFlickerData")
+        for fn in ("GetAllFlickers", "FindFlickersForAnchor", "FindFlicker"):
+            check(fn in text, "EchoFlickerData.h must declare %s" % fn)
+    if os.path.exists(generator):
+        text = read_text(generator)
+        check("125" in text and "120" in text,
+              "gen_flicker_data.py must assert the 125 / 120 flicker counts")
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import anchors_beats as _ab
+        from echo_kit import historic_beats as _hb
+        _labels = {}
+        for _mod in (_ab, _hb):
+            for _beat, _entries in _mod.CHECKLIST.items():
+                for _trigger, _label in _entries:
+                    _labels[_trigger] = _label
+        _expected = {}
+        for _mod in (_ab, _hb):
+            for _trigger, _spec in _mod.TRIGGERS.items():
+                if "Flicker" in _trigger:
+                    _kind, _loc, _size, _beat, _extra, _flags = _spec
+                    _expected[_trigger] = (
+                        _beat.split("B", 1)[0], _beat,
+                        tuple(_loc), _labels[_trigger])
+        check(len(_expected) == 125,
+              "flicker hook: expected 125 flicker triggers in the Python directors, found %d"
+              % len(_expected))
+        if os.path.exists(flicker_cpp):
+            text = read_text(flicker_cpp)
+            check(text.count("Point.TriggerId = FName(TEXT(") == 125,
+                  "EchoFlickerData.cpp must hold 125 generated flicker points, found %d"
+                  % text.count("Point.TriggerId = FName(TEXT("))
+            for _trigger, (_anchor, _beat, _loc, _label) in sorted(_expected.items()):
+                check('Point.TriggerId = FName(TEXT("%s"))' % _trigger in text,
+                      "EchoFlickerData.cpp is missing flicker %s" % _trigger)
+                check('Point.AnchorId = FName(TEXT("%s"));' % _anchor in text,
+                      "EchoFlickerData.cpp must carry anchor %s for %s"
+                      % (_anchor, _trigger))
+                check('Point.BeatId = FName(TEXT("%s"));' % _beat in text,
+                      "EchoFlickerData.cpp must carry beat %s for %s"
+                      % (_beat, _trigger))
+                check("Point.Location = FVector(%s, %s, %s);" % _loc in text,
+                      "EchoFlickerData.cpp must carry location %r for %s"
+                      % (_loc, _trigger))
+    except Exception as exc:
+        check(False, "could not run the flicker test hook: %s" % exc)
+
+    # 5. The tool audio: four slots, one-shots + loops, stop on
+    # expiry — and the honest note that audio.py has no matching
+    # SFX_EVENTS entries yet.
+    if os.path.exists(tools_h):
+        text = read_text(tools_h)
+        for slot in ("FlareIgnitionSound", "FlareBurnLoopSound",
+                     "SmokePopSound", "SmokeHissLoopSound"):
+            check(slot in text,
+                  "EchoToolEffects.h must declare the %s audio slot" % slot)
+        check("BurnAudio" in text and "HissAudio" in text,
+              "EchoToolEffects.h must carry BurnAudio and HissAudio on the visuals")
+    if os.path.exists(tools_cpp):
+        text = read_text(tools_cpp)
+        check("PlaySoundAtLocation" in text,
+              "EchoToolEffects.cpp must play the ignition / pop one-shots with PlaySoundAtLocation")
+        check("SpawnSoundAttached" in text,
+              "EchoToolEffects.cpp must attach the burn / hiss loops with SpawnSoundAttached")
+        check(text.count("BurnAudio->Stop()") >= 1 and
+              text.count("HissAudio->Stop()") >= 1,
+              "EchoToolEffects.cpp must stop the burn and hiss loops when their visual expires")
+        check("FlareIgnitionSound" in text and "SmokePopSound" in text,
+              "EchoToolEffects.cpp must use the one-shot slots")
+        check("FlareBurnLoopSound" in text and "SmokeHissLoopSound" in text,
+              "EchoToolEffects.cpp must use the loop slots")
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-polish-sprint15.md")
+    check(os.path.exists(doc), "missing Docs/cpp-polish-sprint15.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("AEchoEnemy", "UEchoCombatComponent",
+                     "UEchoTimelineSightEffect", "EchoFlickerData",
+                     "UEchoToolEffects", "S_FlareIgnition",
+                     "S_FlareBurnLoop", "S_SmokePop", "S_SmokeHiss",
+                     "OnLockpickCancelled", "GetVisibleSightPoints"):
+            check(name in text,
+                  "Docs/cpp-polish-sprint15.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-polish-sprint15.md must say the C++ is NOT compiled")
+        check("no matching" in text and "audio.py" in text,
+              "Docs/cpp-polish-sprint15.md must say plainly that audio.py has no matching SFX_EVENTS entries yet")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -2298,6 +2540,7 @@ def main():
     validate_levels_statemachines_classes()
     validate_pause_savewriter_classes()
     validate_visuals_gameinstance_classes()
+    validate_polish_sprint15_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

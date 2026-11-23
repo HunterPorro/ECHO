@@ -36,8 +36,10 @@
 // What this class deliberately does NOT own: the patrol route
 // (UEchoPatrolComponent), the state machine (AEchoEnemyAIController),
 // or the fall-down animation for a knocked-out enemy —
-// SetIncapacitated stops the body and the thinking; the pose /
-// ragdoll is an animation step for the laptop.
+// SetIncapacitated stops the body and the thinking and drops it
+// (ragdoll with a physics asset, a code-driven lying pose without
+// one, since code sprint 15); a proper fall animation / montage is
+// still a laptop step.
 
 #pragma once
 
@@ -124,8 +126,22 @@ public:
 	// in-progress movement, clears suspicion (the director already
 	// did), and marks the pawn so the AI controller and TakeDamage
 	// both leave it alone. Idempotent — calling it twice is safe.
+	// The body also falls down (code sprint 15, ECHO-CODE-15):
+	// a ragdoll when the mesh has a physics asset, a code-driven
+	// lying pose when it does not. Either way the body stays in
+	// the world, lying where it fell, and still counts toward
+	// wave clears.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|AI")
 	void SetIncapacitated();
+
+	// True when the body is lying down after a takedown — by
+	// ragdoll (bRagdolled) or by the code-driven lying pose
+	// (bLyingPose). False while the enemy is on its feet.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|AI")
+	bool bRagdolled = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|AI")
+	bool bLyingPose = false;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AI")
 	bool IsIncapacitated() const { return bIncapacitated; }

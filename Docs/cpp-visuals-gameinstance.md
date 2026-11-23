@@ -205,14 +205,25 @@ load.
 - **M_SightOutline** (the post-process outline material) and
   **P_Smoke** (the smoke particle system) — the two assets §1–§2 name.
 - MRQ presets for the 29 sequences.
-- The incapacitated fall-down pose / ragdoll (knocked-out enemies
-  still stand where they were knocked out).
-- Lockpick movement cancellation (the lockpick hold still does not
-  cancel on movement).
-- A wider Timeline Sight highlight set (enemies, patrol routes,
-  anchor flickers) — focused interactable only, for now.
-- Flare / smoke audio (the SFX events exist in `audio.py`; no C++
-  audio session plays them yet).
+- The incapacitated fall-down pose / ragdoll — in C++ since code
+  sprint 15 (`AEchoEnemy::SetIncapacitated` ragdolls the mesh
+  when it has a physics asset, pitches it flat by code when it
+  does not — see `Docs/cpp-polish-sprint15.md`). A proper fall
+  animation / montage is still a laptop step.
+- Lockpick movement cancellation — in C++ since code sprint 15
+  (the combat component ticks while a hold runs and cancels on
+  mantle / moved 25 cm / unfocused, with `OnLockpickCancelled` —
+  see `Docs/cpp-polish-sprint15.md`).
+- A wider Timeline Sight highlight set — in C++ since code sprint
+  15 (living enemies on stencil 1 within 2000 cm, spotted-route
+  waypoints and the 125 generated flicker points as HUD points,
+  budget 12 points / 8 enemies — see
+  `Docs/cpp-polish-sprint15.md`).
+- Flare / smoke audio — in C++ since code sprint 15 (four
+  `USoundBase` slots on the director's `ToolEffects`, one-shots +
+  loops, stopped on expiry — see `Docs/cpp-polish-sprint15.md`).
+  The four sound assets and the matching `audio.py` `SFX_EVENTS`
+  entries are still laptop / audio-pass steps.
 - A Niagara version of the smoke spawn hook (see §2).
 
 ## 7. Lines to check first on compile

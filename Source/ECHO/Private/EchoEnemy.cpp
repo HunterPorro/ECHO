@@ -5,6 +5,8 @@
 #include "EchoEncounterDirector.h"
 #include "EchoPatrolComponent.h"
 #include "EchoPatrolData.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 AEchoEnemy::AEchoEnemy()
@@ -134,8 +136,62 @@ void AEchoEnemy::SetIncapacitated()
 	{
 		Movement->StopMovementImmediately();
 	}
-	// The fall-down pose / ragdoll is an animation step for the
-	// laptop: until then the body stands where it was knocked out.
+
+	// The fall-down (code sprint 15, ECHO-CODE-15): the body
+	// lies down where it was knocked out, instead of standing
+	// there until the animation step. Two paths, both
+	// asset-free — no animation asset, no ragdoll asset is
+	// created here; the code drives what the mesh already has.
+	//
+	// Ragdoll first: when the skeletal mesh has a physics asset
+	// (the template mannequin does — SK_Mannequin_PhysicsAsset —
+	// and a MetaHuman mesh does too), the capsule stops
+	// colliding and stops being driven, and the mesh simulates
+	// physics, so the body crumples where it stood. The
+	// movement mode goes to MOVE_None first, so the movement
+	// component never fights the simulation for the capsule.
+	// A physics asset is a LAPTOP step only in the sense that
+	// the enemy Blueprint child must carry a mesh that has one;
+	// nothing is authored here.
+	//
+	// Lying pose fallback: when the mesh has no physics asset,
+	// SetSimulatePhysics would do nothing visible (and log a
+	// warning), so the mesh is pitched flat by code instead —
+	// a felled-tree fall, rotating about the mesh origin at
+	// the feet, so the head ends at ground level in front of
+	// the body. It reads as knocked out, not standing, and it
+	// needs no asset at all. A proper fall animation / montage
+	// is still a laptop step; this is the honest placeholder
+	// for a mesh with no physics asset.
+	if (USkeletalMeshComponent* Mesh = GetMesh())
+	{
+		if (Mesh->GetPhysicsAsset())
+		{
+			if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+			{
+				Movement->SetMovementMode(MOVE_None);
+			}
+			if (UCapsuleComponent* Capsule = GetCapsuleComponent())
+			{
+				Capsule->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			}
+			Mesh->SetCollisionProfileName(TEXT("Ragdoll"));
+			Mesh->SetSimulatePhysics(true);
+			Mesh->WakeAllRigidBodies();
+			bRagdolled = true;
+			UE_LOG(LogTemp, Log,
+				TEXT("AEchoEnemy: '%s' ragdolled (physics asset present)."),
+				*GetName());
+		}
+		else
+		{
+			Mesh->SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f));
+			bLyingPose = true;
+			UE_LOG(LogTemp, Log,
+				TEXT("AEchoEnemy: '%s' lying pose (no physics asset — code-driven fall)."),
+				*GetName());
+		}
+	}
 	// Health is deliberately left as it was — the enemy was not
 	// hurt, it was knocked out.
 	UE_LOG(LogTemp, Log, TEXT("AEchoEnemy: '%s' incapacitated (non-lethal takedown)."), *GetName());

@@ -299,6 +299,25 @@ chapter gate is not met, and never rewrites a fixed point.
   laptop / designer steps. The dedicated pause menu is no longer
   a laptop step: it was built in code sprint 13
   (ECHO-CODE-13), see `Docs/cpp-pause-savewriter.md`.
+- ECHO-CODE-15: (done in code sprint 15) the polish sprint — the
+  incapacitated fall-down (`AEchoEnemy::SetIncapacitated`
+  ragdolls the mesh when it has a physics asset, pitches it flat
+  by code when it does not; `bRagdolled` / `bLyingPose`), lockpick
+  movement cancellation (`UEchoCombatComponent` ticks while a hold
+  runs and cancels on mantle / moved 25 cm / unfocused, with
+  `OnLockpickCancelled`), the wider Timeline Sight highlight set
+  (`UEchoTimelineSightEffect`: living enemies on stencil 1 within
+  2000 cm, spotted-route waypoints and the 125 generated flicker
+  points as HUD points via `GetVisibleSightPoints` /
+  `OnSightPointsChanged`, budget 12 points / 8 enemies), and the
+  flare/smoke audio hooks (`UEchoToolEffects`: four `USoundBase`
+  slots — S_FlareIgnition / S_FlareBurnLoop / S_SmokePop /
+  S_SmokeHiss — one-shots + loops, stopped when their visual
+  expires; `audio.py` has no matching `SFX_EVENTS` entries yet),
+  see `Docs/cpp-polish-sprint15.md`. The UMG layouts themselves,
+  MRQ presets, the **M_SightOutline** post-process material, the
+  **P_Smoke** particle system, and the four tool sound assets are
+  still laptop / designer steps.
 - ECHO-CODE-14: (done in code sprint 14) the Timeline Sight
   visual + flare/smoke visuals + the GameInstance home +
   load-side checksum verification — `UEchoTimelineSightEffect`
@@ -350,6 +369,7 @@ chapter gate is not met, and never rewrites a fixed point.
   (the `setpieces.py` machines ported exactly, owned by the
   set-piece director, reset on `PlayPiece`, failing their piece
   on a reset), see `Docs/cpp-levels-statemachines.md`. The UMG
-  loading-screen layout itself and a custom GameInstance
-  subclass for the loader's cross-level state are still laptop /
-  designer steps.
+  loading-screen layout itself is still a laptop / designer step.
+  (The custom GameInstance subclass for the loader's cross-level
+  state was still a laptop step here — it was built in code
+  sprint 14, ECHO-CODE-14, above.)

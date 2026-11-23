@@ -16,13 +16,75 @@
 
 UEchoCombatComponent::UEchoCombatComponent()
 {
-	PrimaryComponentTick.bCanEverTick = false;
+	// The component ticks only so a running lockpick hold can
+	// watch for movement (code sprint 15, ECHO-CODE-15):
+	// TickComponent returns immediately unless bLockpicking,
+	// so there is no per-frame cost when no hold is running.
+	PrimaryComponentTick.bCanEverTick = true;
 	WeaponClass = AEchoWeapon::StaticClass();
 }
 
 void UEchoCombatComponent::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void UEchoCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!bLockpicking)
+	{
+		return;
+	}
+	(void)DeltaTime;
+	(void)TickType;
+
+	// Movement cancellation (code sprint 15, ECHO-CODE-15):
+	// a lockpick is a still, two-handed job. Any of these ends
+	// the hold before its 3 s are up — the door never opens on
+	// a cancel, and the HUD hears why via OnLockpickCancelled.
+	AActor* Owner = GetOwner();
+	if (!Owner)
+	{
+		CancelLockpickWithReason(FName(TEXT("cancelled")));
+		return;
+	}
+
+	// A vault moves the player by definition (and the mantle
+	// guard in CanMantle refuses a vault while lockpicking is
+	// not a thing — the check here is the backstop, so a vault
+	// started the same frame as the hold still cancels it).
+	if (AEchoCharacter* Character = Cast<AEchoCharacter>(Owner))
+	{
+		if (Character->bIsMantling)
+		{
+			CancelLockpickWithReason(FName(TEXT("mantle")));
+			return;
+		}
+	}
+
+	// Moved: further than LockpickCancelDistanceCm from where
+	// the hold started. The distance is 3D (a drop off a ledge
+	// counts as moving) and the threshold is a shuffle, not a
+	// step, so a breath or a camera turn does not cancel.
+	if (FVector::Dist(Owner->GetActorLocation(), LockpickStartLocation) > LockpickCancelDistanceCm)
+	{
+		CancelLockpickWithReason(FName(TEXT("moved")));
+		return;
+	}
+
+	// Unfocused: the target stopped being the interaction
+	// focus (the player looked away, or the door was opened
+	// by something else). The hold is on a door the player is
+	// no longer facing.
+	if (UEchoInteractionComponent* Interaction = Owner->FindComponentByClass<UEchoInteractionComponent>())
+	{
+		if (Interaction->GetFocusedInteractable() != LockpickTarget)
+		{
+			CancelLockpickWithReason(FName(TEXT("unfocused")));
+			return;
+		}
+	}
 }
 
 bool UEchoCombatComponent::EquipWeapon(FName WeaponId)
@@ -518,6 +580,7 @@ bool UEchoCombatComponent::UseLockpick()
 		return false;
 	}
 	LockpickTarget = Target;
+	LockpickStartLocation = Owner->GetActorLocation();
 	bLockpicking = true;
 	GetWorld()->GetTimerManager().SetTimer(LockpickTimerHandle, this,
 		&UEchoCombatComponent::CompleteLockpick,
@@ -535,16 +598,23 @@ void UEchoCombatComponent::CompleteLockpick()
 
 void UEchoCombatComponent::CancelLockpick()
 {
+	CancelLockpickWithReason(FName(TEXT("cancelled")));
+}
+
+void UEchoCombatComponent::CancelLockpickWithReason(FName Reason)
+{
 	if (!bLockpicking)
 	{
 		return;
 	}
 	bLockpicking = false;
+	AActor* Target = LockpickTarget;
 	LockpickTarget = nullptr;
 	if (UWorld* World = GetWorld())
 	{
 		World->GetTimerManager().ClearTimer(LockpickTimerHandle);
 	}
+	OnLockpickCancelled.Broadcast(Reason, Target);
 }
 
 AEchoEncounterDirector* UEchoCombatComponent::FindActiveDirector() const

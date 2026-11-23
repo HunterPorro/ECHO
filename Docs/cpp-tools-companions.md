@@ -106,12 +106,19 @@ component — it never teleports.
   interactable highlight + outline material hook).
 - The field-rig anchor jump (the time-travel manager gates
   shifts; the rig itself is a director concern).
-- Movement cancellation for a running lockpick (the channel
-  runs to completion unless `CancelLockpick` is called).
+- Movement cancellation for a running lockpick — in C++ since code
+  sprint 15: the combat component ticks while a hold runs and
+  cancels on mantle / moved 25 cm / unfocused, with
+  `OnLockpickCancelled` (see `Docs/cpp-polish-sprint15.md`).
 - A flare's light or a smoke cloud's visuals — in C++ since code
   sprint 14 (`UEchoToolEffects` on the director: the flare light
   is spawned from code, the smoke emitter from an assigned
   particle template — see `Docs/cpp-visuals-gameinstance.md`).
+  Their audio is in C++ since code sprint 15 (four `USoundBase`
+  slots on the director's `ToolEffects` — see
+  `Docs/cpp-polish-sprint15.md`); the four sound assets and the
+  matching `audio.py` `SFX_EVENTS` entries are still laptop /
+  audio-pass steps.
 
 ## First-compile steps (on Hunter's laptop)
 

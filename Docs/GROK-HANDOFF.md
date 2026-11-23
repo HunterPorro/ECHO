@@ -148,7 +148,10 @@ run has happened yet.
   and the dedicated pause menu + the C++ Python-save writer
   (code sprint 13), and the Timeline Sight + flare/smoke visuals,
   the GameInstance home, and load-side checksum verification
-  (code sprint 14); all fourteen are written and validator-checked,
+  (code sprint 14), and the incapacitated fall-down, lockpick
+  movement cancellation, the wider Timeline Sight highlight set,
+  and the flare/smoke audio hooks (code sprint 15); all fifteen
+  are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
   `Docs/cpp-failstate.md`, `Docs/cpp-movement.md`,

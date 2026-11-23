@@ -61,6 +61,15 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlashlightToggled, bool, bOn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRouteSpotted, FName, RouteId, FVector, EnemyLocation);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLockpickComplete, AActor*, Target);
 
+// A running lockpick hold was cancelled before its 3 s finished.
+// Reason is one of "moved" (the player moved further than
+// LockpickCancelDistanceCm from where the hold started), "mantle"
+// (the player vaulted), "unfocused" (the target stopped being the
+// interaction focus), or "cancelled" (CancelLockpick called
+// directly). The HUD reads this to show the cancelled state; the
+// quest / interaction director never opens the door on a cancel.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnLockpickCancelled, FName, Reason, AActor*, Target);
+
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class ECHO_API UEchoCombatComponent : public UActorComponent
 {
@@ -101,6 +110,15 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	bool bLockpicking = false;
 
+	// How far the player may move from where the lockpick hold
+	// started before the hold cancels (code sprint 15,
+	// ECHO-CODE-15). A design value — the Python directors do
+	// not define one: 25 cm is a shuffle, not a step, so any
+	// real movement cancels while a breath or a camera turn
+	// does not.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Combat")
+	float LockpickCancelDistanceCm = 25.0f;
+
 	// -- Events ------------------------------------------------------------------
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
 	FOnWeaponEquipped OnWeaponEquipped;
@@ -130,6 +148,12 @@ public:
 	// this component never opens anything itself.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
 	FOnLockpickComplete OnLockpickComplete;
+
+	// A running lockpick hold was cancelled (moved / mantle /
+	// unfocused / cancelled — see the delegate). The HUD reads
+	// this to show the cancelled state.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Combat")
+	FOnLockpickCancelled OnLockpickCancelled;
 
 	// -- Equip ---------------------------------------------------------------------
 	// Spawn and attach a weapon from the registry. Returns false for
@@ -178,6 +202,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	// Melee: sphere sweep in front of the character. Ranged: line
 	// trace from the camera. Both return the first pawn hit, if any.
@@ -209,6 +234,12 @@ protected:
 	// The lockpick channel finished: broadcast the captured target.
 	void CompleteLockpick();
 
+	// Cancel a running lockpick with a reason the HUD can show
+	// ("moved" / "mantle" / "unfocused" / "cancelled"). The
+	// public CancelLockpick() is this with "cancelled".
+	// No-op when not lockpicking.
+	void CancelLockpickWithReason(FName Reason);
+
 	// The active encounter director in this world, if any.
 	AEchoEncounterDirector* FindActiveDirector() const;
 
@@ -219,4 +250,9 @@ protected:
 	// The lockpick channel's timer, and the door it will open.
 	FTimerHandle LockpickTimerHandle;
 	TObjectPtr<AActor> LockpickTarget = nullptr;
+
+	// Where the player stood when the lockpick hold started:
+	// moving further than LockpickCancelDistanceCm from here
+	// cancels the hold (checked in TickComponent).
+	FVector LockpickStartLocation = FVector::ZeroVector;
 };

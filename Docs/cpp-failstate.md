@@ -48,10 +48,11 @@ An incapacitated enemy is out of the fight but not dead:
 - `TakeDamage` returns 0 for an incapacitated enemy: a knocked-out
   enemy takes no further damage — it is out of the fight, not a
   target to finish off.
-- The fall-down pose / ragdoll is **not** in this sprint: until the
-  animation step happens on the laptop, the body stands where it
-  was knocked out. That is a deliberate, visible gap, not a bug
-  hiding in the code.
+- The fall-down pose / ragdoll is in C++ since code sprint 15:
+  `SetIncapacitated` ragdolls the mesh when it has a physics
+  asset and pitches it flat by code when it does not (see
+  `Docs/cpp-polish-sprint15.md`). A proper fall animation /
+  montage is still a laptop step.
 
 ### The combat path — `UEchoCombatComponent::TryNonLethalTakedown`
 
@@ -260,7 +261,10 @@ And a non-lethal takedown:
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation,
   cover/lean.
-- The incapacitated fall-down pose / ragdoll — the body stands
-  where it was knocked out until the animation step.
+- The incapacitated fall-down pose / ragdoll — in C++ since code
+  sprint 15: `SetIncapacitated` ragdolls the mesh when it has a
+  physics asset, pitches it flat by code when it does not (see
+  `Docs/cpp-polish-sprint15.md`). A proper fall animation /
+  montage is still a laptop step.
 - A beat-level time-travel gate (ECHO-CODE-3) — chapter
   granularity only, in `ATimeTravelManager`.

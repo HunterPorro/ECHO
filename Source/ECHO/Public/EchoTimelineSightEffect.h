@@ -31,13 +31,11 @@
 //      the material must pass the scene through unchanged (the doc
 //      says so), so removing it would only risk a one-frame pop.
 //
-// What it deliberately does NOT do: highlight enemies, patrol
-// routes, or anchor flickers. The fiction says the sight shows
-// "the room, before the night it ends" — the focused interactable
-// is the concrete, defensible scope in C++; a wider highlight set
-// is a follow-up, not invented here. It also does not touch the
-// headache meter (the character's UpdateTimelineSight owns the
-// 2/s drain) or movement speed (TimelineSightSpeedMultiplier).
+// What it deliberately does NOT do: touch the headache meter
+// (the character's UpdateTimelineSight owns the 2/s drain) or
+// movement speed (TimelineSightSpeedMultiplier). The wider
+// highlight set — enemies, spotted patrol routes, flickers —
+// is in C++ since code sprint 15 (ECHO-CODE-15): see below.
 
 #pragma once
 
@@ -50,10 +48,48 @@ class UCameraComponent;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 
+// One thing the sight shows as a point (not an actor): a
+// timeline flicker, or a waypoint of a patrol route the player
+// has already read with the binoculars. Points have no actor
+// to stencil, so the HUD draws them from
+// GetVisibleSightPoints — the sight effect owns the list, the
+// widget owns the markers.
+USTRUCT(BlueprintType)
+struct FEchoSightPoint
+{
+	GENERATED_BODY()
+
+	// "flicker" or "waypoint".
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	FName Kind = NAME_None;
+
+	// The trigger id (flicker, e.g. TRG_A2_Flicker1) or the
+	// route id + waypoint index (waypoint, e.g. "R_Bodega_3").
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	FName Id = NAME_None;
+
+	// World location — the flicker's map-frame location, or
+	// the waypoint's patrol-route location.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	FVector Location = FVector::ZeroVector;
+
+	// What the HUD shows next to the marker: the checklist
+	// label ("The door, later tonight") or the route label.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	FString Label;
+};
+
 // Fired when the sight intensity changes (the ramp, not just
 // on/off): the HUD polls this value the same way it polls the
 // meters, so the widget can fade its own highlight with it.
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTimelineSightIntensityChanged, float, Intensity);
+
+// Fired when the visible sight-point list changes while the
+// sight is on (a flicker / waypoint entered or left range, or
+// the sight stopped and the list emptied). The HUD polls
+// GetVisibleSightPoints on this event — the list itself is not
+// passed, so the delegate stays a plain no-param broadcast.
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnSightPointsChanged);
 
 UCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))
 class ECHO_API UEchoTimelineSightEffect : public UActorComponent
@@ -129,10 +165,49 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
 	int32 SightStencilValue = 1;
 
+	// How far the sight reads living enemies, in cm (code
+	// sprint 15, ECHO-CODE-15). A design value — the Python
+	// directors define no sight range: 2000 cm is the
+	// detection range (combat.py Detection), so the sight
+	// shows exactly the enemies that could see the player.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float SightEnemyRangeCm = 2000.0f;
+
+	// How far the sight reads flickers and patrol waypoints, in
+	// cm (a design value — the Python defines no sight range).
+	// 2500 cm is a room and a half past the enemy range, so a
+	// flicker across the bodega still reads.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	float SightHighlightRangeCm = 2500.0f;
+
+	// The highlight budget (design values — the Python defines
+	// no cap): at most MaxSightEnemyHighlights living enemies
+	// carry the stencil, and at most MaxSightHighlights points
+	// (flickers + waypoints, nearest first) are exposed to the
+	// HUD. The budget keeps the sight readable — a room full
+	// of flickers would be noise, not information.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	int32 MaxSightEnemyHighlights = 8;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	int32 MaxSightHighlights = 12;
+
 	// Fired when the ramped intensity changes (0.01 epsilon —
 	// the same throttling the HUD uses for the meters).
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimelineSight")
 	FOnTimelineSightIntensityChanged OnTimelineSightIntensityChanged;
+
+	// Fired when the visible sight-point list changes. The HUD
+	// polls GetVisibleSightPoints on this event.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimelineSight")
+	FOnSightPointsChanged OnSightPointsChanged;
+
+	// The flickers and patrol waypoints the sight currently
+	// shows, nearest first, up to MaxSightHighlights — empty
+	// when the sight is off. Points, not actors: the HUD draws
+	// the markers from this list.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	TArray<FEchoSightPoint> GetVisibleSightPoints() const { return VisibleSightPoints; }
 
 protected:
 	// The follow camera, and the post-process settings it had
@@ -152,6 +227,31 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AActor> HighlightedActor = nullptr;
 
+	// The living enemies currently carrying the custom-depth
+	// highlight (code sprint 15): in range, alive, not
+	// incapacitated. Cleared whenever the set changes or the
+	// sight stops.
+	UPROPERTY()
+	TArray<TObjectPtr<AActor>> HighlightedEnemies;
+
+	// Patrol routes the player has already read with the
+	// binoculars (OnRouteSpotted): only these routes' waypoints
+	// are shown as sight points. A route the player has never
+	// read stays unread — the sight shows what Josh knows, not
+	// the whole map.
+	TSet<FName> SpottedRouteIds;
+
+	// The sight points currently exposed to the HUD (flickers
+	// + spotted-route waypoints, nearest first, capped).
+	UPROPERTY()
+	TArray<FEchoSightPoint> VisibleSightPoints;
+
+	// The anchor the player is in right now (the time-travel
+	// manager's CurrentAnchorId, NAME_None in the present).
+	// Flickers are per-anchor, so this decides which of the
+	// 125 generated points can show.
+	FName GetCurrentAnchorId() const;
+
 	// Ramp one tick toward the target (1 when active, 0 when
 	// not), then apply the grade + highlight at the new value.
 	void UpdateSight(float DeltaTime);
@@ -168,6 +268,22 @@ protected:
 	// crosses 0, when the focus changes, and when the sight stops.
 	void UpdateHighlight();
 
+	// The living enemies in range get the stencil while the
+	// sight is on (code sprint 15): nearest first, up to
+	// MaxSightEnemyHighlights. Called every tick — cheap when
+	// nothing changed (flags are only touched on a change of
+	// set). Incapacitated enemies are never highlighted: a
+	// knocked-out body is not a threat the sight needs to show.
+	void UpdateEnemyHighlights();
+
+	// Rebuild the visible sight-point list (code sprint 15):
+	// the current anchor's flickers in range, plus the
+	// waypoints of patrol routes the player has read with the
+	// binoculars, nearest first, up to MaxSightHighlights.
+	// Fires OnSightPointsChanged only when the list actually
+	// changed.
+	void UpdateSightPoints();
+
 	// Set / clear the custom-depth flags on every primitive
 	// component of one actor. Clearing on a destroyed actor is a
 	// no-op (IsValid guards it).
@@ -177,6 +293,11 @@ protected:
 	// (the new focus gets the stencil when the sight is on).
 	UFUNCTION()
 	void HandleFocusedInteractableChanged(AActor* NewFocusedInteractable);
+
+	// The binoculars read a patrol route: remember it, so the
+	// sight can show its waypoints from now on.
+	UFUNCTION()
+	void HandleRouteSpotted(FName RouteId, FVector EnemyLocation);
 
 	// The camera's base grade values, captured in BeginPlay —
 	// the four scalars ApplyGrade lerps. Stored as scalars, not

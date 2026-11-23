@@ -2,10 +2,17 @@
 
 #include "EchoTimelineSightEffect.h"
 #include "EchoCharacter.h"
+#include "EchoCombatComponent.h"
+#include "EchoEncounterDirector.h"
+#include "EchoFlickerData.h"
+#include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
+#include "EchoPatrolData.h"
+#include "TimeTravelManager.h"
 #include "Camera/CameraComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
 UEchoTimelineSightEffect::UEchoTimelineSightEffect()
@@ -33,6 +40,15 @@ void UEchoTimelineSightEffect::BeginPlay()
 			Character->InteractionComponent->OnFocusedInteractableChanged.AddDynamic(
 				this, &UEchoTimelineSightEffect::HandleFocusedInteractableChanged);
 		}
+
+		// Remember patrol routes the player reads with the
+		// binoculars, so the sight can show their waypoints
+		// (code sprint 15). Same once-per-BeginPlay binding.
+		if (Character->CombatComponent)
+		{
+			Character->CombatComponent->OnRouteSpotted.AddDynamic(
+				this, &UEchoTimelineSightEffect::HandleRouteSpotted);
+		}
 	}
 
 	if (SightCamera)
@@ -59,6 +75,12 @@ void UEchoTimelineSightEffect::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	// component goes away (level travel, pawn destroy).
 	SetActorHighlighted(HighlightedActor, false);
 	HighlightedActor = nullptr;
+	for (AActor* Enemy : HighlightedEnemies)
+	{
+		SetActorHighlighted(Enemy, false);
+	}
+	HighlightedEnemies.Empty();
+	VisibleSightPoints.Empty();
 	if (SightCamera && bCapturedBaseSettings)
 	{
 		SightCamera->PostProcessSettings.ColorSaturation = BaseSaturation;
@@ -126,6 +148,13 @@ void UEchoTimelineSightEffect::UpdateSight(float DeltaTime)
 	// cheap when nothing changed (it only touches flags on a
 	// change of actor).
 	UpdateHighlight();
+
+	// The wider set (code sprint 15): living enemies in range
+	// get the stencil, and the flicker / waypoint points are
+	// rebuilt for the HUD. Both are cheap when the sight is off
+	// (they clear and return) and when nothing changed.
+	UpdateEnemyHighlights();
+	UpdateSightPoints();
 
 	if (!FMath::IsNearlyEqual(CurrentIntensity, LastBroadcastIntensity, 0.01f))
 	{
@@ -254,4 +283,218 @@ void UEchoTimelineSightEffect::HandleFocusedInteractableChanged(AActor* NewFocus
 	// the comparison — this handler just triggers it.
 	(void)NewFocusedInteractable;
 	UpdateHighlight();
+}
+
+void UEchoTimelineSightEffect::HandleRouteSpotted(FName RouteId, FVector EnemyLocation)
+{
+	// The binoculars read a patrol route: from now on the sight
+	// shows its waypoints (UpdateSightPoints reads this set).
+	// The enemy's location is not needed here — the route is
+	// the read, not the enemy — but the delegate carries it, so
+	// it is named and unused.
+	(void)EnemyLocation;
+	if (RouteId != NAME_None)
+	{
+		SpottedRouteIds.Add(RouteId);
+	}
+}
+
+FName UEchoTimelineSightEffect::GetCurrentAnchorId() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return NAME_None;
+	}
+	AEchoGameMode* GameMode = World->GetAuthGameMode<AEchoGameMode>();
+	if (!GameMode)
+	{
+		return NAME_None;
+	}
+	ATimeTravelManager* Manager = GameMode->GetTimeTravelManager();
+	if (!Manager)
+	{
+		return NAME_None;
+	}
+	return Manager->CurrentAnchorId;
+}
+
+void UEchoTimelineSightEffect::UpdateEnemyHighlights()
+{
+	// The wanted set: living, non-incapacitated enemies with a
+	// spawned actor, within SightEnemyRangeCm of the player,
+	// nearest first, up to MaxSightEnemyHighlights. Nothing
+	// when the sight is off or still ramping up from 0.
+	TArray<AActor*> Wanted;
+	if (bSightActive && CurrentIntensity > 0.0f)
+	{
+		AActor* Owner = GetOwner();
+		UWorld* World = GetWorld();
+		if (Owner && World)
+		{
+			const FVector PlayerLocation = Owner->GetActorLocation();
+			struct FEnemyCandidate
+			{
+				AActor* Actor;
+				float DistSq;
+			};
+			TArray<FEnemyCandidate> Candidates;
+			for (TActorIterator<AEchoEncounterDirector> It(World); It; ++It)
+			{
+				AEchoEncounterDirector* Director = *It;
+				if (!Director)
+				{
+					continue;
+				}
+				for (const FEchoEnemyState& Enemy : Director->Enemies)
+				{
+					if (!Enemy.bAlive || Enemy.bIncapacitated)
+					{
+						continue;
+					}
+					AActor* EnemyActor = Enemy.SpawnedActor;
+					if (!IsValid(EnemyActor))
+					{
+						continue;
+					}
+					const float DistSq = FVector::DistSquared(
+						PlayerLocation, EnemyActor->GetActorLocation());
+					if (DistSq <= SightEnemyRangeCm * SightEnemyRangeCm)
+					{
+						Candidates.Add({EnemyActor, DistSq});
+					}
+				}
+			}
+			Candidates.Sort([](const FEnemyCandidate& A, const FEnemyCandidate& B)
+			{
+				return A.DistSq < B.DistSq;
+			});
+			const int32 Cap = FMath::Max(0, MaxSightEnemyHighlights);
+			for (int32 i = 0; i < Candidates.Num() && Wanted.Num() < Cap; ++i)
+			{
+				Wanted.Add(Candidates[i].Actor);
+			}
+		}
+	}
+
+	// Diff against the current set: only touch flags on a
+	// change, the same way UpdateHighlight does for the focus.
+	for (AActor* Enemy : HighlightedEnemies)
+	{
+		if (!Wanted.Contains(Enemy))
+		{
+			SetActorHighlighted(Enemy, false);
+		}
+	}
+	for (AActor* Enemy : Wanted)
+	{
+		if (!HighlightedEnemies.Contains(Enemy))
+		{
+			SetActorHighlighted(Enemy, true);
+		}
+	}
+	HighlightedEnemies.Empty();
+	for (AActor* Enemy : Wanted)
+	{
+		HighlightedEnemies.Add(Enemy);
+	}
+}
+
+void UEchoTimelineSightEffect::UpdateSightPoints()
+{
+	// The wanted list: the current anchor's flickers in range,
+	// plus the waypoints of patrol routes the player has read
+	// with the binoculars, nearest first, up to
+	// MaxSightHighlights. Empty when the sight is off.
+	TArray<FEchoSightPoint> Wanted;
+	if (bSightActive && CurrentIntensity > 0.0f)
+	{
+		AActor* Owner = GetOwner();
+		if (Owner)
+		{
+			const FVector PlayerLocation = Owner->GetActorLocation();
+			const float RangeSq = SightHighlightRangeCm * SightHighlightRangeCm;
+
+			// Flickers: the 125 generated points, filtered to
+			// the anchor the player is in. In the present
+			// (NAME_None) there are no flickers — the present
+			// has not leaked yet.
+			const FName AnchorId = GetCurrentAnchorId();
+			if (AnchorId != NAME_None)
+			{
+				for (const FEchoFlickerPoint& Flicker :
+					FEchoFlickerData::FindFlickersForAnchor(AnchorId))
+				{
+					if (FVector::DistSquared(PlayerLocation, Flicker.Location) <= RangeSq)
+					{
+						FEchoSightPoint Point;
+						Point.Kind = FName(TEXT("flicker"));
+						Point.Id = Flicker.TriggerId;
+						Point.Location = Flicker.Location;
+						Point.Label = Flicker.Label;
+						Wanted.Add(Point);
+					}
+				}
+			}
+
+			// Waypoints: only routes the player has read.
+			// Waypoints are in the same map frame as the
+			// patrol routes the component already walks.
+			for (const FName& RouteId : SpottedRouteIds)
+			{
+				const FEchoPatrolRoute* Route = FEchoPatrolData::FindPatrolRoute(RouteId);
+				if (!Route)
+				{
+					continue;
+				}
+				for (int32 i = 0; i < Route->Waypoints.Num(); ++i)
+				{
+					const FVector& Waypoint = Route->Waypoints[i];
+					if (FVector::DistSquared(PlayerLocation, Waypoint) <= RangeSq)
+					{
+						FEchoSightPoint Point;
+						Point.Kind = FName(TEXT("waypoint"));
+						Point.Id = FName(*FString::Printf(TEXT("%s_%d"),
+							*RouteId.ToString(), i));
+						Point.Location = Waypoint;
+						Point.Label = FString::Printf(TEXT("Patrol route %s — waypoint %d"),
+							*RouteId.ToString(), i + 1);
+						Wanted.Add(Point);
+					}
+				}
+			}
+
+			Wanted.Sort([&PlayerLocation](const FEchoSightPoint& A, const FEchoSightPoint& B)
+			{
+				return FVector::DistSquared(PlayerLocation, A.Location) <
+					FVector::DistSquared(PlayerLocation, B.Location);
+			});
+			const int32 Cap = FMath::Max(0, MaxSightHighlights);
+			while (Wanted.Num() > Cap)
+			{
+				Wanted.RemoveAt(Wanted.Num() - 1);
+			}
+		}
+	}
+
+	// Broadcast only on a real change (same ids, same order,
+	// same count = same list).
+	bool bChanged = Wanted.Num() != VisibleSightPoints.Num();
+	if (!bChanged)
+	{
+		for (int32 i = 0; i < Wanted.Num(); ++i)
+		{
+			if (Wanted[i].Id != VisibleSightPoints[i].Id ||
+				Wanted[i].Kind != VisibleSightPoints[i].Kind)
+			{
+				bChanged = true;
+				break;
+			}
+		}
+	}
+	if (bChanged)
+	{
+		VisibleSightPoints = Wanted;
+		OnSightPointsChanged.Broadcast();
+	}
 }
