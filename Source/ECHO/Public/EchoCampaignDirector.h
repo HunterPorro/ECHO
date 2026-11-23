@@ -80,13 +80,13 @@
 // The chapter-director split (read this before touching either
 // file):
 //   - This director never walks a beat itself. A beat is
-//     completed by the owning director (hub / trials / dialogue)
-//     or by level code calling the game mode's OnBeatCompleted
-//     (the intro chapters, P, 1-5, have no C++ chapter director
-//     yet). This director picks the completion up through
-//     NotifyBeatCompleted — the game mode's sixth forward, after
-//     the hub director — and advances the campaign order without
-//     re-reporting the beat (it is already marked).
+//     completed by the owning director (intro / hub / trials /
+//     dialogue) or by level code calling the game mode's
+//     OnBeatCompleted. This director picks the completion up
+//     through NotifyBeatCompleted — the game mode's seventh
+//     forward, after the intro director — and advances the
+//     campaign order without re-reporting the beat (it is
+//     already marked).
 //   - This director never sets the chapter (no SetChapter — the
 //     hub director's rule, ECHO-CODE-30: SetChapter resets the
 //     headache meter, and the Python never resets headache on
@@ -182,9 +182,8 @@ public:
 	// Broadcasts OnCampaignStarted and
 	// OnCampaignProgressChanged. False when any check fails —
 	// the log says which. Level code then plays the intro
-	// (the intro chapters have no C++ director yet; their
-	// beats complete through the game mode's OnBeatCompleted,
-	// dialogue beats through the dialogue director).
+	// (the intro director, ECHO-CODE-32, walks chapters P, 1-5;
+	// dialogue beats play through the dialogue director).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Campaign")
 	bool StartCampaign();
 
@@ -314,8 +313,9 @@ public:
 
 	// Which chapter director owns a chapter's beats (Intro /
 	// Trials / Hub), or Intro for an unknown chapter. The
-	// intro chapters have no C++ director yet — the owner
-	// tells level code that, it does not walk the beats.
+	// intro chapters are owned by the intro director
+	// (ECHO-CODE-32) — the owner tells level code who walks
+	// the beats.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Campaign")
 	ECampaignChapterOwner GetChapterOwner(FName ChapterId) const;
 

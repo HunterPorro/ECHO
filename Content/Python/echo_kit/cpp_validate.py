@@ -8970,6 +8970,943 @@ def validate_campaign_director_classes():
               "TODO (ECHO-CODE-31)")
 
 
+def validate_intro_director_classes():
+    """Code sprint 32: the first C++ intro director (ECHO-CODE-32).
+
+    Checks the director (the 6-chapter / 33-beat intro walk,
+    chapters P, 1-5 in BEATS order, enter a chapter, advance
+    beat by beat, the Echo car unveil / funeral / robbery / lab
+    beats, the 5 real choices setting exactly one flag each,
+    the puzzle / checklist keys, the Trial 1 handoff at S04
+    with the intro_complete flag written before the beat report
+    — the audit-29 ordering — the split — the intro director
+    owns the walk only: it never sets the chapter through the
+    game mode, never jumps, never shifts the timeline, never
+    starts a quest, never touches QuestsDone or a fixed point
+    / completion detection from CompletedBeats only / resume —
+    the first chapter in runtime order with a beat complete
+    and a beat still open), the generated 6-chapter / 33-beat /
+    10-choice-effect / 2-beat-note table (parsed back from the
+    generated .cpp and compared field-for-field against the
+    Python directors: every chapter's name / map / entry state
+    / play-as / beat list / next / next map / handoff / shift
+    beat, and every beat's id / chapter / name / objective /
+    trigger / mechanic / map / on-start / on-done / checkpoint
+    / reads-flags / checklist key + labels / puzzle key, plus
+    the 10 choice effects and the 2 beat notes), the wiring
+    (game mode StartIntroChapter / GetIntroDirector,
+    OnBeatCompleted forwarding every completed beat to
+    NotifyBeatCompleted after the hub director and before the
+    campaign director and the autosave, HUD binding + progress
+    getters + events), the resume test hook (an intro chapter
+    completion is detected from CompletedBeats only —
+    simulated in Python, and the C++ split checked by source
+    inspection), the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-32) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-intro-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_intro_data.py")
+    check(os.path.exists(doc), "missing intro director doc %s" % doc)
+    check(os.path.exists(gen), "missing intro data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_CHAPTERS = 6",
+                    "EXPECTED_BEATS = 33",
+                    "EXPECTED_CHOICE_EFFECTS = 10",
+                    "EXPECTED_BEAT_NOTES = 2",
+                    "EXPECTED_PUZZLE_BEATS = 5",
+                    "EXPECTED_CHECKLIST_BEATS = 2",
+                    "EXPECTED_SHIFT_BEATS = 1",
+                    "EXPECTED_TONE_ONLY_DIALOGUE_BEATS = 6",
+                    "EXPECTED_TIMED_BEATS = 2"):
+            check(pin in text,
+                  "gen_intro_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_intro_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("INTRO_CHAPTER_NAMES", "CHAPTER_PLAY_AS",
+                     "CHAPTER_ORDER", "BEAT_NOTES"):
+            check(name in text,
+                  "gen_intro_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoIntroDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoIntroDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoIntroData.h")
+    data_cpp = os.path.join(priv_dir, "EchoIntroData.cpp")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing intro file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoIntroDirector",
+                     "EnterChapter", "LeaveChapter",
+                     "AdvanceBeat", "RecordIntroChoice",
+                     "NotifyBeatCompleted", "IsChapterKnown",
+                     "GetChapterIds", "GetActiveChapterId",
+                     "GetCurrentBeat", "GetCurrentBeatObjective",
+                     "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetActiveChapterName", "GetChapterName",
+                     "GetChapterMap", "GetChapterEntryState",
+                     "GetChapterPlayAs", "GetChapterBeatCount",
+                     "GetCompletedBeatCount", "IsChapterComplete",
+                     "IsIntroComplete", "IsChapterOpen",
+                     "GetAvailableChapters", "GetCompletedChapters",
+                     "GetChoiceTags", "GetChoiceFlag",
+                     "GetChoiceFollowup", "GetBeatNote",
+                     "IsShiftBeat", "GetShiftBeatId",
+                     "GetBeatCheckpointLocation",
+                     "GetBeatCheckpointYaw", "GetBeatMap",
+                     "GetBeatReadsFlags", "GetBeatChecklistKey",
+                     "GetBeatChecklistLabels", "GetBeatPuzzleKey",
+                     "GetNextChapter", "GetNextChapterMap",
+                     "GetHandoffMethod", "FindSaveGame",
+                     "FindGameMode", "GetBeatIndexFromSave",
+                     "BroadcastBeatNote", "FinishChapter",
+                     "AdvanceBeatInternal", "ResumeStartedChapter",
+                     "BroadcastProgressChanged",
+                     "FOnIntroChapterStarted",
+                     "FOnIntroBeatCompleted",
+                     "FOnIntroChapterCompleted",
+                     "FOnIntroChoiceMade", "FOnIntroStoryBeatNoted",
+                     "FOnIntroProgressChanged", "ActiveChapterId",
+                     "bReportingBeat"):
+            check(name in text,
+                  "EchoIntroDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("FEchoIntroBeatSpec",
+                     "FEchoIntroChapterSpec",
+                     "FEchoIntroChoiceEffect",
+                     "FEchoIntroBeatNote", "FEchoIntroData",
+                     "GetChapters", "GetChapterOrder",
+                     "FindChapter", "FindChapterForBeat",
+                     "GetChoiceEffects", "FindChoiceEffect",
+                     "GetChoiceTags", "GetBeatNotes",
+                     "FindBeatNote", "GetArrivalBeatId",
+                     "GetCompletionBeatId", "FindBeat"):
+            check(name in text,
+                  "EchoIntroData.h must declare %s" % name)
+
+    # The director owns the walk only: it never sets the
+    # chapter through the game mode, never jumps, never shifts
+    # the timeline, never starts a quest, never touches
+    # QuestsDone or a fixed point, and never writes a timeline
+    # state. The ch. 5 intro_complete flag is written in
+    # AdvanceBeatInternal BEFORE the beat report (the audit-29
+    # ordering — S04 is an autosave checkpoint beat and Trial
+    # 1's director reads the flag on start), and the chapter
+    # is entered by writing Save->CurrentChapter directly.
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        check("SetChapter" not in text,
+              "intro: EchoIntroDirector.cpp must not set the "
+              "chapter (EnterChapter writes Save->CurrentChapter "
+              "directly, the hub director's rule)")
+        check("Save->CurrentChapter = ChapterId" in text,
+              "intro: EnterChapter must write the save's "
+              "CurrentChapter directly")
+        check("JumpToAnchor" not in text,
+              "intro: EchoIntroDirector.cpp must not call "
+              "JumpToAnchor")
+        check("RequestTimelineShift" not in text,
+              "intro: EchoIntroDirector.cpp must not call "
+              "RequestTimelineShift")
+        check("ApplyTimelineState" not in text,
+              "intro: EchoIntroDirector.cpp must not call "
+              "ApplyTimelineState")
+        check(re.search(r"TimelineState\s*=(?!=)", text) is None,
+              "intro: EchoIntroDirector.cpp must never write a "
+              "timeline state")
+        check("StartQuest" not in text,
+              "intro: EchoIntroDirector.cpp must not call "
+              "StartQuest")
+        check("QuestsDone" not in text,
+              "intro: EchoIntroDirector.cpp must not touch "
+              "QuestsDone")
+        check("TouchFixedPoint" not in text,
+              "intro: EchoIntroDirector.cpp must not call the "
+              "manager's fixed-point call")
+        check('Save->Flags.Add(FName(TEXT("intro_complete")))'
+              in text,
+              "intro: AdvanceBeatInternal must write the "
+              "intro_complete flag for ch. 5's last beat")
+        _flag_at = text.find(
+            'Save->Flags.Add(FName(TEXT("intro_complete")))')
+        _report_at = text.find("\t\tReportBeatCompleted(BeatId);")
+        check(0 <= _flag_at < _report_at,
+              "intro: the intro_complete flag must be written "
+              "BEFORE the beat report (the audit-29 ordering — "
+              "the S04 checkpoint autosave must capture it)")
+        check("ResumeStartedChapter();" in text,
+              "intro: BeginPlay must resume a started chapter")
+        check("OnIntroBeatCompleted.Broadcast" in text,
+              "intro: AdvanceBeatInternal must broadcast the "
+              "beat completion")
+        check("OnIntroChapterCompleted.Broadcast" in text,
+              "intro: FinishChapter must broadcast the chapter "
+              "completion on the chapter's last beat")
+        check("OnIntroProgressChanged.Broadcast" in text,
+              "intro: the director must broadcast progress "
+              "changes")
+        check("BeatIndex = GetBeatIndexFromSave(*Spec)" in text
+              and "if (BeatIndex > 0)" in text,
+              "intro: ResumeStartedChapter must resume the "
+              "first chapter with a beat complete and a beat "
+              "still open (GetBeatIndexFromSave > 0)")
+
+    # The wiring: game mode finder + start, the seventh forward
+    # in OnBeatCompleted (after the hub forward, before the
+    # campaign forward and the autosave — ECHO-CODE-29's
+    # ordering), HUD binding + progress getters + events.
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("AEchoIntroDirector", "StartIntroChapter",
+                     "GetIntroDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check('#include "EchoIntroDirector.h"' in text,
+              "EchoGameMode.cpp must include EchoIntroDirector.h")
+        check("It->EnterChapter(ChapterId)" in text,
+              "EchoGameMode.cpp must forward StartIntroChapter "
+              "to the placed intro director")
+        check("IntroDirector->NotifyBeatCompleted(BeatId)"
+              in text,
+              "EchoGameMode.cpp must forward OnBeatCompleted to "
+              "the placed intro director")
+        _hub_fwd = text.find(
+            "HubDirector->NotifyBeatCompleted(BeatId)")
+        _intro_fwd = text.find(
+            "IntroDirector->NotifyBeatCompleted(BeatId)")
+        _camp_fwd = text.find(
+            "CampaignDirector->NotifyBeatCompleted(BeatId)")
+        _autosave = text.find("TriggerAutosaveForBeat(BeatId)")
+        check(0 <= _hub_fwd < _intro_fwd < _camp_fwd < _autosave,
+              "intro: the intro forward must sit after the hub "
+              "forward, before the campaign forward and the "
+              "autosave")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("AEchoIntroDirector",
+                     "GetIntroDirector",
+                     "GetIntroProgressChapterId",
+                     "GetIntroProgressChapterName",
+                     "GetIntroProgressBeatText",
+                     "GetIntroProgressStageText",
+                     "GetIntroProgressCompletedBeats",
+                     "GetIntroProgressTotalBeats",
+                     "OnIntroChapterStarted", "OnIntroBeatCompleted",
+                     "OnIntroChapterCompleted", "OnIntroChoiceMade",
+                     "OnIntroStoryBeatNoted",
+                     "OnIntroProgressChanged",
+                     "HandleIntroChapterStarted",
+                     "HandleIntroBeatCompleted",
+                     "HandleIntroChapterCompleted",
+                     "HandleIntroChoiceMade",
+                     "HandleIntroStoryBeatNoted",
+                     "HandleIntroProgressChanged",
+                     "CachedIntroDirector",
+                     "bBoundIntroDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check('#include "EchoIntroDirector.h"' in text,
+              "EchoHUD.cpp must include EchoIntroDirector.h")
+        for name in ("OnIntroChapterStarted.AddDynamic",
+                     "OnIntroBeatCompleted.AddDynamic",
+                     "OnIntroChapterCompleted.AddDynamic",
+                     "OnIntroChoiceMade.AddDynamic",
+                     "OnIntroStoryBeatNoted.AddDynamic",
+                     "OnIntroProgressChanged.AddDynamic",
+                     "GetIntroProgressChapterId",
+                     "GetIntroProgressChapterName",
+                     "GetIntroProgressBeatText",
+                     "GetIntroProgressStageText",
+                     "GetIntroProgressCompletedBeats",
+                     "GetIntroProgressTotalBeats",
+                     "HandleIntroChapterStarted",
+                     "HandleIntroBeatCompleted",
+                     "HandleIntroChapterCompleted",
+                     "HandleIntroChoiceMade",
+                     "HandleIntroStoryBeatNoted",
+                     "HandleIntroProgressChanged"):
+            check(name in text,
+                  "EchoHUD.cpp must implement %s" % name)
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per chapter, one block per beat, one
+    # block per choice effect and per beat note; the \u escapes
+    # are decoded first) and every field is compared against
+    # the live Python tables: every chapter's name / map /
+    # entry state / play-as / beat list / next / next map /
+    # handoff / shift beat, and every beat's id / chapter /
+    # name / objective / trigger / mechanic / map / on-start /
+    # on-done / checkpoint / reads-flags / checklist key +
+    # labels / puzzle key — plus the 10 choice effects and the
+    # 2 beat notes. The pinned design tables (chapter names,
+    # play-as, puzzle / checklist keys, the handoff constant)
+    # are checked against the live triggers / constants /
+    # dialogue tables first, so a generator-side drift fails
+    # here too.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import intro_beats as _IB
+        from echo_kit import dialogue as _DLG
+        from echo_kit import puzzles as _PZ
+        from echo_kit import game_state as _GS
+        from echo_kit import quest_beats as _QB
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_intro_data import (
+            INTRO_CHAPTER_NAMES as _NAMES,
+            CHAPTER_PLAY_AS as _PLAY_AS,
+            CHAPTER_ORDER as _ORDER,
+            BEAT_NOTES as _NOTES)
+        _intro_plan = read_text(
+            os.path.join(REPO_ROOT, "Docs", "intro-plan.md"))
+        for _name in _NAMES.values():
+            check(_name in _intro_plan,
+                  "intro: chapter name %r is not in "
+                  "Docs/intro-plan.md" % _name)
+        _doc = _IB.__doc__ or ""
+        for _ch, _who in (("P", "Rivers"), ("1", "Isabella"),
+                          ("2", "Rivers"), ("3", "Rivers"),
+                          ("4", "Rivers"), ("5", "Rivers")):
+            check(re.search(r"(?m)^\s+%s\s+.*?\b%s," % (re.escape(_ch), _who),
+                            _doc) is not None,
+                  "intro: intro_beats.py docstring does not put "
+                  "%s in chapter %s" % (_who, _ch))
+        check(_PLAY_AS == {"P": "Rivers", "1": "Isabella",
+                           "2": "Rivers", "3": "Rivers",
+                           "4": "Rivers", "5": "Rivers"},
+              "intro: chapter play-as drifted: %r" % _PLAY_AS)
+        check(len(_IB.BEATS) == 33,
+              "intro: expected 33 beats, found %d"
+              % len(_IB.BEATS))
+        _beats_by_chapter = {}
+        for _b in _IB.BEATS:
+            _beats_by_chapter.setdefault(_b["chapter"], []).append(_b)
+        check(list(_beats_by_chapter) == _ORDER,
+              "intro: chapters are %r, expected %r"
+              % (list(_beats_by_chapter), _ORDER))
+        check({c: len(v) for c, v in _beats_by_chapter.items()}
+              == {"P": 7, "1": 5, "2": 6, "3": 5, "4": 5, "5": 5},
+              "intro: beat counts per chapter drifted: %r"
+              % {c: len(v) for c, v in _beats_by_chapter.items()})
+        _all_ids = [b["id"] for b in _IB.BEATS]
+        check(len(set(_all_ids)) == len(_all_ids),
+              "intro: beats have duplicate ids")
+        for _ch in _ORDER:
+            _map, _entry = _GS.CHAPTER_MAP[_ch]
+            check(_entry == "S0",
+                  "intro: chapter %s entry state is %s, expected "
+                  "S0" % (_ch, _entry))
+            _maps = {b["map"] for b in _beats_by_chapter[_ch]}
+            check(_map in _maps,
+                  "intro: chapter %s CHAPTER_MAP map %s is not "
+                  "among its beat maps %s"
+                  % (_ch, _map, sorted(_maps)))
+        _shift = {}
+        _puzzle_beats = {}
+        _checklist_beats = {}
+        for _b in _IB.BEATS:
+            _t = _IB.TRIGGERS.get(_b["trigger"])
+            check(_t is not None,
+                  "intro: beat %s names unknown trigger %s"
+                  % (_b["id"], _b["trigger"]))
+            if _t is None:
+                continue
+            check(_t[3] == _b["id"],
+                  "intro: trigger %s names beat %s, used by %s"
+                  % (_b["trigger"], _t[3], _b["id"]))
+            check(_t[0] in ("objective", "hold", "dialogue",
+                            "stealth", "shift"),
+                  "intro: beat %s trigger kind %s is not one the "
+                  "director walks" % (_b["id"], _t[0]))
+            _extra = _t[5] if len(_t) > 5 else {}
+            if _t[0] == "shift":
+                check(_b["chapter"] not in _shift,
+                      "intro: chapter %s has two shift beats"
+                      % _b["chapter"])
+                _shift[_b["chapter"]] = _b["id"]
+                check(not _extra.get("ripple"),
+                      "intro: shift beat %s carries a ripple — "
+                      "the portal moves no state" % _b["id"])
+            if "puzzle" in _extra:
+                _puzzle_beats[_b["id"]] = _extra["puzzle"]
+            if "checklist" in _extra:
+                _checklist_beats[_b["id"]] = _extra["checklist"]
+        check(_shift == {"5": "S04"},
+              "intro: shift beats are %r, expected only S04 in "
+              "ch. 5" % _shift)
+        check(_puzzle_beats == {"R03": "board", "R03a": "tipline",
+                                "T02": "formula", "T02a": "drawer",
+                                "S03": "target"},
+              "intro: puzzle beats are %r" % _puzzle_beats)
+        for _bid, _key in _puzzle_beats.items():
+            check(_bid in _PZ.PUZZLES,
+                  "intro: puzzle beat %s has no puzzles.py "
+                  "PUZZLES entry" % _bid)
+            check(_PZ.PUZZLES[_bid]["beat"] == _bid,
+                  "intro: puzzles.py PUZZLES[%s] names beat %s"
+                  % (_bid, _PZ.PUZZLES[_bid]["beat"]))
+        check(_checklist_beats == {"A04": "cover_up",
+                                   "S01": "build_lab"},
+              "intro: checklist beats are %r" % _checklist_beats)
+        for _bid, _key in _checklist_beats.items():
+            check(_key in _IB.CHECKLISTS,
+                  "intro: checklist beat %s names unknown "
+                  "checklist %s" % (_bid, _key))
+        check({k: list(v) for k, v in _IB.CHECKLISTS.items()} == {
+            "cover_up": ["Pocket the casings", "Pour the gasoline",
+                         "Turn on the gas stove", "Light the candle"],
+            "build_lab": ["Seat the ring component", "Run the cables",
+                          "Calibrate the portal"]},
+            "intro: checklist labels drifted")
+        _intro_ids = set(_all_ids)
+        _effects = {k: v for k, v in _DLG.CHOICE_EFFECTS.items()
+                    if k[0] in _intro_ids}
+        check(len(_effects) == 10,
+              "intro: expected 10 choice effects, found %d"
+              % len(_effects))
+        check(sorted(_effects) == sorted([
+            ("P02a", "announce"), ("P02a", "hold"),
+            ("I01a", "warn"), ("I01a", "dismiss"),
+            ("R01a", "open"), ("R01a", "guarded"),
+            ("R02a", "vow"), ("R02a", "remember"),
+            ("S01a", "honest"), ("S01a", "cover")]),
+            "intro: choice effects drifted: %r" % sorted(_effects))
+        for (_bid, _tag), _fx in _effects.items():
+            check(_fx.get("flag") and _fx.get("followup"),
+                  "intro: choice effect (%s, %s) is missing its "
+                  "flag or followup" % (_bid, _tag))
+        _dialogue_beats = sorted(_IB.DIALOGUE)
+        check(len(_dialogue_beats) == 11,
+              "intro: expected 11 dialogue beats, found %d"
+              % len(_dialogue_beats))
+        _tone_only = [b for b in _dialogue_beats
+                      if b not in {k[0] for k in _effects}]
+        check(_tone_only == ["P02", "P04", "P05", "R02", "S02", "T03"],
+              "intro: tone-only dialogue beats are %r" % _tone_only)
+        for _bid in _tone_only:
+            _tags = [entry[2] for entry in _IB.DIALOGUE[_bid]]
+            check(len(set(_tags)) != len(_tags),
+                  "intro: tone-only beat %s has unique tags — it "
+                  "should have a choice effect" % _bid)
+        _timed = {k: v for k, v in _DLG.TIMED_SECONDS.items()
+                  if k in _intro_ids}
+        check(_timed == {"P02": 10.0, "T03": 15.0},
+              "intro: timed beats are %r, expected P02 10 s / "
+              "T03 15 s" % _timed)
+        _flag_producer = {}
+        for (_bid, _tag), _fx in _effects.items():
+            _flag_producer[_fx["flag"]] = _bid
+        _beat_order = {b["id"]: i for i, b in enumerate(_IB.BEATS)}
+        for _b in _IB.BEATS:
+            for _flag in _b.get("reads_flags", []):
+                check(_flag in _flag_producer,
+                      "intro: beat %s reads flag %s, which no "
+                      "intro choice sets" % (_b["id"], _flag))
+                if _flag in _flag_producer:
+                    check(_beat_order[_flag_producer[_flag]]
+                          < _beat_order[_b["id"]],
+                          "intro: beat %s reads flag %s before %s "
+                          "sets it" % (_b["id"], _flag,
+                                       _flag_producer[_flag]))
+        check(set(_NOTES) == {"I03", "S04"},
+              "intro: beat notes are %r, expected I03 / S04"
+              % sorted(_NOTES))
+        check("cannot be changed" in _IB.beat("I03")["on_done"],
+              "intro: I03's on_done no longer says it cannot be "
+              "changed")
+        check("cannot be changed" in _NOTES["I03"],
+              "intro: the I03 note must say it cannot be changed")
+        check("January 22, 2008" in _IB.beat("S04")["on_done"],
+              "intro: S04's on_done no longer names January 22, "
+              "2008")
+        check("January 22, 2008" in _NOTES["S04"],
+              "intro: the S04 note must name January 22, 2008")
+        check(_GS.INTRO_TO_TRIAL1 == {"from_chapter": "5",
+                                      "to_chapter": "6",
+                                      "from_beat": "S04",
+                                      "to_map": "L_Trial1_Riverside2008"},
+              "intro: INTRO_TO_TRIAL1 drifted: %r"
+              % _GS.INTRO_TO_TRIAL1)
+        _gs_src = read_text(os.path.join(
+            REPO_ROOT, "Content", "Python", "echo_kit",
+            "game_state.py"))
+        _m = re.search(
+            r"    def handoff_intro_to_trial1\(self[^)]*\):\n(.*?)(?=\n    def |\Z)",
+            _gs_src, re.S)
+        check(_m is not None,
+              "intro: could not find handoff_intro_to_trial1 in "
+              "game_state.py")
+        if _m:
+            check('flags.add("intro_complete")' in _m.group(1),
+                  "intro: handoff_intro_to_trial1 no longer adds "
+                  "the intro_complete flag")
+            check('set_chapter("6")' in _m.group(1),
+                  "intro: handoff_intro_to_trial1 no longer sets "
+                  "chapter 6")
+        # No quest link: zero overlap between the 33 intro beat
+        # ids and the 302 quest-stage beat ids.
+        _quest_ids = {b["id"] for b in _QB.BEATS}
+        check(not (_intro_ids & _quest_ids),
+              "intro: intro beats overlap the quest stage beats: "
+              "%s" % sorted(_intro_ids & _quest_ids))
+        _specs = {}
+        for _idx, _ch in enumerate(_ORDER):
+            _map, _entry = _GS.CHAPTER_MAP[_ch]
+            if _ch == "5":
+                _next = "6"
+                _next_map = _GS.INTRO_TO_TRIAL1["to_map"]
+                _handoff = "handoff_intro_to_trial1"
+            else:
+                _next = _ORDER[_idx + 1]
+                _next_map = _GS.CHAPTER_MAP[_next][0]
+                _handoff = ""
+            _specs[_ch] = {
+                "name": _NAMES[_ch], "map": _map, "entry": _entry,
+                "play_as": _PLAY_AS[_ch],
+                "beats": [b["id"] for b in _beats_by_chapter[_ch]],
+                "next": _next, "next_map": _next_map,
+                "handoff": _handoff,
+                "shift_beat": _shift.get(_ch, ""),
+            }
+        _expected_effects = []
+        for (_bid, _tag) in sorted(_effects):
+            _fx = _effects[(_bid, _tag)]
+            _expected_effects.append(
+                (_bid, _tag, _fx["flag"], _fx["followup"]))
+        _expected_notes = sorted(
+            (bid, note) for bid, note in _NOTES.items())
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+            for pin in ("6 chapters, 33 beats, 10 choice effects, "
+                        "2 beat notes, 5 puzzle beats, 2 checklist "
+                        "beats, 1 shift beat",):
+                check(pin in _cpp,
+                      "EchoIntroData.cpp must pin %s" % pin)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fstate(_field, _src):
+                _mm = re.search(_field + r' = ETimelineState::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _fvec(_field, _src):
+                _mm = re.search(_field + r' = FVector\(([^)]+)\);', _src)
+                if not _mm:
+                    return None
+                try:
+                    return tuple(float(v) for v in
+                                 _mm.group(1).split(", "))
+                except ValueError:
+                    return None
+
+            def _fyaw(_field, _src):
+                _mm = re.search(_field + r' = ([\d\.\-]+)f;', _src)
+                return float(_mm.group(1)) if _mm else None
+
+            def _order_array(_func):
+                _mm = re.search(
+                    re.escape(_func) + r"\(\)\s*\{.*?static const "
+                    r"TArray<FName> Order = \{(.*?)\};", _cpp, re.S)
+                if not _mm:
+                    return None
+                return re.findall(r'FName\(TEXT\("([^"]+)"\)\)',
+                                  _mm.group(1))
+
+            check(_order_array("FEchoIntroData::GetChapterOrder")
+                  == _ORDER,
+                  "intro: GetChapterOrder is not the 6 intro "
+                  "chapters")
+            _ch_blocks = _cpp.split(
+                'Chapter.ChapterId = FName(TEXT("')[1:]
+            check(len(_ch_blocks) == 6,
+                  "intro: expected 6 chapter blocks, found %d"
+                  % len(_ch_blocks))
+            _got_order = []
+            for _block in _ch_blocks:
+                _cid = _block.split('"));', 1)[0]
+                _got_order.append(_cid)
+                _exp = _specs[_cid]
+                _got_beats = re.findall(
+                    r'Beat\.BeatId = FName\(TEXT\("([^"]+)"\)\);',
+                    _block)
+
+                def _norm(_value):
+                    return "" if _value in ("NAME_None", "Invalid") \
+                        else _value
+
+                check(_fstr(r"Chapter\.Name", _block)
+                      == _exp["name"],
+                      "intro: chapter %s name is %r, expected %r"
+                      % (_cid, _fstr(r"Chapter\.Name", _block),
+                         _exp["name"]))
+                check(_fname(r"Chapter\.Map", _block)
+                      == _exp["map"],
+                      "intro: chapter %s map is %r, expected %r"
+                      % (_cid, _fname(r"Chapter\.Map", _block),
+                         _exp["map"]))
+                check(_fstate(r"Chapter\.EntryState", _block)
+                      == _exp["entry"],
+                      "intro: chapter %s entry state is %r, "
+                      "expected %r"
+                      % (_cid, _fstate(r"Chapter\.EntryState",
+                                       _block),
+                         _exp["entry"]))
+                check(_fstr(r"Chapter\.PlayAs", _block)
+                      == _exp["play_as"],
+                      "intro: chapter %s play-as is %r, expected "
+                      "%r" % (_cid, _fstr(r"Chapter\.PlayAs", _block),
+                              _exp["play_as"]))
+                check(_got_beats == _exp["beats"],
+                      "intro: chapter %s beats are %r, expected "
+                      "%r" % (_cid, _got_beats, _exp["beats"]))
+                check(_norm(_fname(r"Chapter\.ReturnChapter", _block))
+                      == _exp["next"],
+                      "intro: chapter %s return chapter is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.ReturnChapter",
+                                      _block),
+                         _exp["next"]))
+                check(_norm(_fname(r"Chapter\.ReturnMap", _block))
+                      == _exp["next_map"],
+                      "intro: chapter %s return map is %r, "
+                      "expected %r"
+                      % (_cid, _fname(r"Chapter\.ReturnMap", _block),
+                         _exp["next_map"]))
+                check(_norm(_fname(r"Chapter\.HandoffMethod", _block))
+                      == _exp["handoff"],
+                      "intro: chapter %s handoff is %r, expected "
+                      "%r" % (_cid, _fname(r"Chapter\.HandoffMethod",
+                                           _block),
+                              _exp["handoff"]))
+            check(_got_order == _ORDER,
+                  "intro: chapter blocks are not in intro order: "
+                  "%r" % _got_order)
+            _beat_blocks = _cpp.split(
+                'Beat.BeatId = FName(TEXT("')[1:]
+            check(len(_beat_blocks) == 33,
+                  "intro: expected 33 beat blocks, found %d"
+                  % len(_beat_blocks))
+            _beat_src = {b["id"]: b for b in _IB.BEATS}
+            _got_beats = []
+            for _block in _beat_blocks:
+                _bid = _block.split('"));', 1)[0]
+                _src = _beat_src[_bid]
+                _trig = _IB.TRIGGERS[_src["trigger"]]
+                _extra = _trig[5] if len(_trig) > 5 else {}
+                _got_beats.append(_bid)
+                check(_fname(r"Beat\.ChapterId", _block)
+                      == _src["chapter"],
+                      "intro: beat %s chapter is %r, expected %r"
+                      % (_bid, _fname(r"Beat\.ChapterId", _block),
+                         _src["chapter"]))
+                check(_fstr(r"Beat\.Name", _block)
+                      == _src["name"],
+                      "intro: beat %s name is %r, expected %r"
+                      % (_bid, _fstr(r"Beat\.Name", _block),
+                         _src["name"]))
+                check(_fstr(r"Beat\.Objective", _block)
+                      == _src["objective"],
+                      "intro: beat %s objective is %r, expected "
+                      "%r" % (_bid, _fstr(r"Beat\.Objective", _block),
+                              _src["objective"]))
+                check(_fname(r"Beat\.Trigger", _block)
+                      == _src["trigger"],
+                      "intro: beat %s trigger is %r, expected %r"
+                      % (_bid, _fname(r"Beat\.Trigger", _block),
+                         _src["trigger"]))
+                check(_fstr(r"Beat\.Mechanic", _block)
+                      == _trig[0],
+                      "intro: beat %s mechanic is %r, expected %r"
+                      % (_bid, _fstr(r"Beat\.Mechanic", _block),
+                         _trig[0]))
+                check(_fname(r"Beat\.Map", _block)
+                      == _src["map"],
+                      "intro: beat %s map is %r, expected %r"
+                      % (_bid, _fname(r"Beat\.Map", _block),
+                         _src["map"]))
+                check(_fstr(r"Beat\.OnStart", _block)
+                      == _src["on_start"],
+                      "intro: beat %s on-start is %r, expected %r"
+                      % (_bid, _fstr(r"Beat\.OnStart", _block),
+                         _src["on_start"]))
+                check(_fstr(r"Beat\.OnDone", _block)
+                      == _src["on_done"],
+                      "intro: beat %s on-done is %r, expected %r"
+                      % (_bid, _fstr(r"Beat\.OnDone", _block),
+                         _src["on_done"]))
+                check(_fvec(r"Beat\.CheckpointLocation", _block)
+                      == tuple(float(v)
+                               for v in _src["checkpoint"][:3]),
+                      "intro: beat %s checkpoint location is %r, "
+                      "expected %r"
+                      % (_bid, _fvec(r"Beat\.CheckpointLocation",
+                                     _block),
+                         _src["checkpoint"][:3]))
+                check(_fyaw(r"Beat\.CheckpointYaw", _block)
+                      == float(_src["checkpoint"][3]),
+                      "intro: beat %s checkpoint yaw is %r, "
+                      "expected %r"
+                      % (_bid, _fyaw(r"Beat\.CheckpointYaw", _block),
+                         _src["checkpoint"][3]))
+                check(re.findall(
+                    r'Beat\.ReadsFlags\.Add\(FName\(TEXT\("([^"]+)"\)\)\);',
+                    _block) == list(_src.get("reads_flags", [])),
+                    "intro: beat %s reads-flags are %r, expected "
+                    "%r" % (_bid, re.findall(
+                        r'Beat\.ReadsFlags\.Add\(FName\(TEXT\("([^"]+)"\)\)\);',
+                        _block),
+                        list(_src.get("reads_flags", []))))
+                check(_norm(_fname(r"Beat\.ChecklistKey", _block))
+                      == _extra.get("checklist", ""),
+                      "intro: beat %s checklist key is %r, "
+                      "expected %r"
+                      % (_bid, _fname(r"Beat\.ChecklistKey", _block),
+                         _extra.get("checklist", "")))
+                check([_unescape(v) for v in re.findall(
+                    r'Beat\.ChecklistLabels\.Add\(FString\(TEXT\("((?:\\.|[^"\\])*)"\)\)\);',
+                    _block)] == list(_IB.CHECKLISTS.get(
+                        _extra.get("checklist", ""), [])),
+                    "intro: beat %s checklist labels drifted"
+                    % _bid)
+                check(_norm(_fname(r"Beat\.PuzzleKey", _block))
+                      == _extra.get("puzzle", ""),
+                      "intro: beat %s puzzle key is %r, expected "
+                      "%r" % (_bid, _fname(r"Beat\.PuzzleKey", _block),
+                              _extra.get("puzzle", "")))
+            check(_got_beats == _all_ids,
+                  "intro: the 33-beat table is not in BEATS order "
+                  "(first mismatch at index %d)"
+                  % next((i for i, (a, b) in enumerate(zip(
+                      _got_beats, _all_ids)) if a != b), -1))
+            _fx_blocks = _cpp.split(
+                'Choice.BeatId = FName(TEXT("')[1:]
+            check(len(_fx_blocks) == 10,
+                  "intro: expected 10 choice-effect blocks, "
+                  "found %d" % len(_fx_blocks))
+            _got_effects = []
+            for _block in _fx_blocks:
+                _got_effects.append((
+                    _block.split('"));', 1)[0],
+                    _fname(r"Choice\.Tag", _block),
+                    _fname(r"Choice\.Flag", _block),
+                    _fstr(r"Choice\.Followup", _block)))
+            check(sorted(_got_effects) == _expected_effects,
+                  "intro: the 10 choice effects do not match the "
+                  "Python directors field-for-field (first "
+                  "mismatch at index %d)"
+                  % next((i for i, (a, b) in enumerate(zip(
+                      sorted(_got_effects), _expected_effects))
+                      if a != b), -1))
+            _note_blocks = _cpp.split(
+                'BeatNote.BeatId = FName(TEXT("')[1:]
+            check(len(_note_blocks) == 2,
+                  "intro: expected 2 beat-note blocks, found %d"
+                  % len(_note_blocks))
+            _got_notes = []
+            for _block in _note_blocks:
+                _got_notes.append((
+                    _block.split('"));', 1)[0],
+                    _fstr(r"BeatNote\.Note", _block)))
+            check(sorted(_got_notes) == _expected_notes,
+                  "intro: the 2 beat notes do not match the "
+                  "Python directors field-for-field: %r"
+                  % sorted(_got_notes))
+    except ImportError as exc:
+        check(False, "intro: cannot import echo_kit for the table "
+              "check (%s)" % exc)
+
+    # Test hook 2: an intro chapter completion is detected from
+    # CompletedBeats only. Simulated in Python (a fresh save
+    # starts on P01 in chapter P; completing P01-P06 leaves
+    # P05 current and ch. P incomplete; completing all 7 leaves
+    # ch. P complete and the current beat I01; completing the
+    # first 32 leaves S04 current; the handoff completes S04,
+    # sets chapter 6, returns L_Trial1_Riverside2008, and adds
+    # the intro_complete flag — and then no intro beat is
+    # current), and checked in C++ by source inspection
+    # (IsChapterComplete is GetBeatIndexFromSave < 0 with a save
+    # loaded; IsIntroComplete is IsChapterComplete("5"); the
+    # resume rule is GetBeatIndexFromSave > 0).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import intro_beats as _IB2
+        from echo_kit import game_state as _GS2
+        _gs = _GS2.GameState()
+        _order = [b["id"] for b in _IB2.BEATS]
+
+        def _current(_save):
+            for _bid in _order:
+                if _bid not in _save.completed_beats:
+                    return _bid
+            return None
+
+        def _chapter_complete(_save, _chapter):
+            return all(b["id"] in _save.completed_beats
+                       for b in _IB2.BEATS
+                       if b["chapter"] == _chapter)
+
+        check(_current(_gs) == "P01",
+              "intro: a fresh save must start on P01")
+        check(_gs.chapter == "P",
+              "intro: a fresh save must start in chapter P")
+        for _bid in _order[:6]:
+            _gs.complete_beat(_bid)
+        check(_current(_gs) == "P05",
+              "intro: after P01-P06 the current beat must be "
+              "P05 (got %s)" % _current(_gs))
+        check(not _chapter_complete(_gs, "P"),
+              "intro: ch. P must be incomplete with P05 still "
+              "open")
+        _gs.complete_beat("P05")
+        check(_chapter_complete(_gs, "P"),
+              "intro: ch. P must be complete once P05 is done")
+        check(_current(_gs) == "I01",
+              "intro: after ch. P the current beat must be I01 "
+              "(got %s)" % _current(_gs))
+        for _bid in _order[7:32]:
+            _gs.complete_beat(_bid)
+        check(_current(_gs) == "S04",
+              "intro: after the first 32 beats the current beat "
+              "must be S04 (got %s)" % _current(_gs))
+        check(not _chapter_complete(_gs, "5"),
+              "intro: ch. 5 must be incomplete with S04 still "
+              "open")
+        _next_map = _gs.handoff_intro_to_trial1()
+        check(_next_map == "L_Trial1_Riverside2008",
+              "intro: the handoff must return "
+              "L_Trial1_Riverside2008 (got %s)" % _next_map)
+        check(_gs.chapter == "6",
+              "intro: the handoff must set chapter 6 (got %s)"
+              % _gs.chapter)
+        check("intro_complete" in _gs.flags,
+              "intro: the handoff must add the intro_complete "
+              "flag")
+        check(_chapter_complete(_gs, "5"),
+              "intro: ch. 5 must be complete after the handoff")
+        check(_current(_gs) is None,
+              "intro: completing all 33 beats must finish the "
+              "intro")
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("return GetBeatIndexFromSave(*Spec) < 0" in _text
+                  and "FindSaveGame() != nullptr" in _text,
+                  "intro: IsChapterComplete must derive "
+                  "completion from CompletedBeats "
+                  "(GetBeatIndexFromSave < 0 with a save loaded)")
+            check('return IsChapterComplete(FName(TEXT("5")));'
+                  in _text,
+                  "intro: IsIntroComplete must be "
+                  "IsChapterComplete(\"5\")")
+            check("BeatIndex = GetBeatIndexFromSave(*Spec)"
+                  in _text and "if (BeatIndex > 0)" in _text,
+                  "intro: the resume rule must be "
+                  "GetBeatIndexFromSave > 0")
+    except ImportError as exc:
+        check(False, "intro: cannot import echo_kit for the "
+              "resume check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # trials / campaign-director split, and the not-yet-in-C++
+    # list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-32", "6", "33", "10", "2", "5",
+                     "StartIntroChapter", "GetIntroDirector",
+                     "NotifyBeatCompleted",
+                     "GetIntroProgressChapterName",
+                     "GetIntroProgressBeatText",
+                     "OnIntroProgressChanged",
+                     "OnIntroChapterCompleted", "intro_complete",
+                     "handoff_intro_to_trial1",
+                     "L_Trial1_Riverside2008", "S04", "I03",
+                     "The Unveiling", "Project Isabella",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke",
+                     "NS_Smoke", "M_EnemyFall", "M_ECHO_Mix",
+                     "M_RippleTear", "NS_RotorWash",
+                     "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-intro-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-32) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-32)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-32)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-32)" not in read_text(doc),
+              "cpp-intro-director.md must not still carry "
+              "TODO (ECHO-CODE-32)")
+
+
 def validate_compile_readiness_audit3_classes():
     """Code sprint 29: the third full-module compile-readiness
     audit (ECHO-CODE-29).
@@ -9005,10 +9942,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 59,
-          "audit 3: %d headers, expected 59" % len(headers))
-    check(len(sources) == 59,
-          "audit 3: %d sources, expected 59" % len(sources))
+    check(len(headers) == 61,
+          "audit 3: %d headers, expected 61" % len(headers))
+    check(len(sources) == 61,
+          "audit 3: %d sources, expected 61" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -9234,6 +10171,7 @@ def main():
     validate_compile_readiness_audit3_classes()
     validate_hub_director_classes()
     validate_campaign_director_classes()
+    validate_intro_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

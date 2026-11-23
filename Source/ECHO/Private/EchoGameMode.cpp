@@ -4,6 +4,7 @@
 #include "EchoAnchorChapterDirector.h"
 #include "EchoCampaignDirector.h"
 #include "EchoHubDirector.h"
+#include "EchoIntroDirector.h"
 #include "EchoAnchorDirector.h"
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
@@ -277,6 +278,37 @@ AEchoHistoricDirector* AEchoGameMode::GetHistoricDirector()
 		return nullptr;
 	}
 	for (TActorIterator<AEchoHistoricDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+bool AEchoGameMode::StartIntroChapter(FName ChapterId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoIntroDirector> It(World); It; ++It)
+	{
+		return It->EnterChapter(ChapterId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no intro director is placed in the level — cannot enter chapter '%s'."),
+		*ChapterId.ToString());
+	return false;
+}
+
+AEchoIntroDirector* AEchoGameMode::GetIntroDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoIntroDirector> It(World); It; ++It)
 	{
 		return *It;
 	}
@@ -634,20 +666,38 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		HubDirector->NotifyBeatCompleted(BeatId);
 	}
+	// An intro chapter beat completed by another director
+	// advances the chapter (ECHO-CODE-32): the placed intro
+	// director picks it up through NotifyBeatCompleted — which
+	// advances WITHOUT re-reporting the beat (it is already
+	// marked), so this cannot loop. No director placed, or the
+	// beat belongs to no intro chapter, is a silent no-op
+	// there. The hub director above runs first, so the order
+	// stays uniform across directors (quest -> historic ->
+	// trials -> anchor chapter -> hub -> intro); an intro beat
+	// is a no-op in the first five, and there is no quest link
+	// for it to disturb. The intro director's own report path
+	// is guarded by its bReportingBeat, so the nested forward
+	// here is skipped. The ch. 5 intro_complete flag is
+	// written before the report (the audit-29 ordering), so
+	// the S04 checkpoint autosave below captures it.
+	if (AEchoIntroDirector* IntroDirector = GetIntroDirector())
+	{
+		IntroDirector->NotifyBeatCompleted(BeatId);
+	}
 	// A campaign beat completed by another director advances
 	// the campaign order (ECHO-CODE-31): the placed campaign
 	// director picks it up through NotifyBeatCompleted — which
 	// advances WITHOUT re-reporting the beat (it is already
 	// marked), so this cannot loop. No director placed, or the
 	// beat belongs to no campaign chapter, is a silent no-op
-	// there. The hub director above runs first, so the order
+	// there. The intro director above runs first, so the order
 	// stays uniform across directors (quest -> historic ->
-	// trials -> anchor chapter -> hub -> campaign); a campaign
-	// beat is a no-op in the first five when it belongs to no
-	// chapter they own, and the campaign director never walks
-	// a beat itself — it only tracks the order. Detour beats,
-	// Rivers beats, anchor / historic / quest beats are all
-	// silent no-ops here (they are not in the 214-beat order).
+	// trials -> anchor chapter -> hub -> intro -> campaign);
+	// an intro beat advances its chapter in the intro director
+	// and then the campaign order here. Detour beats, Rivers
+	// beats, anchor / historic / quest beats are all silent
+	// no-ops here (they are not in the 214-beat order).
 	if (AEchoCampaignDirector* CampaignDirector = GetCampaignDirector())
 	{
 		CampaignDirector->NotifyBeatCompleted(BeatId);

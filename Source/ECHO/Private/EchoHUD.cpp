@@ -9,6 +9,7 @@
 #include "EchoAnchorChapterDirector.h"
 #include "EchoCampaignDirector.h"
 #include "EchoHubDirector.h"
+#include "EchoIntroDirector.h"
 #include "EchoAnchorData.h"
 #include "EchoAnchorDirector.h"
 #include "EchoCharacter.h"
@@ -236,6 +237,23 @@ void AEchoHUD::BindWorldActors()
 			CachedHubDirector->OnHubEndingLensEarned.AddDynamic(this, &AEchoHUD::HandleHubEndingLensEarned);
 			CachedHubDirector->OnHubEndingLensesChanged.AddDynamic(this, &AEchoHUD::HandleHubEndingLensesChanged);
 			bBoundHubDirector = true;
+			break;
+		}
+	}
+
+	// Intro director: bind to the first placed one.
+	if (!CachedIntroDirector && !bBoundIntroDirector)
+	{
+		for (TActorIterator<AEchoIntroDirector> It(World); It; ++It)
+		{
+			CachedIntroDirector = *It;
+			CachedIntroDirector->OnIntroChapterStarted.AddDynamic(this, &AEchoHUD::HandleIntroChapterStarted);
+			CachedIntroDirector->OnIntroBeatCompleted.AddDynamic(this, &AEchoHUD::HandleIntroBeatCompleted);
+			CachedIntroDirector->OnIntroChapterCompleted.AddDynamic(this, &AEchoHUD::HandleIntroChapterCompleted);
+			CachedIntroDirector->OnIntroChoiceMade.AddDynamic(this, &AEchoHUD::HandleIntroChoiceMade);
+			CachedIntroDirector->OnIntroStoryBeatNoted.AddDynamic(this, &AEchoHUD::HandleIntroStoryBeatNoted);
+			CachedIntroDirector->OnIntroProgressChanged.AddDynamic(this, &AEchoHUD::HandleIntroProgressChanged);
+			bBoundIntroDirector = true;
 			break;
 		}
 	}
@@ -740,6 +758,46 @@ int32 AEchoHUD::GetHubProgressTotalBeats() const
 	return CachedHubDirector->GetChapterBeatCount(CachedHubDirector->GetActiveChapterId());
 }
 
+// -- Intro progress (code sprint 32) ------------------------------------
+
+FName AEchoHUD::GetIntroProgressChapterId() const
+{
+	return CachedIntroDirector ? CachedIntroDirector->GetActiveChapterId() : NAME_None;
+}
+
+FString AEchoHUD::GetIntroProgressChapterName() const
+{
+	return CachedIntroDirector ? CachedIntroDirector->GetActiveChapterName() : FString();
+}
+
+FString AEchoHUD::GetIntroProgressBeatText() const
+{
+	return CachedIntroDirector ? CachedIntroDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetIntroProgressStageText() const
+{
+	return CachedIntroDirector ? CachedIntroDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetIntroProgressCompletedBeats() const
+{
+	if (!CachedIntroDirector)
+	{
+		return 0;
+	}
+	return CachedIntroDirector->GetCompletedBeatCount(CachedIntroDirector->GetActiveChapterId());
+}
+
+int32 AEchoHUD::GetIntroProgressTotalBeats() const
+{
+	if (!CachedIntroDirector)
+	{
+		return 0;
+	}
+	return CachedIntroDirector->GetChapterBeatCount(CachedIntroDirector->GetActiveChapterId());
+}
+
 // -- Campaign progress (code sprint 31) ----------------------------------
 
 FName AEchoHUD::GetCampaignProgressChapterId() const
@@ -1029,6 +1087,36 @@ void AEchoHUD::HandleHubEndingLensEarned(FName LensId)
 void AEchoHUD::HandleHubEndingLensesChanged()
 {
 	OnHubEndingLensesChanged();
+}
+
+void AEchoHUD::HandleIntroChapterStarted(FName ChapterId)
+{
+	OnIntroChapterStarted(ChapterId);
+}
+
+void AEchoHUD::HandleIntroBeatCompleted(FName ChapterId, FName BeatId)
+{
+	OnIntroBeatCompleted(ChapterId, BeatId);
+}
+
+void AEchoHUD::HandleIntroChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap)
+{
+	OnIntroChapterCompleted(ChapterId, NextChapter, NextMap);
+}
+
+void AEchoHUD::HandleIntroChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnIntroChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleIntroStoryBeatNoted(FName BeatId, FString Note)
+{
+	OnIntroStoryBeatNoted(BeatId, Note);
+}
+
+void AEchoHUD::HandleIntroProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
+{
+	OnIntroProgressChanged(ChapterId, BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCampaignStarted(FName ChapterId)

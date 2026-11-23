@@ -42,6 +42,7 @@ class AEchoCharacter;
 class AEchoAnchorChapterDirector;
 class AEchoCampaignDirector;
 class AEchoHubDirector;
+class AEchoIntroDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -326,6 +327,32 @@ public:
 	// + current beat text + counts).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Historic")
 	AEchoHistoricDirector* GetHistoricDirector();
+
+	// -- Intro chapters (ECHO-CODE-32) ----------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed intro director in the world and enters the
+	// chapter on it. False when no director is placed (the level
+	// never placed one) or the chapter cannot be entered (unknown
+	// id, already complete, or the live timeline state is behind
+	// the chapter's entry state — S0 for all six, so the gate
+	// can never refuse) — the log says which. No quest is
+	// accepted on entry — the data gives no quest link (no intro
+	// beat is a quest stage beat). The jump to the chapter's map
+	// is NOT done here: level code loads the chapter's map
+	// (GetIntroDirector()->GetChapterMap) itself, and the current
+	// beat's map (GetBeatMap) for ch. 2, which spans two maps.
+	// Completing ch. 5 hands to Trial 1: level code enters it
+	// with StartTrial ("T1") on L_Trial1_Riverside2008.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Intro")
+	bool StartIntroChapter(FName ChapterId);
+
+	// The placed intro director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// chapter walk (EnterChapter / AdvanceBeat /
+	// RecordIntroChoice) and to read the progress (chapter name
+	// + current beat text + counts) and the Trial 1 handoff.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Intro")
+	AEchoIntroDirector* GetIntroDirector();
 
 	// -- Trials (ECHO-CODE-27) -------------------------------------------
 	// The game mode is the entry point level code calls: it finds

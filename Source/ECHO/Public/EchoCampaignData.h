@@ -70,13 +70,11 @@
 UENUM(BlueprintType)
 enum class ECampaignChapterOwner : uint8
 {
-	// The intro chapters (P, 1-5): no C++ chapter director
-	// walks them yet. The campaign director names the owner
-	// so level code knows that; it never walks the beats
-	// itself, and the intro beats complete through the game
-	// mode's OnBeatCompleted (dialogue beats through the
-	// dialogue director).
-	Intro UMETA(DisplayName = "Intro (no C++ director)"),
+	// The intro chapters (P, 1-5): the intro director
+	// (AEchoIntroDirector, ECHO-CODE-32). The campaign
+	// director names the owner so level code knows who walks
+	// the beats; it never walks them itself.
+	Intro UMETA(DisplayName = "Intro director"),
 	// The trials chapters (6, 6b, 6c, T4-T7): the trials
 	// director (AEchoTrialsDirector), TrialId T1..T7.
 	Trials UMETA(DisplayName = "Trials director"),

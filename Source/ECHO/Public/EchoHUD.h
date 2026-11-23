@@ -105,6 +105,7 @@ class AEchoCharacter;
 class AEchoAnchorChapterDirector;
 class AEchoCampaignDirector;
 class AEchoHubDirector;
+class AEchoIntroDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -508,6 +509,45 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetHubProgressTotalBeats() const;
 
+	// -- Intro progress (code sprint 32) -------------------------------
+	// The placed intro director, or nullptr when the level placed
+	// none. The widget calls EnterChapter / AdvanceBeat /
+	// RecordIntroChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoIntroDirector* GetIntroDirector() const { return CachedIntroDirector; }
+
+	// The active intro chapter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetIntroProgressChapterId() const;
+
+	// The active chapter's display name ("The Unveiling"), or
+	// empty when no chapter is active. The WBP_HUD
+	// intro-progress panel shows this with the beat text below
+	// it. The names are descriptive labels from
+	// Docs/intro-plan.md, not Hunter-approved titles.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetIntroProgressChapterName() const;
+
+	// "Beat 3 of 7 — The Reveal": the active chapter's current
+	// beat line, or empty when no chapter is active. This is
+	// the progress line — the layout (where it sits, the font)
+	// is the designer's WBP_HUD step, this is only the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetIntroProgressBeatText() const;
+
+	// The active chapter's current beat objective, or empty
+	// when no chapter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetIntroProgressStageText() const;
+
+	// How many of the active chapter's beats are complete, and
+	// how many the chapter has (0 when no chapter is active).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetIntroProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetIntroProgressTotalBeats() const;
+
 	// -- Campaign progress (code sprint 31) --------------------------
 	// The placed campaign director, or nullptr when the level
 	// placed none. The widget calls StartCampaign /
@@ -865,6 +905,47 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnHubEndingLensesChanged();
 
+	// -- Intro progress events (code sprint 32) -----------------------
+	// Fired when an intro chapter is entered: the chapter id.
+	// The widget reads the chapter name and beat text off the
+	// getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroChapterStarted(FName ChapterId);
+
+	// Fired when an intro chapter beat completes: the chapter
+	// and the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroBeatCompleted(FName ChapterId, FName BeatId);
+
+	// Fired when an intro chapter's last beat completes: the
+	// chapter, the next chapter ("6" for ch. 5 — Trial 1), and
+	// the next chapter's map (L_Trial1_Riverside2008 for ch.
+	// 5). Level code enters the next chapter via
+	// StartIntroChapter — or StartTrial for ch. 5.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap);
+
+	// Fired when an intro choice is recorded: the beat, the
+	// tag, the flag set, and the follow-up line. The widget
+	// shows the follow-up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired when a story-beat note is broadcast (I03, S04):
+	// the beat and the note. The widget shows the note;
+	// nothing else changes.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroStoryBeatNoted(FName BeatId, FString Note);
+
+	// Fired whenever the intro progress changes (chapter
+	// entered / left, beat completed, choice made): the active
+	// chapter (NAME_None when none is active), the current
+	// beat's 0-based index (-1 when none), and the chapter's
+	// beat count. The widget re-reads the progress getters on
+	// this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnIntroProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
 	// -- Campaign progress events (code sprint 31) --------------------
 	// Fired when the campaign starts: the chapter id ("P"). The
 	// widget reads the chapter name and beat text off the
@@ -1075,6 +1156,24 @@ protected:
 	void HandleHubEndingLensesChanged();
 
 	UFUNCTION()
+	void HandleIntroChapterStarted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleIntroBeatCompleted(FName ChapterId, FName BeatId);
+
+	UFUNCTION()
+	void HandleIntroChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap);
+
+	UFUNCTION()
+	void HandleIntroChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleIntroStoryBeatNoted(FName BeatId, FString Note);
+
+	UFUNCTION()
+	void HandleIntroProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCampaignStarted(FName ChapterId);
 
 	UFUNCTION()
@@ -1145,6 +1244,9 @@ protected:
 	TObjectPtr<AEchoHubDirector> CachedHubDirector = nullptr;
 
 	UPROPERTY()
+	TObjectPtr<AEchoIntroDirector> CachedIntroDirector = nullptr;
+
+	UPROPERTY()
 	TObjectPtr<AEchoCampaignDirector> CachedCampaignDirector = nullptr;
 
 	// Encounter directors this HUD is already bound to. The list
@@ -1186,6 +1288,7 @@ protected:
 	bool bBoundTrialsDirector = false;
 	bool bBoundAnchorChapterDirector = false;
 	bool bBoundHubDirector = false;
+	bool bBoundIntroDirector = false;
 	bool bBoundCampaignDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;

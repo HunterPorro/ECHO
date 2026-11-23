@@ -807,13 +807,11 @@ def main():
 UENUM(BlueprintType)
 enum class ECampaignChapterOwner : uint8
 {
-\t// The intro chapters (P, 1-5): no C++ chapter director
-\t// walks them yet. The campaign director names the owner
-\t// so level code knows that; it never walks the beats
-\t// itself, and the intro beats complete through the game
-\t// mode's OnBeatCompleted (dialogue beats through the
-\t// dialogue director).
-\tIntro UMETA(DisplayName = "Intro (no C++ director)"),
+\t// The intro chapters (P, 1-5): the intro director
+\t// (AEchoIntroDirector, ECHO-CODE-32). The campaign
+\t// director names the owner so level code knows who walks
+\t// the beats; it never walks them itself.
+\tIntro UMETA(DisplayName = "Intro director"),
 \t// The trials chapters (6, 6b, 6c, T4-T7): the trials
 \t// director (AEchoTrialsDirector), TrialId T1..T7.
 \tTrials UMETA(DisplayName = "Trials director"),
