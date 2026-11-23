@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("124 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 124 local commits")
-        check("code sprint 43" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 43")
+        check("125 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 125 local commits")
+        check("code sprint 44" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 44")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-three" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-three sprints")
+        check("all forty-four" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-four sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (124 total commits,
-    # 73 headers / 73 sources — refreshed to the sprint-43 tree in
-    # code sprint 43), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (125 total commits,
+    # 73 headers / 73 sources — refreshed to the sprint-44 tree in
+    # code sprint 44), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("124 total commits", "73 headers / 73 sources",
+        for pin in ("125 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10606,9 +10606,9 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("124 total commits" in audit3_text and
+        check("125 total commits" in audit3_text and
               "123 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 124 total "
+              "cpp-compile-readiness-3.md must pin 125 total "
               "commits, not 123")
         check("73 headers / 73 sources" in audit3_text and
               "71 headers / 71 sources" not in audit3_text,
@@ -10617,26 +10617,26 @@ def validate_compile_readiness_audit4_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("124 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 124 local commits")
-        check("code sprint 43" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 43")
+        check("125 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 125 local commits")
+        check("code sprint 44" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 44")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-three" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-three sprints")
+        check("all forty-four" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-four sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (124 total commits,
+    # 10. The new doc: it pins the current tree (125 total commits,
     # 73 headers / 73 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("124 total commits", "73 headers / 73 sources",
+        for pin in ("125 total commits", "73 headers / 73 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -15109,6 +15109,346 @@ def validate_scrip_purchases_roundtrip_classes():
               "TODO (ECHO-CODE-43)")
 
 
+def validate_compile_readiness_audit5_classes():
+    """ECHO-CODE-44: fifth full-module compile-readiness audit.
+
+    Audit 4 was nine sprints stale (sprints 35-43 added the
+    epilogue director, two journals, the collection path, the
+    conversation session, the ripple erasure, the sight-reveal
+    hook, the scrip shop, and the purchases round-trip). This
+    function pins the audit-5 tree and the re-verified fixes
+    from sprints 19, 29, and 43, so a later sprint cannot
+    silently regress them. See Docs/cpp-compile-readiness-5.md.
+    """
+    doc = os.path.join(REPO_ROOT, "Docs",
+                       "cpp-compile-readiness-5.md")
+
+    # 1. Pairing and first include: every .h has a matching
+    # .cpp and vice versa, and each .cpp includes its own
+    # header first. No hard-coded absolute paths anywhere in
+    # Source, and every TODO carries a ticket.
+    public_dir = os.path.join(SOURCE_DIR, "Public")
+    private_dir = os.path.join(SOURCE_DIR, "Private")
+    headers = sorted(f for f in os.listdir(public_dir)
+                     if f.endswith(".h"))
+    sources = sorted(f for f in os.listdir(private_dir)
+                     if f.endswith(".cpp"))
+    check(len(headers) == 73 and len(sources) == 73,
+          "audit 5: Source/ECHO must hold 73 headers / 73 "
+          "sources (found %d / %d)" % (len(headers), len(sources)))
+    for header in headers:
+        check(os.path.exists(os.path.join(
+            private_dir, header[:-2] + ".cpp")),
+            "audit 5: %s has no matching .cpp" % header)
+    for source in sources:
+        check(os.path.exists(os.path.join(
+            public_dir, source[:-4] + ".h")),
+            "audit 5: %s has no matching .h" % source)
+        first_include = None
+        for line in read_text(os.path.join(private_dir,
+                                          source)).split("\n"):
+            stripped = line.strip()
+            if stripped.startswith("#include"):
+                first_include = stripped
+                break
+        check(first_include is not None and
+              first_include == '#include "%s.h"' % source[:-4],
+              "audit 5: %s must include its own header first "
+              "(found %s)" % (source, first_include))
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                text = read_text(path)
+                for bad in ("/home/", "/Users/", "C:\\",
+                            "D:\\", "/tmp/"):
+                    check(bad not in text,
+                          "audit 5: %s must not carry a "
+                          "hard-coded absolute path (%s)" % (name, bad))
+                for todo in re.findall(r"TODO[^\n]*", text):
+                    check(re.search(r"TODO \(ECHO-CODE-\d+\)", todo),
+                          "audit 5: %s carries an unticketed "
+                          "TODO (%s)" % (name, todo.strip()))
+
+    # 2. Sprint-19 fixes still in place (audit 1 found two
+    # real compile bugs; both must stay fixed).
+    audio = read_text(os.path.join(private_dir,
+                                   "EchoAudioDirector.cpp"))
+    check("FRotator::ZeroRotator" in audio and
+          "PlaySoundAtLocation" in audio,
+          "audit 5: EchoAudioDirector.cpp must still call "
+          "PlaySoundAtLocation with FRotator::ZeroRotator "
+          "(sprint-19 fix)")
+    combat = read_text(os.path.join(private_dir,
+                                    "EchoCombatComponent.cpp"))
+    check('#include "GameFramework/DamageType.h"' in combat,
+          "audit 5: EchoCombatComponent.cpp must still include "
+          "GameFramework/DamageType.h (sprint-19 fix)")
+    encounter = read_text(os.path.join(
+        private_dir, "EchoEncounterDirector.cpp"))
+    check("EchoPatrolData.h" not in encounter,
+          "audit 5: EchoEncounterDirector.cpp must not include "
+          "EchoPatrolData.h (sprint-19 fix)")
+
+    # 3. Sprint-29 autosave ordering still in place: the eight
+    # director forwards run in order, then the collectible
+    # award, then exactly one autosave call, last — all inside
+    # OnBeatCompleted (the CurrentSave->MarkBeatComplete call
+    # at the top of that body is the save mark, not the
+    # function name).
+    game_mode = read_text(os.path.join(private_dir,
+                                       "EchoGameMode.cpp"))
+    body_start = game_mode.find(
+        "void AEchoGameMode::OnBeatCompleted(FName BeatId)")
+    body_end = game_mode.find(
+        "bool AEchoGameMode::LoadSaveFromSlot", body_start)
+    check(body_start >= 0 and body_end > body_start,
+          "audit 5: EchoGameMode.cpp must carry OnBeatCompleted "
+          "followed by LoadSaveFromSlot")
+    body = game_mode[body_start:body_end]
+    forwards = ("GetQuestDirector()", "GetHistoricDirector()",
+                "GetTrialsDirector()", "GetAnchorChapterDirector()",
+                "GetHubDirector()", "GetIntroDirector()",
+                "GetEpilogueDirector()", "GetCampaignDirector()")
+    positions = [body.find(fwd) for fwd in forwards]
+    check(all(pos >= 0 for pos in positions),
+          "audit 5: EchoGameMode.cpp must carry all eight "
+          "OnBeatCompleted director forwards (sprint-29 fix)")
+    check(positions == sorted(positions),
+          "audit 5: the eight director forwards must run in "
+          "quest / historic / trials / anchor-chapter / hub / "
+          "intro / epilogue / campaign order (sprint-29 fix)")
+    award_pos = body.find("AwardCollectibleForBeat(BeatId);")
+    check(award_pos > positions[-1],
+          "audit 5: AwardCollectibleForBeat must run after the "
+          "eight director forwards (sprint-29 fix)")
+    calls = [line for line in body.split("\n")
+             if re.match(r"\s*TriggerAutosaveForBeat\(", line)]
+    check(len(calls) == 1 and
+          body.find("TriggerAutosaveForBeat(BeatId);") >
+          award_pos,
+          "audit 5: EchoGameMode.cpp must call "
+          "TriggerAutosaveForBeat exactly once, after the "
+          "award (sprint-29 fix)")
+
+    # 4. Sprint-43 serializer changes still in place: bare-int
+    # counts in the save writer/loader, and the derived scrip
+    # balance.
+    loader = read_text(os.path.join(private_dir,
+                                    "EchoSaveLoader.cpp"))
+    for marker in ("PythonIntObjectFields", "bIntValues",
+                   "DeriveScripBalance", "bHasScripField"):
+        check(marker in loader,
+              "audit 5: EchoSaveLoader.cpp must still carry %s "
+              "(sprint-43 fix)" % marker)
+    game_state = read_text(os.path.join(
+        REPO_ROOT, "Content", "Python", "echo_kit",
+        "game_state.py"))
+    check("scrip_purchases" in game_state and
+          "scrip_balance" in game_state,
+          "audit 5: game_state.py must still carry "
+          "scrip_purchases and the derived scrip_balance "
+          "(sprint-43 fix)")
+
+    # 5. SoundMix delegate resolution (audit 5 §1.4): the
+    # 4-arg broadcasts belong to the 4-param delegate declared
+    # on the sound-mix class; the audio director's 3-arg
+    # broadcasts belong to its own 3-param delegate.
+    mix_header = read_text(os.path.join(public_dir,
+                                        "EchoSoundMix.h"))
+    check("OnDuckingChanged" in mix_header,
+          "audit 5: EchoSoundMix.h must declare "
+          "OnDuckingChanged")
+    mix_cpp = read_text(os.path.join(private_dir,
+                                     "EchoSoundMix.cpp"))
+    check(mix_cpp.count("OnDuckingChanged.Broadcast(") == 2,
+          "audit 5: EchoSoundMix.cpp must carry the two 4-arg "
+          "ducking broadcasts")
+    audio_header = read_text(os.path.join(public_dir,
+                                          "EchoAudioDirector.h"))
+    check("DECLARE_DYNAMIC_MULTICAST_DELEGATE" in audio_header,
+          "audit 5: EchoAudioDirector.h must declare its "
+          "ducking delegate")
+    audio_cpp = read_text(os.path.join(private_dir,
+                                       "EchoAudioDirector.cpp"))
+    check(audio_cpp.count(".Broadcast(") >= 3,
+          "audit 5: EchoAudioDirector.cpp must carry its "
+          "3-arg ducking broadcasts")
+
+    # 6. Delegate census: 121 DECLARE_DYNAMIC_MULTICAST_DELEGATE
+    # sites, 155 Broadcast calls, 72 HUD Add/RemoveDynamic sites.
+    delegate_sites = 0
+    broadcast_sites = 0
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp")):
+                text = read_text(os.path.join(root, name))
+                delegate_sites += len(re.findall(
+                    r"DECLARE_DYNAMIC_MULTICAST_DELEGATE", text))
+                broadcast_sites += text.count(".Broadcast(")
+    check(delegate_sites == 121,
+          "audit 5: module must carry 121 delegate declarations "
+          "(found %d)" % delegate_sites)
+    check(broadcast_sites == 155,
+          "audit 5: module must carry 155 Broadcast calls "
+          "(found %d)" % broadcast_sites)
+    hud = read_text(os.path.join(private_dir, "EchoHUD.cpp"))
+    hud_sites = hud.count("AddDynamic") + hud.count("RemoveDynamic")
+    check(hud_sites == 72,
+          "audit 5: EchoHUD.cpp must carry 72 Add/RemoveDynamic "
+          "sites (found %d)" % hud_sites)
+
+    # 7. Generated-table counts the audit corrected: the
+    # epilogue data carries 39 \u2014 escapes (not 38), and
+    # the FName(*FString::Printf(...)) header builders are
+    # 8 sites (not 9).
+    epilogue_data = read_text(os.path.join(
+        private_dir, "EchoEpilogueData.cpp"))
+    check(epilogue_data.count("\\u2014") == 39,
+          "audit 5: EchoEpilogueData.cpp must carry 39 "
+          "\\u2014 escapes (found %d)"
+          % epilogue_data.count("\\u2014"))
+    builder_sites = 0
+    for name in headers:
+        builder_sites += read_text(os.path.join(public_dir,
+                                                name)).count(
+            "FName(*FString::Printf")
+    check(builder_sites == 8,
+          "audit 5: headers must carry 8 FName(*FString::Printf "
+          "builder sites (found %d)" % builder_sites)
+
+    # 8. Ownership chains: the game mode creates the journal,
+    # the award path, and the conversation session in
+    # BeginPlay; the quest director creates the quest journal
+    # and the scrip shop in BeginPlay.
+    for marker in ("NewObject<UEchoCollectiblesJournal>",
+                   "NewObject<UEchoCollectibleAward>",
+                   "NewObject<UEchoConversationSession>"):
+        check(marker in game_mode,
+              "audit 5: EchoGameMode.cpp must create %s in "
+              "BeginPlay" % marker)
+    quest_director = read_text(os.path.join(
+        private_dir, "EchoQuestDirector.cpp"))
+    for marker in ("NewObject<UEchoQuestJournal>",
+                   "NewObject<UEchoScripShop>"):
+        check(marker in quest_director,
+              "audit 5: EchoQuestDirector.cpp must create %s "
+              "in BeginPlay" % marker)
+
+    # 9. Stale pins the audit resolved: the audit-3 and audit-4
+    # docs pin the 125-commit tree, the build guide and Grok
+    # handoff name sprint 44, the epilogue doc pins 39
+    # escapes, and the "no spend path" lines are annotated
+    # BUILT (scrip shop sprint 42, quest journal sprint 36,
+    # epilogue sprint 35).
+    audit3_doc = os.path.join(REPO_ROOT, "Docs",
+                              "cpp-compile-readiness-3.md")
+    if os.path.exists(audit3_doc):
+        check("125 total commits" in read_text(audit3_doc),
+              "audit 5: cpp-compile-readiness-3.md must pin "
+              "125 total commits")
+    audit4_doc = os.path.join(REPO_ROOT, "Docs",
+                              "cpp-compile-readiness-4.md")
+    if os.path.exists(audit4_doc):
+        audit4_text = read_text(audit4_doc)
+        check("125 total commits" in audit4_text,
+              "audit 5: cpp-compile-readiness-4.md must pin "
+              "125 total commits")
+        for built in ("BUILT in code sprint 42",
+                      "BUILT in code sprint 36",
+                      "BUILT in code sprint 35"):
+            check(built in audit4_text,
+                  "audit 5: cpp-compile-readiness-4.md §6 must "
+                  "carry the %s annotation" % built)
+    guide = os.path.join(REPO_ROOT, "Docs",
+                         "UNREAL-BUILD-GUIDE.md")
+    if os.path.exists(guide):
+        guide_text = read_text(guide)
+        check("125 local commits" in guide_text and
+              "code sprint 44" in guide_text,
+              "audit 5: UNREAL-BUILD-GUIDE.md must pin 125 "
+              "local commits and code sprint 44")
+    grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
+    if os.path.exists(grok):
+        check("all forty-four" in read_text(grok),
+              "audit 5: GROK-HANDOFF.md must say all forty-four "
+              "sprints")
+    epilogue_doc = os.path.join(REPO_ROOT, "Docs",
+                                "cpp-epilogue-director.md")
+    if os.path.exists(epilogue_doc):
+        check("39 occurrences" in read_text(epilogue_doc),
+              "audit 5: cpp-epilogue-director.md must pin 39 "
+              "escape occurrences")
+    for doc_name in ("cpp-quest-journal.md",
+                     "cpp-collectibles-journal.md",
+                     "cpp-collection-path.md",
+                     "cpp-conversation-session.md",
+                     "cpp-ripple-erasure.md",
+                     "cpp-sight-reveal-hook.md"):
+        path = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(path):
+            check("BUILT in code sprint 42" in read_text(path),
+                  "audit 5: %s must annotate its §6 shop line "
+                  "BUILT in code sprint 42" % doc_name)
+
+    # 10. The new doc: it pins the current tree (125 total
+    # commits, 73 headers / 73 sources), carries a per-sprint
+    # status for sprints 19-43, and carries the fresh ranked
+    # 12-item list superseding audit 4's.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for pin in ("125 total commits", "73 headers / 73 sources",
+                    "ECHO-CODE-44", "no Unreal toolchain on this VM"):
+            check(pin in text,
+                  "cpp-compile-readiness-5.md must pin %s" % pin)
+        for sprint in range(19, 44):
+            check("Sprint %d (" % sprint in text,
+                  "cpp-compile-readiness-5.md must carry the status "
+                  "for sprint %d" % sprint)
+        for item in ("FString(1,",
+                     "Payload->Values.Add",
+                     "SoundClassEffects",
+                     "TMap<FName, TObjectPtr",
+                     "PostProcessSettings",
+                     "CreateLevelSequencePlayer",
+                     "FString::Printf",
+                     "CheckpointBeats",
+                     "GetAvailableChoices",
+                     "IsAutosaveCheckpointBeat",
+                     "FindMantleTarget",
+                     "Montage_Play",
+                     "TriggerAutosaveForBeat",
+                     "trials_2_3_open",
+                     "GetRiversOpenFlag",
+                     "ResetSessionPlaytimeClock"):
+            check(item in text,
+                  "cpp-compile-readiness-5.md must cover %s in its "
+                  "first-compile list" % item)
+        # The ranked list itself: twelve numbered items in §4.
+        section = text.split("## 4. Consolidated ranked list")[1] \
+            if "## 4. Consolidated ranked list" in text else ""
+        section = section.split("Also watch")[0]
+        numbered = re.findall(r"^(\d+)\.\s+\*\*", section, re.M)
+        check(numbered == [str(n) for n in range(1, 13)],
+              "cpp-compile-readiness-5.md §4 must carry a ranked "
+              "12-item list (found items %s)" % numbered)
+
+    # The ticket is closed: no TODO (ECHO-CODE-44) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-44)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-44)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-44)" not in read_text(doc),
+              "cpp-compile-readiness-5.md must not still carry "
+              "TODO (ECHO-CODE-44)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -15157,6 +15497,7 @@ def main():
     validate_sight_reveal_hook_classes()
     validate_scrip_shop_classes()
     validate_scrip_purchases_roundtrip_classes()
+    validate_compile_readiness_audit5_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

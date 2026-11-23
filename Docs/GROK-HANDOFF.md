@@ -183,8 +183,10 @@ run has happened yet.
   for conversations (code sprint 40), and the Timeline Sight
   hold completion hook into the award path (code sprint 41),
   and the scrip shop spend path (code sprint 42), and the
-  Python-side scrip purchases round-trip (code sprint 43);
-  all forty-three
+  Python-side scrip purchases round-trip (code sprint 43),
+  and the fifth full-module compile-readiness audit
+  (code sprint 44);
+  all forty-four
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

@@ -144,7 +144,9 @@ is no spend path: `hub_economy.py ITEMS` (bandage 15,
 painkillers 25, canned food 20, extra cot 80, blackout curtains
 60, radio battery 120) has no C++ shop UI, by the Python doc's
 own "Data-level only" note — the journal shows the balance the
-shop would spend from.
+shop would spend from. (BUILT in code sprint 42:
+`UEchoScripShop` now spends from this balance — see
+`Docs/cpp-scrip-shop.md`.)
 
 ### 2.4 Read-only, and no second event system
 

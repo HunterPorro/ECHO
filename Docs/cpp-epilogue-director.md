@@ -359,7 +359,7 @@ unproven — but these are the ones where the UE API surface is
 easiest to get wrong:
 
 1. `EchoEpilogueData.cpp` (generated) — the `\u2014` escapes in
-   beat and library text: 38 occurrences, all `\u2014`, zero raw
+   beat and library text: 39 occurrences, all `\u2014`, zero raw
    non-ASCII bytes in code lines. The generator writes them as
    C++ `\u` escapes inside `TEXT("…")` string literals, which
    the compiler must decode — the validator's test hook 1 decodes

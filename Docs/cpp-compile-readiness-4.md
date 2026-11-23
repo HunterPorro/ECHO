@@ -18,7 +18,7 @@ module (it supersedes `Docs/cpp-compile-readiness-3.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-29 and
 sprint-22 records).
 
-**Current state:** 124 total commits (123 Cooper + Hunter's initial
+**Current state:** 125 total commits (124 Cooper + Hunter's initial
 repo commit), tree clean, `Source/ECHO/` 73 headers / 73 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
@@ -1067,14 +1067,18 @@ changed in this sprint.
   done; the montage asset is not).
 - The scrip shop: `AddScrip` pays scrip in, but there is no spend
   path — `hub_economy.py` ITEMS has no C++ shop UI, by the Python
-  doc's own "Data-level only" note.
+  doc's own "Data-level only" note. (BUILT in code sprint 42:
+  `UEchoScripShop` now owns the spend path — see
+  `Docs/cpp-scrip-shop.md`.)
 - The quest journal viewer (the `menus.py` journal: Echoes /
   Ledger / journals / conversations / Erased) — the save already
   carries `QuestsDone` and `ErasedLog` for it, but no C++ journal
-  widget or viewer exists.
+  widget or viewer exists. (BUILT in code sprint 36:
+  `UEchoQuestJournal` — see `Docs/cpp-quest-journal.md`.)
 - The epilogue runtime (JE.4–JE.9) — the campaign's ch. E table
   carries all 11 beats, but no C++ epilogue director walks the
-  last six yet.
+  last six yet. (BUILT in code sprint 35:
+  `AEchoEpilogueDirector` — see `Docs/cpp-epilogue-director.md`.)
 - Every chapter type now has a C++ director (intro / trial / Josh
   / historic / trials / anchor-chapter / hub / campaign, plus the
   dialogue, quest, and anchor directors that serve them). What

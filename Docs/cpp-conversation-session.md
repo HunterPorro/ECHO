@@ -536,7 +536,7 @@ Check these first when UBT/UHT reports an error.
   but there is no spend path — `hub_economy.py` ITEMS (bandage
   15, painkillers 25, canned food 20, extra cot 80, blackout
   curtains 60, radio battery 120) has no C++ shop UI, by the
-  Python doc's own "Data-level only" note.
+  Python doc's own "Data-level only" note. (BUILT in code sprint 42: `UEchoScripShop` — see `Docs/cpp-scrip-shop.md`.)
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded (unchanged). Conversations add no VO ids: `audio.py`
   has no conversation VO lines, so the 246 conversation lines

@@ -884,6 +884,38 @@ chapter gate is not met, and never rewrites a fixed point.
   `echo_validate.py`'s build-guide pins 123 -> 124 / sprint 42
   -> 43, `cpp_validate.py`'s audit live-count checks 123 ->
   124). See `Docs/cpp-scrip-purchases-roundtrip.md`.
+- ECHO-CODE-44: (done in code sprint 44) the fifth full-module
+  compile-readiness audit — audit 4 was nine sprints stale
+  (sprints 35–43 added the epilogue director, two journals,
+  the collection path, the conversation session, the ripple
+  erasure, the sight-reveal hook, the scrip shop, and the
+  purchases round-trip). A mechanical scan harness (9 checks
+  over all 73 header/source pairs) re-checked every flagged
+  line from sprints 19–43: zero new compile bugs, and the
+  two real first-scan hits were harness artifacts (SoundMix
+  delegate arity — the member's declared delegate type
+  resolves the 4-arg broadcast; Initialize/NativeConstruct
+  false positives from a regex swallowing `UFUNCTION(...)`
+  macros). The sprint-19 fixes (PlaySoundAtLocation
+  `FRotator::ZeroRotator`, the `DamageType.h` include), the
+  sprint-29 autosave ordering (eight director forwards before
+  `AwardCollectibleForBeat`, autosave exactly once and last),
+  and the sprint-43 serializer changes (bare-int counts,
+  `DeriveScripBalance`) were all re-verified still in place.
+  The ranked 12-item first-compile list is refreshed in
+  `Docs/cpp-compile-readiness-5.md` (supersedes audit 4's):
+  the top risks are still the `FString(1, ANSICHAR)` in the
+  save loader, the `Payload->Values.Add` call, and the
+  SoundMix member/fields + push/pop. Stale pins resolved:
+  audit 3's + audit 4's docs 124 -> 125 commits, the build
+  guide 124 -> 125 commits / sprint 43 -> 44, the Grok handoff
+  forty-three -> forty-four, `echo_validate.py`'s build-guide
+  pins 124 -> 125 / sprint 43 -> 44, `cpp_validate.py`'s audit
+  live-count checks 124 -> 125; the "no spend path" lines in
+  the audit-4 §6 and the sprints 36–41 §6s are annotated BUILT
+  (scrip shop, sprint 42; quest journal, sprint 36; epilogue,
+  sprint 35), and the epilogue doc's escape count is corrected
+  38 -> 39. See `Docs/cpp-compile-readiness-5.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
