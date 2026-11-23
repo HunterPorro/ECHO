@@ -48,6 +48,18 @@ What it checks:
      FAR trust < 3 and can say why in words, and the game mode
      recovers headache out of danger and resets it on a chapter
      change; Docs/cpp-timetravel.md documents both pieces.
+ 12. (Code sprint 10) The cinematics + set pieces director
+     (ECHO-CODE-10): the generated cinematic table holds all 29
+     sequences / 121 shots / 4 referenced, the generated
+     set-piece table holds all 16 pieces / 97 events / 16 rails
+     plus the convoy route and phases, the cinematic director
+     plays a sequence (view target + input take/restore, skip),
+     the set-piece director plays a piece (timed events, rail
+     dolly, slowmo, fail-to-checkpoint) with the convoy chase
+     state machine, the game mode starts both by id, and the
+     encounter director hands spider / elevator encounters to
+     the set-piece director; Docs/cpp-cinematics.md documents
+     both pieces.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -1146,6 +1158,230 @@ def validate_anchor_jump_classes():
                   "Docs/cpp-anchor-jump.md must document %s" % name)
 
 
+def validate_cinematic_classes():
+    """Code sprint 10: cinematics + set pieces director (ECHO-CODE-10).
+
+    Checks the generated cinematic table (29 sequences, 121 shots,
+    4 referenced, every Python sequence id present), the generated
+    set-piece table (16 pieces, 97 events, 16 rails, convoy route
+    and phases, every Python piece / rail id present), the two
+    directors (playback / skip / restore, shot advance, rail
+    dolly, slowmo, fail-to-checkpoint, convoy chase state machine),
+    the game-mode entry points, the encounter director's
+    spider / elevator handoff, and the doc. It also checks the
+    ticket is closed: no TODO (ECHO-CODE-10) may remain in Source
+    or in the cinematics doc.
+    """
+    cine_h = os.path.join(SOURCE_DIR, "Public", "EchoCinematicData.h")
+    cine_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCinematicData.cpp")
+    piece_h = os.path.join(SOURCE_DIR, "Public", "EchoSetPieceData.h")
+    piece_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSetPieceData.cpp")
+    cine_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoCinematicDirector.h")
+    cine_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCinematicDirector.cpp")
+    piece_dir_h = os.path.join(SOURCE_DIR, "Public", "EchoSetPieceDirector.h")
+    piece_dir_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSetPieceDirector.cpp")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_cinematic_data.py")
+    game_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    game_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    enc_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    enc_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterDirector.cpp")
+
+    for path in (cine_h, cine_cpp, piece_h, piece_cpp, cine_dir_h,
+                cine_dir_cpp, piece_dir_h, piece_dir_cpp, gen):
+        check(os.path.exists(path), "missing cinematic file %s" % path)
+
+    sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+    from echo_kit import cinematics as CIN
+    from echo_kit import setpieces as SP
+
+    if os.path.exists(cine_cpp):
+        text = read_text(cine_cpp)
+        check(text.count("Sequence.SequenceId =") == 29,
+              "EchoCinematicData.cpp must hold 29 sequences, found %d"
+              % text.count("Sequence.SequenceId ="))
+        check(text.count("Shot.Label =") == 121,
+              "EchoCinematicData.cpp must hold 121 shots, found %d"
+              % text.count("Shot.Label ="))
+        check(text.count("ExistingSeq.SequenceId =") == 4,
+              "EchoCinematicData.cpp must hold 4 referenced sequences, found %d"
+              % text.count("ExistingSeq.SequenceId ="))
+        for name in CIN.SEQUENCES:
+            check('"%s"' % name in text,
+                  "EchoCinematicData.cpp must contain sequence %s" % name)
+        for name in CIN.EXISTING:
+            check('"%s"' % name in text,
+                  "EchoCinematicData.cpp must contain referenced sequence %s" % name)
+        for name, spec in CIN.SEQUENCES.items():
+            for shot in spec["shots"]:
+                check('"%s"' % shot[0] in text,
+                      "EchoCinematicData.cpp must contain shot %s of %s" % (shot[0], name))
+    if os.path.exists(cine_h):
+        text = read_text(cine_h)
+        for name in ("FEchoCinematicShot", "FEchoCinematicSpec",
+                     "FEchoExistingSequence", "FEchoCinematicData",
+                     "GetSequences", "FindSequence", "GetExisting",
+                     "FindExisting", "EchoCinematicFPS"):
+            check(name in text,
+                  "EchoCinematicData.h must declare %s" % name)
+    if os.path.exists(piece_cpp):
+        text = read_text(piece_cpp)
+        check(text.count("Piece.PieceId =") == 16,
+              "EchoSetPieceData.cpp must hold 16 pieces, found %d"
+              % text.count("Piece.PieceId ="))
+        check(text.count("Event.Label =") == 97,
+              "EchoSetPieceData.cpp must hold 97 events, found %d"
+              % text.count("Event.Label ="))
+        check(text.count("Rail.RailId =") == 16,
+              "EchoSetPieceData.cpp must hold 16 rails, found %d"
+              % text.count("Rail.RailId ="))
+        for name in SP.PIECES:
+            check('"%s"' % name in text,
+                  "EchoSetPieceData.cpp must contain piece %s" % name)
+        for rid in SP.CAMERA_RAILS:
+            check('"%s"' % rid in text,
+                  "EchoSetPieceData.cpp must contain rail %s" % rid)
+        for point in SP.CONVOY_ROUTE:
+            check("FVector(%s, %s, %s)" % point in text,
+                  "EchoSetPieceData.cpp must contain convoy route point %s" % (point,))
+        for phase in SP.CONVOY_PHASES:
+            check('"%s"' % phase in text,
+                  "EchoSetPieceData.cpp must contain convoy phase %s" % phase)
+    if os.path.exists(piece_h):
+        text = read_text(piece_h)
+        for name in ("FEchoSetPieceEvent", "FEchoSetPieceSpec",
+                     "FEchoCameraRail", "FEchoSetPieceData",
+                     "GetPieces", "FindPiece", "FindPieceForBeat",
+                     "GetRails", "FindRail", "GetConvoyRoute",
+                     "GetConvoyPhases", "ConvoySpeedStart",
+                     "ConvoySpeedMin", "ConvoyDefibBeats"):
+            check(name in text,
+                  "EchoSetPieceData.h must declare %s" % name)
+
+    if os.path.exists(cine_dir_h):
+        text = read_text(cine_dir_h)
+        for name in ("AEchoCinematicDirector", "EEchoCinematicState",
+                     "FOnCinematicStarted", "FOnCinematicFinished",
+                     "FOnCinematicSkipped", "FOnCinematicShotChanged",
+                     "FOnCinematicSubtitle", "PlaySequence",
+                     "StopSequence", "SkipSequence", "IsPlaying",
+                     "GetCurrentSequenceId", "GetCurrentShotLabel",
+                     "CinematicCamera", "HandheldAmplitudeCm"):
+            check(name in text,
+                  "EchoCinematicDirector.h must declare %s" % name)
+    if os.path.exists(cine_dir_cpp):
+        text = read_text(cine_dir_cpp)
+        for name in ("PlaySequence", "StopSequence", "SkipSequence",
+                     "UpdateCamera", "RestoreGameplay",
+                     "FinishSequence", "ResolveFocusActor",
+                     "FindSequence", "FindExisting",
+                     "SetIgnoreMoveInput", "SetIgnoreLookInput",
+                     "SetViewTarget", "OnCinematicStarted.Broadcast",
+                     "OnCinematicFinished.Broadcast",
+                     "OnCinematicSkipped.Broadcast",
+                     "OnCinematicShotChanged.Broadcast",
+                     "OnCinematicSubtitle.Broadcast"):
+            check(name in text,
+                  "EchoCinematicDirector.cpp must implement %s" % name)
+
+    if os.path.exists(piece_dir_h):
+        text = read_text(piece_dir_h)
+        for name in ("UEchoConvoyChase", "AEchoSetPieceDirector",
+                     "EEchoSetPieceState", "FOnSetPieceStarted",
+                     "FOnSetPieceFinished", "FOnSetPieceFailed",
+                     "FOnSetPieceEvent", "FOnSetPieceShake",
+                     "FOnSetPieceCameraRail", "PlayPiece",
+                     "TriggerForBeat", "StopPiece", "FailPiece",
+                     "IsPlaying", "GetCurrentPieceId", "ConvoyChase",
+                     "SetPieceCamera", "Advance", "Ram", "Pit",
+                     "Defib", "Heli", "GetLocation", "Status",
+                     "PieceEndTailSeconds"):
+            check(name in text,
+                  "EchoSetPieceDirector.h must declare %s" % name)
+    if os.path.exists(piece_dir_cpp):
+        text = read_text(piece_dir_cpp)
+        for name in ("PlayPiece", "TriggerForBeat", "StopPiece",
+                     "FailPiece", "FireEvent", "StartRailDolly",
+                     "UpdateRailCamera", "EndRailDolly",
+                     "RestoreTimeDilation", "RestorePiece",
+                     "FinishPiece", "SetGlobalTimeDilation",
+                     "GetRealTimeSeconds",
+                     "OnSetPieceStarted.Broadcast",
+                     "OnSetPieceFinished.Broadcast",
+                     "OnSetPieceFailed.Broadcast",
+                     "OnSetPieceEvent.Broadcast",
+                     "OnSetPieceShake.Broadcast",
+                     "OnSetPieceCameraRail.Broadcast",
+                     "FindPieceForBeat"):
+            check(name in text,
+                  "EchoSetPieceDirector.cpp must implement %s" % name)
+        # The convoy chase mirrors the Python exactly.
+        check("Speed - 300.0f" in text,
+              "convoy Ram must drop the speed by 300")
+        check("0.2f + 0.8f" in text,
+              "convoy Defib must clear vision from 0.2 toward 1.0")
+
+    if os.path.exists(game_h):
+        text = read_text(game_h)
+        for name in ("PlayCinematic", "SkipCinematic", "PlaySetPiece",
+                     "PlaySetPieceForBeat", "AEchoCinematicDirector",
+                     "AEchoSetPieceDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(game_cpp):
+        text = read_text(game_cpp)
+        for name in ("PlayCinematic", "SkipCinematic", "PlaySetPiece",
+                     "PlaySetPieceForBeat", "PlaySequence",
+                     "SkipSequence", "PlayPiece", "TriggerForBeat"):
+            check(name in text,
+                  "EchoGameMode.cpp must implement %s" % name)
+
+    if os.path.exists(enc_h):
+        text = read_text(enc_h)
+        check("SetPieceId" in text,
+              "EchoEncounterDirector.h must declare SetPieceId")
+        check("FindSetPieceDirector" in text,
+              "EchoEncounterDirector.h must declare FindSetPieceDirector")
+        check("AEchoSetPieceDirector" in text,
+              "EchoEncounterDirector.h must forward-declare AEchoSetPieceDirector")
+        check("until the set-piece code sprint" not in text,
+              "EchoEncounterDirector.h must not still say the set-piece sprint is pending")
+    if os.path.exists(enc_cpp):
+        text = read_text(enc_cpp)
+        check("FindSetPieceDirector" in text,
+              "EchoEncounterDirector.cpp must implement FindSetPieceDirector")
+        check("TriggerForBeat" in text,
+              "EchoEncounterDirector.cpp must hand spider / elevator encounters to the set-piece director")
+        check("SetPieceId != NAME_None" in text,
+              "EchoEncounterDirector.cpp must honour a pinned SetPieceId")
+
+    # The ticket is closed: no TODO (ECHO-CODE-10) anywhere in
+    # Source or in the cinematics doc.
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if not (name.endswith(".h") or name.endswith(".cpp")):
+                continue
+            path = os.path.join(dirpath, name)
+            check("TODO (ECHO-CODE-10)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-10)" % name)
+    for doc_name in ("cpp-cinematics.md", "cpp-module.md"):
+        doc = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(doc):
+            check("TODO (ECHO-CODE-10)" not in read_text(doc),
+                  "Docs/%s must not still carry TODO (ECHO-CODE-10)" % doc_name)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-cinematics.md")
+    check(os.path.exists(doc), "missing Docs/cpp-cinematics.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-10", "AEchoCinematicDirector",
+                     "AEchoSetPieceDirector", "UEchoConvoyChase",
+                     "29 sequences", "121 shots", "16 pieces",
+                     "97 events", "16 camera rails", "SkipSequence",
+                     "FailPiece", "NOT compiled"):
+            check(name in text,
+                  "Docs/cpp-cinematics.md must document %s" % name)
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -1176,6 +1412,7 @@ def main():
     validate_timetravel_classes()
     validate_tools_companions_classes()
     validate_anchor_jump_classes()
+    validate_cinematic_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

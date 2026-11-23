@@ -1,0 +1,415 @@
+// Set-piece director — implementation.
+
+#include "EchoSetPieceDirector.h"
+#include "CineCameraActor.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "Math/UnrealMathUtility.h"
+
+// ---------------------------------------------------------------- convoy
+bool UEchoConvoyChase::Advance()
+{
+	if (bDone)
+	{
+		return false;
+	}
+	const TArray<FVector>& Route = FEchoSetPieceData::GetConvoyRoute();
+	if (RouteIndex + 1 >= Route.Num())
+	{
+		Phase = FName(TEXT("gates"));
+		bDone = true;
+		return true;
+	}
+	RouteIndex += 1;
+	const TArray<FName>& Phases = FEchoSetPieceData::GetConvoyPhases();
+	// The phase follows the waypoint: approach, ram, pit, heli,
+	// defib, gates — the same order as the Python's CONVOY_PHASES.
+	Phase = Phases[FMath::Min(RouteIndex, Phases.Num() - 1)];
+	return true;
+}
+
+bool UEchoConvoyChase::Ram()
+{
+	if (bDone)
+	{
+		return false;
+	}
+	Rams += 1;
+	Speed = FMath::Max(FEchoSetPieceData::ConvoySpeedMin,
+		Speed - 300.0f);
+	if (Phase == FName(TEXT("approach")) || Phase == FName(TEXT("ram")))
+	{
+		Phase = FName(TEXT("ram"));
+	}
+	return true;
+}
+
+bool UEchoConvoyChase::Pit()
+{
+	if (bDone)
+	{
+		return false;
+	}
+	Pits += 1;
+	Phase = FName(TEXT("pit"));
+	return true;
+}
+
+bool UEchoConvoyChase::Defib()
+{
+	if (DefibBeats >= FEchoSetPieceData::ConvoyDefibBeats)
+	{
+		return false;
+	}
+	DefibBeats += 1;
+	Phase = FName(TEXT("defib"));
+	Vision = 0.2f + 0.8f * (static_cast<float>(DefibBeats)
+		/ static_cast<float>(FEchoSetPieceData::ConvoyDefibBeats));
+	return true;
+}
+
+bool UEchoConvoyChase::Heli()
+{
+	if (bDone)
+	{
+		return false;
+	}
+	Phase = FName(TEXT("heli"));
+	return true;
+}
+
+FVector UEchoConvoyChase::GetLocation() const
+{
+	const TArray<FVector>& Route = FEchoSetPieceData::GetConvoyRoute();
+	if (!Route.IsValidIndex(RouteIndex))
+	{
+		return FVector::ZeroVector;
+	}
+	return Route[RouteIndex];
+}
+
+FString UEchoConvoyChase::Status() const
+{
+	return FString::Printf(TEXT("convoy: %s, waypoint %d/%d, speed %.0f cm/s, rams %d, pits %d, defib %d/%d, vision %.1f%s"),
+		*Phase.ToString(), RouteIndex + 1,
+		FEchoSetPieceData::GetConvoyRoute().Num(), Speed,
+		Rams, Pits, DefibBeats, FEchoSetPieceData::ConvoyDefibBeats,
+		Vision, bDone ? TEXT(", AT THE GATES") : TEXT(""));
+}
+
+// ------------------------------------------------------------- director
+AEchoSetPieceDirector::AEchoSetPieceDirector()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	ConvoyChase = CreateDefaultSubobject<UEchoConvoyChase>(TEXT("ConvoyChase"));
+}
+
+void AEchoSetPieceDirector::BeginPlay()
+{
+	Super::BeginPlay();
+}
+
+void AEchoSetPieceDirector::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	// Slow motion runs on real time: the dilation itself slows
+	// DeltaTime, so a timer counted on the dilated clock would
+	// run slow (a 2 s slowmo at 0.25 would last 8 real seconds).
+	// Count it on GetRealTimeSeconds instead, so the event's
+	// seconds mean seconds on screen.
+	const float RealNow = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.0f;
+	if (SlowmoRemainingSeconds > 0.0f)
+	{
+		if (LastRealTimeSeconds > 0.0f)
+		{
+			SlowmoRemainingSeconds -= (RealNow - LastRealTimeSeconds);
+		}
+		if (SlowmoRemainingSeconds <= 0.0f)
+		{
+			RestoreTimeDilation();
+		}
+	}
+	LastRealTimeSeconds = RealNow;
+
+	if (SetPieceState != EEchoSetPieceState::Playing)
+	{
+		return;
+	}
+
+	ElapsedSeconds += DeltaTime;
+
+	// Fire every event due by now, in time order.
+	while (NextEventIndex < CurrentSpec.Events.Num()
+		&& CurrentSpec.Events[NextEventIndex].TimeSeconds <= ElapsedSeconds)
+	{
+		FireEvent(CurrentSpec.Events[NextEventIndex]);
+		++NextEventIndex;
+		if (SetPieceState != EEchoSetPieceState::Playing)
+		{
+			// A fail during an event (or a stop) ends the piece.
+			return;
+		}
+	}
+
+	UpdateRailCamera();
+
+	// The piece ends when all events have fired and the tail has run.
+	if (NextEventIndex >= CurrentSpec.Events.Num())
+	{
+		const float LastEventTime = CurrentSpec.Events.Num() > 0
+			? CurrentSpec.Events.Last().TimeSeconds : 0.0f;
+		if (ElapsedSeconds >= LastEventTime + PieceEndTailSeconds)
+		{
+			FinishPiece();
+		}
+	}
+}
+
+bool AEchoSetPieceDirector::PlayPiece(FName PieceId)
+{
+	const FEchoSetPieceSpec* Spec = FEchoSetPieceData::FindPiece(PieceId);
+	if (!Spec)
+	{
+		UE_LOG(LogTemp, Error,
+			TEXT("AEchoSetPieceDirector: unknown set piece '%s' — check the generated data table."),
+			*PieceId.ToString());
+		return false;
+	}
+
+	if (SetPieceState == EEchoSetPieceState::Playing)
+	{
+		StopPiece();
+	}
+
+	CurrentSpec = *Spec;
+	ElapsedSeconds = 0.0f;
+	NextEventIndex = 0;
+	SlowmoRemainingSeconds = 0.0f;
+	ActiveRail = nullptr;
+	SetPieceState = EEchoSetPieceState::Playing;
+	OnSetPieceStarted.Broadcast(CurrentSpec.PieceId);
+	return true;
+}
+
+bool AEchoSetPieceDirector::TriggerForBeat(FName BeatId)
+{
+	const FEchoSetPieceSpec* Spec = FEchoSetPieceData::FindPieceForBeat(BeatId);
+	if (!Spec)
+	{
+		return false;
+	}
+	return PlayPiece(Spec->PieceId);
+}
+
+void AEchoSetPieceDirector::StopPiece()
+{
+	if (SetPieceState != EEchoSetPieceState::Playing)
+	{
+		return;
+	}
+	RestorePiece();
+}
+
+void AEchoSetPieceDirector::FailPiece(const FString& Reason)
+{
+	if (SetPieceState != EEchoSetPieceState::Playing)
+	{
+		return;
+	}
+	const FName FailedId = CurrentSpec.PieceId;
+	if (CurrentSpec.FailCondition.IsEmpty())
+	{
+		// The four original pieces predate the fail field: there
+		// is no checkpoint reset to run, so the piece stops and
+		// the reason is logged.
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoSetPieceDirector: set piece '%s' failed (%s) but has no fail field — stopping, no checkpoint reset."),
+			*FailedId.ToString(), *Reason);
+		RestorePiece();
+		return;
+	}
+	RestorePiece();
+	SetPieceState = EEchoSetPieceState::Failed;
+	OnSetPieceFailed.Broadcast(FailedId, CurrentSpec.FailCondition, CurrentSpec.FailReset);
+}
+
+bool AEchoSetPieceDirector::IsPlaying() const
+{
+	return SetPieceState == EEchoSetPieceState::Playing;
+}
+
+FName AEchoSetPieceDirector::GetCurrentPieceId() const
+{
+	return SetPieceState == EEchoSetPieceState::Playing
+		? CurrentSpec.PieceId : NAME_None;
+}
+
+void AEchoSetPieceDirector::FireEvent(const FEchoSetPieceEvent& Event)
+{
+	if (Event.Kind == FName(TEXT("camera")))
+	{
+		StartRailDolly(FName(*Event.Detail));
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else if (Event.Kind == FName(TEXT("slowmo")))
+	{
+		UGameplayStatics::SetGlobalTimeDilation(GetWorld(), Event.SlowmoFactor);
+		SlowmoRemainingSeconds = Event.SlowmoSeconds;
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else if (Event.Kind == FName(TEXT("shake")))
+	{
+		OnSetPieceShake.Broadcast(Event.ShakeStrength);
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else if (Event.Kind == FName(TEXT("destruction"))
+		|| Event.Kind == FName(TEXT("light"))
+		|| Event.Kind == FName(TEXT("sound"))
+		|| Event.Kind == FName(TEXT("dialogue")))
+	{
+		// Hooks: the level acts on these (Chaos geometry, the
+		// lighting rig, a MetaSound / Sound Cue, the subtitle
+		// HUD). The director never spawns destruction or plays
+		// audio itself — those assets do not exist yet.
+		OnSetPieceEvent.Broadcast(CurrentSpec.PieceId, Event.Label, Event.Kind, Event.Detail);
+	}
+	else
+	{
+		// Fail-safe: an unknown kind logs a warning and the piece
+		// continues with the rest — never a crash.
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoSetPieceDirector: set piece '%s' event '%s' has unknown kind '%s' — skipping it."),
+			*CurrentSpec.PieceId.ToString(), *Event.Label, *Event.Kind.ToString());
+	}
+}
+
+void AEchoSetPieceDirector::StartRailDolly(FName RailId)
+{
+	const FEchoCameraRail* Rail = FEchoSetPieceData::FindRail(RailId);
+	if (!Rail || Rail->Waypoints.Num() < 2)
+	{
+		// Fail-safe: an unknown rail (or one with a single point)
+		// logs a warning and the piece continues with the rest.
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoSetPieceDirector: set piece '%s' names unknown rail '%s' — skipping the camera event."),
+			*CurrentSpec.PieceId.ToString(), *RailId.ToString());
+		return;
+	}
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	if (!SetPieceCamera)
+	{
+		SetPieceCamera = World->SpawnActor<ACineCameraActor>(
+			ACineCameraActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator);
+		if (!SetPieceCamera)
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("AEchoSetPieceDirector: could not spawn a CineCameraActor for rail '%s' — skipping the camera event."),
+				*RailId.ToString());
+			return;
+		}
+		if (APlayerController* Controller = UGameplayStatics::GetPlayerController(World, 0))
+		{
+			RailController = Controller;
+			SavedViewTarget = Controller->GetViewTarget();
+			Controller->SetViewTarget(SetPieceCamera);
+		}
+	}
+
+	// The dolly runs until the next event (or the piece end): the
+	// Python data carries no per-event duration, so the window is
+	// the gap to the next staged event.
+	float WindowSeconds = PieceEndTailSeconds;
+	for (int32 Index = NextEventIndex + 1; Index < CurrentSpec.Events.Num(); ++Index)
+	{
+		WindowSeconds = CurrentSpec.Events[Index].TimeSeconds - ElapsedSeconds;
+		break;
+	}
+	ActiveRail = Rail;
+	RailStartSeconds = ElapsedSeconds;
+	RailWindowSeconds = FMath::Max(WindowSeconds, 0.5f);
+	OnSetPieceCameraRail.Broadcast(RailId);
+	UpdateRailCamera();
+}
+
+void AEchoSetPieceDirector::UpdateRailCamera()
+{
+	if (!ActiveRail || !SetPieceCamera)
+	{
+		return;
+	}
+	if (ActiveRail->Waypoints.Num() < 2)
+	{
+		return;
+	}
+	// Progress along the rail, 0 at the event's start, 1 at the
+	// end of its window. The camera looks along the direction of
+	// travel (the next waypoint), since the rails carry no look
+	// targets of their own.
+	const float Alpha = FMath::Clamp(
+		(ElapsedSeconds - RailStartSeconds) / RailWindowSeconds, 0.0f, 1.0f);
+	const float SegmentFloat = Alpha * static_cast<float>(ActiveRail->Waypoints.Num() - 1);
+	const int32 Segment = FMath::Min(
+		static_cast<int32>(SegmentFloat), ActiveRail->Waypoints.Num() - 2);
+	const float SegmentAlpha = FMath::Clamp(SegmentFloat - static_cast<float>(Segment), 0.0f, 1.0f);
+	const FVector CameraLocation = FMath::Lerp(
+		ActiveRail->Waypoints[Segment], ActiveRail->Waypoints[Segment + 1], SegmentAlpha);
+	const FVector LookTarget = ActiveRail->Waypoints[FMath::Min(
+		Segment + 1, ActiveRail->Waypoints.Num() - 1)];
+	const FVector ToTarget = LookTarget - CameraLocation;
+	const FRotator CameraRotation = ToTarget.IsNearlyZero()
+		? SetPieceCamera->GetActorRotation()
+		: FRotationMatrix::MakeFromX(ToTarget.GetSafeNormal()).Rotator();
+	SetPieceCamera->SetActorLocationAndRotation(CameraLocation, CameraRotation);
+}
+
+void AEchoSetPieceDirector::EndRailDolly()
+{
+	if (RailController)
+	{
+		if (SavedViewTarget)
+		{
+			RailController->SetViewTarget(SavedViewTarget);
+		}
+		RailController = nullptr;
+		SavedViewTarget = nullptr;
+	}
+	if (SetPieceCamera)
+	{
+		SetPieceCamera->Destroy();
+		SetPieceCamera = nullptr;
+	}
+	ActiveRail = nullptr;
+}
+
+void AEchoSetPieceDirector::RestoreTimeDilation()
+{
+	SlowmoRemainingSeconds = 0.0f;
+	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.0f);
+}
+
+void AEchoSetPieceDirector::RestorePiece()
+{
+	EndRailDolly();
+	if (SlowmoRemainingSeconds > 0.0f)
+	{
+		RestoreTimeDilation();
+	}
+	SetPieceState = EEchoSetPieceState::Idle;
+	NextEventIndex = 0;
+	ElapsedSeconds = 0.0f;
+}
+
+void AEchoSetPieceDirector::FinishPiece()
+{
+	const FName FinishedId = CurrentSpec.PieceId;
+	RestorePiece();
+	SetPieceState = EEchoSetPieceState::Finished;
+	OnSetPieceFinished.Broadcast(FinishedId);
+}

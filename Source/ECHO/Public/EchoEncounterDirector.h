@@ -16,8 +16,13 @@
 //     spawn ONE patrolling agent (the fiction's single agent) —
 //     their waves are empty by design. Spider / elevator kinds
 //     spawn no enemies: the spider is a hide and the elevator is
-//     timed waves, and both stay set-piece logic in the directors
-//     until the set-piece code sprint.
+//     timed waves, and both are set pieces now (ECHO-CODE-10):
+//     BeginEncounterById hands them to the placed set-piece
+//     director (AEchoSetPieceDirector), which plays the staged
+//     piece for the encounter's checkpoint beat (or the piece
+//     pinned on SetPieceId). No piece staged for the beat means
+//     the encounter runs as a data-only set piece and still
+//     completes through MarkBeatComplete.
 //   - detection, mirroring combat.py Detection exactly: suspicion
 //     45 %/s while seen (scaled by difficulty), 6 %/s decay while
 //     hidden, thresholds 30 / 60 / 100 -> suspicious / alerted /
@@ -50,6 +55,7 @@
 #include "EchoEncounterDirector.generated.h"
 
 class AEchoCharacter;
+class AEchoSetPieceDirector;
 class APawn;
 
 // One enemy at runtime, as the director tracks it.
@@ -198,6 +204,14 @@ public:
 	// a route belongs to a place, not to a fight.
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
 	FName PatrolRouteId;
+
+	// Set piece to play for a spider / elevator encounter
+	// (ECHO-CODE-10), e.g. "campus_siege". NAME_None = no pinned
+	// piece: the director plays the piece staged for this
+	// encounter's checkpoint beat instead, and logs it when no
+	// piece is staged for that beat. Ignored for other kinds.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName SetPieceId;
 
 	// The player. Resolved from the first player controller in
 	// BeginPlay when unset.
@@ -383,6 +397,11 @@ public:
 
 	// Index of a spawned enemy in the Enemies array, or INDEX_NONE.
 	int32 FindEnemyIndex(APawn* Enemy) const;
+
+	// The placed set-piece director in this world, or nullptr when
+	// no level placed one (ECHO-CODE-10). Spider / elevator
+	// encounters hand themselves to it in BeginEncounterById.
+	AEchoSetPieceDirector* FindSetPieceDirector() const;
 
 protected:
 	virtual void BeginPlay() override;

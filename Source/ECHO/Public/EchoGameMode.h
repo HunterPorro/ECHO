@@ -30,6 +30,8 @@
 #include "EchoGameMode.generated.h"
 
 class AEchoCharacter;
+class AEchoCinematicDirector;
+class AEchoSetPieceDirector;
 class UEchoFailStateListener;
 class UEchoSaveGame;
 
@@ -140,6 +142,31 @@ public:
 	// FailCount / LastFailedEncounterId on it for the HUD.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	TObjectPtr<UEchoFailStateListener> FailStateListener = nullptr;
+
+	// -- Cinematics / set pieces (ECHO-CODE-10) -------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed director in the world and starts the sequence or
+	// piece by id. False when no director is placed (the level
+	// never placed one) or the id is unknown — the log says which.
+	// A cinematic takes the view target and player input while it
+	// plays and hands both back on finish or skip.
+
+	// Play a cinematic sequence by id.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	bool PlayCinematic(FName SequenceId);
+
+	// Skip the cinematic currently playing. False when none is playing.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	bool SkipCinematic();
+
+	// Play a set piece by id.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
+	bool PlaySetPiece(FName PieceId);
+
+	// Play the set piece staged for a beat. False when no piece is
+	// staged for that beat.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
+	bool PlaySetPieceForBeat(FName BeatId);
 
 	// Chapter -> (map, entry state), mirroring game_state.py
 	// CHAPTER_MAP. Convenience accessor for Blueprint / level code.

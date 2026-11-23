@@ -275,3 +275,13 @@ chapter gate is not met, and never rewrites a fixed point.
   blackout at 100, paradox snap-back to the last stable anchor,
   see `Docs/cpp-anchor-jump.md`. (ECHO-CODE-8 was never assigned;
   the next open ticket number after 7 was 9.)
+- ECHO-CODE-10: (done in code sprint 10) cinematics + set pieces
+  director — `AEchoCinematicDirector` (29 sequences / 121 shots
+  from `cinematics.py`, view-target + input take/restore, skip)
+  and `AEchoSetPieceDirector` (16 pieces / 97 events / 16 rails
+  from `setpieces.py`, timed event dispatch, rail dolly, slowmo,
+  fail-to-checkpoint) plus the `UEchoConvoyChase` state machine,
+  see `Docs/cpp-cinematics.md`. The 4 referenced sequences stay
+  LevelSequence assets, and the four Python-only state machines
+  (PortalSurge, BreachRun, TermiteWatch, LockHold) are still
+  open for a later code sprint.

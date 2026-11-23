@@ -1,0 +1,184 @@
+// Cinematic director for ECHO (Unreal 5.8).
+//
+// ECHO-CODE-10. Plays one cinematic sequence at runtime, from the
+// generated data table (Kit/tools/gen_cinematic_data.py — the same
+// 29 sequences with 121 shots the Python directors hold). A
+// sequence is a list of shots (camera start/end, look-target
+// start/end, focal length, f-stop, move type, focus actor,
+// lighting cue) at 24 fps; the director drives a spawned
+// CineCameraActor along the shots, takes the view target, disables
+// player movement/look input while it plays, and hands both back
+// when it finishes or is skipped.
+//
+// What this class owns:
+//   - playback: PlaySequence / StopSequence / SkipSequence, the
+//     per-shot advance in Tick, and the camera interpolation
+//     (linear for static shots, smoothstep easing for dolly /
+//     crane / arc; handheld adds a small sine wobble — a design
+//     value, 3 cm at ~7 Hz, flagged in Docs/cpp-cinematics.md).
+//   - the view target + input: the player's previous view target
+//     is saved at play time and restored on finish / skip / stop,
+//     and movement + look input are ignored while a sequence
+//     plays. A skip returns control to the player cleanly — the
+//     same restore path as a natural finish.
+//   - the subtitle hook: OnCinematicSubtitle broadcasts the
+//     narration subtitle beat (accessibility.NARRATION) and the
+//     focus actor for the current shot; the HUD looks the caption
+//     up. The director never prints captions itself.
+//   - the fail-safe: a focus actor that is not in the level (no
+//     actor with that tag) logs a warning and the shot plays on
+//     its camera move alone — the sequence never stalls on a
+//     missing actor.
+//
+// What it deliberately does NOT own: the 4 referenced sequences
+// (LS_Prologue_Unveiling, LS_Trial1_Shift, LS_Trial1_Flythrough,
+// LS_Ripple_Demo) — they are LevelSequence assets built by other
+// modules, and PlaySequence refuses them with a log line (playing
+// a LevelSequence needs ULevelSequencePlayer wiring on the
+// laptop). Music (the spec's MusicCue is broadcast with the start
+// delegate; the laptop wires it to a MetaSound / Sound Cue), the
+// lighting cue (broadcast with the shot change; the laptop wires
+// it to the lighting rig), or the HUD (all of it is delegates).
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "EchoCinematicData.h"
+#include "EchoCinematicDirector.generated.h"
+
+class ACineCameraActor;
+class APlayerController;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicStarted, FName, SequenceId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicFinished, FName, SequenceId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCinematicSkipped, FName, SequenceId);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCinematicShotChanged, FName, SequenceId, FName, ShotLabel);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCinematicSubtitle, FName, SubtitleBeat, FName, FocusActor);
+
+UENUM(BlueprintType)
+enum class EEchoCinematicState : uint8
+{
+	Idle,
+	Playing,
+	Finished
+};
+
+UCLASS()
+class ECHO_API AEchoCinematicDirector : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AEchoCinematicDirector();
+
+	virtual void Tick(float DeltaTime) override;
+
+	// Play a sequence by id. Returns false when the id is unknown
+	// or when it is one of the 4 referenced sequences (those play
+	// as LevelSequence assets, not through this director). A
+	// sequence already playing is stopped first (camera + input
+	// restored) and then the new one starts.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	bool PlaySequence(FName SequenceId);
+
+	// Stop the current sequence without finishing it: camera and
+	// input are restored, no delegate fires. Used internally when
+	// a new sequence starts; level code that wants a finish event
+	// should let the sequence play out or call SkipSequence.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	void StopSequence();
+
+	// Skip the current sequence: camera and input are restored and
+	// OnCinematicSkipped fires. A no-op when nothing is playing.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Cinematic")
+	void SkipSequence();
+
+	// True while a sequence is playing.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	bool IsPlaying() const;
+
+	// The sequence currently playing, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	FName GetCurrentSequenceId() const;
+
+	// The shot currently on screen, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	FName GetCurrentShotLabel() const;
+
+	// Seconds into the current sequence.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Cinematic")
+	float GetElapsedSeconds() const;
+
+	// Fired when a sequence starts playing.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnCinematicStarted OnCinematicStarted;
+
+	// Fired when a sequence plays to its last frame.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnCinematicFinished OnCinematicFinished;
+
+	// Fired when a sequence is skipped.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnCinematicSkipped OnCinematicSkipped;
+
+	// Fired when the shot changes (including the first shot).
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnCinematicShotChanged OnCinematicShotChanged;
+
+	// Fired when the shot changes: the narration subtitle beat for
+	// this sequence and the focus actor of the new shot. The HUD
+	// looks the caption up in accessibility.NARRATION.
+	UPROPERTY(BlueprintAssignable, Category = "ECHO|Cinematic")
+	FOnCinematicSubtitle OnCinematicSubtitle;
+
+	// The camera this director drives. Spawned on PlaySequence,
+	// destroyed on finish / skip / stop. Null when idle.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Cinematic")
+	TObjectPtr<ACineCameraActor> CinematicCamera = nullptr;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	// Current playback state.
+	EEchoCinematicState CinematicState = EEchoCinematicState::Idle;
+
+	// The sequence playing now (a copy of the generated spec).
+	FEchoCinematicSpec CurrentSpec;
+
+	// Seconds since the sequence started.
+	float ElapsedSeconds = 0.0f;
+
+	// Index of the shot on screen, or INDEX_NONE when idle.
+	int32 CurrentShotIndex = INDEX_NONE;
+
+	// The player controller whose input and view target this
+	// director borrowed, and the view target to restore.
+	TObjectPtr<APlayerController> PlayingController = nullptr;
+	TObjectPtr<AActor> SavedViewTarget = nullptr;
+
+	// Handheld wobble: 3 cm at ~7 Hz (design values — the Python
+	// directors carry no handheld amplitude; a real camera move
+	// needs some, and this is small enough to read as a held
+	// camera, not an earthquake).
+	static constexpr float HandheldAmplitudeCm = 3.0f;
+	static constexpr float HandheldFrequencyHz = 7.0f;
+
+	// Resolve the focus actor for a shot by tag. Returns nullptr
+	// (and logs a warning) when no actor with that tag is in the
+	// level — the shot plays on its camera move alone.
+	AActor* ResolveFocusActor(FName FocusActor) const;
+
+	// Move the camera for the current shot at the current elapsed
+	// time (interpolation + look-at + handheld wobble).
+	void UpdateCamera();
+
+	// Restore the saved view target and player input, destroy the
+	// camera actor, and clear the playback state.
+	void RestoreGameplay();
+
+	// Finish the sequence naturally (last frame reached): restore
+	// gameplay and broadcast OnCinematicFinished.
+	void FinishSequence();
+};

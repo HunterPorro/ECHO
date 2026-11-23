@@ -2,9 +2,11 @@
 
 #include "EchoGameMode.h"
 #include "EchoCharacter.h"
+#include "EchoCinematicDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
 #include "EchoSaveGame.h"
+#include "EchoSetPieceDirector.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -54,6 +56,76 @@ void AEchoGameMode::Tick(float DeltaTime)
 			CurrentSave->AddHeadache(-HeadacheRecoveryRate * DeltaTime);
 		}
 	}
+}
+
+bool AEchoGameMode::PlayCinematic(FName SequenceId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoCinematicDirector> It(World); It; ++It)
+	{
+		return It->PlaySequence(SequenceId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no cinematic director is placed in the level — cannot play '%s'."),
+		*SequenceId.ToString());
+	return false;
+}
+
+bool AEchoGameMode::SkipCinematic()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoCinematicDirector> It(World); It; ++It)
+	{
+		if (It->IsPlaying())
+		{
+			It->SkipSequence();
+			return true;
+		}
+		return false;
+	}
+	return false;
+}
+
+bool AEchoGameMode::PlaySetPiece(FName PieceId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoSetPieceDirector> It(World); It; ++It)
+	{
+		return It->PlayPiece(PieceId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no set-piece director is placed in the level — cannot play '%s'."),
+		*PieceId.ToString());
+	return false;
+}
+
+bool AEchoGameMode::PlaySetPieceForBeat(FName BeatId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoSetPieceDirector> It(World); It; ++It)
+	{
+		return It->TriggerForBeat(BeatId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no set-piece director is placed in the level — cannot trigger the piece for beat '%s'."),
+		*BeatId.ToString());
+	return false;
 }
 
 bool AEchoGameMode::IsInDanger() const

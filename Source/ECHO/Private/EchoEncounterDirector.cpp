@@ -5,6 +5,7 @@
 #include "EchoEncounterData.h"
 #include "EchoEnemy.h"
 #include "EchoPatrolData.h"
+#include "EchoSetPieceDirector.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -120,15 +121,38 @@ bool AEchoEncounterDirector::BeginEncounterById(FName InEncounterId)
 	}
 
 	// Spider and elevator kinds spawn no enemies: the spider is a
-	// hide and the elevator is timed waves, and both stay set-piece
-	// logic in the directors until the set-piece code sprint.
+	// hide and the elevator is timed waves, and both are set pieces
+	// now (ECHO-CODE-10): hand the encounter to the placed
+	// set-piece director. A level can pin a piece on SetPieceId;
+	// otherwise the director plays the piece staged for this
+	// encounter's checkpoint beat. No piece staged for the beat
+	// means the encounter runs as a data-only set piece and still
+	// completes through MarkBeatComplete.
 	if (CurrentSpec.Kind == EEchoEncounterKind::Spider ||
 		CurrentSpec.Kind == EEchoEncounterKind::Elevator)
 	{
-		UE_LOG(LogTemp, Log,
-			TEXT("AEchoEncounterDirector: encounter '%s' is a %s set piece — no enemies spawned."),
-			*InEncounterId.ToString(),
-			CurrentSpec.Kind == EEchoEncounterKind::Spider ? TEXT("spider") : TEXT("elevator"));
+		if (AEchoSetPieceDirector* SetPieceDirector = FindSetPieceDirector())
+		{
+			if (SetPieceId != NAME_None)
+			{
+				SetPieceDirector->PlayPiece(SetPieceId);
+			}
+			else if (!SetPieceDirector->TriggerForBeat(CurrentSpec.CheckpointBeat))
+			{
+				UE_LOG(LogTemp, Log,
+					TEXT("AEchoEncounterDirector: encounter '%s' is a %s set piece with no piece staged for beat '%s' — running as a data-only set piece."),
+					*EncounterId.ToString(),
+					CurrentSpec.Kind == EEchoEncounterKind::Spider ? TEXT("spider") : TEXT("elevator"),
+					*CurrentSpec.CheckpointBeat.ToString());
+			}
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning,
+				TEXT("AEchoEncounterDirector: encounter '%s' is a %s set piece but no set-piece director is placed in the level — nothing staged."),
+				*EncounterId.ToString(),
+				CurrentSpec.Kind == EEchoEncounterKind::Spider ? TEXT("spider") : TEXT("elevator"));
+		}
 	}
 	else
 	{
@@ -461,6 +485,20 @@ FVector AEchoEncounterDirector::GetEnemyLastStimulusLocation(APawn* Enemy) const
 {
 	const int32 Index = FindEnemyIndex(Enemy);
 	return Index != INDEX_NONE ? Enemies[Index].LastStimulusLocation : FVector::ZeroVector;
+}
+
+AEchoSetPieceDirector* AEchoEncounterDirector::FindSetPieceDirector() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoSetPieceDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
 }
 
 void AEchoEncounterDirector::ResolvePlayer()
