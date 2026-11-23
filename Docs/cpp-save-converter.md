@@ -129,12 +129,13 @@ Blueprint or the game mode can call it anywhere:
 
 - `LoadFromJsonString(JsonString, bOutSuccess, OutError)` — parses
   with `FJsonSerializer`, refuses a newer-than-v6 save (null +
-  error, never a crash), builds a `UEchoSaveGame` (transient outer)
-  field by field. Unknown chapter / state -> prologue; headache
-  clamped; missing fields default; a malformed dialogue / erased
-  entry is skipped, not fatal. The checksum is READ but NOT
-  verified (see below); the label is kept when present, else
-  rebuilt via `BuildSlotLabel()`.
+  error, never a crash), verifies the checksum when one is present
+  (code sprint 14 — a present-but-wrong checksum refuses the save;
+  a missing checksum is a legacy save and loads), builds a
+  `UEchoSaveGame` (transient outer) field by field. Unknown chapter
+  / state -> prologue; headache clamped; missing fields default; a
+  malformed dialogue / erased entry is skipped, not fatal. The
+  label is kept when present, else rebuilt via `BuildSlotLabel()`.
 - `SaveToJsonString(Save, OutJson)` — writes the UE JSON. The label
   is rebuilt from the live fields (playtime accrues), matching what
   `AEchoGameMode::SaveToSlot` writes. No checksum field is written.
@@ -142,32 +143,42 @@ Blueprint or the game mode can call it anywhere:
   JSON, e.g. in the project's Saved dir). A missing / unreadable
   file is refused the same way as a bad save.
 - `ValidateJsonString(JsonString, OutError)` — structural validation
-  mirroring `validate_ue_dict`, returning the first problem found.
+  mirroring `validate_ue_dict`, returning the first problem found —
+  including the checksum when one is present (code sprint 14).
 - `IsValidSlotName(SlotName)` — the five slot names from
   `SAVE_SLOTS`.
 
-**Why the C++ loader does not verify the checksum:** the Python
-checksum is SHA-256, which is not in UE's public crypto API
-(`FSHAHash` is SHA-1). The Python converter verifies the checksum
-before writing UE JSON, and the loader validates structure instead
-(version, chapter, state, ranges, types). The checksum still
-travels in converter-written UE JSON, recomputed over the UE
-payload, so the Python side can verify a converted file again.
+**Why the C++ loader did not verify the checksum (until code
+sprint 14):** the Python checksum is SHA-256, which is not in UE's
+public crypto API (`FSHAHash` is SHA-1). The Python converter
+verified the checksum before writing UE JSON, and the loader
+validated structure instead (version, chapter, state, ranges,
+types). The checksum still travels in converter-written UE JSON,
+recomputed over the UE payload, so the Python side can verify a
+converted file again.
 
 **Update, code sprint 13:** SHA-256 now exists in C++
 (`FEchoSha256`, self-contained, no external library) and the
 loader can *write* a Python save with the correct checksum
 (`WritePythonSave` / `WritePythonSaveToFile` — see
-`Docs/cpp-pause-savewriter.md`). It still does **not verify**
-checksums on load — only the writer computes them. Verifying on
-load is a later ticket: the Python side warns rather than
-refusing on a bad checksum (`_save_checksum` mismatch →
-`integrity_report` warning), and the C++ side should match that
-behaviour when it lands.
+`Docs/cpp-pause-savewriter.md`). It still did **not verify**
+checksums on load then — only the writer computed them.
+
+**Update, code sprint 14:** the loader now **verifies** the
+checksum on load (`VerifySaveChecksum` in `EchoSaveLoader.cpp`,
+called from `LoadFromJsonString` and `ValidateJsonString`) — the
+rule from `game_state.py validate_save_dict`: no checksum field
+means a legacy save (loads), a present-but-wrong checksum refuses
+the save with `"checksum mismatch — file may be corrupt or
+tampered with"`. A UE JSON sidecar carries no checksum field, so
+verification only bites on Python-format saves. See
+`Docs/cpp-visuals-gameinstance.md` §4.
 
 ## What the Python save contains that the C++ side ignores
 
-- The Python `checksum` — read, never verified (see above).
+- The Python `checksum` — verified on load since code sprint 14
+  (present-but-wrong refuses the save; missing means a legacy
+  save and loads — see above).
 - The Python `label` — kept when present, rebuilt on the next
   C++ save; the two formats spell it differently anyway.
 - Any unknown fields — ignored on load, both directions

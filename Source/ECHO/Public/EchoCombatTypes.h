@@ -74,6 +74,14 @@ namespace EchoCombat
 	// (weapons.py flare_gun note). The flare lands as far as the
 	// tool's range, 1500 cm, and pulls enemies inside that range.
 	constexpr float FlareRangeCm = 1500.0f;
+	// How long one flare burns. DESIGN VALUE — the Python
+	// directors give no duration; the fiction is "for one
+	// crossing" (weapons.py flare_gun note), so 30 s covers a
+	// crossing with margin and then the light goes out. The
+	// flare visual (UEchoToolEffects, code sprint 14) decays
+	// its light over this time. Flagged in
+	// Docs/cpp-visuals-gameinstance.md.
+	constexpr float FlareDurationSeconds = 30.0f;
 	// A flare raises an enemy's suspicion to at least the
 	// Suspicious threshold (30), so the AI controller walks to
 	// the light to investigate. It never lowers suspicion.

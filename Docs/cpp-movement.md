@@ -136,12 +136,18 @@ for comparison.
   - **No save, no problem:** if there is no game mode or no save
     (a test level), the sight still works and the HUD hook still
     fires; there is just nothing to drain.
-- **The visual highlight is a hook, not a finished effect.**
-  `bIsTimelineSightActive` (BlueprintReadOnly) and the
-  `OnTimelineSightChanged` delegate (bool) are what the HUD reads.
-  The post-process / outline / flicker effect that actually shows
-  the other timeline states is a Blueprint/UMG step on the laptop.
-  This sprint deliberately does not invent a post-process setup.
+- **The visual is in C++ now (code sprint 14).**
+  `UEchoTimelineSightEffect` (on the character, `TimelineSightEffect`)
+  ramps an intensity 0..1 over 0.3 s and drives the follow camera's
+  `PostProcessSettings` (desaturation, grain, vignette, cooler white
+  temperature — no asset needed) plus a custom-depth stencil on the
+  focused interactable. The outline itself still needs the
+  **M_SightOutline** post-process material (see
+  `Docs/cpp-visuals-gameinstance.md`). `bIsTimelineSightActive`
+  (BlueprintReadOnly) and the `OnTimelineSightChanged` delegate
+  (bool) are still what the HUD reads — plus the ramped intensity
+  (`GetTimelineSightIntensity` /
+  `OnTimelineSightIntensityChanged`).
 
 ### Design values (all editable on the character)
 
@@ -251,8 +257,11 @@ else if the first build fails:
   over time, at safe houses, or only on chapter changes is a design
   call for Hunter — until then, a meter at 100 stays at 100 and
   Timeline Sight stays cut out.
-- **The Timeline Sight visual effect** (post-process / outline /
-  flicker showing the other timeline states) — hook only, see above.
+- **The Timeline Sight visual effect** — in C++ since code sprint
+  14 (`UEchoTimelineSightEffect`: grade + focused interactable
+  highlight + outline material hook — see
+  `Docs/cpp-visuals-gameinstance.md`). The mantle animation montage
+  is still a laptop step.
 - **The mantle animation montage** — code-driven vault only, see
   above.
 - Noise propagation, cover/lean.

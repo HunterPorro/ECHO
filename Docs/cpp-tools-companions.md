@@ -101,16 +101,17 @@ component — it never teleports.
   kinds stay set-piece logic in the directors).
 - Menus / UMG (save-slot screens, the HUD that reads the
   flashlight flag and the `OnRouteSpotted` broadcast).
-- The Timeline Sight visual effect (sprint 6 added the input,
-  the headache drain, and the HUD hook — the post-process is
-  still a Blueprint step).
+- The Timeline Sight visual effect — in C++ since code sprint 14
+  (`UEchoTimelineSightEffect` on the character: grade + focused
+  interactable highlight + outline material hook).
 - The field-rig anchor jump (the time-travel manager gates
   shifts; the rig itself is a director concern).
 - Movement cancellation for a running lockpick (the channel
   runs to completion unless `CancelLockpick` is called).
-- A flare's light or a smoke cloud's visuals (the director
-  owns the gameplay state; the FX read `GetActiveSmokeClouds`
-  and the tool delegates).
+- A flare's light or a smoke cloud's visuals — in C++ since code
+  sprint 14 (`UEchoToolEffects` on the director: the flare light
+  is spawned from code, the smoke emitter from an assigned
+  particle template — see `Docs/cpp-visuals-gameinstance.md`).
 
 ## First-compile steps (on Hunter's laptop)
 

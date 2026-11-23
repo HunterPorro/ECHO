@@ -146,15 +146,18 @@ run has happened yet.
   menu code-behind (code sprint 11), the level loading for
   anchor maps + the four set-piece state machines (code sprint 12),
   and the dedicated pause menu + the C++ Python-save writer
-  (code sprint 13); all thirteen are written and validator-checked,
+  (code sprint 13), and the Timeline Sight + flare/smoke visuals,
+  the GameInstance home, and load-side checksum verification
+  (code sprint 14); all fourteen are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
   `Docs/cpp-failstate.md`, `Docs/cpp-movement.md`,
   `Docs/cpp-timetravel.md`, `Docs/cpp-tools-companions.md`,
   `Docs/cpp-anchor-jump.md`, `Docs/cpp-cinematics.md`,
   `Docs/cpp-hud-menus.md`,
-  `Docs/cpp-levels-statemachines.md`, and
-  `Docs/cpp-pause-savewriter.md` before
+  `Docs/cpp-levels-statemachines.md`,
+  `Docs/cpp-pause-savewriter.md`, and
+  `Docs/cpp-visuals-gameinstance.md` before
   touching them. Blueprints are binary: edit them in the editor,
   do not hand-edit `.uasset` files.
 - **Do not claim an editor run you did not do.** If you did not run

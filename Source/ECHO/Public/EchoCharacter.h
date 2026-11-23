@@ -45,6 +45,7 @@ class UInputAction;
 class UInputMappingContext;
 class UEchoCombatComponent;
 class UEchoInteractionComponent;
+class UEchoTimelineSightEffect;
 struct FInputActionValue;
 
 // Fired when Timeline Sight starts (true) or stops (false). The HUD
@@ -159,9 +160,13 @@ public:
 	// Hold-breath input: while held, movement slows and the headache
 	// meter drains (the fiction's cost — headache 0..100, shared
 	// with time travel; see game_state.py add_headache). The visual
-	// highlight itself is NOT in C++: OnTimelineSightChanged and
-	// bIsTimelineSightActive are the HUD hook, and the post-process /
-	// outline effect is a Blueprint/UMG step on the laptop.
+	// is in C++ now (code sprint 14, ECHO-CODE-14):
+	// UEchoTimelineSightEffect owns the grade (camera
+	// PostProcessSettings, no asset needed), the focused
+	// interactable's custom-depth highlight, and the outline
+	// material when one is assigned. OnTimelineSightChanged and
+	// bIsTimelineSightActive are still the HUD hook — the HUD
+	// also reads the ramped intensity (GetTimelineSightIntensity).
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|TimelineSight")
 	float TimelineSightSpeedMultiplier = 0.5f;
 
@@ -190,6 +195,18 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "ECHO|TimelineSight")
 	void StopTimelineSight();
+
+	// The sight effect's ramped intensity, 0..1 (0 when the sight
+	// is off, 1 when it has been on for SightRampSeconds or more).
+	// The HUD reads this to fade its own highlight with the ramp.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimelineSight")
+	float GetTimelineSightIntensity() const;
+
+	// The sight visual (code sprint 14): grade + focused
+	// interactable highlight + outline material. Created with the
+	// character, so it exists before BeginPlay.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimelineSight")
+	TObjectPtr<UEchoTimelineSightEffect> TimelineSightEffect = nullptr;
 
 	// -- Interaction ------------------------------------------------------
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Interaction")

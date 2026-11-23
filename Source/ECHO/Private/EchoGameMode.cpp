@@ -50,11 +50,14 @@ void AEchoGameMode::BeginPlay()
 	// already falls back to a fresh save on any failure.
 	LoadSaveFromSlot(DefaultSaveSlot);
 
-	// Level-load finish (ECHO-CODE-12): a hard OpenLevel destroys
-	// the old level's time-travel manager, so the loader's pending
-	// map survives as process-lifetime state on the loader class.
-	// The new level's manager reports the load finished here — a
-	// non-matching map is a normal level start and does nothing.
+	// Level-load finish (ECHO-CODE-12, GameInstance home since
+	// ECHO-CODE-14): a hard OpenLevel destroys the old level's
+	// time-travel manager, so the loader's pending map survives
+	// on the GameInstance (process-lifetime statics on the loader
+	// class are only the fallback when a world runs the default
+	// GameInstance). The new level's manager reports the load
+	// finished here — a non-matching map is a normal level start
+	// and does nothing.
 	if (ATimeTravelManager* Manager = GetTimeTravelManager())
 	{
 		if (Manager->LevelLoader)

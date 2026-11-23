@@ -16,9 +16,12 @@
 //     text), so the widget shows "Hold E — Pick the lock" and hides
 //     it when nothing is in focus.
 //   - the Timeline Sight indicator: the character's
-//     OnTimelineSightChanged / bIsTimelineSightActive. The visual
-//     highlight (post-process / outline) is still a Blueprint step
-//     — this class only says whether the sight is on.
+//     OnTimelineSightChanged / bIsTimelineSightActive, plus the
+//     ramped intensity (GetTimelineSightIntensity). The visual
+//     itself is in C++ now (code sprint 14: the character's
+//     UEchoTimelineSightEffect owns the grade + highlight) —
+//     this class only reads the intensity, so the widget can
+//     fade its own highlight with the ramp.
 //   - the encounter readout: the highest suspicion across the
 //     active encounter director's living enemies, mapped to the
 //     director's own alert thresholds (30 / 60 / 100), plus the
@@ -41,8 +44,10 @@
 //     if a health system is designed later, it plugs into the
 //     same event pattern (a getter + an OnHealthChanged event).
 //     No health value is invented here.
-//   - the widget layout itself (WBP_HUD), the Timeline Sight
-//     visual effect, flare / smoke visuals, or any canvas drawing.
+//   - the widget layout itself (WBP_HUD), or any canvas drawing.
+//     (The Timeline Sight visual effect and the flare / smoke
+//     visuals used to be on this list too — they are in C++ now,
+//     code sprint 14, ECHO-CODE-14.)
 
 #pragma once
 
@@ -117,6 +122,13 @@ public:
 	// True while Timeline Sight is held (the character's flag).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	bool IsTimelineSightActive() const;
+
+	// The sight effect's ramped intensity, 0..1 (0 when the sight
+	// is off, 1 when it has been on for ~0.3 s). The widget reads
+	// this to fade its own highlight with the ramp — the on/off
+	// flag alone would snap it. 0 when there is no character yet.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	float GetTimelineSightIntensity() const;
 
 	// -- Encounter readout --------------------------------------------------
 	// Highest suspicion across the living enemies of the active
@@ -196,6 +208,13 @@ public:
 	// Fired when Timeline Sight starts (true) or stops (false).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnTimelineSightChanged(bool bActive);
+
+	// Fired when the sight's ramped intensity changes (0.01
+	// epsilon — the same throttling as the meters). The widget
+	// fades its highlight with this, instead of snapping on the
+	// on/off event above.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnTimelineSightIntensityChanged(float Intensity);
 
 	// Fired when the alert level, the highest suspicion, or the
 	// warning seconds change.
@@ -324,6 +343,7 @@ protected:
 	float LastStamina = -1.0f;
 	float LastMaxStamina = -1.0f;
 	float LastHeadache = -1.0f;
+	float LastTimelineSightIntensity = -1.0f;
 	FText LastPrompt;
 	ETimelineState LastTimelineState = ETimelineState::Invalid;
 	FName LastChapter;

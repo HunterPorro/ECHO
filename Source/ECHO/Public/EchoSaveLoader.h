@@ -8,16 +8,15 @@
 // so a Python save converted by save_convert.py loads here, and a
 // UE JSON written here converts back to a Python save.
 //
-// The checksum is read but NOT verified on load: the Python
-// checksum is SHA-256, and the loader validates structure instead
-// (version, chapter, state, ranges, types) and trusts that the
-// converter already checked the checksum before writing the UE
-// JSON. A UE JSON written by this loader carries NO checksum
-// field — the converter adds one when converting back. (Code
-// sprint 13 adds FEchoSha256 and WritePythonSave below, so the
-// C++ side CAN now compute the Python checksum — but only the
-// writer uses it; load-side verification is a follow-up, not a
-// silent behaviour change. See Docs/cpp-pause-savewriter.md.)
+// The checksum IS verified on load (code sprint 14, ECHO-CODE-14
+// — FEchoSha256 closed the gap sprint 4 named). The rule mirrors
+// game_state.py validate_save_dict exactly: a save with NO
+// checksum field is a legacy (pre-v4) save and loads; a save
+// whose checksum is present but WRONG is refused (null + error,
+// never a crash). A UE JSON written by this loader carries NO
+// checksum field — the converter adds one when converting back —
+// so verification only bites on Python-format saves (the ones
+// WritePythonSave writes, and any hand-edited file).
 //
 // Tolerant load (same contract as game_state.from_dict and
 // AEchoGameMode::LoadSaveFromSlot): a save NEWER than version 6 is

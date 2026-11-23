@@ -2,6 +2,7 @@
 
 #include "EchoLevelLoader.h"
 #include "EchoAnchorData.h"
+#include "EchoGameInstance.h"
 #include "EchoGameMode.h"
 #include "EchoSaveGame.h"
 #include "EchoTimelineTypes.h"
@@ -9,11 +10,12 @@
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 
-// Cross-level state, process-lifetime: a hard OpenLevel destroys
-// the manager and this loader with the old level, so the pending
-// load and the return anchor survive here until the new level's
-// manager reads them. A custom GameInstance subclass is the proper
-// long-term home (see the header).
+// Cross-level state, process-lifetime fallback: used only when
+// the world's GameInstance is not an UEchoGameInstance (a test
+// world, or the .ini not picked up yet). The GameInstance is the
+// home now (code sprint 14) — these statics are what a world
+// without one falls back to. Nothing in this file touches them
+// directly except the GetStored*/SetStored* helpers below.
 FName UEchoLevelLoader::PendingLoadMapName = NAME_None;
 FName UEchoLevelLoader::ReturnAnchorId = NAME_None;
 FName UEchoLevelLoader::ReturnMapName = NAME_None;
@@ -103,19 +105,20 @@ bool UEchoLevelLoader::LoadMapForAnchor(FName AnchorId)
 	// (the manager's LastStableAnchorId, set by JumpToAnchor
 	// before this call) and its map — or the present map, from
 	// the save's chapter entry, when the player came from the
-	// present rather than another anchor.
-	ReturnAnchorId = Manager->LastStableAnchorId;
-	if (ReturnAnchorId.IsNone())
+	// present rather than another anchor. Stored on the
+	// GameInstance (statics as fallback) so it survives the load.
+	SetStoredReturnAnchorId(Manager->LastStableAnchorId);
+	if (GetStoredReturnAnchorId().IsNone())
 	{
-		ReturnMapName = GetPresentMapName();
+		SetStoredReturnMapName(GetPresentMapName());
 	}
 	else
 	{
-		const FEchoAnchorSpec* ReturnAnchor = FEchoAnchorData::FindAnchor(ReturnAnchorId);
-		ReturnMapName = ReturnAnchor ? ReturnAnchor->MapName : GetPresentMapName();
+		const FEchoAnchorSpec* ReturnAnchor = FEchoAnchorData::FindAnchor(GetStoredReturnAnchorId());
+		SetStoredReturnMapName(ReturnAnchor ? ReturnAnchor->MapName : GetPresentMapName());
 	}
 
-	PendingLoadMapName = Anchor->MapName;
+	SetStoredPendingLoadMapName(Anchor->MapName);
 	OnLevelLoadStarted.Broadcast(Anchor->MapName);
 
 	// Nothing after this call may touch `this`: a hard OpenLevel
@@ -128,7 +131,7 @@ bool UEchoLevelLoader::LoadMapForAnchor(FName AnchorId)
 
 bool UEchoLevelLoader::ReturnToPreviousAnchor()
 {
-	if (ReturnMapName.IsNone())
+	if (GetStoredReturnMapName().IsNone())
 	{
 		UE_LOG(LogTemp, Warning,
 			TEXT("UEchoLevelLoader: no return anchor recorded — the player never jumped, or already returned."));
@@ -145,22 +148,22 @@ bool UEchoLevelLoader::ReturnToPreviousAnchor()
 
 	ATimeTravelManager* Manager = GetManager();
 	const FName LeavingAnchor = Manager ? Manager->CurrentAnchorId : NAME_None;
-	const FName DestinationAnchor = ReturnAnchorId;
-	const FName DestinationMap = ReturnMapName;
+	const FName DestinationAnchor = GetStoredReturnAnchorId();
+	const FName DestinationMap = GetStoredReturnMapName();
 
 	// The anchor just left becomes the new return anchor, so the
 	// player can jump back again; the snap-back target follows
 	// the same bookkeeping as a jump (the anchor left behind).
 	if (LeavingAnchor.IsNone())
 	{
-		ReturnAnchorId = NAME_None;
-		ReturnMapName = GetPresentMapName();
+		SetStoredReturnAnchorId(NAME_None);
+		SetStoredReturnMapName(GetPresentMapName());
 	}
 	else
 	{
 		const FEchoAnchorSpec* LeavingSpec = FEchoAnchorData::FindAnchor(LeavingAnchor);
-		ReturnAnchorId = LeavingAnchor;
-		ReturnMapName = LeavingSpec ? LeavingSpec->MapName : GetPresentMapName();
+		SetStoredReturnAnchorId(LeavingAnchor);
+		SetStoredReturnMapName(LeavingSpec ? LeavingSpec->MapName : GetPresentMapName());
 	}
 
 	if (Manager)
@@ -169,7 +172,7 @@ bool UEchoLevelLoader::ReturnToPreviousAnchor()
 		Manager->LastStableAnchorId = LeavingAnchor;
 	}
 
-	PendingLoadMapName = DestinationMap;
+	SetStoredPendingLoadMapName(DestinationMap);
 	OnLevelLoadStarted.Broadcast(DestinationMap);
 
 	// As in LoadMapForAnchor: nothing after this call may touch
@@ -180,7 +183,7 @@ bool UEchoLevelLoader::ReturnToPreviousAnchor()
 
 void UEchoLevelLoader::NotifyLevelLoaded(FName MapName)
 {
-	if (PendingLoadMapName.IsNone())
+	if (GetStoredPendingLoadMapName().IsNone())
 	{
 		return;
 	}
@@ -190,34 +193,34 @@ void UEchoLevelLoader::NotifyLevelLoaded(FName MapName)
 	// matches the anchor map name at the end either way. A
 	// non-matching map is a normal level start, not the end of
 	// a requested load.
-	if (!MapName.ToString().EndsWith(PendingLoadMapName.ToString()))
+	if (!MapName.ToString().EndsWith(GetStoredPendingLoadMapName().ToString()))
 	{
 		return;
 	}
 
-	const FName FinishedMap = PendingLoadMapName;
-	PendingLoadMapName = NAME_None;
+	const FName FinishedMap = GetStoredPendingLoadMapName();
+	SetStoredPendingLoadMapName(NAME_None);
 	OnLevelLoadFinished.Broadcast(FinishedMap);
 }
 
 FName UEchoLevelLoader::GetReturnAnchorId() const
 {
-	return ReturnAnchorId;
+	return GetStoredReturnAnchorId();
 }
 
 FName UEchoLevelLoader::GetReturnMapName() const
 {
-	return ReturnMapName;
+	return GetStoredReturnMapName();
 }
 
 FName UEchoLevelLoader::GetPendingLoadMapName() const
 {
-	return PendingLoadMapName;
+	return GetStoredPendingLoadMapName();
 }
 
 void UEchoLevelLoader::ClearPendingLoad()
 {
-	PendingLoadMapName = NAME_None;
+	SetStoredPendingLoadMapName(NAME_None);
 }
 
 ATimeTravelManager* UEchoLevelLoader::GetManager() const
@@ -225,6 +228,82 @@ ATimeTravelManager* UEchoLevelLoader::GetManager() const
 	// The manager creates this loader with CreateDefaultSubobject,
 	// so the outer IS the manager.
 	return Cast<ATimeTravelManager>(GetOuter());
+}
+
+UEchoGameInstance* UEchoLevelLoader::GetEchoGameInstance() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	// GetGameInstance takes the world context object (this) —
+	// the cast is null when the project runs the default
+	// GameInstance (a test world, or the .ini not picked up yet),
+	// and the statics below are the fallback then.
+	return Cast<UEchoGameInstance>(UGameplayStatics::GetGameInstance(this));
+}
+
+// The stored state, GameInstance first, statics as fallback.
+// Every read and write in this file goes through these six, so
+// there is exactly one place where the two homes are chosen
+// between — the loader never reads both, and never writes one
+// while reading the other.
+FName UEchoLevelLoader::GetStoredPendingLoadMapName() const
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		return GameInstance->PendingLoadMapName;
+	}
+	return PendingLoadMapName;
+}
+
+void UEchoLevelLoader::SetStoredPendingLoadMapName(FName Value)
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		GameInstance->PendingLoadMapName = Value;
+		return;
+	}
+	PendingLoadMapName = Value;
+}
+
+FName UEchoLevelLoader::GetStoredReturnAnchorId() const
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		return GameInstance->ReturnAnchorId;
+	}
+	return ReturnAnchorId;
+}
+
+void UEchoLevelLoader::SetStoredReturnAnchorId(FName Value)
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		GameInstance->ReturnAnchorId = Value;
+		return;
+	}
+	ReturnAnchorId = Value;
+}
+
+FName UEchoLevelLoader::GetStoredReturnMapName() const
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		return GameInstance->ReturnMapName;
+	}
+	return ReturnMapName;
+}
+
+void UEchoLevelLoader::SetStoredReturnMapName(FName Value)
+{
+	if (UEchoGameInstance* GameInstance = GetEchoGameInstance())
+	{
+		GameInstance->ReturnMapName = Value;
+		return;
+	}
+	ReturnMapName = Value;
 }
 
 FName UEchoLevelLoader::GetPresentMapName() const

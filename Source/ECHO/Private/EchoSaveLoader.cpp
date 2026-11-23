@@ -706,6 +706,48 @@ namespace
 		Payload->SetStringField(TEXT("label"), PythonSlotLabel(Save));
 		return Payload;
 	}
+
+	// Verify a save's checksum (code sprint 14, ECHO-CODE-14).
+	// Mirrors game_state.py validate_save_dict exactly: a save
+	// with NO checksum field is a legacy (pre-v4) save and passes
+	// (the checksum is not required); a save whose checksum is
+	// present but WRONG fails with the Python's own error words.
+	// The checksum is SHA-256 over the canonical JSON of the
+	// payload WITHOUT the checksum field
+	// (game_state.py _save_checksum), first 16 hex chars — the
+	// same canonical form WritePythonSave signs with, so a file
+	// this loader wrote verifies here.
+	bool VerifySaveChecksum(const TSharedPtr<FJsonObject>& JsonObject, FString& OutError)
+	{
+		FString StoredChecksum;
+		if (!JsonObject->TryGetStringField(TEXT("checksum"), StoredChecksum))
+		{
+			// No checksum field at all: legacy save, still
+			// loadable — never corrupt for this.
+			return true;
+		}
+		// Rebuild the payload without its checksum field and
+		// canonicalize it. The copy shares the FJsonValue
+		// pointers (no deep copy needed — nothing here mutates
+		// a value, the checksum field is just left out).
+		TSharedRef<FJsonObject> Payload = MakeShareable(new FJsonObject());
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& Pair : JsonObject->Values)
+		{
+			if (Pair.Key != TEXT("checksum"))
+			{
+				Payload->Values.Add(Pair.Key, Pair.Value);
+			}
+		}
+		FString Canonical;
+		AppendCanonicalObject(Canonical, Payload, PythonIntFields, true);
+		const FString Expected = FEchoSha256::ShortHash(FEchoSha256::HashString(Canonical));
+		if (StoredChecksum != Expected)
+		{
+			OutError = TEXT("checksum mismatch — file may be corrupt or tampered with");
+			return false;
+		}
+		return true;
+	}
 }
 
 // -- UEchoSaveLoader -------------------------------------------------------
@@ -737,6 +779,16 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 				FMath::RoundToInt(VersionNumber), UEchoSaveGame::SaveVersion);
 			return nullptr;
 		}
+	}
+
+	// The checksum (code sprint 14): a present-but-wrong checksum
+	// refuses the save — the file may be corrupt or tampered with.
+	// A missing checksum is a legacy save and loads (see
+	// VerifySaveChecksum). This runs before any field is read, so
+	// a tampered file never half-loads.
+	if (!VerifySaveChecksum(JsonObject, OutError))
+	{
+		return nullptr;
 	}
 
 	UEchoSaveGame* Save = NewObject<UEchoSaveGame>(GetTransientPackage());
@@ -925,10 +977,11 @@ UEchoSaveGame* UEchoSaveLoader::LoadFromJsonString(const FString& JsonString, bo
 		Save->Scrip = FMath::Max(0, FMath::RoundToInt(Scrip));
 	}
 
-	// The checksum is read but NOT verified (SHA-256 is not in UE's
-	// public crypto API — the Python converter verified it before
-	// writing this JSON). The label is kept when present; the game
-	// mode rebuilds it on the next save anyway.
+	// The checksum was verified up front (VerifySaveChecksum,
+	// code sprint 14): a present-but-wrong checksum refused the
+	// load before any field was read, and a missing checksum is a
+	// legacy save. The label is kept when present; the game mode
+	// rebuilds it on the next save anyway.
 	FString Label;
 	if (JsonObject->TryGetStringField(TEXT("label"), Label) && !Label.IsEmpty())
 	{
@@ -1008,11 +1061,12 @@ bool UEchoSaveLoader::SaveToJsonString(const UEchoSaveGame* Save, FString& OutJs
 	JsonObject->SetNumberField(TEXT("scrip"), Save->Scrip);
 
 	// No checksum field: the UE JSON carries none by design (the
-	// C++ side could not compute the Python SHA-256 checksum when
-	// this was written; sprint 13 adds FEchoSha256, and the
 	// Python-format writer WritePythonSave below is the one that
 	// signs a save — the UE JSON sidecar stays unsigned, and
 	// save_convert.py adds a checksum when converting it back).
+	// Load-side verification (code sprint 14) therefore only
+	// bites on Python-format saves, which carry one; a UE JSON
+	// without one loads as a legacy save.
 	TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<TCHAR>::Create(&OutJson);
 	return FJsonSerializer::Serialize(JsonObject, Writer);
 }
@@ -1107,6 +1161,14 @@ bool UEchoSaveLoader::ValidateJsonString(const FString& JsonString, FString& Out
 	{
 		OutError = FString::Printf(TEXT("save_version %d is newer than this build (%d)"),
 			FMath::RoundToInt(VersionNumber), UEchoSaveGame::SaveVersion);
+		return false;
+	}
+
+	// The checksum (code sprint 14): the same rule as
+	// validate_save_dict — a present-but-wrong checksum is an
+	// error, a missing checksum is a legacy save and passes.
+	if (!VerifySaveChecksum(JsonObject, OutError))
+	{
 		return false;
 	}
 

@@ -1,0 +1,156 @@
+// Tool visuals for ECHO (Unreal 5.8).
+//
+// ECHO-CODE-14. The encounter director owns the tools' FICTION
+// (sprint 8: ApplyFlare pulls patrols to the light, ApplySmoke
+// caps sight at 800 cm for 20 s) but until now there was nothing
+// to SEE. This object is the visual, owned by the director (the
+// same CreateDefaultSubobject shape as the set-piece director's
+// convoy chase and the manager's level loader): the director calls
+// it from ApplyFlare / ApplySmoke, and ticks it from its own Tick.
+//
+//   - Flare: a real APointLight spawned at the flare location,
+//     red-orange, intensity decaying linearly to 0 over
+//     FlareDurationSeconds, then destroyed. The light is spawned
+//     from code — no asset needed.
+//   - Smoke: a particle emitter spawned at the cloud location for
+//     the cloud's lifetime, from SmokeParticleTemplate — a
+//     UParticleSystem assigned in the editor (P_Smoke, see the
+//     doc). Null until assigned: the cloud still works
+//     mechanically (the sight cap is the contract) and the log
+//     says the visual is missing, once per cloud. The emitter is
+//     deactivated and destroyed when the cloud expires.
+//
+// The visuals are best-effort, never the contract: a flare with
+// no light still pulls patrols, smoke with no emitter still caps
+// sight. And they only exist while an encounter director exists —
+// UseFlare / UseSmoke with no active encounter still spend the
+// charge (the fiction effect has no patrol to pull), but spawn no
+// visual, because there is no director to own it. That edge is
+// documented in Docs/cpp-visuals-gameinstance.md, not hidden.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/NoExportTypes.h"
+#include "EchoCombatTypes.h"
+#include "EchoToolEffects.generated.h"
+
+class APointLight;
+class UParticleSystem;
+class UParticleSystemComponent;
+
+// One burning flare: the spawned light and how long it has left.
+// The intensity is FlareLightIntensity * (Remaining / Duration).
+USTRUCT(BlueprintType)
+struct FEchoFlareVisual
+{
+	GENERATED_BODY()
+
+	// The spawned point light, or nullptr after it is destroyed.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<APointLight> Light = nullptr;
+
+	// Seconds until the light goes out.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	float RemainingSeconds = 0.0f;
+
+	// The flare's full lifetime (EchoCombat::FlareDurationSeconds).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	float DurationSeconds = 0.0f;
+};
+
+// One smoke cloud's visual: the spawned emitter and how long it
+// has left. The mechanical cloud (FEchoSmokeCloud, the sight cap)
+// lives on the director; this is only its picture.
+USTRUCT(BlueprintType)
+struct FEchoSmokeVisual
+{
+	GENERATED_BODY()
+
+	// The spawned emitter, or nullptr when no template was
+	// assigned (the cloud still works mechanically then).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UParticleSystemComponent> Emitter = nullptr;
+
+	// Seconds until the cloud clears.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	float RemainingSeconds = 0.0f;
+
+	// The cloud's full lifetime (EchoCombat::SmokeDurationSeconds).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Tools")
+	float DurationSeconds = 0.0f;
+};
+
+UCLASS(BlueprintType)
+class ECHO_API UEchoToolEffects : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	// Spawn the flare's light at Location: a point light,
+	// FlareLightColor, FlareLightIntensity, attenuation radius
+	// FlareRangeCm (1500 — the tool's own range, weapons.py
+	// flare_gun). Returns false when there is no world to spawn
+	// in; the fiction effect (ApplyFlare) is unaffected.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Tools")
+	bool SpawnFlareVisual(FVector Location);
+
+	// Spawn the smoke emitter at Location for DurationSeconds
+	// (EchoCombat::SmokeDurationSeconds, 20 s). Returns false
+	// when there is no world, or when no particle template is
+	// assigned — the mechanical cloud still works then (the
+	// sight cap is the contract, the emitter is the picture).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Tools")
+	bool SpawnSmokeVisual(FVector Location, float DurationSeconds = 20.0f);
+
+	// Advance the visuals one tick: decay the flare lights,
+	// expire the smoke emitters. The director calls this from
+	// its Tick — this object has no tick of its own.
+	void Tick(float DeltaTime);
+
+	// The flare lights / smoke emitters currently burning.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Tools")
+	TArray<FEchoFlareVisual> GetActiveFlareVisuals() const { return ActiveFlareVisuals; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Tools")
+	TArray<FEchoSmokeVisual> GetActiveSmokeVisuals() const { return ActiveSmokeVisuals; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Tools")
+	bool IsFlareVisualActive() const { return ActiveFlareVisuals.Num() > 0; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Tools")
+	bool IsSmokeVisualActive() const { return ActiveSmokeVisuals.Num() > 0; }
+
+	// How long one flare burns (EchoCombat::FlareDurationSeconds,
+	// 30 s — a DESIGN VALUE, the Python directors give no
+	// duration; the fiction is "for one crossing", weapons.py
+	// flare_gun note). The light decays linearly to 0 over this
+	// time, then the light actor is destroyed. Flagged in
+	// Docs/cpp-visuals-gameinstance.md.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
+	float FlareDurationSeconds = EchoCombat::FlareDurationSeconds;
+
+	// The flare light at full burn (candela-ish units — UE
+	// point-light intensity; tune in the editor). Decays
+	// linearly to 0 over the flare's lifetime.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
+	float FlareLightIntensity = 5000.0f;
+
+	// The flare's colour: red-orange, the colour of a road flare.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
+	FLinearColor FlareLightColor = FLinearColor(1.0f, 0.35f, 0.08f);
+
+	// The particle template for a smoke cloud, assigned in the
+	// editor (P_Smoke — see the doc). Null until assigned: the
+	// cloud still caps sight, it just has no picture.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Tools")
+	TObjectPtr<UParticleSystem> SmokeParticleTemplate = nullptr;
+
+private:
+	// The visuals currently burning / clearing.
+	UPROPERTY()
+	TArray<FEchoFlareVisual> ActiveFlareVisuals;
+
+	UPROPERTY()
+	TArray<FEchoSmokeVisual> ActiveSmokeVisuals;
+};

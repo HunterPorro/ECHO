@@ -5,6 +5,7 @@
 #include "EchoGameMode.h"
 #include "EchoInteractionComponent.h"
 #include "EchoSaveGame.h"
+#include "EchoTimelineSightEffect.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -48,6 +49,10 @@ AEchoCharacter::AEchoCharacter()
 	InteractionComponent = CreateDefaultSubobject<UEchoInteractionComponent>(TEXT("InteractionComponent"));
 
 	CombatComponent = CreateDefaultSubobject<UEchoCombatComponent>(TEXT("CombatComponent"));
+
+	// The sight visual (code sprint 14): grade + focused
+	// interactable highlight + outline material. It ticks itself.
+	TimelineSightEffect = CreateDefaultSubobject<UEchoTimelineSightEffect>(TEXT("TimelineSightEffect"));
 
 	CurrentStamina = MaxStamina;
 }
@@ -481,6 +486,10 @@ void AEchoCharacter::StartTimelineSight()
 	}
 	bIsTimelineSightActive = true;
 	OnTimelineSightChanged.Broadcast(true);
+	if (TimelineSightEffect)
+	{
+		TimelineSightEffect->SetSightActive(true);
+	}
 }
 
 void AEchoCharacter::StopTimelineSight()
@@ -491,6 +500,15 @@ void AEchoCharacter::StopTimelineSight()
 	}
 	bIsTimelineSightActive = false;
 	OnTimelineSightChanged.Broadcast(false);
+	if (TimelineSightEffect)
+	{
+		TimelineSightEffect->SetSightActive(false);
+	}
+}
+
+float AEchoCharacter::GetTimelineSightIntensity() const
+{
+	return TimelineSightEffect ? TimelineSightEffect->GetIntensity() : 0.0f;
 }
 
 void AEchoCharacter::UpdateTimelineSight(float DeltaTime)

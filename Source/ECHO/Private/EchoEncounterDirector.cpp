@@ -6,6 +6,7 @@
 #include "EchoEnemy.h"
 #include "EchoPatrolData.h"
 #include "EchoSetPieceDirector.h"
+#include "EchoToolEffects.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -17,6 +18,12 @@
 AEchoEncounterDirector::AEchoEncounterDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
+
+	// The tool visuals (code sprint 14): the flare light + smoke
+	// emitter. Owned by the director, ticked from its Tick — the
+	// same CreateDefaultSubobject shape as the set-piece
+	// director's convoy chase and the manager's level loader.
+	ToolEffects = CreateDefaultSubobject<UEchoToolEffects>(TEXT("ToolEffects"));
 }
 
 void AEchoEncounterDirector::BeginPlay()
@@ -39,6 +46,15 @@ void AEchoEncounterDirector::Tick(float DeltaTime)
 		{
 			ActiveSmokeClouds.RemoveAt(i);
 		}
+	}
+
+	// The tool visuals (code sprint 14) tick on their own clock
+	// too: a flare light decays and goes out, a smoke emitter
+	// clears when its cloud's time is up — even when the
+	// encounter is not active any more.
+	if (ToolEffects)
+	{
+		ToolEffects->Tick(DeltaTime);
 	}
 
 	if (EncounterState != EEchoEncounterState::Active)
@@ -211,6 +227,17 @@ float AEchoEncounterDirector::GetWarningSeconds() const
 	return CurrentSpec.Fairness.WarningSeconds;
 }
 
+// -- Tool visuals (code sprint 14, ECHO-CODE-14) ------------------------
+TArray<FEchoFlareVisual> AEchoEncounterDirector::GetActiveFlareVisuals() const
+{
+	return ToolEffects ? ToolEffects->GetActiveFlareVisuals() : TArray<FEchoFlareVisual>();
+}
+
+TArray<FEchoSmokeVisual> AEchoEncounterDirector::GetActiveSmokeVisuals() const
+{
+	return ToolEffects ? ToolEffects->GetActiveSmokeVisuals() : TArray<FEchoSmokeVisual>();
+}
+
 bool AEchoEncounterDirector::ReportNoise(float Amount, FVector Location)
 {
 	if (EncounterState != EEchoEncounterState::Active)
@@ -244,6 +271,15 @@ bool AEchoEncounterDirector::ReportNoise(float Amount, FVector Location)
 // -- Tool effects (code sprint 8, ECHO-CODE-5) ---------------------------
 int32 AEchoEncounterDirector::ApplyFlare(FVector Location)
 {
+	// The visual first (code sprint 14): the flare burns even
+	// when the encounter is not active — UseFlare spends the
+	// charge either way, and a fired flare is a light in the
+	// room whether or not a patrol is there to see it. The
+	// MECHANICAL effect below still needs an active encounter.
+	if (ToolEffects)
+	{
+		ToolEffects->SpawnFlareVisual(Location);
+	}
 	if (EncounterState != EEchoEncounterState::Active)
 	{
 		return 0;
@@ -284,6 +320,14 @@ int32 AEchoEncounterDirector::ApplyFlare(FVector Location)
 
 bool AEchoEncounterDirector::ApplySmoke(FVector Location, float DurationSeconds)
 {
+	// The visual first (code sprint 14), same rule as the flare:
+	// the canister pops even when the encounter is not active —
+	// UseSmoke spends the charge either way. The MECHANICAL cloud
+	// below still needs an active encounter.
+	if (ToolEffects)
+	{
+		ToolEffects->SpawnSmokeVisual(Location, DurationSeconds);
+	}
 	if (EncounterState != EEchoEncounterState::Active)
 	{
 		return false;

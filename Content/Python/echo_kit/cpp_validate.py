@@ -514,8 +514,11 @@ def validate_save_converter():
                    "IsValidSlotName"):
             check(fn in text,
                   "EchoSaveLoader.h must declare %s" % fn)
-        check("NOT verified" in text or "not verified" in text,
-              "EchoSaveLoader.h must say the checksum is not verified")
+        # Sprint 14 changed this: the checksum IS verified on load
+        # now (VerifySaveChecksum) — the old "NOT verified" wording
+        # was the sprint-4 truth, and is wrong since ECHO-CODE-14.
+        check("IS verified on load" in text or "verified on load" in text,
+              "EchoSaveLoader.h must say the checksum is verified on load")
     if os.path.exists(loader_cpp):
         text = read_text(loader_cpp)
         check("FJsonSerializer::Deserialize" in text,
@@ -787,8 +790,12 @@ def validate_movement_classes():
                   "Docs/cpp-movement.md must document %s" % name)
         check("NOT compiled" in text,
               "Docs/cpp-movement.md must say the C++ is NOT compiled")
-        check("hook, not a finished effect" in text,
-              "Docs/cpp-movement.md must say the sight visual is a hook, not a finished effect")
+        # Sprint 14 changed this: the sight visual is in C++ now
+        # (UEchoTimelineSightEffect) — the old "hook, not a finished
+        # effect" wording was the sprint-6 truth, and is wrong
+        # since ECHO-CODE-14.
+        check("UEchoTimelineSightEffect" in text,
+              "Docs/cpp-movement.md must say the sight visual is in C++ (UEchoTimelineSightEffect)")
 
 
 def validate_timetravel_classes():
@@ -2030,6 +2037,248 @@ def validate_pause_savewriter_classes():
               "Docs/cpp-pause-savewriter.md must say the C++ is NOT compiled")
 
 
+def validate_visuals_gameinstance_classes():
+    """Code sprint 14: the Timeline Sight visual + flare/smoke
+    visuals + the GameInstance home + load-side checksum
+    verification (ECHO-CODE-14).
+
+    Checks the sight effect component (declarations, ramp,
+    grade, highlight, outline material, character + HUD wiring),
+    the tool effects object (flare light, smoke emitter, director
+    ownership + spawn calls + tick), the GameInstance (class,
+    three fields, the .ini line, the loader's GameInstance-first
+    state access with the statics as fallback), the checksum
+    verification (the verifier, the Python's own error words, the
+    calls in LoadFromJsonString + ValidateJsonString), the doc,
+    and the closed-ticket check (no TODO (ECHO-CODE-14) in Source
+    or the new doc). Plus a test hook: the Python mirror writes a
+    save, validate_save_dict passes it clean, a tampered copy
+    fails with the checksum error, and a checksum-less copy loads
+    as a legacy save — the rule the C++ implements, proven on the
+    Python side.
+    """
+    sight_h = os.path.join(SOURCE_DIR, "Public", "EchoTimelineSightEffect.h")
+    sight_cpp = os.path.join(SOURCE_DIR, "Private", "EchoTimelineSightEffect.cpp")
+    tools_h = os.path.join(SOURCE_DIR, "Public", "EchoToolEffects.h")
+    tools_cpp = os.path.join(SOURCE_DIR, "Private", "EchoToolEffects.cpp")
+    gi_h = os.path.join(SOURCE_DIR, "Public", "EchoGameInstance.h")
+    gi_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameInstance.cpp")
+    character_h = os.path.join(SOURCE_DIR, "Public", "EchoCharacter.h")
+    character_cpp = os.path.join(SOURCE_DIR, "Private", "EchoCharacter.cpp")
+    hud_h = os.path.join(SOURCE_DIR, "Public", "EchoHUD.h")
+    hud_cpp = os.path.join(SOURCE_DIR, "Private", "EchoHUD.cpp")
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    director_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterDirector.cpp")
+    loader_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveLoader.h")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveLoader.cpp")
+    combat_types_h = os.path.join(SOURCE_DIR, "Public", "EchoCombatTypes.h")
+    ini = os.path.join(REPO_ROOT, "Config", "DefaultEngine.ini")
+
+    for path in (sight_h, sight_cpp, tools_h, tools_cpp, gi_h, gi_cpp):
+        check(os.path.exists(path), "missing visuals/game-instance file %s" % path)
+
+    if os.path.exists(sight_h):
+        text = read_text(sight_h)
+        check("class ECHO_API UEchoTimelineSightEffect" in text and
+              "UActorComponent" in text,
+              "EchoTimelineSightEffect.h must declare 'class ECHO_API UEchoTimelineSightEffect : public UActorComponent'")
+        for fn in ("SetSightActive", "GetIntensity", "IsSightActive"):
+            check(fn in text,
+                  "EchoTimelineSightEffect.h must declare %s" % fn)
+        check("SightRampSeconds = 0.3f" in text,
+              "EchoTimelineSightEffect.h must ramp over SightRampSeconds = 0.3f")
+        for field in ("SightSaturation", "SightFilmGrain", "SightVignette",
+                      "SightWhiteTemp", "SightOutlineMaterial",
+                      "SightStencilValue"):
+            check(field in text,
+                  "EchoTimelineSightEffect.h must carry the sight field %s" % field)
+        check("OnTimelineSightIntensityChanged" in text,
+              "EchoTimelineSightEffect.h must declare the OnTimelineSightIntensityChanged event")
+    if os.path.exists(sight_cpp):
+        text = read_text(sight_cpp)
+        check("PostProcessSettings" in text,
+              "EchoTimelineSightEffect.cpp must drive the camera's PostProcessSettings")
+        check("AddOrUpdateBlendable" in text,
+              "EchoTimelineSightEffect.cpp must add the outline material as a blendable")
+        check("SightIntensity" in text,
+              "EchoTimelineSightEffect.cpp must drive the SightIntensity parameter")
+        check("SetRenderCustomDepth" in text and "SetCustomDepthStencilValue" in text,
+              "EchoTimelineSightEffect.cpp must set the custom-depth highlight")
+        check("GetFocusedInteractable" in text,
+              "EchoTimelineSightEffect.cpp must highlight the focused interactable")
+
+    if os.path.exists(tools_h):
+        text = read_text(tools_h)
+        check("class ECHO_API UEchoToolEffects" in text and
+              "UObject" in text,
+              "EchoToolEffects.h must declare 'class ECHO_API UEchoToolEffects : public UObject'")
+        for fn in ("SpawnFlareVisual", "SpawnSmokeVisual", "Tick",
+                   "GetActiveFlareVisuals", "GetActiveSmokeVisuals"):
+            check(fn in text,
+                  "EchoToolEffects.h must declare %s" % fn)
+        check("FlareDurationSeconds" in text and "SmokeParticleTemplate" in text,
+              "EchoToolEffects.h must carry FlareDurationSeconds and SmokeParticleTemplate")
+        check("FEchoFlareVisual" in text and "FEchoSmokeVisual" in text,
+              "EchoToolEffects.h must declare FEchoFlareVisual and FEchoSmokeVisual")
+    if os.path.exists(tools_cpp):
+        text = read_text(tools_cpp)
+        check("SpawnActor<APointLight>" in text,
+              "EchoToolEffects.cpp must spawn the flare as an APointLight")
+        check("SpawnEmitterAtLocation" in text,
+              "EchoToolEffects.cpp must spawn the smoke emitter with SpawnEmitterAtLocation")
+        check("DeactivateSystem" in text and "DestroyComponent" in text,
+              "EchoToolEffects.cpp must deactivate and destroy an expired smoke emitter")
+        check("Destroy()" in text,
+              "EchoToolEffects.cpp must destroy an expired flare light")
+    if os.path.exists(combat_types_h):
+        text = read_text(combat_types_h)
+        check("FlareDurationSeconds = 30.0f" in text,
+              "EchoCombatTypes.h must carry FlareDurationSeconds = 30.0f (design value)")
+
+    if os.path.exists(gi_h):
+        text = read_text(gi_h)
+        check("class ECHO_API UEchoGameInstance" in text and
+              "UGameInstance" in text,
+              "EchoGameInstance.h must declare 'class ECHO_API UEchoGameInstance : public UGameInstance'")
+        for field in ("PendingLoadMapName", "ReturnAnchorId", "ReturnMapName"):
+            check(field in text,
+                  "EchoGameInstance.h must carry the cross-level field %s" % field)
+        check("ClearPendingLoad" in text,
+              "EchoGameInstance.h must declare ClearPendingLoad")
+    if os.path.exists(ini):
+        text = read_text(ini)
+        check("GameInstanceClass=/Script/ECHO.EchoGameInstance" in text,
+              "Config/DefaultEngine.ini must set GameInstanceClass=/Script/ECHO.EchoGameInstance")
+
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        check("ToolEffects" in text,
+              "EchoEncounterDirector.h must own ToolEffects")
+        check("GetActiveFlareVisuals" in text and "GetActiveSmokeVisuals" in text,
+              "EchoEncounterDirector.h must expose the active flare / smoke visuals")
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        check("CreateDefaultSubobject<UEchoToolEffects>" in text,
+              "EchoEncounterDirector.cpp must create ToolEffects with CreateDefaultSubobject")
+        check("SpawnFlareVisual" in text,
+              "EchoEncounterDirector.cpp must spawn the flare visual from ApplyFlare")
+        check("SpawnSmokeVisual" in text,
+              "EchoEncounterDirector.cpp must spawn the smoke visual from ApplySmoke")
+        check("ToolEffects->Tick" in text,
+              "EchoEncounterDirector.cpp must tick ToolEffects from its Tick")
+
+    if os.path.exists(character_h):
+        text = read_text(character_h)
+        check("TimelineSightEffect" in text,
+              "EchoCharacter.h must own TimelineSightEffect")
+        check("GetTimelineSightIntensity" in text,
+              "EchoCharacter.h must declare GetTimelineSightIntensity")
+    if os.path.exists(character_cpp):
+        text = read_text(character_cpp)
+        check("CreateDefaultSubobject<UEchoTimelineSightEffect>" in text,
+              "EchoCharacter.cpp must create TimelineSightEffect with CreateDefaultSubobject")
+        check("SetSightActive" in text,
+              "EchoCharacter.cpp must drive the sight effect from Start/StopTimelineSight")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        check("GetTimelineSightIntensity" in text,
+              "EchoHUD.h must declare GetTimelineSightIntensity")
+        check("OnTimelineSightIntensityChanged" in text,
+              "EchoHUD.h must declare the OnTimelineSightIntensityChanged event")
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        check("GetTimelineSightIntensity" in text,
+              "EchoHUD.cpp must poll the sight intensity")
+        check("OnTimelineSightIntensityChanged" in text,
+              "EchoHUD.cpp must fire OnTimelineSightIntensityChanged on a real change")
+
+    # The loader: GameInstance-first state, statics as fallback.
+    level_loader_h = os.path.join(SOURCE_DIR, "Public", "EchoLevelLoader.h")
+    level_loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoLevelLoader.cpp")
+    level_loader_h_text = read_text(level_loader_h) if os.path.exists(level_loader_h) else ""
+    level_loader_cpp_text = read_text(level_loader_cpp) if os.path.exists(level_loader_cpp) else ""
+    check("GetEchoGameInstance" in level_loader_h_text,
+          "EchoLevelLoader.h must declare GetEchoGameInstance")
+    for fn in ("GetStoredPendingLoadMapName", "SetStoredPendingLoadMapName",
+               "GetStoredReturnAnchorId", "SetStoredReturnAnchorId",
+               "GetStoredReturnMapName", "SetStoredReturnMapName"):
+        check(fn in level_loader_h_text,
+              "EchoLevelLoader.h must declare %s" % fn)
+    check("GetGameInstance" in level_loader_cpp_text,
+          "EchoLevelLoader.cpp must read the GameInstance with UGameplayStatics::GetGameInstance")
+    # No bare static assignment outside the SetStored* helpers: a
+    # line starting with the bare static name is only legitimate
+    # inside its own SetStored helper (the fallback write). Every
+    # other write goes through SetStored*, and
+    # GameInstance->PendingLoadMapName = ... is a different line.
+    # The current function is tracked from the UEchoLevelLoader::
+    # definitions, so a reorder cannot smuggle one through.
+    _current_fn = None
+    for _line in level_loader_cpp_text.splitlines():
+        _stripped = _line.strip()
+        _fn = re.match(r"(?:[\w:<>]+\s+)?UEchoLevelLoader::(\w+)\(", _stripped)
+        if _fn:
+            _current_fn = _fn.group(1)
+        _bare = re.match(
+            r"^(PendingLoadMapName|ReturnAnchorId|ReturnMapName)\s*=", _stripped)
+        if _bare:
+            check(_current_fn == "SetStored" + _bare.group(1),
+                  "EchoLevelLoader.cpp must not write the statics directly (use SetStored*): %s"
+                  % _stripped[:80])
+
+    # The checksum verification (code sprint 14): the verifier, the
+    # Python's own error words, and the calls in both load paths.
+    loader_cpp_text = read_text(loader_cpp) if os.path.exists(loader_cpp) else ""
+    loader_h_text = read_text(loader_h) if os.path.exists(loader_h) else ""
+    check("VerifySaveChecksum" in loader_cpp_text,
+          "EchoSaveLoader.cpp must define VerifySaveChecksum")
+    check("checksum mismatch" in loader_cpp_text,
+          "EchoSaveLoader.cpp must refuse with the Python's 'checksum mismatch' error")
+    check(loader_cpp_text.count("VerifySaveChecksum") >= 3,
+          "EchoSaveLoader.cpp must call VerifySaveChecksum from LoadFromJsonString and ValidateJsonString")
+    check("IS verified on load" in loader_h_text or "verified on load" in loader_h_text,
+          "EchoSaveLoader.h must say the checksum is verified on load")
+
+    # Test hook: the checksum rule the C++ implements, proven on the
+    # Python side — a mirror-written save validates clean, a
+    # tampered copy fails with the checksum error, and a
+    # checksum-less copy loads as a legacy save.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import save_convert as _sc
+        from echo_kit import game_state as _gs
+        ue = _sc.python_to_ue(_sc.build_sample_save())
+        payload, _canonical, _file_text = _sc.write_python_save_mirror(ue)
+        for error in _gs.validate_save_dict(payload):
+            check(False, "checksum hook: mirror-written save invalid: %s" % error)
+        tampered = dict(payload)
+        tampered["headache"] = (payload.get("headache", 0.0) or 0.0) + 1.0
+        tampered_errors = _gs.validate_save_dict(tampered)
+        check(any("checksum mismatch" in e for e in tampered_errors),
+              "checksum hook: a tampered save must fail validate_save_dict with a checksum mismatch, got %r"
+              % (tampered_errors,))
+        legacy = {k: v for k, v in payload.items() if k != "checksum"}
+        legacy_errors = [e for e in _gs.validate_save_dict(legacy)
+                         if "checksum" in e]
+        check(not legacy_errors,
+              "checksum hook: a save with no checksum must not fail on the checksum, got %r"
+              % (legacy_errors,))
+    except Exception as exc:
+        check(False, "could not run the checksum test hook: %s" % exc)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-visuals-gameinstance.md")
+    check(os.path.exists(doc), "missing Docs/cpp-visuals-gameinstance.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("UEchoTimelineSightEffect", "UEchoToolEffects",
+                     "UEchoGameInstance", "VerifySaveChecksum",
+                     "M_SightOutline", "P_Smoke"):
+            check(name in text,
+                  "Docs/cpp-visuals-gameinstance.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-visuals-gameinstance.md must say the C++ is NOT compiled")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -2048,6 +2297,7 @@ def main():
     validate_hud_menu_classes()
     validate_levels_statemachines_classes()
     validate_pause_savewriter_classes()
+    validate_visuals_gameinstance_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

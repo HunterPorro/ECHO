@@ -299,6 +299,25 @@ chapter gate is not met, and never rewrites a fixed point.
   laptop / designer steps. The dedicated pause menu is no longer
   a laptop step: it was built in code sprint 13
   (ECHO-CODE-13), see `Docs/cpp-pause-savewriter.md`.
+- ECHO-CODE-14: (done in code sprint 14) the Timeline Sight
+  visual + flare/smoke visuals + the GameInstance home +
+  load-side checksum verification — `UEchoTimelineSightEffect`
+  (grade via the follow camera's PostProcessSettings, no asset
+  needed; focused interactable's custom-depth highlight; outline
+  material hook, `SightOutlineMaterial`), the character's
+  `GetTimelineSightIntensity` and the HUD's
+  `OnTimelineSightIntensityChanged`, `UEchoToolEffects` (flare
+  point light decaying over 30 s, smoke emitter from an assigned
+  particle template) owned by the encounter director and driven
+  from `ApplyFlare` / `ApplySmoke`, `UEchoGameInstance`
+  (`PendingLoadMapName` / `ReturnAnchorId` / `ReturnMapName`,
+  wired in `Config/DefaultEngine.ini`, the loader's statics now
+  only the fallback), and `UEchoSaveLoader` verifying the SHA-256
+  checksum on load (missing = legacy save, present-but-wrong =
+  refused), see `Docs/cpp-visuals-gameinstance.md`. The UMG
+  layouts themselves, MRQ presets, the **M_SightOutline**
+  post-process material, and the **P_Smoke** particle system are
+  still laptop / designer steps.
 - ECHO-CODE-13: (done in code sprint 13) the dedicated pause
   menu + the C++ Python-save writer — `UEchoPauseMenu`
   (resume / save / settings / quit to title, Escape to close),
@@ -311,17 +330,20 @@ chapter gate is not met, and never rewrites a fixed point.
   save-v6 JSON file with the correct canonical-JSON checksum,
   proven by a Python mirror that matches `json.dumps`
   byte-for-byte), see `Docs/cpp-pause-savewriter.md`. The UMG
-  layouts themselves, the Timeline Sight visual effect,
-  flare/smoke visuals, MRQ presets, and a custom GameInstance
-  subclass for the loader's cross-level state are still laptop /
-  designer steps.
+  layouts themselves and MRQ presets are still laptop /
+  designer steps. (The Timeline Sight visual effect,
+  flare/smoke visuals, and the custom GameInstance subclass
+  were still laptop steps here — they were built in code sprint
+  14, ECHO-CODE-14, above.)
 - ECHO-CODE-12: (done in code sprint 12) level loading for
   anchor maps + the four set-piece state machines —
   `UEchoLevelLoader` (jump + load in one call reusing the
   manager's gates, post-jump map load without re-gating, return
   to the previous anchor, load-started / load-finished
-  delegates, process-lifetime cross-level state) owned by the
-  time-travel manager (`LevelLoader`, `bLoadLevelOnJump`), the
+  delegates, cross-level state (GameInstance home since code
+  sprint 14 — the process-lifetime statics are only the fallback
+  now)) owned by the time-travel manager (`LevelLoader`,
+  `bLoadLevelOnJump`), the
   game mode's `TravelToAnchor` / `GetTimeTravelManager` /
   `GetSetPieceDirector`, and `UEchoPortalSurge` /
   `UEchoBreachRun` / `UEchoTermiteWatch` / `UEchoLockHold`

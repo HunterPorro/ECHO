@@ -220,12 +220,16 @@ stays paused. The dedicated pause menu now exists too (see
   pause, chapter select, settings, journal, dialogue choice, HUD,
   how-to-play) — the HUD + save/load + pause are C++ now.
 - **The Timeline Sight visual effect** (post-process / outline):
-  the HUD only says whether the sight is on (`OnTimelineSightChanged`
-  / `bIsTimelineSightActive`). The effect itself is a Blueprint /
-  material step.
-- **Flare / smoke visuals**: the director owns the gameplay state
-  (sprint 8); the FX read `GetActiveSmokeClouds` and the tool
-  delegates. No FX is spawned here.
+  in C++ since code sprint 14 — the character's
+  `UEchoTimelineSightEffect` owns the grade + the focused
+  interactable's custom-depth highlight, and the HUD reads the
+  ramped intensity (`GetTimelineSightIntensity` /
+  `OnTimelineSightIntensityChanged`). Still a designer step: the
+  **M_SightOutline** post-process material.
+- **Flare / smoke visuals**: in C++ since code sprint 14 — the
+  director's `UEchoToolEffects` spawns the flare light and the
+  smoke emitter from `ApplyFlare` / `ApplySmoke`. Still a designer
+  step: the **P_Smoke** particle system.
 - **Level loading for anchor maps**: the anchor jump (sprint 9)
   changes state, chapter, and headache, but no level is loaded by
   the manager — travelling to an anchor map still needs the level

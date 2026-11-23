@@ -41,16 +41,20 @@
 //
 // Cross-level state: a hard OpenLevel destroys the manager and
 // this loader with the old level, so the pending load and the
-// return anchor live in process-lifetime statics on this class
-// (PendingLoadMapName, ReturnAnchorId, ReturnMapName). They are
-// set by LoadMapForAnchor and read by NotifyLevelLoaded /
-// ReturnToPreviousAnchor in the new level's manager. A custom
-// GameInstance subclass is the proper long-term home for this
-// state (a laptop step); the statics are the honest stand-in
-// until then. ClearPendingLoad clears the pending load (e.g.
-// quit-to-menu mid-load); the return anchor is NOT cleared by
-// it — the player is still in the anchor level, and the return
-// stays valid until they use it.
+// return anchor live on the GameInstance (UEchoGameInstance,
+// code sprint 14, ECHO-CODE-14 — wired in
+// Config/DefaultEngine.ini) and survive level travel there. When
+// the world's GameInstance is NOT an UEchoGameInstance (a test
+// world, or a project that has not picked up the .ini yet), the
+// loader falls back to the process-lifetime statics below — same
+// values, same rules, just the old home. The statics are the
+// fallback, not a second source of truth: every read and write
+// goes through GetStored*/SetStored*, which prefer the
+// GameInstance and touch the statics only when there is none.
+// ClearPendingLoad clears the pending load (e.g. quit-to-menu
+// mid-load); the return anchor is NOT cleared by it — the player
+// is still in the anchor level, and the return stays valid until
+// they use it.
 //
 // What it does NOT do: decide whether a jump is allowed (the
 // manager's gates), erase quests or move the macro state (a jump
@@ -71,6 +75,7 @@
 #include "EchoLevelLoader.generated.h"
 
 class ATimeTravelManager;
+class UEchoGameInstance;
 
 // Fired before the level load starts: the HUD shows its loading
 // screen on this. The map name is the anchor's MapName.
@@ -162,16 +167,34 @@ private:
 	// CreateDefaultSubobject in the manager's constructor).
 	ATimeTravelManager* GetManager() const;
 
+	// The game instance, or nullptr when the world's GameInstance
+	// is not an UEchoGameInstance (a test world, or the .ini not
+	// picked up yet). Every stored-state access below goes
+	// through this first; the statics are only the fallback.
+	UEchoGameInstance* GetEchoGameInstance() const;
+
+	// The stored cross-level state, GameInstance first, statics
+	// as fallback (see the header comment). LoadMapForAnchor,
+	// ReturnToPreviousAnchor, NotifyLevelLoaded, the getters and
+	// ClearPendingLoad all go through these — nothing touches
+	// the statics or the GameInstance fields directly.
+	FName GetStoredPendingLoadMapName() const;
+	void SetStoredPendingLoadMapName(FName Value);
+	FName GetStoredReturnAnchorId() const;
+	void SetStoredReturnAnchorId(FName Value);
+	FName GetStoredReturnMapName() const;
+	void SetStoredReturnMapName(FName Value);
+
 	// The game mode's current save chapter, for the present map
 	// (FEchoTimelineData chapter entry MapName). NAME_None when
 	// there is no game mode or no save.
 	FName GetPresentMapName() const;
 
-	// Cross-level state, process-lifetime: a hard OpenLevel
-	// destroys the manager and this loader with the old level,
-	// so the pending load and the return anchor survive here
-	// until the new level's manager reads them. A custom
-	// GameInstance subclass is the proper long-term home.
+	// Cross-level state, process-lifetime fallback: used only
+	// when the world's GameInstance is not an UEchoGameInstance.
+	// A custom GameInstance subclass used to be the proper
+	// long-term home (sprint 12) — it is the home now (sprint 14),
+	// and these statics are what a world without one falls back to.
 	static FName PendingLoadMapName;
 	static FName ReturnAnchorId;
 	static FName ReturnMapName;

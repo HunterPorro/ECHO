@@ -52,6 +52,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "EchoCombatTypes.h"
+#include "EchoToolEffects.h"
 #include "EchoEncounterDirector.generated.h"
 
 class AEchoCharacter;
@@ -340,6 +341,26 @@ public:
 	// The smoke clouds currently active (for the HUD / FX).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
 	TArray<FEchoSmokeCloud> GetActiveSmokeClouds() const { return ActiveSmokeClouds; }
+
+	// -- Tool visuals (code sprint 14, ECHO-CODE-14) ----------------------
+	// The flare light + smoke emitter (UEchoToolEffects): the
+	// picture for the fiction ApplyFlare / ApplySmoke already
+	// apply. Owned by this director (CreateDefaultSubobject, the
+	// same shape as the set-piece director's convoy chase) and
+	// ticked from this director's Tick. Level code reads the
+	// active visuals through these getters; the HUD reads the
+	// mechanical clouds above.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	TObjectPtr<UEchoToolEffects> ToolEffects = nullptr;
+
+	// The flare lights currently burning (one per fired flare).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	TArray<FEchoFlareVisual> GetActiveFlareVisuals() const;
+
+	// The smoke emitters currently clearing (one per popped
+	// canister whose template was assigned).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	TArray<FEchoSmokeVisual> GetActiveSmokeVisuals() const;
 
 	// Damage a spawned enemy. Returns false when the actor is not one
 	// of this encounter's enemies. A dead wave advances the fight.

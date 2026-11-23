@@ -99,12 +99,13 @@ package path.
 `OpenLevel` returns after travel *starts*, not after the new
 level is ready, so the loader never fires the finished delegate
 itself — and nothing after the `OpenLevel` call may touch `this`,
-because the old level (and the loader) is destroyed. A custom
-`GameInstance` subclass is the proper long-term home for this
-cross-level state (a laptop step); the statics are the honest
-stand-in until then. `ClearPendingLoad` clears a pending load
-without firing anything (e.g. quit-to-menu mid-load); the return
-anchor is untouched by it.
+because the old level (and the loader) is destroyed. The
+cross-level state lives on the GameInstance now (code sprint 14,
+`UEchoGameInstance`, wired in `Config/DefaultEngine.ini`); the
+statics are only the fallback when a world runs the default
+GameInstance — see `Docs/cpp-visuals-gameinstance.md`.
+`ClearPendingLoad` clears a pending load without firing anything
+(e.g. quit-to-menu mid-load); the return anchor is untouched by it.
 
 Every anchor-map level must place an `ATimeTravelManager` (like
 the directors): the new level's game mode finds it with a
@@ -184,15 +185,15 @@ a fail).
   and the dedicated pause menu — the loading-screen widget binds
   to `OnLevelLoadStarted` / `OnLevelLoadFinished`, the layout is
   a designer step.
-- The Timeline Sight visual effect (the HUD hook from sprint 6,
-  unchanged), flare / smoke visuals (the director's flare /
-  smoke logic is C++ from sprint 8; the visuals are still a
-  laptop step), MRQ presets for the 29 sequences.
-- A custom GameInstance subclass for the loader's cross-level
-  state (the statics are the stand-in — see above).
-- The save converter does not write a Python save directly
-  from C++ (sprint 4 note: that needs a SHA-256 implementation
-  first) — unchanged.
+- The Timeline Sight visual effect, flare / smoke visuals, and
+  the custom GameInstance subclass are in C++ now (code sprint 14,
+  ECHO-CODE-14 — see `Docs/cpp-visuals-gameinstance.md`). What is
+  still a laptop step there: the **M_SightOutline** post-process
+  material, the **P_Smoke** particle system, and MRQ presets for
+  the 29 sequences.
+- The save converter writes a Python save directly from C++ now
+  (code sprint 13 — that needed the SHA-256 implementation, and
+  it landed there).
 - Micro-ripples (`micro_ripple` in the Python) are still Python:
   the `travelled_<anchor>` flag is set by the jump, but the
   per-act flags (`warned_shopkeeper`, `saved_tesla`, …) are set

@@ -164,6 +164,17 @@ void AEchoHUD::UpdateMeters()
 		OnHeadacheChanged(Headache);
 	}
 
+	// The sight's ramped intensity (code sprint 14): polled like
+	// the meters, fired on a real change, so the widget fades its
+	// highlight with the ramp instead of snapping on the on/off
+	// event.
+	const float SightIntensity = GetTimelineSightIntensity();
+	if (!FMath::IsNearlyEqual(SightIntensity, LastTimelineSightIntensity, 0.01f))
+	{
+		LastTimelineSightIntensity = SightIntensity;
+		OnTimelineSightIntensityChanged(SightIntensity);
+	}
+
 	// Timeline state / chapter are cheap reads; the widget may
 	// show them, so keep the cached copies fresh. No event fires
 	// for them here — the game mode already broadcasts
@@ -251,6 +262,11 @@ FName AEchoHUD::GetCurrentChapter() const
 bool AEchoHUD::IsTimelineSightActive() const
 {
 	return CachedCharacter ? CachedCharacter->bIsTimelineSightActive : false;
+}
+
+float AEchoHUD::GetTimelineSightIntensity() const
+{
+	return CachedCharacter ? CachedCharacter->GetTimelineSightIntensity() : 0.0f;
 }
 
 float AEchoHUD::GetHighestSuspicion() const
