@@ -163,7 +163,14 @@ run has happened yet.
   save, far_trust in available_choices, and the Trials 4–7
   autosave checkpoint gap (code sprint 21), and the beat hook
   wired into every C++ director plus the second full-module
-  compile-readiness audit (code sprint 22); all twenty-two
+  compile-readiness audit (code sprint 22), and the first C++
+  dialogue director (code sprint 23), and the first C++ quest
+  director (code sprint 24), and the first C++ anchor director
+  (code sprint 25), and the first C++ historic director (code
+  sprint 26), and the first C++ trials director (code sprint
+  27), and the first C++ anchor-chapter director (code sprint
+  28), and the third full-module compile-readiness audit (code
+  sprint 29); all twenty-nine
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

@@ -6,10 +6,9 @@ this guide was done on the build VM — there is no Unreal Editor there,
 no Play-In-Editor run has ever happened, and no in-game screenshot
 exists yet. The first real screenshot comes from §6.
 
-**Current state (Nov 22, 2026, after code sprint 22 (the beat hook
-wired into every C++ director + the second full-module
-compile-readiness audit):**
-103 local commits, nothing pushed via git. 1072 campaign beats (1124 in
+**Current state (Nov 22, 2026, after code sprint 29 (the third
+full-module compile-readiness audit):**
+110 local commits, nothing pushed via git. 1072 campaign beats (1124 in
 the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 263 VO beats / 527 lines (scripted only — no recording exists).
 108 sourced assets / 33 models / 15 HDRIs on disk under
@@ -17,17 +16,20 @@ the data with the 52 Rivers interludes), 97 quests, 298 subtitled,
 slices, a full-campaign walk (214 beats), 72 combat encounters,
 16 traversal routes, 79 puzzles, 29 cinematics, 16 set pieces.
 All offline validators pass; every QA case (520) is NOT RUN.
-The C++ module (`Source/ECHO/`, code sprints 1–22: core + combat +
+The C++ module (`Source/ECHO/`, code sprints 1–29: core + combat +
 enemy AI + save converter + fail-state listener + full mantle +
 time-travel gate + tool effects + companions + anchor jump +
 cinematics + set pieces + HUD + save/load menus + level loading +
 state machines + pause menu + Python-save writer + visuals +
 GameInstance + polish + MRQ + sequences + audio + destruction +
 vehicles + compile audit + SoundMix + ripple + rotor + director
-hooks + beat hook + second audit) is written and
+hooks + beat hook + second audit + dialogue director + quest
+director + anchor director + historic director + trials director +
+anchor-chapter director + third audit) is written and
 validator-checked, NOT compiled — see
-`Docs/cpp-module.md`, `Docs/cpp-beat-hook-audit2.md`, and
-`Docs/cpp-compile-readiness.md`
+`Docs/cpp-module.md`, `Docs/cpp-beat-hook-audit2.md`,
+`Docs/cpp-compile-readiness.md`, and
+`Docs/cpp-compile-readiness-3.md`
 for the first-compile steps.
 
 ---

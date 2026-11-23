@@ -125,6 +125,17 @@ What it checks:
      instead), the game mode's StartQuest / GetQuestDirector and
      its OnBeatCompleted forwarding, and the HUD quest tracker;
      Docs/cpp-quest-director.md documents the piece.
+ 19. (Code sprint 29) The third full-module compile-readiness
+     audit (ECHO-CODE-29): audit 2 is stale, sprints 23-28 having
+     added six directors plus six generated tables. The audit
+     re-checks every flagged line from sprints 19-28, re-verifies
+     the sprint-19 fixes, fixes the one real bug it finds (the
+     autosave in OnBeatCompleted fired before the four director
+     forwards, so the autosave at every trial checkpoint was one
+     beat behind on live TrialProgress — moved after the
+     forwards), and consolidates a fresh ranked 12-item
+     first-compile list superseding audit 2's; Docs/
+     cpp-compile-readiness-3.md documents the audit.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -7146,6 +7157,232 @@ def validate_anchor_chapter_director_classes():
               "cpp-anchor-chapter-director.md must not still carry "
               "TODO (ECHO-CODE-28)")
 
+
+def validate_compile_readiness_audit3_classes():
+    """Code sprint 29: the third full-module compile-readiness
+    audit (ECHO-CODE-29).
+
+    Checks the audit itself: every .h has a matching .cpp and
+    vice versa, every .cpp includes its own header first, no
+    hard-coded absolute path and no unticketed TODO in Source,
+    the sprint-19 fixes still in place (the PlaySoundAtLocation
+    Rotator fix, the DamageType.h include, the removed unused
+    patrol-data include), the one real bug fixed in this sprint
+    (the autosave in OnBeatCompleted must fire AFTER the four
+    director forwards, so a trial checkpoint autosave captures
+    the live TrialProgress and the B12 detour flag), the stale
+    doc pins it corrects (the dialogue doc's 242 -> 244 em-dash
+    escapes, the build guide's 103 -> 110 local commits, the
+    Grok handoff's twenty-two -> twenty-nine), and that the new
+    doc carries a per-sprint status for sprints 19-28 plus the
+    fresh ranked 12-item first-compile list superseding audit 2's.
+    The pairing / own-header-first / TODO-ticket / absolute-path
+    checks for the new work also ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-compile-readiness-3.md")
+    check(os.path.exists(doc), "missing compile-readiness-3 doc %s" % doc)
+
+    headers = sorted(f for f in os.listdir(pub_dir) if f.endswith(".h"))
+    sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
+
+    # 1. Every .h has a matching .cpp and vice versa (live counts).
+    check(len(headers) == 55,
+          "audit 3: %d headers, expected 55" % len(headers))
+    check(len(sources) == 55,
+          "audit 3: %d sources, expected 55" % len(sources))
+    for h in headers:
+        check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
+              "header %s has no matching .cpp" % h)
+    for cpp in sources:
+        check(os.path.exists(os.path.join(pub_dir, cpp[:-4] + ".h")),
+              "source %s has no matching .h" % cpp)
+
+    # 2. Every .cpp includes its own header first.
+    for cpp in sources:
+        path = os.path.join(priv_dir, cpp)
+        text = read_text(path)
+        first = None
+        for line in text.splitlines():
+            m = re.match(r'\s*#include\s+"([^"]+)"', line)
+            if m:
+                first = m.group(1)
+                break
+        check(first == cpp[:-4] + ".h",
+              "%s must include its own header first (found %s)"
+              % (cpp, first))
+
+    # 3. No hard-coded absolute path and no unticketed TODO in
+    # Source (the audit's own pass over the whole module).
+    ticket = re.compile(r"TODO \(ECHO-CODE-\d+\)")
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                for lineno, line in enumerate(
+                        read_text(path).splitlines(), 1):
+                    if "TODO" in line and not ticket.search(line):
+                        check(False,
+                              "%s:%d TODO without an ECHO-CODE ticket: %s"
+                              % (name, lineno, line.strip()[:80]))
+                    if ABSOLUTE_PATH_RE.search(line):
+                        check(False,
+                              "%s:%d hard-coded absolute path: %s"
+                              % (name, lineno, line.strip()[:80]))
+
+    # 4. The sprint-19 fixes are still in place.
+    audio_cpp = os.path.join(priv_dir, "EchoAudioDirector.cpp")
+    if os.path.exists(audio_cpp):
+        text = read_text(audio_cpp)
+        check("FRotator::ZeroRotator, GetSfxVolumeFactor()" in text,
+              "EchoAudioDirector.cpp must pass FRotator::ZeroRotator "
+              "before the volume in PlaySoundAtLocation")
+        check("Location, GetSfxVolumeFactor())" not in text,
+              "EchoAudioDirector.cpp still has the old 4-arg "
+              "PlaySoundAtLocation call (float where a Rotator "
+              "belongs)")
+    combat_cpp = os.path.join(priv_dir, "EchoCombatComponent.cpp")
+    if os.path.exists(combat_cpp):
+        check('#include "GameFramework/DamageType.h"' in
+              read_text(combat_cpp),
+              "EchoCombatComponent.cpp must include "
+              "GameFramework/DamageType.h for UDamageType::StaticClass")
+    director_cpp = os.path.join(priv_dir, "EchoEncounterDirector.cpp")
+    if os.path.exists(director_cpp):
+        check('#include "EchoPatrolData.h"' not in
+              read_text(director_cpp),
+              "EchoEncounterDirector.cpp still includes the unused "
+              "EchoPatrolData.h")
+
+    # 5. The autosave fix: in OnBeatCompleted, the
+    # TriggerAutosaveForBeat call must come AFTER all four
+    # director forwards, exactly once, and after MarkBeatComplete.
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        m = re.search(r"void AEchoGameMode::OnBeatCompleted\(FName BeatId\)"
+                      r"(.*?)\n\}\n", text, re.S)
+        check(m is not None,
+              "EchoGameMode.cpp must define OnBeatCompleted")
+        if m is not None:
+            body = m.group(1)
+            mark = body.find("CurrentSave->MarkBeatComplete(BeatId);")
+            trig = body.find("TriggerAutosaveForBeat(BeatId);")
+            check(mark >= 0 and trig > mark,
+                  "OnBeatCompleted must mark the beat before it "
+                  "autosaves")
+            check(body.count("TriggerAutosaveForBeat(BeatId);") == 1,
+                  "OnBeatCompleted must autosave exactly once "
+                  "(found %d)"
+                  % body.count("TriggerAutosaveForBeat(BeatId);"))
+            for name in ("QuestDirector->NotifyBeatCompleted(BeatId);",
+                         "HistoricDirector->NotifyBeatCompleted(BeatId);",
+                         "TrialsDirector->NotifyBeatCompleted(BeatId);",
+                         "AnchorChapterDirector->NotifyBeatCompleted(BeatId);"):
+                pos = body.find(name)
+                check(pos >= 0,
+                      "OnBeatCompleted must forward to %s" % name)
+                check(trig > pos,
+                      "OnBeatCompleted must autosave AFTER the %s "
+                      "forward, so the autosave captures the "
+                      "director's notify-path writes" % name)
+            # The old early call (mark, then autosave, then the
+            # forwards) must be gone: the autosave line must not
+            # sit between the mark and the first forward.
+            first_forward = min(
+                body.find(n) for n in
+                ("QuestDirector->NotifyBeatCompleted(BeatId);",
+                 "HistoricDirector->NotifyBeatCompleted(BeatId);",
+                 "TrialsDirector->NotifyBeatCompleted(BeatId);",
+                 "AnchorChapterDirector->NotifyBeatCompleted(BeatId);"))
+            check(not (mark < trig < first_forward),
+                  "OnBeatCompleted still autosaves before the "
+                  "director forwards (the audit-29 bug)")
+
+    # 6. The stale doc pins this sprint corrects.
+    dlg_doc = os.path.join(REPO_ROOT, "Docs", "cpp-dialogue-director.md")
+    if os.path.exists(dlg_doc):
+        dlg_text = read_text(dlg_doc)
+        check("244" in dlg_text and "242 occurrences" not in dlg_text,
+              "cpp-dialogue-director.md must pin 244 em-dash escapes, "
+              "not 242")
+    guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
+    if os.path.exists(guide):
+        guide_text = read_text(guide)
+        check("110 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 110 local commits")
+        check("code sprint 29" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 29")
+    grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
+    if os.path.exists(grok):
+        check("all twenty-nine" in read_text(grok),
+              "GROK-HANDOFF.md must say all twenty-nine sprints")
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-29" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
+
+    # 7. The new doc: it pins the current tree (110 total commits,
+    # 55 headers / 55 sources), carries a per-sprint status for
+    # sprints 19-28, and carries the fresh ranked 12-item list
+    # superseding audit 2's.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for pin in ("110 total commits", "55 headers / 55 sources",
+                    "ECHO-CODE-29", "no Unreal toolchain on this VM"):
+            check(pin in text,
+                  "cpp-compile-readiness-3.md must pin %s" % pin)
+        for sprint in range(19, 29):
+            check("Sprint %d (" % sprint in text,
+                  "cpp-compile-readiness-3.md must carry the status "
+                  "for sprint %d" % sprint)
+        for item in ("FString(1,",
+                     "Payload->Values.Add",
+                     "SoundClassEffects",
+                     "TMap<FName, TObjectPtr",
+                     "PostProcessSettings",
+                     "CreateLevelSequencePlayer",
+                     "FString::Printf",
+                     "CheckpointBeats",
+                     "GetAvailableChoices",
+                     "IsAutosaveCheckpointBeat",
+                     "FindMantleTarget",
+                     "Montage_Play",
+                     "TriggerAutosaveForBeat",
+                     "trials_2_3_open"):
+            check(item in text,
+                  "cpp-compile-readiness-3.md must cover %s in its "
+                  "first-compile list" % item)
+        # The ranked list itself: twelve numbered items in §4.
+        section = text.split("## 4. Consolidated ranked list")[1] \
+            if "## 4. Consolidated ranked list" in text else ""
+        section = section.split("Also watch")[0]
+        numbered = re.findall(r"^(\d+)\.\s+\*\*", section, re.M)
+        check(numbered == [str(n) for n in range(1, 13)],
+              "cpp-compile-readiness-3.md §4 must carry a ranked "
+              "12-item list (found items %s)" % numbered)
+
+    # The ticket is closed: no TODO (ECHO-CODE-29) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-29)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-29)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-29)" not in read_text(doc),
+              "cpp-compile-readiness-3.md must not still carry "
+              "TODO (ECHO-CODE-29)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -7179,6 +7416,7 @@ def main():
     validate_historic_director_classes()
     validate_trials_director_classes()
     validate_anchor_chapter_director_classes()
+    validate_compile_readiness_audit3_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

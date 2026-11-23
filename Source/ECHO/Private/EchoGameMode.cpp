@@ -500,7 +500,6 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 		return;
 	}
 	CurrentSave->MarkBeatComplete(BeatId);
-	TriggerAutosaveForBeat(BeatId);
 	// A quest stage beat completed by another director advances
 	// the quest chain (ECHO-CODE-24): the placed quest director
 	// picks it up through NotifyBeatCompleted — which advances
@@ -556,6 +555,21 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		AnchorChapterDirector->NotifyBeatCompleted(BeatId);
 	}
+	// The autosave fires AFTER the director forwards, not before
+	// them (ECHO-CODE-29): the directors' NotifyBeatCompleted
+	// paths write state the autosave must capture — the trials
+	// director's live TrialProgress + the B12 detour flag
+	// (trials_2_3_open), the quest director's FinishQuest
+	// (QuestsDone / scrip / the historic completion flag), and
+	// the historic / anchor-chapter beat effects. Firing it
+	// first wrote the autosave one beat behind on every trial
+	// checkpoint (B12, T2B.12, T3B.12, T4B.7–T7B.7, T4B.1–T7B.1):
+	// TrialProgress read one lower, and at B12 the detour flag
+	// was missing — a crash-and-resume from that autosave left
+	// Trials 2–3 locked until B12 was replayed. The forwards
+	// never re-report (each director's bReportingBeat guard),
+	// so moving the save later cannot loop.
+	TriggerAutosaveForBeat(BeatId);
 }
 
 bool AEchoGameMode::LoadSaveFromSlot(const FString& SlotName, int32 UserIndex)

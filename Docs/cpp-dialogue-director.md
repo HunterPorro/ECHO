@@ -77,7 +77,7 @@ The generator pins the counts (258 beats, 520 choices) and
 fails loudly if the Python directors add a beat — bump the
 pins when that happens, the way the anchor generator pins 54.
 The generated `.cpp` is pure ASCII: the only non-ASCII
-character in the dialogue tables is the em dash (U+2014, 242
+character in the dialogue tables is the em dash (U+2014, 244
 occurrences), written as `\u2014` escapes, and double quotes
 as `\"`. The validator decodes the escapes and compares the
 real strings (§4, test hook 1).

@@ -503,6 +503,31 @@ chapter gate is not met, and never rewrites a fixed point.
   the anchor-chapter-progress binding, getters, and forwarded
   events),
   see `Docs/cpp-anchor-chapter-director.md`.
+- ECHO-CODE-29: (done in code sprint 29) the third full-module
+  compile-readiness audit — audit 2 is stale, sprints 23–28 having
+  added six directors (dialogue, quest, anchor, historic, trials,
+  anchor-chapter) plus five generated tables. The mechanical scan
+  (55/55 header/source pairs, own-header-first includes,
+  GENERATED_BODY, UFUNCTION decl/def both directions, delegate
+  broadcast arity + types, AddDynamic/RemoveDynamic bindings,
+  brace balance) finds nothing new — its only 4 findings are the
+  known interface false positives. The one real bug found is a
+  logic bug, not a compile bug: `AEchoGameMode::OnBeatCompleted`
+  fired the autosave BEFORE the four director forwards, so the
+  autosave at every trial checkpoint (B12, T2B.12, T3B.12,
+  T4B.7–T7B.7, T4B.1–T7B.1) was written one beat behind on live
+  TrialProgress and, at B12, without the `trials_2_3_open` detour
+  flag — fixed by moving `TriggerAutosaveForBeat` after the
+  forwards. Four sprint-23–28 flagged items are resolved by
+  reading (`GetStageIndexFromSave` / `GetBeatIndexFromSave` are
+  plain methods, never UFUNCTIONs, in all four chapter directors;
+  the `trials_2_3_open` literal matches Trial 2's table OpenFlag;
+  `IsTrialComplete`'s `-1` is disambiguated by its
+  `FindSaveGame()` check; the anchor director's
+  `ParadoxHeadache` is a public UPROPERTY). The consolidated
+  ranked 12-item first-compile list in
+  `Docs/cpp-compile-readiness-3.md` supersedes audit 2's list.
+  See `Docs/cpp-compile-readiness-3.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
