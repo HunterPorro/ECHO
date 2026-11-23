@@ -197,22 +197,35 @@ else if the first build fails:
 - AI patrols / NPC behaviour — the enemy side is now C++ (code
   sprint 3); the follow / escort / courier behaviours
   (`Follow`, `Escort`, `CourierWalk` in `patrols.py` — companions
-  and the courier, not enemies) are still Python directors.
-- Cinematics / set pieces / camera rails — still Python directors.
-- Menus / UMG save-slot screens — still Python (`menus.py`).
+  and the courier, not enemies) are in C++ since code sprint 8:
+  `UEchoCompanionComponent` (see `Docs/cpp-tools-companions.md`).
+- Cinematics / set pieces / camera rails — in C++ since code
+  sprint 10: the cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`).
+- Menus / UMG save-slot screens — the save/load menu + HUD +
+  pause menu code-behind are in C++ since code sprints 11 / 13
+  (see `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`);
+  the widget layouts themselves are still a designer step, and
+  `menus.py` still holds the 8-screen spec.
 - Timeline Sight (hold-breath input), noise propagation, cover/lean.
   Timeline Sight is done in code sprint 6 (see
   `Docs/cpp-movement.md`) — the input, the movement slow, and the
-  headache drain are C++; the visual highlight is still a HUD hook.
+  headache drain are C++; the visual highlight is in C++ since
+  code sprint 14 (`UEchoTimelineSightEffect` — see
+  `Docs/cpp-visuals-gameinstance.md`). Noise propagation and
+  cover/lean are still not in C++.
 - The Python JSON save <-> C++ USaveGame converter. The save
   converter is done (code sprint 4 — see
   `Docs/cpp-save-converter.md`): `save_convert.py` converts a
   save v6 JSON to UE JSON and back (round-trip clean on a sample
   save), and `UEchoSaveLoader` loads / writes / validates the UE
-  JSON in C++. The Python checksum is SHA-256, which UE cannot
-  verify — the converter checks it, the loader validates
-  structure instead. A UE JSON written by the loader carries no
-  checksum; the converter adds one going back.
+  JSON in C++. The Python checksum is SHA-256, verified on load
+  since code sprint 14 (`FEchoSha256` — see
+  `Docs/cpp-visuals-gameinstance.md`); the loader also writes
+  Python saves directly since code sprint 13
+  (`WritePythonSave`, see `Docs/cpp-pause-savewriter.md`). A UE
+  JSON written by the loader carries no checksum; the converter
+  adds one going back.
 - The full mantle vault is done in code sprint 6 (see
   `Docs/cpp-movement.md`): detection + code-driven interpolation
   over the ledge. The root-motion montage is still an animation
@@ -529,10 +542,12 @@ chapter gate is not met, and never rewrites a fixed point.
   `Docs/cpp-compile-readiness-3.md` supersedes audit 2's list.
   See `Docs/cpp-compile-readiness-3.md`.
 - ECHO-CODE-30: (done in code sprint 30) the first C++ hub
-  director — the last chapter family with no C++ director. A
-  generated 25-chapter / 207-beat / 129-choice-effect / 8-beat-effect
-  / 4-beat-note / 24-ending-lens table (`EchoHubData`, from
-  `Kit/tools/gen_hub_data.py`) drives `AEchoHubDirector`:
+  director — the second-to-last chapter family with no C++
+  director (the intro was the last, built in code sprint 32).
+  A generated 25-chapter / 207-beat / 129-choice-effect /
+  8-beat-effect / 4-beat-note / 24-ending-lens table
+  (`EchoHubData`, from `Kit/tools/gen_hub_data.py`) drives
+  `AEchoHubDirector`:
   the Josh arc (ch. 7–19 + E, 155 beats) with its entry-state gate
   (live state at or ahead of the entry state, never reset
   backwards) and the Rivers interludes (RV1–RV7, 52 beats) with
@@ -580,6 +595,34 @@ chapter gate is not met, and never rewrites a fixed point.
   state, never sets the chapter, never jumps, never starts a
   quest, never touches a fixed point — enforced by source
   inspection. See `Docs/cpp-campaign-director.md`.
+- ECHO-CODE-32: (done in code sprint 32) the first C++ intro
+  director — the last chapter family with no C++ director. A
+  generated 6-chapter / 33-beat / 10-choice-effect / 2-beat-note
+  / 5-puzzle-beat / 2-checklist-beat / 1-shift-beat table
+  (`EchoIntroData`, from `Kit/tools/gen_intro_data.py`) drives
+  `AEchoIntroDirector`: the intro chapters (P, 1–5, 33 beats)
+  with chapter walk, choices, puzzle / checklist keys, and the
+  Trial 1 handoff at S04 with `intro_complete` written before
+  the beat report (the audit-29 ordering, so the S04 checkpoint
+  autosave captures it); the game mode gains
+  `StartIntroChapter` / `GetIntroDirector` and forwards every
+  completed beat to `NotifyBeatCompleted` after the hub director
+  (the sixth forward — the campaign forward is the seventh, and
+  the autosave stays after all seven), and the HUD gains the
+  intro-progress binding, getters, and six forwarded events.
+  See `Docs/cpp-intro-director.md`.
+- ECHO-CODE-33: (done in code sprint 33) save-slot delete, in
+  both halves: the Python `delete_slot` (`game_state.py` +
+  `menus.py` delegate — the slot file + its `.bak` / `.bak1` /
+  `.bak2` backup chain) and the C++ `AEchoGameMode::
+  DeleteSaveSlot` (the USaveGame slot via
+  `UGameplayStatics::DeleteGameInSlot` + the JSON sidecar via
+  `UEchoSaveLoader::DeleteFile`, same backup chain) with the
+  loaded-slot refusal (`CurrentSave->SlotName`); the save menu
+  gains `DeleteSlot` + `OnSlotDeleted` and refreshes its list
+  after a delete. `CreateFreshSave` leaves `SlotName` empty now,
+  so a fresh game refuses no delete. See
+  `Docs/cpp-save-delete.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

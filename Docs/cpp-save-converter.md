@@ -260,26 +260,45 @@ else if the first build fails:
 
 ## What is NOT in C++ yet
 
-- The incapacitated fall-down pose / ragdoll (ECHO-CODE-6 remainder):
-  the knocked-out enemy stands where it fell until the animation
-  step. The takedown state itself is done (code sprint 5 — see
-  `Docs/cpp-failstate.md`).
-- Tool effects on the encounter director (ECHO-CODE-5, remainder):
-  flare / smoke.
+(Corrected in code sprint 33 — every item this section used to
+list as unbuilt has since landed in C++; the section now records
+where each one went, so a reader does not take the old list as
+current.)
+
+- The incapacitated fall-down pose / ragdoll: in C++ since code
+  sprint 15 — `AEchoEnemy::SetIncapacitated` ragdolls the mesh
+  when it has a physics asset, pitches it flat by code when it
+  does not (see `Docs/cpp-polish-sprint15.md`). A proper fall
+  animation / montage is still a laptop step (the hook is code
+  sprint 16, `AEchoEnemy::FallMontage`).
+- Tool effects on the encounter director (ECHO-CODE-5,
+  remainder): flare / smoke are in C++ since code sprint 14 —
+  `UEchoToolEffects` spawns the flare light and the smoke
+  emitter (see `Docs/cpp-visuals-gameinstance.md`); the
+  `P_Smoke` / `NS_Smoke` assets are still laptop steps.
 - The full mantle vault (ECHO-CODE-2) is done in code sprint 6
   (see `Docs/cpp-movement.md`): detection + code-driven vault
   interpolation over the ledge.
 - Follow / escort / courier behaviours (`Follow`, `Escort`,
   `CourierWalk` in `patrols.py` — companions and the courier, not
-  enemies) — still Python directors.
-- Cinematics / set pieces / camera rails, menus / UMG save-slot
-  screens, Timeline Sight — still Python directors.
-- The C++ loader does not yet WRITE a Python save directly — the
-  Python converter is the way back. A future sprint could teach
-  the loader to write the Python format (drop `slot_name` + the
-  derived fields, recompute label + checksum) — but the checksum
-  needs a SHA-256 implementation first, so that stays a Python job
-  until then.
+  enemies): in C++ since code sprint 8 — `UEchoCompanionComponent`
+  (see `Docs/cpp-tools-companions.md`).
+- Cinematics / set pieces / camera rails: in C++ since code
+  sprint 10 — the cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`). Menus / UMG save-slot screens: in
+  C++ since code sprint 11 — the HUD + save menu code-behind
+  (see `Docs/cpp-hud-menus.md`); the widget layouts themselves
+  are still a designer step. Timeline Sight: in C++ since code
+  sprint 6 (input, movement slow, headache drain) and code
+  sprint 14 (the visual effect, `UEchoTimelineSightEffect`).
+- The C++ loader WRITES a Python save directly since code sprint
+  13 — `UEchoSaveLoader::WritePythonSave` /
+  `WritePythonSaveToFile` (see `Docs/cpp-pause-savewriter.md`):
+  the Python format (no `slot_name`, none of the derived
+  fields), the Python label, and a valid checksum via the
+  `FEchoSha256` implementation that sprint added. The Python
+  converter is still the way back for a batch conversion, but
+  it is no longer the only way.
 
 ## Open decisions (unchanged by this sprint)
 

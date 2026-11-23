@@ -189,15 +189,19 @@ a fail).
   the custom GameInstance subclass are in C++ now (code sprint 14,
   ECHO-CODE-14 — see `Docs/cpp-visuals-gameinstance.md`). What is
   still a laptop step there: the **M_SightOutline** post-process
-  material, the **P_Smoke** particle system, and MRQ presets for
-  the 29 sequences.
+  material and the **P_Smoke** particle system. MRQ presets for
+  the 29 sequences are in C++ since code sprint 16
+  (`FEchoMRQData` + the director's `ApplyMRQPreset` — see
+  `Docs/cpp-mrq-montage-niagara.md`); the preset assets are still
+  a laptop step.
 - The save converter writes a Python save directly from C++ now
   (code sprint 13 — that needed the SHA-256 implementation, and
   it landed there).
-- Micro-ripples (`micro_ripple` in the Python) are still Python:
-  the `travelled_<anchor>` flag is set by the jump, but the
-  per-act flags (`warned_shopkeeper`, `saved_tesla`, …) are set
-  by the directors, not by the jump or the load.
+- Micro-ripples (`micro_ripple` in the Python) are in C++ since
+  code sprint 25: the anchor director's `ApplyMicroRipple` sets
+  the per-act flags (`warned_shopkeeper`, `saved_tesla`, …) — the
+  `travelled_<anchor>` flag is still set by the jump, and the
+  chapter directors call `ApplyMicroRipple` with the act.
 
 ## First compile (Hunter's laptop)
 

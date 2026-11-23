@@ -343,6 +343,36 @@ def load_from_slot(slot, directory):
     return GameState.load(path)
 
 
+def delete_slot(slot, directory, loaded_slot=None):
+    """Delete a save slot: the slot file and its backup chain
+    (.bak / .bak1 / .bak2, game_state.rotate_backups).
+
+    Returns (ok, message): (True, ...) when the slot is gone
+    afterwards — a slot that never existed counts as gone, so
+    deleting an empty slot succeeds. (False, ...) when the slot
+    is the one currently loaded (loaded_slot) — deleting the save
+    the session is playing on would strand the game with no file
+    to autosave back to — or when there is no save directory.
+    Raises ValueError on an unknown slot, like slot_path.
+    The C++ mirror is AEchoGameMode::DeleteSaveSlot, which
+    deletes the USaveGame slot too; this deletes only the JSON
+    side (the Python directors own no .sav file)."""
+    path = slot_path(slot, directory)
+    if path is None:
+        return (False, "no save directory")
+    if loaded_slot is not None and slot == loaded_slot:
+        return (False, "slot '%s' is currently loaded" % slot)
+    removed = []
+    for candidate in (path, path + ".bak", path + ".bak1", path + ".bak2"):
+        if os.path.exists(candidate):
+            try:
+                os.remove(candidate)
+                removed.append(candidate)
+            except OSError:
+                return (False, "could not delete '%s'" % candidate)
+    return (True, "deleted slot '%s' (%d file(s))" % (slot, len(removed)))
+
+
 def quick_save(gs, directory):
     """Quick-save to the dedicated quick slot, with its own backup chain.
 

@@ -449,16 +449,14 @@ Check these first when UBT/UHT reports an error.
   widget binds to those. No widget exists yet to show them.
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded (unchanged).
-- The C++ historic / trials directors. This director owns
-  anchor STATE (availability, travelled flags, rig, fixed
-  points, ripples, arrival beats) — it does not drive a
-  chapter's beat order, and the anchor / historic / trials
-  beats themselves still complete through the Python
-  directors. A historic quest's beats are completed by level
-  code calling the quest director's `AdvanceStage` (or by
-  another director reporting them) — there is no historic
-  chapter director in C++ yet to walk H1B.1→H1B.8 on its own,
-  and no anchor chapter director to walk A2B.1→A2B.8.
+- The C++ historic / trials directors exist now (code sprints
+  26–27 — see `Docs/cpp-historic-director.md`,
+  `Docs/cpp-trials-director.md`). This director owns anchor
+  STATE (availability, travelled flags, rig, fixed points,
+  ripples, arrival beats) — it does not drive a chapter's beat
+  order. The historic quests are walked by the historic
+  director and the anchor chapters by the anchor-chapter
+  director (code sprint 28).
 - The `M_SightOutline` material; the `P_Smoke` particle
   system; the `NS_Smoke` Niagara system; `M_EnemyFall`; the
   29 MRQ preset assets; the 4 LevelSequence assets; the

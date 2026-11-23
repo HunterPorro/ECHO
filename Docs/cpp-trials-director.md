@@ -654,10 +654,11 @@ Check these first when UBT/UHT reports an error.
   the widget binds to those. No widget exists yet to show them.
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded (unchanged).
-- The C++ anchor-chapter (A2/A3/A4) directors. This director
-  owns the TRIALS (T1..T7 beat order, choices, fail states,
-  live progress, completion detection + flag); the anchor
-  chapters still have no chapter director walking their beats.
+- The C++ anchor-chapter (A2/A3/A4) directors exist now (code
+  sprint 28 — see `Docs/cpp-anchor-chapter-director.md`). This
+  director owns the TRIALS (T1..T7 beat order, choices, fail
+  states, live progress, completion detection + flag); the
+  anchor chapters are walked by their own director.
 - The `M_SightOutline` material; the `P_Smoke` particle
   system; the `NS_Smoke` Niagara system; `M_EnemyFall`; the
   29 MRQ preset assets; the 4 LevelSequence assets; the

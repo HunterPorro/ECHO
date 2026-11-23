@@ -515,7 +515,15 @@ UEchoSaveGame* AEchoGameMode::CreateFreshSave()
 	UEchoSaveGame* FreshSave = Cast<UEchoSaveGame>(UGameplayStatics::CreateSaveGameObject(UEchoSaveGame::StaticClass()));
 	if (FreshSave)
 	{
-		FreshSave->SlotName = DefaultSaveSlot;
+		// ECHO-CODE-33: SlotName stays EMPTY — a fresh save has
+		// not been loaded from or saved to any slot yet, so
+		// DeleteSaveSlot refuses nothing for it. (Before this
+		// sprint it defaulted to DefaultSaveSlot, which made a
+		// fresh game refuse deleting slot_1 — including a
+		// corrupt slot_1 whose load had just failed.) Load /
+		// save / adopt set SlotName to the real slot; the label
+		// is built from chapter / state / playtime, not the
+		// slot, so it is unaffected.
 		FreshSave->SlotLabel = FreshSave->BuildSlotLabel();
 	}
 	return FreshSave;
@@ -812,6 +820,59 @@ bool AEchoGameMode::AdoptLoadedSave(UEchoSaveGame* LoadedSave, const FString& Sl
 	// Persist it through SaveToSlot, so the USaveGame slot and
 	// the JSON sidecar are both written from this same save.
 	return SaveToSlot(SlotName, UserIndex);
+}
+
+bool AEchoGameMode::DeleteSaveSlot(const FString& SlotName, int32 UserIndex)
+{
+	if (!UEchoSaveLoader::IsValidSlotName(SlotName))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: unknown save slot '%s' — refusing to delete a made-up slot."), *SlotName);
+		return false;
+	}
+
+	// The loaded-slot refusal (ECHO-CODE-33): never delete the
+	// save this session is playing on. CurrentSave->SlotName is
+	// the slot it was loaded from or last saved to (a fresh
+	// game has an empty SlotName — CreateFreshSave leaves it
+	// unset — so a fresh game refuses nothing).
+	if (CurrentSave && !CurrentSave->SlotName.IsEmpty() && CurrentSave->SlotName == SlotName)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: refusing to delete slot '%s' — it is the save currently loaded. Load or save to another slot first."), *SlotName);
+		return false;
+	}
+
+	// USaveGame slot first: gone afterwards counts as deleted,
+	// so a slot that never existed is not a failure here.
+	UGameplayStatics::DeleteGameInSlot(SlotName, UserIndex);
+	const bool bSaveGameGone = !UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex);
+	if (!bSaveGameGone)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: could not delete the USaveGame slot '%s'."), *SlotName);
+	}
+
+	// JSON sidecar + the backup chain a Python-written slot may
+	// have left (.bak / .bak1 / .bak2 — game_state.py
+	// rotate_backups). The C++ writer never rotates backups, so
+	// a C++-only slot has just the one file.
+	const FString SidecarPath = UEchoSaveMenu::GetSlotFilePath(SlotName);
+	bool bSidecarGone = true;
+	if (!SidecarPath.IsEmpty())
+	{
+		static const TCHAR* BackupSuffixes[] = { TEXT(""), TEXT(".bak"), TEXT(".bak1"), TEXT(".bak2") };
+		for (const TCHAR* Suffix : BackupSuffixes)
+		{
+			if (!UEchoSaveLoader::DeleteFile(SidecarPath + Suffix))
+			{
+				bSidecarGone = false;
+			}
+		}
+	}
+	if (!bSidecarGone)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: could not delete the JSON sidecar for slot '%s'."), *SlotName);
+	}
+
+	return bSaveGameGone && bSidecarGone;
 }
 
 bool AEchoGameMode::ShowSaveMenu()

@@ -242,21 +242,31 @@ else if the first build fails:
 ## What is NOT in C++ yet
 
 - Tool effects on the encounter director (ECHO-CODE-5 remainder:
-  flare / smoke).
+  flare / smoke) — done in code sprint 8 (see
+  `Docs/cpp-tools-companions.md`); the flare / smoke visuals are
+  in C++ since code sprint 14 (`UEchoToolEffects` — see
+  `Docs/cpp-visuals-gameinstance.md`).
 - Follow / escort / courier behaviours (`Follow`, `Escort`,
   `CourierWalk` in `patrols.py` — companions and the courier, not
-  enemies) — still Python directors.
-- Cinematics / set pieces / camera rails — still Python directors.
-- Menus / UMG save-slot screens — still Python (`menus.py`).
-- The beat-level time-travel gate (ECHO-CODE-3): the manager gates
-  on chapters, not on `CompletedBeats`.
-- **Headache recovery:** nothing in C++ lowers the headache meter
-  yet. The Python directors do not define a recovery rate either
-  (time travel adds +10 per shift; the meter is a cost, not a
-  resource that refills on its own in the data). Whether it recovers
-  over time, at safe houses, or only on chapter changes is a design
-  call for Hunter — until then, a meter at 100 stays at 100 and
-  Timeline Sight stays cut out.
+  enemies) — in C++ since code sprint 8:
+  `UEchoCompanionComponent` (see `Docs/cpp-tools-companions.md`).
+- Cinematics / set pieces / camera rails — in C++ since code
+  sprint 10: the cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`).
+- Menus / UMG save-slot screens — the save/load menu + HUD +
+  pause menu code-behind are in C++ since code sprints 11 / 13
+  (see `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`);
+  the widget layouts themselves are still a designer step, and
+  `menus.py` still holds the 8-screen spec.
+- The beat-level time-travel gate (ECHO-CODE-3): done in code
+  sprint 7 — the manager gates on `CompletedBeats`, not chapters
+  (see `Docs/cpp-timetravel.md`).
+- **Headache recovery:** in C++ since code sprint 7 —
+  `AEchoGameMode::HeadacheRecoveryRate` (1/s out of danger,
+  paused while Timeline Sight is held or an encounter is active,
+  reset on a chapter change — see `Docs/cpp-timetravel.md`).
+  The Python directors define no recovery rate; the 1/s is a
+  C++ design value, tunable in the editor.
 - **The Timeline Sight visual effect** — in C++ since code sprint
   14 (`UEchoTimelineSightEffect`: grade + focused interactable
   highlight + outline material hook — see

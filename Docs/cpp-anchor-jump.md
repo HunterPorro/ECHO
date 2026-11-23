@@ -252,18 +252,24 @@ Check these first when UBT/UHT reports an error.
   level loading for the anchor's map is C++ now
   (`UEchoLevelLoader`, code sprint 12, see
   `Docs/cpp-levels-statemachines.md`).
-- Menus / UMG (including the save-slot screens that would show
-  the jump block reason), the Timeline Sight visual effect (the
-  HUD hook from sprint 6, unchanged), flare / smoke visuals
-  (the director's flare / smoke logic is C++ from sprint 8; the
-  visuals are still a laptop step).
-- The save converter does not write a Python save directly
-  from C++ (sprint 4 note: that needs a SHA-256 implementation
-  first) — unchanged.
-- Micro-ripples (`micro_ripple` in the Python) are still Python:
-  the `travelled_<anchor>` flag is set here, but the per-act
-  flags (`warned_shopkeeper`, `saved_tesla`, …) are set by the
-  directors, not by the jump.
+- Menus / UMG — the save/load menu + HUD + pause menu code-behind
+  are in C++ since code sprints 11 / 13 (see
+  `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`); the
+  save-slot screens show the jump block reason, and the widget
+  layouts themselves are still a designer step. The Timeline
+  Sight visual effect is in C++ since code sprint 14
+  (`UEchoTimelineSightEffect`); flare / smoke visuals are in C++
+  since code sprint 14 too (`UEchoToolEffects` — the director's
+  flare / smoke logic is C++ from sprint 8).
+- The save converter writes a Python save directly from C++
+  since code sprint 13 (`UEchoSaveLoader::WritePythonSave`, via
+  the `FEchoSha256` implementation that sprint added — see
+  `Docs/cpp-pause-savewriter.md`).
+- Micro-ripples (`micro_ripple` in the Python) are in C++ since
+  code sprint 25: the anchor director's `ApplyMicroRipple` sets
+  the per-act flags (`warned_shopkeeper`, `saved_tesla`, …) — the
+  `travelled_<anchor>` flag is still set by the jump, and the
+  chapter directors call `ApplyMicroRipple` with the act.
 
 ## Open decisions (unchanged by this sprint)
 

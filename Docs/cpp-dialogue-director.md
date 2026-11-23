@@ -400,11 +400,14 @@ Check these first when UBT/UHT reports an error.
   lines in `VO_DEEP`), none recorded. `PlayVoLine` broadcasts
   the line id when no sound is assigned; the `VoLineSounds`
   map is empty by default.
-- The C++ quest / anchor / historic / trials directors. This
-  director plays ONE dialogue beat when level code asks for
-  it; it does not drive a chapter's beat order, and the other
-  directors' beats still complete through the Python
-  directors.
+- The C++ quest / anchor / historic / trials directors exist
+  now (code sprints 24–27 — see `Docs/cpp-quest-director.md`,
+  `Docs/cpp-anchor-director.md`,
+  `Docs/cpp-historic-director.md`,
+  `Docs/cpp-trials-director.md`). This director plays ONE
+  dialogue beat when level code asks for it; it does not drive
+  a chapter's beat order, and the other directors walk their
+  own beats and report through `OnBeatCompleted`.
 - The `M_SightOutline` material; the `P_Smoke` particle
   system; the `NS_Smoke` Niagara system; `M_EnemyFall`; the
   29 MRQ preset assets; the 4 LevelSequence assets; the

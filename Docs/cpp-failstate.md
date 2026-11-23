@@ -252,19 +252,29 @@ And a non-lethal takedown:
   `Docs/cpp-movement.md`): detection + code-driven vault
   interpolation over the ledge.
 - Tool effects on the director (ECHO-CODE-5 remainder) — flare
-  pulling a patrol, smoke dropping sight lines; the component
-  broadcasts `OnToolUsed`, the director does not listen yet.
-- Follow / escort / courier behaviours — still Python
-  (`patrols.py`).
-- Cinematics / set pieces / camera rails — still Python
-  directors.
-- Menus / UMG save-slot screens — still Python (`menus.py`).
-- Timeline Sight (hold-breath input), noise propagation,
-  cover/lean.
+  pulling a patrol, smoke dropping sight lines; done in code
+  sprint 8 (see `Docs/cpp-tools-companions.md`): the component
+  dispatches by tool id and the director applies the effect.
+- Follow / escort / courier behaviours — in C++ since code
+  sprint 8: `UEchoCompanionComponent` (see
+  `Docs/cpp-tools-companions.md`).
+- Cinematics / set pieces / camera rails — in C++ since code
+  sprint 10: the cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`).
+- Menus / UMG save-slot screens — the save/load menu + HUD +
+  pause menu code-behind are in C++ since code sprints 11 / 13
+  (see `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`);
+  the widget layouts themselves are still a designer step, and
+  `menus.py` still holds the 8-screen spec.
+- Timeline Sight (hold-breath input) — in C++ since code sprint
+  6 (input, movement slow, headache drain — see
+  `Docs/cpp-movement.md`). Noise propagation, cover/lean —
+  still not in C++.
 - The incapacitated fall-down pose / ragdoll — in C++ since code
   sprint 15: `SetIncapacitated` ragdolls the mesh when it has a
   physics asset, pitches it flat by code when it does not (see
   `Docs/cpp-polish-sprint15.md`). A proper fall animation /
   montage is still a laptop step.
-- A beat-level time-travel gate (ECHO-CODE-3) — chapter
-  granularity only, in `ATimeTravelManager`.
+- A beat-level time-travel gate (ECHO-CODE-3) — done in code
+  sprint 7: the manager gates on `CompletedBeats`, not chapters
+  (see `Docs/cpp-timetravel.md`).

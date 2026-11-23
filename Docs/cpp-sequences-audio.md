@@ -226,8 +226,10 @@ still laptop steps; the director never spawns destruction or plays VO).
 - **NS_Smoke** (the Niagara smoke system), **M_EnemyFall** (the fall
   montage), and the 29 **MRQ_\<SequenceId\>_1080p_Draft** preset assets —
   the assets sprint 16 named.
-- Chaos destruction geometry, BP_Convoy / BP_RamCar and the helicopter
-  mesh — still laptop steps from `Docs/cpp-cinematics.md`.
+- Chaos destruction geometry, BP_Convoy / BP_RamCar and the
+  helicopter mesh — in C++ since code sprint 18 (see
+  `Docs/cpp-destruction-vehicles.md`); the geometry-collection
+  assets and the meshes themselves are still laptop steps.
 
 ## 6. Lines to check first on compile
 

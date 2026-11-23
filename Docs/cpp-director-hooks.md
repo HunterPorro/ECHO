@@ -171,9 +171,11 @@ that mirror is unchanged.
 
 ### The wiring (C++)
 
-There is no C++ dialogue director yet — the choice list itself
-still lives in the Python directors — so the C++ surface is the
-per-option check the future dialogue widget reads:
+The C++ dialogue director exists since code sprint 23
+(`AEchoDialogueDirector` — see `Docs/cpp-dialogue-director.md`);
+the choice list itself lives in the Python directors as the
+generated dialogue table — so the C++ surface is the per-option
+check the dialogue widget reads:
 
 - `UEchoSaveGame::GetTrustGateThreshold(BeatId, ChoiceTag)`
   (static): the threshold from the table above, or 0 when the
@@ -359,14 +361,19 @@ Check these first when UBT/UHT reports an error.
   helicopter meshes; the four tool `.ogg` files; the
   `M_ECHO_Mix` SoundMix asset; `M_RippleTear`;
   `NS_RotorWash`.
-- No C++ dialogue director: the choice list still lives in
-  the Python directors (`dialogue.py DIALOGUE`). The C++ side
-  only answers "is this option offered at this save's trust?"
-- No C++ beat directors that call `OnBeatCompleted` yet: the
-  hook exists and the encounter director does not call it.
-  Until a director reports beats through it, C++ autosaves
-  only fire when something calls `TriggerAutosaveForBeat` or
-  `OnBeatCompleted` directly (e.g. from Blueprint).
+- The C++ dialogue director exists since code sprint 23
+  (`AEchoDialogueDirector` — see
+  `Docs/cpp-dialogue-director.md`): it owns the sessions and
+  reports through `OnBeatCompleted`, and the choice list lives
+  in the Python directors (`dialogue.py DIALOGUE`) as the
+  generated dialogue table. The C++ side also answers "is this
+  option offered at this save's trust?"
+- The C++ beat directors call `OnBeatCompleted` now: quest /
+  historic / trials / anchor-chapter / hub / intro / campaign
+  (the seven forwards in the game mode, code sprints 22–32) —
+  so their beats complete (and autosave) through
+  `OnBeatCompleted`, not through the Python `complete_beat` +
+  `save_shared` path.
 - The Python autosave firing (`save_shared`) is editor-only:
   it needs the editor's Saved dir, so it cannot be exercised
   by the offline validators — the firing is covered by the

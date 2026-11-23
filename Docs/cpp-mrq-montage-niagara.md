@@ -199,9 +199,12 @@ Blueprint child, field `ToolEffects → SmokeNiagaraSystem`):
   `.ogg` files are still to-pull.
 - Playing the 4 referenced sequences (ULevelSequencePlayer
   wiring), music / lighting / sound wiring for the broadcast
-  hooks, Chaos destruction geometry, BP_Convoy / BP_RamCar
-  and the helicopter mesh — still laptop steps from
-  `Docs/cpp-cinematics.md`.
+  hooks — in C++ since code sprint 17 (see
+  `Docs/cpp-sequences-audio.md`). Chaos destruction geometry,
+  BP_Convoy / BP_RamCar and the helicopter mesh — in C++ since
+  code sprint 18 (see `Docs/cpp-destruction-vehicles.md`); the
+  geometry-collection assets and the meshes themselves are still
+  laptop steps.
 
 ## 7. Lines to check first on compile
 

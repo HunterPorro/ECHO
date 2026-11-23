@@ -217,19 +217,29 @@ Check these first when UBT/UHT reports an error.
 ## What is NOT in C++ yet
 
 - Tool effects on the encounter director (flare / smoke) —
-  the ECHO-CODE-5 remainder.
-- Follow / escort / courier behaviours — still Python
-  (`patrols.py` Follow / Escort / CourierWalk).
-- Cinematics / set pieces, menus / UMG (including the save-slot
-  screens that would show the block reason), the Timeline Sight
-  visual effect (the HUD hook from sprint 6, unchanged).
+  done in code sprint 8 (ECHO-CODE-5 remainder — see
+  `Docs/cpp-tools-companions.md`); the flare / smoke visuals
+  are in C++ since code sprint 14 (`UEchoToolEffects`).
+- Follow / escort / courier behaviours — in C++ since code
+  sprint 8: `UEchoCompanionComponent` (see
+  `Docs/cpp-tools-companions.md`).
+- Cinematics / set pieces — in C++ since code sprint 10: the
+  cinematic + set-piece directors (see `Docs/cpp-cinematics.md`).
+  Menus / UMG — the save/load menu + HUD + pause menu code-behind
+  are in C++ since code sprints 11 / 13 (see
+  `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`); the
+  save-slot screens show the block reason, and the widget layouts
+  themselves are still a designer step. The Timeline Sight visual
+  effect is in C++ since code sprint 14 (`UEchoTimelineSightEffect`
+  — see `Docs/cpp-visuals-gameinstance.md`).
 - The field-rig jump itself (`time_travel.py` `jump`) is now C++
   (code sprint 9, ECHO-CODE-9): the anchor travel, the +30 jump
   headache, the blackout at 100, the paradox snap-back on fixed
   points — see `Docs/cpp-anchor-jump.md`.
-- The save converter does not write a Python save directly
-  from C++ (sprint 4 note: that needs a SHA-256 implementation
-  first) — unchanged.
+- The save converter writes a Python save directly from C++
+  since code sprint 13 (`UEchoSaveLoader::WritePythonSave` /
+  `WritePythonSaveToFile`, via the `FEchoSha256` implementation
+  that sprint added — see `Docs/cpp-pause-savewriter.md`).
 
 ## Open decisions (unchanged by this sprint)
 

@@ -5,10 +5,12 @@
 // economy scrip, and the human-readable slot label. The Python save
 // is JSON in the Saved dir; the C++ save is a USaveGame written with
 // UGameplayStatics::SaveGameToSlot. They describe the SAME campaign —
-// the field names and slot names are kept identical on purpose so a
-// future sprint can write a converter, but there is no converter yet
-// (see Docs/cpp-module.md): a Python JSON save does not load into
-// this class, and a C++ slot does not load into the Python directors.
+// the field names and slot names are kept identical on purpose, and
+// the converter between them is built (code sprint 4,
+// Docs/cpp-save-converter.md): UEchoSaveLoader loads / writes /
+// validates the UE JSON, save_convert.py converts a Python save to
+// UE JSON and back, and the game mode's SaveToSlot writes both
+// formats on every save.
 //
 // Slot contract (game_state.py SAVE_SLOTS / SLOT_FILENAMES):
 //   slot_1, slot_2, slot_3 — manual slots
@@ -42,7 +44,11 @@ public:
 	int32 SaveFileVersion = SaveVersion;
 
 	// Which slot this save lives in: "slot_1", "slot_2", "slot_3",
-	// "autosave", or "quick".
+	// "autosave", or "quick". Empty when the save has not been
+	// loaded from or saved to any slot yet — a fresh game
+	// (AEchoGameMode::CreateFreshSave leaves it unset,
+	// ECHO-CODE-33, so DeleteSaveSlot refuses nothing for a
+	// fresh game).
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
 	FString SlotName;
 
@@ -185,9 +191,11 @@ public:
 	// gets a real choice — the dialogue widget (WBP_DialogueChoice,
 	// still a designer step) asks per option and hides the ones
 	// this returns false for; it never hides the first option.
-	// There is no C++ dialogue director yet, so this is the
-	// surface the widget reads — the choice list itself still
-	// lives in the Python directors (dialogue.py DIALOGUE).
+	// The C++ dialogue director (AEchoDialogueDirector, code
+	// sprint 23) owns the sessions; these are still the surface
+	// the dialogue widget reads per option — the choice list
+	// itself lives in the Python directors (dialogue.py
+	// DIALOGUE) as the generated dialogue table.
 
 	// The minimum FAR trust to offer (BeatId, ChoiceTag), or 0
 	// when the option is not gated. The table is copied verbatim

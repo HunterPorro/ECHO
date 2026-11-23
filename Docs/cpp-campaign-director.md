@@ -13,8 +13,11 @@ time-travel manager does that).
 
 Status: written and validator-checked, **NOT compiled** — no Unreal toolchain on this VM, so no C++ in this module has ever been
 compiled anywhere. First compile happens on Hunter's laptop (see
-§5). After this sprint the module is 59 headers / 59 sources, 112
-local commits (111 + this sprint).
+§5). After this sprint the module is 61 headers / 61 sources, 114
+local commits — corrected in code sprint 33 (ECHO-CODE-33): the
+59 / 59 / 112 pin was this sprint's own count at the time, and
+the intro director (sprint 32) plus the save delete (sprint 33)
+have landed since.
 
 The campaign is the walk `campaign_walk.py` `CAMPAIGN_BEATS`
 defines: 214 beats from P01 ("Red Carpet") to JE.9, ending
@@ -299,7 +302,7 @@ lens; a flag-free save ends The Witness (`quiet_return`).
 
 | Owner | Chapters | Director | What it owns |
 | --- | --- | --- | --- |
-| Intro | P, 1–5 | (none yet) | The campaign director names the owner so level code knows; it never walks the beats itself. No C++ intro director exists yet. |
+| Intro | P, 1–5 | Intro director (sprint 32) | The campaign director names the owner so level code knows; it never walks the beats itself. The intro director (`AEchoIntroDirector`, `Docs/cpp-intro-director.md`) walks ch. P–5 and hands to Trial 1 at S04. |
 | Trials | 6, 6b, 6c, T4, T5, T6, T7 | Trials director (sprint 27) | Beat-walking, fail retries at +5 headache, live trial progress, its own completion flag, the detour handoffs' state moves (at the shift beats). |
 | Hub | 7–19, E | Hub director (sprint 30) | Beat-walking, choices, beat effects, the Rivers interludes, the earned ending lenses. |
 
@@ -557,11 +560,11 @@ easiest to get wrong:
   name, beat text ("Beat N of 214 — <name>"), stage text
   (objective), completed / 214 counts, percent, and all seven
   events.
-- The C++ intro director — ch. P–5 have an owner (`Intro`) and a
-  place in the order, but no chapter director walks their beats
-  yet. The campaign director names them; level code drives them
-  through the game mode's `OnBeatCompleted` forward until one
-  exists.
+- The C++ intro director — built in code sprint 32
+  (`AEchoIntroDirector`, `Docs/cpp-intro-director.md`): ch. P–5
+  have an owner (`Intro`), a place in the order, and a chapter
+  director that walks their beats and hands to Trial 1 at S04.
+  The campaign director still never walks a beat itself.
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded.
 - `M_SightOutline`, `P_Smoke`, `NS_Smoke`, `M_EnemyFall`, the 29

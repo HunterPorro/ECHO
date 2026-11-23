@@ -92,6 +92,25 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	bool QuickLoad(int32 UserIndex = 0);
 
+	// Delete a save slot, both formats (ECHO-CODE-33): the
+	// USaveGame slot (UGameplayStatics::DeleteGameInSlot) AND
+	// the JSON sidecar in the Saved dir (UEchoSaveLoader::
+	// DeleteFile), plus the sidecar's .bak / .bak1 / .bak2
+	// backups when a Python-written slot left them. A slot
+	// that never existed counts as deleted in both formats,
+	// so deleting an empty slot succeeds. Two refusals: an
+	// unknown slot name (never delete a made-up slot), and the
+	// slot CurrentSave was loaded from or last saved to
+	// (CurrentSave->SlotName — a fresh game has an empty
+	// SlotName, so it refuses nothing). Deleting the loaded
+	// slot would strand the session with no file to autosave
+	// back to; load or save to another slot first. The save
+	// menu calls this and refreshes its list afterwards.
+	// Returns false on any refusal or when either format
+	// survives the delete.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool DeleteSaveSlot(const FString& SlotName, int32 UserIndex = 0);
+
 	// Accrue this session's elapsed playtime into CurrentSave
 	// (ECHO-CODE-21): the real time since the session clock
 	// started (or was last recorded), added through

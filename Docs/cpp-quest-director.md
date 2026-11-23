@@ -423,15 +423,16 @@ Check these first when UBT/UHT reports an error.
   widget binds to those. No widget exists yet to show them.
 - The VO audio files — 263 beats / 527 lines scripted, none
   recorded (unchanged).
-- The C++ anchor / historic / trials directors. This director
-  owns the quest CHAINS (including the historic chains' beat
-  order and completion flags) — it does not drive a chapter's
-  beat order, and the anchor / historic / trials beats
-  themselves still complete through the Python directors.
-  A historic quest's beats are completed by level code calling
-  `AdvanceStage` (or by another director reporting them) —
-  there is no historic chapter director in C++ yet to walk
-  H1B.1→H1B.8 on its own.
+- The C++ anchor / historic / trials directors exist now
+  (code sprints 25–27 — see `Docs/cpp-anchor-director.md`,
+  `Docs/cpp-historic-director.md`,
+  `Docs/cpp-trials-director.md`): this director owns the quest
+  CHAINS (including the historic chains' beat order and
+  completion flags), and the anchor / historic / trials beats
+  themselves are walked by their own chapter directors in C++,
+  reporting through `OnBeatCompleted`. A historic quest's beats
+  are still completable by level code calling `AdvanceStage`
+  (or by another director reporting them).
 - The quest journal viewer (the `menus.py` journal: Echoes /
   Ledger / journals / conversations / Erased) — the save
   already carries `QuestsDone` and `ErasedLog` for it, but no

@@ -502,14 +502,21 @@ has no include cycle — see §1.1).
   helicopter meshes; the four tool `.ogg` files; the
   `M_ECHO_Mix` SoundMix asset; `M_RippleTear`;
   `NS_RotorWash`.
-- No C++ dialogue director: the choice list still lives in the
-  Python directors (`dialogue.py DIALOGUE`). The C++ side only
-  answers "is this option offered at this save's trust?"
-- No C++ beat directors beyond the four wired here: the quest /
-  anchor / historic / trials directors are still Python-only, so
-  their beats still complete (and autosave) through the Python
-  `complete_beat` + `save_shared` path, not through
-  `OnBeatCompleted`.
+- The C++ dialogue director exists since code sprint 23
+  (`AEchoDialogueDirector` — see
+  `Docs/cpp-dialogue-director.md`): it owns the sessions and
+  reports through `OnBeatCompleted`, and the choice list lives
+  in the Python directors (`dialogue.py DIALOGUE`) as the
+  generated dialogue table. The C++ side also answers "is this
+  option offered at this save's trust?"
+- The C++ beat directors beyond the four wired here exist now:
+  the quest / anchor / historic / trials directors (code
+  sprints 24–27 — see `Docs/cpp-quest-director.md`,
+  `Docs/cpp-anchor-director.md`,
+  `Docs/cpp-historic-director.md`,
+  `Docs/cpp-trials-director.md`), so their beats complete (and
+  autosave) through `OnBeatCompleted`, not through the Python
+  `complete_beat` + `save_shared` path.
 
 ## 6. First-compile steps for the laptop
 

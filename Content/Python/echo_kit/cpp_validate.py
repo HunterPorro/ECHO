@@ -136,6 +136,18 @@ What it checks:
      forwards), and consolidates a fresh ranked 12-item
      first-compile list superseding audit 2's; Docs/
      cpp-compile-readiness-3.md documents the audit.
+ 20. (Code sprint 33) Save-slot delete (ECHO-CODE-33): the
+     Python delete_slot (the slot file + its .bak / .bak1 / .bak2
+     backup chain, the unknown-slot ValueError, the loaded-slot
+     refusal) and the C++ DeleteSaveSlot (the USaveGame slot +
+     the JSON sidecar, same backup chain) with the loaded-slot
+     refusal on CurrentSave->SlotName, the save menu's DeleteSlot
+     + OnSlotDeleted with the list refresh after a delete, the
+     fresh-game SlotName change (CreateFreshSave leaves it
+     empty), and the stale-doc sweep (the campaign doc's intro
+     pin and 59 / 59 / 112 counts, and every other sprint doc's
+     "not yet in C++" line a later sprint has since built);
+     Docs/cpp-save-delete.md documents the piece.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -9907,6 +9919,246 @@ def validate_intro_director_classes():
               "TODO (ECHO-CODE-32)")
 
 
+def validate_save_delete_classes():
+    """Code sprint 33: save-slot delete (ECHO-CODE-33).
+
+    Checks the Python delete (game_state.delete_slot: the slot
+    file + its .bak / .bak1 / .bak2 backup chain, the unknown-slot
+    ValueError, the loaded-slot refusal, the (ok, message) tuple;
+    the menus.py delegate), the C++ delete (UEchoSaveLoader::
+    DeleteFile, AEchoGameMode::DeleteSaveSlot with the dual-format
+    rule and both refusals, UEchoSaveMenu::DeleteSlot +
+    OnSlotDeleted with the list refresh after a delete), the
+    fresh-game SlotName change (CreateFreshSave leaves SlotName
+    empty, so a fresh game refuses no delete), the two stale
+    comments fixed in EchoSaveGame.h (the converter exists since
+    sprint 4, the dialogue director since sprint 23), the touched
+    files against the global pairing / own-header-first /
+    absolute-path / TODO-ticket checks, and the doc. Plus a test
+    hook: the delete runs live in a temp dir on a real save —
+    deleting a slot removes both the file and its backup and the
+    menu reads it as empty, deleting the loaded slot is refused
+    and the file survives, an unknown slot raises, and deleting
+    an empty slot succeeds. It also checks the ticket is closed:
+    no TODO (ECHO-CODE-33) may remain in Source or in the new
+    doc.
+    """
+    import tempfile
+
+    loader_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveLoader.h")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveLoader.cpp")
+    game_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    game_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    menu_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveMenu.h")
+    menu_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveMenu.cpp")
+    save_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveGame.h")
+    gs_path = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit",
+                           "game_state.py")
+    menus_path = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit",
+                              "menus.py")
+
+    for path in (loader_h, loader_cpp, game_h, game_cpp, menu_h,
+                 menu_cpp, save_h, gs_path, menus_path):
+        check(os.path.exists(path), "missing save-delete file %s" % path)
+
+    # The touched files against the global checks (which also
+    # cover them repo-wide): every .h has a matching .cpp, every
+    # .cpp includes its own header first, no hard-coded absolute
+    # path, no ticket-less TODO.
+    for header, source in ((loader_h, loader_cpp),
+                           (game_h, game_cpp), (menu_h, menu_cpp)):
+        check(os.path.exists(source),
+              "%s must have a matching .cpp" % os.path.basename(header))
+        if os.path.exists(source):
+            text = read_text(source)
+            check('#include "%s"' % os.path.basename(header) in text,
+                  "%s must include its own header first"
+                  % os.path.basename(source))
+            check(not ABSOLUTE_PATH_RE.search(text),
+                  "%s must not hard-code an absolute path"
+                  % os.path.basename(source))
+            check(not TODO_RE.search(text),
+                  "%s must not carry a ticket-less TODO"
+                  % os.path.basename(source))
+        if os.path.exists(header):
+            htext = read_text(header)
+            check(not ABSOLUTE_PATH_RE.search(htext),
+                  "%s must not hard-code an absolute path"
+                  % os.path.basename(header))
+            check(not TODO_RE.search(htext),
+                  "%s must not carry a ticket-less TODO"
+                  % os.path.basename(header))
+
+    # The Python delete: game_state.delete_slot + the menus
+    # delegate, the slot contract unchanged.
+    if os.path.exists(gs_path):
+        text = read_text(gs_path)
+        check("def delete_slot(slot, directory, loaded_slot=None):" in text,
+              "game_state.py must define delete_slot(slot, directory, loaded_slot=None)")
+        for name in ("SAVE_SLOTS", "SLOT_FILENAMES", "slot_path",
+                     "save_to_slot", "load_from_slot"):
+            check(name in text,
+                  "game_state.py must still carry %s" % name)
+        check('".bak"' in text and '".bak1"' in text and '".bak2"' in text,
+              "game_state.py delete_slot must remove the .bak / .bak1 / .bak2 chain")
+        check("is currently loaded" in text,
+              "game_state.py delete_slot must refuse the loaded slot")
+        check("no save directory" in text,
+              "game_state.py delete_slot must refuse a missing save directory")
+    if os.path.exists(menus_path):
+        text = read_text(menus_path)
+        check("def delete_slot(slot, directory, loaded_slot=None):" in text,
+              "menus.py must delegate delete_slot(slot, directory, loaded_slot=None)")
+        check("GS.delete_slot(slot, directory, loaded_slot)" in text,
+              "menus.py delete_slot must delegate to game_state")
+
+    # The loader: DeleteFile, one file, gone afterwards counts.
+    if os.path.exists(loader_h):
+        text = read_text(loader_h)
+        check("static bool DeleteFile(const FString& FilePath);" in text,
+              "EchoSaveLoader.h must declare DeleteFile")
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check('#include "EchoSaveLoader.h"' in text,
+              "EchoSaveLoader.cpp must include its own header first")
+        check('#include "HAL/FileManager.h"' in text,
+              "EchoSaveLoader.cpp must include HAL/FileManager.h for IFileManager")
+        check("bool UEchoSaveLoader::DeleteFile" in text,
+              "EchoSaveLoader.cpp must implement DeleteFile")
+        check("FileManager.Delete(*FilePath)" in text,
+              "EchoSaveLoader.cpp DeleteFile must delete through IFileManager")
+        check("FileManager.FileExists(*FilePath)" in text,
+              "EchoSaveLoader.cpp DeleteFile must treat a missing file as gone")
+
+    # The game mode: DeleteSaveSlot, the dual-format rule, both
+    # refusals, and the fresh-game SlotName change.
+    if os.path.exists(game_h):
+        text = read_text(game_h)
+        check("bool DeleteSaveSlot(const FString& SlotName, int32 UserIndex = 0);" in text,
+              "EchoGameMode.h must declare DeleteSaveSlot")
+    if os.path.exists(game_cpp):
+        text = read_text(game_cpp)
+        check("bool AEchoGameMode::DeleteSaveSlot" in text,
+              "EchoGameMode.cpp must implement DeleteSaveSlot")
+        check("IsValidSlotName(SlotName)" in text,
+              "EchoGameMode.cpp DeleteSaveSlot must refuse an unknown slot name")
+        check("CurrentSave->SlotName == SlotName" in text,
+              "EchoGameMode.cpp DeleteSaveSlot must refuse the loaded slot")
+        check("UGameplayStatics::DeleteGameInSlot(SlotName, UserIndex)" in text,
+              "EchoGameMode.cpp DeleteSaveSlot must delete the USaveGame slot")
+        check("UGameplayStatics::DoesSaveGameExist(SlotName, UserIndex)" in text,
+              "EchoGameMode.cpp DeleteSaveSlot must verify the USaveGame slot is gone")
+        check("UEchoSaveLoader::DeleteFile(SidecarPath + Suffix)" in text,
+              "EchoGameMode.cpp DeleteSaveSlot must delete the JSON sidecar through DeleteFile")
+        for suffix in ('""', '".bak"', '".bak1"', '".bak2"'):
+            check("TEXT(%s)" % suffix in text,
+                  "EchoGameMode.cpp DeleteSaveSlot must delete the sidecar + %s backup" % suffix)
+        check("FreshSave->SlotName = DefaultSaveSlot" not in text,
+              "EchoGameMode.cpp CreateFreshSave must no longer default SlotName to DefaultSaveSlot")
+        check("SlotName stays EMPTY" in text,
+              "EchoGameMode.cpp must document that a fresh save leaves SlotName empty")
+
+    # The save game header: the empty-SlotName meaning, and the
+    # two stale comments fixed.
+    if os.path.exists(save_h):
+        text = read_text(save_h)
+        check("Empty when the save has not been" in text,
+              "EchoSaveGame.h must document the empty-SlotName meaning")
+        check("there is no converter yet" not in text,
+              "EchoSaveGame.h must no longer claim there is no converter")
+        check("There is no C++ dialogue director yet" not in text,
+              "EchoSaveGame.h must no longer claim there is no C++ dialogue director")
+        check("code sprint 4" in text and "code sprint 23" in text,
+              "EchoSaveGame.h must name the sprints that built the converter and the dialogue director")
+
+    # The save menu: DeleteSlot + OnSlotDeleted, list refreshed.
+    if os.path.exists(menu_h):
+        text = read_text(menu_h)
+        check("bool DeleteSlot(const FString& SlotName, int32 UserIndex = 0);" in text,
+              "EchoSaveMenu.h must declare DeleteSlot")
+        check("void OnSlotDeleted(const FString& SlotName, bool bSuccess);" in text,
+              "EchoSaveMenu.h must declare the OnSlotDeleted widget event")
+        check("deleting a slot is OWNED here since code sprint 33" in text,
+              "EchoSaveMenu.h must no longer disown deleting a slot")
+    if os.path.exists(menu_cpp):
+        text = read_text(menu_cpp)
+        check("bool UEchoSaveMenu::DeleteSlot" in text,
+              "EchoSaveMenu.cpp must implement DeleteSlot")
+        check("GameMode->DeleteSaveSlot(SlotName, UserIndex)" in text,
+              "EchoSaveMenu.cpp DeleteSlot must forward to the game mode")
+        check("RefreshSlotList();" in text and "OnSlotDeleted(SlotName, bDeleted);" in text,
+              "EchoSaveMenu.cpp DeleteSlot must refresh the list and fire OnSlotDeleted")
+
+    # Test hook: the delete runs live in a temp dir on a real
+    # save — both formats of the rule that the C++ mirrors.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import game_state as _gs
+        from echo_kit import menus as _menus
+        with tempfile.TemporaryDirectory() as tmpdir:
+            gs = _gs.GameState()
+            check(_gs.save_to_slot(gs, "slot_1", tmpdir) is not None,
+                  "delete hook: save_to_slot must write slot_1")
+            check(_gs.save_to_slot(gs, "slot_1", tmpdir) is not None,
+                  "delete hook: a second save_to_slot must write slot_1 again")
+            slot_file = _gs.slot_path("slot_1", tmpdir)
+            check(os.path.exists(slot_file + ".bak"),
+                  "delete hook: the second write must have rotated a .bak in")
+            ok, msg = _gs.delete_slot("slot_1", tmpdir)
+            check(ok, "delete hook: deleting slot_1 must succeed, got %r" % (msg,))
+            check(not os.path.exists(slot_file) and not os.path.exists(slot_file + ".bak"),
+                  "delete hook: deleting slot_1 must remove the file and its .bak")
+            check(_gs.slot_summary_file("slot_1", tmpdir) is None,
+                  "delete hook: the menu must read a deleted slot as empty")
+            ok, _msg = _gs.delete_slot("slot_1", tmpdir)
+            check(ok, "delete hook: deleting an empty slot must succeed")
+            check(_gs.save_to_slot(gs, "slot_1", tmpdir) is not None,
+                  "delete hook: re-saving slot_1 must work after a delete")
+            ok, msg = _gs.delete_slot("slot_1", tmpdir, loaded_slot="slot_1")
+            check(not ok and "currently loaded" in msg,
+                  "delete hook: deleting the loaded slot must be refused, got (%r, %r)" % (ok, msg))
+            check(os.path.exists(slot_file),
+                  "delete hook: a refused delete must leave the file in place")
+            try:
+                _gs.delete_slot("slot_9", tmpdir)
+                check(False, "delete hook: an unknown slot must raise ValueError")
+            except ValueError:
+                pass
+            ok, msg = _menus.delete_slot("slot_1", tmpdir, loaded_slot="slot_2")
+            check(ok, "delete hook: the menus.py delegate must delete, got %r" % (msg,))
+    except Exception as exc:
+        check(False, "could not run the delete test hook: %s" % exc)
+
+    # The doc: what it owns, the dual-format rule, the refusal,
+    # and the NOT-yet list.
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-save-delete.md")
+    check(os.path.exists(doc), "missing Docs/cpp-save-delete.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-33", "DeleteSlot", "DeleteSaveSlot",
+                     "DeleteFile", "OnSlotDeleted", "dual-format",
+                     "CurrentSave", "NOT compiled", "WBP_SaveMenu",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "114", "61 headers / 61 sources"):
+            check(name in text,
+                  "Docs/cpp-save-delete.md must document %s" % name)
+
+    # The ticket is closed: no TODO (ECHO-CODE-33) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-33)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-33)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-33)" not in read_text(doc),
+              "cpp-save-delete.md must not still carry TODO (ECHO-CODE-33)")
+
+
 def validate_compile_readiness_audit3_classes():
     """Code sprint 29: the third full-module compile-readiness
     audit (ECHO-CODE-29).
@@ -10172,6 +10424,7 @@ def main():
     validate_hub_director_classes()
     validate_campaign_director_classes()
     validate_intro_director_classes()
+    validate_save_delete_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

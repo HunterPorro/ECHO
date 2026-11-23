@@ -225,6 +225,32 @@ bool UEchoSaveMenu::SaveSlot(const FString& SlotName, int32 UserIndex)
 	return bSaved;
 }
 
+bool UEchoSaveMenu::DeleteSlot(const FString& SlotName, int32 UserIndex)
+{
+	if (!UEchoSaveLoader::IsValidSlotName(SlotName))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UEchoSaveMenu: unknown save slot '%s' — the menu never deletes a made-up slot."), *SlotName);
+		OnSlotDeleted(SlotName, false);
+		return false;
+	}
+
+	AEchoGameMode* GameMode = ResolveGameMode();
+	if (!GameMode)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UEchoSaveMenu: no game mode in this world — cannot delete slot '%s'."), *SlotName);
+		OnSlotDeleted(SlotName, false);
+		return false;
+	}
+
+	// DeleteSaveSlot owns the dual-format delete and both
+	// refusals (unknown slot, loaded slot). Refresh afterwards
+	// so the row reads "Empty slot" at once.
+	const bool bDeleted = GameMode->DeleteSaveSlot(SlotName, UserIndex);
+	RefreshSlotList();
+	OnSlotDeleted(SlotName, bDeleted);
+	return bDeleted;
+}
+
 AEchoGameMode* UEchoSaveMenu::ResolveGameMode() const
 {
 	UWorld* World = GetWorld();

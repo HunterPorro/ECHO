@@ -303,12 +303,20 @@ anything else if the first build fails:
   remainder — see `Docs/cpp-tools-companions.md`): the
   component dispatches by tool id and the director applies
   the effect.
-- Cinematics / set pieces / camera rails — still Python directors.
-- Menus / UMG save-slot screens — still Python (`menus.py`).
-- Timeline Sight (hold-breath input), noise propagation beyond
-  the director's discrete events, cover/lean.
-- The Python JSON save <-> C++ USaveGame converter
-  (TODO (ECHO-CODE-4)).
+- Cinematics / set pieces / camera rails — in C++ since code
+  sprint 10: the cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`).
+- Menus / UMG save-slot screens — the save/load menu + HUD +
+  pause menu code-behind are in C++ since code sprints 11 / 13
+  (see `Docs/cpp-hud-menus.md`, `Docs/cpp-pause-savewriter.md`);
+  the widget layouts themselves are still a designer step, and
+  `menus.py` still holds the 8-screen spec.
+- Timeline Sight (hold-breath input) — in C++ since code sprint
+  6 (input, movement slow, headache drain — see
+  `Docs/cpp-movement.md`). Noise propagation beyond the
+  director's discrete events, cover/lean — still not in C++.
+- The Python JSON save <-> C++ USaveGame converter — done in
+  code sprint 4 (see `Docs/cpp-save-converter.md`).
 - The full mantle vault is done in code sprint 6 (see
   `Docs/cpp-movement.md`): detection + code-driven vault
   interpolation over the ledge.

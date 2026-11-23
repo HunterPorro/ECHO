@@ -369,6 +369,12 @@ def load_from_slot(slot, directory):
     return GS.load_from_slot(slot, directory)
 
 
+def delete_slot(slot, directory, loaded_slot=None):
+    """Delete a save slot: the slot file and its backup chain
+    (game_state is the arbiter)."""
+    return GS.delete_slot(slot, directory, loaded_slot)
+
+
 def quick_save(gs, directory):
     """Quick-save to the dedicated quick slot (game_state is the arbiter)."""
     return GS.quick_save(gs, directory)

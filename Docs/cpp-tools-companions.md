@@ -97,15 +97,20 @@ component — it never teleports.
 
 ## What is NOT yet in C++
 
-- Cinematics / set pieces (the spider and elevator encounter
-  kinds stay set-piece logic in the directors).
-- Menus / UMG (save-slot screens, the HUD that reads the
-  flashlight flag and the `OnRouteSpotted` broadcast).
+- Cinematics / set pieces — in C++ since code sprint 10: the
+  cinematic + set-piece directors (see
+  `Docs/cpp-cinematics.md`). The spider and elevator encounter
+  kinds are set-piece logic in the set-piece director.
+- Menus / UMG — the save/load menu + HUD code-behind are in C++
+  since code sprint 11 (see `Docs/cpp-hud-menus.md`); the HUD
+  reads the flashlight flag and the `OnRouteSpotted` broadcast.
+  The widget layouts themselves are still a designer step.
 - The Timeline Sight visual effect — in C++ since code sprint 14
   (`UEchoTimelineSightEffect` on the character: grade + focused
   interactable highlight + outline material hook).
-- The field-rig anchor jump (the time-travel manager gates
-  shifts; the rig itself is a director concern).
+- The field-rig anchor jump — in C++ since code sprint 9: the
+  time-travel manager's `JumpToAnchor` (see
+  `Docs/cpp-anchor-jump.md`).
 - Movement cancellation for a running lockpick — in C++ since code
   sprint 15: the combat component ticks while a hold runs and
   cancels on mantle / moved 25 cm / unfocused, with

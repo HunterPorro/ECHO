@@ -5,6 +5,7 @@
 #include "EchoSha256.h"
 #include "EchoTimelineTypes.h"
 #include "Dom/JsonObject.h"
+#include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
@@ -1137,6 +1138,23 @@ bool UEchoSaveLoader::SaveToFile(const UEchoSaveGame* Save, const FString& FileP
 		return false;
 	}
 	return FFileHelper::SaveStringToFile(JsonString, *FilePath);
+}
+
+bool UEchoSaveLoader::DeleteFile(const FString& FilePath)
+{
+	// Gone afterwards counts as deleted: a file that never
+	// existed is not a failure, so deleting an empty slot
+	// succeeds. An empty path is nothing to delete.
+	if (FilePath.IsEmpty())
+	{
+		return true;
+	}
+	IFileManager& FileManager = IFileManager::Get();
+	if (!FileManager.FileExists(*FilePath))
+	{
+		return true;
+	}
+	return FileManager.Delete(*FilePath);
 }
 
 bool UEchoSaveLoader::ValidateJsonString(const FString& JsonString, FString& OutError)

@@ -32,10 +32,13 @@
 //   - the widget layout itself (WBP_SaveMenu), the pause menu
 //     (the game mode's ShowSaveMenu pauses the game while this
 //     menu is open — that is the pause behaviour for this menu,
-//     not a separate pause screen), deleting a slot (not in the
-//     Python directors either — a slot is overwritten, never
-//     deleted), or the chapter-select / settings / journal screens
-//     (menus.py — still Python specs, not C++ yet).
+//     not a separate pause screen), or the chapter-select /
+//     settings / journal screens (menus.py — still Python specs,
+//     not C++ yet).
+//   - deleting a slot is OWNED here since code sprint 33
+//     (ECHO-CODE-33): DeleteSlot below, through the game mode's
+//     DeleteSaveSlot — both formats, with the loaded-slot
+//     refusal. See Docs/cpp-save-delete.md.
 
 #pragma once
 
@@ -170,6 +173,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	bool SaveSlot(const FString& SlotName, int32 UserIndex = 0);
 
+	// Delete a slot, both formats, through the game mode's
+	// DeleteSaveSlot (ECHO-CODE-33): the USaveGame slot AND
+	// the JSON sidecar (+ its .bak chain). Refuses an unknown
+	// slot name and the slot CurrentSave was loaded from or
+	// last saved to — the game mode owns both refusals, this
+	// only forwards the call and refreshes the list. A slot
+	// that never existed counts as deleted, so the row reads
+	// "Empty slot" at once. Returns false on any refusal or
+	// when either format survives the delete.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	bool DeleteSlot(const FString& SlotName, int32 UserIndex = 0);
+
 	// -- Widget events (the WBP_SaveMenu bindings) -----------------------
 	// Fired after the slot list is rebuilt (menu open, after a
 	// load, after a save). The widget rebuilds its rows from this.
@@ -183,6 +198,14 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|Save")
 	void OnSlotSaved(const FString& SlotName, bool bSuccess);
+
+	// Fired after a delete attempt, with the result. The widget
+	// shows the failure (a refused delete names the reason in
+	// the log — unknown slot, or the loaded slot); the list is
+	// already refreshed by then, so a success shows the row as
+	// "Empty slot" at once.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|Save")
+	void OnSlotDeleted(const FString& SlotName, bool bSuccess);
 
 protected:
 	// Build one row: empty when no file, corrupt (with the first

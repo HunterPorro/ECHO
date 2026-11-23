@@ -142,9 +142,15 @@ loaded** — the same rule as `game_state.py` `slot_summary_file` /
 - `SaveSlot(SlotName)`: calls the game mode's `SaveToSlot`, which
   persists the USaveGame slot **and** the JSON slot file (see §4),
   then refreshes the list. Fires `OnSlotSaved`.
+- `DeleteSlot(SlotName)`: calls the game mode's `DeleteSaveSlot`
+  (code sprint 33, ECHO-CODE-33 — see
+  `Docs/cpp-save-delete.md`), which deletes the USaveGame slot
+  **and** the JSON sidecar (+ its `.bak` chain), then refreshes
+  the list. Fires `OnSlotDeleted`. Refuses an unknown slot name
+  and the slot `CurrentSave` was loaded from or last saved to.
 - Unknown slot ids are refused with a log line — the menu never
-  loads from or saves to a made-up slot (the same rule as
-  `game_state.py` `slot_path`).
+  loads from, saves to, or deletes a made-up slot (the same rule
+  as `game_state.py` `slot_path`).
 
 ### Events the widget must bind
 
@@ -153,6 +159,7 @@ loaded** — the same rule as `game_state.py` `slot_summary_file` /
 | `OnSlotListRefreshed(Slots)` | After the list is rebuilt (menu open, after a load, after a save) — rebuild the rows from this |
 | `OnSlotLoaded(SlotName, bSuccess)` | After a load attempt — show the failure, or close the menu on success |
 | `OnSlotSaved(SlotName, bSuccess)` | After a save attempt |
+| `OnSlotDeleted(SlotName, bSuccess)` | After a delete attempt — show the failure (unknown slot, or the loaded slot), or rebuild the rows from the refreshed list on success |
 
 ## 4. The dual-format save (the decision this sprint makes)
 
@@ -230,14 +237,18 @@ stays paused. The dedicated pause menu now exists too (see
   director's `UEchoToolEffects` spawns the flare light and the
   smoke emitter from `ApplyFlare` / `ApplySmoke`. Still a designer
   step: the **P_Smoke** particle system.
-- **Level loading for anchor maps**: the anchor jump (sprint 9)
-  changes state, chapter, and headache, but no level is loaded by
-  the manager — travelling to an anchor map still needs the level
-  / streaming step.
-- **MRQ presets** (29 cinematic specs): the cinematic director
-  plays the camera moves, not the render presets.
-- **Deleting a slot**: not in the Python directors either — a slot
-  is overwritten, never deleted.
+- **Level loading for anchor maps**: built in code sprint 12 —
+  `UEchoLevelLoader` jumps + loads in one call (see
+  `Docs/cpp-levels-statemachines.md`); the game mode's
+  `TravelToAnchor` is the entry point.
+- **MRQ presets** (29 cinematic specs): built in code sprint 16
+  — `FEchoMRQData` + the cinematic director's `ApplyMRQPreset`
+  (see `Docs/cpp-mrq-montage-niagara.md`); the preset *assets*
+  themselves are still a laptop step.
+- **Deleting a slot**: built in code sprint 33 — the Python
+  `delete_slot` plus `AEchoGameMode::DeleteSaveSlot` /
+  `UEchoSaveMenu::DeleteSlot`, both formats, with the
+  loaded-slot refusal (see `Docs/cpp-save-delete.md`).
 
 ## 7. First-compile steps (Hunter's laptop)
 

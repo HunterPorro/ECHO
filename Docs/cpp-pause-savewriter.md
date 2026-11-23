@@ -331,25 +331,37 @@ needs its first compile on Hunter's laptop.
   editor, wiring buttons to these functions and binding the
   events. The pause menu's settings sliders need the layout to
   exist before they do anything visible.
-- **The Timeline Sight visual effect** (the sight is a
-  gameplay state + HUD indicator; the post-process / highlight
-  effect is not built).
-- **Flare / smoke visuals** (the tool effects are gameplay
-  rules in the encounter director; the light / particle effects
-  are not built).
-- **MRQ presets** (the 29 cinematic specs exist as data; the
-  Movie Render Queue presets are not built).
+- **The Timeline Sight visual effect** — in C++ since code
+  sprint 14 (`UEchoTimelineSightEffect`: grade + focused
+  interactable highlight + outline material hook — see
+  `Docs/cpp-visuals-gameinstance.md`). The `M_SightOutline`
+  material itself is still a designer step.
+- **Flare / smoke visuals** — in C++ since code sprint 14
+  (`UEchoToolEffects`: the flare light is spawned from code,
+  the smoke emitter from an assigned particle template — see
+  `Docs/cpp-visuals-gameinstance.md`). The `P_Smoke` /
+  `NS_Smoke` systems themselves are still laptop steps.
+- **MRQ presets** — in C++ since code sprint 16
+  (`FEchoMRQData` + the cinematic director's `ApplyMRQPreset`
+  — see `Docs/cpp-mrq-montage-niagara.md`); the 29 preset
+  assets are still laptop steps.
 - **A custom GameInstance subclass for the loader's
-  cross-level state.** `UEchoLevelLoader::PendingLoadMapName` /
-  `ReturnAnchorId` / `ReturnMapName` are still process-lifetime
-  statics (sprint 12's note) — a `UGameInstance` subclass would
-  own them properly and survive level transitions through the
-  engine instead of through statics. Same ticket as the level
-  loader's.
-- **Checksum verification on load** (see §5).
-- **Applying the volume settings to a real audio session**
-  (the values are stored and persisted; `audio.py` is still a
-  Python spec — see §2).
+  cross-level state** — in C++ since code sprint 14:
+  `UEchoGameInstance` owns `PendingLoadMapName` /
+  `ReturnAnchorId` / `ReturnMapName` (see
+  `Docs/cpp-visuals-gameinstance.md`); the loader reads them
+  through the game instance instead of process-lifetime
+  statics.
+- **Checksum verification on load** — in C++ since code sprint
+  14 (`VerifySaveChecksum` in the loader, via `FEchoSha256` —
+  see `Docs/cpp-visuals-gameinstance.md` §4).
+- **Applying the volume settings to a real audio session** —
+  in C++ since code sprint 17: the audio director reads the
+  game mode's `PlayerSettings` volumes (`GetMusicVolumeFactor`
+  / `GetSfxVolumeFactor` / `GetVoVolumeFactor` /
+  `GetAmbienceVolumeFactor`) and applies them to the music /
+  SFX / VO / ambience components (see
+  `Docs/cpp-sequences-audio.md`).
 
 ## 8. 12 lines least sure to compile
 

@@ -61,6 +61,16 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	static bool SaveToFile(const UEchoSaveGame* Save, const FString& FilePath);
 
+	// Delete one file (a slot's JSON sidecar, or one of its
+	// .bak backups — code sprint 33, ECHO-CODE-33). True when
+	// the file is gone afterwards: a file that never existed
+	// counts as gone, so deleting an empty slot succeeds. The
+	// game mode's DeleteSaveSlot is the caller that owns the
+	// dual-format rule; this only deletes the one path it is
+	// given, and never touches a USaveGame slot.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	static bool DeleteFile(const FString& FilePath);
+
 	// Structural validation of a UE JSON save string, mirroring
 	// save_convert.validate_ue_dict: version, slot, chapter, state,
 	// headache / playtime ranges, list and map types, dialogue and
