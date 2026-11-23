@@ -195,7 +195,31 @@ bool ATimeTravelManager::RequestTimelineShift(ETimelineState TargetState, FName 
 		LastErasedQuests.Num());
 
 	OnTimelineShifted.Broadcast(FromState, TargetState);
+
+	// The beat that triggered the shift is complete on the
+	// save too (ECHO-CODE-22): the game mode marks it and
+	// fires the autosave check for it. The director that
+	// called the shift already completed the beat through its
+	// own path, so this is a re-mark (a TSet add) plus the
+	// autosave trigger — the shift itself lands in the
+	// autosave slot when the source beat is a checkpoint
+	// (e.g. B12, J17.4). NAME_None when the caller gave no
+	// source beat: nothing to mark, and the shift still
+	// stands.
+	ReportBeatCompleted(SourceBeat);
 	return true;
+}
+
+void ATimeTravelManager::ReportBeatCompleted(FName BeatId)
+{
+	if (BeatId.IsNone())
+	{
+		return;
+	}
+	if (AEchoGameMode* GameMode = GetEchoGameMode())
+	{
+		GameMode->OnBeatCompleted(BeatId);
+	}
 }
 
 // -- Field-rig anchor jump (ECHO-CODE-9) -------------------------------

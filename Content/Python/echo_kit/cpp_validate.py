@@ -3829,6 +3829,175 @@ def validate_compile_readiness_audit():
               "TODO (ECHO-CODE-19)")
 
 
+def validate_beat_hook_audit2_classes():
+    """Code sprint 22: OnBeatCompleted wired into every C++ director
+    + the second full-module compile-readiness audit (ECHO-CODE-22).
+
+    Checks the wiring (each director's beat-completion path calls
+    the game mode's OnBeatCompleted through a null-guarded helper,
+    and the two deliberate non-reports), the ground truth behind
+    it (every beat id the wiring can report is a real Python
+    campaign beat; exactly 10 encounters have no checkpoint beat,
+    so the NAME_None guard matters), the audit doc (it pins the
+    current commit count and the 43/43 file counts, and carries
+    the fresh ranked 12-item first-compile list), and the
+    closed-ticket check (no TODO (ECHO-CODE-22) in Source or the
+    new doc). The pairing / own-header-first / TODO-ticket /
+    absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-beat-hook-audit2.md")
+    check(os.path.exists(doc), "missing beat-hook audit doc %s" % doc)
+
+    # The four wired directors: header, source, helper, call sites.
+    wired = (
+        ("EchoEncounterDirector", 3),   # MarkBeatComplete + 2 wave-clear branches
+        ("EchoCinematicDirector", 2),   # FinishSequence + SkipSequence
+        ("EchoSetPieceDirector", 1),    # FinishPiece
+        ("TimeTravelManager", 1),       # RequestTimelineShift on success
+    )
+    for base, call_sites in wired:
+        h_path = os.path.join(pub_dir, base + ".h")
+        cpp_path = os.path.join(priv_dir, base + ".cpp")
+        check(os.path.exists(h_path), "missing wired director header %s" % h_path)
+        check(os.path.exists(cpp_path), "missing wired director source %s" % cpp_path)
+        if not (os.path.exists(h_path) and os.path.exists(cpp_path)):
+            continue
+        h_text = read_text(h_path)
+        cpp_text = read_text(cpp_path)
+        check("ReportBeatCompleted(FName BeatId)" in h_text,
+              "%s.h must declare ReportBeatCompleted" % base)
+        check("ReportBeatCompleted(FName BeatId)" in cpp_text,
+              "%s.cpp must define ReportBeatCompleted" % base)
+        check("GameMode->OnBeatCompleted(BeatId)" in cpp_text,
+              "%s.cpp ReportBeatCompleted must call the game mode's "
+              "OnBeatCompleted" % base)
+        check("BeatId.IsNone()" in cpp_text,
+              "%s.cpp ReportBeatCompleted must guard NAME_None beats"
+              % base)
+        # Call sites + the definition: one ReportBeatCompleted(
+        # occurrence per call site, plus one for the definition.
+        found = len(re.findall(r"ReportBeatCompleted\(", cpp_text))
+        check(found == call_sites + 1,
+              "%s.cpp must call ReportBeatCompleted %d time(s) "
+              "(found %d occurrences including the definition)"
+              % (base, call_sites, found))
+
+    # The encounter director needs the game mode's declaration for
+    # the cast; the other three already included it.
+    enc_cpp = os.path.join(priv_dir, "EchoEncounterDirector.cpp")
+    if os.path.exists(enc_cpp):
+        check('#include "EchoGameMode.h"' in read_text(enc_cpp),
+              "EchoEncounterDirector.cpp must include EchoGameMode.h "
+              "for the ReportBeatCompleted cast")
+
+    # The two deliberate non-reports: a referenced sequence has no
+    # beat in the data, and an anchor jump completes no beat — so
+    # neither path may call ReportBeatCompleted.
+    cin_cpp = os.path.join(priv_dir, "EchoCinematicDirector.cpp")
+    if os.path.exists(cin_cpp):
+        cin_text = read_text(cin_cpp)
+        m = re.search(r"void AEchoCinematicDirector::HandleReferencedSequenceFinished\(\)"
+                      r"(.*?)\n\}\n", cin_text, re.S)
+        check(m is not None and "ReportBeatCompleted" not in m.group(1),
+              "HandleReferencedSequenceFinished must not report a "
+              "beat (referenced sequences have no Beat in the data)")
+    tt_cpp = os.path.join(priv_dir, "TimeTravelManager.cpp")
+    if os.path.exists(tt_cpp):
+        tt_text = read_text(tt_cpp)
+        m = re.search(r"bool ATimeTravelManager::JumpToAnchor\(FName AnchorId\)"
+                      r"(.*?)\n\}\n", tt_text, re.S)
+        check(m is not None and "ReportBeatCompleted" not in m.group(1),
+              "JumpToAnchor must not report a beat (time_travel.py "
+              "jump() completes none)")
+
+    # Test hook: every beat id the wiring can report is a real
+    # Python campaign beat (audit6.ALL_BEATS, 1,124 in data), and
+    # exactly 10 encounters have no checkpoint beat — the empty
+    # FName(TEXT("")) assignments the NAME_None guard covers.
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import audit6 as _A6
+        _beats = set(_A6.ALL_BEATS)
+        check(len(_beats) == 1124,
+              "beat hook: audit6.ALL_BEATS has %d beats, expected 1124"
+              % len(_beats))
+        _reported = []
+        _enc = read_text(os.path.join(priv_dir, "EchoEncounterData.cpp"))
+        _empty = len(re.findall(r'CheckpointBeat = FName\(TEXT\(""\)\)', _enc))
+        check(_empty == 10,
+              "beat hook: %d encounters have no checkpoint beat, "
+              "expected 10 (the NAME_None guard's reason)" % _empty)
+        for _path, _pat in (
+                ("EchoEncounterData.cpp",
+                 r'CheckpointBeat = FName\(TEXT\("([^"]+)"\)\)'),
+                ("EchoSetPieceData.cpp",
+                 r'Piece\.Beat = FName\(TEXT\("([^"]+)"\)\)'),
+                ("EchoCinematicData.cpp",
+                 r'Sequence\.Beat = FName\(TEXT\("([^"]+)"\)\)')):
+            _reported += re.findall(_pat, read_text(os.path.join(priv_dir, _path)))
+        _reported = [b for b in _reported if b]
+        check(len(_reported) == 62 + 16 + 29,
+              "beat hook: %d reportable beat ids in the C++ data, "
+              "expected 107 (62 encounter + 16 set-piece + 29 cinematic)"
+              % len(_reported))
+        _missing = sorted(set(_reported) - _beats)
+        check(not _missing,
+              "beat hook: C++ beat ids with no Python campaign beat: %s"
+              % _missing)
+    except ImportError as exc:
+        check(False, "beat hook: could not import audit6 for the "
+                     "ground-truth beat check (%s)" % exc)
+
+    # The audit doc pins the current tree: 103 total commits,
+    # 43 headers / 43 sources, and the fresh ranked 12-item list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for pin in ("103 total commits", "43 headers / 43 sources",
+                    "ECHO-CODE-22", "no Unreal toolchain on this VM"):
+            check(pin in text,
+                  "cpp-beat-hook-audit2.md must pin %s" % pin)
+        for item in ("FString(1,",
+                     "Payload->Values.Add",
+                     "SoundClassEffects",
+                     "TMap<FName, TObjectPtr",
+                     "PostProcessSettings",
+                     "CreateLevelSequencePlayer",
+                     "CheckpointBeats",
+                     "SessionPlaytimeStartSeconds",
+                     "RippleLabels",
+                     "PushSoundMixModifier",
+                     "FindMantleTarget",
+                     "Montage_Play"):
+            check(item in text,
+                  "cpp-beat-hook-audit2.md must cover %s in its "
+                  "first-compile list" % item)
+        for name in ("EchoEncounterDirector", "EchoCinematicDirector",
+                     "EchoSetPieceDirector", "TimeTravelManager"):
+            check(name in text,
+                  "cpp-beat-hook-audit2.md must cover %s" % name)
+
+    # The ticket is closed: no TODO (ECHO-CODE-22) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-22)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-22)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-22)" not in read_text(doc),
+              "cpp-beat-hook-audit2.md must not still carry "
+              "TODO (ECHO-CODE-22)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -3855,6 +4024,7 @@ def main():
     validate_compile_readiness_audit()
     validate_mix_ripple_rotor_classes()
     validate_director_hooks_classes()
+    validate_beat_hook_audit2_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

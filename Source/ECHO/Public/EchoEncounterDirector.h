@@ -427,6 +427,20 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	// Report a completed beat to the game mode (ECHO-CODE-22):
+	// the game mode's OnBeatCompleted marks the beat on the
+	// save and fires the autosave check for it. Null-guarded
+	// (the level may run the template game mode, or no game
+	// mode at all in a test harness) and NAME_None-guarded
+	// (the 10 oldest encounters have no checkpoint beat) —
+	// a failed autosave never fails the beat: OnBeatCompleted
+	// returns void and SaveToSlot's failure is a log, not an
+	// exception. The encounter's own state is already Cleared
+	// when this runs, so a report that somehow fires twice
+	// re-marks an already-complete beat (a TSet add) and
+	// re-writes the same autosave slot.
+	void ReportBeatCompleted(FName BeatId) const;
+
 	// Spawn one wave of enemies at the spec's cover points.
 	void SpawnWave(int32 WaveIndex);
 

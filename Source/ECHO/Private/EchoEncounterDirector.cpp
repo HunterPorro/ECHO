@@ -4,6 +4,7 @@
 #include "EchoCharacter.h"
 #include "EchoEncounterData.h"
 #include "EchoEnemy.h"
+#include "EchoGameMode.h"
 #include "EchoSetPieceDirector.h"
 #include "EchoToolEffects.h"
 #include "EngineUtils.h"
@@ -214,6 +215,29 @@ void AEchoEncounterDirector::MarkBeatComplete()
 	}
 	EncounterState = EEchoEncounterState::Cleared;
 	OnEncounterCleared.Broadcast(EncounterId);
+	// The beat is complete on the save too (ECHO-CODE-22): the
+	// game mode marks the checkpoint beat and fires the
+	// autosave check for it. Before this sprint the encounter
+	// only cleared its own state and a beat completed through
+	// the encounter director alone never autosaved.
+	ReportBeatCompleted(CurrentSpec.CheckpointBeat);
+}
+
+void AEchoEncounterDirector::ReportBeatCompleted(FName BeatId) const
+{
+	if (BeatId.IsNone())
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		GameMode->OnBeatCompleted(BeatId);
+	}
 }
 
 FEchoEncounterFairness AEchoEncounterDirector::GetFairness() const
@@ -891,6 +915,7 @@ void AEchoEncounterDirector::CheckWaveCleared()
 		// One agent, one wave: clearing it clears the encounter.
 		EncounterState = EEchoEncounterState::Cleared;
 		OnEncounterCleared.Broadcast(EncounterId);
+		ReportBeatCompleted(CurrentSpec.CheckpointBeat);
 		return;
 	}
 	if (ActiveWave + 1 < Waves.Num())
@@ -903,6 +928,7 @@ void AEchoEncounterDirector::CheckWaveCleared()
 	{
 		EncounterState = EEchoEncounterState::Cleared;
 		OnEncounterCleared.Broadcast(EncounterId);
+		ReportBeatCompleted(CurrentSpec.CheckpointBeat);
 	}
 }
 

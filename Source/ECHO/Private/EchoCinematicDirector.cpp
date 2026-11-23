@@ -291,6 +291,16 @@ void AEchoCinematicDirector::HandleReferencedSequenceFinished()
 	RestoreGameplay();
 	CinematicState = EEchoCinematicState::Finished;
 	OnCinematicFinished.Broadcast(FinishedId);
+	// No beat report here (ECHO-CODE-22): FEchoExistingSequence
+	// carries no Beat — cinematics.py EXISTING has no beat per
+	// sequence, only map / built_by / frames / note — so there
+	// is no beat to mark. The likely beats (P03 for the
+	// unveiling, B11 for the Trial 1 shift) are a designer
+	// decision, not data; marking a guessed beat could satisfy
+	// a shift gate early, so the director reports nothing
+	// rather than guessing. The level that plays a referenced
+	// sequence reports its own beat through the game mode's
+	// OnBeatCompleted when it knows which beat it is.
 }
 
 UEchoAudioDirector* AEchoCinematicDirector::FindAudioDirector() const
@@ -359,8 +369,20 @@ void AEchoCinematicDirector::SkipSequence()
 	// one the player is driving.
 	const FName SkippedId = bPlayingReferenced
 		? CurrentReferencedId : CurrentSpec.SequenceId;
+	// A skipped sequence still completes its beat (ECHO-CODE-22):
+	// the Python directors' skip() marks the beat complete and
+	// advances, so the C++ skip reports it too. A referenced
+	// sequence has no beat in the data (FEchoExistingSequence
+	// carries no Beat), so a skipped referenced sequence
+	// reports nothing — see HandleReferencedSequenceFinished.
+	// Captured before the restore, like SkippedId: the restore
+	// does not clear CurrentSpec today, but the beat belongs to
+	// the sequence that just played, not to whatever plays next.
+	const FName SkippedBeat = bPlayingReferenced
+		? NAME_None : CurrentSpec.Beat;
 	RestoreGameplay();
 	OnCinematicSkipped.Broadcast(SkippedId);
+	ReportBeatCompleted(SkippedBeat);
 }
 
 bool AEchoCinematicDirector::IsPlaying() const
@@ -519,7 +541,30 @@ void AEchoCinematicDirector::RestoreGameplay()
 void AEchoCinematicDirector::FinishSequence()
 {
 	const FName FinishedId = CurrentSpec.SequenceId;
+	// Captured before the restore, like FinishedId.
+	const FName FinishedBeat = CurrentSpec.Beat;
 	RestoreGameplay();
 	CinematicState = EEchoCinematicState::Finished;
 	OnCinematicFinished.Broadcast(FinishedId);
+	// The sequence's beat is complete on the save too
+	// (ECHO-CODE-22): the game mode marks it and fires the
+	// autosave check for it.
+	ReportBeatCompleted(FinishedBeat);
+}
+
+void AEchoCinematicDirector::ReportBeatCompleted(FName BeatId) const
+{
+	if (BeatId.IsNone())
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		GameMode->OnBeatCompleted(BeatId);
+	}
 }

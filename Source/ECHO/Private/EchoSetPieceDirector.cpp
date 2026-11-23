@@ -553,9 +553,37 @@ void AEchoSetPieceDirector::RestorePiece()
 void AEchoSetPieceDirector::FinishPiece()
 {
 	const FName FinishedId = CurrentSpec.PieceId;
+	// Captured before the restore, like FinishedId: the
+	// restore does not clear CurrentSpec today, but the beat
+	// belongs to the piece that just played, not to whatever
+	// plays next.
+	const FName FinishedBeat = CurrentSpec.Beat;
 	RestorePiece();
 	SetPieceState = EEchoSetPieceState::Finished;
 	OnSetPieceFinished.Broadcast(FinishedId);
+	// The piece's beat is complete on the save too
+	// (ECHO-CODE-22): the game mode marks it and fires the
+	// autosave check for it. Every one of the 16 pieces has a
+	// Beat in the generated table, so this always reports —
+	// the NAME_None guard is for a hand-built spec only.
+	ReportBeatCompleted(FinishedBeat);
+}
+
+void AEchoSetPieceDirector::ReportBeatCompleted(FName BeatId) const
+{
+	if (BeatId.IsNone())
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		GameMode->OnBeatCompleted(BeatId);
+	}
 }
 
 // ---------------------------------------------------------------- state machines

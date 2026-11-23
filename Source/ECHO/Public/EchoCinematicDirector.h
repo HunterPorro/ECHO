@@ -312,4 +312,13 @@ private:
 	// game mode (no audio director) — the music cue then simply
 	// does not play, and the sequence still plays.
 	UEchoAudioDirector* FindAudioDirector() const;
+
+	// Report a completed beat to the game mode (ECHO-CODE-22):
+	// the game mode's OnBeatCompleted marks the beat on the
+	// save and fires the autosave check for it. Null-guarded
+	// (the level may run the template game mode) and
+	// NAME_None-guarded (a referenced sequence has no beat in
+	// the data — see HandleReferencedSequenceFinished) — a
+	// failed autosave never fails the beat.
+	void ReportBeatCompleted(FName BeatId) const;
 };

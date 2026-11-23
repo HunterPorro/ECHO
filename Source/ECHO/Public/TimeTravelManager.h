@@ -314,4 +314,17 @@ protected:
 	TArray<FName> ErasedQuestsForShift(ETimelineState ToState) const;
 
 	AEchoGameMode* GetEchoGameMode() const;
+
+	// Report a completed beat to the game mode (ECHO-CODE-22):
+	// the game mode's OnBeatCompleted marks the beat on the
+	// save and fires the autosave check for it. Null-guarded
+	// (GetEchoGameMode is null with the template game mode)
+	// and NAME_None-guarded — a failed autosave never fails
+	// the shift. Only the shift reports: an anchor jump
+	// completes no beat (time_travel.py jump() only adds
+	// headache and a travelled_<anchor> flag), so JumpToAnchor
+	// deliberately reports nothing — the anchor chapter's
+	// arrival beat belongs to that chapter's director, which
+	// reports it through its own path.
+	void ReportBeatCompleted(FName BeatId);
 };

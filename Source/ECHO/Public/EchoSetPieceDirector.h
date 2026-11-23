@@ -449,6 +449,16 @@ private:
 	// then broadcast only, and the piece still plays.
 	UEchoAudioDirector* FindAudioDirector() const;
 
+	// Report a completed beat to the game mode (ECHO-CODE-22):
+	// the game mode's OnBeatCompleted marks the beat on the
+	// save and fires the autosave check for it. Null-guarded
+	// (the level may run the template game mode) and
+	// NAME_None-guarded — a failed autosave never fails the
+	// beat. A failed or stopped piece reports nothing: a fail
+	// resets the piece to its checkpoint, it does not complete
+	// the beat.
+	void ReportBeatCompleted(FName BeatId) const;
+
 	// A machine reset: when the reset machine's piece is the one
 	// playing, fail it (FailPiece with the spec's fail
 	// condition — the broadcast carries the checkpoint reset

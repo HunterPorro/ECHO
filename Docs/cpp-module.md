@@ -359,6 +359,21 @@ chapter gate is not met, and never rewrites a fixed point.
   is `OnBeatCompleted` / `TriggerAutosaveForBeat` on the
   21-beat checkpoint table),
   see `Docs/cpp-director-hooks.md`.
+- ECHO-CODE-22: (done in code sprint 22) the beat hook wired into
+  every C++ director (`ReportBeatCompleted` on the encounter,
+  cinematic, set-piece, and time-travel directors: each beat
+  completion path reports its beat to the game mode's
+  `OnBeatCompleted`, which marks the save and fires the autosave
+  check — null-guarded and NAME_None-guarded, so a failed
+  autosave never fails the beat; a referenced sequence and an
+  anchor jump deliberately report nothing, because the data
+  gives them no beat) plus the second full-module
+  compile-readiness audit (all sprint 19/20/21 flagged lines
+  re-checked against the current files, no new compile bugs,
+  the mechanical scan's 70 findings all false positives, and a
+  fresh ranked 12-item first-compile list that supersedes the
+  sprint-19 list),
+  see `Docs/cpp-beat-hook-audit2.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

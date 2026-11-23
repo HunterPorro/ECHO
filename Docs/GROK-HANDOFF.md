@@ -159,7 +159,11 @@ run has happened yet.
   (code sprint 18), and the full-module compile-readiness
   audit (code sprint 19), and the SoundMix, the paper-tear
   ripple material hook, and the rotor Niagara hook
-  (code sprint 20); all twenty
+  (code sprint 20), and the director hooks — record_playtime on
+  save, far_trust in available_choices, and the Trials 4–7
+  autosave checkpoint gap (code sprint 21), and the beat hook
+  wired into every C++ director plus the second full-module
+  compile-readiness audit (code sprint 22); all twenty-two
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,
