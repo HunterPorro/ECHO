@@ -2,6 +2,7 @@
 
 #include "EchoSetPieceDirector.h"
 #include "CineCameraActor.h"
+#include "EchoStateMachines.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -103,11 +104,38 @@ AEchoSetPieceDirector::AEchoSetPieceDirector()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	ConvoyChase = CreateDefaultSubobject<UEchoConvoyChase>(TEXT("ConvoyChase"));
+
+	// The four state machines (ECHO-CODE-12): created with the
+	// director, so they exist before any level's BeginPlay runs.
+	PortalSurge = CreateDefaultSubobject<UEchoPortalSurge>(TEXT("PortalSurge"));
+	BreachRun = CreateDefaultSubobject<UEchoBreachRun>(TEXT("BreachRun"));
+	TermiteWatch = CreateDefaultSubobject<UEchoTermiteWatch>(TEXT("TermiteWatch"));
+	LockHold = CreateDefaultSubobject<UEchoLockHold>(TEXT("LockHold"));
 }
 
 void AEchoSetPieceDirector::BeginPlay()
 {
 	Super::BeginPlay();
+
+	// A machine reset fails the piece that machine belongs to
+	// (HandleMachineReset). Bound once, here — never per piece,
+	// or a reset would fail the same piece twice.
+	if (PortalSurge)
+	{
+		PortalSurge->OnMachineReset.AddDynamic(this, &AEchoSetPieceDirector::HandleMachineReset);
+	}
+	if (BreachRun)
+	{
+		BreachRun->OnMachineReset.AddDynamic(this, &AEchoSetPieceDirector::HandleMachineReset);
+	}
+	if (TermiteWatch)
+	{
+		TermiteWatch->OnMachineReset.AddDynamic(this, &AEchoSetPieceDirector::HandleMachineReset);
+	}
+	if (LockHold)
+	{
+		LockHold->OnMachineReset.AddDynamic(this, &AEchoSetPieceDirector::HandleMachineReset);
+	}
 }
 
 void AEchoSetPieceDirector::Tick(float DeltaTime)
@@ -189,6 +217,12 @@ bool AEchoSetPieceDirector::PlayPiece(FName PieceId)
 	SlowmoRemainingSeconds = 0.0f;
 	ActiveRail = nullptr;
 	SetPieceState = EEchoSetPieceState::Playing;
+
+	// A fresh run of the piece starts its state machine clean
+	// (first phase, extras zeroed, Resets back to 0). A piece
+	// with no machine is a no-op.
+	ResetMachineForPiece(PieceId);
+
 	OnSetPieceStarted.Broadcast(CurrentSpec.PieceId);
 	return true;
 }
@@ -412,4 +446,84 @@ void AEchoSetPieceDirector::FinishPiece()
 	RestorePiece();
 	SetPieceState = EEchoSetPieceState::Finished;
 	OnSetPieceFinished.Broadcast(FinishedId);
+}
+
+// ---------------------------------------------------------------- state machines
+
+UEchoStateMachine* AEchoSetPieceDirector::FindMachineForPiece(FName PieceId)
+{
+	if (PieceId == FName(TEXT("lab_portal")))
+	{
+		return PortalSurge;
+	}
+	if (PieceId == FName(TEXT("campus_siege")))
+	{
+		return BreachRun;
+	}
+	if (PieceId == FName(TEXT("gombe_mound")))
+	{
+		return TermiteWatch;
+	}
+	if (PieceId == FName(TEXT("trial1_lock")))
+	{
+		return LockHold;
+	}
+	return nullptr;
+}
+
+void AEchoSetPieceDirector::ResetMachineForPiece(FName PieceId)
+{
+	UEchoStateMachine* Machine = FindMachineForPiece(PieceId);
+	if (Machine)
+	{
+		Machine->Reset();
+	}
+}
+
+FName AEchoSetPieceDirector::GetPieceIdForMachine(FName MachineId) const
+{
+	if (MachineId == FName(TEXT("portal_surge")))
+	{
+		return FName(TEXT("lab_portal"));
+	}
+	if (MachineId == FName(TEXT("breach_run")))
+	{
+		return FName(TEXT("campus_siege"));
+	}
+	if (MachineId == FName(TEXT("termite_watch")))
+	{
+		return FName(TEXT("gombe_mound"));
+	}
+	if (MachineId == FName(TEXT("lock_hold")))
+	{
+		return FName(TEXT("trial1_lock"));
+	}
+	return NAME_None;
+}
+
+void AEchoSetPieceDirector::HandleMachineReset(FName MachineId)
+{
+	// A machine reset only fails the piece when that machine's
+	// piece is the one playing. A reset outside its piece (level
+	// code driving a machine on its own) is not a fail — it
+	// only logs.
+	if (SetPieceState != EEchoSetPieceState::Playing)
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("AEchoSetPieceDirector: state machine '%s' reset while no piece is playing — nothing to fail."),
+			*MachineId.ToString());
+		return;
+	}
+	if (GetPieceIdForMachine(MachineId) != CurrentSpec.PieceId)
+	{
+		UE_LOG(LogTemp, Log,
+			TEXT("AEchoSetPieceDirector: state machine '%s' reset while piece '%s' is playing — not its machine, nothing to fail."),
+			*MachineId.ToString(),
+			*CurrentSpec.PieceId.ToString());
+		return;
+	}
+	// FailPiece broadcasts the spec's fail condition and
+	// checkpoint reset text (all four machine pieces carry a
+	// fail field); the piece resets and can be run again.
+	FailPiece(CurrentSpec.FailCondition);
 }

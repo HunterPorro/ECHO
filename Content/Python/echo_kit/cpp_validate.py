@@ -71,6 +71,18 @@ What it checks:
      show/hide + AdoptLoadedSave, and SaveToSlot writes both
      the USaveGame slot and the JSON sidecar;
      Docs/cpp-hud-menus.md documents both pieces.
+ 14. (Code sprint 12) Level loading for anchor maps + the four
+     set-piece state machines (ECHO-CODE-12): the UEchoLevelLoader
+     jumps + loads in one call (reusing the manager's gates, never
+     re-running them after the jump's +30 headache), loads the
+     return anchor's map, and fires load-started / load-finished
+     delegates with process-lifetime cross-level state; the game
+     mode travels to an anchor and reports a finished load from
+     BeginPlay; the four machines (PortalSurge, BreachRun,
+     TermiteWatch, LockHold) mirror setpieces.py exactly, are
+     owned by the set-piece director, reset on PlayPiece, and
+     fail their piece on a reset;
+     Docs/cpp-levels-statemachines.md documents both pieces.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -1582,6 +1594,208 @@ def validate_hud_menu_classes():
                   "Docs/cpp-hud-menus.md must document %s" % name)
 
 
+def validate_levels_statemachines_classes():
+    """Code sprint 12: level loading for anchor maps + the four
+    set-piece state machines (ECHO-CODE-12).
+
+    Checks the level loader (UEchoLevelLoader: guarded jump +
+    load, post-jump map load without re-gating, return to the
+    previous anchor, load-started / load-finished delegates,
+    process-lifetime cross-level state), the manager wiring
+    (LevelLoader subobject, bLoadLevelOnJump, JumpToAnchor calls
+    the loader), the game-mode wiring (TravelToAnchor,
+    GetTimeTravelManager, GetSetPieceDirector, BeginPlay reports
+    a finished load), the four state machines (base + PortalSurge
+    / BreachRun / TermiteWatch / LockHold: phases, transitions,
+    checkpoint beats, reset delegate), the director ownership
+    (four machines, getters, FindMachineForPiece, PlayPiece
+    resets the machine, BeginPlay binds the resets to FailPiece),
+    and the doc. It also checks the ticket is closed: no TODO
+    (ECHO-CODE-12) may remain in Source or in the new doc.
+    """
+    loader_h = os.path.join(SOURCE_DIR, "Public", "EchoLevelLoader.h")
+    loader_cpp = os.path.join(SOURCE_DIR, "Private", "EchoLevelLoader.cpp")
+    machines_h = os.path.join(SOURCE_DIR, "Public", "EchoStateMachines.h")
+    machines_cpp = os.path.join(SOURCE_DIR, "Private", "EchoStateMachines.cpp")
+    manager_h = os.path.join(SOURCE_DIR, "Public", "TimeTravelManager.h")
+    manager_cpp = os.path.join(SOURCE_DIR, "Private", "TimeTravelManager.cpp")
+    game_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    game_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoSetPieceDirector.h")
+    director_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSetPieceDirector.cpp")
+
+    for path in (loader_h, loader_cpp, machines_h, machines_cpp):
+        check(os.path.exists(path), "missing level/state-machine file %s" % path)
+
+    # The level loader: UObject with the load API and delegates.
+    if os.path.exists(loader_h):
+        text = read_text(loader_h)
+        check("class ECHO_API UEchoLevelLoader : public UObject" in text,
+              "EchoLevelLoader.h must declare UEchoLevelLoader as a UObject subclass")
+        for name in ("LoadAnchorMap", "LoadMapForAnchor",
+                     "ReturnToPreviousAnchor", "NotifyLevelLoaded",
+                     "GetReturnAnchorId", "GetReturnMapName",
+                     "GetPendingLoadMapName", "ClearPendingLoad",
+                     "OnLevelLoadStarted", "OnLevelLoadFinished"):
+            check(name in text,
+                  "EchoLevelLoader.h must declare %s" % name)
+        # Cross-level state is process-lifetime statics (a hard
+        # OpenLevel destroys the manager and the loader).
+        for name in ("PendingLoadMapName", "ReturnAnchorId", "ReturnMapName"):
+            check("static FName %s" % name in text,
+                  "EchoLevelLoader.h must hold the cross-level state %s as a static" % name)
+
+    if os.path.exists(loader_cpp):
+        text = read_text(loader_cpp)
+        check('#include "EchoLevelLoader.h"' in text,
+              "EchoLevelLoader.cpp must include its own header first")
+        # The gates are reused, not re-implemented: LoadAnchorMap
+        # runs CanJumpToAnchor before the jump.
+        check("CanJumpToAnchor" in text,
+              "EchoLevelLoader.cpp must reuse the manager's jump gates in LoadAnchorMap")
+        check("UGameplayStatics::OpenLevel" in text,
+              "EchoLevelLoader.cpp must load the map with UGameplayStatics::OpenLevel")
+        # The finished signal matches with EndsWith (PIE prefixes
+        # the map name).
+        check("EndsWith" in text,
+              "EchoLevelLoader.cpp must match the loaded map with EndsWith in NotifyLevelLoaded")
+        # The statics are defined at file scope.
+        for name in ("PendingLoadMapName", "ReturnAnchorId", "ReturnMapName"):
+            check("FName UEchoLevelLoader::%s" % name in text,
+                  "EchoLevelLoader.cpp must define the static %s" % name)
+
+    # The manager: owns the loader, loads after a successful jump.
+    if os.path.exists(manager_h):
+        text = read_text(manager_h)
+        check("LevelLoader" in text and "TObjectPtr<UEchoLevelLoader>" in text,
+              "TimeTravelManager.h must own the LevelLoader")
+        check("bLoadLevelOnJump" in text,
+              "TimeTravelManager.h must declare the bLoadLevelOnJump flag")
+    if os.path.exists(manager_cpp):
+        text = read_text(manager_cpp)
+        check('CreateDefaultSubobject<UEchoLevelLoader>(TEXT("LevelLoader"))' in text,
+              "TimeTravelManager.cpp must create the LevelLoader subobject")
+        check("LoadMapForAnchor" in text,
+              "TimeTravelManager.cpp must call the loader after a successful jump")
+
+    # The game mode: TravelToAnchor + the two getters, and
+    # BeginPlay reports a finished load.
+    if os.path.exists(game_h):
+        text = read_text(game_h)
+        for name in ("TravelToAnchor", "GetTimeTravelManager",
+                     "GetSetPieceDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(game_cpp):
+        text = read_text(game_cpp)
+        check("TravelToAnchor" in text and "LoadAnchorMap" in text,
+              "EchoGameMode.cpp must implement TravelToAnchor through the loader")
+        check("NotifyLevelLoaded" in text,
+              "EchoGameMode.cpp must report a finished load from BeginPlay")
+
+    # The four state machines: base + one class each, with the
+    # Python phases, transitions, and checkpoint beats.
+    if os.path.exists(machines_h):
+        text = read_text(machines_h)
+        check("class ECHO_API UEchoStateMachine : public UObject" in text,
+              "EchoStateMachines.h must declare the UEchoStateMachine base")
+        for name in ("UEchoPortalSurge", "UEchoBreachRun",
+                     "UEchoTermiteWatch", "UEchoLockHold"):
+            check("class ECHO_API %s : public UEchoStateMachine" % name in text,
+                  "EchoStateMachines.h must declare %s as a UEchoStateMachine subclass" % name)
+        check("OnMachineReset" in text,
+              "EchoStateMachines.h must declare the OnMachineReset delegate")
+        # Checkpoint beats, mirrored from the pieces.
+        for beat in ('"S01"', '"J17.1"', '"H24B.4"', '"B06"'):
+            check(beat in text,
+                  "EchoStateMachines.h must carry the checkpoint beat %s" % beat)
+        # One transition method per machine, at minimum.
+        for name in ("ChargeRing", "Surge", "Stabilise", "Overload",
+                     "Breach", "Escape", "Caught",
+                     "Move", "Spotted",
+                     "Pick", "Turn", "Open", "Jam"):
+            check(name in text,
+                  "EchoStateMachines.h must declare the transition %s" % name)
+
+    if os.path.exists(machines_cpp):
+        text = read_text(machines_cpp)
+        check('#include "EchoStateMachines.h"' in text,
+              "EchoStateMachines.cpp must include its own header first")
+        # Phases, mirrored from setpieces.py PHASES. The literals
+        # live in the .cpp (the transitions set them), not the
+        # header.
+        for phase in ('"idle"', '"charging"', '"surge"', '"stable"',
+                      '"approach"', '"breach"', '"hold"', '"escape"',
+                      '"watch"', '"move"',
+                      '"picking"', '"turning"', '"open"'):
+            check(phase in text,
+                  "EchoStateMachines.cpp must carry the phase %s" % phase)
+        # The charge cap (PortalSurge: 0..100, min(100, ...)).
+        check("FMath::Min(100.0f" in text,
+              "EchoStateMachines.cpp must cap the portal charge at 100")
+        # The Python's own reset messages, verbatim.
+        for msg in ("OVERLOAD", "CAUGHT", "SPOTTED", "JAMMED",
+                    "ring is only at", "nothing to turn yet"):
+            check(msg in text,
+                  "EchoStateMachines.cpp must mirror the Python message %s" % msg)
+        # Every reset fires the delegate for the director.
+        check(text.count("OnMachineReset.Broadcast") == 4,
+              "EchoStateMachines.cpp must fire OnMachineReset from exactly the four reset methods")
+
+    # The set-piece director: owns the four machines, resets the
+    # machine on PlayPiece, fails the piece on a machine reset.
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        for name in ("PortalSurge", "BreachRun", "TermiteWatch", "LockHold"):
+            check(name in text,
+                  "EchoSetPieceDirector.h must own the %s machine" % name)
+        for name in ("FindMachineForPiece", "GetPortalSurge",
+                     "GetBreachRun", "GetTermiteWatch", "GetLockHold",
+                     "HandleMachineReset"):
+            check(name in text,
+                  "EchoSetPieceDirector.h must declare %s" % name)
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        for name in ("PortalSurge", "BreachRun", "TermiteWatch", "LockHold"):
+            check('CreateDefaultSubobject<UEcho%s>(TEXT("%s"))' % (name, name) in text,
+                  "EchoSetPieceDirector.cpp must create the %s subobject" % name)
+        check("ResetMachineForPiece" in text,
+              "EchoSetPieceDirector.cpp must reset the machine when a piece starts")
+        check("HandleMachineReset" in text and "AddDynamic" in text,
+              "EchoSetPieceDirector.cpp must bind the machine resets in BeginPlay")
+        check("FailPiece" in text,
+              "EchoSetPieceDirector.cpp must fail the piece on a machine reset")
+
+    # The ticket is closed: no TODO (ECHO-CODE-12) anywhere in
+    # Source or in the new doc.
+    for dirpath, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if not (name.endswith(".h") or name.endswith(".cpp")):
+                continue
+            path = os.path.join(dirpath, name)
+            check("TODO (ECHO-CODE-12)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-12)" % name)
+    for doc_name in ("cpp-levels-statemachines.md", "cpp-module.md"):
+        doc = os.path.join(REPO_ROOT, "Docs", doc_name)
+        if os.path.exists(doc):
+            check("TODO (ECHO-CODE-12)" not in read_text(doc),
+                  "Docs/%s must not still carry TODO (ECHO-CODE-12)" % doc_name)
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-levels-statemachines.md")
+    check(os.path.exists(doc), "missing Docs/cpp-levels-statemachines.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-12", "UEchoLevelLoader", "LoadAnchorMap",
+                     "LoadMapForAnchor", "ReturnToPreviousAnchor",
+                     "NotifyLevelLoaded", "OnLevelLoadStarted",
+                     "OnLevelLoadFinished", "UEchoPortalSurge",
+                     "UEchoBreachRun", "UEchoTermiteWatch",
+                     "UEchoLockHold", "OnMachineReset", "NOT compiled",
+                     "bLoadLevelOnJump", "GameInstance"):
+            check(name in text,
+                  "Docs/cpp-levels-statemachines.md must document %s" % name)
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -1614,6 +1828,7 @@ def main():
     validate_anchor_jump_classes()
     validate_cinematic_classes()
     validate_hud_menu_classes()
+    validate_levels_statemachines_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

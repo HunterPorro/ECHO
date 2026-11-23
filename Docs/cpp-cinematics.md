@@ -137,12 +137,14 @@ Python's `status()`. No vehicle asset is needed to drive it.
   music / lighting / sound wiring for the broadcast hooks,
   Chaos destruction geometry and the paper-tear ripple material,
   BP_Convoy / BP_RamCar and the helicopter mesh + rotor Niagara,
-  the four state machines still Python-only (PortalSurge,
-  BreachRun, TermiteWatch, LockHold — their pieces play through
-  the timed event path until a later code sprint ports them),
   menus / UMG (including a skip prompt during cinematics), the
   Timeline Sight visual effect, flare / smoke visuals, and level
-  loading for anchor maps.
+  loading for anchor maps (now in C++ — `UEchoLevelLoader`,
+  code sprint 12, see `Docs/cpp-levels-statemachines.md`). The
+  four state machines (PortalSurge, BreachRun, TermiteWatch,
+  LockHold) are also C++ now (code sprint 12, same doc) — their
+  pieces play through the timed event path AND the interactive
+  state machine.
 
 ## First steps for Hunter to use this (on his laptop)
 

@@ -44,14 +44,18 @@
 // fixed point (TouchFixedPoint) always snaps back to the last
 // stable anchor with a +25 headache spike, mirroring
 // time_travel.py touch_fixed_point — arriving at an anchor never
-// snaps on its own; only interference does.
+// snaps on its own; only interference does. Level loading for the
+// anchor's map is ECHO-CODE-12 (UEchoLevelLoader, owned here):
+// JumpToAnchor calls the loader after a successful jump when
+// bLoadLevelOnJump is on.
 //
 // What it does NOT do: decide story beats. The beat-level gates
 // above are the C++ mirror of the directors' gates, read off the
 // save's CompletedBeats — the level code / directors still own
-// completing the beats. It also does NOT load the anchor's map:
-// JumpToAnchor records the jump and the save, and level code loads
-// the anchor's MapName (see Docs/cpp-anchor-jump.md).
+// completing the beats. It also does NOT load the anchor's map
+// itself: JumpToAnchor records the jump and the save, and the
+// owned UEchoLevelLoader loads the anchor's MapName (see
+// Docs/cpp-levels-statemachines.md).
 
 #pragma once
 
@@ -62,6 +66,7 @@
 #include "TimeTravelManager.generated.h"
 
 class AEchoGameMode;
+class UEchoLevelLoader;
 
 UENUM(BlueprintType)
 enum class EAnchorJumpResult : uint8
@@ -256,6 +261,26 @@ public:
 	// Fired when a fixed point snaps the player back.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|TimeTravel")
 	FOnParadoxSnapBack OnParadoxSnapBack;
+
+	// -- Level loading for anchor maps (ECHO-CODE-12) ------------------
+	// The loader this manager owns: after a successful jump it
+	// loads the anchor's MapName (see UEchoLevelLoader). The jump
+	// records the travel; the loader moves the player between
+	// levels. Level code that wants jump + load in one call uses
+	// the loader's LoadAnchorMap (or the game mode's
+	// TravelToAnchor); JumpToAnchor alone jumps without loading
+	// when bLoadLevelOnJump is off, so a test harness can jump
+	// without loading a level.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|TimeTravel")
+	TObjectPtr<UEchoLevelLoader> LevelLoader = nullptr;
+
+	// Load the anchor's map after a successful jump (default
+	// true). Off means JumpToAnchor records the jump and returns
+	// without loading — the manager stays testable without a
+	// level load, and level code loads explicitly through the
+	// loader when it wants the map.
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "ECHO|TimeTravel")
+	bool bLoadLevelOnJump = true;
 
 protected:
 	// Runs every gate in order and, when one fails, names the

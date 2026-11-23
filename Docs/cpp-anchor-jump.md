@@ -248,13 +248,15 @@ Check these first when UBT/UHT reports an error.
 
 ## What is NOT in C++ yet
 
-- Level loading for the anchor's map (`MapName` is exposed for
-  level code; no C++ loads a level yet).
-- Cinematics / set pieces, menus / UMG (including the save-slot
-  screens that would show the jump block reason), the Timeline
-  Sight visual effect (the HUD hook from sprint 6, unchanged),
-  flare / smoke visuals (the director's flare / smoke logic is
-  C++ from sprint 8; the visuals are still a laptop step).
+- Cinematics / set pieces are C++ now (code sprint 10), and
+  level loading for the anchor's map is C++ now
+  (`UEchoLevelLoader`, code sprint 12, see
+  `Docs/cpp-levels-statemachines.md`).
+- Menus / UMG (including the save-slot screens that would show
+  the jump block reason), the Timeline Sight visual effect (the
+  HUD hook from sprint 6, unchanged), flare / smoke visuals
+  (the director's flare / smoke logic is C++ from sprint 8; the
+  visuals are still a laptop step).
 - The save converter does not write a Python save directly
   from C++ (sprint 4 note: that needs a SHA-256 implementation
   first) — unchanged.

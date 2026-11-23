@@ -282,9 +282,9 @@ chapter gate is not met, and never rewrites a fixed point.
   from `setpieces.py`, timed event dispatch, rail dolly, slowmo,
   fail-to-checkpoint) plus the `UEchoConvoyChase` state machine,
   see `Docs/cpp-cinematics.md`. The 4 referenced sequences stay
-  LevelSequence assets, and the four Python-only state machines
-  (PortalSurge, BreachRun, TermiteWatch, LockHold) are still
-  open for a later code sprint.
+  LevelSequence assets; the four set-piece state machines
+  (PortalSurge, BreachRun, TermiteWatch, LockHold) were ported
+  in code sprint 12 (ECHO-CODE-12), see below.
 - ECHO-CODE-11: (done in code sprint 11) HUD + save/load menus
   code-behind — `AEchoHUD` (meters, interaction prompt, Timeline
   Sight indicator, alert readout, cinematic subtitle, checkpoint
@@ -297,3 +297,19 @@ chapter gate is not met, and never rewrites a fixed point.
   slot and the JSON sidecar, see `Docs/cpp-hud-menus.md`. The
   widget layouts themselves (WBP_HUD, WBP_SaveMenu) and the
   dedicated pause menu are still laptop / designer steps.
+- ECHO-CODE-12: (done in code sprint 12) level loading for
+  anchor maps + the four set-piece state machines —
+  `UEchoLevelLoader` (jump + load in one call reusing the
+  manager's gates, post-jump map load without re-gating, return
+  to the previous anchor, load-started / load-finished
+  delegates, process-lifetime cross-level state) owned by the
+  time-travel manager (`LevelLoader`, `bLoadLevelOnJump`), the
+  game mode's `TravelToAnchor` / `GetTimeTravelManager` /
+  `GetSetPieceDirector`, and `UEchoPortalSurge` /
+  `UEchoBreachRun` / `UEchoTermiteWatch` / `UEchoLockHold`
+  (the `setpieces.py` machines ported exactly, owned by the
+  set-piece director, reset on `PlayPiece`, failing their piece
+  on a reset), see `Docs/cpp-levels-statemachines.md`. The UMG
+  loading-screen layout itself and a custom GameInstance
+  subclass for the loader's cross-level state are still laptop /
+  designer steps.

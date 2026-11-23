@@ -40,6 +40,13 @@
 //     quest code calling Advance / Ram / Pit / Defib / Heli; the
 //     convoy_ram piece's timed events fire through the normal
 //     event path.
+//   - the four set-piece state machines (ECHO-CODE-12, code
+//     sprint 12): UEchoPortalSurge (lab_portal), UEchoBreachRun
+//     (campus_siege), UEchoTermiteWatch (gombe_mound),
+//     UEchoLockHold (trial1_lock) — the setpieces.py machines
+//     ported to C++ exactly. PlayPiece resets the machine for a
+//     fresh run; a machine reset fails the piece through
+//     FailPiece with the spec's checkpoint reset text.
 //
 // What it deliberately does NOT own: the destruction itself
 // (Chaos geometry or the paper-tear ripple material on the props
@@ -47,10 +54,9 @@
 // for the level to act on), the sound (a sound cue name — the
 // laptop wires it to a MetaSound / Sound Cue), the light cue
 // (label + multiplier — the laptop wires it to the lighting
-// rig), or the other four state machines in setpieces.py
-// (PortalSurge, BreachRun, TermiteWatch, LockHold) — they are
-// still Python-only, and their pieces play through the timed
-// event path until a later code sprint ports them.
+// rig), or the timed events' staging beyond firing them in
+// order (the machines are the interactive state; the events are
+// the staging).
 
 #pragma once
 
@@ -61,6 +67,11 @@
 
 class ACineCameraActor;
 class APlayerController;
+class UEchoBreachRun;
+class UEchoLockHold;
+class UEchoPortalSurge;
+class UEchoStateMachine;
+class UEchoTermiteWatch;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSetPieceStarted, FName, PieceId);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnSetPieceFinished, FName, PieceId);
@@ -233,6 +244,46 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
 	TObjectPtr<UEchoConvoyChase> ConvoyChase = nullptr;
 
+	// The four set-piece state machines (ECHO-CODE-12), created
+	// with the director like the convoy chase. Level / quest code
+	// drives them through the getters below; PlayPiece resets the
+	// machine for the piece being played, and a machine reset
+	// fails that piece (see HandleMachineReset).
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<UEchoPortalSurge> PortalSurge = nullptr;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<UEchoBreachRun> BreachRun = nullptr;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<UEchoTermiteWatch> TermiteWatch = nullptr;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|SetPiece")
+	TObjectPtr<UEchoLockHold> LockHold = nullptr;
+
+	// The state machine for a piece, or nullptr when the piece
+	// has none (lab_portal -> PortalSurge, campus_siege ->
+	// BreachRun, gombe_mound -> TermiteWatch, trial1_lock ->
+	// LockHold; the other twelve pieces are timed events only).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoStateMachine* FindMachineForPiece(FName PieceId);
+
+	// The portal-surge machine (piece lab_portal, beat S01).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoPortalSurge* GetPortalSurge() const { return PortalSurge; }
+
+	// The breach-run machine (piece campus_siege, beat J17.1).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoBreachRun* GetBreachRun() const { return BreachRun; }
+
+	// The termite-watch machine (piece gombe_mound, beat H24B.4).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoTermiteWatch* GetTermiteWatch() const { return TermiteWatch; }
+
+	// The lock-hold machine (piece trial1_lock, beat B06).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	UEchoLockHold* GetLockHold() const { return LockHold; }
+
 	// The camera this director drives during a rail dolly. Spawned
 	// on the first camera event, destroyed when the piece ends.
 	// Null when no rail is running.
@@ -308,4 +359,23 @@ private:
 	// Finish the piece naturally (all events played + tail):
 	// restore and broadcast OnSetPieceFinished.
 	void FinishPiece();
+
+	// Reset the state machine for a piece to a fresh run
+	// (first phase, extras zeroed, Resets back to 0). A piece
+	// with no machine is a no-op. Called by PlayPiece.
+	void ResetMachineForPiece(FName PieceId);
+
+	// The piece a machine belongs to, or NAME_None
+	// (portal_surge -> lab_portal, breach_run -> campus_siege,
+	// termite_watch -> gombe_mound, lock_hold -> trial1_lock).
+	FName GetPieceIdForMachine(FName MachineId) const;
+
+	// A machine reset: when the reset machine's piece is the one
+	// playing, fail it (FailPiece with the spec's fail
+	// condition — the broadcast carries the checkpoint reset
+	// text). A reset while no piece is playing, or while a
+	// different piece is playing, only logs — the machine can
+	// be driven outside its piece, and that is not a fail.
+	UFUNCTION()
+	void HandleMachineReset(FName MachineId);
 };

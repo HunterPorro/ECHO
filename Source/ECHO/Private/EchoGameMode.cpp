@@ -6,10 +6,12 @@
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
 #include "EchoHUD.h"
+#include "EchoLevelLoader.h"
 #include "EchoSaveGame.h"
 #include "EchoSaveLoader.h"
 #include "EchoSaveMenu.h"
 #include "EchoSetPieceDirector.h"
+#include "TimeTravelManager.h"
 #include "Blueprint/UserWidget.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -41,6 +43,19 @@ void AEchoGameMode::BeginPlay()
 	// Continue if a save exists, fresh game if not. LoadSaveFromSlot
 	// already falls back to a fresh save on any failure.
 	LoadSaveFromSlot(DefaultSaveSlot);
+
+	// Level-load finish (ECHO-CODE-12): a hard OpenLevel destroys
+	// the old level's time-travel manager, so the loader's pending
+	// map survives as process-lifetime state on the loader class.
+	// The new level's manager reports the load finished here — a
+	// non-matching map is a normal level start and does nothing.
+	if (ATimeTravelManager* Manager = GetTimeTravelManager())
+	{
+		if (Manager->LevelLoader)
+		{
+			Manager->LevelLoader->NotifyLevelLoaded(FName(*GetWorld()->GetMapName()));
+		}
+	}
 }
 
 void AEchoGameMode::Tick(float DeltaTime)
@@ -135,6 +150,54 @@ bool AEchoGameMode::PlaySetPieceForBeat(FName BeatId)
 		TEXT("AEchoGameMode: no set-piece director is placed in the level — cannot trigger the piece for beat '%s'."),
 		*BeatId.ToString());
 	return false;
+}
+
+AEchoSetPieceDirector* AEchoGameMode::GetSetPieceDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoSetPieceDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+ATimeTravelManager* AEchoGameMode::GetTimeTravelManager()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<ATimeTravelManager> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
+bool AEchoGameMode::TravelToAnchor(FName AnchorId)
+{
+	ATimeTravelManager* Manager = GetTimeTravelManager();
+	if (!Manager)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoGameMode: no time-travel manager is placed in the level — cannot travel to '%s'."),
+			*AnchorId.ToString());
+		return false;
+	}
+	if (!Manager->LevelLoader)
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoGameMode: the time-travel manager has no level loader — cannot travel to '%s'."),
+			*AnchorId.ToString());
+		return false;
+	}
+	return Manager->LevelLoader->LoadAnchorMap(AnchorId);
 }
 
 bool AEchoGameMode::IsInDanger() const

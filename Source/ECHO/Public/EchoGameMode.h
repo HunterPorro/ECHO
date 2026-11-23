@@ -32,6 +32,7 @@
 class AEchoCharacter;
 class AEchoCinematicDirector;
 class AEchoSetPieceDirector;
+class ATimeTravelManager;
 class UEchoFailStateListener;
 class UEchoSaveGame;
 class UEchoSaveMenu;
@@ -176,6 +177,28 @@ public:
 	// staged for that beat.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|SetPiece")
 	bool PlaySetPieceForBeat(FName BeatId);
+
+	// The placed set-piece director, or nullptr when the level
+	// placed none. Level code uses this to drive the four state
+	// machines the director owns (PortalSurge, BreachRun,
+	// TermiteWatch, LockHold — ECHO-CODE-12).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|SetPiece")
+	AEchoSetPieceDirector* GetSetPieceDirector();
+
+	// The placed time-travel manager, or nullptr when the level
+	// placed none. Level code uses this for jumps and the level
+	// loader (ECHO-CODE-12).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|TimeTravel")
+	ATimeTravelManager* GetTimeTravelManager();
+
+	// Jump to an anchor AND load its map, in one call (the
+	// loader's LoadAnchorMap): the jump gates run first, then
+	// the jump, then the map load. False when the jump is
+	// refused or no manager is placed. JumpToAnchor alone (on
+	// the manager) jumps without loading when its
+	// bLoadLevelOnJump flag is off.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|TimeTravel")
+	bool TravelToAnchor(FName AnchorId);
 
 	// -- HUD + save menu (ECHO-CODE-11) ----------------------------------
 	// The HUD class this game mode spawns: AEchoHUD (the in-game

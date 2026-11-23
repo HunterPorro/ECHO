@@ -2,12 +2,17 @@
 
 #include "TimeTravelManager.h"
 #include "EchoGameMode.h"
+#include "EchoLevelLoader.h"
 #include "EchoSaveGame.h"
 #include "Engine/World.h"
 
 ATimeTravelManager::ATimeTravelManager()
 {
 	PrimaryActorTick.bCanEverTick = false;
+
+	// The level loader (ECHO-CODE-12): a UObject this manager
+	// owns, so it exists before any level's BeginPlay runs.
+	LevelLoader = CreateDefaultSubobject<UEchoLevelLoader>(TEXT("LevelLoader"));
 }
 
 AEchoGameMode* ATimeTravelManager::GetEchoGameMode() const
@@ -443,6 +448,20 @@ bool ATimeTravelManager::JumpToAnchor(FName AnchorId)
 		Save->Headache);
 
 	OnAnchorJumped.Broadcast(FromAnchor, AnchorId);
+
+	// Level loading (ECHO-CODE-12): the jump is recorded, so
+	// the loader moves the player into the anchor's map — when
+	// the flag is on. Off means the jump succeeds without a
+	// load (a test harness). The loader does NOT re-run the
+	// gates here: the jump already succeeded and already added
+	// +30 headache, so a jump that landed at 100 would refuse
+	// its own load as a blackout. A load failure does not undo
+	// the jump (the player is in the anchor, just still standing
+	// in the old level — the loader logs it).
+	if (bLoadLevelOnJump && LevelLoader)
+	{
+		LevelLoader->LoadMapForAnchor(AnchorId);
+	}
 	return true;
 }
 
