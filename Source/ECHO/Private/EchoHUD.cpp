@@ -7,6 +7,7 @@
 
 #include "EchoHUD.h"
 #include "EchoAnchorChapterDirector.h"
+#include "EchoHubDirector.h"
 #include "EchoAnchorData.h"
 #include "EchoAnchorDirector.h"
 #include "EchoCharacter.h"
@@ -215,6 +216,25 @@ void AEchoHUD::BindWorldActors()
 			CachedAnchorChapterDirector->OnAnchorChapterFixedPointTouched.AddDynamic(this, &AEchoHUD::HandleAnchorChapterFixedPointTouched);
 			CachedAnchorChapterDirector->OnAnchorChapterProgressChanged.AddDynamic(this, &AEchoHUD::HandleAnchorChapterProgressChanged);
 			bBoundAnchorChapterDirector = true;
+			break;
+		}
+	}
+
+	// Hub director: bind to the first placed one.
+	if (!CachedHubDirector && !bBoundHubDirector)
+	{
+		for (TActorIterator<AEchoHubDirector> It(World); It; ++It)
+		{
+			CachedHubDirector = *It;
+			CachedHubDirector->OnHubChapterStarted.AddDynamic(this, &AEchoHUD::HandleHubChapterStarted);
+			CachedHubDirector->OnHubBeatCompleted.AddDynamic(this, &AEchoHUD::HandleHubBeatCompleted);
+			CachedHubDirector->OnHubChapterCompleted.AddDynamic(this, &AEchoHUD::HandleHubChapterCompleted);
+			CachedHubDirector->OnHubChoiceMade.AddDynamic(this, &AEchoHUD::HandleHubChoiceMade);
+			CachedHubDirector->OnHubStoryBeatNoted.AddDynamic(this, &AEchoHUD::HandleHubStoryBeatNoted);
+			CachedHubDirector->OnHubProgressChanged.AddDynamic(this, &AEchoHUD::HandleHubProgressChanged);
+			CachedHubDirector->OnHubEndingLensEarned.AddDynamic(this, &AEchoHUD::HandleHubEndingLensEarned);
+			CachedHubDirector->OnHubEndingLensesChanged.AddDynamic(this, &AEchoHUD::HandleHubEndingLensesChanged);
+			bBoundHubDirector = true;
 			break;
 		}
 	}
@@ -661,6 +681,46 @@ int32 AEchoHUD::GetAnchorChapterProgressTotalBeats() const
 	return CachedAnchorChapterDirector->GetChapterBeatCount(CachedAnchorChapterDirector->GetActiveChapterId());
 }
 
+// -- Hub progress (code sprint 30) --------------------------------------
+
+FName AEchoHUD::GetHubProgressChapterId() const
+{
+	return CachedHubDirector ? CachedHubDirector->GetActiveChapterId() : NAME_None;
+}
+
+FString AEchoHUD::GetHubProgressChapterName() const
+{
+	return CachedHubDirector ? CachedHubDirector->GetActiveChapterName() : FString();
+}
+
+FString AEchoHUD::GetHubProgressBeatText() const
+{
+	return CachedHubDirector ? CachedHubDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetHubProgressStageText() const
+{
+	return CachedHubDirector ? CachedHubDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetHubProgressCompletedBeats() const
+{
+	if (!CachedHubDirector)
+	{
+		return 0;
+	}
+	return CachedHubDirector->GetCompletedBeatCount(CachedHubDirector->GetActiveChapterId());
+}
+
+int32 AEchoHUD::GetHubProgressTotalBeats() const
+{
+	if (!CachedHubDirector)
+	{
+		return 0;
+	}
+	return CachedHubDirector->GetChapterBeatCount(CachedHubDirector->GetActiveChapterId());
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -873,6 +933,46 @@ void AEchoHUD::HandleAnchorChapterFixedPointTouched(FName BeatId, FName FixedPoi
 void AEchoHUD::HandleAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
 {
 	OnAnchorChapterProgressChanged(ChapterId, BeatIndex, BeatCount);
+}
+
+void AEchoHUD::HandleHubChapterStarted(FName ChapterId)
+{
+	OnHubChapterStarted(ChapterId);
+}
+
+void AEchoHUD::HandleHubBeatCompleted(FName ChapterId, FName BeatId)
+{
+	OnHubBeatCompleted(ChapterId, BeatId);
+}
+
+void AEchoHUD::HandleHubChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap)
+{
+	OnHubChapterCompleted(ChapterId, NextChapter, NextMap);
+}
+
+void AEchoHUD::HandleHubChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnHubChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleHubStoryBeatNoted(FName BeatId, FString Note)
+{
+	OnHubStoryBeatNoted(BeatId, Note);
+}
+
+void AEchoHUD::HandleHubProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
+{
+	OnHubProgressChanged(ChapterId, BeatIndex, BeatCount);
+}
+
+void AEchoHUD::HandleHubEndingLensEarned(FName LensId)
+{
+	OnHubEndingLensEarned(LensId);
+}
+
+void AEchoHUD::HandleHubEndingLensesChanged()
+{
+	OnHubEndingLensesChanged();
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)

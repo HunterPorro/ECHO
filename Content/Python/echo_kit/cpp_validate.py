@@ -7158,6 +7158,886 @@ def validate_anchor_chapter_director_classes():
               "TODO (ECHO-CODE-28)")
 
 
+def validate_hub_director_classes():
+    """Code sprint 30: the first C++ hub director (ECHO-CODE-30).
+
+    Checks the director (Josh entry-state gate / Rivers unlock
+    gate — chapter_reached + travel unlocked, never the entry
+    state / beat-order rule / choice record — every hub choice
+    effect sets exactly one flag / the eight beat effects — six
+    Rivers recording flags, the field_rig flag, the J08.9 +25
+    headache / the four story-beat notes, message only, never a
+    fixed-point call / ending-lens derivation in ENDING_LENSES
+    order — the live ending_for rule, mirrored, not re-gated /
+    beat report / re-entrancy guard / completion DETECTION from
+    CompletedBeats with the rivers_<id>_complete flag written by
+    this director itself, never by another), the generated
+    25-chapter / 207-beat / 129-choice-effect / 8-beat-effect /
+    4-beat-note / 24-lens table (parsed back from the generated
+    .cpp and compared field-for-field against the Python
+    directors: every chapter's name / map / entry state /
+    play-as / is-rivers / unlock / open flag / complete flag /
+    return chapter / map, every beat's id / name / objective /
+    trigger / mechanic / on_start / on_done / checkpoint /
+    reads_flags / checklist, every choice's tag / flag /
+    followup, every beat effect's flag / headache / note, every
+    beat note, every lens's id / title / summary / rule fields,
+    and the 40 historic save flags), the wiring (game mode
+    StartHubChapter / GetHubDirector, OnBeatCompleted forwarding
+    every completed beat to NotifyBeatCompleted after the
+    anchor-chapter director, HUD binding + progress getters +
+    events), the chapter-completion test hook (a chapter whose
+    beats are all complete is detected from CompletedBeats only
+    — simulated in Python, and the C++ split checked by source
+    inspection), the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-30) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-hub-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_hub_data.py")
+    check(os.path.exists(doc), "missing hub director doc %s" % doc)
+    check(os.path.exists(gen), "missing hub data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_JOSH_CHAPTERS = 18",
+                    "EXPECTED_RIVERS_CHAPTERS = 7",
+                    "EXPECTED_BEATS = 207",
+                    "EXPECTED_CHOICE_EFFECTS = 129",
+                    "EXPECTED_BEAT_EFFECTS = 8",
+                    "EXPECTED_BEAT_NOTES = 4",
+                    "EXPECTED_LENSES = 24",
+                    "EXPECTED_HISTORIC_SAVE_FLAGS = 40",
+                    "EXPECTED_CHECKLIST_BEATS = 18",
+                    "EXPECTED_CHECKLIST_ITEMS = 49"):
+            check(pin in text,
+                  "gen_hub_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_hub_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("JOSH_CHAPTER_NAMES", "RIVERS_CHAPTER_NAMES",
+                     "TONE_ONLY_BEATS", "THREE_OPTION_BEATS",
+                     "JOSH_SHIFT_BEATS", "SPECIAL_BEAT_EFFECTS",
+                     "BEAT_NOTES", "LENS_RULES"):
+            check(name in text,
+                  "gen_hub_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoHubDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoHubDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoHubData.h")
+    data_cpp = os.path.join(priv_dir, "EchoHubData.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing hub file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoHubDirector",
+                     "EnterChapter", "LeaveChapter", "AdvanceBeat",
+                     "RecordHubChoice", "NotifyBeatCompleted",
+                     "IsChapterKnown", "GetChapterIds",
+                     "GetJoshChapterIds", "GetRiversChapterIds",
+                     "IsRiversChapter", "GetActiveChapterId",
+                     "GetCurrentBeat", "GetCurrentBeatObjective",
+                     "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetActiveChapterName", "GetChapterName",
+                     "GetChapterMap", "GetChapterEntryState",
+                     "GetChapterPlayAs", "GetUnlockChapter",
+                     "GetChapterBeatCount", "GetCompletedBeatCount",
+                     "IsChapterComplete", "IsChapterOpen",
+                     "GetAvailableChapters", "GetCompletedChapters",
+                     "GetChoiceTags", "GetChoiceFlag",
+                     "GetChoiceFollowup", "GetBeatFlag",
+                     "GetBeatHeadacheCost", "GetBeatNote",
+                     "IsShiftBeat", "GetShiftBeatId",
+                     "GetBeatCheckpointLocation",
+                     "GetBeatCheckpointYaw", "GetBeatReadsFlags",
+                     "GetBeatChecklistTriggers",
+                     "GetBeatChecklistLabels", "GetNextChapter",
+                     "GetNextChapterMap", "GetEarnedEndingLenses",
+                     "GetPrimaryEndingLens", "IsEndingLensEarned",
+                     "GetEndingLensTitle", "GetEndingLensSummary",
+                     "GetHistoricSavedCount",
+                     "FOnHubChapterStarted",
+                     "FOnHubBeatCompleted",
+                     "FOnHubChapterCompleted",
+                     "FOnHubChoiceMade",
+                     "FOnHubStoryBeatNoted",
+                     "FOnHubProgressChanged",
+                     "FOnHubEndingLensEarned",
+                     "FOnHubEndingLensesChanged",
+                     "FindSaveGame", "FindGameMode",
+                     "FindAnchorDirector", "IsTravelUnlocked",
+                     "IsRiversUnlocked", "GetBeatIndexFromSave",
+                     "ApplyBeatEffect", "BroadcastBeatNote",
+                     "UpdateEndingLensesOnSave",
+                     "ComputeEarnedEndingLenses",
+                     "FinishChapter", "AdvanceBeatInternal",
+                     "ResumeStartedChapter",
+                     "BroadcastProgressChanged",
+                     "ReportBeatCompleted", "bReportingBeat"):
+            check(name in text,
+                  "EchoHubDirector.h must declare %s" % name)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("struct FEchoHubBeatSpec",
+                     "struct FEchoHubChapterSpec",
+                     "struct FEchoHubChoiceEffect",
+                     "struct FEchoHubBeatEffect",
+                     "struct FEchoHubBeatNote",
+                     "struct FEchoEndingLensSpec",
+                     "struct FEchoHubData",
+                     "GetChapters", "GetChapterOrder",
+                     "GetJoshChapterOrder", "GetRiversChapterOrder",
+                     "FindChapter", "FindChapterForBeat",
+                     "GetChoiceEffects", "FindChoiceEffect",
+                     "GetChoiceTags", "GetBeatEffects",
+                     "FindBeatEffect", "GetBeatNotes",
+                     "FindBeatNote", "GetEndingLenses",
+                     "FindEndingLens", "GetHistoricSaveFlags",
+                     "GetArrivalBeatId", "GetCompletionBeatId",
+                     "FindBeat", "GetRiversOpenFlag",
+                     "GetRiversCompleteFlag"):
+            check(name in text,
+                  "EchoHubData.h must declare %s" % name)
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for snippet, why in (
+                ("IsTravelUnlocked()",
+                 "EnterChapter must gate a Rivers chapter on travel being unlocked (the field rig)"),
+                ("AnchorDirector->IsTravelUnlocked()",
+                 "IsTravelUnlocked must consult the anchor director's rule when one is placed"),
+                ("Save->CurrentChapter = ChapterId",
+                 "EnterChapter must set the save's chapter directly for a Josh chapter (never the game mode's chapter setter, which resets headache)"),
+                ("Save->Flags.Add(Spec->OpenFlag)",
+                 "EnterChapter must write the Rivers open flag directly on the save"),
+                ("Save->Flags.Add(Spec.CompleteFlag)",
+                 "FinishChapter must write the Rivers complete flag directly on the save"),
+                ("Save->Flags.Add(Effect->Flag)",
+                 "RecordHubChoice / ApplyBeatEffect must set the choice / beat flag on the save"),
+                ("Save->AddHeadache(Effect->HeadacheCost)",
+                 "ApplyBeatEffect must apply the J08.9 +25 headache cost to the save"),
+                ("OnHubBeatCompleted.Broadcast(ActiveChapterId, BeatId)",
+                 "AdvanceBeatInternal must broadcast OnHubBeatCompleted"),
+                ("OnHubChapterCompleted.Broadcast(Spec.ChapterId, Spec.ReturnChapter, Spec.ReturnMap)",
+                 "FinishChapter must broadcast OnHubChapterCompleted with the next chapter and map"),
+                ("OnHubChoiceMade.Broadcast(BeatId, Tag, Effect->Flag, Effect->Followup)",
+                 "RecordHubChoice must broadcast OnHubChoiceMade with the flag and followup"),
+                ("OnHubStoryBeatNoted.Broadcast(BeatId, Note->Note)",
+                 "BroadcastBeatNote must broadcast OnHubStoryBeatNoted with the note"),
+                ("OnHubEndingLensEarned.Broadcast(LensId)",
+                 "UpdateEndingLensesOnSave must broadcast OnHubEndingLensEarned per newly earned lens"),
+                ("OnHubEndingLensesChanged.Broadcast()",
+                 "UpdateEndingLensesOnSave must broadcast OnHubEndingLensesChanged when the set changes"),
+                ("if (bReportingBeat)",
+                 "NotifyBeatCompleted must skip the nested notification while this director is reporting"),
+                ("ReportBeatCompleted(BeatId)",
+                 "AdvanceBeatInternal must report the beat to the game mode on the report path"),
+                ("GetBeatIndexFromSave(*Spec) < 0",
+                 "IsChapterComplete / the finish check must derive completion from CompletedBeats (next_beat is None)"),
+                ("ResumeStartedChapter()",
+                 "BeginPlay must resume the first started-but-unfinished chapter")):
+            check(snippet in text,
+                  "EchoHubDirector.cpp must carry %s: %s" % (snippet, why))
+        # The lens update must land BEFORE the beat report
+        # inside AdvanceBeatInternal (the audit-29 ordering:
+        # the autosave fires after the director forwards, and
+        # a newly earned lens must already be on the save).
+        _adv = re.search(
+            r"bool AEchoHubDirector::AdvanceBeatInternal\(FName BeatId, bool bReportBeat\)"
+            r"(.*?)\n\}\n", text, re.S)
+        if _adv is not None:
+            _body = _adv.group(1)
+            _lens = _body.find("UpdateEndingLensesOnSave(Save);")
+            _report = _body.find("ReportBeatCompleted(BeatId);")
+            check(_lens >= 0 and _report > _lens,
+                  "EchoHubDirector.cpp must update the ending lenses BEFORE it reports the beat in AdvanceBeatInternal")
+        else:
+            check(False, "EchoHubDirector.cpp must define AdvanceBeatInternal")
+        # The split, enforced: this director never accepts a
+        # quest and never touches QuestsDone (there is no quest
+        # link — zero overlap between the quest / historic
+        # stage beats and the 207 hub beats), never jumps to a
+        # map and never sets the chapter (the return shift is
+        # level code's job), never writes another director's
+        # flags (no anchor_ / historic_ flag writes — the
+        # Rivers flags are this director's own, via
+        # Spec.OpenFlag / Spec.CompleteFlag), and never calls
+        # the time-travel manager's fixed-point call (J15.4's
+        # fixed point is a note, never a teleport).
+        check("StartQuest" not in text,
+              "EchoHubDirector.cpp must never call StartQuest (no hub beat is a quest stage beat)")
+        check("QuestsDone" not in text,
+              "EchoHubDirector.cpp must never touch QuestsDone (there is no quest link)")
+        check("JumpToAnchor" not in text,
+              "EchoHubDirector.cpp must never call JumpToAnchor (the manager owns the jump)")
+        check("SetChapter" not in text,
+              "EchoHubDirector.cpp must never set the chapter (the return shift is level code's job)")
+        check("TouchFixedPoint" not in text,
+              "EchoHubDirector.cpp must never call the manager's fixed-point call (J15.4 never teleports)")
+        check('Flags.Add(FName(TEXT("anchor_' not in text
+              and 'Flags.Add(FName(TEXT("historic_' not in text,
+              "EchoHubDirector.cpp must never write an anchor_ or historic_ flag (another director owns those)")
+        check('"rivers_rv' not in text,
+              "EchoHubDirector.cpp must never write a literal rivers_ flag (the Rivers flags come from Spec.OpenFlag / Spec.CompleteFlag)")
+
+    # The wiring: game mode finder + entry point + the beat
+    # forward, HUD binding + progress getters + events.
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartHubChapter", "GetHubDirector",
+                     "class AEchoHubDirector"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        for snippet, why in (
+                ("#include \"EchoHubDirector.h\"",
+                 "EchoGameMode.cpp must include the hub director header"),
+                ("It->EnterChapter(ChapterId)",
+                 "StartHubChapter must enter the chapter on the placed director"),
+                ("HubDirector->NotifyBeatCompleted(BeatId)",
+                 "OnBeatCompleted must forward every completed beat to the hub director"),
+                ("TActorIterator<AEchoHubDirector>",
+                 "GetHubDirector must use the TActorIterator finder pattern")):
+            check(snippet in text,
+                  "EchoGameMode.cpp must carry %s: %s" % (snippet, why))
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetHubDirector",
+                     "GetHubProgressChapterId",
+                     "GetHubProgressChapterName",
+                     "GetHubProgressBeatText",
+                     "GetHubProgressStageText",
+                     "GetHubProgressCompletedBeats",
+                     "GetHubProgressTotalBeats",
+                     "OnHubChapterStarted",
+                     "OnHubBeatCompleted",
+                     "OnHubChapterCompleted",
+                     "OnHubChoiceMade",
+                     "OnHubStoryBeatNoted",
+                     "OnHubProgressChanged",
+                     "OnHubEndingLensEarned",
+                     "OnHubEndingLensesChanged",
+                     "HandleHubChapterStarted",
+                     "HandleHubBeatCompleted",
+                     "HandleHubChapterCompleted",
+                     "HandleHubChoiceMade",
+                     "HandleHubStoryBeatNoted",
+                     "HandleHubProgressChanged",
+                     "HandleHubEndingLensEarned",
+                     "HandleHubEndingLensesChanged",
+                     "CachedHubDirector",
+                     "bBoundHubDirector"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for snippet, why in (
+                ("#include \"EchoHubDirector.h\"",
+                 "EchoHUD.cpp must include the hub director header"),
+                ("CachedHubDirector->OnHubChapterStarted.AddDynamic",
+                 "BindWorldActors must bind the hub director's chapter-started event"),
+                ("CachedHubDirector->OnHubEndingLensesChanged.AddDynamic",
+                 "BindWorldActors must bind the hub director's lenses-changed event"),
+                ("GetCurrentBeatProgressText()",
+                 "GetHubProgressBeatText must read the director's progress text"),
+                ("GetActiveChapterName()",
+                 "GetHubProgressChapterName must read the director's chapter name")):
+            check(snippet in text,
+                  "EchoHUD.cpp must carry %s: %s" % (snippet, why))
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. The generated .cpp is parsed
+    # back (one block per chapter, one sub-block per beat, one
+    # block per choice effect, one block per beat effect, one
+    # block per beat note, one block per ending lens, one Add
+    # per historic save flag; the \u escapes are decoded
+    # first) and every field is compared against the live
+    # Python tables: every chapter's name / map / entry state /
+    # play-as / is-rivers / unlock / open flag / complete flag /
+    # return chapter / map, every beat's id / name / objective /
+    # trigger / mechanic / on_start / on_done / checkpoint /
+    # reads_flags / checklist, every choice's tag / flag /
+    # followup, every beat effect's flag / headache / note,
+    # every beat note, every lens's id / title / summary / rule
+    # fields, and the 40 historic save flags.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import josh_beats as _JB
+        from echo_kit import rivers_beats as _RB
+        from echo_kit import dialogue as _DLG
+        from echo_kit import epilogue as _EP
+        from echo_kit import quest_beats as _QB
+        from echo_kit import historic_beats as _HB
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_hub_data import (JOSH_CHAPTER_NAMES as _JNAMES,
+                                  RIVERS_CHAPTER_NAMES as _RNAMES,
+                                  TONE_ONLY_BEATS as _TONE_ONLY,
+                                  THREE_OPTION_BEATS as _THREE_OPT,
+                                  JOSH_SHIFT_BEATS as _JSHIFT,
+                                  SPECIAL_BEAT_EFFECTS as _SPECIALS,
+                                  BEAT_NOTES as _NOTES,
+                                  LENS_RULES as _LENS_RULES,
+                                  is_hub_beat as _is_hub_beat)
+        _josh_order = list(_JB.CHAPTERS)
+        _rivers_order = list(_RB.CHAPTERS)
+        _chapters = {}
+        for _idx, _chapter in enumerate(_josh_order):
+            _map, _entry, _who = _JB.CHAPTERS[_chapter]
+            _next = _josh_order[_idx + 1] if _idx + 1 < len(_josh_order) else ""
+            _next_map = _JB.CHAPTERS[_next][0] if _next else ""
+            _chapters[_chapter] = {
+                "name": _JNAMES[_chapter],
+                "map": _map, "entry": _entry, "who": _who,
+                "is_rivers": False, "unlock": "",
+                "open_flag": "", "complete_flag": "",
+                "return_chapter": _next, "return_map": _next_map,
+                "beats": _JB.chapter_beats(_chapter),
+            }
+        for _chapter in _rivers_order:
+            _map, _entry, _who = _RB.CHAPTERS[_chapter]
+            _chapters[_chapter] = {
+                "name": _RNAMES[_chapter],
+                "map": _map, "entry": _entry, "who": _who,
+                "is_rivers": True, "unlock": _RB.UNLOCKS[_chapter],
+                "open_flag": "rivers_%s_open" % _chapter.lower(),
+                "complete_flag": "rivers_%s_complete" % _chapter.lower(),
+                "return_chapter": _RB.RETURN_TO[_chapter],
+                "return_map": _RB.RETURN_MAP[_chapter],
+                "beats": _RB.beats_for(_chapter),
+            }
+        check(len(_josh_order) == 18,
+              "hub: expected 18 live Josh chapters, found %d" % len(_josh_order))
+        check(len(_rivers_order) == 7,
+              "hub: expected 7 live Rivers chapters, found %d" % len(_rivers_order))
+        _total = sum(len(v["beats"]) for v in _chapters.values())
+        check(_total == 207,
+              "hub: expected 207 live beats, found %d" % _total)
+        _choices = {}
+        for (_bid, _tag), _fx in _DLG.CHOICE_EFFECTS.items():
+            if _is_hub_beat(_bid):
+                _choices[(_bid, _tag)] = _fx
+        check(len(_choices) == 129,
+              "hub: expected 129 live choice effects, found %d" % len(_choices))
+        for (_bid, _tag), _fx in _choices.items():
+            check(bool(_fx.get("flag")),
+                  "hub: choice effect (%s, %s) must set exactly one flag" % (_bid, _tag))
+        _dialogue_beats = sorted(
+            b["id"] for v in _chapters.values() for b in v["beats"]
+            if b["mechanic"].startswith("dialogue"))
+        _choice_beats = sorted({bid for (bid, _tag) in _choices})
+        check(sorted(set(_dialogue_beats) - set(_choice_beats)) == sorted(_TONE_ONLY),
+              "hub: dialogue beats without choice entries changed: %s"
+              % sorted(set(_dialogue_beats) - set(_choice_beats)))
+        for _bid in _choice_beats:
+            _n = len([e for e in _choices if e[0] == _bid])
+            if _bid == "J13.3":
+                check(_n == 3,
+                      "hub: J13.3 must have exactly 3 tags (got %d)" % _n)
+                _flags = {_choices[(_bid, _tag)].get("flag")
+                          for (_b, _tag) in _choices if _b == _bid}
+                check(_flags == {"knife_standoff_survived"},
+                      "hub: J13.3's three tags must all set knife_standoff_survived (got %r)" % _flags)
+            else:
+                check(_n == 2,
+                      "hub: choice beat %s must have exactly 2 tags (got %d)" % (_bid, _n))
+        for _bid in _dialogue_beats:
+            _dlg = _JB.DIALOGUE.get(_bid) or _RB.DIALOGUE.get(_bid)
+            if _bid in _THREE_OPT:
+                check(len(_dlg) == 3,
+                      "hub: dialogue beat %s must offer exactly 3 options" % _bid)
+            else:
+                check(len(_dlg) == 2,
+                      "hub: dialogue beat %s must offer exactly 2 options" % _bid)
+        _josh_shift = {b["id"] for v in _chapters.values()
+                       for b in v["beats"]
+                       if b["mechanic"].startswith("shift") and not v["is_rivers"]}
+        check(_josh_shift == _JSHIFT,
+              "hub: Josh shift beats changed: %s" % sorted(_josh_shift))
+        for _chapter in _rivers_order:
+            check(_chapters[_chapter]["beats"][-1]["mechanic"] == "shift",
+                  "hub: Rivers chapter %s last beat must be the return shift" % _chapter)
+        _all_flags = {fx.get("flag", "") for fx in _DLG.CHOICE_EFFECTS.values()} - {""}
+        for _spec in _chapters.values():
+            for _b in _spec["beats"]:
+                for _flag in _b.get("reads_flags", ()):
+                    check(_flag in _all_flags,
+                          "hub: beat %s reads flag %s, which no choice sets" % (_b["id"], _flag))
+        _effects = {}
+        for _bid, _fx in _RB.BEAT_EFFECTS.items():
+            _effects[_bid] = {"flag": _fx.get("flag", ""),
+                              "headache": 0.0, "note": ""}
+        for _bid, _fx in _SPECIALS.items():
+            _effects[_bid] = {"flag": _fx["flag"],
+                              "headache": _fx["headache"],
+                              "note": _fx["note"]}
+        check(len(_effects) == 8,
+              "hub: expected 8 live beat effects, found %d" % len(_effects))
+        check(len(_EP.ENDING_LENSES) == 24,
+              "hub: expected 24 live ending lenses, found %d" % len(_EP.ENDING_LENSES))
+        check(set(_LENS_RULES) == {lens["id"] for lens in _EP.ENDING_LENSES},
+              "hub: LENS_RULES does not cover exactly the live ending lenses")
+        check(len(_EP.HISTORIC_SAVE_FLAGS) == 40,
+              "hub: expected 40 live historic save flags, found %d"
+              % len(_EP.HISTORIC_SAVE_FLAGS))
+        _checklist_beats = sum(
+            1 for v in _chapters.values() for b in v["beats"]
+            if _JB.CHECKLIST.get(b["id"]) or _RB.CHECKLIST.get(b["id"]))
+        _checklist_items = sum(
+            len(_JB.CHECKLIST.get(b["id"], []) or _RB.CHECKLIST.get(b["id"], []))
+            for v in _chapters.values() for b in v["beats"])
+        check(_checklist_beats == 18,
+              "hub: expected 18 live checklist beats, found %d" % _checklist_beats)
+        check(_checklist_items == 49,
+              "hub: expected 49 live checklist items, found %d" % _checklist_items)
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fnum(_field, _src):
+                _mm = re.search(_field + r' = ([0-9.eE+-]+)f;', _src)
+                return float(_mm.group(1)) if _mm else None
+
+            def _fint(_field, _src):
+                _mm = re.search(_field + r' = (-?\d+);', _src)
+                return int(_mm.group(1)) if _mm else None
+
+            def _fbool(_field, _src):
+                _mm = re.search(_field + r' = (true|false);', _src)
+                return _mm.group(1) == "true" if _mm else None
+
+            def _fstate(_field, _src):
+                _mm = re.search(_field + r' = ETimelineState::(\w+);', _src)
+                return _mm.group(1) if _mm else None
+
+            def _fvec(_field, _src):
+                _mm = re.search(_field + r' = FVector\(([^)]+)\);', _src)
+                if not _mm:
+                    return None
+                return tuple(float(_v) for _v in _mm.group(1).split(","))
+
+            def _fadds(_field, _src):
+                return re.findall(_field + r'\.Add\(FName\(TEXT\("([^"]*)"\)\)\);', _src)
+
+            def _fadds_str(_field, _src):
+                return [_unescape(_v) for _v in re.findall(
+                    _field + r'\.Add\(FString\(TEXT\("((?:\\.|[^"\\])*)"\)\)\);', _src)]
+
+            _cblocks = _cpp.split("\t\tChapter.ChapterId = FName(TEXT(\"")
+            check(len(_cblocks) - 1 == 25,
+                  "hub: the generated table holds %d chapters, expected 25"
+                  % (len(_cblocks) - 1))
+            _seen_chapters = set()
+            _seen_beats = set()
+            _cpp_checklist_beats = 0
+            _cpp_checklist_items = 0
+            for _block in _cblocks[1:]:
+                _chapter = _block.split('"));', 1)[0]
+                _seen_chapters.add(_chapter)
+                if _chapter not in _chapters:
+                    check(False, "hub: generated chapter %s is not a Python chapter" % _chapter)
+                    continue
+                _exp = _chapters[_chapter]
+                check(_fstr(r"Chapter\.Name", _block) == _exp["name"]
+                      and _fname(r"Chapter\.Map", _block) == _exp["map"]
+                      and _fstate(r"Chapter\.EntryState", _block) == _exp["entry"]
+                      and _fstr(r"Chapter\.PlayAs", _block) == _exp["who"]
+                      and _fname(r"Chapter\.ReturnChapter", _block) == (_exp["return_chapter"] or "NAME_None")
+                      and _fname(r"Chapter\.ReturnMap", _block) == (_exp["return_map"] or "NAME_None"),
+                      "hub: generated chapter %s name/map/entry/play-as/return mismatch" % _chapter)
+                check(_fname(r"Chapter\.OpenFlag", _block) == (_exp["open_flag"] or "NAME_None"),
+                      "hub: generated chapter %s open flag mismatch" % _chapter)
+                check(_fname(r"Chapter\.CompleteFlag", _block) == (_exp["complete_flag"] or "NAME_None"),
+                      "hub: generated chapter %s complete flag mismatch" % _chapter)
+                _got_rivers = re.search(r"Chapter\.bIsRivers = (true|false);", _block)
+                check(_got_rivers is not None
+                      and (_got_rivers.group(1) == "true") == _exp["is_rivers"],
+                      "hub: generated chapter %s is-rivers mismatch" % _chapter)
+                check(_fname(r"Chapter\.UnlockChapter", _block) == (_exp["unlock"] or "NAME_None"),
+                      "hub: generated chapter %s unlock mismatch" % _chapter)
+                _bblocks = _block.split("\t\t\tBeat.BeatId = FName(TEXT(\"")
+                check(len(_bblocks) - 1 == len(_exp["beats"]),
+                      "hub: generated chapter %s holds %d beats, expected %d"
+                      % (_chapter, len(_bblocks) - 1, len(_exp["beats"])))
+                for _bb, _eb in zip(_bblocks[1:], _exp["beats"]):
+                    _bid = _bb.split('"));', 1)[0]
+                    _seen_beats.add(_bid)
+                    check(_bid == _eb["id"],
+                          "hub: generated beat %s out of order (expected %s in %s)"
+                          % (_bid, _eb["id"], _chapter))
+                    _cp = _eb.get("checkpoint", (0.0, 0.0, 0.0, 0))
+                    _loc = _fvec(r"Beat\.CheckpointLocation", _bb)
+                    _yaw = _fnum(r"Beat\.CheckpointYaw", _bb)
+                    check(_fstr(r"Beat\.Name", _bb) == _eb["name"]
+                          and _fstr(r"Beat\.Objective", _bb) == _eb["objective"]
+                          and _fname(r"Beat\.Trigger", _bb) == _eb["trigger"]
+                          and _fstr(r"Beat\.Mechanic", _bb) == _eb["mechanic"]
+                          and _fstr(r"Beat\.OnStart", _bb) == (_eb.get("on_start") or "")
+                          and _fstr(r"Beat\.OnDone", _bb) == (_eb.get("on_done") or "")
+                          and _loc is not None
+                          and all(abs(_a - _b) < 0.001 for _a, _b in zip(_loc, _cp[:3]))
+                          and _yaw is not None and abs(_yaw - float(_cp[3])) < 0.001,
+                          "hub: generated beat %s field/checkpoint mismatch" % _bid)
+                    _exp_reads = list(_eb.get("reads_flags", ()))
+                    check(_fadds(r"Beat\.ReadsFlags", _bb) == _exp_reads,
+                          "hub: generated beat %s reads_flags mismatch (got %r, expected %r)"
+                          % (_bid, _fadds(r"Beat\.ReadsFlags", _bb), _exp_reads))
+                    _exp_check = (_JB.CHECKLIST.get(_bid, [])
+                                  or _RB.CHECKLIST.get(_bid, []))
+                    _got_trigs = _fadds(r"Beat\.ChecklistTriggers", _bb)
+                    _got_labels = _fadds_str(r"Beat\.ChecklistLabels", _bb)
+                    check(_got_trigs == [_t for _t, _l in _exp_check]
+                          and _got_labels == [_l for _t, _l in _exp_check],
+                          "hub: generated beat %s checklist mismatch" % _bid)
+                    if _got_trigs:
+                        _cpp_checklist_beats += 1
+                        _cpp_checklist_items += len(_got_trigs)
+            check(_seen_chapters == set(_chapters),
+                  "hub: the generated table is missing chapters: %s"
+                  % sorted(set(_chapters) - _seen_chapters))
+            _all_ids = [b["id"] for v in _chapters.values() for b in v["beats"]]
+            check(_seen_beats == set(_all_ids),
+                  "hub: the generated table is missing beats: %s"
+                  % sorted(set(_all_ids) - _seen_beats))
+            check(_cpp_checklist_beats == 18,
+                  "hub: the generated table holds %d checklist beats, expected 18"
+                  % _cpp_checklist_beats)
+            check(_cpp_checklist_items == 49,
+                  "hub: the generated table holds %d checklist items, expected 49"
+                  % _cpp_checklist_items)
+            _chblocks = _cpp.split("\t\tChoice.BeatId = FName(TEXT(\"")
+            check(len(_chblocks) - 1 == 129,
+                  "hub: the generated table holds %d choice effects, expected 129"
+                  % (len(_chblocks) - 1))
+            _seen_choices = set()
+            for _block in _chblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _tag = _fname(r"Choice\.Tag", _block)
+                _flag = _fname(r"Choice\.Flag", _block)
+                _follow = _fstr(r"Choice\.Followup", _block)
+                _seen_choices.add((_bid, _tag))
+                if (_bid, _tag) not in _choices:
+                    check(False, "hub: generated choice (%s, %s) is not a Python choice"
+                          % (_bid, _tag))
+                    continue
+                _exp = _choices[(_bid, _tag)]
+                check(_flag == _exp.get("flag", ""),
+                      "hub: generated choice (%s, %s) flag mismatch (got %r, expected %r)"
+                      % (_bid, _tag, _flag, _exp.get("flag", "")))
+                check(_follow == _exp.get("followup", ""),
+                      "hub: generated choice (%s, %s) followup mismatch" % (_bid, _tag))
+            check(_seen_choices == set(_choices),
+                  "hub: the generated table is missing choices: %s"
+                  % sorted(set(_choices) - _seen_choices))
+            _eblocks = _cpp.split("\t\tEffect.BeatId = FName(TEXT(\"")
+            check(len(_eblocks) - 1 == 8,
+                  "hub: the generated table holds %d beat effects, expected 8"
+                  % (len(_eblocks) - 1))
+            _seen_effects = set()
+            for _block in _eblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen_effects.add(_bid)
+                if _bid not in _effects:
+                    check(False, "hub: generated beat effect %s is not a Python beat effect" % _bid)
+                    continue
+                _exp = _effects[_bid]
+                _got_flag = _fname(r"Effect\.Flag", _block)
+                check(_got_flag == (_exp["flag"] or "NAME_None"),
+                      "hub: generated beat effect %s flag mismatch (got %r, expected %r)"
+                      % (_bid, _got_flag, _exp["flag"]))
+                _got_cost = _fnum(r"Effect\.HeadacheCost", _block)
+                check(_got_cost is not None and abs(_got_cost - _exp["headache"]) < 0.001,
+                      "hub: generated beat effect %s headache mismatch (got %r, expected %r)"
+                      % (_bid, _got_cost, _exp["headache"]))
+                _got_note = _fstr(r"Effect\.Note", _block)
+                check((_got_note or "") == _exp["note"],
+                      "hub: generated beat effect %s note mismatch" % _bid)
+            check(_seen_effects == set(_effects),
+                  "hub: the generated table is missing beat effects: %s"
+                  % sorted(set(_effects) - _seen_effects))
+            _nblocks = _cpp.split("\t\tBeatNote.BeatId = FName(TEXT(\"")
+            check(len(_nblocks) - 1 == 4,
+                  "hub: the generated table holds %d beat notes, expected 4"
+                  % (len(_nblocks) - 1))
+            _seen_notes = set()
+            for _block in _nblocks[1:]:
+                _bid = _block.split('"));', 1)[0]
+                _seen_notes.add(_bid)
+                if _bid not in _NOTES:
+                    check(False, "hub: generated beat note %s is not a Python beat note" % _bid)
+                    continue
+                check(_fstr(r"BeatNote\.Note", _block) == _NOTES[_bid],
+                      "hub: generated beat note %s text mismatch" % _bid)
+            check(_seen_notes == set(_NOTES),
+                  "hub: the generated table is missing beat notes: %s"
+                  % sorted(set(_NOTES) - _seen_notes))
+            _lblocks = _cpp.split("\t\tLens.LensId = FName(TEXT(\"")
+            check(len(_lblocks) - 1 == 24,
+                  "hub: the generated table holds %d ending lenses, expected 24"
+                  % (len(_lblocks) - 1))
+            _seen_lenses = []
+            for _block in _lblocks[1:]:
+                _lid = _block.split('"));', 1)[0]
+                _seen_lenses.append(_lid)
+            check(_seen_lenses == [lens["id"] for lens in _EP.ENDING_LENSES],
+                  "hub: the generated lenses are out of ENDING_LENSES order (got %r)"
+                  % _seen_lenses)
+            for _block, _exp_lens in zip(_lblocks[1:], _EP.ENDING_LENSES):
+                _lid = _block.split('"));', 1)[0]
+                _rule = _LENS_RULES[_lid]
+                check(_fstr(r"Lens\.Title", _block) == _exp_lens["title"]
+                      and _fstr(r"Lens\.Summary", _block) == _exp_lens["summary"]
+                      and _fname(r"Lens\.Flag", _block) == (_rule[0] or "NAME_None")
+                      and _fname(r"Lens\.AltFlag", _block) == (_rule[1] or "NAME_None")
+                      and _fint(r"Lens\.MinFarTrust", _block) == _rule[2]
+                      and _fint(r"Lens\.MaxFarTrust", _block) == _rule[3]
+                      and _fint(r"Lens\.MinErased", _block) == _rule[4]
+                      and _fint(r"Lens\.MinSavedCount", _block) == _rule[5]
+                      and _fbool(r"Lens\.bAlways", _block) == _rule[6],
+                      "hub: generated lens %s title/summary/rule mismatch" % _lid)
+            _flags_fn = re.search(
+                r"BuildHistoricSaveFlags\(\)\s*\{(.*?)\n\}", _cpp, re.S)
+            _got_flags = (re.findall(r'FName\(TEXT\("([^"]*)"\)\)',
+                                     _flags_fn.group(1)) if _flags_fn else [])
+            check(_got_flags == list(_EP.HISTORIC_SAVE_FLAGS),
+                  "hub: the generated historic save flags mismatch (got %d, expected %d)"
+                  % (len(_got_flags), len(_EP.HISTORIC_SAVE_FLAGS)))
+            for _fname_fn, _exp_order in (
+                    ("GetChapterOrder", _josh_order + _rivers_order),
+                    ("GetJoshChapterOrder", _josh_order),
+                    ("GetRiversChapterOrder", _rivers_order)):
+                _order_fn = re.search(
+                    _fname_fn + r"\(\)\s*\{(.*?)\n\}", _cpp, re.S)
+                _got_order = (re.findall(r'FName\(TEXT\("([^"]+)"\)\)',
+                                         _order_fn.group(1)) if _order_fn else [])
+                check(_got_order == _exp_order,
+                      "hub: the generated %s must be %r (got %r)"
+                      % (_fname_fn, _exp_order, _got_order))
+    except ImportError as exc:
+        check(False, "hub: could not import the Python directors for the field-for-field check (%s)" % exc)
+
+    # Test hook 2: a hub chapter completion is detected from
+    # CompletedBeats only. Simulated in Python (complete every
+    # ch. 7 beat; next_beat is None; J13B.2 sets field_rig, which
+    # unlocks travel; the Rivers unlock needs the unlock chapter
+    # reached AND travel unlocked; J08.9 adds +25 headache with
+    # no fixed-point call anywhere in josh_runtime.py, and J15.4
+    # is a note only; ending_for on synthetic saves earns
+    # witness / known_face / remembered / trusted (never ally at
+    # trust >= 6) / erased, and the primary is the first earned
+    # lens; zero overlap between the 207 hub beats and the quest
+    # / historic / trials / anchor beats), and checked in C++
+    # by source inspection (IsChapterComplete reads
+    # CompletedBeats, FinishChapter writes the Rivers flag, the
+    # lens update runs before the beat report, the director
+    # never calls StartQuest and never touches QuestsDone,
+    # never jumps, never sets the chapter, and never calls the
+    # manager's fixed-point call).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import josh_beats as _JB2
+        from echo_kit import rivers_beats as _RB2
+        from echo_kit import dialogue as _DLG2
+        from echo_kit import epilogue as _EP2
+        from echo_kit import game_state as _GS2
+        from echo_kit import time_travel as _TT2
+        from echo_kit import quest_beats as _QB2
+        from echo_kit import historic_beats as _HB2
+        from echo_kit import trials_beats as _TB2
+        from echo_kit import anchors_beats as _AB2
+        _gs = _GS2.GameState()
+        _gs.set_chapter("7")
+        check(_GS2.chapter_reached(_gs.chapter, "8") is False,
+              "hub: chapter_reached must be False for ch. 7 vs the RV1 unlock ch. 8")
+        check(_TT2.travel_unlocked(_gs) is False,
+              "hub: travel must be locked on a fresh save (no field rig)")
+        _done = set()
+        for _b in _JB2.chapter_beats("7"):
+            _gs.complete_beat(_b["id"])
+            _done.add(_b["id"])
+        check(_JB2.next_beat("7", _done) is None,
+              "hub: next_beat must be None once every ch. 7 beat is complete")
+        _gs2 = _GS2.GameState()
+        _gs2.flags.add("field_rig")
+        check(_TT2.travel_unlocked(_gs2) is True,
+              "hub: J13B.2's field_rig flag must unlock travel")
+        _gs2.set_chapter("8")
+        check(_GS2.chapter_reached(_gs2.chapter, "8") is True
+              and _TT2.travel_unlocked(_gs2) is True,
+              "hub: RV1 must unlock once ch. 8 is reached with the rig built")
+        _gs3 = _GS2.GameState()
+        _gs3.add_headache(25.0)
+        check(_gs3.headache == 25.0,
+              "hub: the J08.9-equivalent +25 headache must land once (got %.0f)" % _gs3.headache)
+        _josh_rt = read_text(os.path.join(
+            REPO_ROOT, "Content", "Python", "echo_kit", "josh_runtime.py"))
+        check("touch_fixed_point" not in _josh_rt,
+              "hub: josh_runtime.py must never call touch_fixed_point (J15.4 is a note only)")
+        _gs4 = _GS2.GameState()
+        _res = _EP2.ending_for(_gs4)
+        check(_res["earned"] == ["quiet_return"]
+              and _res["primary"]["id"] == "quiet_return",
+              "hub: a fresh save must earn only quiet_return")
+        _gs4.flags.add("told_squad_flash")
+        _res = _EP2.ending_for(_gs4)
+        check(_res["earned"] == ["witness", "quiet_return"]
+              and _res["primary"]["id"] == "witness",
+              "hub: told_squad_flash must earn witness first, then quiet_return")
+        _gs4.flags.add("squad_knows_josh")
+        _res = _EP2.ending_for(_gs4)
+        check(_res["earned"][0] == "known_face",
+              "hub: known_face must be the primary when earned (it precedes witness)")
+        _gs5 = _GS2.GameState()
+        for _flag in list(_EP2.HISTORIC_SAVE_FLAGS)[:3]:
+            _gs5.flags.add(_flag)
+        _res = _EP2.ending_for(_gs5)
+        check("remembered" in _res["earned"] and _res["saved_count"] == 3,
+              "hub: three historic saves must earn remembered")
+        _gs6 = _GS2.GameState()
+        for _qid in ("Q_FAR_RADIO", "Q_FAR_CONVOY", "Q_FAR_WALL", "Q_LAB_COURIER"):
+            _gs6.complete_quest(_qid)
+        check(_gs6.far_trust == 7,
+              "hub: three double FAR quests + one single must be trust 7 (got %d)" % _gs6.far_trust)
+        _res = _EP2.ending_for(_gs6)
+        check("trusted" in _res["earned"] and "ally" not in _res["earned"],
+              "hub: trust >= 6 must earn trusted and NOT ally")
+        _gs7 = _GS2.GameState()
+        _gs7.complete_quest("Q_FAR_RADIO")
+        _gs7.complete_quest("Q_LAB_COURIER")
+        check(_gs7.far_trust == 3,
+              "hub: one double + one single FAR quest must be trust 3 (got %d)" % _gs7.far_trust)
+        check("ally" in _EP2.ending_for(_gs7)["earned"],
+              "hub: trust 3 must earn ally")
+        _gs8 = _GS2.GameState()
+        _gs8.erased_log = [("Q%d" % _i, "S2", "S3") for _i in range(5)]
+        check("erased" in _EP2.ending_for(_gs8)["earned"],
+              "hub: five distinct erased quests must earn erased")
+        _hub_ids = {b["id"] for _c in list(_JB2.CHAPTERS) for b in _JB2.chapter_beats(_c)} | \
+                   {b["id"] for _c in list(_RB2.CHAPTERS) for b in _RB2.beats_for(_c)}
+        _stage_ids = {b["id"] for b in _QB2.BEATS} | {b["id"] for b in _HB2.BEATS} | \
+                     {b["id"] for b in _TB2.BEATS} | {b["id"] for b in _AB2.BEATS}
+        check(not (_hub_ids & _stage_ids),
+              "hub: hub beats overlap the quest / historic / trials / anchor beats: %s"
+              % sorted(_hub_ids & _stage_ids))
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("Save->Flags.Add(Spec.CompleteFlag)" in _text,
+                  "hub: FinishChapter must write the Rivers completion flag itself")
+            check("GetBeatIndexFromSave(*Spec) < 0" in _text,
+                  "hub: IsChapterComplete must derive completion from CompletedBeats")
+            check("UpdateEndingLensesOnSave" in _text
+                  and "ComputeEarnedEndingLenses" in _text,
+                  "hub: the director must derive and write the earned ending lenses")
+            check("MaxFarTrust" in _text,
+                  "hub: ComputeEarnedEndingLenses must apply the ally trust cap (MaxFarTrust 5)")
+            check("StartQuest" not in _text,
+                  "hub: EchoHubDirector.cpp must not call StartQuest")
+            check("QuestsDone" not in _text,
+                  "hub: EchoHubDirector.cpp must not touch QuestsDone")
+            check("JumpToAnchor" not in _text,
+                  "hub: EchoHubDirector.cpp must not call JumpToAnchor")
+            check("SetChapter" not in _text,
+                  "hub: EchoHubDirector.cpp must not set the chapter")
+            check("TouchFixedPoint" not in _text,
+                  "hub: EchoHubDirector.cpp must not call the manager's fixed-point call")
+    except ImportError as exc:
+        check(False, "hub: cannot import echo_kit for the completion check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # quest / historic / trials split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-30", "25", "207", "129", "8", "24",
+                     "40", "EnterChapter", "AdvanceBeat",
+                     "RecordHubChoice", "NotifyBeatCompleted",
+                     "field_rig", "knife_standoff_survived",
+                     "rivers_rv1_open", "rivers_rv1_complete",
+                     "squad_knows_josh", "told_squad_flash",
+                     "saved_child_1978", "quiet_return",
+                     "IsChapterComplete", "GetCurrentBeatProgressText",
+                     "GetHubDirector", "StartHubChapter",
+                     "OnHubProgressChanged",
+                     "GetHubProgressChapterName",
+                     "GetHubProgressBeatText",
+                     "OnHubEndingLensEarned",
+                     "WBP_HUD", "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-hub-director.md must cover %s" % item)
+
+    # The ticket is closed: no TODO (ECHO-CODE-30) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-30)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-30)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-30)" not in read_text(doc),
+              "cpp-hub-director.md must not still carry "
+              "TODO (ECHO-CODE-30)")
+
+
 def validate_compile_readiness_audit3_classes():
     """Code sprint 29: the third full-module compile-readiness
     audit (ECHO-CODE-29).
@@ -7168,12 +8048,13 @@ def validate_compile_readiness_audit3_classes():
     the sprint-19 fixes still in place (the PlaySoundAtLocation
     Rotator fix, the DamageType.h include, the removed unused
     patrol-data include), the one real bug fixed in this sprint
-    (the autosave in OnBeatCompleted must fire AFTER the four
+    (the autosave in OnBeatCompleted must fire AFTER the five
     director forwards, so a trial checkpoint autosave captures
-    the live TrialProgress and the B12 detour flag), the stale
-    doc pins it corrects (the dialogue doc's 242 -> 244 em-dash
-    escapes, the build guide's 103 -> 110 local commits, the
-    Grok handoff's twenty-two -> twenty-nine), and that the new
+    the live TrialProgress and the B12 detour flag, and a hub
+    beat's newly earned ending lens lands before the autosave),
+    the stale doc pins it corrects (the dialogue doc's 242 -> 244 em-dash
+    escapes, the build guide's 110 -> 111 local commits, the
+    Grok handoff's twenty-nine -> thirty), and that the new
     doc carries a per-sprint status for sprints 19-28 plus the
     fresh ranked 12-item first-compile list superseding audit 2's.
     The pairing / own-header-first / TODO-ticket / absolute-path
@@ -7192,10 +8073,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 55,
-          "audit 3: %d headers, expected 55" % len(headers))
-    check(len(sources) == 55,
-          "audit 3: %d sources, expected 55" % len(sources))
+    check(len(headers) == 57,
+          "audit 3: %d headers, expected 57" % len(headers))
+    check(len(sources) == 57,
+          "audit 3: %d sources, expected 57" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -7260,7 +8141,7 @@ def validate_compile_readiness_audit3_classes():
               "EchoPatrolData.h")
 
     # 5. The autosave fix: in OnBeatCompleted, the
-    # TriggerAutosaveForBeat call must come AFTER all four
+    # TriggerAutosaveForBeat call must come AFTER all five
     # director forwards, exactly once, and after MarkBeatComplete.
     gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
     if os.path.exists(gm_cpp):
@@ -7283,7 +8164,8 @@ def validate_compile_readiness_audit3_classes():
             for name in ("QuestDirector->NotifyBeatCompleted(BeatId);",
                          "HistoricDirector->NotifyBeatCompleted(BeatId);",
                          "TrialsDirector->NotifyBeatCompleted(BeatId);",
-                         "AnchorChapterDirector->NotifyBeatCompleted(BeatId);"):
+                         "AnchorChapterDirector->NotifyBeatCompleted(BeatId);",
+                         "HubDirector->NotifyBeatCompleted(BeatId);"):
                 pos = body.find(name)
                 check(pos >= 0,
                       "OnBeatCompleted must forward to %s" % name)
@@ -7299,7 +8181,8 @@ def validate_compile_readiness_audit3_classes():
                 ("QuestDirector->NotifyBeatCompleted(BeatId);",
                  "HistoricDirector->NotifyBeatCompleted(BeatId);",
                  "TrialsDirector->NotifyBeatCompleted(BeatId);",
-                 "AnchorChapterDirector->NotifyBeatCompleted(BeatId);"))
+                 "AnchorChapterDirector->NotifyBeatCompleted(BeatId);",
+                 "HubDirector->NotifyBeatCompleted(BeatId);"))
             check(not (mark < trig < first_forward),
                   "OnBeatCompleted still autosaves before the "
                   "director forwards (the audit-29 bug)")
@@ -7314,14 +8197,14 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("110 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 110 local commits")
-        check("code sprint 29" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 29")
+        check("111 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 111 local commits")
+        check("code sprint 30" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 30")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all twenty-nine" in read_text(grok),
-              "GROK-HANDOFF.md must say all twenty-nine sprints")
+        check("all thirty" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
@@ -7417,6 +8300,7 @@ def main():
     validate_trials_director_classes()
     validate_anchor_chapter_director_classes()
     validate_compile_readiness_audit3_classes()
+    validate_hub_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

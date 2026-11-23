@@ -40,6 +40,7 @@
 
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
+class AEchoHubDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -371,6 +372,31 @@ public:
 	// name + current beat text + counts).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|AnchorChapter")
 	AEchoAnchorChapterDirector* GetAnchorChapterDirector();
+
+	// -- Hub chapters (ECHO-CODE-30) -----------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed hub director in the world and enters the chapter
+	// on it. False when no director is placed (the level never
+	// placed one) or the chapter cannot be entered (unknown id,
+	// already complete, a Josh chapter whose entry state is ahead
+	// of the live state, or a Rivers chapter whose unlock chapter
+	// has not been reached / travel is not unlocked) — the log
+	// says which. No quest is accepted on entry — the data gives
+	// no quest link (no hub beat is a quest stage beat). The jump
+	// to the chapter's map is NOT done here: level code loads the
+	// chapter's map (GetHubDirector()->GetChapterMap) itself, and
+	// at the four trial joints (after ch. 11, 11b, 13b, 14) it
+	// checks the trials director FIRST (the T4–T7 detours).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Hub")
+	bool StartHubChapter(FName ChapterId);
+
+	// The placed hub director, or nullptr when the level placed
+	// none. Level code and the HUD use this to drive the chapter
+	// walk (EnterChapter / AdvanceBeat / RecordHubChoice) and to
+	// read the progress (chapter name + current beat text +
+	// counts) and the earned ending lenses.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Hub")
+	AEchoHubDirector* GetHubDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

@@ -103,6 +103,7 @@
 
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
+class AEchoHubDirector;
 class AEchoAnchorDirector;
 class AEchoCinematicDirector;
 class AEchoDialogueDirector;
@@ -466,6 +467,46 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetAnchorChapterProgressTotalBeats() const;
 
+	// -- Hub progress (code sprint 30) ---------------------------------
+	// The placed hub director, or nullptr when the level placed
+	// none. The widget calls EnterChapter / AdvanceBeat /
+	// RecordHubChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoHubDirector* GetHubDirector() const { return CachedHubDirector; }
+
+	// The active hub chapter, or NAME_None.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetHubProgressChapterId() const;
+
+	// The active chapter's display name ("Two Worlds"), or empty
+	// when no chapter is active. The WBP_HUD hub-progress panel
+	// shows this with the beat text below it. The names are
+	// descriptive labels from Docs/josh-arc-plan.md and
+	// rivers_runtime.py, not Hunter-approved titles.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHubProgressChapterName() const;
+
+	// "Beat 3 of 10 — The Billboard": the active chapter's
+	// current beat line, or empty when no chapter is active.
+	// This is the progress line — the layout (where it sits,
+	// the font) is the designer's WBP_HUD step, this is only
+	// the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHubProgressBeatText() const;
+
+	// The active chapter's current beat objective, or empty
+	// when no chapter is active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetHubProgressStageText() const;
+
+	// How many of the active chapter's beats are complete, and
+	// how many the chapter has (0 when no chapter is active).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetHubProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetHubProgressTotalBeats() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -724,6 +765,59 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
+	// -- Hub progress events (code sprint 30) -------------------------
+	// Fired when a hub chapter is entered: the chapter id. The
+	// widget reads the chapter name and beat text off the
+	// getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubChapterStarted(FName ChapterId);
+
+	// Fired when a hub chapter beat completes: the chapter and
+	// the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubBeatCompleted(FName ChapterId, FName BeatId);
+
+	// Fired when a hub chapter's last beat completes: the
+	// chapter, the next chapter (NAME_None at the epilogue),
+	// and the next chapter's map (NAME_None at the epilogue).
+	// Level code enters the next chapter via
+	// StartHubChapter — and at the four trial joints (after
+	// ch. 11, 11b, 13b, 14) it checks the trials director
+	// FIRST (the T4–T7 detours).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap);
+
+	// Fired when a hub choice is recorded: the beat, the tag,
+	// the flag set, and the follow-up line. The widget shows
+	// the follow-up.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired when a story-beat note is broadcast (J08.4, J08.8,
+	// J08.9, J13B.2, J15.4, J19.4): the beat and the note.
+	// The widget shows the note; nothing else changes.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubStoryBeatNoted(FName BeatId, FString Note);
+
+	// Fired whenever the hub progress changes (chapter entered
+	// / left, beat completed, choice made): the active chapter
+	// (NAME_None when none is active), the current beat's
+	// 0-based index (-1 when none), and the chapter's beat
+	// count. The widget re-reads the progress getters on this.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	// Fired when an ending lens is newly earned: the lens id.
+	// The widget reads the lens title and summary off the
+	// director (GetEndingLensTitle / GetEndingLensSummary).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubEndingLensEarned(FName LensId);
+
+	// Fired when the earned ending-lens set changes. The
+	// widget re-reads GetEarnedEndingLenses on the director.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnHubEndingLensesChanged();
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -862,6 +956,30 @@ protected:
 	void HandleAnchorChapterProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
 	UFUNCTION()
+	void HandleHubChapterStarted(FName ChapterId);
+
+	UFUNCTION()
+	void HandleHubBeatCompleted(FName ChapterId, FName BeatId);
+
+	UFUNCTION()
+	void HandleHubChapterCompleted(FName ChapterId, FName NextChapter, FName NextMap);
+
+	UFUNCTION()
+	void HandleHubChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleHubStoryBeatNoted(FName BeatId, FString Note);
+
+	UFUNCTION()
+	void HandleHubProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
+	void HandleHubEndingLensEarned(FName LensId);
+
+	UFUNCTION()
+	void HandleHubEndingLensesChanged();
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -907,6 +1025,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoAnchorChapterDirector> CachedAnchorChapterDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoHubDirector> CachedHubDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -945,6 +1066,7 @@ protected:
 	bool bBoundHistoricDirector = false;
 	bool bBoundTrialsDirector = false;
 	bool bBoundAnchorChapterDirector = false;
+	bool bBoundHubDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

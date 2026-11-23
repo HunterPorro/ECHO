@@ -2,6 +2,7 @@
 
 #include "EchoGameMode.h"
 #include "EchoAnchorChapterDirector.h"
+#include "EchoHubDirector.h"
 #include "EchoAnchorDirector.h"
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
@@ -343,6 +344,37 @@ AEchoAnchorChapterDirector* AEchoGameMode::GetAnchorChapterDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartHubChapter(FName ChapterId)
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoHubDirector> It(World); It; ++It)
+	{
+		return It->EnterChapter(ChapterId);
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no hub director is placed in the level — cannot enter chapter '%s'."),
+		*ChapterId.ToString());
+	return false;
+}
+
+AEchoHubDirector* AEchoGameMode::GetHubDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoHubDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -555,13 +587,31 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		AnchorChapterDirector->NotifyBeatCompleted(BeatId);
 	}
+	// A hub chapter beat completed by another director advances
+	// the chapter (ECHO-CODE-30): the placed hub director picks
+	// it up through NotifyBeatCompleted — which advances WITHOUT
+	// re-reporting the beat (it is already marked), so this
+	// cannot loop. No director placed, or the beat belongs to no
+	// hub chapter, is a silent no-op there. The anchor-chapter
+	// director above runs first, so the order stays uniform
+	// across directors (quest -> historic -> trials -> anchor
+	// chapter -> hub); a hub beat is a no-op in the first four,
+	// and there is no quest link for it to disturb. The hub
+	// director's own report path is guarded by its
+	// bReportingBeat, so the nested forward here is skipped.
+	if (AEchoHubDirector* HubDirector = GetHubDirector())
+	{
+		HubDirector->NotifyBeatCompleted(BeatId);
+	}
 	// The autosave fires AFTER the director forwards, not before
 	// them (ECHO-CODE-29): the directors' NotifyBeatCompleted
 	// paths write state the autosave must capture — the trials
 	// director's live TrialProgress + the B12 detour flag
 	// (trials_2_3_open), the quest director's FinishQuest
-	// (QuestsDone / scrip / the historic completion flag), and
-	// the historic / anchor-chapter beat effects. Firing it
+	// (QuestsDone / scrip / the historic completion flag), the
+	// historic / anchor-chapter beat effects, and the hub
+	// director's beat effects + earned ending lenses
+	// (EndingLensesEarned). Firing it
 	// first wrote the autosave one beat behind on every trial
 	// checkpoint (B12, T2B.12, T3B.12, T4B.7–T7B.7, T4B.1–T7B.1):
 	// TrialProgress read one lower, and at B12 the detour flag

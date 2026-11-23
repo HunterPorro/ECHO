@@ -528,6 +528,32 @@ chapter gate is not met, and never rewrites a fixed point.
   ranked 12-item first-compile list in
   `Docs/cpp-compile-readiness-3.md` supersedes audit 2's list.
   See `Docs/cpp-compile-readiness-3.md`.
+- ECHO-CODE-30: (done in code sprint 30) the first C++ hub
+  director — the last chapter family with no C++ director. A
+  generated 25-chapter / 207-beat / 129-choice-effect / 8-beat-effect
+  / 4-beat-note / 24-ending-lens table (`EchoHubData`, from
+  `Kit/tools/gen_hub_data.py`) drives `AEchoHubDirector`:
+  the Josh arc (ch. 7–19 + E, 155 beats) with its entry-state gate
+  (live state at or ahead of the entry state, never reset
+  backwards) and the Rivers interludes (RV1–RV7, 52 beats) with
+  their unlock gate (unlock chapter reached AND travel unlocked
+  via the field rig — never the entry state); hub choice records
+  (every effect sets exactly one flag); the eight beat effects
+  (six Rivers recording flags, `field_rig` on J13B.2, +25 headache
+  on J08.9); the four story-beat notes, message only, never a
+  fixed-point call; ending-lens derivation in `ENDING_LENSES`
+  order — the live `ending_for` rule mirrored exactly, the
+  gating question NOT decided; completion DETECTED from
+  `CompletedBeats` while the `rivers_<id>_complete` flag is this
+  director's own write and `QuestsDone` is never touched — there
+  is no quest link (zero overlap between the quest / historic /
+  trials / anchor beats and the 207 hub beats), enforced by source
+  inspection; the game mode gains `StartHubChapter` /
+  `GetHubDirector` and forwards every completed beat to
+  `NotifyBeatCompleted` after the anchor-chapter director (the
+  fifth forward — the autosave stays after all five), and the HUD
+  gains the hub-progress binding, getters, and eight forwarded
+  events. See `Docs/cpp-hub-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the
