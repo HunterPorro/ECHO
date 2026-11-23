@@ -3,6 +3,8 @@
 #include "EchoEncounterDirector.h"
 #include "EchoCharacter.h"
 #include "EchoEncounterData.h"
+#include "EchoEnemy.h"
+#include "EchoPatrolData.h"
 #include "EngineUtils.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -55,7 +57,7 @@ void AEchoEncounterDirector::Tick(float DeltaTime)
 				Difficulty, CurrentSpec.DetectionRangeCm);
 			if (FVector::Dist(Enemy.Location, PlayerLocation) <= Range)
 			{
-				ApplyNoiseToEnemy(Index, EchoCombat::NoiseTrip * DeltaTime);
+				ApplyNoiseToEnemy(Index, EchoCombat::NoiseTrip * DeltaTime, PlayerLocation);
 			}
 		}
 		UpdateEnemyDetection(Index, DeltaTime);
@@ -168,7 +170,7 @@ bool AEchoEncounterDirector::ReportNoise(float Amount, FVector Location)
 			Difficulty, CurrentSpec.DetectionRangeCm);
 		if (FVector::Dist(Enemy.Location, Location) <= Range)
 		{
-			ApplyNoiseToEnemy(Index, Amount);
+			ApplyNoiseToEnemy(Index, Amount, Location);
 			bHeard = true;
 		}
 		if (EncounterState != EEchoEncounterState::Active)
@@ -218,7 +220,7 @@ bool AEchoEncounterDirector::ApplyNonLethalToEnemy(APawn* Enemy)
 	{
 		return false;
 	}
-	// The incapacitated target state itself is the AI sprint's job
+	// The incapacitated target state itself is a later sprint's job
 	// (TODO (ECHO-CODE-6)). For now the enemy is out of the fight and
 	// counts as cleared for its wave — never a death.
 	State.bAlive = false;
@@ -308,6 +310,30 @@ TArray<int32> AEchoEncounterDirector::GetWavesForDifficulty() const
 	}
 }
 
+float AEchoEncounterDirector::GetEnemyHealth(APawn* Enemy) const
+{
+	const int32 Index = FindEnemyIndex(Enemy);
+	return Index != INDEX_NONE ? Enemies[Index].Health : -1.0f;
+}
+
+float AEchoEncounterDirector::GetEnemySuspicion(APawn* Enemy) const
+{
+	const int32 Index = FindEnemyIndex(Enemy);
+	return Index != INDEX_NONE ? Enemies[Index].Suspicion : -1.0f;
+}
+
+EEchoAlertLevel AEchoEncounterDirector::GetEnemyAlertLevel(APawn* Enemy) const
+{
+	const int32 Index = FindEnemyIndex(Enemy);
+	return Index != INDEX_NONE ? Enemies[Index].AlertLevel : EEchoAlertLevel::Calm;
+}
+
+FVector AEchoEncounterDirector::GetEnemyLastStimulusLocation(APawn* Enemy) const
+{
+	const int32 Index = FindEnemyIndex(Enemy);
+	return Index != INDEX_NONE ? Enemies[Index].LastStimulusLocation : FVector::ZeroVector;
+}
+
 void AEchoEncounterDirector::ResolvePlayer()
 {
 	if (PlayerCharacter)
@@ -385,7 +411,10 @@ void AEchoEncounterDirector::SpawnWave(int32 WaveIndex)
 		{
 			// The 10 oldest encounters have no cover data: the enemy
 			// has no known position and cannot see the player until
-			// the level design places it (TODO (ECHO-CODE-5)).
+			// the level design places it. That placement is a level
+			// step, not a code ticket — the enemy pawn class now
+			// exists (code sprint 3), so a placed AEchoEnemy with a
+			// patrol route works as soon as the level gives it one.
 			Enemy.Location = FVector::ZeroVector;
 			Enemy.bPositionKnown = false;
 			UE_LOG(LogTemp, Warning,
@@ -393,8 +422,8 @@ void AEchoEncounterDirector::SpawnWave(int32 WaveIndex)
 				*EncounterId.ToString(), i);
 		}
 
-		// Face the player at spawn; patrol facing comes with the AI
-		// sprint (ECHO-CODE-5).
+		// Face the player at spawn; a patrolling AEchoEnemy faces
+		// along its route while it walks (code sprint 3).
 		if (Enemy.bPositionKnown)
 		{
 			const FVector ToPlayer = PlayerLocation - Enemy.Location;
@@ -417,7 +446,19 @@ void AEchoEncounterDirector::SpawnWave(int32 WaveIndex)
 		// EnemyClass unset = data-only tracking: the enemy is recorded
 		// at its cover point and detection still runs from there.
 
-		Enemies.Add(Enemy);
+		const int32 AddedIndex = Enemies.Add(Enemy);
+		// A spawned AEchoEnemy gets its encounter wiring now that it
+		// is in the Enemies array: health, detection values, and
+		// the patrol route (when PatrolRouteId is set). A pawn of
+		// another class keeps the sprint-2 behaviour — it stands
+		// at its cover point and the director tracks it as data.
+		if (Enemy.SpawnedActor)
+		{
+			if (AEchoEnemy* EnemyPawn = Cast<AEchoEnemy>(Enemy.SpawnedActor))
+			{
+				EnemyPawn->SetupForEncounter(this, AddedIndex);
+			}
+		}
 	}
 }
 
@@ -431,6 +472,13 @@ void AEchoEncounterDirector::UpdateEnemyDetection(int32 Index, float DeltaTime)
 	{
 		Enemy.Suspicion = FMath::Min(100.0f, Enemy.Suspicion + Rate * DeltaTime);
 		Enemy.SeenTotal += DeltaTime;
+		// The AI controller investigates here when suspicion
+		// crosses 30: the last place the player was seen.
+		Enemy.LastStimulusLocation = GetPlayerLocation();
+		if (UWorld* World = GetWorld())
+		{
+			Enemy.LastStimulusTime = World->GetTimeSeconds();
+		}
 	}
 	else
 	{
@@ -548,13 +596,23 @@ bool AEchoEncounterDirector::IsPlayerInCover() const
 	return false;
 }
 
-void AEchoEncounterDirector::ApplyNoiseToEnemy(int32 Index, float Amount)
+void AEchoEncounterDirector::ApplyNoiseToEnemy(int32 Index, float Amount, FVector NoiseLocation)
 {
 	// combat.py Detection.noise: suspicion += amount, then step(0, False)
 	// — the level is recomputed from the thresholds, exactly as in
 	// UpdateEnemyDetection (a noise event never lowers the level).
 	FEchoEnemyState& Enemy = Enemies[Index];
 	Enemy.Suspicion = FMath::Min(100.0f, Enemy.Suspicion + Amount);
+	if (!NoiseLocation.IsZero())
+	{
+		// The AI controller investigates here when suspicion
+		// crosses 30: where the noise came from.
+		Enemy.LastStimulusLocation = NoiseLocation;
+		if (UWorld* World = GetWorld())
+		{
+			Enemy.LastStimulusTime = World->GetTimeSeconds();
+		}
+	}
 	EEchoAlertLevel NewLevel = EEchoAlertLevel::Calm;
 	if (Enemy.Suspicion >= 100.0f)
 	{

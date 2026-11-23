@@ -6378,3 +6378,131 @@ assets and create the 108 Material Instances; run the 12 Blender
 scripts and import the FBX props; MetaHumans, Echo car mesh, weapon
 meshes, NPC Blueprints, UMG save-slot screens, VO recording.
 Everything in "Still needs the laptop" from §85 still stands.
+
+## §87 — Code sprint 3: enemy AI in C++ (Nov 22, 2026)
+
+**Files:** `Source/ECHO/Public/EchoEnemy.h` + `Private/EchoEnemy.cpp`
+(`AEchoEnemy` — health 100, patrol/alert speeds, perception values,
+`TakeDamage` forwarding to the director); `Public/EchoPatrolComponent.h`
++ `Private/EchoPatrolComponent.cpp` (`UEchoPatrolComponent` — route
+following, investigate detours, return to route); `Public/EchoEnemyAIController.h`
++ `Private/EchoEnemyAIController.cpp` (`AEchoEnemyAIController` — pure
+C++ state machine Patrol / Investigate / Chase / Return, no Behaviour
+Tree); `Public/EchoPatrolData.h` + `Private/EchoPatrolData.cpp`
+(**generated** — all 98 patrol routes, see below);
+`Kit/tools/gen_patrol_data.py` (the generator);
+`Docs/cpp-ai.md` — class docs, AI runtime flow, first compile steps,
+12 lines to check first. `EchoCombatTypes.h` gains `EEchoPatrolMode`
+(loop / pingpong / once) and `EchoCombat::AlertRunSpeed` (500 cm/s,
+settings.py T1_RUN_SPEED).
+
+**Generated patrol table:** `gen_patrol_data.py` imports
+`patrols.PATROLS` and runs the deepen3 / deepen4 `register()` calls —
+85 bare, 98 registered (48 loop / 50 pingpong, speeds 60..150 cm/s,
+pauses 1..10 s). No route uses "once" (the courier's once-route
+lives in `CourierWalk`), but the component supports it. Plain member
+assignment, same shape as the generated encounter table.
+
+**Director wiring:** `PatrolRouteId` (new, `EditAnywhere`, NAME_None
+= stand at cover, as in sprint 2); `FEchoEnemyState` gains
+`LastStimulusLocation` / `LastStimulusTime`, written on sight
+(`UpdateEnemyDetection`) and on noise (`ApplyNoiseToEnemy`, which
+takes an optional `NoiseLocation` — the sprint-noise call in `Tick`
+passes the player location, `ReportNoise` passes the event
+location); four public per-enemy getters the controller reads
+(`GetEnemyHealth` / `GetEnemySuspicion` / `GetEnemyAlertLevel` /
+`GetEnemyLastStimulusLocation`, each -1 / Calm / ZeroVector when the
+pawn is not one of the encounter's enemies); `FindEnemyIndex` moved
+from protected to public (the enemy needs it in `BeginPlay`);
+`SpawnWave` calls `SetupForEncounter` on a spawned `AEchoEnemy`
+once it is in the `Enemies` array. A pawn of another class, or
+`EnemyClass` unset, keeps the sprint-2 data-only behaviour.
+
+**State machine (controller reads the director every tick):**
+Calm -> Patrol (via Return when off-route); Suspicious (30) ->
+Investigate the last stimulus; Alerted (60) / Hunting (100) ->
+Chase at `AlertRunSpeed`, re-pathed every 0.5 s; Chase never steps
+down to Investigate. Speeds per state: Patrol = route speed,
+Investigate / Return = walk (`PatrolWalkSpeed`), Chase = run.
+The controller never computes sight — the director is the single
+source of truth for detection, so the C++ and the Python directors
+cannot disagree about whether the player was seen.
+
+**Deliberate divergences from the Python, flagged in the code:**
+the patrol component starts at the *nearest* waypoint, not
+`waypoints[0]` (the enemy spawns at a cover point, not on the
+route); arrival is polled each tick by distance plus the
+controller's move status going idle (0.25 s grace), not a
+move-finished delegate; a failed `MoveToLocation` is treated as
+arrived on the next tick rather than standing still forever.
+
+**Bugs found and fixed before commit:**
+- The investigate-wait logic re-armed itself: after the wait
+  expired the arrival check fired again and set the wait a second
+  time, looping forever. Fixed with a `bInvestigateWaiting` flag
+  (`EchoPatrolComponent`).
+- `SetRoute` did not reset `bInvestigateWaiting` — fixed with the
+  other runtime flags.
+- The validator's patrol-table check pointed at the director
+  (`FindPatrolRoute` lives in `EchoEnemy.cpp`, where the enemy
+  resolves its own route) — moved the check to the enemy file.
+- My first `cpp_validate.py` edit clobbered the
+  `EXPECTED_ENCOUNTER_SPECS` constants — restored; the validator
+  now checks both tables.
+
+**Validator:** cpp_validate.py gains `validate_ai_classes()`
+(class declarations, 98 `Routes.Add`, every Python route id
+present in the generated table, enemy health / speed / damage
+mirror, controller states + director reads, component API,
+director wiring, cpp-ai.md exists and says NOT compiled).
+Brace/paren/bracket balance checked on all 11 touched C++ files
+(all 0).
+
+**Pins moved with the commit count (audit-13/14 precedent):**
+echo_validate `_qa_audit_13` / `_qa_audit_14` "83 local commits"
+→ 84 (checks and failure messages), and the audit-14 sprint
+string "code sprint 2" → "code sprint 3". Build guide header now
+says 84 local commits / code sprint 3 (enemy AI in C++), §1's
+C++ line lists sprints 1–3. GROK-HANDOFF.md's C++ line lists
+sprints 1–3. `Docs/cpp-module.md` "What is NOT in C++ yet" AI
+lines updated; ECHO-CODE-5 ticket now reads pawn + patrols done
+in sprint 3, tool effects still open. `Docs/cpp-combat.md` AI
+bullets updated the same way (the "AI sprint's job" phrasing for
+CODE-6 is now "a later sprint's job" in the component, director,
+and combat doc).
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 98 patrol routes in the generated C++
+table, 520 QA cases all NOT RUN (except 2 BLOCKED open-decision
+rows). C++ module now 17 headers / 17 sources (13 sprint 1–2 + 4
+sprint 3, incl. the two generated data pairs).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new AI section); echo_validate
+PASSED; intro_validate OK (33 beats, 39 triggers, 97 quests);
+campaign_walk PASSED (214 beats ending The Witness); mock_run 0
+failures; audit6 0 FIX / 18 notes. Brace/paren balance checked
+on all new C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-ai.md`; create a Blueprint child of `AEchoEnemy`
+(assign a mesh — the template mannequin until a MetaHuman exists)
+and set it as `EnemyClass` on an encounter director with a
+`PatrolRouteId` from the generated table, in a level with a
+NavMeshBoundsVolume covering the route; push all 84 local commits
+from his laptop (the Nov 22 487 MB bundle covers only through
+831bb2b — a fresh bundle is due after the eighth batch, on his go);
+play the QA cases in PIE (all NOT RUN); import the 108 sourced
+assets and create the 108 Material Instances; run the 12 Blender
+scripts and import the FBX props; MetaHumans, Echo car mesh, weapon
+meshes, NPC Blueprints, UMG save-slot screens, VO recording.
+Everything in "Still needs the laptop" from §85 still stands.

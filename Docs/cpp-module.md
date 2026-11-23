@@ -166,9 +166,14 @@ else if the first build fails:
 
 - Combat is now in C++ (code sprint 2 — see `Docs/cpp-combat.md`):
   weapons, encounters, fairness, and the combat component. Enemy AI
-  movement / patrols are still Python directors, and the fail-state
-  listener (replay the checkpoint beat) does not exist yet.
-- AI patrols / NPC behaviour — still Python directors (`npc_ai.py`).
+  is now in C++ too (code sprint 3 — see `Docs/cpp-ai.md`): the
+  enemy pawn, the patrol component, and the AI controller. The
+  fail-state listener (replay the checkpoint beat) does not exist
+  yet.
+- AI patrols / NPC behaviour — the enemy side is now C++ (code
+  sprint 3); the follow / escort / courier behaviours
+  (`Follow`, `Escort`, `CourierWalk` in `patrols.py` — companions
+  and the courier, not enemies) are still Python directors.
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation, cover/lean.
@@ -193,9 +198,10 @@ chapter gate is not met, and never rewrites a fixed point.
 - ECHO-CODE-4: (next sprint candidate) Python JSON save <-> C++
   USaveGame converter.
 - ECHO-CODE-5: enemy AI pawn class + patrol movement + tool effects
-  on the encounter director (code sprint 2 leaves data-only enemies
-  standing at cover; `AEchoEncounterDirector::EnemyClass` is the
-  hook).
+  on the encounter director. The pawn and the patrols are done in
+  code sprint 3 (`AEchoEnemy`, `UEchoPatrolComponent`,
+  `AEchoEnemyAIController`, `PatrolRouteId` on the director); the
+  tool effects (flare / smoke) are still open.
 - ECHO-CODE-6: non-lethal takedown target state (incapacitated) on
   the enemy pawn (`AEchoEncounterDirector::ApplyNonLethalToEnemy`,
   `UEchoCombatComponent::TryNonLethalTakedown`).

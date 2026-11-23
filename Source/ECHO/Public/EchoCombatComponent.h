@@ -24,7 +24,7 @@
 //   - non-lethal takedowns: when non-lethal mode is on and the
 //     weapon supports it (melee and tools — never firearms), a melee
 //     hit within range calls the takedown path instead of dealing
-//     damage. The incapacitated target state itself is the AI
+//     damage. The incapacitated target state itself is a later
 //     sprint's job (TODO (ECHO-CODE-6)): for now the director marks
 //     the enemy out of the fight and broadcasts.
 //   - tools: using a tool consumes one charge and broadcasts
@@ -35,9 +35,10 @@
 //
 // What it deliberately does NOT own: the firing animation, muzzle /
 // tracer / impact effects, and sound (laptop steps); enemy AI
-// movement and patrols (ECHO-CODE-5); the player health system
-// (there is none yet — the encounter fail state is a reset, never
-// a death).
+// movement and patrols (code sprint 3 — AEchoEnemy /
+// AEchoEnemyAIController / UEchoPatrolComponent); the player health
+// system (there is none yet — the encounter fail state is a reset,
+// never a death).
 
 #pragma once
 

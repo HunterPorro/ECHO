@@ -21,6 +21,15 @@ What it checks:
      generated encounter table holds all 72 specs / 72 cover points
      / 28 maps, the character is wired to the combat component, and
      Docs/cpp-combat.md documents the three classes.
+  9. (Code sprint 3) The AI classes exist and mirror the Python
+     directors: AEchoEnemy (health 100, alert run 500, damage
+     reporting to the director), UEchoPatrolComponent (route
+     following, investigate, return), AEchoEnemyAIController
+     (Patrol / Investigate / Chase / Return from the director's
+     alert level), the generated patrol table holds all 98 routes,
+     the director is wired (PatrolRouteId, stimulus record,
+     per-enemy getters), and Docs/cpp-ai.md documents the three
+     classes.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -55,6 +64,10 @@ WEAPON_IDS = ("josh_pistol", "squad_rifle", "rivers_pistol",
 EXPECTED_ENCOUNTER_SPECS = 72
 EXPECTED_COVER_POINTS = 72
 EXPECTED_COVER_MAPS = 28
+
+# The generated patrol table must mirror the Python directors:
+# 98 routes (85 bare + 7 deepen3 + 6 deepen4, registered at import).
+EXPECTED_PATROL_ROUTES = 98
 
 ERRORS = []
 
@@ -245,6 +258,150 @@ def validate_combat_classes():
               "Docs/cpp-combat.md must say the C++ is NOT compiled")
 
 
+def validate_ai_classes():
+    """Code sprint 3: the AI classes mirror the Python directors.
+
+    Checks the class declarations, the generated 98-route patrol
+    table (every route id against the Python table after both
+    register() calls), the enemy's health / speed / damage-report
+    mirror, the controller's state machine and director reads, the
+    component's route / investigate / return API, the director
+    wiring, and the AI doc. It does NOT re-check the Python counts
+    themselves (patrols.py / deepen3 / deepen4 do that) — it checks
+    the C++ mirror agrees with them.
+    """
+    enemy_h = os.path.join(SOURCE_DIR, "Public", "EchoEnemy.h")
+    enemy_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEnemy.cpp")
+    patrol_h = os.path.join(SOURCE_DIR, "Public", "EchoPatrolComponent.h")
+    patrol_cpp = os.path.join(SOURCE_DIR, "Private", "EchoPatrolComponent.cpp")
+    controller_h = os.path.join(SOURCE_DIR, "Public", "EchoEnemyAIController.h")
+    controller_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEnemyAIController.cpp")
+    data_h = os.path.join(SOURCE_DIR, "Public", "EchoPatrolData.h")
+    data_cpp = os.path.join(SOURCE_DIR, "Private", "EchoPatrolData.cpp")
+    generator = os.path.join(REPO_ROOT, "Kit", "tools", "gen_patrol_data.py")
+    director_h = os.path.join(SOURCE_DIR, "Public", "EchoEncounterDirector.h")
+    director_cpp = os.path.join(SOURCE_DIR, "Private", "EchoEncounterDirector.cpp")
+
+    for path in (enemy_h, enemy_cpp, patrol_h, patrol_cpp,
+                 controller_h, controller_cpp, data_h, data_cpp,
+                 generator, director_h, director_cpp):
+        check(os.path.exists(path), "missing AI file %s" % path)
+
+    if os.path.exists(enemy_h):
+        text = read_text(enemy_h)
+        check("class ECHO_API AEchoEnemy" in text,
+              "EchoEnemy.h must declare 'class ECHO_API AEchoEnemy'")
+        check("EchoCombat::EnemyHealth" in text,
+              "EchoEnemy.h must default health to EchoCombat::EnemyHealth (100)")
+        check("EchoCombat::AlertRunSpeed" in text,
+              "EchoEnemy.h must default AlertRunSpeed to EchoCombat::AlertRunSpeed (500)")
+        check("TakeDamage" in text and "override" in text,
+              "EchoEnemy.h must declare the TakeDamage override")
+        check("SetupForEncounter" in text,
+              "EchoEnemy.h must declare SetupForEncounter")
+        check("PatrolComponent" in text,
+              "EchoEnemy.h must declare the PatrolComponent")
+    if os.path.exists(enemy_cpp):
+        text = read_text(enemy_cpp)
+        check("AIControllerClass = AEchoEnemyAIController::StaticClass()" in text,
+              "EchoEnemy.cpp must set AIControllerClass to AEchoEnemyAIController")
+        check("AutoPossessAI" in text,
+              "EchoEnemy.cpp must set AutoPossessAI")
+        check("ApplyDamageToEnemy" in text,
+              "EchoEnemy.cpp TakeDamage must forward to the director's ApplyDamageToEnemy")
+        check("FindPatrolRoute" in text,
+              "EchoEnemy.cpp SetupForEncounter must look up the patrol route by PatrolRouteId")
+
+    if os.path.exists(patrol_h):
+        text = read_text(patrol_h)
+        check("class ECHO_API UEchoPatrolComponent" in text,
+              "EchoPatrolComponent.h must declare UEchoPatrolComponent")
+        for method in ("SetRoute", "StartPatrol", "StopPatrol",
+                       "InvestigateAt", "ReturnToPatrol"):
+            check(method in text,
+                  "EchoPatrolComponent.h must declare %s" % method)
+    if os.path.exists(patrol_cpp):
+        text = read_text(patrol_cpp)
+        check("MoveToLocation" in text,
+              "EchoPatrolComponent.cpp must move via the AI controller's MoveToLocation")
+        check("OnInvestigateComplete.Broadcast()" in text,
+              "EchoPatrolComponent.cpp must broadcast OnInvestigateComplete")
+        check("OnReturnedToPatrol.Broadcast()" in text,
+              "EchoPatrolComponent.cpp must broadcast OnReturnedToPatrol")
+
+    if os.path.exists(controller_h):
+        text = read_text(controller_h)
+        check("class ECHO_API AEchoEnemyAIController" in text,
+              "EchoEnemyAIController.h must declare AEchoEnemyAIController")
+        check("enum class EEchoAIState" in text,
+              "EchoEnemyAIController.h must declare enum class EEchoAIState")
+        for state in ("Patrol", "Investigate", "Chase", "Return"):
+            check(state in text,
+                  "EchoEnemyAIController.h must declare AI state %s" % state)
+        check("OnAIStateChanged" in text,
+              "EchoEnemyAIController.h must expose the OnAIStateChanged delegate")
+    if os.path.exists(controller_cpp):
+        text = read_text(controller_cpp)
+        check("GetEnemyAlertLevel" in text,
+              "EchoEnemyAIController.cpp must read the director's alert level")
+        check("GetEnemyLastStimulusLocation" in text,
+              "EchoEnemyAIController.cpp must read the director's last stimulus location")
+        check("MoveToActor" in text,
+              "EchoEnemyAIController.cpp must chase with MoveToActor")
+
+    if os.path.exists(data_cpp):
+        text = read_text(data_cpp)
+        check(text.count("Routes.Add(") == EXPECTED_PATROL_ROUTES,
+              "EchoPatrolData.cpp has %d patrol routes, expected %d"
+              % (text.count("Routes.Add("), EXPECTED_PATROL_ROUTES))
+        check("GENERATED FILE" in text,
+              "EchoPatrolData.cpp must say it is generated")
+        # Every Python route id must be in the generated table.
+        try:
+            sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+            from echo_kit import patrols as _pt
+            from echo_kit import deepen3 as _d3
+            from echo_kit import deepen4 as _d4
+            _d3.register()
+            _d4.register()
+            missing = [rid for rid in _pt.PATROLS
+                       if 'FName(TEXT("%s"))' % rid not in text]
+            check(not missing,
+                  "EchoPatrolData.cpp is missing Python patrol routes: %s"
+                  % ", ".join(missing[:5]))
+            check(len(_pt.PATROLS) == EXPECTED_PATROL_ROUTES,
+                  "Python patrol table has %d routes, expected %d"
+                  % (len(_pt.PATROLS), EXPECTED_PATROL_ROUTES))
+        except Exception as exc:
+            check(False, "could not import the Python patrol table: %s" % exc)
+
+    if os.path.exists(director_h):
+        text = read_text(director_h)
+        check("PatrolRouteId" in text,
+              "EchoEncounterDirector.h must declare PatrolRouteId")
+        check("LastStimulusLocation" in text,
+              "EchoEncounterDirector.h must record the per-enemy stimulus location")
+        for getter in ("GetEnemyHealth", "GetEnemySuspicion",
+                       "GetEnemyAlertLevel", "GetEnemyLastStimulusLocation"):
+            check(getter in text,
+                  "EchoEncounterDirector.h must declare %s" % getter)
+    if os.path.exists(director_cpp):
+        text = read_text(director_cpp)
+        check("SetupForEncounter" in text,
+              "EchoEncounterDirector.cpp must call SetupForEncounter on a spawned AEchoEnemy")
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-ai.md")
+    check(os.path.exists(doc), "missing Docs/cpp-ai.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("AEchoEnemy", "UEchoPatrolComponent",
+                     "AEchoEnemyAIController"):
+            check(name in text,
+                  "Docs/cpp-ai.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-ai.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -268,6 +425,7 @@ def main():
     validate_headers_and_sources()
     validate_module_registration()
     validate_combat_classes()
+    validate_ai_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

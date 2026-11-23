@@ -110,9 +110,12 @@ not uniform:
   wave has more enemies than points), facing the player at spawn.
   When `EnemyClass` is unset, enemies are tracked as data-only
   entries at their cover points and detection still runs from
-  those positions. The 10 oldest encounters have no cover data:
-  those enemies are position-unknown and cannot see the player
-  until the level design places them (TODO (ECHO-CODE-5)).
+  those positions. Set `EnemyClass` to `AEchoEnemy` (code sprint
+  3) and the director spawns real enemies with the patrol
+  component and the AI controller. The 10 oldest encounters have
+  no cover data: those enemies are position-unknown and cannot
+  see the player until the level design places them — a level
+  step, not a code ticket.
 - Enemy health is the difficulty-scaled value (100 base, Story 75,
   Hard 125, rounded as `difficulty.py` does). Enemy damage to the
   player is NOT applied: there is no player health system yet,
@@ -136,7 +139,7 @@ not uniform:
 - Non-lethal takedowns: when non-lethal mode is on and the weapon
   supports it (melee only in practice — firearms refuse it), a
   melee hit within range calls the takedown path instead of dealing
-  damage. The incapacitated target state itself is the AI sprint's
+  damage. The incapacitated target state itself is a later sprint's
   job (TODO (ECHO-CODE-6)).
 - Tools: using a tool consumes one charge and broadcasts
   `OnToolUsed`. The tool's fiction effect (a flare pulling a
@@ -277,19 +280,20 @@ anything else if the first build fails:
 
 ## What is NOT in C++ yet
 
-- Enemy AI movement / patrols — enemies stand at cover and turn
-  toward the player when suspicious; patrol routes stay Python
-  directors (`npc_ai.py`) until the AI code sprint
-  (TODO (ECHO-CODE-5)).
+- Enemy AI movement / patrols — now in C++ (code sprint 3, see
+  `Docs/cpp-ai.md`): `AEchoEnemy`, `UEchoPatrolComponent`,
+  `AEchoEnemyAIController`, and the generated 98-route patrol
+  table. The follow / escort / courier behaviours stay Python.
 - The encounter fail-state listener — the game mode / level
   Blueprint that hears `OnEncounterFailed` and replays the
   checkpoint beat (TODO (ECHO-CODE-7)).
 - The non-lethal takedown target state — the director marks the
   enemy out of the fight; the incapacitated pose / behaviour is
-  the AI sprint's job (TODO (ECHO-CODE-6)).
+  a later sprint's job (TODO (ECHO-CODE-6)).
 - Tool effects on the director (flare pulling a patrol, smoke
   dropping sight lines) — the component broadcasts `OnToolUsed`;
-  the director does not listen yet (TODO (ECHO-CODE-5)).
+  the director does not listen yet (TODO (ECHO-CODE-5), the
+  remaining part of that ticket).
 - Cinematics / set pieces / camera rails — still Python directors.
 - Menus / UMG save-slot screens — still Python (`menus.py`).
 - Timeline Sight (hold-breath input), noise propagation beyond

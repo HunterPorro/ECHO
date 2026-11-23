@@ -44,13 +44,19 @@ namespace EchoCombat
 	constexpr float DetectionHalfAngle = 55.0f;
 	// Base enemy health (difficulty.py scales it per mode).
 	constexpr float EnemyHealth = 100.0f;
+	// Alert run speed, in cm/s (settings.py T1_RUN_SPEED — the
+	// template default, restored outside the blend-in zone). The
+	// enemy runs at this speed when chasing the player; the patrol
+	// walk speed comes from the route data, not from here.
+	constexpr float AlertRunSpeed = 500.0f;
 	// Fairness floor (combat_fairness.py): a warning under 2.0 s means
 	// the player is seen before they can react, which is never fair.
 	// At 45 %/s a player standing in the open is fully seen in ~2.2 s.
 	constexpr float MinFairWarningSeconds = 2.0f;
 	// Approximate capsule half-height used only when spawning a
 	// director enemy whose pawn class is not set yet — the real value
-	// comes from the enemy pawn class (TODO (ECHO-CODE-5)).
+	// comes from the enemy pawn class (AEchoEnemy, code sprint 3)
+	// when EnemyClass is set.
 	constexpr float ApproxCapsuleHalfHeight = 88.0f;
 }
 
@@ -71,6 +77,20 @@ enum class EEchoWeaponKind : uint8
 	Firearm UMETA(DisplayName = "Firearm"),
 	Melee UMETA(DisplayName = "Melee"),
 	Tool UMETA(DisplayName = "Tool")
+};
+
+// Patrol route modes (patrols.py Patrol: "loop" | "pingpong" | "once").
+// Loop wraps to the first waypoint; pingpong reverses direction at
+// the ends; once stops at the last waypoint. The generated patrol
+// table only contains loop and pingpong routes (the Python PATROLS
+// table has no "once" route — the courier's once-route lives in
+// CourierWalk), but the component supports all three.
+UENUM(BlueprintType)
+enum class EEchoPatrolMode : uint8
+{
+	Loop UMETA(DisplayName = "Loop"),
+	PingPong UMETA(DisplayName = "Ping-pong"),
+	Once UMETA(DisplayName = "Once")
 };
 
 // Encounter kinds (the "kind" field of every ENCOUNTERS entry).

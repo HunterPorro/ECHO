@@ -32,13 +32,10 @@
 //     EscapeRoute, exposed for the HUD. Warnings are design-time
 //     values; the QA cases verify them in PIE.
 //
-// What it deliberately does NOT own: enemy AI movement and patrols
-// (enemies stand at their cover points and turn toward the player
-// when suspicious; patrol routes stay Python directors until the
-// AI code sprint, TODO (ECHO-CODE-5)), the enemy pawn class itself
-// (EnemyClass is an editable TSubclassOf<APawn>; when it is unset
-// the enemies are tracked as data-only entries at their cover
-// points and detection still runs from those positions), and the
+// What it deliberately does NOT own: the enemy pawn's
+// incapacitated target state (TODO (ECHO-CODE-6)), the fail-state
+// listener that replays the checkpoint beat (TODO (ECHO-CODE-7)),
+// tool effects on the director (TODO (ECHO-CODE-5)), and the
 // player health system (there is none yet — the fail state is a
 // reset, never a death).
 
@@ -72,7 +69,10 @@ struct FEchoEnemyState
 
 	// Yaw the enemy is facing, in degrees. Set toward the player at
 	// spawn; updated toward the player while suspicious or worse.
-	// Patrol facing comes with the AI sprint (ECHO-CODE-5).
+	// A spawned AEchoEnemy faces along its patrol route while
+	// patrolling (the movement component orients it to velocity)
+	// and toward the player while chasing; this value is the
+	// data-only mirror the HUD reads.
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	float FacingYaw = 0.0f;
 
@@ -99,6 +99,18 @@ struct FEchoEnemyState
 	// Taken down non-lethally (ECHO-CODE-6 owns the target state).
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
 	bool bIncapacitated = false;
+
+	// Most recent stimulus: where the player was last seen, or the
+	// noise most recently heard, in world space. The AI controller
+	// walks here when it investigates. Updated by the director, not
+	// by the enemy — the director is the single source of truth
+	// for detection.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	FVector LastStimulusLocation = FVector::ZeroVector;
+
+	// World time (seconds) the stimulus above was recorded at.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Combat")
+	float LastStimulusTime = 0.0f;
 
 	// False for the 10 oldest encounters, which have no cover data:
 	// the enemy has no known position and cannot see the player.
@@ -133,10 +145,21 @@ public:
 
 	// Enemy pawn class to spawn. Unset = data-only tracking: enemies
 	// are recorded at their cover points and detection still runs,
-	// but nothing visible spawns. The AI sprint provides the class
-	// (TODO (ECHO-CODE-5)).
+	// but nothing visible spawns. Set it to AEchoEnemy (or a
+	// Blueprint child of it) and the director spawns real enemies
+	// with the patrol component and the AI controller (code sprint
+	// 3, see Docs/cpp-ai.md).
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
 	TSubclassOf<APawn> EnemyClass;
+
+	// Patrol route from the generated table (Kit/tools/
+	// gen_patrol_data.py, 98 routes), assigned to spawned AEchoEnemy
+	// pawns. NAME_None = no route: the enemy stands at its cover
+	// point, as in sprint 2. Set in the editor, per encounter
+	// placement — the encounter spec does not carry a route, because
+	// a route belongs to a place, not to a fight.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Combat")
+	FName PatrolRouteId;
 
 	// The player. Resolved from the first player controller in
 	// BeginPlay when unset.
@@ -214,7 +237,7 @@ public:
 	bool ApplyDamageToEnemy(APawn* Enemy, float Damage);
 
 	// Take an enemy down without killing it. The incapacitated state
-	// itself is the AI sprint's job (TODO (ECHO-CODE-6)): for now the
+	// itself is a later sprint's job (TODO (ECHO-CODE-6)): for now the
 	// enemy is out of the fight and counts as cleared for its wave.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Combat")
 	bool ApplyNonLethalToEnemy(APawn* Enemy);
@@ -237,6 +260,26 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
 	TArray<int32> GetWavesForDifficulty() const;
 
+	// -- Per-enemy reads (the AI controller's interface to this
+	// director). Each takes a spawned enemy pawn and returns -1 /
+	// Calm / ZeroVector when the pawn is not one of this
+	// encounter's enemies. The controller reads these every tick;
+	// it never computes detection itself.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	float GetEnemyHealth(APawn* Enemy) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	float GetEnemySuspicion(APawn* Enemy) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	EEchoAlertLevel GetEnemyAlertLevel(APawn* Enemy) const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Combat")
+	FVector GetEnemyLastStimulusLocation(APawn* Enemy) const;
+
+	// Index of a spawned enemy in the Enemies array, or INDEX_NONE.
+	int32 FindEnemyIndex(APawn* Enemy) const;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -254,7 +297,12 @@ protected:
 	bool IsPlayerInCover() const;
 
 	// Apply a noise amount to one enemy and re-evaluate its level.
-	void ApplyNoiseToEnemy(int32 Index, float Amount);
+	// NoiseLocation is where the noise came from (the player for
+	// sprint noise, the event location for glass / gunshots): the
+	// enemy's LastStimulusLocation is set to it, so the AI
+	// controller knows where to investigate. ZeroVector means
+	// "no location" — the stimulus is not updated.
+	void ApplyNoiseToEnemy(int32 Index, float Amount, FVector NoiseLocation = FVector::ZeroVector);
 
 	// Suspicion hit 100: broadcast the fail state. Never a death.
 	void TriggerFailState();
@@ -269,6 +317,4 @@ protected:
 	FVector GetPlayerLocation() const;
 
 	void ResolvePlayer();
-
-	int32 FindEnemyIndex(APawn* Enemy) const;
 };
