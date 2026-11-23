@@ -3240,6 +3240,155 @@ def validate_destruction_vehicles_classes():
                   % os.path.basename(path))
 
 
+def validate_compile_readiness_audit():
+    """Code sprint 19: the full-module compile-readiness audit
+    (ECHO-CODE-19).
+
+    Checks the audit itself: every .h has a matching .cpp and
+    vice versa, every .cpp includes its own header first, no
+    forward-declared type is used by value in a header, no TODO
+    without a ticket, the two compile bugs fixed in this sprint
+    (PlaySoundAtLocation's float-where-a-Rotator-belongs call and
+    the missing DamageType.h include) plus the removed unused
+    include, and that the consolidated first-compile list in the
+    new doc covers every sprint's flagged lines.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-compile-readiness.md")
+    check(os.path.exists(doc), "missing compile-readiness doc %s" % doc)
+
+    headers = sorted(f for f in os.listdir(pub_dir) if f.endswith(".h"))
+    sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
+
+    # 1. Every .h has a matching .cpp and vice versa.
+    for h in headers:
+        check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
+              "header %s has no matching .cpp" % h)
+    for cpp in sources:
+        check(os.path.exists(os.path.join(pub_dir, cpp[:-4] + ".h")),
+              "source %s has no matching .h" % cpp)
+
+    # 2. Every .cpp includes its own header first.
+    for cpp in sources:
+        path = os.path.join(priv_dir, cpp)
+        text = read_text(path)
+        first = None
+        for line in text.splitlines():
+            m = re.match(r'\s*#include\s+"([^"]+)"', line)
+            if m:
+                first = m.group(1)
+                break
+        check(first == cpp[:-4] + ".h",
+              "%s must include its own header first (found %s)"
+              % (cpp, first))
+
+    # 3. No forward-declared type used by value in a header: a
+    # forward declaration may feed pointers / TObjectPtr /
+    # TSubclassOf / TArray / TMap, never a plain member.
+    for h in headers:
+        path = os.path.join(pub_dir, h)
+        text = read_text(path)
+        fwd = set(re.findall(r"^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)\s*;",
+                             text, re.M))
+        fwd |= set(re.findall(r"^\s*struct\s+([A-Za-z_][A-Za-z0-9_]*)\s*;",
+                              text, re.M))
+        for t in sorted(fwd):
+            # a plain member looks like "TName MemberName;" with
+            # no *, no TObjectPtr/TSubclassOf/TArray/TMap, and no
+            # trailing ( — i.e. not a function declaration.
+            for m in re.finditer(
+                    r"^\s*(?:UPROPERTY\s*\([^)]*\)\s*\n\s*)?"
+                    + re.escape(t) + r"\s+([A-Za-z_][A-Za-z0-9_]*)\s*;",
+                    text, re.M):
+                check(False,
+                      "%s uses forward-declared %s by value: %s"
+                      % (h, t, m.group(0).strip()[:80]))
+
+    # 4. No TODO without a ticket, in Source or in the new doc.
+    ticket = re.compile(r"TODO \(ECHO-CODE-\d+\)")
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                for line in read_text(path).splitlines():
+                    if "TODO" in line and not ticket.search(line):
+                        check(False,
+                              "%s has a TODO without a ticket: %s"
+                              % (name, line.strip()[:80]))
+    if os.path.exists(doc):
+        for line in read_text(doc).splitlines():
+            if "TODO" in line and not ticket.search(line):
+                check(False,
+                      "cpp-compile-readiness.md has a TODO without "
+                      "a ticket: %s" % line.strip()[:80])
+
+    # 5. The two compile bugs fixed in this sprint.
+    audio_cpp = os.path.join(priv_dir, "EchoAudioDirector.cpp")
+    if os.path.exists(audio_cpp):
+        text = read_text(audio_cpp)
+        check("FRotator::ZeroRotator, GetSfxVolumeFactor()" in text,
+              "EchoAudioDirector.cpp must pass FRotator::ZeroRotator "
+              "before the volume in PlaySoundAtLocation")
+        check("Location, GetSfxVolumeFactor())" not in text,
+              "EchoAudioDirector.cpp still has the old 4-arg "
+              "PlaySoundAtLocation call (float where a Rotator "
+              "belongs)")
+    combat_cpp = os.path.join(priv_dir, "EchoCombatComponent.cpp")
+    if os.path.exists(combat_cpp):
+        check('#include "GameFramework/DamageType.h"' in
+              read_text(combat_cpp),
+              "EchoCombatComponent.cpp must include "
+              "GameFramework/DamageType.h for UDamageType::StaticClass")
+    director_cpp = os.path.join(priv_dir, "EchoEncounterDirector.cpp")
+    if os.path.exists(director_cpp):
+        check('#include "EchoPatrolData.h"' not in
+              read_text(director_cpp),
+              "EchoEncounterDirector.cpp still includes the unused "
+              "EchoPatrolData.h")
+
+    # 6. The consolidated first-compile list covers every sprint's
+    # flagged lines: the doc must carry the per-sprint status for
+    # sprints 1-18 and the twelve ranked items.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for sprint in range(1, 19):
+            check("Sprint %d (" % sprint in text,
+                  "cpp-compile-readiness.md must carry the status "
+                  "for sprint %d" % sprint)
+        for item in ("FString(1,",
+                     "Payload->Values.Add",
+                     "PlaySoundAtLocation",
+                     "TMap<FName, TObjectPtr",
+                     "PostProcessSettings",
+                     "CreateLevelSequencePlayer",
+                     "SpawnSystemAtLocation",
+                     "TSet<FName>",
+                     "FindMantleTarget",
+                     "Montage_Play",
+                     "ECHO-CODE-19",
+                     "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-compile-readiness.md must cover %s" % item)
+
+    # 7. The ticket is closed: no TODO (ECHO-CODE-19) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-19)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-19)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-19)" not in read_text(doc),
+              "cpp-compile-readiness.md must not still carry "
+              "TODO (ECHO-CODE-19)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -3263,6 +3412,7 @@ def main():
     validate_mrq_montage_niagara_classes()
     validate_sequences_audio_classes()
     validate_destruction_vehicles_classes()
+    validate_compile_readiness_audit()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

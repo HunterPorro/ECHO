@@ -4,7 +4,6 @@
 #include "EchoCharacter.h"
 #include "EchoEncounterData.h"
 #include "EchoEnemy.h"
-#include "EchoPatrolData.h"
 #include "EchoSetPieceDirector.h"
 #include "EchoToolEffects.h"
 #include "EngineUtils.h"

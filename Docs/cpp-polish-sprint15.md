@@ -281,7 +281,7 @@ director path in sprint 18 applies it.
   30 s, pop + hiss loop for 20 s, both stopping when their
   visual ends. The four matching `SFX_EVENTS` entries are in
   since code sprint 18 — the `.ogg` files are still to-pull.
-- Push all 96 local commits from his laptop (the Nov 22 487 MB bundle
+- Push all 99 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
 - Play the QA cases in PIE (all NOT RUN). Import the 108 sourced
   assets and create the 108 Material Instances; run the 12 Blender

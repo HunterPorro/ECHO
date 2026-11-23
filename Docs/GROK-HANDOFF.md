@@ -52,7 +52,7 @@ run has happened yet.
 - **Assets**: 108 sourced Poly Haven CC0 assets on disk (33 models,
   15 HDRIs, ~428 MB in `Content/ECHO/Imported/`), catalogue 23/24,
   lighting rigs across the maps (`graphics_detail` 1/3/4/5/6/7/8/9/10),
-  34 public-domain OGG/OGA files, 73 SFX events, 41 music cues. Import checklist:
+  34 public-domain OGG/OGA files, 77 SFX events, 41 music cues. Import checklist:
   `Docs/ASSETS-SOURCED.md` §4.
 - **Unreal-ready pack**: `Docs/UNREAL-BUILD-GUIDE.md` (the
   step-by-step laptop guide — start there), `unreal_ready.py`
@@ -156,7 +156,8 @@ run has happened yet.
   `ULevelSequencePlayer` + the music / lighting / sound wiring
   (code sprint 17), and the Chaos destruction hook, the convoy
   vehicles, and the four tool sounds in the Python audio data
-  (code sprint 18); all eighteen
+  (code sprint 18), and the full-module compile-readiness
+  audit (code sprint 19); all nineteen
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

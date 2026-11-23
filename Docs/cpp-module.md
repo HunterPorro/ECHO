@@ -318,6 +318,16 @@ chapter gate is not met, and never rewrites a fixed point.
   sprint 18 and the sounds play through the audio director
   with the slots as fallback),
   see `Docs/cpp-polish-sprint15.md`.
+- ECHO-CODE-19: (done in code sprint 19) the full-module
+  compile-readiness audit: every header/source pair read from disk,
+  include chains / UFUNCTION signatures / delegate broadcasts /
+  AddDynamic bindings / cross-file APIs checked, all 18 sprints'
+  flagged lines re-checked (most resolved, the rest consolidated
+  into a ranked 12-item first-compile list), two real compile bugs
+  fixed (`PlaySoundAtLocation` passed a float where UE 5.8 expects
+  a `FRotator`; `UDamageType::StaticClass()` with no `DamageType.h`
+  include), one unused include removed, five stale doc pins fixed,
+  see `Docs/cpp-compile-readiness.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

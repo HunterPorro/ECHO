@@ -274,7 +274,7 @@ load.
   (checksum verifies); hand-edit one character of the file and
   confirm the loader refuses it with the checksum error; load a
   pre-v4 save with no checksum field and confirm it still loads.
-- Push all 95 local commits from his laptop (the Nov 22 487 MB bundle
+- Push all 99 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
 - Play the QA cases in PIE (all NOT RUN). Import the 108 sourced
   assets and create the 108 Material Instances; run the 12 Blender

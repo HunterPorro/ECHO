@@ -148,7 +148,7 @@ bool UEchoAudioDirector::PlaySfx(FName EventId, FVector Location)
 	}
 	else
 	{
-		UGameplayStatics::PlaySoundAtLocation(World, Sound, Location, GetSfxVolumeFactor());
+		UGameplayStatics::PlaySoundAtLocation(World, Sound, Location, FRotator::ZeroRotator, GetSfxVolumeFactor());
 	}
 	return true;
 }

@@ -275,7 +275,7 @@ Blueprint child, field `ToolEffects → SmokeNiagaraSystem`):
   hiss loop stopping with it; remove the Niagara system and
   confirm the Cascade template runs instead; remove both and
   confirm the cloud still caps sight with the log line.
-- Push all 97 local commits from his laptop (the Nov 22 487 MB bundle
+- Push all 99 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
 - Play the QA cases in PIE (all NOT RUN). Import the 108 sourced
   assets and create the 108 Material Instances; run the 12 Blender

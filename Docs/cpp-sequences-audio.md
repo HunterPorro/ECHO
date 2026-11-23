@@ -300,7 +300,7 @@ still laptop steps; the director never spawns destruction or plays VO).
   music by 12 dB and broadcast; `ClearDucking` should restore it.
 - Assign the per-id sounds (41 music cues, 77 SFX events, 14 ambience
   states) and the 14 light tags; build the 4 LevelSequence assets.
-- Push all 98 local commits from his laptop (the Nov 22 487 MB bundle
+- Push all 99 local commits from his laptop (the Nov 22 487 MB bundle
   covers only through `831bb2b` — a fresh bundle is due, on his go).
 - Play the QA cases in PIE (all NOT RUN). Import the 108 sourced
   assets and create the 108 Material Instances; run the 12 Blender
