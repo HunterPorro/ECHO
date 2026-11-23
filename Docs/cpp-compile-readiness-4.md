@@ -18,8 +18,8 @@ module (it supersedes `Docs/cpp-compile-readiness-3.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-29 and
 sprint-22 records).
 
-**Current state:** 117 total commits (116 Cooper + Hunter's initial
-repo commit), tree clean, `Source/ECHO/` 64 headers / 64 sources.
+**Current state:** 118 total commits (117 Cooper + Hunter's initial
+repo commit), tree clean, `Source/ECHO/` 66 headers / 66 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
 encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
@@ -108,7 +108,7 @@ re-run against the current tree:
   1-vs-2 is the known correct shape), no forward-declared type is
   used by value, every delegate broadcast matches its
   declaration's arg count, every `AddDynamic` / `RemoveDynamic`
-  binding names a declared `UFUNCTION`, and all 128 C++ files
+  binding names a declared `UFUNCTION`, and all 132 C++ files
   balance at 0. The reverse direction (own-class definitions with
   no header declaration) was checked separately: 0 mismatches
   after the two interface false positives above.
@@ -994,11 +994,22 @@ save-delete watch items (sprint 33 #1/#3/#4/#5/#7 — `Delete`
 overloads, `DeleteGameInSlot` return, `DoesSaveGameExist`
 scope, `SidecarPath + Suffix`, `OnSlotDeleted` signature); and
 the `TMap<TObjectPtr<ULightComponent>, float>` private member on
-the audio director (sprint 17 #9).
+the audio director (sprint 17 #9); the collectibles journal (sprint
+37 #1/#2/#3/#4/#5/#6/#7/#8/#9/#10/#11/#12 — the
+`TArray<FEchoCollectibleRow>` and single-struct `BlueprintPure`
+returns, the `TObjectPtr<AEchoGameMode>` with only a forward
+declaration, the braced-list `GetCollectibleTypes()` return, the
+`Left(5)` / `Printf` / `StateToString` / `StateFromString`
+constructions, the `NewObject` on the game mode in `BeginPlay`,
+the `if`-initializer getters through the non-const cached game
+mode, and the journal-header include chain); and the generated
+data files are now ten, not nine — the collectibles table joins
+them (`EchoCollectiblesData`, 276 `\\u2014` escapes, 1,876 across
+the ten files).
 
 ## 5. Per-file findings table
 
-64 headers / 64 sources. "Fwd" = forward-declared types in that
+66 headers / 66 sources. "Fwd" = forward-declared types in that
 header (the module-wide pattern — see §4 #4 for the `TMap` subset
 that is actually risky). "New" = added in sprints 30–33.
 "Changed" = touched by sprints 30–33. Everything not listed here

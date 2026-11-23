@@ -686,6 +686,36 @@ chapter gate is not met, and never rewrites a fixed point.
   thirty-five -> thirty-six, `echo_validate.py`'s build-guide
   pins 116 -> 117 / sprint 35 -> 36). See
   `Docs/cpp-quest-journal.md`.
+- ECHO-CODE-37: (done in code sprint 37) the first C++ collectibles
+  journal viewer: `UEchoCollectiblesJournal` (owned by the game
+  mode, created in `BeginPlay` after the save loads) reads the full
+  273-entry collectibles list (87 Echoes / 10 Ledger / 88 journals
+  / 6 field notes / 82 conversations) with per-entry found state,
+  per-type found / total counts, the lock and availability state,
+  and the Erased log off the generated table
+  (`FEchoCollectiblesData`, from `Kit/tools/
+  gen_collectibles_data.py`) + the save (`Flags` via the spec's
+  `FoundFlag`, `CompletedBeats`, `CurrentChapter`,
+  `TimelineState`, `ErasedLog`) — read-only, it never changes
+  collectible state, and the found announcement is the journal's
+  one new delegate (`OnCollectibleFound`, fired by
+  `NotifyCollectibleFound` after the awarding code sets the flag —
+  no existing C++ delegate covered "a collectible was found"); the
+  filters are by type, by found, the combined filter, and the
+  erased list in `ErasedLog` order (quests AND conversations);
+  the game mode gains `GetCollectiblesJournal()` (it owns the
+  journal — no director exists for collectibles, so no
+  `TActorIterator` finder) and the HUD gains the journal hook
+  (`OpenCollectiblesJournal` / `CloseCollectiblesJournal` /
+  `IsCollectiblesJournalOpen`, the filtered-list getters, the
+  counts, and `OnCollectiblesJournalOpened` /
+  `OnCollectiblesJournalClosed` / `OnCollectibleFound` /
+  `OnCollectiblesJournalChanged`). The stale pins refreshed (audit
+  3's + audit 4's docs 117 -> 118 commits / 64 -> 66
+  headers/sources / 128 -> 132 C++ files, the build guide 117 ->
+  118 commits / sprint 36 -> 37, the Grok handoff thirty-six ->
+  thirty-seven, `echo_validate.py`'s build-guide pins 117 -> 118 /
+  sprint 36 -> 37). See `Docs/cpp-collectibles-journal.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

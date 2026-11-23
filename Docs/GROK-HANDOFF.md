@@ -176,7 +176,8 @@ run has happened yet.
   (code sprint 33), and the fourth full-module compile-readiness
   audit (code sprint 34), and the first C++ epilogue director
   (code sprint 35), and the first C++ quest journal viewer
-  (code sprint 36); all thirty-six
+  (code sprint 36), and the first C++ collectibles journal
+  viewer (code sprint 37); all thirty-seven
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

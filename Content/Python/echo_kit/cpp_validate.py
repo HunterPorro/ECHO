@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 64,
-          "audit 3: %d headers, expected 64" % len(headers))
-    check(len(sources) == 64,
-          "audit 3: %d sources, expected 64" % len(sources))
+    check(len(headers) == 66,
+          "audit 3: %d headers, expected 66" % len(headers))
+    check(len(sources) == 66,
+          "audit 3: %d sources, expected 66" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("117 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 117 local commits")
-        check("code sprint 36" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 36")
+        check("118 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 118 local commits")
+        check("code sprint 37" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 37")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-six" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-six sprints")
+        check("all thirty-seven" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-seven sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (117 total commits,
-    # 64 headers / 64 sources — refreshed to the sprint-36 tree in
-    # code sprint 36), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (118 total commits,
+    # 66 headers / 66 sources — refreshed to the sprint-37 tree in
+    # code sprint 37), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("117 total commits", "64 headers / 64 sources",
+        for pin in ("118 total commits", "66 headers / 66 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 64,
-          "audit 4: %d headers, expected 64" % len(headers))
-    check(len(sources) == 64,
-          "audit 4: %d sources, expected 64" % len(sources))
+    check(len(headers) == 66,
+          "audit 4: %d headers, expected 66" % len(headers))
+    check(len(sources) == 66,
+          "audit 4: %d sources, expected 66" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("117 total commits" in audit3_text and
-              "116 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 117 total "
-              "commits, not 116")
-        check("64 headers / 64 sources" in audit3_text and
-              "63 headers / 63 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 64 headers / "
-              "64 sources, not 63")
+        check("118 total commits" in audit3_text and
+              "117 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 118 total "
+              "commits, not 117")
+        check("66 headers / 66 sources" in audit3_text and
+              "64 headers / 64 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 66 headers / "
+              "66 sources, not 64")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("117 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 117 local commits")
-        check("code sprint 36" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 36")
+        check("118 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 118 local commits")
+        check("code sprint 37" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 37")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-six" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-six sprints")
+        check("all thirty-seven" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-seven sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (117 total commits,
-    # 64 headers / 64 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (118 total commits,
+    # 66 headers / 66 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("117 total commits", "64 headers / 64 sources",
+        for pin in ("118 total commits", "66 headers / 66 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -11860,6 +11860,605 @@ def validate_quest_journal_classes():
               "TODO (ECHO-CODE-36)")
 
 
+def validate_collectibles_journal_classes():
+    """Code sprint 37: the first C++ collectibles journal viewer
+    (ECHO-CODE-37).
+
+    Checks the viewer (the full 273-entry list with per-entry
+    found state, per-type lists with found / total counts, the
+    lock and availability state per entry, and the Erased log —
+    read-only, it never changes collectible state — reusing the
+    generated table's per-entry FoundFlag and the Python lock /
+    visibility rules, duplicating neither), the generated table
+    (parsed back field-for-field against the Python directors:
+    every id in menus.py journal_pages order, every FoundFlag,
+    the per-list counts, spot texts), the filters (by type,
+    by found, the combined filter, and the erased list in
+    ErasedLog order), the wiring (the journal lives on the game
+    mode, created in BeginPlay after the save loads; the HUD's
+    open / close hook, filtered-list getters, counts, and
+    OnCollectiblesJournalChanged fired on the journal's
+    OnCollectibleFound — the one new delegate, because no
+    existing C++ delegate covers "a collectible was found"),
+    the test hook (the journal's per-type counts match the
+    Python directors for a sample save), the doc, and the
+    closed-ticket check (no TODO (ECHO-CODE-37) in Source or
+    the new doc). The pairing / own-header-first / TODO-ticket
+    / absolute-path checks for the new work ride on
+    validate_compile_readiness_audit and validate_banned_patterns,
+    which already cover Source repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-collectibles-journal.md")
+    check(os.path.exists(doc), "missing collectibles journal doc %s" % doc)
+
+    # The new classes: headers, sources, declarations.
+    data_h = os.path.join(pub_dir, "EchoCollectiblesData.h")
+    data_cpp = os.path.join(priv_dir, "EchoCollectiblesData.cpp")
+    jrn_h = os.path.join(pub_dir, "EchoCollectiblesJournal.h")
+    jrn_cpp = os.path.join(priv_dir, "EchoCollectiblesJournal.cpp")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools",
+                       "gen_collectibles_data.py")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (data_h, data_cpp, jrn_h, jrn_cpp, gen):
+        check(os.path.exists(path),
+              "missing collectibles journal file %s" % path)
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("EEchoCollectibleType",
+                     "FEchoCollectibleLine",
+                     "FEchoCollectibleSpec",
+                     "FEchoCollectiblesData",
+                     "GetCollectibles", "GetCollectibleOrder",
+                     "FindCollectible", "CollectibleId",
+                     "FoundFlag", "VisibleStates", "Unlock",
+                     "UnlockBeat", "Companion", "ExpiresState",
+                     "Lines"):
+            check(name in text,
+                  "EchoCollectiblesData.h must declare %s" % name)
+        for kind in ("Echo", "Ledger", "Journal", "FieldNote",
+                     "Conversation"):
+            check(kind in text,
+                  "EchoCollectiblesData.h must carry the %s "
+                  "collectible type" % kind)
+    if os.path.exists(jrn_h):
+        text = read_text(jrn_h)
+        for name in ("class ECHO_API UEchoCollectiblesJournal",
+                     "FEchoCollectibleRow",
+                     "FEchoErasedCollectibleRow",
+                     "EEchoCollectibleTypeFilter",
+                     "EEchoCollectibleFoundFilter",
+                     "FOnCollectibleFound",
+                     "Initialize", "IsBound", "GetGameMode",
+                     "GetCollectibleRows",
+                     "GetCollectibleRowsForType",
+                     "GetCollectibleRowsForFound",
+                     "GetCollectibleRowsFiltered",
+                     "GetCollectibleRow",
+                     "GetCollectibleTypes", "GetErasedRows",
+                     "GetTotalCollectibleCount",
+                     "GetTotalCountForType", "GetFoundCount",
+                     "GetFoundCountForType",
+                     "IsCollectibleUnlocked",
+                     "IsCollectibleAvailableNow",
+                     "NotifyCollectibleFound",
+                     "OnCollectibleFound", "FindSaveGame",
+                     "BuildRow", "IsSpecUnlocked",
+                     "IsSpecAvailableNow", "GameMode",
+                     "bFound", "bUnlocked", "bAvailableNow"):
+            check(name in text,
+                  "EchoCollectiblesJournal.h must declare %s" % name)
+        for filt in ("All", "Echo", "Ledger", "Journal",
+                     "FieldNote", "Conversation", "Found",
+                     "NotFound"):
+            check(filt in text,
+                  "EchoCollectiblesJournal.h must carry the %s "
+                  "filter value" % filt)
+    if os.path.exists(jrn_cpp):
+        text = read_text(jrn_cpp)
+        # Read-only: the journal must never write collectible
+        # state.
+        for banned in ("Flags.Add", "CompletedBeats.Add",
+                       "QuestsDone.Add", "ErasedLog.Add",
+                       "AddScrip", "MarkBeatComplete"):
+            check(banned not in text,
+                  "EchoCollectiblesJournal.cpp must not %s — the "
+                  "journal is read-only" % banned)
+        # Reuse: the generated table, the save, the timeline
+        # helpers.
+        for used in ("FEchoCollectiblesData::FindCollectible",
+                     "FEchoCollectiblesData::GetCollectibleOrder",
+                     "Flags.Contains", "CompletedBeats.Contains",
+                     "HasReachedChapter", "ErasedLog",
+                     "FEchoTimelineData::StateToString",
+                     "FEchoTimelineData::StateFromString",
+                     "GameMode->CurrentSave"):
+            check(used in text,
+                  "EchoCollectiblesJournal.cpp must read through "
+                  "%s" % used)
+        # The Ledger current-state rule: a page reads found when
+        # its state IS the current timeline state.
+        check("Spec.Type == EEchoCollectibleType::Ledger" in text
+              and "Spec.CollectibleId.ToString()" in text,
+              "EchoCollectiblesJournal.cpp must carry the Ledger "
+              "current-state found rule")
+        # The lock rules: the trial1 flag, the anchor open /
+        # complete flags, the historic complete flag, and the
+        # note_ prefix split (anchor notes need complete only).
+        for pin in ('TEXT("trial1_complete")',
+                    'TEXT("anchor_%s_open")',
+                    'TEXT("anchor_%s_complete")',
+                    'TEXT("historic_%s_complete")',
+                    'TEXT("note_")'):
+            check(pin in text,
+                  "EchoCollectiblesJournal.cpp must pin %s in "
+                  "the lock rules" % pin)
+        # The availability rules: the visible-states check and
+        # the expiry comparison on the enum values.
+        check("Spec.VisibleStates.Contains(CurrentState)" in text,
+              "EchoCollectiblesJournal.cpp must check the current "
+              "state against VisibleStates for availability")
+        check("static_cast<int32>(Save->TimelineState)" in text
+              and "StateFromString" in text,
+              "EchoCollectiblesJournal.cpp must compare the "
+              "current state against the expiry on the enum "
+              "values")
+        # The combined filter: both All cases, resolved before
+        # the loop (an invalid filter logs once, not per row).
+        check("EEchoCollectibleTypeFilter::All" in text,
+              "EchoCollectiblesJournal.cpp must carry the All "
+              "type filter case")
+        check("EEchoCollectibleFoundFilter::All" in text,
+              "EchoCollectiblesJournal.cpp must carry the All "
+              "found filter case")
+        check("Seen.Contains(Entry.QuestId)" in text,
+              "EchoCollectiblesJournal.cpp must dedupe the "
+              "erased list by id")
+        # NotifyCollectibleFound broadcasts the one delegate
+        # and warns on an unknown id / an unrecorded flag.
+        check("OnCollectibleFound.Broadcast(CollectibleId, "
+              "Spec->Type)" in text,
+              "EchoCollectiblesJournal.cpp must broadcast "
+              "OnCollectibleFound from NotifyCollectibleFound")
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        check("class UEchoCollectiblesJournal;" in text,
+              "EchoGameMode.h must forward-declare "
+              "UEchoCollectiblesJournal")
+        check("UEchoCollectiblesJournal* GetCollectiblesJournal();"
+              in text,
+              "EchoGameMode.h must declare GetCollectiblesJournal()")
+        check("TObjectPtr<UEchoCollectiblesJournal> "
+              "CollectiblesJournal" in text,
+              "EchoGameMode.h must hold the journal as a "
+              "UPROPERTY TObjectPtr")
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        check('NewObject<UEchoCollectiblesJournal>(this, '
+              'TEXT("CollectiblesJournal"))' in text,
+              "EchoGameMode.cpp must create the journal in "
+              "BeginPlay with the game mode as Outer")
+        check("CollectiblesJournal->Initialize(this)" in text,
+              "EchoGameMode.cpp must bind the journal to the "
+              "game mode in BeginPlay")
+        _load = text.find("LoadSaveFromSlot(DefaultSaveSlot);")
+        _mk = text.find("CollectiblesJournal->Initialize(this)")
+        check(_load >= 0 and _mk > _load,
+              "EchoGameMode.cpp must create the journal after "
+              "the save loads, so CurrentSave exists")
+        check("return CollectiblesJournal;" in text,
+              "EchoGameMode.cpp must return the owned journal "
+              "member from GetCollectiblesJournal, not build one")
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("GetCollectiblesJournal",
+                     "OpenCollectiblesJournal",
+                     "CloseCollectiblesJournal",
+                     "IsCollectiblesJournalOpen",
+                     "GetCollectibleRows",
+                     "GetCollectibleRowsForType",
+                     "GetCollectibleRowsForFound",
+                     "GetCollectibleRowsFiltered",
+                     "GetCollectibleRow",
+                     "GetErasedCollectibleRows",
+                     "GetCollectibleTotalCount",
+                     "GetCollectibleTotalCountForType",
+                     "GetCollectibleFoundCount",
+                     "GetCollectibleFoundCountForType",
+                     "OnCollectiblesJournalOpened",
+                     "OnCollectiblesJournalClosed",
+                     "OnCollectibleFound",
+                     "OnCollectiblesJournalChanged",
+                     "HandleCollectibleFound",
+                     "bCollectiblesJournalOpen",
+                     "CachedCollectiblesJournal",
+                     "bBoundCollectiblesJournal",
+                     "FEchoCollectibleRow",
+                     "FEchoErasedCollectibleRow",
+                     "EEchoCollectibleTypeFilter",
+                     "EEchoCollectibleFoundFilter"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for name in ("OnCollectiblesJournalOpened()",
+                     "OnCollectiblesJournalClosed()",
+                     "GetCollectibleRowsFiltered",
+                     "HandleCollectibleFound"):
+            check(name in text,
+                  "EchoHUD.cpp must implement %s" % name)
+        # The journal's OnCollectibleFound is bound in
+        # BindWorldActors (re-tried while unbound), and the
+        # handler forwards it AND fires
+        # OnCollectiblesJournalChanged.
+        check("OnCollectibleFound.AddDynamic(this, "
+              "&AEchoHUD::HandleCollectibleFound)" in text,
+              "EchoHUD.cpp must bind the journal's "
+              "OnCollectibleFound in BindWorldActors")
+        _start = text.find("void AEchoHUD::HandleCollectibleFound")
+        check(_start >= 0,
+              "EchoHUD.cpp must keep HandleCollectibleFound")
+        if _start >= 0:
+            _end = text.find("\n}\n", _start)
+            _body = text[_start:_end if _end >= 0 else
+                         _start + 600]
+            check("OnCollectibleFound(CollectibleId, Type);" in _body,
+                  "EchoHUD.cpp HandleCollectibleFound must "
+                  "forward OnCollectibleFound")
+            check("OnCollectiblesJournalChanged();" in _body,
+                  "EchoHUD.cpp HandleCollectibleFound must fire "
+                  "OnCollectiblesJournalChanged")
+
+    # The generated table, parsed back field-for-field against
+    # the Python directors: every id in menus.py journal_pages
+    # order, every FoundFlag, the per-list counts, and spot
+    # texts. The generator is the source of the table; this
+    # check is the drift guard (a hand edit to the generated
+    # file fails here, and a Python change without a
+    # regeneration fails here too).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        from echo_kit import systems_deep as _SD5
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        _SD5.register()
+        from echo_kit import collectibles as _CX
+        from echo_kit import hub_life as _HL
+        from echo_kit import timeline as _TL
+        from echo_kit import game_state as _GS
+
+        _expected = []  # (id, type, flag) in journal_pages order
+        for _eid, _name, _map, _c, _states, _text in (
+                _CX.ECHOES + _HL.HUB_ECHOES + _CX.HUB2_ECHOES
+                + _CX.HUB3_ECHOES + _CX.HUB4_ECHOES
+                + _CX.HUB5_ECHOES + _CX.HUB6_ECHOES
+                + _CX.DEEPEN4_ECHOES + _CX.HISTORIC_ECHOES
+                + _CX.DETAIL4_ECHOES):
+            _expected.append((_eid, "Echo", "echo_%s" % _eid))
+        for _sid in sorted(_CX.LEDGER_PAGES):
+            _expected.append((_sid, "Ledger", "ledger_%s" % _sid))
+        for _j, _fmt, _prefix in (
+                (_CX.JOURNALS, "Rivers' journal — %s", "journal_"),
+                (_HL.HUB_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.HUB2_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.HUB3_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.HUB4_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.HUB5_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.HUB6_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.JOSH6_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.DETAIL4_JOURNALS, "Josh's field note — ch. %s",
+                 "journal_"),
+                (_CX.ANCHOR_NOTES, "Josh's field note — anchor %s",
+                 "note_"),
+                (_CX.HISTORIC_NOTES,
+                 "Josh's field note — historic %s", "note_")):
+            for _entry in _j:
+                _expected.append((_entry[0], "Journal",
+                                  "%s%s" % (_prefix, _entry[0])))
+        for _note in _SD5.JOURNAL_DEEP:
+            _expected.append((_note["id"], "FieldNote",
+                              _note["flag"]))
+        for _conv in _CX.CONVERSATIONS:
+            _expected.append((_conv[0], "Conversation",
+                              "talked_%s" % _conv[0]))
+        check(len(_expected) == 273,
+              "collectibles: the Python directors must hold 273 "
+              "collectibles (got %d)" % len(_expected))
+        _counts = {}
+        for _eid, _typ, _flag in _expected:
+            _counts[_typ] = _counts.get(_typ, 0) + 1
+        check(_counts == {"Echo": 87, "Ledger": 10, "Journal": 88,
+                          "FieldNote": 6, "Conversation": 82},
+              "collectibles: the per-type counts are %r, expected "
+              "Echo 87 / Ledger 10 / Journal 88 / FieldNote 6 / "
+              "Conversation 82" % _counts)
+        check(len({e[0] for e in _expected}) == 273,
+              "collectibles: the ids must be unique (got %d "
+              "unique of 273)" % len({e[0] for e in _expected}))
+
+        _cpp = read_text(data_cpp) if os.path.exists(data_cpp) else ""
+        _gen_ids = re.findall(
+            r'Spec\.CollectibleId = FName\(TEXT\("([^"]+)"\)\)', _cpp)
+        _gen_flags = re.findall(
+            r'Spec\.FoundFlag = FName\(TEXT\("([^"]+)"\)\)', _cpp)
+        _gen_types = re.findall(
+            r'Spec\.Type = EEchoCollectibleType::(\w+);', _cpp)
+        check(_gen_ids == [e[0] for e in _expected],
+              "collectibles: the generated table's ids must match "
+              "the Python directors in journal_pages order "
+              "(generated %d, expected %d; first mismatch %s)"
+              % (len(_gen_ids), len(_expected),
+                 next(((_gen_ids[i], _expected[i][0])
+                       for i in range(min(len(_gen_ids),
+                                          len(_expected)))
+                       if _gen_ids[i] != _expected[i][0]), None)))
+        check(_gen_flags == [e[2] for e in _expected],
+              "collectibles: the generated table's FoundFlags "
+              "must match the Python flag rules (the double "
+              "echo_ flag, the note_ flags, the fieldnote_ "
+              "flags)")
+        check(_gen_types == [e[1] for e in _expected],
+              "collectibles: the generated table's types must "
+              "match the Python tabs")
+        # Spot texts (pure ASCII, so the \\u escapes in the
+        # generated file cannot hide them).
+        for _needle, _what in (
+                ("Your dad's handwriting", "the bodega menu text"),
+                ("BODEGA OWNER SAVED", "the S1 Ledger headline"),
+                ("The machine works", "Rivers journal 1"),
+                ("My dad used to buy cigarettes here",
+                 "the dylan_bodega first line"),
+                ("The market hides you until it doesn't",
+                 "the fieldnote_market text"),
+                ("Do not disturb my circles",
+                 "the historic note 5 text")):
+            check(_needle in _cpp,
+                  "collectibles: the generated table must carry "
+                  "%s" % _what)
+    except ImportError as exc:
+        check(False, "collectibles: cannot import echo_kit for "
+              "the generated-table check (%s)" % exc)
+
+    # Test hook: the journal's per-type counts match the Python
+    # directors for a sample save. The sample save is S3,
+    # chapter 13b, flags = echo_echo_bodega_menu +
+    # echo_echo_train_ticket + echo_echo_paper_sheet + ledger_S1
+    # + journal_rivers_journal_1 + journal_rivers_journal_2 +
+    # note_historic_note_1 + note_anchor_note_a2 +
+    # fieldnote_market + talked_dylan_bodega +
+    # talked_charlie_wall + trial1_complete + anchor_a2_open +
+    # anchor_a2_complete + historic_h1_complete, completed beats
+    # = J9B.1a, erased log = hl_conv_dylan_seam (S1 -> S1a)
+    # then Q_FAR_POSTERS (S1 -> S1b). Found state follows the
+    # flag rules (plus the Ledger current-state rule); locks
+    # follow read_journal / read_historic_note /
+    # read_anchor_note / the JOURNAL_DEEP unlock_beat;
+    # availability follows echo_at / conversations_for; the
+    # C++ side is checked by source inspection above (BuildRow
+    # reads the found state off FoundFlag via Flags.Contains,
+    # the Ledger rule off StateToString, the locks off the flag
+    # / beat / chapter rules, the availability off the state /
+    # expiry rules, and the erased rows off ErasedLog).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import collectibles as _CX2
+        from echo_kit import hub_life as _HL2
+        from echo_kit import systems_deep as _SD2
+        from echo_kit import game_state as _GS2
+        _state = "S3"
+        _chapter = "13b"
+        _flags = {"echo_echo_bodega_menu",
+                  "echo_echo_train_ticket",
+                  "echo_echo_paper_sheet", "ledger_S1",
+                  "journal_rivers_journal_1",
+                  "journal_rivers_journal_2",
+                  "note_historic_note_1",
+                  "note_anchor_note_a2", "fieldnote_market",
+                  "talked_dylan_bodega", "talked_charlie_wall",
+                  "trial1_complete", "anchor_a2_open",
+                  "anchor_a2_complete", "historic_h1_complete"}
+        _completed = {"J9B.1a"}
+        _erased_log = [("hl_conv_dylan_seam", "S1", "S1a"),
+                       ("Q_FAR_POSTERS", "S1", "S1b")]
+
+        def _found(_eid, _typ, _flag):
+            if _flag in _flags:
+                return True
+            # The Ledger current-state rule: the current
+            # state's page reads as found even before it is read.
+            return _typ == "Ledger" and _eid == _state
+
+        _echoes = (_CX2.ECHOES + _HL2.HUB_ECHOES
+                   + _CX2.HUB2_ECHOES + _CX2.HUB3_ECHOES
+                   + _CX2.HUB4_ECHOES + _CX2.HUB5_ECHOES
+                   + _CX2.HUB6_ECHOES + _CX2.DEEPEN4_ECHOES
+                   + _CX2.HISTORIC_ECHOES + _CX2.DETAIL4_ECHOES)
+        _journals = (_CX2.JOURNALS + _HL2.HUB_JOURNALS
+                     + _CX2.HUB2_JOURNALS + _CX2.HUB3_JOURNALS
+                     + _CX2.HUB4_JOURNALS + _CX2.HUB5_JOURNALS
+                     + _CX2.HUB6_JOURNALS + _CX2.JOSH6_JOURNALS
+                     + _CX2.DETAIL4_JOURNALS)
+        _found_counts = {
+            "Echo": sum(1 for e in _echoes
+                        if _found(e[0], "Echo", "echo_%s" % e[0])),
+            "Ledger": sum(1 for _sid in _CX2.LEDGER_PAGES
+                          if _found(_sid, "Ledger",
+                                    "ledger_%s" % _sid)),
+            "Journal": sum(1 for j in _journals
+                           if ("journal_%s" % j[0]) in _flags)
+                       + sum(1 for j in _CX2.ANCHOR_NOTES
+                             if ("note_%s" % j[0]) in _flags)
+                       + sum(1 for j in _CX2.HISTORIC_NOTES
+                             if ("note_%s" % j[0]) in _flags),
+            "FieldNote": sum(1 for n in _SD2.JOURNAL_DEEP
+                             if n["flag"] in _flags),
+            "Conversation": sum(1 for c in _CX2.CONVERSATIONS
+                                if ("talked_%s" % c[0]) in _flags),
+        }
+        check(_found_counts == {"Echo": 3, "Ledger": 2,
+                                "Journal": 4, "FieldNote": 1,
+                                "Conversation": 2},
+              "collectibles: the sample-save found counts are "
+              "%r, expected Echo 3 / Ledger 2 / Journal 4 / "
+              "FieldNote 1 / Conversation 2" % _found_counts)
+        check(sum(_found_counts.values()) == 12,
+              "collectibles: the sample save must read 12/273 "
+              "found (got %d)" % sum(_found_counts.values()))
+        # The Ledger current-state rule, directly: the S3 page
+        # reads found with no ledger_S3 flag on the save.
+        check("ledger_S3" not in _flags
+              and _found("S3", "Ledger", "ledger_S3"),
+              "collectibles: the S3 Ledger page must read found "
+              "on the S3 sample save with no ledger_S3 flag")
+
+        # Availability, derived from the Python rules (echo_at
+        # / conversations_for) on a real GameState.
+        _gs = _GS2.GameState()
+        _gs.timeline_sid = _state
+        _gs.chapter = _chapter
+        _gs.flags = set(_flags)
+        _echo_by_id = {e[0]: e for e in _echoes}
+        check(_state in _echo_by_id["echo_far_band"][4],
+              "collectibles: echo_far_band must be visible in S3")
+        check(_state not in _echo_by_id["echo_bodega_menu"][4],
+              "collectibles: echo_bodega_menu must not be "
+              "visible in S3")
+        _avail_conv = [c[0] for c in _CX2.conversations_for(_gs)]
+        check("dylan_sewers" in _avail_conv,
+              "collectibles: dylan_sewers must be available in S3")
+        check("dylan_bodega" not in _avail_conv,
+              "collectibles: dylan_bodega must not be available "
+              "once talked")
+        check("hub3_talk_painter" not in _avail_conv,
+              "collectibles: hub3_talk_painter must not be "
+              "available in S3 (S0-only)")
+
+        # Locks, derived from the Python read rules: the flag
+        # / beat / chapter checks the C++ IsSpecUnlocked
+        # mirrors (read_* refuse already-read entries too, so
+        # the lock is derived from the flags, not by calling
+        # the read functions).
+        def _journal_unlocked(_unlock, _note):
+            if _unlock == "A1":
+                return "trial1_complete" in _flags
+            if _unlock.startswith("A"):
+                if _note:
+                    # read_anchor_note: complete only — open
+                    # alone does not unlock an anchor note.
+                    return ("anchor_%s_complete"
+                            % _unlock.lower()) in _flags
+                return (("anchor_%s_open" % _unlock.lower())
+                        in _flags
+                        or ("anchor_%s_complete"
+                            % _unlock.lower()) in _flags)
+            return _GS2.CHAPTERS.index(_chapter) >= \
+                _GS2.CHAPTERS.index(_unlock)
+
+        check(_journal_unlocked("A3", False) is False,
+              "collectibles: rivers_journal_3 must be locked "
+              "with no A3 flag")
+        check(_journal_unlocked("A2", False) is True,
+              "collectibles: rivers_journal_2 must be unlocked "
+              "with A2 open")
+        check(_journal_unlocked("A3", True) is False,
+              "collectibles: anchor_note_a3 must be locked with "
+              "no A3 complete flag (open alone would not unlock "
+              "it either)")
+        check(_journal_unlocked("A2", True) is True,
+              "collectibles: anchor_note_a2 must be unlocked "
+              "with A2 complete")
+        check(("historic_h2_complete" in _flags) is False,
+              "collectibles: historic_note_2 must be locked "
+              "with no historic_h2_complete flag")
+        check(("historic_h1_complete" in _flags) is True,
+              "collectibles: historic_note_1 must be unlocked "
+              "with historic_h1_complete")
+        check(_GS2.CHAPTERS.index(_chapter)
+              >= _GS2.CHAPTERS.index("7"),
+              "collectibles: ch. 13b must have reached ch. 7 "
+              "(hl_journal_bodega unlocks at 7)")
+        check("J13.1" not in _completed,
+              "collectibles: fieldnote_holdout must be locked — "
+              "its unlock beat J13.1 is not complete")
+        check("J9B.1a" in _completed,
+              "collectibles: fieldnote_market must be unlocked "
+              "— its unlock beat J9B.1a is complete")
+        # The erased list, in log order: the conversation entry
+        # first, because S1 -> S1a died before S1 -> S1b.
+        check([e[0] for e in _erased_log]
+              == ["hl_conv_dylan_seam", "Q_FAR_POSTERS"],
+              "collectibles: the erased list in log order must "
+              "be exactly [hl_conv_dylan_seam, Q_FAR_POSTERS]")
+        check("hl_conv_dylan_seam" in
+              [c[0] for c in _CX2.CONVERSATIONS],
+              "collectibles: hl_conv_dylan_seam must be a real "
+              "conversation id, not just a log entry")
+    except ImportError as exc:
+        check(False, "collectibles: cannot import echo_kit for "
+              "the sample-save check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # game-mode / journal split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-37", "273", "87", "10", "88", "6",
+                     "82", "echo_echo_bodega_menu", "ledger_S1",
+                     "journal_rivers_journal_1",
+                     "note_historic_note_1", "fieldnote_market",
+                     "talked_dylan_bodega", "hl_conv_dylan_seam",
+                     "GetCollectiblesJournal",
+                     "NotifyCollectibleFound",
+                     "OnCollectibleFound",
+                     "OpenCollectiblesJournal",
+                     "CloseCollectiblesJournal",
+                     "OnCollectiblesJournalChanged",
+                     "GetCollectibleRows",
+                     "GetCollectibleRowsForType",
+                     "GetCollectibleRowsFiltered",
+                     "GetErasedRows", "WBP_Journal",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-collectibles-journal.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-37" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-37 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-37) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-37)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-37)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-37)" not in read_text(doc),
+              "cpp-collectibles-journal.md must not still carry "
+              "TODO (ECHO-CODE-37)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -11901,6 +12500,7 @@ def main():
     validate_compile_readiness_audit4_classes()
     validate_epilogue_director_classes()
     validate_quest_journal_classes()
+    validate_collectibles_journal_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

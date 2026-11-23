@@ -53,6 +53,7 @@ class AEchoHistoricDirector;
 class AEchoTrialsDirector;
 class ATimeTravelManager;
 class UEchoAudioDirector;
+class UEchoCollectiblesJournal;
 class UEchoFailStateListener;
 class UEchoPauseMenu;
 class UEchoQuestJournal;
@@ -263,6 +264,16 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Audio")
 	UEchoAudioDirector* GetAudioDirector() const { return AudioDirector; }
 
+	// The collectibles journal viewer (ECHO-CODE-37): created
+	// in BeginPlay with this game mode as Outer and bound to
+	// it (Initialize). A UPROPERTY so the garbage collector
+	// keeps it alive with the game mode. Read-only — it never
+	// records a collectible, never writes to the save; the
+	// awarding code calls NotifyCollectibleFound after it sets
+	// the flag.
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Collectible")
+	TObjectPtr<UEchoCollectiblesJournal> CollectiblesJournal = nullptr;
+
 	// -- Cinematics / set pieces (ECHO-CODE-10) -------------------------
 	// The game mode is the entry point level code calls: it finds
 	// the placed director in the world and starts the sequence or
@@ -341,6 +352,34 @@ public:
 	// GetQuestDirector.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Quest")
 	UEchoQuestJournal* GetQuestJournal();
+
+	// -- Collectibles (ECHO-CODE-37) -------------------------------------
+	// The collectibles journal viewer, owned by THIS game mode
+	// (code sprint 37, ECHO-CODE-37): the full 273-entry
+	// collectibles list (Echoes / Ledger / Rivers journals /
+	// field notes / conversations) with per-entry found state,
+	// per-type counts, and the Erased log — read-only, it never
+	// changes collectible state. Created in BeginPlay (after
+	// the save loads, so CurrentSave exists) and bound to this
+	// game mode; nullptr before BeginPlay. Level code and the
+	// HUD read the journal through here.
+	//
+	// Why the game mode owns it, and not a director: there is
+	// no collectibles director — no C++ code awards
+	// collectibles yet (the Python directors' find_echo /
+	// read_ledger / read_journal / read_historic_note /
+	// read_anchor_note / ConversationSession.finish are the
+	// awarding code today, and the C++ interaction component
+	// will call NotifyCollectibleFound after it sets the flag)
+	// — and the journal reads everything off the save, which
+	// the game mode owns (CurrentSave). Inventing a director
+	// actor just to hold a read-only viewer would be the wrong
+	// home; the quest journal lives on its director because a
+	// quest director exists, and this one lives on the game
+	// mode because no director does. No TActorIterator finder
+	// is needed: the owner returns its own member.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Collectible")
+	UEchoCollectiblesJournal* GetCollectiblesJournal();
 
 	// -- Historic chapters (ECHO-CODE-26) ---------------------------------
 	// The game mode is the entry point level code calls: it finds

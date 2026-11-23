@@ -16,8 +16,8 @@ no Unreal toolchain on this VM, so nothing here has been through
 UBT/UHT. The first compile happens on Hunter's laptop — see
 "Lines to check first" below (§5).
 
-**Current state:** 117 total commits (116 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 64 headers / 64
+**Current state:** 118 total commits (117 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 66 headers / 66
 sources. No gameplay counts changed (a viewer + wiring sprint, not
 content): 1,072 beats (1,124 in data), 1,282 triggers, 97 quests
 (57 hub + 40 historic), 634 quest beats, 287 quest objectives, 72
@@ -176,8 +176,9 @@ quest director's rules: the status order is the director's
 first-uncompleted-beat rule, and the per-stage done flags are
 direct `CompletedBeats` lookups. The collectibles journal
 (Echoes / Ledger / Rivers journals / field notes / conversations /
-Erased) is a different viewer and is NOT built here — the only
-overlap is the Erased log, and this viewer shows only its quest
+Erased) is a different viewer and was built in code sprint 37 —
+see `Docs/cpp-collectibles-journal.md`. The only overlap is the
+Erased log, and this viewer shows only its quest
 entries, with the full quest row attached.
 
 ## 3. Wiring
@@ -261,7 +262,7 @@ directors, and no C++ journal state changes the walk.
 
 ## 5. First compile (Hunter's laptop)
 
-1. Pull all 117 local commits (the Nov 22 bundle covers only
+1. Pull all 118 local commits (the Nov 22 bundle covers only
    through the third batch — a fresh bundle is due, on
    Hunter's go).
 2. Open `ECHO.uproject` in Unreal 5.8, generate project files,
@@ -395,7 +396,9 @@ Check these first when UBT/UHT reports an error.
   which already fire).
 - The collectibles journal (`menus.py journal_pages`: Echoes /
   Ledger / Rivers journals / field notes / conversations /
-  Erased) — a different viewer, still with no C++ side. This
+  Erased) — a different viewer, built in code sprint 37
+  (`UEchoCollectiblesJournal`, see
+  `Docs/cpp-collectibles-journal.md`). This
   sprint is the QUEST list only.
 - The scrip shop: the journal shows the balance, but there is no
   spend path — `hub_economy.py` ITEMS (bandage 15, painkillers

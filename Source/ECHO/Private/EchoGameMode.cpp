@@ -10,6 +10,7 @@
 #include "EchoAudioDirector.h"
 #include "EchoCharacter.h"
 #include "EchoCinematicDirector.h"
+#include "EchoCollectiblesJournal.h"
 #include "EchoDialogueDirector.h"
 #include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
@@ -68,6 +69,23 @@ void AEchoGameMode::BeginPlay()
 	// Continue if a save exists, fresh game if not. LoadSaveFromSlot
 	// already falls back to a fresh save on any failure.
 	LoadSaveFromSlot(DefaultSaveSlot);
+
+	// The collectibles journal (ECHO-CODE-37): created here,
+	// after the save loads, so CurrentSave exists when the
+	// journal first reads it — though the journal reads the save
+	// lazily on every getter, so the order is belt-and-braces,
+	// not load-bearing. The game mode owns the journal (there
+	// is no collectibles director to own it — see the header);
+	// it is created once, with this game mode as Outer, and
+	// bound to it.
+	if (!CollectiblesJournal)
+	{
+		CollectiblesJournal = NewObject<UEchoCollectiblesJournal>(this, TEXT("CollectiblesJournal"));
+		if (CollectiblesJournal)
+		{
+			CollectiblesJournal->Initialize(this);
+		}
+	}
 
 	// Level-load finish (ECHO-CODE-12, GameInstance home since
 	// ECHO-CODE-14): a hard OpenLevel destroys the old level's
@@ -266,6 +284,14 @@ UEchoQuestJournal* AEchoGameMode::GetQuestJournal()
 		return QuestDirector->GetQuestJournal();
 	}
 	return nullptr;
+}
+
+UEchoCollectiblesJournal* AEchoGameMode::GetCollectiblesJournal()
+{
+	// The journal lives ON this game mode (created in
+	// BeginPlay) — no finder is needed, the owner returns its
+	// own member. Null before BeginPlay creates it.
+	return CollectiblesJournal;
 }
 
 bool AEchoGameMode::StartHistoricChapter(FName ChapterId)

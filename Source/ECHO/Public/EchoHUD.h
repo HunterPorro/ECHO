@@ -59,6 +59,18 @@
 //     whenever any quest changes (accepted, stage advanced,
 //     completed, erased, failed), plus OnQuestJournalOpened /
 //     OnQuestJournalClosed.
+//   - the collectibles journal (code sprint 37): the journal
+//     viewer owned by the game mode (the full 273-entry
+//     collectibles list — Echoes / Ledger / Rivers journals /
+//     field notes / conversations — with per-entry found state,
+//     per-type found / total counts, and the Erased log), so
+//     the WBP_Journal screen can show it. The layout is the
+//     designer's; this class only hands over the open flag,
+//     the filtered lists, and fires
+//     OnCollectiblesJournalChanged whenever a collectible is
+//     found, plus OnCollectiblesJournalOpened /
+//     OnCollectiblesJournalClosed and the forwarded
+//     OnCollectibleFound.
 //   - the anchor list (code sprint 25): the anchor director's
 //     known anchors (all 54, in ANCHORS order) with their
 //     display name / date and travelled state, so the WBP_HUD
@@ -107,6 +119,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
 #include "EchoCombatTypes.h"
+#include "EchoCollectiblesJournal.h"
 #include "EchoDialogueData.h"
 #include "EchoQuestJournal.h"
 #include "EchoTimelineTypes.h"
@@ -398,6 +411,93 @@ public:
 	// journal is bound.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	int32 GetQuestJournalCountForStatus(EEchoQuestStatus Status) const;
+
+	// -- Collectibles journal (code sprint 37) -------------------------
+	// The collectibles journal viewer, owned by the game mode
+	// (created in its BeginPlay), or nullptr when the level
+	// runs the template game mode. The widget reads the
+	// filtered lists off this — the HUD only forwards them, it
+	// owns no journal state of its own except the open flag.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	UEchoCollectiblesJournal* GetCollectiblesJournal() const;
+
+	// Open the journal (WBP_Journal): true when it was closed
+	// and is now open. False when there is no journal to open
+	// (the template game mode) or it is already open. The
+	// widget binds to OnCollectiblesJournalOpened. The quest
+	// journal has its own open flag (IsQuestJournalOpen) —
+	// the two journals are two tabs of the one WBP_Journal
+	// screen, and each tab tracks its own open state here.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool OpenCollectiblesJournal();
+
+	// Close the journal: true when it was open and is now
+	// closed. False when it was already closed. The widget binds
+	// to OnCollectiblesJournalClosed.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|HUD")
+	bool CloseCollectiblesJournal();
+
+	// True while the collectibles journal is open. Plain HUD
+	// state — the journal viewer itself (WBP_Journal) is a
+	// designer step; this is only the open flag the pause menu
+	// / HUD reads.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	bool IsCollectiblesJournalOpen() const { return bCollectiblesJournalOpen; }
+
+	// Every collectible, in menus.py journal_pages order.
+	// Empty when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoCollectibleRow> GetCollectibleRows() const;
+
+	// The collectibles of one type (Echo / Ledger / Journal /
+	// FieldNote / Conversation), in table order. Empty when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoCollectibleRow> GetCollectibleRowsForType(EEchoCollectibleType Type) const;
+
+	// The found (true) or not-yet-found (false) collectibles,
+	// in table order. Empty when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoCollectibleRow> GetCollectibleRowsForFound(bool bFound) const;
+
+	// The combined filter: TypeFilter All means any type,
+	// FoundFilter All means any found state. Empty when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoCollectibleRow> GetCollectibleRowsFiltered(EEchoCollectibleTypeFilter TypeFilter, EEchoCollectibleFoundFilter FoundFilter) const;
+
+	// One collectible's row, or the empty row (CollectibleId
+	// NAME_None) for an unknown id. Empty when no journal is
+	// bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FEchoCollectibleRow GetCollectibleRow(FName CollectibleId) const;
+
+	// The erased entries, in ErasedLog order — the order they
+	// died (quests AND conversations). Empty when no journal
+	// is bound, or when nothing is erased.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	TArray<FEchoErasedCollectibleRow> GetErasedCollectibleRows() const;
+
+	// How many collectibles the table holds (273). 0 when no
+	// journal is bound — the count is table data, but the HUD
+	// only answers through the bound journal.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCollectibleTotalCount() const;
+
+	// How many collectibles are of one type (87 / 10 / 88 /
+	// 6 / 82). 0 when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCollectibleTotalCountForType(EEchoCollectibleType Type) const;
+
+	// How many collectibles are found right now. 0 when no
+	// journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCollectibleFoundCount() const;
+
+	// How many collectibles of one type are found right now.
+	// 0 when no journal is bound.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetCollectibleFoundCountForType(EEchoCollectibleType Type) const;
 
 	// -- Anchor list (code sprint 25) ---------------------------------
 	// The placed anchor director, or nullptr when the level
@@ -898,6 +998,36 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnQuestJournalChanged();
 
+	// -- Collectibles journal events (code sprint 37) ---------------
+	// Fired when the collectibles journal opens / closes
+	// (OpenCollectiblesJournal / CloseCollectiblesJournal).
+	// The widget shows / hides the journal screen
+	// (WBP_Journal).
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCollectiblesJournalOpened();
+
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCollectiblesJournalClosed();
+
+	// Fired when a collectible is found: the collectible id
+	// and its type. The widget shows the found notice (and
+	// re-reads the journal getters on
+	// OnCollectiblesJournalChanged below). This forwards the
+	// journal's OnCollectibleFound delegate — the journal's
+	// one delegate, bound in BindWorldActors.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCollectibleFound(FName CollectibleId, EEchoCollectibleType Type);
+
+	// Fired whenever a collectible is found — the same moment
+	// OnCollectibleFound above fires. The widget re-reads the
+	// journal getters on this: the list itself is data, not
+	// an event payload. There is no second event system on
+	// the journal: the found announcement is the journal's
+	// OnCollectibleFound, and this is the HUD's re-read
+	// signal on top of it.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnCollectiblesJournalChanged();
+
 	// -- Anchor list events (code sprint 25) --------------------------
 	// Fired whenever the anchor list changes (a jump landed, the
 	// field rig unlocked, an anchor opened / completed). The
@@ -1274,6 +1404,9 @@ protected:
 	void HandleQuestFailed(FName QuestId, FString Reason);
 
 	UFUNCTION()
+	void HandleCollectibleFound(FName CollectibleId, EEchoCollectibleType Type);
+
+	UFUNCTION()
 	void HandleAnchorListChanged();
 
 	UFUNCTION()
@@ -1442,6 +1575,15 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoQuestDirector> CachedQuestDirector = nullptr;
 
+	// The collectibles journal, owned by the game mode (created
+	// in its BeginPlay). Cached from CachedGameMode — the
+	// journal is a UObject on the game mode, not a placed
+	// actor, so there is no TActorIterator scan for it; the
+	// HUD re-resolves it in BindWorldActors while null, the
+	// same way it re-resolves the directors.
+	UPROPERTY()
+	TObjectPtr<UEchoCollectiblesJournal> CachedCollectiblesJournal = nullptr;
+
 	UPROPERTY()
 	TObjectPtr<AEchoAnchorDirector> CachedAnchorDirector = nullptr;
 
@@ -1494,6 +1636,12 @@ protected:
 	// this flag is the only journal state the HUD owns.
 	bool bQuestJournalOpen = false;
 
+	// True while the collectibles journal (WBP_Journal) is
+	// open. A separate flag from the quest journal's: the two
+	// journals are two tabs of the one WBP_Journal screen, and
+	// each tab tracks its own open state here.
+	bool bCollectiblesJournalOpen = false;
+
 	// Last dialogue beat / speaker / response from the dialogue
 	// director. NAME_None / empty when no session has opened yet.
 	FName LastDialogueBeat;
@@ -1505,6 +1653,7 @@ protected:
 	bool bBoundCinematicDirector = false;
 	bool bBoundDialogueDirector = false;
 	bool bBoundQuestDirector = false;
+	bool bBoundCollectiblesJournal = false;
 	bool bBoundAnchorDirector = false;
 	bool bBoundHistoricDirector = false;
 	bool bBoundTrialsDirector = false;

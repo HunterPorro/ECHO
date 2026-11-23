@@ -160,6 +160,22 @@ void AEchoHUD::BindWorldActors()
 		}
 	}
 
+	// Collectibles journal: bind to the game mode's journal.
+	// The journal is a UObject on the game mode (created in its
+	// BeginPlay), not a placed actor, so there is no
+	// TActorIterator scan — the HUD reads it off the cached
+	// game mode and re-tries while null (BindWorldActors runs
+	// every tick until everything is bound).
+	if (!CachedCollectiblesJournal && !bBoundCollectiblesJournal)
+	{
+		if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+		{
+			CachedCollectiblesJournal = Journal;
+			CachedCollectiblesJournal->OnCollectibleFound.AddDynamic(this, &AEchoHUD::HandleCollectibleFound);
+			bBoundCollectiblesJournal = true;
+		}
+	}
+
 	// Anchor director: bind to the first placed one.
 	if (!CachedAnchorDirector && !bBoundAnchorDirector)
 	{
@@ -743,6 +759,131 @@ int32 AEchoHUD::GetQuestJournalCountForStatus(EEchoQuestStatus Status) const
 	return 0;
 }
 
+// -- Collectibles journal (code sprint 37) ------------------------------
+
+UEchoCollectiblesJournal* AEchoHUD::GetCollectiblesJournal() const
+{
+	return CachedGameMode ? CachedGameMode->GetCollectiblesJournal() : nullptr;
+}
+
+bool AEchoHUD::OpenCollectiblesJournal()
+{
+	if (!GetCollectiblesJournal())
+	{
+		UE_LOG(LogTemp, Warning,
+			TEXT("AEchoHUD: cannot open the collectibles journal — no game mode journal is bound (the template game mode has none)."));
+		return false;
+	}
+	if (bCollectiblesJournalOpen)
+	{
+		return false;
+	}
+	bCollectiblesJournalOpen = true;
+	OnCollectiblesJournalOpened();
+	return true;
+}
+
+bool AEchoHUD::CloseCollectiblesJournal()
+{
+	if (!bCollectiblesJournalOpen)
+	{
+		return false;
+	}
+	bCollectiblesJournalOpen = false;
+	OnCollectiblesJournalClosed();
+	return true;
+}
+
+TArray<FEchoCollectibleRow> AEchoHUD::GetCollectibleRows() const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetCollectibleRows();
+	}
+	return TArray<FEchoCollectibleRow>();
+}
+
+TArray<FEchoCollectibleRow> AEchoHUD::GetCollectibleRowsForType(EEchoCollectibleType Type) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetCollectibleRowsForType(Type);
+	}
+	return TArray<FEchoCollectibleRow>();
+}
+
+TArray<FEchoCollectibleRow> AEchoHUD::GetCollectibleRowsForFound(bool bFound) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetCollectibleRowsForFound(bFound);
+	}
+	return TArray<FEchoCollectibleRow>();
+}
+
+TArray<FEchoCollectibleRow> AEchoHUD::GetCollectibleRowsFiltered(EEchoCollectibleTypeFilter TypeFilter, EEchoCollectibleFoundFilter FoundFilter) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetCollectibleRowsFiltered(TypeFilter, FoundFilter);
+	}
+	return TArray<FEchoCollectibleRow>();
+}
+
+FEchoCollectibleRow AEchoHUD::GetCollectibleRow(FName CollectibleId) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetCollectibleRow(CollectibleId);
+	}
+	return FEchoCollectibleRow();
+}
+
+TArray<FEchoErasedCollectibleRow> AEchoHUD::GetErasedCollectibleRows() const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetErasedRows();
+	}
+	return TArray<FEchoErasedCollectibleRow>();
+}
+
+int32 AEchoHUD::GetCollectibleTotalCount() const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetTotalCollectibleCount();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetCollectibleTotalCountForType(EEchoCollectibleType Type) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetTotalCountForType(Type);
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetCollectibleFoundCount() const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetFoundCount();
+	}
+	return 0;
+}
+
+int32 AEchoHUD::GetCollectibleFoundCountForType(EEchoCollectibleType Type) const
+{
+	if (UEchoCollectiblesJournal* Journal = GetCollectiblesJournal())
+	{
+		return Journal->GetFoundCountForType(Type);
+	}
+	return 0;
+}
+
 // -- Historic progress (code sprint 26) ---------------------------------
 
 FName AEchoHUD::GetHistoricProgressChapterId() const
@@ -1150,6 +1291,12 @@ void AEchoHUD::HandleQuestFailed(FName QuestId, FString Reason)
 	OnQuestFailed(QuestId, Reason);
 	OnQuestTrackerChanged(GetQuestTrackerQuestId(), GetQuestTrackerQuestName(), GetQuestTrackerStageText());
 	OnQuestJournalChanged();
+}
+
+void AEchoHUD::HandleCollectibleFound(FName CollectibleId, EEchoCollectibleType Type)
+{
+	OnCollectibleFound(CollectibleId, Type);
+	OnCollectiblesJournalChanged();
 }
 
 void AEchoHUD::HandleAnchorListChanged()
