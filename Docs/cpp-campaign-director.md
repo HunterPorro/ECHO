@@ -575,8 +575,8 @@ easiest to get wrong:
   `WBP_HUD`, `WBP_SaveMenu`, `WBP_DialogueChoice`, `WBP_PauseMenu`
   layouts.
 - The epilogue runtime (JE.4–JE.9) — the campaign's ch. E table
-  carries all 11 beats, but no C++ epilogue director walks the
-  last six yet.
+  carries all 11 beats, and the C++ epilogue director (code sprint
+  35, `Docs/cpp-epilogue-director.md`) now walks the last six.
 
 Open decisions, NOT made here (carried from the task): Trial 1
 night vs script 11 AM (`T1_LOOK` stays `"night"`), design-doc

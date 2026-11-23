@@ -638,6 +638,30 @@ chapter gate is not met, and never rewrites a fixed point.
   the Grok handoff thirty-one -> thirty-four); a fresh ranked
   12-item first-compile list superseding audit 3's. See
   `Docs/cpp-compile-readiness-4.md`.
+- ECHO-CODE-35: (done in code sprint 35) the first C++ epilogue
+  director: the generated 6-beat / 6-trigger / 2-dialogue-option /
+  2-face-variant / 40-library-line / 6-anchor-line /
+  40-historic-save-flag table (`EchoEpilogueData`, from
+  `Kit/tools/gen_epilogue_data.py`) drives
+  `AEchoEpilogueDirector`: the walk JE.4–JE.9 (chapter E, S5, on
+  L_Josh_Riverside, entered after JE.3) with the tone-only JE.8
+  choice (no flag), the face-variant / library / anchor lines read
+  off the save, the ending lenses consulted from the hub director
+  (never re-derived), the final ripple J19.4 named but unresolved
+  and never played, and completion detection from CompletedBeats
+  only — with NO second completion event (JE.9 is the campaign's
+  last beat, so the campaign director's `OnCampaignCompleted` IS
+  the completion event); the game mode gains `StartEpilogue` /
+  `GetEpilogueDirector` and forwards every completed beat to
+  `NotifyBeatCompleted` after the intro director (the eighth
+  forward — the campaign forward is after it, and the autosave
+  stays after all eight), and the HUD gains the epilogue-progress
+  binding, getters (beat text + counts + primary lens + title +
+  summary), and four forwarded events. The stale pins refreshed
+  (audit 3's + audit 4's docs 115 -> 116 commits / 61 -> 63
+  headers/sources, the build guide 115 -> 116 commits, the Grok
+  handoff thirty-four -> thirty-five). See
+  `Docs/cpp-epilogue-director.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

@@ -104,6 +104,7 @@
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
 class AEchoCampaignDirector;
+class AEchoEpilogueDirector;
 class AEchoHubDirector;
 class AEchoIntroDirector;
 class AEchoAnchorDirector;
@@ -594,6 +595,64 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	float GetCampaignProgressPercent() const;
 
+	// -- Epilogue progress (code sprint 35) ---------------------------
+	// The placed epilogue director, or nullptr when the level placed
+	// none. The widget calls EnterEpilogue / AdvanceBeat /
+	// RecordEpilogueChoice on it.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	AEchoEpilogueDirector* GetEpilogueDirector() const { return CachedEpilogueDirector; }
+
+	// The walk's chapter id ("E"), or NAME_None when the walk is
+	// not active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetEpilogueProgressChapterId() const;
+
+	// The walk's display name ("Echo"), or empty when the walk is
+	// not active. The WBP_HUD epilogue-progress panel shows this
+	// with the beat text below it. The name is a descriptive
+	// label from Docs/josh-arc-plan.md, not a Hunter-approved
+	// title.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEpilogueProgressChapterName() const;
+
+	// "Beat 3 of 6 — The Wall Comes Down": the walk's current
+	// beat line, or empty when the walk is not active. This is
+	// the progress line — the layout (where it sits, the font)
+	// is the designer's WBP_HUD step, this is only the text.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEpilogueProgressBeatText() const;
+
+	// The walk's current beat objective, or empty when the walk
+	// is not active.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEpilogueProgressStageText() const;
+
+	// How many of the walk's beats are complete, and how many
+	// the walk has (0 when the walk is not active).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetEpilogueProgressCompletedBeats() const;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	int32 GetEpilogueProgressTotalBeats() const;
+
+	// The primary ending lens (the first earned lens, in
+	// ENDING_LENSES order), or NAME_None when no epilogue
+	// director is placed or no save is loaded. The ending-lens
+	// gating question is NOT decided here — this reads the hub
+	// director's live rule through the epilogue director.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FName GetEpiloguePrimaryEndingLens() const;
+
+	// The primary lens's title, or empty when there is none.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEpilogueEndingLensTitle() const;
+
+	// The ending summary (the earned lenses' summaries joined
+	// with " / "), or empty when no epilogue director is placed
+	// or no save is loaded.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	FString GetEpilogueEndingSummary() const;
+
 	// -- Widget events (the WBP_HUD bindings) ------------------------------
 	// Fired when stamina changes (throttled: only on a real change).
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
@@ -994,6 +1053,33 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
 	void OnCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
+	// -- Epilogue progress events (code sprint 35) --------------------
+	// Fired when the epilogue walk is entered. The widget reads
+	// the chapter name and beat text off the getters.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEpilogueStarted();
+
+	// Fired when an epilogue walk beat completes: the beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEpilogueBeatCompleted(FName BeatId);
+
+	// Fired when the JE.8 choice is recorded: the beat, the
+	// tag, the flag set (NAME_None — JE.8 is tone-only, it sets
+	// no flag), and the follow-up line (the option's response).
+	// The widget shows the response.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEpilogueChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	// Fired whenever the epilogue progress changes (walk
+	// entered / left, beat completed, choice made): the current
+	// beat's 0-based index (-1 when none) and the walk's beat
+	// count (6). The widget re-reads the progress getters on
+	// this. There is NO OnEpilogueCompleted event here: the
+	// campaign's OnCampaignCompleted (above) IS the completion
+	// event — JE.9 is the campaign's last beat.
+	UFUNCTION(BlueprintImplementableEvent, Category = "ECHO|HUD")
+	void OnEpilogueProgressChanged(int32 BeatIndex, int32 BeatCount);
+
 protected:
 	// Resolve the game mode / character / interaction component.
 	// Called from BeginPlay and re-tried in Tick while anything
@@ -1195,6 +1281,18 @@ protected:
 	void HandleCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount);
 
 	UFUNCTION()
+	void HandleEpilogueStarted();
+
+	UFUNCTION()
+	void HandleEpilogueBeatCompleted(FName BeatId);
+
+	UFUNCTION()
+	void HandleEpilogueChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup);
+
+	UFUNCTION()
+	void HandleEpilogueProgressChanged(int32 BeatIndex, int32 BeatCount);
+
+	UFUNCTION()
 	void HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat);
 
 	UFUNCTION()
@@ -1249,6 +1347,9 @@ protected:
 	UPROPERTY()
 	TObjectPtr<AEchoCampaignDirector> CachedCampaignDirector = nullptr;
 
+	UPROPERTY()
+	TObjectPtr<AEchoEpilogueDirector> CachedEpilogueDirector = nullptr;
+
 	// Encounter directors this HUD is already bound to. The list
 	// grows as new directors appear in the world (BindWorldActors
 	// binds each one exactly once — AddDynamic does not dedupe).
@@ -1290,6 +1391,7 @@ protected:
 	bool bBoundHubDirector = false;
 	bool bBoundIntroDirector = false;
 	bool bBoundCampaignDirector = false;
+	bool bBoundEpilogueDirector = false;
 	bool bBoundTimelineSight = false;
 	bool bBoundInteractionPrompt = false;
 };

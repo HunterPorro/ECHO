@@ -10199,10 +10199,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 61,
-          "audit 3: %d headers, expected 61" % len(headers))
-    check(len(sources) == 61,
-          "audit 3: %d sources, expected 61" % len(sources))
+    check(len(headers) == 63,
+          "audit 3: %d headers, expected 63" % len(headers))
+    check(len(sources) == 63,
+          "audit 3: %d sources, expected 63" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10323,27 +10323,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("115 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 115 local commits")
-        check("code sprint 34" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 34")
+        check("116 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 116 local commits")
+        check("code sprint 35" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 35")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-four" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-four sprints")
+        check("all thirty-five" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-five sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (115 total commits,
-    # 61 headers / 61 sources — refreshed to the audit-4 tree in
-    # code sprint 34), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (116 total commits,
+    # 63 headers / 63 sources — refreshed to the sprint-35 tree in
+    # code sprint 35), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("115 total commits", "61 headers / 61 sources",
+        for pin in ("116 total commits", "63 headers / 63 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10433,10 +10433,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 61,
-          "audit 4: %d headers, expected 61" % len(headers))
-    check(len(sources) == 61,
-          "audit 4: %d sources, expected 61" % len(sources))
+    check(len(headers) == 63,
+          "audit 4: %d headers, expected 63" % len(headers))
+    check(len(sources) == 63,
+          "audit 4: %d sources, expected 63" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10606,37 +10606,37 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("115 total commits" in audit3_text and
-              "110 total commits" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 115 total "
-              "commits, not 110")
-        check("61 headers / 61 sources" in audit3_text and
-              "55 headers / 55 sources" not in audit3_text,
-              "cpp-compile-readiness-3.md must pin 61 headers / "
-              "61 sources, not 55")
+        check("116 total commits" in audit3_text and
+              "115 total commits" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 116 total "
+              "commits, not 115")
+        check("63 headers / 63 sources" in audit3_text and
+              "61 headers / 61 sources" not in audit3_text,
+              "cpp-compile-readiness-3.md must pin 63 headers / "
+              "63 sources, not 61")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("115 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 115 local commits")
-        check("code sprint 34" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 34")
+        check("116 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 116 local commits")
+        check("code sprint 35" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 35")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all thirty-four" in read_text(grok),
-              "GROK-HANDOFF.md must say all thirty-four sprints")
+        check("all thirty-five" in read_text(grok),
+              "GROK-HANDOFF.md must say all thirty-five sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (115 total commits,
-    # 61 headers / 61 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (116 total commits,
+    # 63 headers / 63 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("115 total commits", "61 headers / 61 sources",
+        for pin in ("116 total commits", "63 headers / 63 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -10688,6 +10688,780 @@ def validate_compile_readiness_audit4_classes():
               "TODO (ECHO-CODE-34)")
 
 
+def validate_epilogue_director_classes():
+    """Code sprint 35: the first C++ epilogue director (ECHO-CODE-35).
+
+    Checks the director (the 6-beat epilogue walk JE.4-JE.9,
+    chapter E, S5, on L_Josh_Riverside, entered after JE.3, the
+    JE.8 tone-only choice setting no flag, the face-variant /
+    library / anchor lines read off the save, the ending lenses
+    consulted from the hub director and never re-derived, the
+    final ripple J19.4 named but unresolved and never played, no
+    second completion event — JE.9 is the campaign's last beat,
+    so the campaign director's OnCampaignCompleted IS the
+    completion event — completion detection from CompletedBeats
+    only / resume — the walk resumes when its gate is met and a
+    beat is complete with a beat still open), the generated
+    6-beat / 6-trigger / 2-dialogue-option / 2-face-variant /
+    40-library-line / 6-anchor-line / 40-historic-save-flag table
+    (parsed back from the generated .cpp and compared
+    field-for-field against the Python directors: every beat's
+    id / name / objective / trigger / mechanic / map / on-start
+    / on-done / checkpoint / reads-flags in order, both JE.8
+    options, both face variants, all 40 library lines and 6
+    anchor lines, and the 40 historic-save flags), the wiring
+    (game mode StartEpilogue / GetEpilogueDirector,
+    OnBeatCompleted forwarding every completed beat to
+    NotifyBeatCompleted after the intro director and before the
+    campaign director and the autosave, HUD binding + progress
+    getters + events), the completion test hook (completing all
+    six epilogue beats fires the campaign completion — simulated
+    in Python, and the C++ split checked by source inspection),
+    the doc, and the closed-ticket check (no TODO
+    (ECHO-CODE-35) in Source or the new doc). The pairing /
+    own-header-first / TODO-ticket / absolute-path checks for
+    the new work ride on validate_compile_readiness_audit and
+    validate_banned_patterns, which already cover Source
+    repo-wide.
+    """
+    import re
+
+    pub_dir = os.path.join(SOURCE_DIR, "Public")
+    priv_dir = os.path.join(SOURCE_DIR, "Private")
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-epilogue-director.md")
+    gen = os.path.join(REPO_ROOT, "Kit", "tools", "gen_epilogue_data.py")
+    check(os.path.exists(doc), "missing epilogue director doc %s" % doc)
+    check(os.path.exists(gen), "missing epilogue data generator %s" % gen)
+    if os.path.exists(gen):
+        text = read_text(gen)
+        for pin in ("EXPECTED_BEATS = 6",
+                    "EXPECTED_TRIGGERS = 6",
+                    "EXPECTED_DIALOGUE_OPTIONS = 2",
+                    "EXPECTED_FACE_VARIANTS = 2",
+                    "EXPECTED_LIBRARY_LINES = 40",
+                    "EXPECTED_ANCHOR_LIBRARY_LINES = 6",
+                    "EXPECTED_HISTORIC_SAVE_FLAGS = 40",
+                    'WALK_CHAPTER = "E"',
+                    'GATE_BEAT = "JE.3"',
+                    'FINAL_BEAT = "JE.9"',
+                    'FINAL_RIPPLE_BEAT = "J19.4"',
+                    'FINAL_RIPPLE_FLAG = "final_ripple_unresolved"'):
+            check(pin in text,
+                  "gen_epilogue_data.py must pin %s" % pin)
+        for reg in ("_D1.register()", "_D3.register()",
+                    "_D4.register()"):
+            check(reg in text,
+                  "gen_epilogue_data.py must call %s first (the "
+                  "deepen/deepen3/deepen4 choice-effect merges live "
+                  "in the register() calls)" % reg)
+        for name in ("WALK_MAP", "WALK_ENTRY_STATE",
+                     "EPILOGUE_BEATS", "FACE_VARIANTS",
+                     "LIBRARY_LINES", "ANCHOR_LIBRARY_LINES",
+                     "HISTORIC_SAVE_FLAGS"):
+            check(name in text,
+                  "gen_epilogue_data.py must carry %s" % name)
+
+    # The new classes: headers, sources, declarations.
+    dir_h = os.path.join(pub_dir, "EchoEpilogueDirector.h")
+    dir_cpp = os.path.join(priv_dir, "EchoEpilogueDirector.cpp")
+    data_h = os.path.join(pub_dir, "EchoEpilogueData.h")
+    data_cpp = os.path.join(priv_dir, "EchoEpilogueData.cpp")
+    gm_h = os.path.join(pub_dir, "EchoGameMode.h")
+    gm_cpp = os.path.join(priv_dir, "EchoGameMode.cpp")
+    hud_h = os.path.join(pub_dir, "EchoHUD.h")
+    hud_cpp = os.path.join(priv_dir, "EchoHUD.cpp")
+    for path in (dir_h, dir_cpp, data_h, data_cpp):
+        check(os.path.exists(path), "missing epilogue file %s" % path)
+    if os.path.exists(dir_h):
+        text = read_text(dir_h)
+        for name in ("class ECHO_API AEchoEpilogueDirector",
+                     "EnterEpilogue", "LeaveEpilogue",
+                     "AdvanceBeat", "RecordEpilogueChoice",
+                     "NotifyBeatCompleted", "IsEpilogueActive",
+                     "IsEpilogueUnlocked", "GetCurrentBeat",
+                     "GetCurrentBeatObjective",
+                     "GetCurrentBeatIndex",
+                     "GetCurrentBeatProgressText",
+                     "GetWalkChapterId", "GetWalkChapterName",
+                     "GetWalkMap", "GetWalkEntryState",
+                     "GetGateBeatId", "GetEpilogueBeatCount",
+                     "GetCompletedBeatCount", "IsEpilogueComplete",
+                     "GetChoiceTags", "GetChoiceLine",
+                     "GetChoiceResponse", "GetFaceVariantLine",
+                     "GetLibraryLines", "GetAnchorLines",
+                     "GetHistoricSavedCount",
+                     "GetBeatCheckpointLocation",
+                     "GetBeatCheckpointYaw", "GetBeatMap",
+                     "GetBeatReadsFlags", "GetBeatTrigger",
+                     "IsDialogueBeat", "IsCampaignCompleteBeat",
+                     "GetFinalRippleBeatId", "GetFinalRippleFlag",
+                     "IsFinalRippleResolved",
+                     "GetEarnedEndingLenses",
+                     "GetPrimaryEndingLens",
+                     "GetEndingLensTitle", "GetEndingLensSummary",
+                     "GetEndingSummary", "FindSaveGame",
+                     "FindGameMode", "FindHubDirector",
+                     "GetBeatIndexFromSave", "FinishWalk",
+                     "AdvanceBeatInternal", "ResumeStartedWalk",
+                     "BroadcastProgressChanged",
+                     "FOnEpilogueStarted",
+                     "FOnEpilogueBeatCompleted",
+                     "FOnEpilogueChoiceMade",
+                     "FOnEpilogueProgressChanged",
+                     "bEpilogueActive", "bReportingBeat"):
+            check(name in text,
+                  "EchoEpilogueDirector.h must declare %s" % name)
+        check("FOnEpilogueStarted" in text
+              and "FOnEpilogueBeatCompleted" in text
+              and "FOnEpilogueChoiceMade" in text
+              and "FOnEpilogueProgressChanged" in text,
+              "EchoEpilogueDirector.h must declare the four "
+              "epilogue delegates")
+        check("FOnEpilogueCompleted" not in text
+              and "OnEpilogueCompleted.Broadcast" not in text,
+              "EchoEpilogueDirector.h must not declare a second "
+              "completion event — the campaign's OnCampaignCompleted "
+              "IS the completion event")
+    if os.path.exists(data_h):
+        text = read_text(data_h)
+        for name in ("FEchoEpilogueBeatSpec",
+                     "FEchoEpilogueDialogueOption",
+                     "FEchoEpilogueFaceVariant",
+                     "FEchoEpilogueLibraryLine", "FEchoEpilogueData",
+                     "GetWalkChapterId", "GetWalkMap",
+                     "GetWalkEntryState", "GetGateBeatId",
+                     "GetFinalBeatId", "GetFinalRippleBeatId",
+                     "GetFinalRippleFlag", "GetBeats",
+                     "GetBeatOrder", "FindBeat", "GetBeatIndex",
+                     "IsEpilogueBeat", "GetDialogueOptions",
+                     "FindDialogueOption", "GetDialogueTags",
+                     "GetFaceVariants", "FindFaceVariant",
+                     "GetDefaultFaceVariant", "GetLibraryLines",
+                     "GetAnchorLibraryLines",
+                     "GetHistoricSaveFlags"):
+            check(name in text,
+                  "EchoEpilogueData.h must declare %s" % name)
+
+    # The director owns the walk only: it never sets the chapter
+    # through the game mode, never jumps, never shifts the
+    # timeline, never starts a quest, never touches QuestsDone or
+    # a fixed point, never writes a flag or headache, never
+    # re-derives an ending lens, and never fires a second
+    # campaign-completion event.
+    if os.path.exists(dir_cpp):
+        text = read_text(dir_cpp)
+        for banned, why in (
+                ("SetChapter(", "the walk never sets the chapter "
+                 "through the game mode (the save is already E)"),
+                ("JumpToAnchor", "the walk never jumps in time"),
+                ("TouchFixedPoint", "the walk never touches a "
+                 "fixed point"),
+                ("StartQuest", "the walk never starts a quest"),
+                ("QuestsDone", "the walk never touches QuestsDone"),
+                ("AddHeadache", "the walk never adds headache"),
+                ("ComputeEarnedEndingLenses", "the walk never "
+                 "re-derives the ending lenses — it consults the "
+                 "hub director"),
+                ("OnCampaignCompleted.Broadcast", "the walk never "
+                 "fires a second completion event — the campaign "
+                 "director's OnCampaignCompleted IS the event"),
+                ("Flags.Add", "the walk never sets a flag — it "
+                 "READS the save")):
+            check(banned not in text,
+                  "EchoEpilogueDirector.cpp must not contain %s "
+                  "(%s)" % (banned, why))
+        for wanted, why in (
+                ("GetGateBeatId()", "the JE.3 gate"),
+                ("CurrentChapter == FEchoEpilogueData::GetWalkChapterId()",
+                 "the chapter-E gate"),
+                ("NAME_None, Option->Response", "the tone-only "
+                 "JE.8 choice fires with no flag and the response "
+                 "as follow-up"),
+                ("FindHubDirector()", "the ending consult"),
+                ("HubDirector->GetEarnedEndingLenses()",
+                 "the earned lenses come off the hub director"),
+                ("FString::Join(Summaries", "the ending summary "
+                 "joins the earned summaries"),
+                ("bReportingBeat = true;", "the report guard"),
+                ("ReportBeatCompleted(BeatId);", "the beat report"),
+                ("bEpilogueActive = false;", "FinishWalk clears "
+                 "the walk"),
+                ("BeatIndex > 0", "the resume rule"),
+                ("IsEpilogueUnlocked()", "resume honours the gate")):
+            check(wanted in text,
+                  "EchoEpilogueDirector.cpp must contain %s (%s)"
+                  % (wanted, why))
+
+    # Wiring: the game mode's StartEpilogue / GetEpilogueDirector
+    # and the eighth forward in OnBeatCompleted — after the intro
+    # forward, before the campaign forward, with the autosave
+    # after all eight.
+    if os.path.exists(gm_h):
+        text = read_text(gm_h)
+        for name in ("StartEpilogue", "GetEpilogueDirector",
+                     "class AEchoEpilogueDirector;"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s" % name)
+    if os.path.exists(gm_cpp):
+        text = read_text(gm_cpp)
+        for name in ("StartEpilogue", "GetEpilogueDirector",
+                     "It->EnterEpilogue();"):
+            check(name in text,
+                  "EchoGameMode.cpp must define %s" % name)
+        check('#include "EchoEpilogueDirector.h"' in text,
+              "EchoGameMode.cpp must include EchoEpilogueDirector.h")
+        m = re.search(r"void AEchoGameMode::OnBeatCompleted\(FName BeatId\)"
+                      r"(.*?)\n\}\n", text, re.S)
+        check(m is not None,
+              "EchoGameMode.cpp must define OnBeatCompleted")
+        if m is not None:
+            body = m.group(1)
+            forwards = (
+                "QuestDirector->NotifyBeatCompleted(BeatId);",
+                "HistoricDirector->NotifyBeatCompleted(BeatId);",
+                "TrialsDirector->NotifyBeatCompleted(BeatId);",
+                "AnchorChapterDirector->NotifyBeatCompleted(BeatId);",
+                "HubDirector->NotifyBeatCompleted(BeatId);",
+                "IntroDirector->NotifyBeatCompleted(BeatId);",
+                "EpilogueDirector->NotifyBeatCompleted(BeatId);",
+                "CampaignDirector->NotifyBeatCompleted(BeatId);",
+            )
+            positions = [body.find(n) for n in forwards]
+            for name, pos in zip(forwards, positions):
+                check(pos >= 0,
+                      "OnBeatCompleted must forward to %s" % name)
+            check(positions == sorted(positions),
+                  "OnBeatCompleted forwards are out of order: %s"
+                  % positions)
+            trig = body.find("TriggerAutosaveForBeat(BeatId);")
+            check(trig > max(positions),
+                  "OnBeatCompleted must autosave AFTER the "
+                  "epilogue forward, so the autosave captures the "
+                  "director's notify-path writes")
+
+    # Wiring: the HUD binds the epilogue director and exposes the
+    # progress (beat text + counts + primary lens) and the four
+    # events. There is deliberately no OnEpilogueCompleted event
+    # in the HUD either — the campaign's OnCampaignCompleted
+    # (already bound) IS the completion event.
+    if os.path.exists(hud_h):
+        text = read_text(hud_h)
+        for name in ("CachedEpilogueDirector",
+                     "bBoundEpilogueDirector",
+                     "GetEpilogueDirector",
+                     "GetEpilogueProgressChapterId",
+                     "GetEpilogueProgressChapterName",
+                     "GetEpilogueProgressBeatText",
+                     "GetEpilogueProgressStageText",
+                     "GetEpilogueProgressCompletedBeats",
+                     "GetEpilogueProgressTotalBeats",
+                     "GetEpiloguePrimaryEndingLens",
+                     "GetEpilogueEndingLensTitle",
+                     "GetEpilogueEndingSummary",
+                     "OnEpilogueStarted",
+                     "OnEpilogueBeatCompleted",
+                     "OnEpilogueChoiceMade",
+                     "OnEpilogueProgressChanged",
+                     "HandleEpilogueStarted",
+                     "HandleEpilogueBeatCompleted",
+                     "HandleEpilogueChoiceMade",
+                     "HandleEpilogueProgressChanged",
+                     "class AEchoEpilogueDirector;"):
+            check(name in text,
+                  "EchoHUD.h must declare %s" % name)
+        check("void OnEpilogueCompleted(" not in text,
+              "EchoHUD.h must not declare an OnEpilogueCompleted "
+              "event — the campaign's OnCampaignCompleted IS the "
+              "completion event")
+    if os.path.exists(hud_cpp):
+        text = read_text(hud_cpp)
+        for name in ('#include "EchoEpilogueDirector.h"',
+                     "CachedEpilogueDirector->OnEpilogueStarted"
+                     ".AddDynamic(this, &AEchoHUD::HandleEpilogueStarted);",
+                     "CachedEpilogueDirector->OnEpilogueBeatCompleted"
+                     ".AddDynamic(this, &AEchoHUD::HandleEpilogueBeatCompleted);",
+                     "CachedEpilogueDirector->OnEpilogueChoiceMade"
+                     ".AddDynamic(this, &AEchoHUD::HandleEpilogueChoiceMade);",
+                     "CachedEpilogueDirector->OnEpilogueProgressChanged"
+                     ".AddDynamic(this, &AEchoHUD::HandleEpilogueProgressChanged);",
+                     "GetEpilogueProgressBeatText",
+                     "GetEpiloguePrimaryEndingLens",
+                     "GetEpilogueEndingSummary"):
+            check(name in text,
+                  "EchoHUD.cpp must contain %s" % name)
+
+    # Test hook 1: the generated table matches the Python
+    # directors field-for-field. Parse the generated .cpp back
+    # (beat blocks, dialogue / face-variant / library-line
+    # blocks; \u escapes decoded) and compare against the live
+    # Python tables after the register() merges.
+    def _unescape(text):
+        out = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\\u", i) and i + 6 <= len(text):
+                try:
+                    out.append(chr(int(text[i + 2:i + 6], 16)))
+                    i += 6
+                    continue
+                except ValueError:
+                    pass
+            if text.startswith('\\"', i):
+                out.append('"')
+                i += 2
+                continue
+            if text.startswith("\\\\", i):
+                out.append("\\")
+                i += 2
+                continue
+            if text.startswith("\\n", i):
+                out.append("\n")
+                i += 2
+                continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import epilogue as _EP
+        from echo_kit import dialogue as _DLG
+        from echo_kit import game_state as _GS
+        from echo_kit import josh_beats as _JB
+        from echo_kit import time_travel as _TT
+        from echo_kit import campaign_walk as _CW
+        from echo_kit import deepen as _D1
+        from echo_kit import deepen3 as _D3
+        from echo_kit import deepen4 as _D4
+        _D1.register()
+        _D3.register()
+        _D4.register()
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Kit", "tools"))
+        from gen_epilogue_data import (
+            EXPECTED_BEATS as _EXP_BEATS,
+            EXPECTED_TRIGGERS as _EXP_TRIGGERS,
+            EXPECTED_DIALOGUE_OPTIONS as _EXP_OPTS,
+            EXPECTED_FACE_VARIANTS as _EXP_FACE,
+            EXPECTED_LIBRARY_LINES as _EXP_LIB,
+            EXPECTED_ANCHOR_LIBRARY_LINES as _EXP_ANCHOR,
+            EXPECTED_HISTORIC_SAVE_FLAGS as _EXP_FLAGS,
+            WALK_CHAPTER as _WALK_CHAPTER,
+            WALK_MAP as _WALK_MAP,
+            WALK_ENTRY_STATE as _WALK_ENTRY,
+            GATE_BEAT as _GATE,
+            FINAL_BEAT as _FINAL,
+            FINAL_RIPPLE_BEAT as _RIPPLE_BEAT,
+            FINAL_RIPPLE_FLAG as _RIPPLE_FLAG)
+        check(_EXP_BEATS == 6 and _EXP_TRIGGERS == 6
+              and _EXP_OPTS == 2 and _EXP_FACE == 2
+              and _EXP_LIB == 40 and _EXP_ANCHOR == 6
+              and _EXP_FLAGS == 40,
+              "gen_epilogue_data pins drifted: %r"
+              % ((_EXP_BEATS, _EXP_TRIGGERS, _EXP_OPTS, _EXP_FACE,
+                  _EXP_LIB, _EXP_ANCHOR, _EXP_FLAGS),))
+        check(_WALK_CHAPTER == "E" and _WALK_MAP == "L_Josh_Riverside"
+              and _WALK_ENTRY == "S5" and _GATE == "JE.3"
+              and _FINAL == "JE.9" and _RIPPLE_BEAT == "J19.4"
+              and _RIPPLE_FLAG == "final_ripple_unresolved",
+              "gen_epilogue_data walk pins drifted: %r"
+              % ((_WALK_CHAPTER, _WALK_MAP, _WALK_ENTRY, _GATE,
+                  _FINAL, _RIPPLE_BEAT, _RIPPLE_FLAG),))
+        check(len(_EP.EPILOGUE_BEATS) == 6,
+              "epilogue: expected 6 beats, found %d"
+              % len(_EP.EPILOGUE_BEATS))
+        check([b["id"] for b in _EP.EPILOGUE_BEATS]
+              == ["JE.4", "JE.5", "JE.6", "JE.7", "JE.8", "JE.9"],
+              "epilogue: beats are %r, expected JE.4-JE.9"
+              % [b["id"] for b in _EP.EPILOGUE_BEATS])
+        check(len(_EP.TRIGGERS) == 6,
+              "epilogue: expected 6 triggers, found %d"
+              % len(_EP.TRIGGERS))
+        check(all(b["chapter"] == "E" and b["map"] == _WALK_MAP
+                  for b in _EP.EPILOGUE_BEATS),
+              "epilogue: a beat is not chapter E on "
+              "L_Josh_Riverside")
+        check(_GS.CHAPTER_MAP["E"][1] == "S5",
+              "epilogue: chapter E entry state is %s, expected S5"
+              % _GS.CHAPTER_MAP["E"][1])
+        check([b["mechanic"] for b in _EP.EPILOGUE_BEATS] ==
+              ["objective", "objective", "objective", "objective",
+               "dialogue", "objective"],
+              "epilogue: mechanics drifted: %r"
+              % [b["mechanic"] for b in _EP.EPILOGUE_BEATS])
+        _choices = _DLG.normalize_choices(
+            "JE.8", _EP.DIALOGUE["JE.8"], "tag_text_response")
+        check(len(_choices) == 2,
+              "epilogue: JE.8 has %d options, expected 2"
+              % len(_choices))
+        check("JE.8" not in _DLG.CHOICE_EFFECTS,
+              "epilogue: JE.8 gained a CHOICE_EFFECTS entry — it "
+              "is tone-only")
+        check(set(_EP.FACE_VARIANTS) == {"squad_knows_josh",
+                                         "default"},
+              "epilogue: face variants are %s"
+              % sorted(_EP.FACE_VARIANTS))
+        check(list(_EP.LIBRARY_LINES)
+              == list(_EP.HISTORIC_SAVE_FLAGS),
+              "epilogue: library lines are not in historic-save-"
+              "flag (quest) order")
+        check(list(_EP.ANCHOR_LIBRARY_LINES) ==
+              ["a2f_told_boy", "a2f_silent_boy", "a3f_warned_fifth",
+               "a3f_silent_fifth", "a4f_told_safe",
+               "a4f_silent_safe"],
+              "epilogue: anchor library lines are not in anchor "
+              "order: %r" % list(_EP.ANCHOR_LIBRARY_LINES))
+        if os.path.exists(data_cpp):
+            _cpp = read_text(data_cpp)
+            for pin in ("6 beats, 6 triggers, 2 dialogue options, "
+                        "2 face variants, 40 library lines, "
+                        "6 anchor lines, 40 historic-save flags",):
+                check(pin in _cpp,
+                      "EchoEpilogueData.cpp must pin %s" % pin)
+
+            def _fstr(_field, _src):
+                _mm = re.search(_field + r' = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fname(_field, _src):
+                if re.search(_field + r' = NAME_None;', _src):
+                    return "NAME_None"
+                _mm = re.search(_field + r' = FName\(TEXT\("((?:\\.|[^"\\])*)"\)\);', _src)
+                return _unescape(_mm.group(1)) if _mm else None
+
+            def _fvec(_field, _src):
+                _mm = re.search(_field + r' = FVector\(([^)]+)\);', _src)
+                if not _mm:
+                    return None
+                try:
+                    return tuple(float(v) for v in
+                                 _mm.group(1).split(", "))
+                except ValueError:
+                    return None
+
+            def _fyaw(_field, _src):
+                _mm = re.search(_field + r' = ([\d\.\-]+)f;', _src)
+                return float(_mm.group(1)) if _mm else None
+
+            def _order_array(_func):
+                _mm = re.search(
+                    re.escape(_func) + r"\(\)\s*\{.*?static const "
+                    r"TArray<FName> (?:Order|Flags) = \{(.*?)\};",
+                    _cpp, re.S)
+                if not _mm:
+                    return None
+                return re.findall(r'FName\(TEXT\("([^"]+)"\)\)',
+                                  _mm.group(1))
+
+            check(_order_array("FEchoEpilogueData::GetBeatOrder")
+                  == ["JE.4", "JE.5", "JE.6", "JE.7", "JE.8", "JE.9"],
+                  "epilogue: GetBeatOrder is not JE.4-JE.9")
+            check(_order_array("FEchoEpilogueData::GetHistoricSaveFlags")
+                  == list(_EP.HISTORIC_SAVE_FLAGS),
+                  "epilogue: GetHistoricSaveFlags is not the 40 "
+                  "historic-save flags in quest order")
+            check('FName(TEXT("E"));' in _cpp
+                  and 'FName(TEXT("L_Josh_Riverside"));' in _cpp
+                  and "ETimelineState::S5;" in _cpp
+                  and 'FName(TEXT("JE.3"));' in _cpp
+                  and 'FName(TEXT("JE.9"));' in _cpp
+                  and 'FName(TEXT("J19.4"));' in _cpp
+                  and 'FName(TEXT("final_ripple_unresolved"));'
+                  in _cpp,
+                  "epilogue: the walk / gate / final-beat / final-"
+                  "ripple constants are not in the generated table")
+            _beat_blocks = _cpp.split(
+                'Beat.BeatId = FName(TEXT("')[1:]
+            check(len(_beat_blocks) == 6,
+                  "epilogue: expected 6 beat blocks, found %d"
+                  % len(_beat_blocks))
+            _beat_src = {b["id"]: b for b in _EP.EPILOGUE_BEATS}
+            _got_beats = []
+            for _block in _beat_blocks:
+                _bid = _block.split('"));', 1)[0]
+                _src = _beat_src[_bid]
+                _trig = _EP.TRIGGERS[_src["trigger"]]
+                _got_beats.append(_bid)
+                check(_fstr(r"Beat\.Name", _block)
+                      == _src["name"],
+                      "epilogue: beat %s name is %r, expected %r"
+                      % (_bid, _fstr(r"Beat\.Name", _block),
+                         _src["name"]))
+                check(_fstr(r"Beat\.Objective", _block)
+                      == _src["objective"],
+                      "epilogue: beat %s objective is %r, expected "
+                      "%r" % (_bid, _fstr(r"Beat\.Objective", _block),
+                              _src["objective"]))
+                check(_fname(r"Beat\.Trigger", _block)
+                      == _src["trigger"],
+                      "epilogue: beat %s trigger is %r, expected %r"
+                      % (_bid, _fname(r"Beat\.Trigger", _block),
+                         _src["trigger"]))
+                check(_fstr(r"Beat\.Mechanic", _block)
+                      == _trig[0],
+                      "epilogue: beat %s mechanic is %r, expected "
+                      "%r" % (_bid, _fstr(r"Beat\.Mechanic", _block),
+                              _trig[0]))
+                check(_fname(r"Beat\.Map", _block)
+                      == _src["map"],
+                      "epilogue: beat %s map is %r, expected %r"
+                      % (_bid, _fname(r"Beat\.Map", _block),
+                         _src["map"]))
+                check(_fstr(r"Beat\.OnStart", _block)
+                      == _src["on_start"],
+                      "epilogue: beat %s on-start is %r, expected "
+                      "%r" % (_bid, _fstr(r"Beat\.OnStart", _block),
+                              _src["on_start"]))
+                check(_fstr(r"Beat\.OnDone", _block)
+                      == _src["on_done"],
+                      "epilogue: beat %s on-done is %r, expected "
+                      "%r" % (_bid, _fstr(r"Beat\.OnDone", _block),
+                              _src["on_done"]))
+                check(_fvec(r"Beat\.CheckpointLocation", _block)
+                      == tuple(float(v)
+                               for v in _src["checkpoint"][:3]),
+                      "epilogue: beat %s checkpoint location is %r, "
+                      "expected %r"
+                      % (_bid, _fvec(r"Beat\.CheckpointLocation",
+                                     _block),
+                         _src["checkpoint"][:3]))
+                check(_fyaw(r"Beat\.CheckpointYaw", _block)
+                      == float(_src["checkpoint"][3]),
+                      "epilogue: beat %s checkpoint yaw is %r, "
+                      "expected %r"
+                      % (_bid, _fyaw(r"Beat\.CheckpointYaw", _block),
+                         _src["checkpoint"][3]))
+                check(re.findall(
+                    r'Beat\.ReadsFlags\.Add\(FName\(TEXT\("([^"]+)"\)\)\);',
+                    _block) == list(_src.get("reads_flags", [])),
+                    "epilogue: beat %s reads-flags are %r, expected "
+                    "%r" % (_bid, re.findall(
+                        r'Beat\.ReadsFlags\.Add\(FName\(TEXT\("([^"]+)"\)\)\);',
+                        _block),
+                        list(_src.get("reads_flags", []))))
+            check(_got_beats == ["JE.4", "JE.5", "JE.6", "JE.7",
+                                 "JE.8", "JE.9"],
+                  "epilogue: the 6-beat table is not in walk order: "
+                  "%r" % _got_beats)
+            _opt_blocks = _cpp.split(
+                'Option.BeatId = FName(TEXT("')[1:]
+            check(len(_opt_blocks) == 2,
+                  "epilogue: expected 2 dialogue-option blocks, "
+                  "found %d" % len(_opt_blocks))
+            _got_opts = []
+            for _block in _opt_blocks:
+                _got_opts.append((
+                    _block.split('"));', 1)[0],
+                    _fname(r"Option\.Tag", _block),
+                    _fstr(r"Option\.Line", _block),
+                    _fstr(r"Option\.Response", _block)))
+            check(_got_opts == [
+                ("JE.8", "say_hello",
+                 "Say hello. You are not hiding anymore.",
+                 "'I know you,' they say. 'You were there. In the "
+                 "past. I remember the face.'"),
+                ("JE.8", "keep_walking",
+                 "Keep walking. Some faces are better left unknown.",
+                 "You keep walking. The stranger watches you go, "
+                 "and says nothing.")],
+                "epilogue: the 2 JE.8 options do not match the "
+                "Python directors field-for-field: %r" % _got_opts)
+
+            def _func_body(_name):
+                _mm = re.search(
+                    re.escape(_name) + r"\(\)\s*\{(.*?)\n\}",
+                    _cpp, re.S)
+                return _mm.group(1) if _mm else ""
+
+            _face_body = _func_body(
+                "TArray<FEchoEpilogueFaceVariant> "
+                "FEchoEpilogueData::BuildFaceVariants")
+            _face_flags = re.findall(
+                r'Variant\.Flag = (?:FName\(TEXT\("([^"]+)"\)\)|NAME_None);',
+                _face_body)
+            _face_lines = [_unescape(v) for v in re.findall(
+                r'Variant\.Line = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);',
+                _face_body)]
+            check(_face_flags == ["squad_knows_josh", ""],
+                  "epilogue: face-variant flags are %r, expected "
+                  "['squad_knows_josh', ''] (NAME_None)"
+                  % _face_flags)
+            check(_face_lines == [
+                _EP.FACE_VARIANTS["squad_knows_josh"],
+                _EP.FACE_VARIANTS["default"]],
+                "epilogue: face-variant lines do not match the "
+                "Python directors field-for-field")
+            _lib_body = _func_body(
+                "TArray<FEchoEpilogueLibraryLine> "
+                "FEchoEpilogueData::BuildLibraryLines")
+            _lib_flags = re.findall(
+                r'Line\.Flag = FName\(TEXT\("([^"]+)"\)\);', _lib_body)
+            _lib_lines = [_unescape(v) for v in re.findall(
+                r'Line\.Line = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);',
+                _lib_body)]
+            check(_lib_flags == list(_EP.HISTORIC_SAVE_FLAGS),
+                  "epilogue: library-line flags are not the 40 "
+                  "historic-save flags in quest order")
+            check(_lib_lines == [_EP.LIBRARY_LINES[f]
+                                 for f in _EP.HISTORIC_SAVE_FLAGS],
+                  "epilogue: the 40 library lines do not match the "
+                  "Python directors field-for-field")
+            _anchor_body = _func_body(
+                "TArray<FEchoEpilogueLibraryLine> "
+                "FEchoEpilogueData::BuildAnchorLibraryLines")
+            _anchor_flags = re.findall(
+                r'Line\.Flag = FName\(TEXT\("([^"]+)"\)\);',
+                _anchor_body)
+            _anchor_lines = [_unescape(v) for v in re.findall(
+                r'Line\.Line = FString\(TEXT\("((?:\\.|[^"\\])*)"\)\);',
+                _anchor_body)]
+            check(_anchor_flags == ["a2f_told_boy",
+                                    "a2f_silent_boy",
+                                    "a3f_warned_fifth",
+                                    "a3f_silent_fifth",
+                                    "a4f_told_safe",
+                                    "a4f_silent_safe"],
+                  "epilogue: anchor-line flags are %r"
+                  % _anchor_flags)
+            check(_anchor_lines == [_EP.ANCHOR_LIBRARY_LINES[f]
+                                    for f in _anchor_flags],
+                  "epilogue: the 6 anchor lines do not match the "
+                  "Python directors field-for-field")
+    except ImportError as exc:
+        check(False, "epilogue: cannot import echo_kit for the "
+              "table check (%s)" % exc)
+
+    # Test hook 2: completing all epilogue beats fires the
+    # campaign completion. Simulated in Python (a save at chapter
+    # E with JE.1-JE.3 complete starts the walk on JE.4; an
+    # out-of-order trigger is refused; completing JE.4-JE.9 in
+    # order finishes the walk, records all six beats, and JE.9 is
+    # the campaign's last beat — the campaign's last six beats
+    # are exactly the walk), and checked in C++ by source
+    # inspection (the epilogue forward sits before the campaign
+    # forward, and the campaign director fires
+    # OnCampaignCompleted on the last campaign beat).
+    try:
+        sys.path.insert(0, os.path.join(REPO_ROOT, "Content", "Python"))
+        from echo_kit import epilogue as _EP2
+        from echo_kit import game_state as _GS2
+        from echo_kit import campaign_walk as _CW2
+        check(_CW2.CAMPAIGN_BEATS[-1] == "JE.9",
+              "epilogue: the campaign's last beat is %s, expected "
+              "JE.9" % _CW2.CAMPAIGN_BEATS[-1])
+        check(_CW2.CAMPAIGN_BEATS[-6:] == ["JE.4", "JE.5", "JE.6",
+                                           "JE.7", "JE.8", "JE.9"],
+              "epilogue: the campaign's last six beats are not "
+              "the epilogue walk: %r" % _CW2.CAMPAIGN_BEATS[-6:])
+        _gs = _GS2.GameState(chapter="E", timeline_sid="S5")
+        for _bid in ("JE.1", "JE.1a", "JE.2", "JE.3"):
+            _gs.complete_beat(_bid)
+        check(_gs.chapter == "E" and "JE.3" in _gs.completed_beats,
+              "epilogue: the gate save must be chapter E with "
+              "JE.3 complete")
+        _walk = _EP2.EpilogueWalk(_gs)
+        check(_walk.current["id"] == "JE.4",
+              "epilogue: the walk must start on JE.4 (got %s)"
+              % (_walk.current["id"] if _walk.current else None))
+        _ok, _msg = _walk.advance("TRG_EP_Library")
+        check(not _ok,
+              "epilogue: the walk must refuse an out-of-order "
+              "trigger")
+        for _b in _EP2.EPILOGUE_BEATS:
+            _ok, _msg = _walk.advance(_b["trigger"])
+            check(_ok,
+                  "epilogue: the walk refused %s" % _b["trigger"])
+        check(_walk.current is None and len(_walk.done) == 6,
+              "epilogue: the walk did not finish after 6 beats")
+        check(all(_gs.did_beat(b["id"])
+                  for b in _EP2.EPILOGUE_BEATS),
+              "epilogue: the walk did not record its beats in "
+              "the save")
+        check(_walk.done == ["JE.4", "JE.5", "JE.6", "JE.7",
+                             "JE.8", "JE.9"],
+              "epilogue: the walk's done list is %r" % _walk.done)
+        _e0 = _EP2.ending_for(_GS2.GameState("E", "S5"))
+        check(_e0["primary"]["id"] == "quiet_return"
+              and _e0["earned"] == ["quiet_return"],
+              "epilogue: an empty save must earn only the quiet "
+              "return: %s" % _e0["earned"])
+        if os.path.exists(gm_cpp):
+            _text = read_text(gm_cpp)
+            _epi = _text.find(
+                "EpilogueDirector->NotifyBeatCompleted(BeatId);")
+            _camp = _text.find(
+                "CampaignDirector->NotifyBeatCompleted(BeatId);")
+            check(_epi >= 0 and _camp > _epi,
+                  "epilogue: the epilogue forward must sit before "
+                  "the campaign forward, so JE.9 reaches the "
+                  "campaign director")
+        _camp_cpp = os.path.join(priv_dir, "EchoCampaignDirector.cpp")
+        if os.path.exists(_camp_cpp):
+            _text = read_text(_camp_cpp)
+            check("OnCampaignCompleted.Broadcast(GetPrimaryEndingLens());"
+                  in _text,
+                  "epilogue: the campaign director must fire "
+                  "OnCampaignCompleted with the primary lens on "
+                  "the last campaign beat")
+            check("GetCampaignBeats().Last().BeatId" in _text,
+                  "epilogue: the campaign director must detect "
+                  "its last beat from the order table")
+        if os.path.exists(dir_cpp):
+            _text = read_text(dir_cpp)
+            check("return GetBeatIndexFromSave() < 0" in _text
+                  and "FindSaveGame() != nullptr" in _text,
+                  "epilogue: IsEpilogueComplete must derive "
+                  "completion from CompletedBeats "
+                  "(GetBeatIndexFromSave < 0 with a save loaded)")
+            check("BeatIndex = GetBeatIndexFromSave()" in _text
+                  and "if (BeatIndex > 0)" in _text,
+                  "epilogue: the resume rule must be "
+                  "GetBeatIndexFromSave > 0")
+    except ImportError as exc:
+        check(False, "epilogue: cannot import echo_kit for the "
+              "completion check (%s)" % exc)
+
+    # The doc: what the piece owns, the exact Python rules, the
+    # hub / campaign-director split, and the not-yet-in-C++ list.
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for item in ("ECHO-CODE-35", "6", "40", "JE.4", "JE.9",
+                     "JE.8", "say_hello", "keep_walking",
+                     "squad_knows_josh", "L_Josh_Riverside", "S5",
+                     "StartEpilogue", "GetEpilogueDirector",
+                     "NotifyBeatCompleted",
+                     "GetEpilogueProgressBeatText",
+                     "GetEpiloguePrimaryEndingLens",
+                     "GetEpilogueEndingSummary",
+                     "OnEpilogueProgressChanged",
+                     "OnCampaignCompleted", "final_ripple_unresolved",
+                     "J19.4", "The Bodega, Restored",
+                     "The Unveiling, Again", "WBP_HUD",
+                     "M_SightOutline", "P_Smoke", "NS_Smoke",
+                     "M_EnemyFall", "M_ECHO_Mix", "M_RippleTear",
+                     "NS_RotorWash", "no Unreal toolchain on this VM"):
+            check(item in text,
+                  "cpp-epilogue-director.md must cover %s" % item)
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        check("ECHO-CODE-35" in read_text(module_doc),
+              "cpp-module.md must carry the ECHO-CODE-35 ticket entry")
+
+    # The ticket is closed: no TODO (ECHO-CODE-35) may remain
+    # in Source or in the new doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-35)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-35)"
+                          % name)
+    if os.path.exists(doc):
+        check("TODO (ECHO-CODE-35)" not in read_text(doc),
+              "cpp-epilogue-director.md must not still carry "
+              "TODO (ECHO-CODE-35)")
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -10727,6 +11501,7 @@ def main():
     validate_intro_director_classes()
     validate_save_delete_classes()
     validate_compile_readiness_audit4_classes()
+    validate_epilogue_director_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

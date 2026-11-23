@@ -3,6 +3,7 @@
 #include "EchoGameMode.h"
 #include "EchoAnchorChapterDirector.h"
 #include "EchoCampaignDirector.h"
+#include "EchoEpilogueDirector.h"
 #include "EchoHubDirector.h"
 #include "EchoIntroDirector.h"
 #include "EchoAnchorDirector.h"
@@ -438,6 +439,36 @@ AEchoCampaignDirector* AEchoGameMode::GetCampaignDirector()
 	return nullptr;
 }
 
+bool AEchoGameMode::StartEpilogue()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoEpilogueDirector> It(World); It; ++It)
+	{
+		return It->EnterEpilogue();
+	}
+	UE_LOG(LogTemp, Warning,
+		TEXT("AEchoGameMode: no epilogue director is placed in the level — cannot enter the epilogue walk."));
+	return false;
+}
+
+AEchoEpilogueDirector* AEchoGameMode::GetEpilogueDirector()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	for (TActorIterator<AEchoEpilogueDirector> It(World); It; ++It)
+	{
+		return *It;
+	}
+	return nullptr;
+}
+
 AEchoAnchorDirector* AEchoGameMode::GetAnchorDirector()
 {
 	UWorld* World = GetWorld();
@@ -693,19 +724,43 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	{
 		IntroDirector->NotifyBeatCompleted(BeatId);
 	}
+	// An epilogue beat completed by another director advances
+	// the walk (ECHO-CODE-35): the placed epilogue director
+	// picks it up through NotifyBeatCompleted — which advances
+	// WITHOUT re-reporting the beat (it is already marked), so
+	// this cannot loop. No director placed, or the beat belongs
+	// to no epilogue beat, is a silent no-op there. The intro
+	// director above runs first, so the order stays uniform
+	// across directors (quest -> historic -> trials -> anchor
+	// chapter -> hub -> intro -> epilogue); an epilogue beat is
+	// a no-op in the first six, and there is no quest link for
+	// it to disturb. The epilogue director's own report path is
+	// guarded by its bReportingBeat, so the nested forward here
+	// is skipped. The walk writes no save state of its own (it
+	// READS the save — no flag, no headache, no fixed point, no
+	// ripple), so its position relative to the autosave below
+	// cannot stale anything; the campaign forward after it is
+	// the one that fires OnCampaignCompleted for JE.9.
+	if (AEchoEpilogueDirector* EpilogueDirector = GetEpilogueDirector())
+	{
+		EpilogueDirector->NotifyBeatCompleted(BeatId);
+	}
 	// A campaign beat completed by another director advances
 	// the campaign order (ECHO-CODE-31): the placed campaign
 	// director picks it up through NotifyBeatCompleted — which
 	// advances WITHOUT re-reporting the beat (it is already
 	// marked), so this cannot loop. No director placed, or the
 	// beat belongs to no campaign chapter, is a silent no-op
-	// there. The intro director above runs first, so the order
-	// stays uniform across directors (quest -> historic ->
-	// trials -> anchor chapter -> hub -> intro -> campaign);
-	// an intro beat advances its chapter in the intro director
-	// and then the campaign order here. Detour beats, Rivers
-	// beats, anchor / historic / quest beats are all silent
-	// no-ops here (they are not in the 214-beat order).
+	// there. The epilogue director above runs first, so the
+	// order stays uniform across directors (quest -> historic ->
+	// trials -> anchor chapter -> hub -> intro -> epilogue ->
+	// campaign); an epilogue beat advances its walk in the
+	// epilogue director and then the campaign order here — and
+	// JE.9, the campaign's last beat, fires OnCampaignCompleted
+	// with the primary lens (read off the hub director — never
+	// re-derived here). Detour beats, Rivers beats, anchor /
+	// historic / quest beats are all silent no-ops here (they
+	// are not in the 214-beat order).
 	if (AEchoCampaignDirector* CampaignDirector = GetCampaignDirector())
 	{
 		CampaignDirector->NotifyBeatCompleted(BeatId);
@@ -718,9 +773,11 @@ void AEchoGameMode::OnBeatCompleted(FName BeatId)
 	// (QuestsDone / scrip / the historic completion flag), the
 	// historic / anchor-chapter beat effects, and the hub
 	// director's beat effects + earned ending lenses
-	// (EndingLensesEarned). The campaign director's forward
-	// (ECHO-CODE-31) writes no save state — it only tracks the
-	// order and broadcasts — so its position relative to the
+	// (EndingLensesEarned). The epilogue director's forward
+	// (ECHO-CODE-35) and the campaign director's forward
+	// (ECHO-CODE-31) write no save state — the epilogue walk
+	// READS the save and the campaign director only tracks the
+	// order and broadcasts — so their positions relative to the
 	// autosave cannot stale anything. Firing it
 	// first wrote the autosave one beat behind on every trial
 	// checkpoint (B12, T2B.12, T3B.12, T4B.7–T7B.7, T4B.1–T7B.1):

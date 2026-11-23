@@ -534,7 +534,8 @@ easiest to get wrong:
   `WBP_HUD`, `WBP_SaveMenu`, `WBP_DialogueChoice`, `WBP_PauseMenu`
   layouts.
 - The epilogue runtime (JE.4–JE.9) — ch. E's hub table ends at
-  JE.3.
+  JE.3; the epilogue director (code sprint 35,
+  `Docs/cpp-epilogue-director.md`) owns JE.4–JE.9.
 - The dialogue director owns timed beats (J13.3 / JE.2, 10 s each)
   and the VO / ducking hooks; the time-travel manager owns the
   shift-beat ripples (GAP-7 rule) and fixed points.

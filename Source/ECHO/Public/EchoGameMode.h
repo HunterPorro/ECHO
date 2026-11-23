@@ -41,6 +41,7 @@
 class AEchoCharacter;
 class AEchoAnchorChapterDirector;
 class AEchoCampaignDirector;
+class AEchoEpilogueDirector;
 class AEchoHubDirector;
 class AEchoIntroDirector;
 class AEchoAnchorDirector;
@@ -467,6 +468,30 @@ public:
 	// and the earned ending lenses.
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Campaign")
 	AEchoCampaignDirector* GetCampaignDirector();
+
+	// -- Epilogue (ECHO-CODE-35) -------------------------------------
+	// The game mode is the entry point level code calls: it finds
+	// the placed epilogue director in the world and enters the
+	// walk on it. False when no director is placed (the level
+	// never placed one) or the walk cannot be entered (the save
+	// is not at chapter E, JE.3 is not complete, or the walk is
+	// already complete) — the log says which. The jump to the
+	// walk's map is NOT done here: level code loads
+	// L_Josh_Riverside itself (GetEpilogueDirector()->
+	// GetWalkMap). No quest is accepted on entry — the data
+	// gives no quest link (no epilogue beat is a quest stage
+	// beat).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Epilogue")
+	bool StartEpilogue();
+
+	// The placed epilogue director, or nullptr when the level
+	// placed none. Level code and the HUD use this to drive the
+	// walk (EnterEpilogue / AdvanceBeat / RecordEpilogueChoice)
+	// and to read the progress (current beat text + counts)
+	// and the ending (the earned lenses, read off the hub
+	// director — never re-derived here).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Epilogue")
+	AEchoEpilogueDirector* GetEpilogueDirector();
 
 	// -- Anchors (ECHO-CODE-25) -------------------------------------------
 	// The placed anchor director, or nullptr when the level

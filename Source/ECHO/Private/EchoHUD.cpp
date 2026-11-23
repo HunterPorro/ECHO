@@ -8,6 +8,7 @@
 #include "EchoHUD.h"
 #include "EchoAnchorChapterDirector.h"
 #include "EchoCampaignDirector.h"
+#include "EchoEpilogueDirector.h"
 #include "EchoHubDirector.h"
 #include "EchoIntroDirector.h"
 #include "EchoAnchorData.h"
@@ -272,6 +273,24 @@ void AEchoHUD::BindWorldActors()
 			CachedCampaignDirector->OnCampaignCompleted.AddDynamic(this, &AEchoHUD::HandleCampaignCompleted);
 			CachedCampaignDirector->OnCampaignProgressChanged.AddDynamic(this, &AEchoHUD::HandleCampaignProgressChanged);
 			bBoundCampaignDirector = true;
+			break;
+		}
+	}
+
+	// Epilogue director: bind to the first placed one. There is
+	// no OnEpilogueCompleted to bind: the campaign's
+	// OnCampaignCompleted (bound above) IS the completion event
+	// — JE.9 is the campaign's last beat.
+	if (!CachedEpilogueDirector && !bBoundEpilogueDirector)
+	{
+		for (TActorIterator<AEchoEpilogueDirector> It(World); It; ++It)
+		{
+			CachedEpilogueDirector = *It;
+			CachedEpilogueDirector->OnEpilogueStarted.AddDynamic(this, &AEchoHUD::HandleEpilogueStarted);
+			CachedEpilogueDirector->OnEpilogueBeatCompleted.AddDynamic(this, &AEchoHUD::HandleEpilogueBeatCompleted);
+			CachedEpilogueDirector->OnEpilogueChoiceMade.AddDynamic(this, &AEchoHUD::HandleEpilogueChoiceMade);
+			CachedEpilogueDirector->OnEpilogueProgressChanged.AddDynamic(this, &AEchoHUD::HandleEpilogueProgressChanged);
+			bBoundEpilogueDirector = true;
 			break;
 		}
 	}
@@ -835,6 +854,59 @@ float AEchoHUD::GetCampaignProgressPercent() const
 	return CachedCampaignDirector ? CachedCampaignDirector->GetCampaignProgressPercent() : 0.0f;
 }
 
+// -- Epilogue progress (code sprint 35) ----------------------------------
+
+FName AEchoHUD::GetEpilogueProgressChapterId() const
+{
+	return CachedEpilogueDirector && CachedEpilogueDirector->IsEpilogueActive()
+		? CachedEpilogueDirector->GetWalkChapterId() : NAME_None;
+}
+
+FString AEchoHUD::GetEpilogueProgressChapterName() const
+{
+	return CachedEpilogueDirector && CachedEpilogueDirector->IsEpilogueActive()
+		? CachedEpilogueDirector->GetWalkChapterName() : FString();
+}
+
+FString AEchoHUD::GetEpilogueProgressBeatText() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetCurrentBeatProgressText() : FString();
+}
+
+FString AEchoHUD::GetEpilogueProgressStageText() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetCurrentBeatObjective() : FString();
+}
+
+int32 AEchoHUD::GetEpilogueProgressCompletedBeats() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetCompletedBeatCount() : 0;
+}
+
+int32 AEchoHUD::GetEpilogueProgressTotalBeats() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetEpilogueBeatCount() : 0;
+}
+
+FName AEchoHUD::GetEpiloguePrimaryEndingLens() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetPrimaryEndingLens() : NAME_None;
+}
+
+FString AEchoHUD::GetEpilogueEndingLensTitle() const
+{
+	if (!CachedEpilogueDirector)
+	{
+		return FString();
+	}
+	return CachedEpilogueDirector->GetEndingLensTitle(CachedEpilogueDirector->GetPrimaryEndingLens());
+}
+
+FString AEchoHUD::GetEpilogueEndingSummary() const
+{
+	return CachedEpilogueDirector ? CachedEpilogueDirector->GetEndingSummary() : FString();
+}
+
 int32 AEchoHUD::GetFailCount() const
 {
 	return CachedFailListener ? CachedFailListener->FailCount : 0;
@@ -1152,6 +1224,26 @@ void AEchoHUD::HandleCampaignCompleted(FName PrimaryLens)
 void AEchoHUD::HandleCampaignProgressChanged(FName ChapterId, int32 BeatIndex, int32 BeatCount)
 {
 	OnCampaignProgressChanged(ChapterId, BeatIndex, BeatCount);
+}
+
+void AEchoHUD::HandleEpilogueStarted()
+{
+	OnEpilogueStarted();
+}
+
+void AEchoHUD::HandleEpilogueBeatCompleted(FName BeatId)
+{
+	OnEpilogueBeatCompleted(BeatId);
+}
+
+void AEchoHUD::HandleEpilogueChoiceMade(FName BeatId, FName Tag, FName Flag, FString Followup)
+{
+	OnEpilogueChoiceMade(BeatId, Tag, Flag, Followup);
+}
+
+void AEchoHUD::HandleEpilogueProgressChanged(int32 BeatIndex, int32 BeatCount)
+{
+	OnEpilogueProgressChanged(BeatIndex, BeatCount);
 }
 
 void AEchoHUD::HandleCheckpointReplayed(FName EncounterId, FName CheckpointBeat)
