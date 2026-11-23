@@ -27,6 +27,56 @@ TArray<FName> ATimeTravelManager::ErasedQuestsForShift(ETimelineState ToState) c
 
 ETimelineShiftResult ATimeTravelManager::CanShiftTo(ETimelineState TargetState) const
 {
+	FName MissingBeat;
+	return CheckShift(TargetState, MissingBeat);
+}
+
+FText ATimeTravelManager::GetShiftBlockReason(ETimelineState TargetState) const
+{
+	FName MissingBeat;
+	const ETimelineShiftResult Result = CheckShift(TargetState, MissingBeat);
+
+	switch (Result)
+	{
+	case ETimelineShiftResult::Success:
+		return FText::GetEmpty();
+	case ETimelineShiftResult::UnknownState:
+		return FText::FromString(TEXT("That timeline does not exist."));
+	case ETimelineShiftResult::SameState:
+		return FText::FromString(TEXT("You are already in that timeline."));
+	case ETimelineShiftResult::NotForward:
+		return FText::FromString(TEXT("Time only moves forward. The past stays past."));
+	case ETimelineShiftResult::BeatGate:
+		// MissingBeat is the first unmet requirement, in table order.
+		return FText::Format(
+			NSLOCTEXT("ECHO", "ShiftBlockedBeat", "The timeline is not ready yet — finish {0} first."),
+			FText::FromName(MissingBeat));
+	case ETimelineShiftResult::FarTrustGate:
+	{
+		AEchoGameMode* GameMode = GetEchoGameMode();
+		const int32 Trust = (GameMode && GameMode->CurrentSave) ? GameMode->CurrentSave->GetFarTrust() : 0;
+		return FText::Format(
+			NSLOCTEXT("ECHO", "ShiftBlockedTrust", "The F.A.R. does not trust you enough yet — trust {0} of {1}. Help them first."),
+			FText::AsNumber(Trust),
+			FText::AsNumber(FEchoTimelineData::GetFarTrustThreshold()));
+	}
+	case ETimelineShiftResult::ChapterGate:
+	{
+		const FName RequiredChapter = FEchoTimelineData::GetRequiredChapterForState(TargetState);
+		return FText::Format(
+			NSLOCTEXT("ECHO", "ShiftBlockedChapter", "Not yet — the story reaches that timeline in chapter {0}."),
+			FText::FromName(RequiredChapter));
+	}
+	case ETimelineShiftResult::NoGameMode:
+	default:
+		return FText::FromString(TEXT("No save loaded."));
+	}
+}
+
+ETimelineShiftResult ATimeTravelManager::CheckShift(ETimelineState TargetState, FName& OutMissingBeat) const
+{
+	OutMissingBeat = NAME_None;
+
 	if (TargetState == ETimelineState::Invalid)
 	{
 		return ETimelineShiftResult::UnknownState;
@@ -50,7 +100,26 @@ ETimelineShiftResult ATimeTravelManager::CanShiftTo(ETimelineState TargetState) 
 		return ETimelineShiftResult::NotForward;
 	}
 
-	// Rule 3: the chapter gate for the target state.
+	// Rule 3: the beat-level gate. Every required beat must already
+	// be in the save's CompletedBeats. The first missing beat, in
+	// table order, is the one the reason names.
+	for (const FName& RequiredBeat : FEchoTimelineData::GetBeatRequirementsForState(TargetState))
+	{
+		if (!GameMode->CurrentSave->CompletedBeats.Contains(RequiredBeat))
+		{
+			OutMissingBeat = RequiredBeat;
+			return ETimelineShiftResult::BeatGate;
+		}
+	}
+
+	// Rule 4: the FAR-trust gate (S3a only).
+	if (FEchoTimelineData::StateRequiresFarTrust(TargetState) &&
+		!GameMode->CurrentSave->CanEnterS3a())
+	{
+		return ETimelineShiftResult::FarTrustGate;
+	}
+
+	// Rule 5: the chapter gate for the target state.
 	const FName RequiredChapter = FEchoTimelineData::GetRequiredChapterForState(TargetState);
 	if (!RequiredChapter.IsNone() &&
 		!FEchoTimelineData::HasReachedChapter(GameMode->GetCurrentChapter(), RequiredChapter))
@@ -66,9 +135,10 @@ bool ATimeTravelManager::RequestTimelineShift(ETimelineState TargetState, FName 
 	ETimelineShiftResult Result = CanShiftTo(TargetState);
 	if (Result != ETimelineShiftResult::Success)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ECHO: timeline shift to %s refused (%d). Source beat: %s"),
+		UE_LOG(LogTemp, Warning, TEXT("ECHO: timeline shift to %s refused (%d: %s). Source beat: %s"),
 			*FEchoTimelineData::StateToString(TargetState),
 			static_cast<int32>(Result),
+			*GetShiftBlockReason(TargetState).ToString(),
 			*SourceBeat.ToString());
 		return false;
 	}

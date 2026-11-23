@@ -113,6 +113,40 @@ public:
 	// ch. 17 (J17.4 portal jump); ch. 18 is where the player lands.
 	static FName GetRequiredChapterForState(ETimelineState State);
 
+	// The story beats that must be in the save's CompletedBeats
+	// before the world may move INTO this state — the beat-level
+	// gate (ECHO-CODE-3), mirroring timeline.py STATES[].requires
+	// and the directors' handoff beats (game_state.py):
+	//   S1  Trial 1 complete            -> B12
+	//   S1a Trial 2 complete            -> T2B.12
+	//   S1b Trial 3 complete            -> T3B.12
+	//   S2  Trial 3 + ch. 7 ripple      -> T3B.12, J07.5
+	//   S2a Trial 4 complete            -> T4B.7
+	//   S3  Trial 5 complete            -> T5B.7
+	//   S3a Trial 6 complete + FAR trust -> T6B.7 (trust is separate,
+	//       see StateRequiresFarTrust / UEchoSaveGame::GetFarTrust)
+	//   S4  Trial 7 complete            -> T7B.7
+	//   S5  J17.4 portal jump (ch. 17)  -> J17.4
+	// S0 has no beat gate. The chapter gate (above) still applies
+	// on top of this one; the manager checks beats first, then
+	// chapters. J07.5 is the ch. 7 ripple beat (josh_beats.py
+	// TRG_J07_Ripple, ripple S1 -> S2); J17.4 is the portal-jump
+	// beat (TRG_J17_Jump, ripple S4 -> S5). For S5 the beat must
+	// already be complete when the shift is requested — the level
+	// code marks J17.4 complete and then requests the shift, the
+	// same order the Python director plays the trigger.
+	static const TArray<FName>& GetBeatRequirementsForState(ETimelineState State);
+
+	// True when the state ALSO needs FAR trust >= 3 on top of its
+	// beat gate (timeline.py S3a: "Trial 6 complete + FAR trust
+	// >= 3 (quests.py)"). Only S3a. The threshold itself is
+	// GetFarTrustThreshold; the trust value comes from the save
+	// (UEchoSaveGame::GetFarTrust, mirroring game_state.py).
+	static bool StateRequiresFarTrust(ETimelineState State);
+
+	// FAR trust needed to enter S3a (quests.py FAR_TRUST_FOR_S3A).
+	static int32 GetFarTrustThreshold();
+
 	// Index of a state in the story order, or -1 when unknown.
 	static int32 GetStateIndex(ETimelineState State);
 

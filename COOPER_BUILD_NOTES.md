@@ -6887,3 +6887,121 @@ Instances; run the 12 Blender scripts and import the FBX props;
 MetaHumans, Echo car mesh, weapon meshes, NPC Blueprints, UMG
 save-slot screens, VO recording. Everything in "Still needs the
 laptop" from §89 still stands.
+
+## §91 — Code sprint 7: beat-level time-travel gate + headache recovery (ECHO-CODE-3, Nov 22, 2026)
+
+**Tree state found:** clean at HEAD `1aaa409` (87 total commits), exactly
+as briefed. No work in progress.
+
+**What was built (commit `4ba566b`, 88 total commits, local only, no push):**
+the beat-level time-travel gate (ECHO-CODE-3) + headache recovery, in
+real C++:
+
+- **`FEchoTimelineData::GetBeatRequirementsForState`** (`EchoTimelineTypes.h/.cpp`)
+  — the per-state beat-requirement table, copied from `timeline.py`
+  `STATES[].requires` + the directors' handoff beats (`game_state.py`
+  `TRIAL*_TO_*` / `DETOUR_ARRIVALS`), nothing invented: S1 B12, S1a
+  T2B.12, S1b T3B.12, S2 T3B.12 + J07.5, S2a T4B.7, S3 T5B.7, S3a
+  T6B.7, S4 T7B.7, S5 J17.4; S0 none. J07.5 is the ch. 7 ripple beat
+  (`josh_beats.py` TRG_J07_Ripple, ripple S1 -> S2) — the "ch. 7
+  ripple" in S2's requires is a beat, not a chapter number. Also
+  `StateRequiresFarTrust` (S3a only) and `GetFarTrustThreshold` (3,
+  `quests.py` FAR_TRUST_FOR_S3A).
+- **`UEchoSaveGame::GetFarTrust()` / `CanEnterS3a()`** (`EchoSaveGame.h/.cpp`)
+  — mirrors `game_state.py` far_trust -> `quests.py` far_trust: +2
+  for Q_FAR_RADIO, Q_FAR_CONVOY, Q_FAR_WALL, +1 for the other 17
+  quests in the FAR / Side Labs chains (all 20 ids listed in the
+  .cpp, copied from `quests.py` QUESTS).
+- **`ATimeTravelManager` gate rework** (`TimeTravelManager.h/.cpp`) —
+  new `ETimelineShiftResult::BeatGate` and `FarTrustGate`; a private
+  `CheckShift` runs all five gates in order (known state, forward
+  only, beat gate, FAR-trust gate, chapter gate) and names the first
+  missing beat; `CanShiftTo` and the new HUD-readable
+  `GetShiftBlockReason` (FText — "The timeline is not ready yet —
+  finish B12 first.", "The F.A.R. does not trust you enough yet —
+  trust 1 of 3. Help them first.") both call `CheckShift`, so the
+  check and the reason can never drift apart. `RequestTimelineShift`
+  now logs the reason on a refusal. For S5 the beat must already be
+  complete when the shift is requested — the level code marks J17.4
+  complete and then requests the shift, the same order the Python
+  director plays the trigger.
+- **Headache recovery** (`EchoGameMode.h/.cpp`) — `HeadacheRecoveryRate`
+  (default 1.0/s, EditDefaultsOnly so Hunter can tune it), recovery
+  in `Tick` via `AddHeadache(-Rate * DeltaTime)` (clamps at 0),
+  paused while Timeline Sight is held (`IsTimelineSightActive`,
+  read off the character's `bIsTimelineSightActive`) and while any
+  placed encounter director is Active (`IsInDanger`, via
+  `TActorIterator<AEchoEncounterDirector>`). `SetChapter` resets the
+  meter to 0 on a real chapter change; setting the same chapter
+  again does not reset it.
+- **`Docs/cpp-timetravel.md`** — the requirement table with sources,
+  the block reason, the FAR-trust list, the recovery rule, first-
+  compile steps, 12 lines to check first.
+- **`cpp_validate.py`** gains `validate_timetravel_classes()`: the
+  table declares the three functions, every one of the 9 required
+  beats is in the table AND exists in the Python beat data (the C++
+  may only restate what the directors say), the save lists all 20
+  FAR / Side Labs quests + the 3 double-trust ids + reads the
+  threshold from the timeline data, the manager has both new
+  results + `CheckShift` + the localised reason, the game mode has
+  the rate + both pause checks + the reset, and the ticket is
+  closed (no TODO (ECHO-CODE-3) in Source or `cpp-module.md`).
+- **Docs updated:** `cpp-module.md` (ECHO-CODE-3 marked done; the
+  `ATimeTravelManager` section now documents the beat gate instead
+  of carrying the TODO), `UNREAL-BUILD-GUIDE.md` header (88 commits
+  / code sprint 7), `Docs/GROK-HANDOFF.md` (all seven code sprints).
+  Audit pins moved per precedent (87 -> 88, "code sprint 6" ->
+  "code sprint 7").
+
+**Design notes worth remembering:**
+- The beat gate is checked BEFORE the chapter gate on purpose: a
+  shift blocked on story progress says "finish B12 first", not
+  "chapter 6b", so the player is never told to grind a chapter
+  when the missing thing is a beat.
+- The recovery rate (1.0/s) is a design call, not a Python mirror:
+  the Python directors define no recovery rate, and sprint 6 left
+  the meter with no way down at all. Timeline Sight drains at 2/s
+  and a shift costs +10, so the meter still bites when used hard —
+  a full meter takes 100 s of calm play to clear.
+- `IsInDanger` runs a `TActorIterator` every tick, but only while
+  the meter is above 0 — at 0 the check is skipped entirely, so
+  the steady state costs nothing.
+- The S2 beat gate (T3B.12 + J07.5) is the one future sprints are
+  most likely to get wrong: J07.5 is a beat in ch. 7, while the
+  chapter gate for S2 is ch. 8. Both must be met.
+
+**Counts after this tranche (all re-measured live):** no gameplay
+counts change — this sprint is code, not content. Campaign 1,072
+beats (1,124 in data), 1,282 triggers, 97 quests, 72 combat
+encounters, 14 weapons, 98 patrol routes, 520 QA cases all NOT RUN
+(except 2 BLOCKED open-decision rows). C++ module still 19 headers
+/ 19 sources (no new classes this sprint).
+
+**Validators (all on the committed tree):** py_compile clean;
+cpp_validate PASSED (incl. new timetravel section);
+echo_validate PASSED; intro_validate OK (33 beats, 39 triggers,
+97 quests); campaign_walk PASSED (214 beats ending The Witness);
+mock_run --all 0 failures; audit6 0 FIX / 18 notes (pre-existing
+notes only). Brace/paren/bracket balance checked on all 8 touched
+C++ files (all 0).
+
+**NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
+name, save-Ava/Isabella branching, ending-lens gating, no 1939
+Germany content. No Unreal run, PIE, MRQ render, or in-engine
+screenshot. No push (no git auth on this VM). No bundle built or
+uploaded — that needs Hunter's go.
+
+**Still needs the laptop:** compile the ECHOEditor target in UE 5.8
+and fix whatever UBT/UHT reports, starting with the 12 lines in
+`Docs/cpp-timetravel.md`; PIE the gate (fresh save refuses S1 with
+"finish B12 first"; B12 + ch. 6b lets it through; T6B.7 without
+FAR quests refuses S3a with the trust line) and the recovery
+(meter falls ~1/s out of combat, holds still in an encounter,
+resets to 0 on a chapter change); push all 88 local commits from
+his laptop (the Nov 22 487 MB bundle covers only through `831bb2b`
+— a fresh bundle is due after the eighth batch, on his go); play
+the QA cases in PIE (all NOT RUN); import the 108 sourced assets
+and create the 108 Material Instances; run the 12 Blender scripts
+and import the FBX props; MetaHumans, Echo car mesh, weapon meshes,
+NPC Blueprints, UMG save-slot screens, VO recording. Everything in
+"Still needs the laptop" from §90 still stands.

@@ -99,17 +99,14 @@ the author is least sure about.
 
 ### ATimeTravelManager
 - `CanShiftTo` validates: known state, forward in the story order,
-  chapter gate met (S1→6b, S1a→6c, S1b→7, S2→8, S2a→T5, S3→12,
-  S3a→14, S4→16, S5→17 — S5 is gated on ch. 17, the J17.4 portal
-  jump, not the ch. 18 landing).
-- `RequestTimelineShift` records erased quests on the save's Erased
-  log (S1b/S2 erase `Q_FAR_POSTERS`; S2a adds `Q_LAB_COURIER`; S3
-  adds `Q_LAB_MEDIC`; S4 adds `Q_LAB_POWER`), adds 10 headache,
-  applies the state, fires `OnTimelineShifted`. Level code listens
-  there to swap actor groups per state.
-- Beat-level gates ("Trial 1 complete") are NOT wired yet — the
-  chapter gate is the C++ mirror at chapter granularity.
-  TODO (ECHO-CODE-3): beat-level gate from `CompletedBeats`.
+  beat gate met (B12 before S1, T2B.12 before S1a, T3B.12 before
+  S1b, T3B.12 + J07.5 before S2, T4B.7 before S2a, T5B.7 before S3,
+  T6B.7 + FAR trust >= 3 before S3a, T7B.7 before S4, J17.4 before
+  S5), FAR-trust gate (S3a only), chapter gate met (S1→6b, S1a→6c,
+  S1b→7, S2→8, S2a→T5, S3→12, S3a→14, S4→16, S5→17 — S5 is gated
+  on ch. 17, the J17.4 portal jump, not the ch. 18 landing).
+  `GetShiftBlockReason` says why in words the HUD can show.
+  See `Docs/cpp-timetravel.md` (code sprint 7).
 
 ## First compile (Hunter's laptop)
 
@@ -237,8 +234,13 @@ chapter gate is not met, and never rewrites a fixed point.
   / `FindMantleTarget` / `UpdateMantle` / `CancelMantle`), see
   `Docs/cpp-movement.md`. The root-motion montage is still an
   animation step for the laptop.
-- ECHO-CODE-3: beat-level time-travel gate from `CompletedBeats`
-  (`ATimeTravelManager::CanShiftTo`).
+- ECHO-CODE-3: (done in code sprint 7) beat-level time-travel gate
+  from `CompletedBeats` (`ATimeTravelManager::CheckShift` /
+  `GetShiftBlockReason`, the per-state beat table in
+  `FEchoTimelineData::GetBeatRequirementsForState`, FAR trust via
+  `UEchoSaveGame::GetFarTrust` / `CanEnterS3a`) plus headache
+  recovery in the game mode (`HeadacheRecoveryRate`, `IsInDanger`,
+  chapter-change reset), see `Docs/cpp-timetravel.md`.
 - ECHO-CODE-4: (done in code sprint 4) Python JSON save <-> C++
   USaveGame converter — `save_convert.py` + `UEchoSaveLoader`,
   see `Docs/cpp-save-converter.md`.

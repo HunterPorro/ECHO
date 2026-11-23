@@ -79,10 +79,27 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Game")
 	FName GetCurrentChapter() const;
 
+	// True while any placed encounter director is in its Active
+	// state (ECHO-CODE-3, headache recovery): the player is "in
+	// danger" while a fight is live, and the headache meter does
+	// not recover then. No directors placed, or none active, means
+	// the player is out of danger.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Game")
+	bool IsInDanger() const;
+
+	// True while the player character is holding Timeline Sight
+	// (ECHO-CODE-3, headache recovery): the meter does not recover
+	// while the sight is draining it. False with no player pawn.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Game")
+	bool IsTimelineSightActive() const;
+
 	// Set the chapter (validated against the chapter order; unknown
 	// chapters are rejected, never crash). Does NOT change the
 	// timeline state — chapter and state move together through the
 	// chapter map, and ApplyTimelineState is the state side.
+	// A real chapter change also resets the headache meter to 0
+	// (ECHO-CODE-3): a new chapter is a rest point. Setting the
+	// same chapter again does not reset it.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Game")
 	void SetChapter(FName Chapter);
 
@@ -103,6 +120,18 @@ public:
 	// Fired whenever the timeline state actually changes.
 	UPROPERTY(BlueprintAssignable, Category = "ECHO|Game")
 	FOnTimelineStateChanged OnTimelineStateChanged;
+
+	// Headache recovery rate, per second (ECHO-CODE-3). A design
+	// value — the Python directors define no recovery rate, and
+	// sprint 6 left the meter with no way down at all. 1/s means a
+	// full meter takes 100 s of calm play to clear; Timeline Sight
+	// drains at 2/s and a shift costs +10, so the meter still
+	// bites when it is used hard. Tune it in the editor. Recovery
+	// pauses while Timeline Sight is held or an encounter is
+	// active, and the meter resets fully on a chapter change
+	// (see Tick / SetChapter).
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "ECHO|Game")
+	float HeadacheRecoveryRate = 1.0f;
 
 	// The fail-state listener (ECHO-CODE-7): binds to every
 	// encounter director's OnEncounterFailed and replays the

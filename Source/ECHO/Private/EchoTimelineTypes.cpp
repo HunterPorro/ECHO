@@ -115,6 +115,52 @@ FName FEchoTimelineData::GetRequiredChapterForState(ETimelineState State)
 	}
 }
 
+const TArray<FName>& FEchoTimelineData::GetBeatRequirementsForState(ETimelineState State)
+{
+	// timeline.py STATES[].requires + the directors' handoff beats
+	// (game_state.py TRIAL*_TO_* / DETOUR_ARRIVALS), copied
+	// verbatim. S2 needs the ch. 7 ripple beat J07.5 on top of
+	// Trial 3 (josh_beats.py TRG_J07_Ripple); S3a's FAR-trust half
+	// is not a beat — see StateRequiresFarTrust.
+	static const TArray<FName> None;
+	static const TArray<FName> S1Beats = { TEXT("B12") };
+	static const TArray<FName> S1aBeats = { TEXT("T2B.12") };
+	static const TArray<FName> S1bBeats = { TEXT("T3B.12") };
+	static const TArray<FName> S2Beats = { TEXT("T3B.12"), TEXT("J07.5") };
+	static const TArray<FName> S2aBeats = { TEXT("T4B.7") };
+	static const TArray<FName> S3Beats = { TEXT("T5B.7") };
+	static const TArray<FName> S3aBeats = { TEXT("T6B.7") };
+	static const TArray<FName> S4Beats = { TEXT("T7B.7") };
+	static const TArray<FName> S5Beats = { TEXT("J17.4") };
+
+	switch (State)
+	{
+	case ETimelineState::S1:  return S1Beats;
+	case ETimelineState::S1a: return S1aBeats;
+	case ETimelineState::S1b: return S1bBeats;
+	case ETimelineState::S2:  return S2Beats;
+	case ETimelineState::S2a: return S2aBeats;
+	case ETimelineState::S3:  return S3Beats;
+	case ETimelineState::S3a: return S3aBeats;
+	case ETimelineState::S4:  return S4Beats;
+	case ETimelineState::S5:  return S5Beats;
+	default:                  return None;
+	}
+}
+
+bool FEchoTimelineData::StateRequiresFarTrust(ETimelineState State)
+{
+	// timeline.py S3a requires "Trial 6 complete + FAR trust >= 3".
+	// Every other state's requires is beats only.
+	return State == ETimelineState::S3a;
+}
+
+int32 FEchoTimelineData::GetFarTrustThreshold()
+{
+	// quests.py FAR_TRUST_FOR_S3A.
+	return 3;
+}
+
 int32 FEchoTimelineData::GetStateIndex(ETimelineState State)
 {
 	return GetStateOrder().IndexOfByKey(State);

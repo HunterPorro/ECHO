@@ -39,6 +39,15 @@ What it checks:
      functions, uses the Json module (added to ECHO.Build.cs), and
      Docs/cpp-save-converter.md documents the field map and the
      round-trip.
+ 11. (Code sprint 7) The beat-level time-travel gate (ECHO-CODE-3)
+     and headache recovery: the timeline data holds the per-state
+     beat requirements (B12, T2B.12, T3B.12, J07.5, T4B.7, T5B.7,
+     T6B.7, T7B.7, J17.4 — each verified to exist in the Python
+     beat data), the save computes FAR trust the way quests.py
+     does, the manager refuses a shift on an unmet beat or on
+     FAR trust < 3 and can say why in words, and the game mode
+     recovers headache out of danger and resets it on a chapter
+     change; Docs/cpp-timetravel.md documents both pieces.
 
 This validator is deliberately standalone: it does NOT touch
 echo_validate.py, so it can run while another sprint edits the Python
@@ -733,6 +742,158 @@ def validate_movement_classes():
               "Docs/cpp-movement.md must say the sight visual is a hook, not a finished effect")
 
 
+def validate_timetravel_classes():
+    """Code sprint 7: the beat-level time-travel gate (ECHO-CODE-3)
+    and headache recovery.
+
+    Checks the per-state beat-requirement table (every beat in it
+    must exist in the Python beat data, and the table must carry
+    the ch. 7 ripple beat J07.5 for S2), the FAR-trust computation
+    on the save (the 20 FAR / Side Labs quest ids, the +2 ids, the
+    threshold 3), the manager's BeatGate / FarTrustGate results and
+    the HUD-readable block reason (same CheckShift behind both),
+    and the game mode's headache recovery (rate, out-of-danger
+    pauses, chapter-change reset). It also checks the ticket is
+    closed: no TODO (ECHO-CODE-3) may remain in Source or in
+    cpp-module.md.
+    """
+    types_h = os.path.join(SOURCE_DIR, "Public", "EchoTimelineTypes.h")
+    types_cpp = os.path.join(SOURCE_DIR, "Private", "EchoTimelineTypes.cpp")
+    save_h = os.path.join(SOURCE_DIR, "Public", "EchoSaveGame.h")
+    save_cpp = os.path.join(SOURCE_DIR, "Private", "EchoSaveGame.cpp")
+    mgr_h = os.path.join(SOURCE_DIR, "Public", "TimeTravelManager.h")
+    mgr_cpp = os.path.join(SOURCE_DIR, "Private", "TimeTravelManager.cpp")
+    mode_h = os.path.join(SOURCE_DIR, "Public", "EchoGameMode.h")
+    mode_cpp = os.path.join(SOURCE_DIR, "Private", "EchoGameMode.cpp")
+
+    for path in (types_h, types_cpp, save_h, save_cpp, mgr_h, mgr_cpp,
+                 mode_h, mode_cpp):
+        check(os.path.exists(path), "missing time-travel file %s" % path)
+
+    # The requirement table: every beat in it, and the S2 ripple.
+    required_beats = ("B12", "T2B.12", "T3B.12", "J07.5", "T4B.7",
+                      "T5B.7", "T6B.7", "T7B.7", "J17.4")
+    if os.path.exists(types_h):
+        text = read_text(types_h)
+        for name in ("GetBeatRequirementsForState", "StateRequiresFarTrust",
+                     "GetFarTrustThreshold"):
+            check(name in text,
+                  "EchoTimelineTypes.h must declare %s (beat gate)" % name)
+    if os.path.exists(types_cpp):
+        text = read_text(types_cpp)
+        for beat in required_beats:
+            check('"%s"' % beat in text,
+                  "EchoTimelineTypes.cpp must list required beat %s" % beat)
+        check("J07.5" in text and "S2Beats" in text,
+              "EchoTimelineTypes.cpp must gate S2 on the ch. 7 ripple beat J07.5")
+
+    # Every required beat must exist in the Python beat data (the
+    # C++ table may only restate what the directors already say).
+    kit_dir = os.path.join(REPO_ROOT, "Content", "Python", "echo_kit")
+    kit_text = ""
+    if os.path.isdir(kit_dir):
+        for name in os.listdir(kit_dir):
+            if name.endswith(".py"):
+                kit_text += read_text(os.path.join(kit_dir, name)) + "\n"
+    for beat in required_beats:
+        check('"%s"' % beat in kit_text,
+              "beat %s is in the C++ gate table but not in the Python beat data" % beat)
+
+    # FAR trust on the save (quests.py far_trust).
+    far_quests = ("Q_LAB_COURIER", "Q_LAB_MEDIC", "Q_LAB_POWER",
+                  "Q_LAB_GHOST", "Q_FAR_POSTERS", "Q_FAR_RADIO",
+                  "Q_FAR_CONVOY", "Q_FAR_WALL", "Q_HUB_RECRUIT",
+                  "Q_HUB_RESCUE", "Q_S3_CARAVAN", "Q_S3_CHECKPOINT",
+                  "Q_LAB_HARBOR", "Q_LAB_CAMPUS", "Q_LAB_SEWER",
+                  "Q_S3_PRINT", "Q_S3_WIRE", "Q_S3_BAKER",
+                  "Q_S3_RUNNER", "Q_S2_CAPTAIN")
+    if os.path.exists(save_h):
+        text = read_text(save_h)
+        for name in ("GetFarTrust", "CanEnterS3a"):
+            check(name in text,
+                  "EchoSaveGame.h must declare %s (FAR trust)" % name)
+    if os.path.exists(save_cpp):
+        text = read_text(save_cpp)
+        for quest in far_quests:
+            check('"%s"' % quest in text,
+                  "EchoSaveGame.cpp must list FAR / Side Labs quest %s" % quest)
+        for quest in ("Q_FAR_RADIO", "Q_FAR_CONVOY", "Q_FAR_WALL"):
+            check('"%s"' % quest in text,
+                  "EchoSaveGame.cpp must list double-trust quest %s" % quest)
+        check("GetFarTrustThreshold()" in text,
+              "EchoSaveGame.cpp must read the S3a threshold from the timeline data")
+
+    # The manager: new results, one shared check, the reason.
+    if os.path.exists(mgr_h):
+        text = read_text(mgr_h)
+        for name in ("BeatGate", "FarTrustGate", "GetShiftBlockReason",
+                     "CheckShift"):
+            check(name in text,
+                  "TimeTravelManager.h must declare %s (beat gate)" % name)
+    if os.path.exists(mgr_cpp):
+        text = read_text(mgr_cpp)
+        check("GetBeatRequirementsForState(TargetState)" in text,
+              "TimeTravelManager.cpp must check the beat gate against the save's CompletedBeats")
+        check("CompletedBeats.Contains(RequiredBeat)" in text,
+              "TimeTravelManager.cpp must test each required beat against CompletedBeats")
+        check("StateRequiresFarTrust(TargetState)" in text,
+              "TimeTravelManager.cpp must check the FAR-trust gate for S3a")
+        check("CanEnterS3a()" in text,
+              "TimeTravelManager.cpp must ask the save whether S3a is enterable")
+        check("GetShiftBlockReason" in text and "NSLOCTEXT" in text,
+              "TimeTravelManager.cpp must return a localised block reason")
+        check("finish {0} first" in text,
+              "TimeTravelManager.cpp must name the missing beat in the block reason")
+        check("trust {0} of {1}" in text,
+              "TimeTravelManager.cpp must name the trust shortfall in the block reason")
+
+    # The game mode: recovery rate, danger check, sight check,
+    # recovery in Tick, reset in SetChapter.
+    if os.path.exists(mode_h):
+        text = read_text(mode_h)
+        for name in ("HeadacheRecoveryRate", "IsInDanger",
+                     "IsTimelineSightActive"):
+            check(name in text,
+                  "EchoGameMode.h must declare %s (headache recovery)" % name)
+    if os.path.exists(mode_cpp):
+        text = read_text(mode_cpp)
+        check("AddHeadache(-HeadacheRecoveryRate * DeltaTime)" in text,
+              "EchoGameMode.cpp must recover headache in Tick at the recovery rate")
+        check("!IsInDanger()" in text and "!IsTimelineSightActive()" in text,
+              "EchoGameMode.cpp must pause recovery in danger and while Timeline Sight is held")
+        check("EncounterState == EEchoEncounterState::Active" in text,
+              "EchoGameMode.cpp must treat an Active encounter director as danger")
+        check("bIsTimelineSightActive" in text,
+              "EchoGameMode.cpp must read the character's Timeline Sight state")
+        check("Headache = 0.0f" in text,
+              "EchoGameMode.cpp must reset headache on a chapter change")
+
+    # The ticket is closed: no TODO (ECHO-CODE-3) may remain in
+    # Source or in cpp-module.md.
+    for path in (types_h, types_cpp, save_h, save_cpp, mgr_h, mgr_cpp,
+                 mode_h, mode_cpp):
+        if os.path.exists(path):
+            text = read_text(path)
+            check("TODO (ECHO-CODE-3)" not in text,
+                  "%s must not still carry TODO (ECHO-CODE-3)" % os.path.basename(path))
+    module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
+    if os.path.exists(module_doc):
+        text = read_text(module_doc)
+        check("TODO (ECHO-CODE-3)" not in text,
+              "Docs/cpp-module.md must not still carry TODO (ECHO-CODE-3)")
+
+    doc = os.path.join(REPO_ROOT, "Docs", "cpp-timetravel.md")
+    check(os.path.exists(doc), "missing Docs/cpp-timetravel.md")
+    if os.path.exists(doc):
+        text = read_text(doc)
+        for name in ("ECHO-CODE-3", "GetShiftBlockReason",
+                     "HeadacheRecoveryRate", "J07.5", "B12"):
+            check(name in text,
+                  "Docs/cpp-timetravel.md must document %s" % name)
+        check("NOT compiled" in text,
+              "Docs/cpp-timetravel.md must say the C++ is NOT compiled")
+
+
 def validate_banned_patterns():
     for dirpath, _dirs, files in os.walk(SOURCE_DIR):
         for name in files:
@@ -760,6 +921,7 @@ def main():
     validate_save_converter()
     validate_failstate_classes()
     validate_movement_classes()
+    validate_timetravel_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

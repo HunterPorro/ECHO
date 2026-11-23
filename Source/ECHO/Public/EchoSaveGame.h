@@ -140,4 +140,17 @@ public:
 	// Record a finished beat and, when given, the dialogue pick made.
 	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
 	void MarkBeatComplete(FName BeatId, FName ChoiceTag = NAME_None);
+
+	// FAR trust from the completed quests (game_state.py far_trust
+	// -> quests.py far_trust): +2 for each of Q_FAR_RADIO,
+	// Q_FAR_CONVOY, Q_FAR_WALL, +1 for any other completed quest in
+	// the FAR or Side Labs chains. The 20 quest ids in those chains
+	// are listed in the .cpp, copied from quests.py QUESTS.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	int32 GetFarTrust() const;
+
+	// True when the save can enter S3a (game_state.py
+	// can_enter_s3a): FAR trust >= 3 (quests.py FAR_TRUST_FOR_S3A).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	bool CanEnterS3a() const;
 };

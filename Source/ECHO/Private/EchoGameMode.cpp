@@ -2,8 +2,10 @@
 
 #include "EchoGameMode.h"
 #include "EchoCharacter.h"
+#include "EchoEncounterDirector.h"
 #include "EchoFailStateListener.h"
 #include "EchoSaveGame.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 
 AEchoGameMode::AEchoGameMode()
@@ -40,7 +42,42 @@ void AEchoGameMode::Tick(float DeltaTime)
 	if (CurrentSave && DeltaTime > 0.0f)
 	{
 		CurrentSave->AddPlaytime(DeltaTime);
+
+		// Headache recovery (ECHO-CODE-3): the meter drains back
+		// slowly, but only out of danger — not while Timeline Sight
+		// is held (it is draining the meter) and not while an
+		// encounter is active. AddHeadache clamps at 0, so a
+		// negative amount is a recovery. A meter at 100 still
+		// needs ~100 s of calm play to clear at the default rate.
+		if (CurrentSave->Headache > 0.0f && !IsInDanger() && !IsTimelineSightActive())
+		{
+			CurrentSave->AddHeadache(-HeadacheRecoveryRate * DeltaTime);
+		}
 	}
+}
+
+bool AEchoGameMode::IsInDanger() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AEchoEncounterDirector> It(World); It; ++It)
+	{
+		if (It->EncounterState == EEchoEncounterState::Active)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool AEchoGameMode::IsTimelineSightActive() const
+{
+	APawn* PlayerPawn = UGameplayStatics::GetPlayerCharacter(GetWorld(), 0);
+	AEchoCharacter* Character = Cast<AEchoCharacter>(PlayerPawn);
+	return Character && Character->bIsTimelineSightActive;
 }
 
 UEchoSaveGame* AEchoGameMode::CreateFreshSave()
@@ -133,7 +170,17 @@ void AEchoGameMode::SetChapter(FName Chapter)
 		UE_LOG(LogTemp, Warning, TEXT("ECHO: unknown chapter '%s'; ignoring SetChapter."), *Chapter.ToString());
 		return;
 	}
+	if (Chapter == CurrentSave->CurrentChapter)
+	{
+		return;
+	}
 	CurrentSave->CurrentChapter = Chapter;
+
+	// A new chapter is a rest point: the headache meter resets
+	// fully (ECHO-CODE-3). The shift cost and the Timeline Sight
+	// drain still apply within a chapter, so the meter keeps its
+	// bite where the story wants it.
+	CurrentSave->Headache = 0.0f;
 }
 
 void AEchoGameMode::ApplyTimelineState(ETimelineState NewState)

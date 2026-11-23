@@ -47,3 +47,39 @@ void UEchoSaveGame::MarkBeatComplete(FName BeatId, FName ChoiceTag)
 		Choices.Add(BeatId, ChoiceTag);
 	}
 }
+
+int32 UEchoSaveGame::GetFarTrust() const
+{
+	// quests.py far_trust, copied verbatim: every completed quest
+	// in the FAR or Side Labs chains counts; Q_FAR_RADIO,
+	// Q_FAR_CONVOY and Q_FAR_WALL count double. The 20 ids below
+	// are every quest in those two chains (quests.py QUESTS).
+	static const TArray<FName> FarQuests = {
+		TEXT("Q_LAB_COURIER"), TEXT("Q_LAB_MEDIC"), TEXT("Q_LAB_POWER"),
+		TEXT("Q_LAB_GHOST"), TEXT("Q_FAR_POSTERS"), TEXT("Q_FAR_RADIO"),
+		TEXT("Q_FAR_CONVOY"), TEXT("Q_FAR_WALL"), TEXT("Q_HUB_RECRUIT"),
+		TEXT("Q_HUB_RESCUE"), TEXT("Q_S3_CARAVAN"), TEXT("Q_S3_CHECKPOINT"),
+		TEXT("Q_LAB_HARBOR"), TEXT("Q_LAB_CAMPUS"), TEXT("Q_LAB_SEWER"),
+		TEXT("Q_S3_PRINT"), TEXT("Q_S3_WIRE"), TEXT("Q_S3_BAKER"),
+		TEXT("Q_S3_RUNNER"), TEXT("Q_S2_CAPTAIN")
+	};
+	static const TSet<FName> DoubleTrustQuests = {
+		TEXT("Q_FAR_RADIO"), TEXT("Q_FAR_CONVOY"), TEXT("Q_FAR_WALL")
+	};
+
+	int32 Trust = 0;
+	for (const FName& QuestId : FarQuests)
+	{
+		if (QuestsDone.Contains(QuestId))
+		{
+			Trust += DoubleTrustQuests.Contains(QuestId) ? 2 : 1;
+		}
+	}
+	return Trust;
+}
+
+bool UEchoSaveGame::CanEnterS3a() const
+{
+	// game_state.py can_enter_s3a: far_trust >= FAR_TRUST_FOR_S3A.
+	return GetFarTrust() >= FEchoTimelineData::GetFarTrustThreshold();
+}
