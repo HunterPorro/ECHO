@@ -9,7 +9,9 @@
 > sprint 44 to the sprint-44 tree (125 total commits, 73 headers /
 > 73 sources, 146 C++ files), and again in sprint 45 to the
 > sprint-45 tree (126 total commits, 75 headers / 75 sources,
-> 150 C++ files), so the
+> 150 C++ files), and again in sprint 46 to the sprint-46 tree
+> (127 total commits, 75 headers / 75 sources, 150 C++ files),
+> so the
 > validators keep pinning the live tree; the §3
 > per-sprint status text is the audit-3-time record and was left
 > untouched.
@@ -31,14 +33,14 @@ module (it supersedes `Docs/cpp-beat-hook-audit2.md` §4; that doc and
 `Docs/cpp-compile-readiness.md` stay as the sprint-22 and sprint-19
 records).
 
-**Current state:** 126 total commits (125 Cooper + Hunter's initial
+**Current state:** 127 total commits (126 Cooper + Hunter's initial
 repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources.
 No gameplay counts changed (audit + one wiring fix, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
 encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
 54 anchors, 258 dialogue beats, 520 dialogue choices, 634 quest
 beats, 332 historic beats, 169 trial beats, 64 anchor-chapter beats,
-57 micro-ripples, 48 beat effects, 54 arrival beats, 520 QA cases
+57 micro-ripples, 48 beat effects, 54 arrival beats, 567 QA cases
 all NOT RUN.
 
 ## 1. Method
@@ -920,7 +922,7 @@ changed in this sprint.
    the 30-beat T2 chain in table order; the pre-fix autosave
    read 19). Then PIE-test
    every flow in the sprint docs' "Still needs the laptop"
-   sections and all 520 QA cases in `Docs/qa-playtest.md` (all NOT RUN).
+   sections and all 567 QA cases in `Docs/qa-playtest.md` (all NOT RUN).
 
 **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
 name, save-Ava/Isabella branching, ending-lens gating, no 1939 Germany

@@ -15,10 +15,10 @@ and `cpp_validate.py` re-derives the same union independently
 and checks the generated table, `DefaultGame.ini` MapsToCook, and
 `Kit/BuildStaged.bat` against it field for field.
 
-**Current state:** 126 total commits (125 Cooper + Hunter's initial repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources. 65 staged maps. No gameplay counts changed (packaging
+**Current state:** 127 total commits (126 Cooper + Hunter's initial repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources. 65 staged maps. No gameplay counts changed (packaging
 config, not content): 1,072 beats (1,124 in data), 1,282 triggers,
 97 quests, 72 encounters, 14 weapons, 98 patrols, 29 cinematics,
-16 set pieces, 54 anchors, 520 QA cases all NOT RUN.
+16 set pieces, 54 anchors, 567 QA cases all NOT RUN.
 
 ## 1. What it owns
 

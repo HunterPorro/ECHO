@@ -1,0 +1,4608 @@
+{
+  "generated_by": "Kit/qa/gen_qa_triage.py (code sprint 46)",
+  "source_doc": "Docs/qa-playtest.md",
+  "counts": {
+    "total": 567,
+    "offline-covered": 39,
+    "pie-only": 473,
+    "blocked": 55
+  },
+  "steps": {
+    "slice1": {
+      "title": "Slice 1 — prologue, intro, Trial 1 (movement, holds, timed choices)",
+      "doc": "Docs/vertical-slice.md",
+      "cases": [
+        "I-01",
+        "I-02",
+        "I-03",
+        "I-04",
+        "I-05",
+        "I-06",
+        "I-07",
+        "I-08",
+        "I-09",
+        "I-10",
+        "I-11",
+        "I-12",
+        "T1-01",
+        "T1-02",
+        "T1-03",
+        "T1-04",
+        "T1-05",
+        "T1-06",
+        "T1-07",
+        "T1-08",
+        "T1-09",
+        "T1-10",
+        "T1-11",
+        "T1-12",
+        "VS-02",
+        "VS-03",
+        "VS-04",
+        "VS-05",
+        "VS-06",
+        "VS-07",
+        "VS-08",
+        "VS-09",
+        "VS-10",
+        "VS-11"
+      ],
+      "count": 34
+    },
+    "save": {
+      "title": "Save / load — slots, autosave, checksum, chapter select, NG+",
+      "doc": "Docs/cpp-pause-savewriter.md",
+      "cases": [
+        "SV-01",
+        "SV-02",
+        "SV-03",
+        "SV-04",
+        "SV2-01",
+        "SV2-02",
+        "SV2-03",
+        "SV2-04",
+        "SV3-01",
+        "SV3-02",
+        "SV3-03",
+        "SV3-04",
+        "SV3-05",
+        "SV3-06"
+      ],
+      "count": 14
+    },
+    "slice2": {
+      "title": "Slice 2 — Josh ch. 7–11b (ripples, sewers, convoy state machine)",
+      "doc": "Docs/vertical-slice-2.md",
+      "cases": [
+        "J-01",
+        "J-02",
+        "J-03",
+        "J-04",
+        "J-05",
+        "J-06",
+        "J-07",
+        "J-08",
+        "J-11",
+        "J-12",
+        "VS2-02",
+        "VS2-03",
+        "VS2-04",
+        "VS2-05",
+        "VS2-06",
+        "VS2-07",
+        "VS2-08",
+        "VS2-09",
+        "VS2-10",
+        "VS2-11"
+      ],
+      "count": 20
+    },
+    "slice3": {
+      "title": "Slice 3 — Josh ch. 17–19 + epilogue, Rivers interludes",
+      "doc": "Docs/vertical-slice-3.md",
+      "cases": [
+        "J-09",
+        "J-10",
+        "RV-01",
+        "RV-02",
+        "RV-03",
+        "RV-04",
+        "RV2-01",
+        "RV2-02",
+        "RV2-03",
+        "RV2-04",
+        "RV2-05",
+        "RV2-06",
+        "RV3-01",
+        "RV3-02",
+        "RV3-03",
+        "RV3-04",
+        "RV3-05",
+        "RV3-06",
+        "RV3-07",
+        "RV3-08",
+        "RV3-09",
+        "RV3-10",
+        "RV3-11",
+        "RV3-12",
+        "RV-05",
+        "VS3-02",
+        "VS3-03",
+        "VS3-04",
+        "VS3-05",
+        "VS3-06",
+        "VS3-07",
+        "VS3-08",
+        "VS3-09",
+        "VS3-10",
+        "VS3-11"
+      ],
+      "count": 35
+    },
+    "trials": {
+      "title": "Trials 2–7 + deepening beats",
+      "doc": "Docs/trials-plan.md",
+      "cases": [
+        "TR-01",
+        "TR-02",
+        "TR-03",
+        "TR-04",
+        "TR-05",
+        "TR-06",
+        "TR-07",
+        "TD2-01",
+        "TD2-02",
+        "TD2-03",
+        "TD2-04",
+        "TD2-05",
+        "TD2-06",
+        "TD3-01",
+        "TD3-02",
+        "TD3-03",
+        "TD3-04",
+        "TD3-05",
+        "TD3-06",
+        "TD4-01",
+        "TD4-02",
+        "TD4-03",
+        "TD4-04",
+        "TD4-05",
+        "TD4-06",
+        "TD5-01",
+        "TD5-02",
+        "TD5-03",
+        "TD5-04",
+        "TD5-05",
+        "TD5-06",
+        "TD6-01",
+        "TD6-02",
+        "TD6-03",
+        "TD6-04",
+        "TD6-05",
+        "TD6-06"
+      ],
+      "count": 37
+    },
+    "anchors": {
+      "title": "Anchors, historic quests, rescue quests",
+      "doc": "Docs/anchors-plan.md",
+      "cases": [
+        "A-01",
+        "A-02",
+        "A-03",
+        "A-04",
+        "A-05",
+        "AD2-01",
+        "AD2-02",
+        "AD2-03",
+        "AD2-04",
+        "AD2-05",
+        "AD3-01",
+        "AD3-02",
+        "AD3-03",
+        "AD3-04",
+        "AD3-05",
+        "AD4-01",
+        "AD4-02",
+        "AD4-03",
+        "AD4-04",
+        "AD4-05",
+        "HS-01",
+        "HS-02",
+        "HS-03",
+        "HS-06",
+        "HS-07",
+        "HS-08",
+        "HS-09",
+        "HS-10",
+        "HS-11",
+        "HS-12",
+        "HS-05",
+        "R-01",
+        "R-02",
+        "R-03",
+        "R-04",
+        "R-05"
+      ],
+      "count": 36
+    },
+    "cinematics": {
+      "title": "Cinematics, set pieces, MRQ presets",
+      "doc": "Docs/cinematics-plan.md",
+      "cases": [
+        "CN-01",
+        "CN-02",
+        "CN-03",
+        "CN-04",
+        "CN-05",
+        "CN-06",
+        "SP2-01",
+        "SP2-02",
+        "SP2-03",
+        "CN2-01",
+        "CN2-02",
+        "CN2-03",
+        "SP3-01",
+        "SP3-02",
+        "SP3-03",
+        "CN3-01",
+        "CN3-02",
+        "CN3-03",
+        "CN3-04",
+        "CN3-05",
+        "CN3-06",
+        "SP4-01",
+        "SP4-02",
+        "SP4-03",
+        "CN4-01",
+        "CN4-02",
+        "CN4-03",
+        "CN4-06",
+        "SP5-01",
+        "SP5-02",
+        "SP5-03"
+      ],
+      "count": 31
+    },
+    "combat": {
+      "title": "Combat + stealth encounters, traversal routes, puzzles, tools",
+      "doc": "Docs/combat-deep.md",
+      "cases": [
+        "CE-02",
+        "CE-03",
+        "CE-04",
+        "CE-05",
+        "CE-06",
+        "CE-08",
+        "CD2-01",
+        "CD2-02",
+        "CD2-04",
+        "CD2-05",
+        "CD2-06",
+        "CD2-07",
+        "CD2-08",
+        "CD2-09",
+        "TR2-01",
+        "TR2-02",
+        "TR2-03",
+        "TR3-01",
+        "TR3-02",
+        "TR3-03",
+        "TR3-04",
+        "TR3-05",
+        "TR3-06",
+        "NPC2-01",
+        "CD3-01",
+        "CD3-02",
+        "CD3-04",
+        "CD3-06",
+        "CD3-07",
+        "CD3-08",
+        "CD3-09",
+        "CD4-01",
+        "CD4-02",
+        "CD4-03",
+        "CD4-05",
+        "CD4-06",
+        "CD4-07",
+        "CD4-09",
+        "WP2-02",
+        "DF-03",
+        "CD5-01",
+        "CD5-02",
+        "CD5-03",
+        "CD5-04",
+        "CD5-05",
+        "CD5-07",
+        "CD5-08",
+        "CD5-09",
+        "WP3-02",
+        "CD6-01",
+        "CD6-02",
+        "CD6-03",
+        "CD6-04",
+        "CD6-05",
+        "CD6-07",
+        "CD6-08",
+        "CD6-09",
+        "WP4-02",
+        "CD7-01",
+        "CD7-02",
+        "CD7-03",
+        "CD7-04",
+        "CD7-05",
+        "CD7-06",
+        "CD7-07",
+        "CD7-08",
+        "PZ3-01",
+        "PZ3-02",
+        "PZ3-03",
+        "PZ3-04",
+        "PZ3-05",
+        "PZ3-06",
+        "TR3-07"
+      ],
+      "count": 73
+    },
+    "hub": {
+      "title": "Hub quests, side quests, scrip shop, journals",
+      "doc": "Docs/game-systems.md",
+      "cases": [
+        "H-01",
+        "H-02",
+        "H-03",
+        "H-04",
+        "H-05",
+        "H-06",
+        "H-07",
+        "H-08",
+        "H-09",
+        "H-10",
+        "H-12",
+        "HD2-01",
+        "HD2-02",
+        "HD2-03",
+        "HD2-04",
+        "HD2-05",
+        "LF2-01",
+        "LF2-02",
+        "LF2-03",
+        "LF2-04",
+        "LF2-05",
+        "LF2-06",
+        "HD3-01",
+        "HD3-02",
+        "HD3-03",
+        "HD3-04",
+        "HD3-05",
+        "HD4-01",
+        "HD4-02",
+        "HD4-03",
+        "HD4-04",
+        "HD4-05",
+        "HD5-01",
+        "HD5-02",
+        "HD5-03",
+        "HD5-04",
+        "HD5-05",
+        "HD6-01",
+        "HD6-02",
+        "HD6-03",
+        "HD6-04",
+        "HD6-05",
+        "SC-01",
+        "SC-02",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06"
+      ],
+      "count": 48
+    },
+    "endings": {
+      "title": "Ending lenses + deepening choices (Josh + epilogue)",
+      "doc": "Docs/josh-epilogue-deep2-plan.md",
+      "cases": [
+        "JD2-01",
+        "JD2-02",
+        "JD2-03",
+        "JD2-04",
+        "JD2-05",
+        "JD2-06",
+        "EL2-01",
+        "EL2-02",
+        "EL2-03",
+        "EL2-04",
+        "EL2-05",
+        "EL2-06",
+        "JD3-01",
+        "JD3-02",
+        "JD3-03",
+        "JD3-04",
+        "JD3-05",
+        "JD3-06",
+        "EL3-01",
+        "EL3-02",
+        "EL3-03",
+        "EL3-04",
+        "EL3-05",
+        "EL3-06",
+        "JD4-01",
+        "JD4-02",
+        "JD4-03",
+        "JD4-04",
+        "JD4-05",
+        "JD4-06",
+        "EL4-01",
+        "EL4-02",
+        "EL4-03",
+        "EL4-04",
+        "EL4-05",
+        "EL4-06",
+        "JD5-01",
+        "JD5-02",
+        "JD5-03",
+        "JD5-04",
+        "JD5-05",
+        "JD5-06",
+        "EL5-01",
+        "EL5-02",
+        "EL5-03",
+        "EL5-04",
+        "EL5-05",
+        "EL5-06",
+        "JD6-01",
+        "JD6-02",
+        "JD6-03",
+        "JD6-04",
+        "JD6-05",
+        "JD6-06",
+        "EL6-01",
+        "EL6-02",
+        "EL6-03",
+        "EL6-04",
+        "EL6-05",
+        "EL6-06"
+      ],
+      "count": 60
+    },
+    "audio": {
+      "title": "Audio + SFX in PIE (sourced files, import as SoundWave)",
+      "doc": "Docs/audio-menus-accessibility.md",
+      "cases": [
+        "VO-05",
+        "AU2-01",
+        "AU2-02",
+        "AU2-03",
+        "AU2-04",
+        "AU3-01",
+        "AU3-02",
+        "AU3-03",
+        "AU3-04",
+        "AU4-01",
+        "AU4-02",
+        "AU4-03",
+        "AU4-04",
+        "AU5-01",
+        "AU5-02",
+        "AU5-03",
+        "AU5-04"
+      ],
+      "count": 17
+    },
+    "materials": {
+      "title": "Materials, dressing, HDRI skies, models, Blender props",
+      "doc": "Docs/design-realism-4.md",
+      "cases": [
+        "D4-01",
+        "D4-02",
+        "D4-03",
+        "D4-04",
+        "D4-05",
+        "D4-06",
+        "D4-07",
+        "D4-08",
+        "D4-09",
+        "D4-10",
+        "D5-01",
+        "D5-02",
+        "D5-03",
+        "D5-04",
+        "D5-05",
+        "D5-06",
+        "D5-07",
+        "D5-08",
+        "D6-01",
+        "D6-02",
+        "D6-03",
+        "D6-04",
+        "D6-05",
+        "D6-06",
+        "D6-07",
+        "D6-08",
+        "D7-01",
+        "D7-02",
+        "D7-03",
+        "D7-04",
+        "D7-05",
+        "D7-06",
+        "D7-07",
+        "D7-08",
+        "D8-01",
+        "D8-02",
+        "D8-03",
+        "D8-04",
+        "D8-05",
+        "D8-06",
+        "D8-07",
+        "D8-08",
+        "D9-01",
+        "D9-02",
+        "D9-03",
+        "D9-04",
+        "D9-05",
+        "D9-06",
+        "D9-07",
+        "D9-08",
+        "D10-01",
+        "D10-02",
+        "D10-03",
+        "D10-04",
+        "D10-05",
+        "D10-06",
+        "D10-07",
+        "D10-08"
+      ],
+      "count": 58
+    },
+    "campaign": {
+      "title": "Full campaign walk P → E",
+      "doc": "Docs/campaign-walk.md",
+      "cases": [
+        "CW-02",
+        "CW-03",
+        "CW-04",
+        "CW-05",
+        "CW-06",
+        "CW-07",
+        "CW-08",
+        "CW-09",
+        "CW-10",
+        "CW-11"
+      ],
+      "count": 10
+    }
+  },
+  "cases": [
+    {
+      "id": "I-01",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Gala: walk the red carpet (P01), press pit (P01a)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-02",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Gala speech choice (P02, 10 s timed)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-03",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Board table choice (P02a) sets a flag the later walk-and-talk reads",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-04",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Echo reveal (P03) + applause SFX",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-05",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Limo ride + driver's warning (I01a)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-06",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Home robbery (I03) — Isabella's death is a fixed point, not a choice",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-07",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "The call (R01a) — tell Okafor everything vs just the basics",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-08",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Rainy funeral (11 AM per the mockups) — 360-frame cinematic LS_Intro_Funeral",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-09",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Investigation board (R03) — link 3 clues, any order",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-10",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Formula (T02) — place 3 in order; hint after 2 wrong, answer after 5",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-11",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Lab build + portal (S01–S04) — portal into Trial 1",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "I-12",
+      "section": "Prologue + intro (ch. P, 1–5) — 33 beats, maps L_Prologue_Gala, L_Intro_*",
+      "title": "Intro save: quit mid-chapter, reload, resume at the right beat",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-01",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Portal dies (B01a) — the portal shrinks behind you",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-02",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Under the El (B02a) — a train passes overhead",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-03",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Beat cop (B03a) — nod or look away; the Lucky Star reads the flag",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-04",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "The boy waves (B04a)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-05",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Shoe shop (B05a) — read the sign",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-06",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Lockpick (B06) — hold 3 s, Tyler + John screen you",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-07",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Stairwell (B07a) — slow climb, no running, 2 s hold",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-08",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Photograph (B08a) — link 3 kept objects to what they prove",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-09",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "B09 staged: Tyler slips in, one suppressed shot, \"CLEAR.\", Cortaz hidden",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-10",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "B10 staged: John opens the gas, match, candle + light",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-11",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "B11 snap-back: S0 → S1, ripple log prints, headache +25",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-12",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "B12 Aftermath + B12a Ledger: walk to the Lucky Star, read the changed front page",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "T1-13",
+      "section": "Trial 1 (ch. 6) — 20 beats, map L_Trial1_Riverside2008",
+      "title": "Night vs 11 AM: T1_LOOK is \"night\" — the script says 11 AM",
+      "status": "blocked",
+      "blocker": "Hunter's call",
+      "note": "Open decision for Hunter (Q, design doc). Do not 'fix' in a playtest."
+    },
+    {
+      "id": "VS-01",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "One build: `ECHO_STAGES=slice` builds gala (already exists) + 4 intro maps + Trial 1",
+      "status": "offline-covered",
+      "validator": "mock_run.py slice",
+      "validator_ref": "mock_run:slice"
+    },
+    {
+      "id": "VS-02",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Play the whole slice in order, gala → home → funeral → killers → home → lab → Trial 1, no re-arming",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-03",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Gala → home handoff (P05 → I01): the director waits, the save survives the map load",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-04",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Cross-map waits at every segment boundary (home → funeral, funeral → killers, killers → home, home → lab)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-05",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Timed choices: P02 (10 s) and T03 (15 s)",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-06",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "S04 → Trial 1 save round-trip: quit the editor after S04, relaunch, load Trial 1",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-07",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "A01 night drive with no vehicle asset",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-08",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "B11 snap-back end to end: shift plays, S0 → S1, ripple log prints, headache +25",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-09",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "B12a closes the slice: chapter 7, `trial1_complete`, next is the hub",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-10",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Slice playtime: time a first playthrough, brisk pace, no skipping",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-11",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Slice judgement pass: the three \"does it feel real\" questions",
+      "status": "pie-only",
+      "pie_step": "slice1"
+    },
+    {
+      "id": "VS-12",
+      "section": "Vertical slice (ch. P, 1–6) — 53 beats, 6 maps, the path Hunter plays first (Docs/vertical-slice.md)",
+      "title": "Slice regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice`",
+      "status": "offline-covered",
+      "validator": "echo_validate.py + mock_run.py slice",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "TR-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 2 (ch. 6b, 1978 fire): save the child or the building (T2B.6)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 2 arson-clue link puzzle (T2B.5)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 2 live snap-back (T2B.11)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 3 (ch. 6c, councilman): timed 10 s doubt dialogue (T3B.7)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 3 donation-ledger pick puzzle (T3B.4)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial 3 getaway drive (T3B.6) — scaffolded, no vehicle asset",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-07",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trials 4–7 (as Unit 14): each hands back to the Josh chapter that experiences the ripple",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TR-08",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Trial targets are inventions, not Hunter-approved",
+      "status": "blocked",
+      "blocker": "Hunter's call",
+      "note": "Confirm with Hunter before treating any Trial 2-7 target as final."
+    },
+    {
+      "id": "TD2-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: each trial's post-snap-back reflection dialogue (T2B.12c, T3B.12c, T4B.7b, T5B.7b, T6B.7b, T7B.7b)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD2-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: each trial's Sight close reads its choice flag (T2B.12d, T3B.12d, T4B.7c, T5B.7c, T6B.7c, T7B.7c)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD2-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: T3B.12d The Plaque's Second Name (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD2-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: T5B.7c The Docket's Second Case (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD2-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: new patrols `trials_saved_block` (T2 map) and `trials_plaza_guard` (T7 map)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD2-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 2: no new trial beat ripples or shifts the timeline",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: each trial's morning-after choice (T2B.12e, T3B.12e, T4B.7d, T5B.7d, T6B.7d, T7B.7d)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: each trial's Sight close reads its choice flag (T2B.12f, T3B.12f, T4B.7e, T5B.7e, T6B.7e, T7B.7e)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: T2B.12f The Block's New Name (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: T5B.7e The Judge's Next Ruling (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: new patrols `trials_rooftop_watch` (T2 map) and `anchors_street_cop` (A4 map)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD3-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 3: no new trial beat ripples or shifts the timeline",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: each trial's morning-after choice (T2B.12g, T3B.12g, T4B.7f, T5B.7f, T6B.7f, T7B.7f)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: each trial's Sight close reads its choice flag (T2B.12h, T3B.12h, T4B.7g, T5B.7g, T6B.7g, T7B.7g)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: T2B.12h The Block, Years Later (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: T5B.7g The Docket's Third Case (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: new patrols `trials_plaza_night` (T3 map) and `anchors_garden_watch` (A3 map)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD4-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 4: no new trial beat ripples or shifts the timeline",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: each trial's morning-after choice (T2B.12i, T3B.12i, T4B.7h, T5B.7h, T6B.7h, T7B.7h)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: each trial's Sight close reads its choice flag (T2B.12j, T3B.12j, T4B.7i, T5B.7i, T6B.7i, T7B.7i)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: T3B.12j The Plaza, Years Later (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: T6B.7i The Porch, in the Present (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: new patrols `trials_tenement_roof` (T2 map) and `anchors_hallway_watch` (A4 map)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD5-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 5: no new trial beat ripples or shifts the timeline",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-01",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: the 8 new trial beats (T2B.10c, T2B.10d, T3B.10a, T4B.5b, T4B.5c, T5B.5b, T6B.5b, T7B.5b)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-02",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: the 6 new anchor beats (A2B.7l, A2B.7m, A3B.6l, A3B.6m, A4B.7l, A4B.7m)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-03",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: T2B.10c The Second Man (pick puzzle) + T5B.5b The Judge's Seal (pick puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-04",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: T4B.5b The Crane Schedule (link puzzle)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-05",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: T7B.5b The Guard's List (pick puzzle) + T3B.10a The Second Tail (chase) + T6B.5b The Car, Coming Back (chase)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-06",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: the 8 new patrols (trials_roof_watch, trials_alley_watch, trials_plaza_tail, trials_garage_watch, trials_site_night, trials_court_steps, trials_street_watch, trials_garage_guard)",
+      "status": "pie-only",
+      "pie_step": "trials"
+    },
+    {
+      "id": "TD6-07",
+      "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
+      "title": "Deepening 6: the difficulty layer (trials_difficulty.py)",
+      "status": "offline-covered",
+      "validator": "trials_difficulty.validate_trials_difficulty()",
+      "validator_ref": "trials_difficulty.validate_trials_difficulty"
+    },
+    {
+      "id": "J-01",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 7: Josh remembers the original timeline",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-02",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 8 Death Squad interludes (11 beats)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-03",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 10 Code Red Convoy (9 beats): ram / PIT / defib / helicopter",
+      "status": "pie-only",
+      "pie_step": "slice2",
+      "note": "BP_Convoy / BP_RamCar / helicopter meshes do not exist yet — the state machine is testable via D.ram() / D.pit() / D.defib() / D.heli(), the chase reads as greybox."
+    },
+    {
+      "id": "J-04",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 11b Severed Line (7 beats)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-05",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 13b field rig unlock: no time travel before it",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-06",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 15 Ava's death: fixed point, not a choice",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-07",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 16 spider: hold-breath 5 s, 8 s sweep",
+      "status": "pie-only",
+      "pie_step": "slice2",
+      "note": "Spider mesh + laser Niagara do not exist yet — the hold-breath / sweep / reset mechanic is testable with a placeholder."
+    },
+    {
+      "id": "J-08",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 16 glass elevator shootout: duck waves, pick a floor",
+      "status": "pie-only",
+      "pie_step": "slice2",
+      "note": "Elevator car asset does not exist yet — the duck / pick-a-floor mechanic is testable without it."
+    },
+    {
+      "id": "J-09",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 17 Rivers' suicide: fixed point",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "J-10",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Ch. 18–19 + Epilogue: 1989 Miami, the finale",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "J-11",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Traversal: 16 routes (fire escape, scaffold, train, girder, sewer pipe, rooftops, FAR yard wall, Miami roof run, campus roof escape, school fire escape, hub alley climb, campus lab ducts, FAR barn loft, Miami bleacher run, gala catwalk)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "J-12",
+      "section": "Josh arc (ch. 7–19 + E) — 107 beats, 5 maps",
+      "title": "Companion follow/wait/cover (Dylan, Charlie, Ava, FAR)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "JD2-01",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J08.5a tell him vs stay cold (ch. 8, as Unit 14)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD2-02",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J11.2b / J11.3a / J11.3b sewer choices (ch. 11)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD2-03",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13.1b / J13.2a / J13.3b (ch. 13)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD2-04",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J16.1b / J16.2a (ch. 16)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD2-05",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J17.1b / J17.2a (ch. 17)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD2-06",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J08.9a the other timeline (ch. 8)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-01",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_witness",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-02",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_named",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-03",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_echo",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-04",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "New Game+ keeps all three new flags",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-05",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Full-campaign walk ending is now The Witness (main path only)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL2-06",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Six josh2 walk-and-talks react to timeline state",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-01",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J07.3a / J9B.2a (ch. 7, 9b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-02",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J12.3a / J13B.1b (ch. 12, 13b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-03",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J14.1a / J15.2a (ch. 14, 15)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-04",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J16.3a / J17.3a (ch. 16, 17)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-05",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J18.3a / J19.2a (ch. 18, 19)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD3-06",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13C.1a the porch light (ch. 13c)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-01",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_price",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-02",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_plan",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-03",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_doubt",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-04",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "New Game+ keeps all three new flags",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-05",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Full-campaign walk ending is still The Witness (main path only)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL3-06",
+      "section": "Josh deepening 2 (Sprint 8 of 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Slice-3 cold walk ending is still The Quiet Return",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-01",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J07.4a / J09.4a (ch. 7, 9)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-02",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J9B.3a / J10.8a (ch. 9b, 10)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-03",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J12.3b / J13B.2a (ch. 12, 13b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-04",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J14.4a / J18.3b (ch. 14, 18)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-05",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J19.1a / JE.1b (ch. 19, E)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD4-06",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J11B.7a / J15.4a (ch. 11b, 15)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-01",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_sworn",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-02",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_returned",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-03",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_kept",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-04",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "New Game+ keeps all three new flags",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-05",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Full-campaign walk ending is still The Witness (main path only)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL4-06",
+      "section": "Josh deepening 4 (Sprint 5 of the third 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Slice-3 cold walk ending is still The Quiet Return",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-01",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J07.5a / J08.6a (ch. 7, 8)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-02",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J09.4b / J9B.3b (ch. 9, 9b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-03",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J10.8b / J11.2c (ch. 10, 11)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-04",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J12.3c / J13.3c (ch. 12, 13)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-05",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J14.4b / J17.2b (ch. 14, 17)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD5-06",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13C.2a / J16.3b (ch. 13c, 16)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-01",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_silence",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-02",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_list",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-03",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_blind",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-04",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "New Game+ keeps all three new flags",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-05",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Full-campaign walk ending is still The Witness (main path only)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL5-06",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Slice-3 cold walk ending is still The Quiet Return",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-01",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J09.4c / J12.3d (ch. 9, 12)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-02",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13B.2b / J13B.2c (ch. 13b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-03",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13B.2d / J13B.2e (ch. 13b)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-04",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13C.3a / J13C.3b (ch. 13c)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-05",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J13C.3c / J13C.3d / J13C.3e (ch. 13c)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "JD6-06",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "J18.3c (ch. 18) + continuity",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-01",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_uncounted",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-02",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_cold",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-03",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Ending lens the_dark_lamp",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-04",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "New Game+ keeps all three new flags",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-05",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Full-campaign walk ending is still The Witness (main path only)",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "EL6-06",
+      "section": "Josh deepening 5 (Sprint 5 of the fourth 10) — 12 new Josh beats, 3 ending lenses, 6 walk-and-talks",
+      "title": "Slice-3 cold walk ending is still The Quiet Return",
+      "status": "pie-only",
+      "pie_step": "endings"
+    },
+    {
+      "id": "H-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Quest list: `D.quests()` shows all 47 with availability by state",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "FAR trust gate: S3a needs trust ≥ 3",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Quest expiry: move the timeline past a quest's window",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Convoy choice (Q_FAR_CONVOY.B2): ambush vs sabotage",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Caravan choice (Q_S3_CARAVAN.B2): take vs let pass",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "The Cameras (Q_S1B_CAMERAS): Timeline Sight trace",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-07",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "The Last Train (Q_S2A_LASTTRAIN): timed rescue off the Elevated",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-08",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "The Boxed-In (Q_HUB_RESCUE): hold the line 5 s",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-09",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Echo hunt (Q_WORLD_ECHO2): 6 echoes via Timeline Sight",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-10",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Ambient encounters: 42 encounters, once per state, the dog in every state",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "H-11",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Ambient NPCs patrol their posts (Tip Caller, Guide, Vendor, Busker)",
+      "status": "blocked",
+      "blocker": "until Hunter builds the 4 mannequins in hub_levels.NPCS — the runtime skips missing actors, so this case cannot pass yet"
+    },
+    {
+      "id": "H-12",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Side-lab raids beyond the first 4 (Harbor Lab, Campus Lab)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 quests: 6 new chains, 6 beats each (Q_S0_GALA, Q_S1_FERRY, Q_S2_SHELTER, Q_S3_PRINT, Q_S4_WINDOW, Q_S5_LIBRARY)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 closes change the present",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 dialogues are tone-only",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 encounters: 8 new (baker, fisher, sweeper, doctor, pressman, elder, gardener, driver)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks",
+      "status": "pie-only",
+      "pie_step": "hub",
+      "note": "46 Echoes / 35 journals / 48 conversations is the deepening-2 pin; live is 87 / 88 / 82 (see HD6-05)."
+    },
+    {
+      "id": "LF2-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Lab / FAR deepening 2 chains: 4 FAR chains 3 → 6 beats (Q_HUB_RECRUIT, Q_HUB_RESCUE, Q_S3_CARAVAN, Q_S3_CHECKPOINT) + new sewer lab Q_LAB_SEWER, 6 beats",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "LF2-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Lab / FAR deepening 2 dialogues have real choice effects",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "LF2-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Trust-gated dialogue: RECRUIT B5 \"speak\" needs FAR trust ≥ 2, RESCUE B5 \"lead\" needs FAR trust ≥ 3",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "LF2-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Sewer lab is flagged as an invention",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "LF2-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Lab / FAR deepening 2 closes change the present",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "LF2-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Sewer lab valves + sample",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD2-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 2 VO script",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script"
+    },
+    {
+      "id": "HD3-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 quests: 6 new chains, 6 beats each (Q_S0_BANNERS, Q_S1_MARKET, Q_S2_BRIDGE, Q_S3_WIRE, Q_S4_SHOP, Q_S5_ARCHIVE)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD3-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 closes change the present",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD3-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 dialogues have real choice effects",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD3-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 encounters: 8 new (painter, market crier, ferry singer, bridge lamp, radio listener, night watch, reader, returner)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD3-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks",
+      "status": "pie-only",
+      "pie_step": "hub",
+      "note": "55 / 44 / 58 is the deepening-3 pin; live is 87 / 88 / 82 (see HD6-05)."
+    },
+    {
+      "id": "HD3-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 3 VO script",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script",
+      "note": "171 beats / 343 lines is the deepening-3 pin; live is 263 / 527 (see HD6-06)."
+    },
+    {
+      "id": "HD4-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 quests: 6 new, 6 beats each",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD4-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 quests are one per era",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD4-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 dialogues have real choice effects",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD4-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 encounters: 8 new (flower seller, darkroom boy, ferryman's wife, clinic nurse, baker's boy, wall watcher, rooftop lookout, clockmaker's apprentice)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD4-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks",
+      "status": "pie-only",
+      "pie_step": "hub",
+      "note": "64 / 53 / 68 is the deepening-4 pin; live is 87 / 88 / 82 (see HD6-05)."
+    },
+    {
+      "id": "HD4-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 4 VO script",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script",
+      "note": "201 beats / 403 lines is the deepening-4 pin; live is 263 / 527 (see HD6-06)."
+    },
+    {
+      "id": "HD5-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 quests: 6 new, 6 beats each",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD5-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 quests are one per era",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD5-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 dialogues have real choice effects",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD5-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 encounters: 8 new (post office clerk, tailor's apprentice, ferry passenger, lighthouse watcher, wall runner, safe house cook, bookshop reader, rooftop gardener)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD5-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-01",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 quests: 6 new, 6 beats each",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-02",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 quests are one per era",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-03",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 dialogues have real choice effects",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-04",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 encounters: 8 new (mourner, ice carter, ferry clerk, river pilot, print runner, safe house nurse, cold store clerk, harbour widow)",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-05",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 collectibles: 4 Echoes, 4 journals, 4 walk-and-talks",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "HD6-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 VO script",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script"
+    },
+    {
+      "id": "HD6-07",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 6 economy ledger: payouts and prices",
+      "status": "offline-covered",
+      "validator": "hub_economy.validate_economy()",
+      "validator_ref": "hub_economy.validate_economy"
+    },
+    {
+      "id": "HD5-06",
+      "section": "Hub + side quests — 75 quests (45 hub + 30 historic), 230 quest beats, map L_Hub_Lakemont",
+      "title": "Hub deepening 5 VO script",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script"
+    },
+    {
+      "id": "A-01",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "A2: warn the shopkeeper (micro-ripple `warned_shopkeeper`)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "A-02",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "A2: leave a note / take the keycard",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "A-03",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "A3: warn Isabella — touches the fixed point, snaps back +25 headache",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "A-04",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "A4: copy the ledger page",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "A-05",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Anchors never set the chapter or move the timeline",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-01",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: each anchor's pre-return choice (A2B.7d, A3B.6d, A4B.7d)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-02",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: each anchor's Sight close reads its choice flag (A2B.7e, A3B.6e, A4B.7e)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-03",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: A3B.6d the warning cannot stick — the fixed point holds",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-04",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: A2B.7d the lie is remembered, not the shop",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-05",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: A4B.7d the boy learns his father's name",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD2-06",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 2: no new anchor beat touches a fixed point or adds a micro-ripple",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (_trials_anchors_deep2)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "AD3-01",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: each anchor's pre-return choice (A2B.7f, A3B.6f, A4B.7f)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD3-02",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: each anchor's Sight close reads its choice flag (A2B.7g, A3B.6g, A4B.7g)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD3-03",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: A3B.6f the warning cannot stick — the fixed point holds, twice over",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD3-04",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: A2B.7f the lie is remembered, not the shop",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD3-05",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: A4B.7f the landlady knows what the squad wanted",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD3-06",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 3: no new anchor beat touches a fixed point or adds a micro-ripple",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (_trials_anchors_deep3)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "AD4-01",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: each anchor's pre-return choice (A2B.7h, A3B.6h, A4B.7h)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD4-02",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: each anchor's Sight close reads its choice flag (A2B.7i, A3B.6i, A4B.7i)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD4-03",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: A3B.6h the warning cannot stick — the fixed point holds, a third time",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD4-04",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: A2B.7h the lie is remembered, not the shop",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD4-05",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: A4B.7h the boy asks if his father is coming home",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "AD4-06",
+      "section": "Anchors (A2/A3/A4) + rescue (R1–R3) — 64 beats, 5 maps",
+      "title": "Deepening 4: no new anchor beat touches a fixed point or adds a micro-ripple",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (_trials_anchors_deep4)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "HS-01",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "Each quest's `.5` save choice (intervene / distract)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-02",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H2: warn Lorenzo vs Giuliano — Giuliano dies anyway, reported never staged",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-03",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "Each quest's final `.8` beat applies its micro-ripple",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-06",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H6–H10: Hypatia (415), Leonardo (1503), Ada (1843), Curie (1898), Turing (1936)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-07",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H11–H15: Gutenberg (1455), Galileo (1633), Nightingale (1854), Parks (1955), Johnson (1962)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-08",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H16–H20: Kepler (1609), Anning (1823), Darwin (1859), Newton (1687), Tubman (1863)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-09",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H21–H25: Copernicus (1543), Mendel (1865), Pasteur (1885), Goodall (1960), Carson (1962)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-10",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H26–H30: Euclid (c. 300 BCE), Pythagoras (c. 530 BCE), Fleming (1928), Salk (1955), Franklin (1953)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-11",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H31–H35: Bell (1876), Edison (1879), Wright Brothers (1903), Earhart (1932), Armstrong (1969)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-12",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "H36–H40: Tesla (1888), Babbage (1837), Hopper (1952), Braille (1829), Ride (1983)",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "HS-04",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "No historic figure is a fixed point; no historic beat touches one",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (historic fixed points)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "HS-05",
+      "section": "Historic quests (H1–H40) — 332 beats, 40 maps",
+      "title": "Historic Echoes + field notes unlock only after their quest completes",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "RV-01",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV1: give the order → `rivers_order_given`; hold it → `rivers_order_held`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV-02",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV2: RV2B.2 reads `rivers_order_given`; sign vs refuse the ruling",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV-03",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV3: the shot is heard, never shown; no fixed-point touch",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV-04",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "All five return to their Josh chapter; `gs.chapter` never moves",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-01",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: sign the crackdown → `rivers_signed_crackdown`; delay it → `rivers_delayed_crackdown`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-02",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: the crackdown-order puzzle",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-03",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: Recording Four",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-04",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: RV5B.6 reads `rivers_signed_ruling`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-05",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: unlock gate — locked before Josh ch. 16 and before the field rig (13b)",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV2-06",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV5: the sweep is never staged, only the signature",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-01",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: disband the Squad → `rivers_disbanded_squad`; keep them → `rivers_kept_squad`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-02",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: tell the truth → `rivers_told_truth`; keep the lie → `rivers_kept_lie`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-03",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: the posts puzzle",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-04",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: Recording Five",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-05",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: RV6B.6 reads `rivers_signed_crackdown`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-06",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV6: unlock gate + return — locked before Josh ch. 17, returns to ch. 17 on L_Josh_Campus; the disbanding is a signature, never a scene",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-07",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: burn the files → `rivers_burned_files`; keep the ledger → `rivers_kept_ledger`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-08",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: the names puzzle",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-09",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: Recording Six",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-10",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: RV7B.6 reads `rivers_disbanded_squad`",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-11",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: unlock gate + return — locked before Josh ch. 18, returns to ch. 18 on L_Miami1989; the burning is a signature, never a scene",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "RV3-12",
+      "section": "Rivers interludes (RV1–RV6) — 44 beats, 1 new map (office)",
+      "title": "RV7: the ledger never shows a playable killing",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "SV-01",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Checksum guard: tamper → .bak fallback",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV-02",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Chapter select: locked chapters refuse, detour states apply",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV-03",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "NG+ carry-over: Rivers + historic flags kept, progress flags dropped",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV-04",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Autosave checkpoints: one per handoff",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV2-01",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Named save slots: 3 manual + autosave, menu and save system agree",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV2-02",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Backup rotation: .bak, .bak1, .bak2",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV2-03",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Playtime tracking: shown in the slot summary, survives save/load",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV2-04",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Rivers autosave checkpoints: one per interlude, on its return beat",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-01",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Slot labels: chapter + state + playtime, stored in the save and shown in the slot summary",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-02",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Quick slot: its own file, its own backup chain, never slot_1",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-03",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Integrity report: names the problem",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-04",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Integrity report: legacy saves are not corruption",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-05",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Load logs the report, including the backup fallback",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "SV3-06",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "RV7 autosave checkpoint: fires on RV7B.8",
+      "status": "pie-only",
+      "pie_step": "save"
+    },
+    {
+      "id": "RV-05",
+      "section": "Save system deepening (chapter select, NG+ carry-over, autosave, checksum) — `game_state.py`, SAVE_VERSION 5 (deepening 2: named slots, backup rotation, playtime, Rivers autosaves)",
+      "title": "Unlock gate: RV1 locked before Josh ch. 8; all locked before the field rig (13b)",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "R-01",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "R1: warn the scholar → ripple sticks; stay silent → rescue works, no ripple",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "R-02",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "R2: warn the camp → ripple sticks; stay silent → rescue works, no ripple",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "R-03",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "R2: the squad never reaches the boy; no child is harmed, no killing is playable",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "R-04",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "R3: find / hide / streetcar on the A4 map",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "R-05",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "All three return to ch. 13b; `gs.chapter` never moves",
+      "status": "pie-only",
+      "pie_step": "anchors"
+    },
+    {
+      "id": "R-06",
+      "section": "Rescue quests (R1/R2/R3) — 11 beats, 3 maps (2 new)",
+      "title": "Rescue director wrapper",
+      "status": "blocked",
+      "blocker": "RescueDirector is pure Python; there is no Unreal director wrapper yet (thin PIE wrapper like anchors_runtime.py, or drive it from the anchors director)"
+    },
+    {
+      "id": "VS2-01",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "One build: `ECHO_STAGES=slice2` builds all 5 Josh maps",
+      "status": "offline-covered",
+      "validator": "mock_run.py slice2",
+      "validator_ref": "mock_run:slice2",
+      "note": "Mock reports 67 beats on the 5 Josh maps (the slice is 52 of them); the case thresholds are trigger / note counts, which pass."
+    },
+    {
+      "id": "VS2-02",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Play the whole slice in order, ch. 7 → 11b, no console chapter jumps",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-03",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Same-map chapter flow (7 → 8 → 9 → 9b → 10 on Riverside)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-04",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Cross-map chapter flow (10 → 11 Sewers, 11 → 11b Riverside)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-05",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "J07.5 live ripple end to end: S1 → S2, 12 s, headache +25",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-06",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "J11B.2 live ripple end to end: S2 → S2a, paper-tear wave ahead of the train",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-07",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "J08.9 collapse costs +25 headache (GAP-4 fix)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-08",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "J08.4 Khan flash: shown, never played",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-09",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Sewer puzzles: J11.1 (place 3 steps) and J11.1a (link 3 landmarks)",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-10",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "J11.3 choice: protest now vs FAR first",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-11",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Headache meter hits 100 by J11B.7",
+      "status": "pie-only",
+      "pie_step": "slice2"
+    },
+    {
+      "id": "VS2-12",
+      "section": "Vertical slice 2 (ch. 7–11b) — 52 beats, 2 maps, the path Hunter plays second (Docs/vertical-slice-2.md)",
+      "title": "Slice 2 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice2`",
+      "status": "offline-covered",
+      "validator": "echo_validate.py + mock_run.py slice2",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "CE-01",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch8_breach_clear (J08.1): staged breach as Unit 14",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (squad breach fire)"
+    },
+    {
+      "id": "CE-02",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch8_ambush_rivers (J08.7): Rivers takes the burglars",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CE-03",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch11_sewer_guard (J11.2): rehearsal stealth",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CE-04",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch11_girder_fire (J11B.6): girder under fire",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CE-05",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch15_tail_guard (J15.1): tail the guard, do not be seen",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CE-06",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch15_hall_overwatch (J15.3): move only on Ava's call",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CE-07",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch16_stairwell_breach (J16.3): 6 rounds vs 5 enemies on Hard",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CE-08",
+      "section": "Combat deepening (combat_deep.py) — 8 encounters, ch. 8 / 11 / 11b / 15 / 16",
+      "title": "CE_ch16_spider_nest (J16.1): hold breath through the sweep",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "VS3-01",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "One build: `ECHO_STAGES=slice3` builds all 5 Josh maps",
+      "status": "offline-covered",
+      "validator": "mock_run.py slice3",
+      "validator_ref": "mock_run:slice3",
+      "note": "Mock reports 35 beats on the 5 Josh maps (the slice is 27 of them); the case thresholds are trigger / note counts, which pass."
+    },
+    {
+      "id": "VS3-02",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "Play the whole slice in order, ch. 17 → E, no console chapter jumps",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-03",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "Cross-map chapter flow (17 Campus → 18 Miami, 19 Miami → E Gala, E Gala → walk Riverside)",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-04",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "J17.4 live ripple end to end: S4 → S5, 12 s, headache +25",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-05",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "J17.3 portal-date pick: 1992 Jan 1",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-06",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "J18.3 stealth: the Commander questions the cashier",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-07",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "J19.2 choice: kill him, spare him, or talk to him",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-08",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "J19.4 ends on black",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-09",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "JE.2 timed speech: 10 s",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-10",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "Epilogue walk JE.4–JE.9 (GAP-5 fix)",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-11",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "Cold-save ending: play the slice cold (no historic saves)",
+      "status": "pie-only",
+      "pie_step": "slice3"
+    },
+    {
+      "id": "VS3-12",
+      "section": "Vertical slice 3 (ch. 17–19 + E) — 27 beats, 4 maps, the path Hunter plays third (Docs/vertical-slice-3.md)",
+      "title": "Slice 3 regression: after any later tranche, re-run `echo_validate.py` and `mock_run.py slice3`",
+      "status": "offline-covered",
+      "validator": "echo_validate.py + mock_run.py slice3",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "SC-01",
+      "section": "Side deepening (quest_beats.py) — Q_LAB_HARBOR, Q_LAB_CAMPUS, Q_FAR_CONVOY, 3 → 6 beats each",
+      "title": "Q_LAB_HARBOR 6 beats: pier, lock, samples, pier watch, dockworker, out",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "SC-02",
+      "section": "Side deepening (quest_beats.py) — Q_LAB_HARBOR, Q_LAB_CAMPUS, Q_FAR_CONVOY, 3 → 6 beats each",
+      "title": "Q_LAB_CAMPUS 6 beats: gate, 2 record samples, burn, spider sweep, archivist, out",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "SC-03",
+      "section": "Side deepening (quest_beats.py) — Q_LAB_HARBOR, Q_LAB_CAMPUS, Q_FAR_CONVOY, 3 → 6 beats each",
+      "title": "Q_FAR_CONVOY 6 beats: scout, choice, deliver, watch, manifest, report",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "CW-01",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "One build: `ECHO_STAGES=all` builds everything",
+      "status": "offline-covered",
+      "validator": "mock_run.py all",
+      "validator_ref": "mock_run:all"
+    },
+    {
+      "id": "CW-02",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Play the whole campaign in order, P → E, one save, no console chapter jumps",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-03",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Chapter boundaries match the campaign-walk table",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-04",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Silent entry moves (GAP-6): ch. 12 loads in S3, ch. 16 loads in S4",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-05",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "J13C.2 live ripple end to end: S3 → S3a, 12 s, headache +25",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-06",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "J13B.2 field rig unlock",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-07",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "J13.3 timed knife dialogue: 10 s",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-08",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "J14.4 sight hold, J15.3a Ava's last call, J15.4 fixed point",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-09",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "GAP-7: detour via T6 to S3a, then J13C.2",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-10",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Ending: main-path-only run ends on The Witness",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-11",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Headache cap: headache hits 100 by ch. 11b and stays there to E",
+      "status": "pie-only",
+      "pie_step": "campaign"
+    },
+    {
+      "id": "CW-12",
+      "section": "Full-campaign walk (campaign_walk.py) — P → E, one save, 214 beats",
+      "title": "Campaign regression: after any later tranche, re-run `echo_validate.py` and the campaign walk",
+      "status": "offline-covered",
+      "validator": "echo_validate.py + campaign_walk.py",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "SC-04",
+      "section": "Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each",
+      "title": "Q_LAB_COURIER 6 beats: follow, photograph, deliver, second courier, doorman, route burned",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "SC-05",
+      "section": "Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each",
+      "title": "Q_LAB_MEDIC 6 beats: service door, escort, records, ward, nurse, records read",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "SC-06",
+      "section": "Side deepening 2 (quest_beats.py) — Q_LAB_COURIER, Q_LAB_MEDIC, Q_FAR_POSTERS, 3 → 6 beats each",
+      "title": "Q_FAR_POSTERS 6 beats: stack, 5 posters, basement, sixth wall, printer's boy, standing",
+      "status": "pie-only",
+      "pie_step": "hub"
+    },
+    {
+      "id": "D4-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Blue tile reads blue: Miami bathroom floor (`MI_Tile_Blue_Ceramic`) vs gala pattern tile (`MI_Tile_Blue`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Lush grass vs dry grass: hub park lawn (`MI_Grass_Lush`) vs funeral lawn / S2 ruins (`MI_Grass`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Blue plaster / cream brick: hub wall row (`MI_Plaster_Blue`, #7296AA) and sewer junction (`MI_Brick_Painted_Cream`, #AA9D77)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "HDRI skies: gala plaza (`st_peters_square_night`), campus/lab (`zwinger_night`), Chicago 1900s (`cobblestone_parish_road`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Dressing present: 30 items across 10 maps (gala 4, home 4, lab 3, hub 6, sewers 3, Miami 4, Riverside 2, office 2, FAR 1, campus 1)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Model placements: 13 placements for the 4 new models (plant 4, bookshelf 3, radio 2, clock 4)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Detail4 Echoes: deli receipt (S1), dance ticket (S5), radio dial (S3), blue tile (S5)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Detail4 journals: `detail4_journal_1` unlocks ch. 7, `detail4_journal_2` unlocks ch. 18",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-09",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Detail4 walk-and-talks: 8 conversations (deli sign, payphone, FAR poster, sewer arrow, radio, dance poster, library books, park regrowth)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D4-10",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Lighting polish: 6 map entries (gala, campus, lab, Chicago, Miami, hub)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Walnut is pale, not dark: gala stage trim / home desk (`MI_Walnut_Black`, #AB947E)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Leather reads as leather: gala seats / home armchairs and sofa (`MI_Leather_Brown`, #502D0F)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Checker reads at 2k: Miami plaza / hub square / gala entry (`MI_Pavement_Checkered`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Lab floor is painted concrete, portal has a base (`MI_Concrete_Painted`, `MI_Metal_Plate_2`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Weathered plaster is teal-green, not blue (`MI_Plaster_Blue_Weathered`, #87A49F)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Brick streets, not asphalt everywhere (`MI_Brick_Pavement`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Hero models placed: 2 chandeliers (gala), 2 sofas (home), 3 tables (home / Miami library / hub kiosk)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D5-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Miami golden hour: `venice_sunset` HDRI + lighting polish",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Mossy brick is near-black, not green (`MI_Brick_Mossy`, #261F0C)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Old sandstone is warm, grey blocks are grey (`MI_Sandstone_Old` #88683E vs `MI_Sandstone_Blocks` #55534A)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Sewer floor is moss concrete, pipes are green rust (`MI_Concrete_Moss`, `MI_Metal_Rust_Green`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "FAR camp has snow, corrugated roofs, a storm sky (`MI_Snow_Fresh`, `MI_Metal_Corrugated`, `approaching_storm`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Dark planks are mid grey-brown, not near-black (`MI_Wood_Floor`, #53493E)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Trial maps dressed: Trial 2 / 3 / 4 / 7",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Pass-6 models placed: 3 lanterns, 3 chairs, 2 barriers",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D6-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "No duplicate Material Instances from one source file",
+      "status": "pie-only",
+      "pie_step": "materials",
+      "note": "84-key total is the pass-6 pin; live is 108 Material Instances (see D10-08)."
+    },
+    {
+      "id": "D7-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Dark wood is finally dark (`MI_Wood_Paneled_Dark`, #291511)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Forest floor is brown leaf litter, not green (`MI_Forest_Floor`, #A07F57)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "White tile is warm cream, not clinical white (`MI_Tile_White_Long`, #CDC6B5)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Gombe has a rainforest sky (`rainforest_trail`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "H21-H25 maps dressed: Frombork / Brno / Paris / Gombe / Silver Spring",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Trial 5 / 6 dressed: courthouse and family home",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Pass-7 models placed: 2 microscopes, 2 compasses, 2 televisions",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D7-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "No duplicate Material Instances from one source file (90 total)",
+      "status": "pie-only",
+      "pie_step": "materials",
+      "note": "90-key total is the pass-7 pin; live is 108 (see D10-08)."
+    },
+    {
+      "id": "D8-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "White sandstone is pale warm beige, not white (`MI_Sandstone_White`, #B2A38F)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Old mosaic is dark olive-brown, not bright tesserae (`MI_Mosaic_Old`, #695C49)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Villa brick is very dark brown, not red (`MI_Brick_Villa`, #413222)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Black painted wood is genuinely near-black (`MI_Wood_Painted_Black`, #191A1F)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Alexandria has a harbour sunset sky (`small_harbour_sunset`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "H26-H30 maps dressed: Alexandria / Croton / London 1928 / Pittsburgh / London 1953",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Pass-8 models placed: 2 encyclopedia sets, 2 vases, 2 cameras",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D8-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "No duplicate Material Instances from one source file (96 total)",
+      "status": "pie-only",
+      "pie_step": "materials",
+      "note": "96-key total is the pass-8 pin; live is 108 (see D10-08)."
+    },
+    {
+      "id": "D9-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Terrazzo is warm brown, not grey (`MI_Terrazzo_Tiles`, #896C56)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "White plaster is grey-beige, not white (`MI_Plaster_White`, #8D877A)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Large red brick is genuinely red-brown (`MI_Brick_Red_Large`, #A97352)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Trial 1 has an evening street sky (`modern_evening_street`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Hero maps dressed, second layer: gala / home / lab / Trial 1 / Miami",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Pass-9 models placed: 2 covered cars, 2 grandfather clocks, 2 display shelves",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D9-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Blender scripts run: echo_car_body, convoy_truck, trophy_case, gala_podium",
+      "status": "pie-only",
+      "pie_step": "materials",
+      "note": "Laptop step, not PIE: run the 4 Blender scripts headless, export the FBX files, import them and check scale before the next."
+    },
+    {
+      "id": "D9-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "No duplicate Material Instances from one source file (102 total)",
+      "status": "pie-only",
+      "pie_step": "materials",
+      "note": "102-key total is the pass-9 pin; live is 108 (see D10-08)."
+    },
+    {
+      "id": "D10-01",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Moon regolith is grey-brown, not grey (`MI_Moon_Regolith`, #7D766C)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-02",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "1876 brick is dark brown, not red (`MI_Brick_Wall_1876`, #644A3B)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-03",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Brown planks are grey-brown, not brown (`MI_Wood_Planks_Brown`, #6B6359)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-04",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Sparse grass is dry olive-brown, not green (`MI_Grass_Sparse`, #4F3D15)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-05",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Harbour Grace has an airfield sky (`derelict_airfield_01`)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-06",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "H31-H35 maps dressed: Boston / Menlo Park / Kitty Hawk / Harbour Grace / Moon",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-07",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "Pass-10 models placed: 2 wall telephones, 2 bulbs, 2 binoculars",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "D10-08",
+      "section": "Detail pass 4 (graphics_detail4.py, collectibles.py) — stand-in fixes, HDRI list closed, 30 dressing items, 8 walk-and-talks, 6 collectibles",
+      "title": "No duplicate Material Instances from one source file (108 total)",
+      "status": "pie-only",
+      "pie_step": "materials"
+    },
+    {
+      "id": "CD2-01",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch9_textbook_sight (J09.4, stealth overlay on a sight hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-02",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch12_yard_stealth (J12.1, FAR yard)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-03",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch13_last_stand (J13.1a, firefight, shooter josh)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD2-04",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch13_smoke_waypoints (J13.2, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-05",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch14_manhole_route (J14.2, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-06",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch14_sewer_water (J14.3, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-07",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch17_confrontation_patrol (J17.1, stealth overlay on a dialogue beat)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-08",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch19_social_stealth (J19.1, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD2-09",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "CE2_ch19_hallway_run (J19.3, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR2-01",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "far_yard_wall route (ch. 12, FAR)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR2-02",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "miami_roof_run route (ch. 19, Miami)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR2-03",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "campus_roof_escape route (ch. 17, Campus)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-01",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "school_fire_escape route (ch. 7, Riverside)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-02",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "hub_alley_climb route (ch. 9b, Riverside)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-03",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "campus_lab_ducts route (ch. 15, Campus)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-04",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "far_barn_loft route (ch. 13, FAR)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-05",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "miami_bleacher_run route (ch. 18, Miami)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-06",
+      "section": "Combat deepening 2 (combat_deep2.py) — 9 encounters, ch. 9 / 12 / 13 / 14 / 17 / 19, + 3 traversal routes",
+      "title": "gala_catwalk route (ch. E, Gala)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "NPC2-01",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "GAP-8: H1/H3/H5 maps tick without a KeyError",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "NPC2-02",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Companion trust gates: Charlie refuses at 0, acts at 2",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-03",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Trust gains from story flags",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-04",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Guard variants: S4 guards are faster than S0 guards",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-05",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "New archetypes: veteran, wall guard, historic agent",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion / BP_NPC_WallGuard / BP_NPC_HistoricAgent)"
+    },
+    {
+      "id": "NPC2-06",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Companion formations: wedge / line / single file",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-07",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Ripple crowds: S1→S2 scares, S4→S5 cheers",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-08",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Squad coordination: one operative alone holds",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-09",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "Squad callouts are audible",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion)"
+    },
+    {
+      "id": "NPC2-10",
+      "section": "NPC AI deepening (npc_ai.py) — trust, state variants, formations, ripple crowds, coordination + GAP-8 historic patrol fix",
+      "title": "NPC Blueprints exist: 6 specs",
+      "status": "blocked",
+      "blocker": "needs NPC Blueprints built (BP_NPC_Guard / BP_NPC_Squad / BP_NPC_Civilian / BP_NPC_Companion / BP_NPC_WallGuard / BP_NPC_HistoricAgent)"
+    },
+    {
+      "id": "VO-01",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Script agrees with the registry",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script"
+    },
+    {
+      "id": "VO-02",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Survivor speaker fix",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO-03",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Unit 14 narration fix",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO-04",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "J19.2 lines are recorded, outcome not decided",
+      "status": "blocked",
+      "blocker": "needs VO recorded (J19.2 lines); the outcome is also undecided (Q1)"
+    },
+    {
+      "id": "VO-05",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "New SFX files play where they belong",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "VO-06",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Recording session order",
+      "status": "blocked",
+      "blocker": "needs a recording session (no VO recorded yet)"
+    },
+    {
+      "id": "AM-01",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "NG+ display",
+      "status": "blocked",
+      "blocker": "needs the menu widgets built (WBP_MainMenu)"
+    },
+    {
+      "id": "AM-02",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Journal filter by timeline state",
+      "status": "blocked",
+      "blocker": "needs the journal widget built (WBP_Journal)"
+    },
+    {
+      "id": "AM-03",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Audio mix sliders wired to settings",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "AM-04",
+      "section": "VO script + audio / menus sprint (vo_script.py, audio.py, menus.py) — 40 scripted beats (84 lines), 7 new sourced files, 6 new SFX, 4 new menu behaviours",
+      "title": "Subtitle preview",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "CN-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Board cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Trial 2 fire cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Strangers + FAR Bridge cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sewer Rise + Portal Jump cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Music cues + narration captions play",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "MRQ presets exist for all 17 sequences",
+      "status": "pie-only",
+      "pie_step": "cinematics",
+      "note": "17-preset count is the deepening-1 pin; live is 29 (see CN4-06)."
+    },
+    {
+      "id": "SP2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Lab portal set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Bridge van set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP2-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Campus siege set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Five historic arrival cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Rivers ledger cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN2-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Music cues + narration captions play (deepening 2)",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN2-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New sequences build in the editor",
+      "status": "offline-covered",
+      "validator": "editor_tools.build_cinematics() offline",
+      "validator_ref": "editor_tools.build_cinematics",
+      "note": "17-sequence count is the deepening-2 pin; live is 29 (see CN4-04)."
+    },
+    {
+      "id": "CN2-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Historic cinematic bounds hold",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (cinematics bounds)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "CN2-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Ledger cinematic bounds hold",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (cinematics bounds)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "SP3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Gombe mound set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Courthouse swap set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP3-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Ledger hold set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Trial 1 arrival cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hub ferry + Rivers crackdown cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Alexandria + Unit 14 cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Epilogue morning cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Music cues + narration captions play (deepening 3)",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN3-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "MRQ presets exist for the 23 sequences through deepening 3",
+      "status": "pie-only",
+      "pie_step": "cinematics",
+      "note": "23-preset count is the deepening-3 pin; live is 29 (see CN4-06)."
+    },
+    {
+      "id": "SP4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Trial 1 lock set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hub window set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP4-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Alexandria proof set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Five H31-H35 cinematics render",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Press run cinematic renders",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN4-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Music cues + narration captions play (deepening 4)",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "CN4-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New sequences build in the editor",
+      "status": "offline-covered",
+      "validator": "editor_tools.build_cinematics() offline",
+      "validator_ref": "editor_tools.build_cinematics"
+    },
+    {
+      "id": "CN4-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Historic cinematic bounds hold (deepening 4)",
+      "status": "offline-covered",
+      "validator": "echo_validate.py (cinematics bounds)",
+      "validator_ref": "echo_validate.py"
+    },
+    {
+      "id": "CN4-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "MRQ presets exist for all 29 sequences",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP5-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Wright liftoff set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP5-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Moon step set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "SP5-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Press run set piece in PIE",
+      "status": "pie-only",
+      "pie_step": "cinematics"
+    },
+    {
+      "id": "VO2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "VO script complete",
+      "status": "offline-covered",
+      "validator": "vo_script.validate_vo_script()",
+      "validator_ref": "vo_script.validate_vo_script"
+    },
+    {
+      "id": "VO2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Flag-suffix speaker fix",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO2-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "One-line NPC parts speak",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO2-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "FAR and Witmore attributions",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO2-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New beat speakers",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "VO2-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Bark lines scripted",
+      "status": "blocked",
+      "blocker": "needs VO recorded + a subtitle widget (subtitle speaker check)"
+    },
+    {
+      "id": "AU2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New SFX files play where they belong",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New music cues start on their beats",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU2-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Fireworks + waves beds",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU2-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Storm bed variation",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU2-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sourced files verify on disk",
+      "status": "offline-covered",
+      "validator": "audio.validate_audio()",
+      "validator_ref": "audio.validate_audio",
+      "note": "16-file count is the deepening-2 pin; live is 34 sourced files (see AU5-05)."
+    },
+    {
+      "id": "AU2-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Rejected files stay out",
+      "status": "offline-covered",
+      "validator": "repo file check (rejected files absent)",
+      "validator_ref": "repo-file-check"
+    },
+    {
+      "id": "AU3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New SFX files play where they belong",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New music cues start on their beats",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU3-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sewer + rainforest beds loop",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU3-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Historic footstep surfaces",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU3-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sourced files verify on disk",
+      "status": "offline-covered",
+      "validator": "audio.validate_audio()",
+      "validator_ref": "audio.validate_audio",
+      "note": "22-file count is the deepening-3 pin; live is 34 sourced files (see AU5-05)."
+    },
+    {
+      "id": "AU3-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Rejected file stays out",
+      "status": "offline-covered",
+      "validator": "repo file check (rejected files absent)",
+      "validator_ref": "repo-file-check"
+    },
+    {
+      "id": "AU4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New SFX files play where they belong",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New music cues start on their beats",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU4-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Historic footstep surfaces",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU4-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Locker door + Blender prop",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU4-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sourced files verify on disk",
+      "status": "offline-covered",
+      "validator": "audio.validate_audio()",
+      "validator_ref": "audio.validate_audio"
+    },
+    {
+      "id": "AU4-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Rejected files stay out",
+      "status": "offline-covered",
+      "validator": "repo file check (rejected files absent)",
+      "validator_ref": "repo-file-check"
+    },
+    {
+      "id": "AU5-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New SFX files play where they belong",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU5-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New music cues start on their beats",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU5-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Historic footstep surfaces",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU5-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Mix table holds in play",
+      "status": "pie-only",
+      "pie_step": "audio"
+    },
+    {
+      "id": "AU5-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Sourced files verify on disk",
+      "status": "offline-covered",
+      "validator": "audio.validate_audio()",
+      "validator_ref": "audio.validate_audio"
+    },
+    {
+      "id": "AU5-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Rejected files stay out",
+      "status": "offline-covered",
+      "validator": "repo file check (rejected files absent)",
+      "validator_ref": "repo-file-check"
+    },
+    {
+      "id": "AC2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "High-contrast mode",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "AC2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Palette colour-blind report",
+      "status": "offline-covered",
+      "validator": "accessibility.palette_colourblind_report()",
+      "validator_ref": "accessibility.palette_colourblind_report"
+    },
+    {
+      "id": "AC2-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "TTS narration hook",
+      "status": "blocked",
+      "blocker": "needs a TTS engine hook in C++ (Python tts_queue exists, nothing plays it)"
+    },
+    {
+      "id": "AC2-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Photosensitivity strict mode",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "AC2-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Photosensitivity reduce mode",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "AC2-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "New settings round-trip",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings)"
+    },
+    {
+      "id": "CD3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch2_home_dark (R01, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch2_the_call (R01a, stealth overlay on dialogue)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch6b_rooftop_chase (T2B.3, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD3-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch6b_second_can (T2B.6b, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch10_pit_flip (J10.4, firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD3-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch10_heli_cover (J10.7, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-07",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch13_knife_talk (J13.3, stealth overlay on timed dialogue)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-08",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch15_keycard_lift (J15.2, stealth)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD3-09",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE3_ch15_last_call (J15.3a, stealth overlay on dialogue)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch7_photos (J07.2, stealth overlay on Sight)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch9_chalkboard (J09.2, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch11_sewer_plan (J11.3, stealth overlay on dialogue)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch11b_jump_cars (J11B.3, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD4-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch12_whisper (J12.1a, stealth overlay on dialogue)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch6c_ledger (T3B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-07",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_chT4_plans (T4B.3, stealth overlay on checklist)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD4-08",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_chT7_deal (T7B.3, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD4-09",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE4_ch17_lab_after (J17.2a, stealth overlay on objective)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "WP-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "FAR rifle in PIE",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (FAR rifle)"
+    },
+    {
+      "id": "WP-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Flare gun distraction",
+      "status": "blocked",
+      "blocker": "needs the flare tool files (S_FlareIgnition / S_FlareBurnLoop .ogg) + a flare visual"
+    },
+    {
+      "id": "WP-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Crowbar melee + grates",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + melee animation (crowbar)"
+    },
+    {
+      "id": "WP-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Smoke canister cover",
+      "status": "blocked",
+      "blocker": "needs the smoke tool files (S_SmokePop / S_SmokeHiss .ogg) + the NS_Smoke Niagara system"
+    },
+    {
+      "id": "WP2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Squad pistol in PIE",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (squad pistol)"
+    },
+    {
+      "id": "WP2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Flashlight in PIE",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "DF-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Difficulty select",
+      "status": "blocked",
+      "blocker": "needs the settings widget built (WBP_Settings difficulty select)"
+    },
+    {
+      "id": "DF-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hard is measurably harder",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (plays CE3_ch10_pit_flip, a firefight)"
+    },
+    {
+      "id": "DF-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Story is measurably easier",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "DF2-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hard ammo floor",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (plays CE4_ch11b_jump_cars and CE4_chT7_deal, firefights)"
+    },
+    {
+      "id": "DF2-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Balance notes read back",
+      "status": "offline-covered",
+      "validator": "difficulty.balance_note()",
+      "validator_ref": "difficulty.balance_note"
+    },
+    {
+      "id": "CD5-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_h21_frombork (H21B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_h22_brno (H22B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_h23_paris (H23B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_h24_gombe (H24B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_h25_silver (H25B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_t5_ruling (T5B.3, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD5-07",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_t6_letter (T6B.3, stealth overlay on hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-08",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_ch13b_rig (J13B.1, stealth overlay on objective)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD5-09",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE5_ch18_shoplift (J18.2, stealth overlay on objective)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "WP3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Squad knife in PIE",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (squad knife)"
+    },
+    {
+      "id": "WP3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Binoculars in PIE",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "DF3-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hard ammo floor, deep 5",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (plays CE5_t5_ruling, a firefight)"
+    },
+    {
+      "id": "DF3-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Stealth balance note reads back",
+      "status": "offline-covered",
+      "validator": "difficulty.balance_note()",
+      "validator_ref": "difficulty.balance_note"
+    },
+    {
+      "id": "CD6-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_h26_alexandria (H26B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_h27_croton (H27B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_h28_london (H28B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_h29_pittsburgh (H29B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_h30_darkroom (H30B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_t2_alley (T2B.5, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "CD6-07",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_ch11_plan (J11.1, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-08",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_ch14_manhole (J14.4, stealth overlay on hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD6-09",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE6_ch18_outfit (J18.1a, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "WP4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "FAR shotgun in PIE",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (FAR shotgun)"
+    },
+    {
+      "id": "WP4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Lockpick set in PIE",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "DF4-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hard ammo floor, deep 6",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (plays CE6_t2_alley, a firefight)"
+    },
+    {
+      "id": "DF4-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Weapon balance notes read back",
+      "status": "offline-covered",
+      "validator": "difficulty.weapon_balance_note()",
+      "validator_ref": "difficulty.weapon_balance_note"
+    },
+    {
+      "id": "CD7-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_h31_boston (H31B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-02",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_h32_menlo (H32B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-03",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_h33_kittyhawk (H33B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-04",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_h34_harbour (H34B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-05",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_h35_moon (H35B.4, stealth overlay on puzzle)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-06",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_hub_undertaker (Q_S0_UNDERTAKER.B3, stealth overlay on hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-07",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_hub_captain (Q_S2_CAPTAIN.B3, stealth overlay on hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-08",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_hub_apprentice (Q_S3_APPRENTICE.B3, stealth overlay on hold)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "CD7-09",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "CE7_hub_icehouse (Q_S4_ICEHOUSE.B3, stealth to firefight)",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (player firefight)"
+    },
+    {
+      "id": "WP5-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Fireman's axe in PIE",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (fireman's axe)"
+    },
+    {
+      "id": "DF5-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Hard ammo floor, deep 7",
+      "status": "blocked",
+      "blocker": "needs the weapon Blueprint + firing animation (plays CE7_hub_icehouse, a firefight)"
+    },
+    {
+      "id": "CF7-01",
+      "section": "Cinematics deepening (cinematics.py) + set pieces deepening (setpieces.py) — 6 new sequences, 3 new set pieces, PortalSurge + BreachRun",
+      "title": "Combat fairness reads back",
+      "status": "offline-covered",
+      "validator": "combat_fairness.fairness_for()",
+      "validator_ref": "combat_fairness.fairness_for"
+    },
+    {
+      "id": "PZ3-01",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "H2B.4a The Conspirators' Parts (link)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "PZ3-02",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "H5B.4a The Machines (link)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "PZ3-03",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "A3B.4a The Night, In Order (order)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "PZ3-04",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "T4B.2b The Desk Drawer (pick)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "PZ3-05",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "J07.1a The Textbook (link)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "PZ3-06",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "J18.1a The Outfits (pick)",
+      "status": "pie-only",
+      "pie_step": "combat"
+    },
+    {
+      "id": "TR3-07",
+      "section": "Traversal + puzzles deepening 3 (Sprint 5 of 10) — 6 new routes (16 total), 6 new puzzles (39 total)",
+      "title": "D.open_route opens any route from the console",
+      "status": "pie-only",
+      "pie_step": "combat"
+    }
+  ]
+}

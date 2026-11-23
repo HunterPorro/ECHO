@@ -62,7 +62,7 @@ run has happened yet.
   and this file.
 - **Validators**: `echo_validate.py`, `intro_validate.py`,
   `deepen3_validate.py`, `audit6.py`, `Kit/tools/mock_run.py` —
-  all pass. Every QA case (520 in `Docs/qa-playtest.md`) is
+  all pass. Every QA case (567 in `Docs/qa-playtest.md`) is
   **NOT RUN**.
 
 ## What is NOT done (your actual job)
@@ -186,8 +186,9 @@ run has happened yet.
   Python-side scrip purchases round-trip (code sprint 43),
   and the fifth full-module compile-readiness audit
   (code sprint 44), and the packaging + staging config
-  (code sprint 45);
-  all forty-five
+  (code sprint 45), and the QA triage + PIE checklist
+  (code sprint 46);
+  all forty-six
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

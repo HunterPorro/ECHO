@@ -18,7 +18,7 @@ module (it supersedes `Docs/cpp-compile-readiness-3.md` §4; that doc
 and `Docs/cpp-beat-hook-audit2.md` stay as the sprint-29 and
 sprint-22 records).
 
-**Current state:** 126 total commits (125 Cooper + Hunter's initial
+**Current state:** 127 total commits (126 Cooper + Hunter's initial
 repo commit), tree clean, `Source/ECHO/` 75 headers / 75 sources.
 No gameplay counts changed (audit + pin cleanup, not content):
 1,072 beats (1,124 in data), 1,282 triggers, 97 quests, 72
@@ -26,7 +26,7 @@ encounters, 14 weapons, 98 patrols, 29 cinematics, 16 set pieces,
 54 anchors, 258 dialogue beats, 520 dialogue choices, 634 quest
 beats, 332 historic beats, 169 trial beats, 64 anchor-chapter beats,
 207 hub beats, 214 campaign beats, 33 intro beats, 57 micro-ripples,
-48 beat effects, 54 arrival beats, 520 QA cases all NOT RUN.
+48 beat effects, 54 arrival beats, 567 QA cases all NOT RUN.
 
 ## 1. Method
 
@@ -1121,7 +1121,7 @@ changed in this sprint.
    earns a lens must show it in the autosave slot), the intro
    flag (the S04 autosave slot must hold `intro_complete`), and
    every flow in the sprint docs' "Still needs the laptop"
-   sections and all 520 QA cases in `Docs/qa-playtest.md` (all NOT RUN).
+   sections and all 567 QA cases in `Docs/qa-playtest.md` (all NOT RUN).
 
 **NOT decided here:** T1_LOOK stays "night", Q1–Q10 open, Miami High
 name, save-Ava/Isabella branching, ending-lens gating, no 1939 Germany

@@ -4956,9 +4956,9 @@ def _qa_audit_10():
     if os.path.exists(qa_path):
         with open(qa_path, encoding="utf-8") as fh:
             text = fh.read()
-        ids = set(re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", text))
-        check(len(ids) == 520,
-              "qa-playtest.md has %d distinct case ids, expected 520 (pin must move when cases are added)" % len(ids))
+        ids = set(re.findall(r"\| ([A-Z][A-Z0-9]*-[0-9]+) \|", text))
+        check(len(ids) == 567,
+              "qa-playtest.md has %d distinct case ids, expected 567 (pin must move when cases are added)" % len(ids))
         check("| PASS |" not in text and "| FAIL |" not in text,
               "qa-playtest.md records a PASS/FAIL result — a case was run in-engine; record it in the bug tracker, not just the table")
 
@@ -5683,8 +5683,8 @@ def _qa_audit_13():
     if guide is not None:
         check("1072 campaign beats" in guide,
               "build guide header does not say 1072 campaign beats")
-        check("126 local commits" in guide,
-              "build guide header does not say 126 local commits")
+        check("127 local commits" in guide,
+              "build guide header does not say 127 local commits")
         check("79 puzzles" in guide,
               "build guide header does not say 79 puzzles")
         check("slice2 | `ECHO_STAGES=slice2 python echo_build_all.py` | Josh arc first hour, ch. 7–11b, 67 beats" in guide,
@@ -5707,8 +5707,8 @@ def _qa_audit_13():
               "Grok handoff does not say 1072 campaign beats")
         check("1,282 triggers" in handoff,
               "Grok handoff does not say 1,282 triggers")
-        check("Every QA case (520" in handoff,
-              "Grok handoff does not say 520 QA cases")
+        check("Every QA case (567" in handoff,
+              "Grok handoff does not say 567 QA cases")
         check("258 dialogue beats, 520 options" in handoff,
               "Grok handoff does not say 258 dialogue beats / 520 options")
         check("qa-audit-15.md" in handoff,
@@ -5766,10 +5766,10 @@ def _qa_audit_14():
 
     guide = _read(os.path.join("Docs", "UNREAL-BUILD-GUIDE.md"))
     if guide is not None:
-        check("126 local commits" in guide,
-              "build guide header does not say 126 local commits")
-        check("code sprint 45" in guide,
-              "build guide header does not say code sprint 45")
+        check("127 local commits" in guide,
+              "build guide header does not say 127 local commits")
+        check("code sprint 46" in guide,
+              "build guide header does not say code sprint 46")
         check("qa-audit-15.md" in guide,
               "build guide still references an older QA audit doc")
     handoff = _read(os.path.join("Docs", "GROK-HANDOFF.md"))
@@ -5902,9 +5902,9 @@ def _qa_audit_15():
         check(len(au405) == 1 and "34 files" in au405[0]
               and "41 cues / 77 SFX / 34 files" in au405[0],
               "qa-playtest AU4-05 does not say 34 files / 41 cues / 77 SFX")
-        ids = re.findall(r"\| ([A-Z][A-Z0-9]+-[0-9]+) \|", qa)
-        check(len(ids) == 520 and len(set(ids)) == 520,
-              "qa-playtest.md has %d case rows, %d distinct — expected 520 / 520 (no duplicates)"
+        ids = re.findall(r"\| ([A-Z][A-Z0-9]*-[0-9]+) \|", qa)
+        check(len(ids) == 567 and len(set(ids)) == 567,
+              "qa-playtest.md has %d case rows, %d distinct — expected 567 / 567 (no duplicates)"
               % (len(ids), len(set(ids))))
 
 
