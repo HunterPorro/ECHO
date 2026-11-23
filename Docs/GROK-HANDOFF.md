@@ -188,8 +188,10 @@ run has happened yet.
   (code sprint 44), and the packaging + staging config
   (code sprint 45), and the QA triage + PIE checklist
   (code sprint 46), and the offline QA coverage expansion
-  + the small blocked items (code sprint 47);
-  all forty-seven
+  + the small blocked items (code sprint 47), and the
+  NARRATION table mirror + the next offline tranche
+  (code sprint 48);
+  all forty-eight
   are written and validator-checked,
   NOT compiled. See `Docs/cpp-module.md`, `Docs/cpp-combat.md`,
   `Docs/cpp-ai.md`, `Docs/cpp-save-converter.md`,

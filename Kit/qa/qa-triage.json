@@ -3,8 +3,8 @@
   "source_doc": "Docs/qa-playtest.md",
   "counts": {
     "total": 567,
-    "offline-covered": 53,
-    "pie-only": 461,
+    "offline-covered": 83,
+    "pie-only": 431,
     "blocked": 53
   },
   "steps": {
@@ -134,39 +134,9 @@
         "TR-04",
         "TR-05",
         "TR-06",
-        "TR-07",
-        "TD2-01",
-        "TD2-02",
-        "TD2-03",
-        "TD2-04",
-        "TD2-05",
-        "TD2-06",
-        "TD3-01",
-        "TD3-02",
-        "TD3-03",
-        "TD3-04",
-        "TD3-05",
-        "TD3-06",
-        "TD4-01",
-        "TD4-02",
-        "TD4-03",
-        "TD4-04",
-        "TD4-05",
-        "TD4-06",
-        "TD5-01",
-        "TD5-02",
-        "TD5-03",
-        "TD5-04",
-        "TD5-05",
-        "TD5-06",
-        "TD6-01",
-        "TD6-02",
-        "TD6-03",
-        "TD6-04",
-        "TD6-05",
-        "TD6-06"
+        "TR-07"
       ],
-      "count": 37
+      "count": 7
     },
     "anchors": {
       "title": "Anchors, historic quests, rescue quests",
@@ -884,211 +854,241 @@
       "id": "TD2-01",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: each trial's post-snap-back reflection dialogue (T2B.12c, T3B.12c, T4B.7b, T5B.7b, T6B.7b, T7B.7b)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD2-02",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: each trial's Sight close reads its choice flag (T2B.12d, T3B.12d, T4B.7c, T5B.7c, T6B.7c, T7B.7c)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD2-03",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: T3B.12d The Plaque's Second Name (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD2-04",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: T5B.7c The Docket's Second Case (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD2-05",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: new patrols `trials_saved_block` (T2 map) and `trials_plaza_guard` (T7 map)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD2-06",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 2: no new trial beat ripples or shifts the timeline",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-01",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: each trial's morning-after choice (T2B.12e, T3B.12e, T4B.7d, T5B.7d, T6B.7d, T7B.7d)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-02",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: each trial's Sight close reads its choice flag (T2B.12f, T3B.12f, T4B.7e, T5B.7e, T6B.7e, T7B.7e)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-03",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: T2B.12f The Block's New Name (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-04",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: T5B.7e The Judge's Next Ruling (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-05",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: new patrols `trials_rooftop_watch` (T2 map) and `anchors_street_cop` (A4 map)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD3-06",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 3: no new trial beat ripples or shifts the timeline",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-01",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: each trial's morning-after choice (T2B.12g, T3B.12g, T4B.7f, T5B.7f, T6B.7f, T7B.7f)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-02",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: each trial's Sight close reads its choice flag (T2B.12h, T3B.12h, T4B.7g, T5B.7g, T6B.7g, T7B.7g)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-03",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: T2B.12h The Block, Years Later (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-04",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: T5B.7g The Docket's Third Case (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-05",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: new patrols `trials_plaza_night` (T3 map) and `anchors_garden_watch` (A3 map)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD4-06",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 4: no new trial beat ripples or shifts the timeline",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-01",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: each trial's morning-after choice (T2B.12i, T3B.12i, T4B.7h, T5B.7h, T6B.7h, T7B.7h)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-02",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: each trial's Sight close reads its choice flag (T2B.12j, T3B.12j, T4B.7i, T5B.7i, T6B.7i, T7B.7i)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-03",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: T3B.12j The Plaza, Years Later (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-04",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: T6B.7i The Porch, in the Present (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-05",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: new patrols `trials_tenement_roof` (T2 map) and `anchors_hallway_watch` (A4 map)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD5-06",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 5: no new trial beat ripples or shifts the timeline",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-01",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: the 8 new trial beats (T2B.10c, T2B.10d, T3B.10a, T4B.5b, T4B.5c, T5B.5b, T6B.5b, T7B.5b)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-02",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: the 6 new anchor beats (A2B.7l, A2B.7m, A3B.6l, A3B.6m, A4B.7l, A4B.7m)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-03",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: T2B.10c The Second Man (pick puzzle) + T5B.5b The Judge's Seal (pick puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-04",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: T4B.5b The Crane Schedule (link puzzle)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-05",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: T7B.5b The Guard's List (pick puzzle) + T3B.10a The Second Tail (chase) + T6B.5b The Car, Coming Back (chase)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-06",
       "section": "Trials 2–7 (ch. 6b, 6c, T4–T7) — 117 beats",
       "title": "Deepening 6: the 8 new patrols (trials_roof_watch, trials_alley_watch, trials_plaza_tail, trials_garage_watch, trials_site_night, trials_court_steps, trials_street_watch, trials_garage_guard)",
-      "status": "pie-only",
-      "pie_step": "trials"
+      "status": "offline-covered",
+      "validator": "trials_deepening_offline.validate_trials_deepening_offline()",
+      "validator_ref": "trials_deepening_offline.validate_trials_deepening_offline"
     },
     {
       "id": "TD6-07",

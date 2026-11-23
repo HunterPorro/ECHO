@@ -48,13 +48,14 @@
 //     then the engine queues and logs, and nothing is spoken.
 //     That is the hook, not the engine.
 //   - the narration captions: accessibility.py NARRATION has
-//     no C++ mirror yet (the dialogue table carries choices,
-//     responses, and followups — the subtitle half of the
-//     Python queue — but no narration text), so the engine
-//     cannot enqueue a narration caption for a beat. That
-//     needs a NARRATION table mirror (a follow-up, not this
-//     sprint); the doc says so, and EnqueueLine("narration")
-//     is the entry point for it.
+//     a C++ mirror now (FEchoNarrationData, the generated table
+//     from Kit/tools/gen_narration_data.py, code sprint 48), and
+//     EnqueueNarration queues a beat's caption through the same
+//     gate as every other line. The cinematic director calls it
+//     when it broadcasts a subtitle beat, so a cinematic's
+//     narration is spoken in play order, ahead of the beat's
+//     subtitles — the Python queue's order
+//     (accessibility.py tts_queue).
 //   - objectives / journal reads: objectives and journal
 //     entries call tts_say on their own text in Python; the
 //     C++ callers are EnqueueLine("objective") /
@@ -124,6 +125,19 @@ public:
 	// shows (the journal half of the Python queue).
 	UFUNCTION(BlueprintCallable, Category = "ECHO|TTS")
 	bool EnqueueConversationLine(const FString& Speaker, const FString& Text);
+
+	// Queue the narration caption for a beat — the caption half
+	// of the Python queue (accessibility.py tts_queue: the
+	// narration line comes first, before the beat's subtitles).
+	// The caption is looked up in FEchoNarrationData (the
+	// generated mirror of accessibility.py NARRATION, code
+	// sprint 48); the brackets are stripped before speaking
+	// (the Python calls n.strip("[]")), then the line goes
+	// through the same SanitiseLine + gate as every other line.
+	// False when the beat has no narration caption, when TTS
+	// is disabled, or when the caption sanitises to empty.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|TTS")
+	bool EnqueueNarration(FName BeatId);
 
 	// Speak the front line: pop it and hand it to the bound
 	// platform synth (OnSpeakRequested) at the settings'

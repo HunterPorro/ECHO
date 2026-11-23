@@ -30,7 +30,9 @@
 //     OnCinematicSubtitle (subtitle beat id + focus actor). The
 //     caption TEXT lives in accessibility.py NARRATION — the HUD
 //     hands the widget the beat id and the widget looks the
-//     caption up. The HUD never prints captions itself.
+//     caption up, or calls GetNarrationCaption, which resolves
+//     it from the generated FEchoNarrationData table (code
+//     sprint 48). The HUD never prints captions itself.
 //   - the dialogue session (code sprint 23): the dialogue
 //     director's OnDialogueOpened / Picked / Closed /
 //     Cancelled / Response. The HUD hands the widget the beat,
@@ -281,9 +283,22 @@ public:
 	// Last narration subtitle beat broadcast by the cinematic
 	// director, and its focus actor. NAME_None when no shot has
 	// played yet. The widget looks the caption up in
-	// accessibility.NARRATION by this beat id.
+	// accessibility.NARRATION by this beat id — or calls
+	// GetNarrationCaption, which resolves it from the generated
+	// FEchoNarrationData table (code sprint 48).
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FName GetCurrentSubtitleBeat() const;
+
+	// The narration caption text for a subtitle beat, brackets
+	// included, from the generated FEchoNarrationData table
+	// (the mirror of accessibility.py NARRATION, code sprint
+	// 48). Empty when the beat has no narration caption — most
+	// subtitle beats are dialogue beats, and their text comes
+	// from the dialogue director, not here. The widget calls
+	// this with GetCurrentSubtitleBeat() instead of carrying
+	// its own copy of the caption table.
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
+	static FString GetNarrationCaption(FName BeatId);
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|HUD")
 	FName GetSubtitleFocusActor() const;

@@ -5,6 +5,7 @@
 #include "CineCameraActor.h"
 #include "EchoAudioDirector.h"
 #include "EchoGameMode.h"
+#include "EchoTTSEngine.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -73,6 +74,7 @@ void AEchoCinematicDirector::Tick(float DeltaTime)
 		const FEchoCinematicShot& Shot = CurrentSpec.Shots[CurrentShotIndex];
 		OnCinematicShotChanged.Broadcast(CurrentSpec.SequenceId, Shot.Label);
 		OnCinematicSubtitle.Broadcast(CurrentSpec.SubtitleBeat, Shot.FocusActor);
+		EnqueueNarrationForSubtitle(CurrentSpec.SubtitleBeat);
 	}
 
 	UpdateCamera();
@@ -172,6 +174,7 @@ bool AEchoCinematicDirector::PlaySequence(FName SequenceId)
 	OnCinematicStarted.Broadcast(CurrentSpec.SequenceId);
 	OnCinematicShotChanged.Broadcast(CurrentSpec.SequenceId, FirstShot.Label);
 	OnCinematicSubtitle.Broadcast(CurrentSpec.SubtitleBeat, FirstShot.FocusActor);
+	EnqueueNarrationForSubtitle(CurrentSpec.SubtitleBeat);
 	UpdateCamera();
 	return true;
 }
@@ -265,6 +268,7 @@ bool AEchoCinematicDirector::PlayReferencedSequence(FName SequenceId)
 		SubtitleBeat != NAME_None)
 	{
 		OnCinematicSubtitle.Broadcast(SubtitleBeat, NAME_None);
+		EnqueueNarrationForSubtitle(SubtitleBeat);
 	}
 	return true;
 }
@@ -315,6 +319,37 @@ UEchoAudioDirector* AEchoCinematicDirector::FindAudioDirector() const
 		return GameMode->GetAudioDirector();
 	}
 	return nullptr;
+}
+
+UEchoTTSEngine* AEchoCinematicDirector::FindTTSEngine() const
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return nullptr;
+	}
+	if (AEchoGameMode* GameMode = Cast<AEchoGameMode>(World->GetAuthGameMode()))
+	{
+		return GameMode->GetTTSEngine();
+	}
+	return nullptr;
+}
+
+void AEchoCinematicDirector::EnqueueNarrationForSubtitle(FName SubtitleBeat) const
+{
+	if (SubtitleBeat.IsNone())
+	{
+		return;
+	}
+	// A beat with no narration caption is a no-op (most
+	// subtitle beats are dialogue beats — their lines reach
+	// TTS through the dialogue director, not here), and a
+	// missing engine is a no-op too: the subtitle still
+	// broadcasts, and the caption is still shown by the HUD.
+	if (UEchoTTSEngine* TTS = FindTTSEngine())
+	{
+		TTS->EnqueueNarration(SubtitleBeat);
+	}
 }
 
 bool AEchoCinematicDirector::ApplyMRQPreset(FName SequenceId)

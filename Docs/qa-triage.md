@@ -21,13 +21,13 @@ here has been through UBT/UHT and no PIE session has run. The
 first compile and the first PIE session both happen on Hunter's
 laptop — see §4.
 
-**Current state:** 128 total commits (127 Cooper + Hunter's
-initial repo commit), tree clean, `Source/ECHO/` 78 headers /
-78 sources. 1,072 beats (1,124 in data), 1,282 triggers, 97
+**Current state:** 129 total commits (128 Cooper + Hunter's
+initial repo commit), tree clean, `Source/ECHO/` 79 headers /
+79 sources. 1,072 beats (1,124 in data), 1,282 triggers, 97
 quests, 72 encounters, 14 weapons, 98 patrols, 29 cinematics,
 16 set pieces, 54 anchors, **567 QA cases all NOT RUN** (§1
-explains why the count is 567, not 520) — **53
-offline-covered / 461 pie-only / 53 blocked** (§3).
+explains why the count is 567, not 520) — **83
+offline-covered / 431 pie-only / 53 blocked** (§3).
 
 ## 1. What it owns — and the 520 → 567 correction
 
@@ -110,16 +110,17 @@ Two judgement calls, stated plainly:
 
 | Status | Count | What it means |
 |---|---|---|
-| offline-covered | **53** | Verified on this VM this session, no editor needed |
-| pie-only | **461** | Needs Hunter's laptop PIE session (§4) |
+| offline-covered | **83** | Verified on this VM this session, no editor needed |
+| pie-only | **431** | Needs Hunter's laptop PIE session (§4) |
 | blocked | **53** | Cannot run until the blocker in §6 is cleared |
 | **total** | **567** | All NOT RUN in `Docs/qa-playtest.md` |
 
-### 3.1 The 53 offline-covered cases (all run live this session)
+### 3.1 The 83 offline-covered cases (all run live this session)
 
 | Validator | Cases |
 |---|---|
 | `save_offline.validate_save_offline()` — 14 flows in throwaway temp dirs, 0 errors (sprint 47) | SV-01–04, SV2-01–04, SV3-01–06 |
+| `trials_deepening_offline.validate_trials_deepening_offline()` — 30 flows on the live directors, 0 errors (sprint 48) | TD2-01–06, TD3-01–06, TD4-01–06, TD5-01–06, TD6-01–06 |
 | `mock_run.py slice` (0 failures; 53 beats, 78 trigger volumes, 46 notes, 5 PlayerStarts) | VS-01 |
 | `mock_run.py slice2` (0 failures; 67 beats on the 5 Josh maps, 181 triggers, 150 notes, 5 starts) | VS2-01 |
 | `mock_run.py slice3` (0 failures; 35 beats on the 5 Josh maps, 181 triggers, 150 notes, 5 starts) | VS3-01 |
@@ -144,7 +145,9 @@ session and all pass: `cpp_validate.py` PASSED,
 beats ending The Witness), `mock_run.py` all / slice /
 slice2 / slice3 / trials / anchors / historic / rivers /
 hub / intro / josh / design / trial1 — 0 failures each,
-`audit6.py` exit 0 (notes only, pre-existing).
+`audit6.py` exit 0 (notes only, pre-existing),
+`python3 -m echo_kit.trials_deepening_offline` 30 cases,
+0 errors (sprint 48).
 
 **Superseded count pins (noted on the cases, rows not
 rewritten).** Each deepening tranche's QA cases pin that
@@ -174,16 +177,17 @@ shop/journal, then endings, audio, materials, and the full
 campaign walk last. Case ranges are exact — the full
 per-case mapping is in `Kit/qa/qa-triage.json`.
 
-**Step 0 — Offline gate (53 cases, already green).**
+**Step 0 — Offline gate (83 cases, already green).**
 Re-run `python3 Content/Python/echo_kit/echo_validate.py`,
 `cpp_validate.py`, `intro_validate.py`,
 `campaign_walk.py`, `audit6.py`,
 `python3 Kit/tools/mock_run.py all slice slice2 slice3`,
-and `python3 -m echo_kit.save_offline` from
+and `python3 -m echo_kit.save_offline` and
+`python3 -m echo_kit.trials_deepening_offline` from
 `Content/Python`.
 Doc: this file, §3.1.
 
-**Step 1 — First compile (gates all 461 PIE cases).**
+**Step 1 — First compile (gates all 431 PIE cases).**
 Compile the `ECHOEditor` target in UE 5.8 and fix whatever
 UBT/UHT reports, starting with the ranked 12-item list in
 `Docs/cpp-compile-readiness-5.md` §4 (it supersedes the
@@ -220,12 +224,13 @@ office interludes with their unlock gates and returns.
 Cases: J-09–10, RV-01–05, RV2-01–06, RV3-01–12,
 VS3-02–11. Doc: `Docs/vertical-slice-3.md`.
 
-**Step 6 — Trials 2–7 + deepening (37 cases).**
-Each trial's branch / puzzle / snap-back / reflection
-dialogue / Sight close, and the no-ripple invariant after
-every new beat. Cases: TD2-01–06, TD3-01–06,
-TD4-01–06, TD5-01–06, TD6-01–06, TR-01–07. Doc:
-`Docs/trials-plan.md`.
+**Step 6 — Trials 2–7 + deepening (7 cases).**
+The remaining trial-difficulty cases (TR-01–07). The 30
+trials-deepening cases (TD2-01–06, TD3-01–06, TD4-01–06,
+TD5-01–06, TD6-01–06) moved to offline-covered in sprint
+48 (`trials_deepening_offline.py` runs them live on the
+Python directors, 0 errors); the step keeps its number and
+its doc. Cases: TR-01–07. Doc: `Docs/trials-plan.md`.
 
 **Step 7 — Anchors, historic, rescue (37 cases).**
 Anchor micro-ripples + the A3B.7 fixed-point snap-back,
@@ -318,12 +323,12 @@ sourced audio files with verified SHA-1s, the VO script
 cases in §3.1.
 
 **Still needs Hunter on his laptop:** the first compile
-(audit-5 §4 list); every PIE case in §4 (461); the 53
+(audit-5 §4 list); every PIE case in §4 (431); the 53
 blocked cases in §6; building the 65 level assets the
 Python builders define (`Docs/cpp-packaging-stages.md`
 §9); importing the sourced assets and creating the 108
 Material Instances; the asset list in §7; recording VO;
-pushing the 128 local commits.
+pushing the 129 local commits.
 
 ## 6. Blocked cases (53) — what unblocks each group
 
@@ -486,3 +491,30 @@ blocked, 567 total.** The remaining blocked clusters are
 unchanged: weapon Blueprints 21, NPC Blueprints 9, UMG
 widgets 9, VO recordings 9, tool audio/visuals 2,
 Hunter's call 2, hub mannequins 1.
+
+## 11. What sprint 48 changed (NARRATION mirror + trials-deepening tranche)
+
+The TTS engine can now enqueue narration captions: the
+generated `FEchoNarrationData` table (47 captions,
+field-for-field against `accessibility.py` NARRATION) feeds
+`UEchoTTSEngine::EnqueueNarration` (brackets stripped,
+then the same sanitise + gate as every other line), the
+cinematic director's `EnqueueNarrationForSubtitle` (called
+at all three subtitle-broadcast sites), and the HUD's
+static `GetNarrationCaption`. The platform synth is still
+unbound, so the queue is heard in PIE (Step 12), not here.
+See `Docs/cpp-narration-offline.md`.
+
+The next offline tranche is the trials deepenings (TD2-01–06,
+TD3-01–06, TD4-01–06, TD5-01–06, TD6-01–06 — 30 cases,
+run live in `trials_deepening_offline.py`, 0 errors). The
+detail passes D4–D10 (58 cases) were the larger group on
+paper but were rejected: every case's How says "In PIE"
+and the assertion is a visual read, so marking them
+offline-covered on data checks alone would overclaim.
+Step 6 drops 37 -> 7 cases (TR-01–07 only); the step
+numbering below it is kept stable. No QA-doc row changed
+status this sprint.
+
+New counts: **83 offline-covered / 431 pie-only / 53
+blocked, 567 total.** Blocked clusters unchanged.

@@ -2,6 +2,7 @@
 
 #include "EchoTTSEngine.h"
 #include "EchoGameMode.h"
+#include "EchoNarrationData.h"
 #include "EchoSettings.h"
 
 FString UEchoTTSEngine::SanitiseLine(const FString& Text)
@@ -62,6 +63,30 @@ bool UEchoTTSEngine::EnqueueResponse(const FString& Text)
 bool UEchoTTSEngine::EnqueueConversationLine(const FString& Speaker, const FString& Text)
 {
 	return EnqueueSubtitle(Speaker, Text);
+}
+
+bool UEchoTTSEngine::EnqueueNarration(FName BeatId)
+{
+	// accessibility.py tts_queue, narration form: the caption
+	// with its brackets stripped (n.strip("[]")), then through
+	// tts_say. The strip removes the leading "[" and the
+	// trailing "]" — TrimStartAndEnd on the bracket character
+	// only; an inner bracket would survive, and no caption
+	// has one (the generator asserts the bracketed form).
+	const FString* Caption = FEchoNarrationData::FindCaption(BeatId);
+	if (!Caption)
+	{
+		return false;
+	}
+	FString Speakable = *Caption;
+	Speakable.TrimStartAndEndInline();
+	// The brackets are the first and last characters (the
+	// generator asserts the bracketed form); RemoveFromStart /
+	// RemoveFromEnd take exactly those off. An inner bracket
+	// would survive, and no caption has one.
+	Speakable.RemoveFromStart(TEXT("["));
+	Speakable.RemoveFromEnd(TEXT("]"));
+	return EnqueueLine(FName(TEXT("narration")), Speakable);
 }
 
 bool UEchoTTSEngine::SpeakNext()

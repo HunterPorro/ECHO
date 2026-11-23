@@ -1012,7 +1012,29 @@ chapter gate is not met, and never rewrites a fixed point.
   director, the TTS engine + call sites, the triage counts,
   the sprint doc, the closed-ticket check) and the triage
   counts pin moves to (53, 461, 53). See
-  `Docs/cpp-offline-coverage.md`.
+  `Docs/cpp-offline-coverage.md`. (The narration captions
+  were still not enqueued here — `accessibility.py` NARRATION
+  had no C++ mirror yet; that mirror was built in code sprint
+  48, ECHO-CODE-48, below.)
+- ECHO-CODE-48: (done in code sprint 48) the NARRATION table
+  mirror + the next offline tranche — the generated
+  `FEchoNarrationData` table (47 captions, field-for-field
+  against `accessibility.py` NARRATION, from
+  `Kit/tools/gen_narration_data.py`), `UEchoTTSEngine::
+  EnqueueNarration` (brackets stripped, then the same
+  `SanitiseLine` + gate as every other line), the cinematic
+  director's `FindTTSEngine` / `EnqueueNarrationForSubtitle`
+  (called at all three subtitle-broadcast sites, so a
+  cinematic's narration is queued ahead of the beat's
+  subtitles), and the HUD's static `GetNarrationCaption`
+  (resolves a subtitle beat to its caption text for the
+  widget). The offline-covered QA count grows 53 -> 83 with
+  the trials-deepening tranche (TD2-01..06, TD3-01..06,
+  TD4-01..06, TD5-01..06, TD6-01..06, run live in
+  `Content/Python/echo_kit/trials_deepening_offline.py`
+  `validate_trials_deepening_offline()`, 0 errors); the
+  trials PIE step drops 37 -> 7 cases. See
+  `Docs/cpp-narration-offline.md`.
 - ECHO-CODE-18: (done in code sprint 18) Chaos destruction
   (`UEchoDestruction`, owned by the set-piece director: the
   per-label `DestructionCollections` map, the

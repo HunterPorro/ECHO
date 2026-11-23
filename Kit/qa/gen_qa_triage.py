@@ -74,6 +74,42 @@ OFFLINE = {
     "SV3-04": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
     "SV3-05": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
     "SV3-06": ("save_offline.validate_save_offline()", "save_offline.validate_save_offline"),
+    # trials_deepening_offline.validate_trials_deepening_offline()
+    # — the trials-deepening tranche (sprint 48): all 30 flows run
+    # live (dialogue sessions set each option's flag, Sight closes
+    # read the flags, puzzles solve right and wrong, patrols loop
+    # inside their maps, no new beat ripples or shifts), 0 errors.
+    # TD6-07 stays on trials_difficulty (already offline above).
+    "TD2-01": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD2-02": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD2-03": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD2-04": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD2-05": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD2-06": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-01": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-02": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-03": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-04": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-05": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD3-06": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-01": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-02": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-03": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-04": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-05": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD4-06": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-01": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-02": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-03": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-04": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-05": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD5-06": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-01": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-02": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-03": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-04": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-05": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
+    "TD6-06": ("trials_deepening_offline.validate_trials_deepening_offline()", "trials_deepening_offline.validate_trials_deepening_offline"),
     # mock_run.py targets (0 failures this session; slice reports
     # 53 beats / 78 trigger volumes / 46 notes / 5 PlayerStarts,
     # slice2 67 beats on its 5 maps / 181 triggers / 150 notes /

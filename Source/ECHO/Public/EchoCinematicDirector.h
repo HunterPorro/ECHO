@@ -24,7 +24,11 @@
 //   - the subtitle hook: OnCinematicSubtitle broadcasts the
 //     narration subtitle beat (accessibility.NARRATION) and the
 //     focus actor for the current shot; the HUD looks the caption
-//     up. The director never prints captions itself.
+//     up (FEchoNarrationData, code sprint 48). The director
+//     never prints captions itself — but it does enqueue the
+//     beat's narration caption through the TTS engine
+//     (EnqueueNarrationForSubtitle), so the caption is spoken
+//     in the Python queue's order.
 //   - the fail-safe: a focus actor that is not in the level (no
 //     actor with that tag) logs a warning and the shot plays on
 //     its camera move alone — the sequence never stalls on a
@@ -72,6 +76,7 @@ class ACineCameraActor;
 class ALevelSequenceActor;
 class APlayerController;
 class UEchoAudioDirector;
+class UEchoTTSEngine;
 class ULevelSequence;
 class ULevelSequencePlayer;
 
@@ -312,6 +317,21 @@ private:
 	// game mode (no audio director) — the music cue then simply
 	// does not play, and the sequence still plays.
 	UEchoAudioDirector* FindAudioDirector() const;
+
+	// The game mode's TTS engine (UEchoTTSEngine, ECHO-CODE-47),
+	// or nullptr when the level runs the template game mode
+	// (no TTS engine) — the narration then simply is not
+	// queued, and the subtitle still broadcasts.
+	UEchoTTSEngine* FindTTSEngine() const;
+
+	// Enqueue a subtitle beat's narration caption through the
+	// TTS engine (ECHO-CODE-48): the caption is the Python
+	// queue's narration line for the beat, spoken before the
+	// beat's subtitles. Null-guarded (no engine) and
+	// NAME_None-guarded, and a beat with no caption is a
+	// no-op — most subtitle beats are dialogue beats, and
+	// their lines reach TTS through the dialogue director.
+	void EnqueueNarrationForSubtitle(FName SubtitleBeat) const;
 
 	// Report a completed beat to the game mode (ECHO-CODE-22):
 	// the game mode's OnBeatCompleted marks the beat on the

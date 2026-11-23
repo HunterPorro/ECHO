@@ -10226,10 +10226,10 @@ def validate_compile_readiness_audit3_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 78,
-          "audit 3: %d headers, expected 78" % len(headers))
-    check(len(sources) == 78,
-          "audit 3: %d sources, expected 78" % len(sources))
+    check(len(headers) == 79,
+          "audit 3: %d headers, expected 79" % len(headers))
+    check(len(sources) == 79,
+          "audit 3: %d sources, expected 79" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10350,27 +10350,27 @@ def validate_compile_readiness_audit3_classes():
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("128 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 128 local commits")
-        check("code sprint 47" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 47")
+        check("129 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 129 local commits")
+        check("code sprint 48" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 48")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-seven" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-seven sprints")
+        check("all forty-eight" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-eight sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-29" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-29 ticket entry")
 
-    # 7. The new doc: it pins the current tree (128 total commits,
-    # 78 headers / 78 sources — refreshed to the sprint-47 tree in
-    # code sprint 47), carries a per-sprint status for
+    # 7. The new doc: it pins the current tree (129 total commits,
+    # 79 headers / 79 sources — refreshed to the sprint-48 tree in
+    # code sprint 48), carries a per-sprint status for
     # sprints 19-28, and carries the fresh ranked 12-item list
     # superseding audit 2's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("128 total commits", "78 headers / 78 sources",
+        for pin in ("129 total commits", "79 headers / 79 sources",
                     "ECHO-CODE-29", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-3.md must pin %s" % pin)
@@ -10460,10 +10460,10 @@ def validate_compile_readiness_audit4_classes():
     sources = sorted(f for f in os.listdir(priv_dir) if f.endswith(".cpp"))
 
     # 1. Every .h has a matching .cpp and vice versa (live counts).
-    check(len(headers) == 78,
-          "audit 4: %d headers, expected 78" % len(headers))
-    check(len(sources) == 78,
-          "audit 4: %d sources, expected 78" % len(sources))
+    check(len(headers) == 79,
+          "audit 4: %d headers, expected 79" % len(headers))
+    check(len(sources) == 79,
+          "audit 4: %d sources, expected 79" % len(sources))
     for h in headers:
         check(os.path.exists(os.path.join(priv_dir, h[:-2] + ".cpp")),
               "header %s has no matching .cpp" % h)
@@ -10633,35 +10633,35 @@ def validate_compile_readiness_audit4_classes():
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
         audit3_text = read_text(audit3_doc)
-        check("128 total commits" in audit3_text,
-              "cpp-compile-readiness-3.md must pin 128 total "
+        check("129 total commits" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 129 total "
               "commits")
-        check("78 headers / 78 sources" in audit3_text,
-              "cpp-compile-readiness-3.md must pin 78 headers / "
-              "78 sources")
+        check("79 headers / 79 sources" in audit3_text,
+              "cpp-compile-readiness-3.md must pin 79 headers / "
+              "79 sources")
     guide = os.path.join(REPO_ROOT, "Docs", "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("128 local commits" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must pin 128 local commits")
-        check("code sprint 47" in guide_text,
-              "UNREAL-BUILD-GUIDE.md must name code sprint 47")
+        check("129 local commits" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must pin 129 local commits")
+        check("code sprint 48" in guide_text,
+              "UNREAL-BUILD-GUIDE.md must name code sprint 48")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-seven" in read_text(grok),
-              "GROK-HANDOFF.md must say all forty-seven sprints")
+        check("all forty-eight" in read_text(grok),
+              "GROK-HANDOFF.md must say all forty-eight sprints")
     module_doc = os.path.join(REPO_ROOT, "Docs", "cpp-module.md")
     if os.path.exists(module_doc):
         check("ECHO-CODE-34" in read_text(module_doc),
               "cpp-module.md must carry the ECHO-CODE-34 ticket entry")
 
-    # 10. The new doc: it pins the current tree (128 total commits,
-    # 78 headers / 78 sources), carries a per-sprint status for
+    # 10. The new doc: it pins the current tree (129 total commits,
+    # 79 headers / 79 sources), carries a per-sprint status for
     # sprints 19-33, and carries the fresh ranked 12-item list
     # superseding audit 3's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("128 total commits", "78 headers / 78 sources",
+        for pin in ("129 total commits", "79 headers / 79 sources",
                     "ECHO-CODE-34", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-4.md must pin %s" % pin)
@@ -15163,8 +15163,10 @@ def validate_compile_readiness_audit5_classes():
     # Sprint 47 added the TTS engine, the rescue director, and
     # the rescue data table (EchoTTSEngine, EchoRescueDirector,
     # EchoRescueData): 75 -> 78 pairs.
-    check(len(headers) == 78 and len(sources) == 78,
-          "audit 5: Source/ECHO must hold 78 headers / 78 "
+    # Sprint 48 added the narration data table
+    # (EchoNarrationData): 78 -> 79 pairs.
+    check(len(headers) == 79 and len(sources) == 79,
+          "audit 5: Source/ECHO must hold 79 headers / 79 "
           "sources (found %d / %d)" % (len(headers), len(sources)))
     for header in headers:
         check(os.path.exists(os.path.join(
@@ -15374,16 +15376,16 @@ def validate_compile_readiness_audit5_classes():
     audit3_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-3.md")
     if os.path.exists(audit3_doc):
-        check("128 total commits" in read_text(audit3_doc),
+        check("129 total commits" in read_text(audit3_doc),
               "audit 5: cpp-compile-readiness-3.md must pin "
-              "128 total commits")
+              "129 total commits")
     audit4_doc = os.path.join(REPO_ROOT, "Docs",
                               "cpp-compile-readiness-4.md")
     if os.path.exists(audit4_doc):
         audit4_text = read_text(audit4_doc)
-        check("128 total commits" in audit4_text,
+        check("129 total commits" in audit4_text,
               "audit 5: cpp-compile-readiness-4.md must pin "
-              "128 total commits")
+              "129 total commits")
         for built in ("BUILT in code sprint 42",
                       "BUILT in code sprint 36",
                       "BUILT in code sprint 35"):
@@ -15394,14 +15396,14 @@ def validate_compile_readiness_audit5_classes():
                          "UNREAL-BUILD-GUIDE.md")
     if os.path.exists(guide):
         guide_text = read_text(guide)
-        check("128 local commits" in guide_text and
-              "code sprint 47" in guide_text,
-              "audit 5: UNREAL-BUILD-GUIDE.md must pin 128 "
-              "local commits and code sprint 47")
+        check("129 local commits" in guide_text and
+              "code sprint 48" in guide_text,
+              "audit 5: UNREAL-BUILD-GUIDE.md must pin 129 "
+              "local commits and code sprint 48")
     grok = os.path.join(REPO_ROOT, "Docs", "GROK-HANDOFF.md")
     if os.path.exists(grok):
-        check("all forty-seven" in read_text(grok),
-              "audit 5: GROK-HANDOFF.md must say all forty-seven "
+        check("all forty-eight" in read_text(grok),
+              "audit 5: GROK-HANDOFF.md must say all forty-eight "
               "sprints")
     epilogue_doc = os.path.join(REPO_ROOT, "Docs",
                                 "cpp-epilogue-director.md")
@@ -15421,13 +15423,13 @@ def validate_compile_readiness_audit5_classes():
                   "audit 5: %s must annotate its §6 shop line "
                   "BUILT in code sprint 42" % doc_name)
 
-    # 10. The new doc: it pins the current tree (128 total
-    # commits, 78 headers / 78 sources), carries a per-sprint
+    # 10. The new doc: it pins the current tree (129 total
+    # commits, 79 headers / 79 sources), carries a per-sprint
     # status for sprints 19-43, and carries the fresh ranked
     # 12-item list superseding audit 4's.
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("128 total commits", "78 headers / 78 sources",
+        for pin in ("129 total commits", "79 headers / 79 sources",
                     "ECHO-CODE-44", "no Unreal toolchain on this VM"):
             check(pin in text,
                   "cpp-compile-readiness-5.md must pin %s" % pin)
@@ -15779,16 +15781,16 @@ def validate_packaging_stages_classes():
               "packaging: EchoStagingCheck.cpp must walk "
               "FEchoStagingData::GetStagedMaps()")
 
-    # 10. The doc pins the current tree (128 total commits, 65
-    # staged maps, 78 headers / 78 sources) and carries the
+    # 10. The doc pins the current tree (129 total commits, 65
+    # staged maps, 79 headers / 79 sources) and carries the
     # not-yet-in-C++ list from the task.
     doc = os.path.join(REPO_ROOT, "Docs", "cpp-packaging-stages.md")
     check(os.path.exists(doc),
           "packaging: missing Docs/cpp-packaging-stages.md")
     if os.path.exists(doc):
         text = read_text(doc)
-        for pin in ("128 total commits", "65 staged maps",
-                    "78 headers / 78 sources", "ECHO-CODE-45",
+        for pin in ("129 total commits", "65 staged maps",
+                    "79 headers / 79 sources", "ECHO-CODE-45",
                     "no Unreal toolchain on this VM"):
             check(pin in text,
                   "packaging: cpp-packaging-stages.md must pin %s"
@@ -15869,7 +15871,10 @@ def validate_qa_triage_classes():
     instead of silently dropping out of the checklist. The counts
     moved in sprint 47 (39 / 473 / 55 -> 53 / 461 / 53): the
     save/load tranche went offline, and AC2-03 + R-06 left
-    blocked for PIE.
+    blocked for PIE. They moved again in sprint 48
+    (53 / 461 / 53 -> 83 / 431 / 53): the trials-deepening
+    tranche (TD2-01..06, TD3-01..06, TD4-01..06, TD5-01..06,
+    TD6-01..06) went offline.
     """
     qa_doc = os.path.join(REPO_ROOT, "Docs", "qa-playtest.md")
     triage_path = os.path.join(REPO_ROOT, "Kit", "qa", "qa-triage.json")
@@ -15936,8 +15941,8 @@ def validate_qa_triage_classes():
           "qa-triage: counts[total] is %r, the case list has %d"
           % (counts.get("total"), len(cases)))
     check((counts.get("offline-covered"), counts.get("pie-only"),
-           counts.get("blocked")) == (53, 461, 53),
-          "qa-triage: counts must be 53 offline-covered / 461 "
+           counts.get("blocked")) == (83, 431, 53),
+          "qa-triage: counts must be 83 offline-covered / 431 "
           "pie-only / 53 blocked (found %s)"
           % ((counts.get("offline-covered"), counts.get("pie-only"),
               counts.get("blocked")),))
@@ -16024,7 +16029,7 @@ def validate_qa_triage_classes():
     # triage file + generator.
     if os.path.exists(triage_doc):
         text = read_text(triage_doc)
-        for pin in ("567 QA cases", "53", "461",
+        for pin in ("567 QA cases", "83", "431",
                     "Kit/qa/qa-triage.json", "Kit/qa/gen_qa_triage.py",
                     "567, not 520"):
             check(pin in text,
@@ -16072,7 +16077,7 @@ def validate_offline_coverage_classes():
     ripple path, the game-mode finder), the TTS engine hook
     (queue, sanitise mirror, gate + rate, the synth delegate,
     the dialogue / conversation call sites, the game-mode
-    ownership), the triage counts (53 / 461 / 53), and the
+    ownership), the triage counts (83 / 431 / 53), and the
     sprint doc. The ticket is closed: no TODO (ECHO-CODE-47)
     may remain in Source, in Kit/qa/, or in the doc.
     """
@@ -16132,10 +16137,10 @@ def validate_offline_coverage_classes():
                   "offline-coverage: %s must name "
                   "save_offline.validate_save_offline (found %r)"
                   % (case_id, rec.get("validator_ref")))
-        check((triage.get("counts") or {}).get("offline-covered") == 53
-              and (triage.get("counts") or {}).get("pie-only") == 461
+        check((triage.get("counts") or {}).get("offline-covered") == 83
+              and (triage.get("counts") or {}).get("pie-only") == 431
               and (triage.get("counts") or {}).get("blocked") == 53,
-              "offline-coverage: triage counts must be 53 / 461 / "
+              "offline-coverage: triage counts must be 83 / 431 / "
               "53 (found %s)" % (triage.get("counts"),))
         check(by_id.get("R-06", {}).get("status") == "pie-only"
               and by_id.get("R-06", {}).get("pie_step") == "anchors",
@@ -16322,6 +16327,241 @@ def validate_offline_coverage_classes():
                   % os.path.basename(path))
 
 
+def validate_narration_offline_classes():
+    """ECHO-CODE-48: the NARRATION table mirror + the trials-deepening
+    offline tranche (Docs/cpp-narration-offline.md).
+
+    Checks the generated narration table field-for-field against
+    accessibility.py NARRATION (47 captions, every beat id real,
+    every caption byte-identical after the cpp_escape round-trip),
+    the TTS engine's EnqueueNarration (lookup, bracket strip,
+    same sanitise + gate), the cinematic director's
+    FindTTSEngine / EnqueueNarrationForSubtitle wiring at all
+    three subtitle-broadcast sites, the HUD's GetNarrationCaption
+    accessor, the trials_deepening_offline run live (30 cases,
+    0 errors), and the triage (30 TD cases offline-covered, counts
+    83 / 431 / 53, trials PIE step down to the 7 TR cases).
+    """
+    gen_path = os.path.join(REPO_ROOT, "Kit", "tools",
+                            "gen_narration_data.py")
+    narr_h = os.path.join(SOURCE_DIR, "Public", "EchoNarrationData.h")
+    narr_cpp = os.path.join(SOURCE_DIR, "Private", "EchoNarrationData.cpp")
+    check(os.path.exists(gen_path),
+          "narration-offline: missing Kit/tools/gen_narration_data.py")
+    check(os.path.exists(narr_h) and os.path.exists(narr_cpp),
+          "narration-offline: missing EchoNarrationData.h/.cpp")
+
+    # 1. The generated table, field-for-field against the Python
+    # directors (live import, not a pinned count). The C++ file
+    # carries one Out.Add per caption; unescape the cpp_escape
+    # output (\uXXXX, \\, \", \n, \t, \r) back to Python text.
+    try:
+        from echo_kit import accessibility
+        narration = accessibility.NARRATION
+    except Exception as exc:
+        check(False, "narration-offline: cannot import "
+              "echo_kit.accessibility: %s" % exc)
+        narration = {}
+    check(len(narration) == 47,
+          "narration-offline: accessibility.NARRATION has %d "
+          "captions, expected 47" % len(narration))
+    if os.path.exists(narr_cpp) and narration:
+        cpp_text = read_text(narr_cpp)
+        # The generator writes one block per caption (the rescue
+        # data shape): Spec.BeatId = FName(TEXT("..."));
+        # Spec.Caption = TEXT("..."); Out.Add(Spec);
+        pairs = re.findall(
+            r'Spec\.BeatId = FName\(TEXT\("([^"]*)"\)\);\s*'
+            r'Spec\.Caption = TEXT\("((?:[^"\\]|\\.)*)"\);',
+            cpp_text)
+        check(len(pairs) == 47,
+              "narration-offline: EchoNarrationData.cpp has %d "
+              "captions, expected 47" % len(pairs))
+
+        def _unescape(text):
+            def _one(match):
+                esc = match.group(1)
+                if esc.startswith("u"):
+                    return chr(int(esc[1:], 16))
+                return {"n": "\n", "t": "\t", "r": "\r",
+                        "\\": "\\", '"': '"'}.get(esc, esc)
+            return re.sub(r"\\(u[0-9a-fA-F]{4}|.)", _one, text)
+
+        cpp_captions = [(beat, _unescape(caption))
+                        for beat, caption in pairs]
+        check([b for b, _c in cpp_captions]
+              == list(narration.keys()),
+              "narration-offline: the C++ caption order must match "
+              "NARRATION order (first mismatch %s)"
+              % next(((b, k) for (b, _c), k in zip(
+                  cpp_captions, narration.keys()) if b != k),
+                  ("(none)",))[0])
+        for beat, caption in cpp_captions:
+            check(caption == narration.get(beat),
+                  "narration-offline: caption for %s differs from "
+                  "NARRATION (C++ %r, Python %r)"
+                  % (beat, caption, narration.get(beat)))
+        check(all(beat in narration for beat, _c in cpp_captions),
+              "narration-offline: every C++ caption beat must be "
+              "a real NARRATION beat")
+    if os.path.exists(narr_h):
+        h_text = read_text(narr_h)
+        for marker in ("struct FEchoNarrationCaption",
+                       "struct FEchoNarrationData",
+                       "GetCaptions()", "FindCaption(FName",
+                       "HasCaption(FName"):
+            check(marker in h_text,
+                  "narration-offline: EchoNarrationData.h must "
+                  "declare %s" % marker)
+
+    # 2. The TTS engine enqueues narration captions through the
+    # same sanitise + gate as every other line.
+    tts_h = os.path.join(SOURCE_DIR, "Public", "EchoTTSEngine.h")
+    tts_cpp = os.path.join(SOURCE_DIR, "Private", "EchoTTSEngine.cpp")
+    if os.path.exists(tts_h):
+        check("EnqueueNarration(FName" in read_text(tts_h),
+              "narration-offline: EchoTTSEngine.h must declare "
+              "EnqueueNarration")
+    if os.path.exists(tts_cpp):
+        tts_text = read_text(tts_cpp)
+        for marker in ("UEchoTTSEngine::EnqueueNarration",
+                       "FEchoNarrationData::FindCaption",
+                       'RemoveFromStart(TEXT("["))',
+                       'RemoveFromEnd(TEXT("]"))',
+                       "EnqueueLine("):
+            check(marker in tts_text,
+                  "narration-offline: EchoTTSEngine.cpp must "
+                  "contain %s" % marker)
+
+    # 3. The cinematic director enqueues the narration for every
+    # subtitle broadcast (Tick shot change, PlaySequence first
+    # shot, PlayReferencedSequence assigned beat — 3 call sites).
+    cine_h = os.path.join(SOURCE_DIR, "Public",
+                          "EchoCinematicDirector.h")
+    cine_cpp = os.path.join(SOURCE_DIR, "Private",
+                            "EchoCinematicDirector.cpp")
+    if os.path.exists(cine_h):
+        cine_h_text = read_text(cine_h)
+        check("FindTTSEngine() const" in cine_h_text,
+              "narration-offline: EchoCinematicDirector.h must "
+              "declare FindTTSEngine")
+        check("EnqueueNarrationForSubtitle(FName" in cine_h_text,
+              "narration-offline: EchoCinematicDirector.h must "
+              "declare EnqueueNarrationForSubtitle")
+    if os.path.exists(cine_cpp):
+        cine_text = read_text(cine_cpp)
+        check(cine_text.count("EnqueueNarrationForSubtitle(") >= 4,
+              "narration-offline: EchoCinematicDirector.cpp must "
+              "call EnqueueNarrationForSubtitle at 3 sites + its "
+              "definition (found %d occurrences)"
+              % cine_text.count("EnqueueNarrationForSubtitle("))
+        check("FindTTSEngine()" in cine_text
+              and "GetTTSEngine()" in cine_text,
+              "narration-offline: FindTTSEngine must resolve the "
+              "engine through the game mode's GetTTSEngine")
+
+    # 4. The HUD resolves a subtitle beat to its caption text.
+    hud_h = os.path.join(SOURCE_DIR, "Public", "EchoHUD.h")
+    hud_cpp = os.path.join(SOURCE_DIR, "Private", "EchoHUD.cpp")
+    if os.path.exists(hud_h):
+        check("GetNarrationCaption(FName" in read_text(hud_h),
+              "narration-offline: EchoHUD.h must declare "
+              "GetNarrationCaption")
+    if os.path.exists(hud_cpp):
+        hud_text = read_text(hud_cpp)
+        check("AEchoHUD::GetNarrationCaption" in hud_text,
+              "narration-offline: EchoHUD.cpp must define "
+              "GetNarrationCaption")
+        check("FEchoNarrationData::FindCaption" in hud_text,
+              "narration-offline: GetNarrationCaption must read "
+              "the generated table")
+
+    # 5. The trials-deepening tranche runs live, 0 errors.
+    try:
+        from echo_kit import trials_deepening_offline
+        errors = trials_deepening_offline.validate_trials_deepening_offline()
+    except Exception as exc:
+        check(False, "narration-offline: trials_deepening_offline "
+              "raised %s" % exc)
+        errors = ["(validator raised)"]
+    check(errors == [],
+          "narration-offline: trials_deepening_offline must pass "
+          "with 0 errors (found %d: %s)"
+          % (len(errors), errors[:3]))
+
+    # 6. The triage: all 30 TD cases offline-covered with this
+    # validator, counts 83 / 431 / 53, trials PIE step down to
+    # the 7 TR cases.
+    triage_path = os.path.join(REPO_ROOT, "Kit", "qa",
+                               "qa-triage.json")
+    if os.path.exists(triage_path):
+        triage = json.loads(read_text(triage_path))
+        by_id = {c.get("id"): c for c in triage.get("cases", [])
+                 if isinstance(c, dict)}
+        for deepening in ("TD2", "TD3", "TD4", "TD5", "TD6"):
+            for n in range(1, 7):
+                case_id = "%s-%02d" % (deepening, n)
+                rec = by_id.get(case_id) or {}
+                check(rec.get("status") == "offline-covered",
+                      "narration-offline: %s must be "
+                      "offline-covered in the triage (found %r)"
+                      % (case_id, rec.get("status")))
+                check(rec.get("validator_ref")
+                      == "trials_deepening_offline."
+                         "validate_trials_deepening_offline",
+                      "narration-offline: %s must name "
+                      "trials_deepening_offline."
+                      "validate_trials_deepening_offline (found %r)"
+                      % (case_id, rec.get("validator_ref")))
+        check((triage.get("counts") or {}).get("offline-covered") == 83
+              and (triage.get("counts") or {}).get("pie-only") == 431
+              and (triage.get("counts") or {}).get("blocked") == 53,
+              "narration-offline: triage counts must be 83 / 431 "
+              "/ 53 (found %s)" % (triage.get("counts"),))
+        trials_step = (triage.get("steps") or {}).get("trials") or {}
+        check(trials_step.get("count") == 7,
+              "narration-offline: trials PIE step must hold 7 "
+              "cases (found %r)" % trials_step.get("count"))
+        check(sorted(trials_step.get("cases", []))
+              == ["TR-0%d" % n for n in range(1, 8)],
+              "narration-offline: trials PIE step must be TR-01..07 "
+              "only (found %s)" % sorted(trials_step.get("cases", [])))
+
+    # 7. The sprint doc names the tranche, the counts, and the
+    # asset / blocked lists from the task.
+    doc_path = os.path.join(REPO_ROOT, "Docs",
+                            "cpp-narration-offline.md")
+    check(os.path.exists(doc_path),
+          "narration-offline: missing Docs/cpp-narration-offline.md")
+    if os.path.exists(doc_path):
+        doc = read_text(doc_path)
+        for pin in ("47", "83", "431", "trials_deepening_offline",
+                    "M_SightOutline", "P_Smoke", "NS_Smoke",
+                    "M_EnemyFall", "MRQ", "LevelSequence",
+                    "SoundMix", "BP_Convoy", ".ogg",
+                    "weapon Blueprints 21", "NPC Blueprints 9",
+                    "UMG widgets 9", "VO recordings 9"):
+            check(pin in doc,
+                  "narration-offline: Docs/cpp-narration-offline.md "
+                  "must pin %r" % pin)
+
+    # The ticket is closed: no TODO (ECHO-CODE-48) may remain
+    # in Source, in Kit/qa/, or in the doc.
+    for root, _dirs, files in os.walk(SOURCE_DIR):
+        for name in files:
+            if name.endswith((".h", ".cpp", ".cs")):
+                path = os.path.join(root, name)
+                if os.path.exists(path):
+                    check("TODO (ECHO-CODE-48)" not in read_text(path),
+                          "%s must not still carry TODO (ECHO-CODE-48)"
+                          % name)
+    for path in (gen_path, doc_path):
+        if os.path.exists(path):
+            check("TODO (ECHO-CODE-48)" not in read_text(path),
+                  "%s must not still carry TODO (ECHO-CODE-48)"
+                  % os.path.basename(path))
+
+
 def main():
     validate_uproject()
     validate_targets()
@@ -16374,6 +16614,7 @@ def main():
     validate_packaging_stages_classes()
     validate_qa_triage_classes()
     validate_offline_coverage_classes()
+    validate_narration_offline_classes()
     validate_banned_patterns()
     if ERRORS:
         print("cpp_validate: FAILED (%d error(s))" % len(ERRORS))

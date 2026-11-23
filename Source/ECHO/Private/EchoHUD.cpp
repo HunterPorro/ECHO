@@ -23,6 +23,7 @@
 #include "EchoInteractionComponent.h"
 #include "EchoQuestDirector.h"
 #include "EchoQuestJournal.h"
+#include "EchoNarrationData.h"
 #include "EchoHistoricDirector.h"
 #include "EchoTrialsDirector.h"
 #include "EchoSaveGame.h"
@@ -603,6 +604,12 @@ FName AEchoHUD::GetCurrentCinematicId() const
 FName AEchoHUD::GetCurrentSubtitleBeat() const
 {
 	return LastSubtitleBeat;
+}
+
+FString AEchoHUD::GetNarrationCaption(FName BeatId)
+{
+	const FString* Caption = FEchoNarrationData::FindCaption(BeatId);
+	return Caption ? *Caption : FString();
 }
 
 FName AEchoHUD::GetSubtitleFocusActor() const
