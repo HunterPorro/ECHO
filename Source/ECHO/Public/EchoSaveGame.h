@@ -1,0 +1,143 @@
+// C++ save for ECHO (Unreal 5.8).
+//
+// Mirrors save system v6 in game_state.py: named slots, playtime,
+// quest flags, trial/anchor progress, ending lenses earned, hub
+// economy scrip, and the human-readable slot label. The Python save
+// is JSON in the Saved dir; the C++ save is a USaveGame written with
+// UGameplayStatics::SaveGameToSlot. They describe the SAME campaign —
+// the field names and slot names are kept identical on purpose so a
+// future sprint can write a converter, but there is no converter yet
+// (see Docs/cpp-module.md): a Python JSON save does not load into
+// this class, and a C++ slot does not load into the Python directors.
+//
+// Slot contract (game_state.py SAVE_SLOTS / SLOT_FILENAMES):
+//   slot_1, slot_2, slot_3 — manual slots
+//   autosave — autosave slot
+//   quick — quick-save slot (never overwrites a manual slot)
+// The C++ slot name IS the Unreal slot name; the game mode passes it
+// straight to SaveGameToSlot / LoadGameFromSlot.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/SaveGame.h"
+#include "EchoTimelineTypes.h"
+#include "EchoSaveGame.generated.h"
+
+UCLASS(BlueprintType)
+class ECHO_API UEchoSaveGame : public USaveGame
+{
+	GENERATED_BODY()
+
+public:
+	UEchoSaveGame();
+
+	// Save format version. Matches game_state.py SAVE_VERSION (6).
+	// A save with a HIGHER version than this build is refused by the
+	// game mode (tolerant-load rule from the Python: never crash, just
+	// say so); a lower version loads with defaults for missing fields.
+	static const int32 SaveVersion = 6;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ECHO|Save")
+	int32 SaveFileVersion = SaveVersion;
+
+	// Which slot this save lives in: "slot_1", "slot_2", "slot_3",
+	// "autosave", or "quick".
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	FString SlotName;
+
+	// Human-readable label shown on the menu (chapter + state +
+	// playtime), built by BuildSlotLabel().
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	FString SlotLabel;
+
+	// Current story chapter ("P", "1" .. "19", "E", plus "6b", "T4"...).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	FName CurrentChapter = TEXT("P");
+
+	// Current world state (S0 .. S5).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	ETimelineState TimelineState = ETimelineState::S0;
+
+	// Beat ids finished, across all directors ("P01", "B09", ...).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TSet<FName> CompletedBeats;
+
+	// Dialogue picks: beat id -> tone tag.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TMap<FName, FName> Choices;
+
+	// Completed quest ids.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TSet<FName> QuestsDone;
+
+	// Micro-ripple flags ("warned_shopkeeper", ...).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TSet<FName> Flags;
+
+	// The "Erased" log: (quest, from state, to state).
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TArray<FEchoErasedEntry> ErasedLog;
+
+	// Headache meter, 0..100. Shared by Timeline Sight and time travel.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	float Headache = 0.0f;
+
+	// Playtime in seconds, all sessions on this save. 0 means unknown.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	float PlaytimeSeconds = 0.0f;
+
+	// Dialogue picks, in order.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TArray<FDialoguePick> DialogueLog;
+
+	// New Game+ (epilogue.py): keeps found flags and chapters reached
+	// in earlier cycles, replays from the prologue.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	bool bNewGamePlus = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	int32 NewGamePlusCycles = 0;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TSet<FName> NewGamePlusChapters;
+
+	// Ending lenses earned (e.g. "the_witness", "the_uncounted").
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TSet<FName> EndingLensesEarned;
+
+	// Trial progress: trial id ("T1" .. "T7") -> beats completed.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TMap<FName, int32> TrialProgress;
+
+	// Anchor progress: anchor id ("A2" .. "A4") -> beats completed.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	TMap<FName, int32> AnchorProgress;
+
+	// FAR scrip (hub_economy.py): paper chits the safe house honours.
+	// Earned only from hub quests; spent on recovery items and
+	// safe-house upgrades. Never negative.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ECHO|Save")
+	int32 Scrip = 0;
+
+	// Add headache, clamped 0..100 (game_state.py add_headache).
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void AddHeadache(float Amount);
+
+	// Add playtime; negative input is ignored, total never goes back.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void AddPlaytime(float Seconds);
+
+	// "Ch. 12 — S3 Martial Law — 1h 23m" style label for the menu.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	FString BuildSlotLabel() const;
+
+	// True when the current chapter is at or past the target chapter
+	// (game_state.py chapter_reached).
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "ECHO|Save")
+	bool HasReachedChapter(FName Chapter) const;
+
+	// Record a finished beat and, when given, the dialogue pick made.
+	UFUNCTION(BlueprintCallable, Category = "ECHO|Save")
+	void MarkBeatComplete(FName BeatId, FName ChoiceTag = NAME_None);
+};

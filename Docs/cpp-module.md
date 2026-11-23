@@ -1,0 +1,191 @@
+# ECHO C++ Module — Code Sprint 1 (Nov 22, 2026)
+
+The first real C++ in the project. Everything before this sprint was
+Python directors (data + scripting) driving the stock Third Person
+template Blueprint. This module is the start of the code track Hunter
+asked for on Nov 22, 2026: "in terms of code not scripting want more
+coding."
+
+**Status: written and validator-checked, NOT compiled.** There is no
+Unreal toolchain on the VM that wrote this, so nothing here has been
+through UBT/UHT. The first compile happens on Hunter's laptop — see
+"First compile" below, and "Lines to check first" for the exact lines
+the author is least sure about.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `Source/ECHO/ECHO.Build.cs` | Module build rules; deps: Core, CoreUObject, Engine, InputCore, EnhancedInput, GameplayTasks, AIModule, UMG |
+| `Source/ECHO.Target.cs` | Game target, adds the ECHO module |
+| `Source/ECHOEditor.Target.cs` | Editor target, adds the ECHO module |
+| `Source/ECHO/Public/ECHO.h` + `Private/ECHO.cpp` | Module declaration + `IMPLEMENT_MODULE(FEchoModule, ECHO)` |
+| `Source/ECHO/Public/EchoTimelineTypes.h` + `Private/EchoTimelineTypes.cpp` | Shared types: `ETimelineState` (S0–S5), `FEchoErasedEntry`, `FDialoguePick`, `FEchoChapterEntry`, and `FEchoTimelineData` (state order, chapter map, erased quests, chapter gates) — the C++ mirror of `timeline.py` + `game_state.py` |
+| `Source/ECHO/Public/EchoCharacter.h` + `Private/EchoCharacter.cpp` | `AEchoCharacter` — movement, stamina sprint, crouch, mantle detection, Enhanced Input, camera boom, interaction component |
+| `Source/ECHO/Public/EchoInteractableInterface.h` + `Private/EchoInteractableInterface.cpp` | `IEchoInteractable` — `GetInteractionPrompt`, `Interact`, `CanInteract` (BlueprintNativeEvent) |
+| `Source/ECHO/Public/EchoInteractionComponent.h` + `Private/EchoInteractionComponent.cpp` | `UEchoInteractionComponent` — nearest-interactable scan, focus, prompt, `TryInteract` |
+| `Source/ECHO/Public/EchoGameMode.h` + `Private/EchoGameMode.cpp` | `AEchoGameMode` — session, save slots, chapter/timeline state, playtime |
+| `Source/ECHO/Public/EchoSaveGame.h` + `Private/EchoSaveGame.cpp` | `UEchoSaveGame` — save v6 fields (slots, playtime, beats, choices, quests, flags, erased log, headache, NG+, lenses, trials/anchors, scrip) |
+| `Source/ECHO/Public/TimeTravelManager.h` + `Private/TimeTravelManager.cpp` | `ATimeTravelManager` — shift validation, ripple recording, headache, `OnTimelineShifted` |
+| `Content/Python/echo_kit/cpp_validate.py` | Validator for this module (no Unreal needed) |
+
+## What each class owns
+
+### AEchoCharacter (replaces the template Blueprint for movement)
+- Walk 300 / sprint 600 / crouch 150 cm/s; stamina 100, drains 20/s
+  sprinting, regens 30/s otherwise. Sprint needs stamina, motion,
+  and not crouched. Speed follows crouch state on the next tick.
+- Camera boom (400 cm) + follow camera, `bOrientRotationToMovement`.
+- Enhanced Input: Move / Look / Sprint / Crouch / Interact / Mantle
+  actions are editable properties — the IA assets are made in the
+  editor (see "First compile"), and every binding is null-guarded, so
+  an unassigned action does nothing instead of crashing.
+- `TryMantle()` is DETECTION ONLY: forward trace at chest height,
+  down trace to the ledge top, capsule overlap to check standing
+  room. Max mantle height 130 cm. It returns whether a ledge is
+  mantleable; it does not move the character.
+  TODO (ECHO-CODE-2): full mantle — root-motion vault + capsule move.
+
+### UEchoInteractionComponent
+- Sphere-overlaps every 0.15 s, keeps the nearest actor that
+  implements `IEchoInteractable` and reports `CanInteract() == true`.
+- Broadcasts focus changes for the HUD prompt; `TryInteract()` calls
+  `Interact()` and re-scans immediately.
+
+### AEchoGameMode
+- `BeginPlay` tries the default slot (`slot_1`); nothing there means
+  a fresh game. Never crashes on a bad save.
+- Slots: `slot_1`, `slot_2`, `slot_3`, `autosave`, `quick` — the
+  quick slot is separate, so a quick-save never overwrites a manual
+  slot. A save NEWER than version 6 is refused (logged, fresh game).
+- Playtime accrues every tick while a save is loaded.
+- `ApplyTimelineState` is called by the time-travel manager only;
+  direct calls from elsewhere are a bug.
+
+### UEchoSaveGame (save v6)
+- Same fields as `game_state.py`: chapter, timeline state, completed
+  beats, choices, quests done, flags, erased log, headache (0–100),
+  playtime, dialogue log, NG+ fields, ending lenses, trial/anchor
+  progress maps, FAR scrip.
+- `BuildSlotLabel()` mirrors the Python slot label (chapter + state
+  + playtime). `MarkBeatComplete`, `AddHeadache` (clamped),
+  `AddPlaytime` (never goes backwards) mirror the Python methods.
+- **No converter exists yet.** A Python JSON save does not load into
+  this class and a C++ slot does not load into the Python directors.
+  They describe the same campaign with the same field/slot names on
+  purpose, so a converter is writable — that is a later sprint.
+
+### ATimeTravelManager
+- `CanShiftTo` validates: known state, forward in the story order,
+  chapter gate met (S1→6b, S1a→6c, S1b→7, S2→8, S2a→T5, S3→12,
+  S3a→14, S4→16, S5→17 — S5 is gated on ch. 17, the J17.4 portal
+  jump, not the ch. 18 landing).
+- `RequestTimelineShift` records erased quests on the save's Erased
+  log (S1b/S2 erase `Q_FAR_POSTERS`; S2a adds `Q_LAB_COURIER`; S3
+  adds `Q_LAB_MEDIC`; S4 adds `Q_LAB_POWER`), adds 10 headache,
+  applies the state, fires `OnTimelineShifted`. Level code listens
+  there to swap actor groups per state.
+- Beat-level gates ("Trial 1 complete") are NOT wired yet — the
+  chapter gate is the C++ mirror at chapter granularity.
+  TODO (ECHO-CODE-3): beat-level gate from `CompletedBeats`.
+
+## First compile (Hunter's laptop)
+
+1. Pull the repo (this commit is local-only on the VM until the next
+   bundle/push — it is NOT in the bundle-70 parts).
+2. Open `ECHO.uproject` in Unreal Engine 5.8. It will offer to
+   generate the Visual Studio / Rider project — say yes.
+3. Build the `ECHOEditor` target (Development Editor). Fix whatever
+   UBT/UHT reports, starting with "Lines to check first" below.
+4. In the editor, create the Enhanced Input assets the character
+   expects (one `Input Mapping Context` + six `Input Actions`:
+   Move (Vector2D), Look (Vector2D), Sprint, Crouch, Interact,
+   Mantle), and assign them on a Blueprint child of `AEchoCharacter`
+   (or directly on the class defaults). Suggested bindings: Move
+   WASD, Look mouse, Sprint Shift, Crouch C, Interact E, Mantle
+   Space — but Space is also Jump; pick what feels right and note it.
+5. In `Config/DefaultEngine.ini`, switch the default game mode ONLY
+   after step 3 compiles and the character moves in PIE:
+   `GlobalDefaultGameMode=/Script/ECHO.EchoGameMode` (currently the
+   stock `BP_ThirdPersonGameMode`). Do not switch it before the first
+   successful compile — the template Blueprint is the fallback until
+   then.
+6. Run the validator: `python3 Content/Python/echo_kit/cpp_validate.py`
+   (no Unreal needed; checks module registration, header/.cpp pairs,
+   TODO ticket format, banned patterns).
+
+## Lines to check first
+
+These are the lines the author is least sure will compile as written
+in UE 5.8 (no toolchain here to verify). Check them before anything
+else if the first build fails:
+
+1. `Source/ECHO.Target.cs` / `Source/ECHOEditor.Target.cs` —
+   `BuildSettingsVersion.Latest` and `EngineIncludeOrderVersion.Latest`.
+   `Latest` exists for both in 5.8 as far as the author knows; if UBT
+   rejects it, pin the concrete version (e.g. `BuildSettingsVersion.V5`).
+2. `Source/ECHO/Public/EchoTimelineTypes.h` — `UENUM` values `S1a`,
+   `S1b`, `S2a`, `S3a` as enum member names. Legal C++ identifiers;
+   UHT should accept them, but confirm no name-mangling surprise.
+3. `Source/ECHO/Private/EchoInteractionComponent.cpp` —
+   `World->OverlapMultiByObjectType(Overlaps, Location, FQuat::Identity,
+   FCollisionObjectQueryParams::AllObjects, Sphere)`. Parameter order
+   (results, pos, quat, object params, shape) — verify against
+   `World.h` in 5.8; the `FCollisionObjectQueryParams::AllObjects`
+   static is the part most likely to be spelled differently.
+4. `Source/ECHO/Public/EchoSaveGame.h` — `TSet<FName>` and
+   `TMap<FName, int32>` as `UPROPERTY` members. TSet/TMap properties
+   are supported, but confirm the generated code accepts `TSet<FName>`
+   (if not, swap to `TArray<FName>` with uniqueness enforced in code).
+5. `Source/ECHO/Public/EchoCharacter.cpp` — `ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())`.
+   The standard 5.x pattern; verify the `ULocalPlayer` include resolves
+   (it comes via `EnhancedInputSubsystems.h`).
+6. `Source/ECHO/Public/EchoCharacter.h` — `TObjectPtr<UInputAction>`
+   / `TObjectPtr<UInputMappingContext>` as `EditDefaultsOnly`
+   properties. Fine in 5.8, but confirm the `InputAction.h` /
+   `InputMappingContext.h` includes are enough (they are included in
+   the .cpp, not the header — forward declarations are used in the
+   header, which is the usual pattern).
+7. `Source/ECHO/Private/EchoGameMode.cpp` —
+   `UGameplayStatics::CreateSaveGameObject(UEchoSaveGame::StaticClass())`.
+   Standard; verify the cast compiles with the `USaveGame` return type.
+8. `Source/ECHO/Public/TimeTravelManager.h` — `UENUM` declared inside
+   the `UCLASS` body (`ETimelineShiftResult` nested in
+   `ATimeTravelManager`). Nested UENUMs are allowed, but confirm UHT
+   generates the enum header path the .cpp expects (it includes only
+   the class header, which is correct for nested enums).
+9. `Source/ECHO/Private/EchoTimelineTypes.cpp` — the chapter map is
+   built with a braced initializer list of `{ key, { map, state } }`
+   pairs into a `static const TMap<FName, FEchoChapterEntry>`.
+   `FEchoChapterEntry` is a USTRUCT with `GENERATED_BODY()` and
+   default member initializers; it should still aggregate-initialize,
+   but if UHT rejects it, switch the map to a function that inserts
+   entries one by one with `Add()`.
+
+## What is NOT in C++ yet
+
+- Combat (encounters, weapons, fairness) — still Python directors.
+- AI patrols / NPC behaviour — still Python directors (`npc_ai.py`).
+- Cinematics / set pieces / camera rails — still Python directors.
+- Menus / UMG save-slot screens — still Python (`menus.py`).
+- Timeline Sight (hold-breath input), noise propagation, cover/lean.
+- The Python JSON save <-> C++ USaveGame converter.
+- The full mantle vault (detection only in this sprint).
+
+## Open decisions (unchanged by this sprint)
+
+T1_LOOK stays "night". Design-doc Q1–Q10, Miami High name,
+save-Ava/Isabella branching, and ending-lens gating are still
+Hunter's calls. No 1939 Germany content. No fixed point is touched
+by any C++ here — the time-travel manager refuses shifts whose
+chapter gate is not met, and never rewrites a fixed point.
+
+## Ticket list (TODOs in the code)
+
+- ECHO-CODE-1: (reserved) — first-compile checklist in this doc.
+- ECHO-CODE-2: full mantle — root-motion vault montage + capsule
+  move onto the ledge (`AEchoCharacter::TryMantle`).
+- ECHO-CODE-3: beat-level time-travel gate from `CompletedBeats`
+  (`ATimeTravelManager::CanShiftTo`).
+- ECHO-CODE-4: (next sprint candidate) Python JSON save <-> C++
+  USaveGame converter.
