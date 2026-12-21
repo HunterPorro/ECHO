@@ -2,7 +2,6 @@
 They prove the Python logic (fitting maths, which slots and props get swapped, the stage wiring);
 only the editor log can prove the Unreal API calls themselves."""
 import json
-import math
 import os
 import shutil
 import sys

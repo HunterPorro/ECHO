@@ -41,7 +41,7 @@ INFO = {"textures": 0, "hdris": 0, "meshes": 0, "sounds": 0, "mx": 0, "slots_swa
         "ism_props": 0, "skylights": 0, "ambience": 0, "maps": []}
 
 BASIC_SHAPES = ("/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Sphere")
-ROLE_ORDER = ("diffuse", "normal_dx", "normal_gl", "rough", "ao")
+ROLE_ORDER = ("diffuse", "normal_dx", "normal_gl", "rough", "ao", "arm")   # arm = AO / rough / metal packed in R/G/B
 
 
 # =========================================================================== lock + paths
@@ -310,8 +310,12 @@ def _blend3(m, s, w, x, y, out=""):
     return M._add(m, M._add(m, a, b, x + 280, y + 50), c, x + 420, y + 100)
 
 
-def _red(m, s, x, y):
-    return M._mask(m, s, "r", x, y)
+def _chan(m, s, mask_rgb, x, y):
+    """One channel of a mask texture, picked by a vector parameter: (1,0,0) = R ... (0,1,0) = G (ARM roughness)."""
+    d = M._expr(m, "MaterialExpressionDotProduct", x, y)
+    M._link(M._mask_rgb(m, s, x - 120, y), "", d, "A")
+    M._link(mask_rgb, "", d, "B")
+    return d
 
 
 def build_master(ripple=False):
@@ -401,16 +405,18 @@ def build_master(ripple=False):
     # --- roughness + AO (mask textures, R channel); scalar fallbacks when a scan has neither
     rough_s = M._sparam(m, "Roughness", 0.5, X + 2600, 600)
     if "mask" in d:
+        rmask = M._mask_rgb(m, M._vparam(m, "RoughnessMask", (1, 0, 0), X + 1100, 700), X + 1250, 700)
+        aomask = M._mask_rgb(m, M._vparam(m, "AOMask", (1, 0, 0), X + 1100, 1700), X + 1250, 1700)
         rs = _triplanar(m, "RoughnessTex", d["mask"], "SAMPLERTYPE_MASKS", uv3, w, uvm, X + 1300, 800)
-        r_tex = _switch(m, "UseMeshUVs", _red(m, rs[3], X + 1600, 1460),
-                        _blend3(m, [_red(m, s, X + 1450, 800 + i * 220) for i, s in enumerate(rs[:3])], w,
+        r_tex = _switch(m, "UseMeshUVs", _chan(m, rs[3], rmask, X + 1600, 1460),
+                        _blend3(m, [_chan(m, s, rmask, X + 1450, 800 + i * 220) for i, s in enumerate(rs[:3])], w,
                                 X + 1600, 800), X + 2100, 900)
         r_tex = M._add(m, M._mul(m, r_tex, M._sparam(m, "RoughnessScale", 1.0, X + 2100, 1050), X + 2250, 950),
                        M._sparam(m, "RoughnessOffset", 0.0, X + 2250, 1100), X + 2400, 1000)
         rough = M._lerp(m, rough_s, r_tex, M._sparam(m, "RoughnessTexAmount", 1.0, X + 2600, 750), X + 2800, 800)
         aos = _triplanar(m, "AOTex", d["mask"], "SAMPLERTYPE_MASKS", uv3, w, uvm, X + 1300, 1800)
-        ao_tex = _switch(m, "UseMeshUVs", _red(m, aos[3], X + 1600, 2460),
-                         _blend3(m, [_red(m, s, X + 1450, 1800 + i * 220) for i, s in enumerate(aos[:3])], w,
+        ao_tex = _switch(m, "UseMeshUVs", _chan(m, aos[3], aomask, X + 1600, 2460),
+                         _blend3(m, [_chan(m, s, aomask, X + 1450, 1800 + i * 220) for i, s in enumerate(aos[:3])], w,
                                  X + 1600, 1800), X + 2100, 1900)
         ao = M._lerp(m, M._const(m, 1.0, X + 2400, 1850), ao_tex, M._sparam(m, "AOAmount", 1.0, X + 2400, 2000),
                      X + 2600, 1900)
@@ -494,15 +500,23 @@ def _set_textures(mi, files):
     n = files.get("normal_dx") or files.get("normal_gl")
     if n in TEX:
         tx["NormalTex"] = TEX[n]
+    masks = {}
+    arm = TEX.get(files.get("arm"))
     if files.get("rough") in TEX:
         tx["RoughnessTex"] = TEX[files["rough"]]
+    elif arm is not None:                          # packed ARM: roughness lives in G
+        tx["RoughnessTex"], masks["RoughnessMask"] = arm, (0, 1, 0)
     if files.get("ao") in TEX:
         tx["AOTex"] = TEX[files["ao"]]
+    elif arm is not None:                          # ... and ambient occlusion in R
+        tx["AOTex"], masks["AOMask"] = arm, (1, 0, 0)
     for k, t in tx.items():
         try:
             MEL.set_material_instance_texture_parameter_value(mi, k, t)
         except Exception as exc:
             warn("%s.%s: %s" % (mi.get_name(), k, exc))
+    for k, v in masks.items():
+        MEL.set_material_instance_vector_parameter_value(mi, k, LC(*v))
     return tx
 
 
@@ -627,7 +641,7 @@ def _build_prop_materials(lock, cat, ms):
             mats = []
             for sname in slots:
                 g = group_for(sname)
-                tag = "S%+d" % int(side) if side is not None else "Std"
+                tag = {-1: "StateA", 1: "StateB"}.get(int(round(side)), "Base") if side is not None else "Std"
                 nm = _asset_name("MXP_%s_%s_" % (slot, tag), g)
                 sc = {"TintAmount": 0.0, "UVTiling": 1.0, "Specular": 0.5}
                 if side is not None:
@@ -762,6 +776,11 @@ def _skylight(world_actors, level_key):
                 continue
             try:
                 kc = a.get_component_by_class(unreal.SkyLightComponent)
+                try:
+                    if kc.get_editor_property("cubemap") == CUBES[slot]:
+                        continue                 # already applied (re-run without a rebuild): don't re-scale
+                except Exception:
+                    pass
                 st = enum("SkyLightSourceType", "SLS_SPECIFIED_CUBEMAP")
                 set_prop(kc, "real_time_capture", False, quiet=True)
                 if st is not None:

@@ -24,7 +24,6 @@ Uses only the Python standard library, so Unreal's bundled interpreter runs it t
 """
 import argparse
 import hashlib
-import io
 import json
 import math
 import os
