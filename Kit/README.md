@@ -85,6 +85,7 @@ ECHO/                         (repo root = the Unreal project)
                               + ripple_materials, riverside, ripple            (Timeline Ripple tech demo)
                               + trial1_*                                      (Trial 1 vertical slice)
                               + chapter1, ch1_*                               (Chapter 1, the lake house)
+                              + ch2_garage, ch2_*                             (Chapter 2, the garage board)
                               + real_assets                                   (scanned assets: the AAA pass)
                               + prologue_beats, prologue_runtime              (the gala, playable)
   Docs/                       design doc, Trial 1 plan
@@ -277,7 +278,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
   5. **C05 Along the Wall:** reach the front door, out of their light.
   6. **C06 The Heel:** Robber 2 grabs her out of the coat closet. Hold to fight back.
   7. **C07 She Saw Us:** run. The loss is scripted: fade, one shot, the chapter card.
-  8. **C08 Eleven O'Clock:** Chapter 2 opens in the same house. The fade lifts on Rivers at the limo door, the front door open, her shoe beside it. Walking into the foyer fades to black for good; the lines never show her. It ends on the "CHAPTER 2 - RAIN" card. `CH1_PLAY_HOMECOMING = False` stops at the Chapter 1 card.
+  8. **C08 Eleven O'Clock:** Chapter 2 opens in the same house. The fade lifts on Rivers at the limo door, the front door open, her shoe beside it. Walking into the foyer fades to black for good; the lines never show her. It ends on the "CHAPTER 2 - RAIN" card and opens the garage (below) if it's built. `CH1_PLAY_HOMECOMING = False` stops at the Chapter 1 card.
 - **Stealth rules** (`ch1_runtime.py`, tuned in settings.py `CH1_*`):
   - A robber sees you inside his torch cone and range, in his own room or one open to it.
   - Hiding places: the pantry, behind the island, behind the sofa, the coat closet. Keep still inside one.
@@ -289,6 +290,28 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
 - **Offline checks.** `python3 tools/mock_run.py ch1` and `python3 tools/route_check_ch1.py`. The second walks a capsule along the critical path (drive, steps, kitchen, pantry, foyer), walks every robber patrol against the walls and furniture, checks each hiding place has room for her and that no camera sits inside the house. It also drives the
   ride: all four wheels stay on asphalt, the limo misses the house, steps and bollards and parks where the level
   builds it, the back-seat camera stays in the car and no other ride camera sits inside the roadside dressing.
+
+## Chapter 2 "Rain" (the garage investigation board)
+
+A fifth map: `/Game/ECHO/Maps/L_Ch2_Garage`. Rivers' garage three weeks later, rain on the roll-up door,
+his car under a work light, the TV on the workbench and the investigation board on the east wall: three CCTV
+stills, the van, the crown tattoo and a map of Riverside, as cards you can read.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch2
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2   # then Play
+```
+
+1. **The board:** walk up to it.
+2. **Links:** three questions, each answered with the card that fits (press **1**, **2** or **3**). A wrong card
+   "doesn't fit" and the question stays. Each right answer pins a red string between two cards.
+3. **The news:** the TV comes on and the CCTV airs, then his algorithm runs the clues and finds one address in
+   Riverside. The chapter ends.
+
+Everything on the board is new for play (the script has the board, the CCTV on the news and the algorithm);
+the clues are data in `ch2_beats.py`, so they're easy to rewrite. The funeral and the friend's conversation
+from the design doc's chapter 2 aren't built yet. From the console: `import echo_kit.ch2_runtime as D; D.pick(1); D.skip()`.
+The level reuses the chapter 1 materials, so the scan pass upgrades it too.
 
 ## Real-world assets: the AAA pass
 

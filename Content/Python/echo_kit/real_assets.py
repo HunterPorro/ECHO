@@ -914,7 +914,8 @@ def apply_current(level_key=""):
     return n_slots + n_props
 
 
-LEVELS = (("gala", "MAP_PATH"), ("ripple", "RIPPLE_MAP_PATH"), ("trial1", "T1_MAP_PATH"), ("ch1", "CH1_MAP_PATH"))
+LEVELS = (("gala", "MAP_PATH"), ("ripple", "RIPPLE_MAP_PATH"), ("trial1", "T1_MAP_PATH"), ("ch1", "CH1_MAP_PATH"),
+          ("ch2", "CH2_MAP_PATH"))
 
 
 def apply_all():

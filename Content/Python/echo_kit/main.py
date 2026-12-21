@@ -23,6 +23,8 @@
     ch1_sequence      - LS_Ch1_Arrival (17 s establishing cinematic, lightning keyed)
                         + LS_Ch1_Ride (33 s, the limo along Lakeshore Drive; plays first in PIE)
     ch1_render        - MRQ_Ch1_1080p_* and MRQ_Ch1Ride_1080p_* (Draft / Final / PathTraced) presets
+    ch2               - = ch2_level
+    ch2_level         - L_Ch2_Garage (Rivers' garage, the investigation board, the TV; reuses MIC1_*)
   Real assets (CC0 scans from Kit/tools/fetch_assets.py; never part of 'all'):
     real              - = real_import,real_apply
     real_import       - textures / HDRIs / scanned props from <Project>/RawAssets into /Game/ECHO/Real,
@@ -86,6 +88,8 @@ def run(stages=None, quit_editor=None):
         want |= {"trial1_materials", "trial1_level", "trial1_sequence", "trial1_render"}
     if "ch1" in want:
         want |= {"ch1_materials", "ch1_level", "ch1_sequence", "ch1_render"}
+    if "ch2" in want:
+        want |= {"ch2_level"}
     if "real" in want:
         want |= {"real_import", "real_apply"}
     if quit_editor is None:
@@ -219,6 +223,19 @@ def run(stages=None, quit_editor=None):
                 render.build_presets("ch1ride")
                 U.log("command-line render: " + render.command_line(target="ch1"))
                 U.log("command-line render (the ride): " + render.command_line(target="ch1ride"))
+
+    # ---------------------------------------------------------------- Chapter 2: Rain (the garage board)
+    if "ch2_level" in want:
+        from . import ch1_materials, ch2_garage
+        if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MIC1_Shoe_Red"):
+            if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/Masters/M_ECHO_Surface") or \
+                    not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MI_Tower_A"):
+                with U.step("gala materials (chapter 2 reuses the masters)"):
+                    materials.build_all()
+            with U.step("chapter 1 materials (the garage reuses them)"):
+                ch1_materials.build_all()
+        ch2_garage.build()
+        _real_auto("ch2", want)
 
     # ---------------------------------------------------------------- real-world scanned assets
     if want & {"real_import", "real_apply"}:

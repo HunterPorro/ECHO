@@ -546,5 +546,19 @@ CH1_LIGHTNING_EVERY = (9.0, 22.0)               # seconds between flashes (rando
 CH1_THUNDER_DELAY = (0.8, 3.2)
 CH1_END_FADE = 2.0                              # C07: seconds to black before the shot
 CH1_PLAY_HOMECOMING = True                      # after the chapter card, Chapter 2 opens here: Rivers comes home
+CH1_OPEN_CH2 = True                             # after the homecoming, open the garage (L_Ch2_Garage) if built
 CH1_HOMECOMING_DELAY = 7.0                      # seconds of the chapter card before it fades up on Rivers
 CH1_ISABELLA_MESH = True                        # dress the PIE pawn as Isabella (Quinn + the red gown)
+
+
+# =====================================================================================
+# CHAPTER 2 - 'Rain': the garage investigation board (ch2_garage.py, ch2_runtime.py; data in ch2_beats.py)
+# =====================================================================================
+CH2_MAP_NAME = "L_Ch2_Garage"
+CH2_MAP_PATH = MAP_DIR + "/" + CH2_MAP_NAME
+CH2_DIRECTOR_AUTOSTART = True                   # init_unreal.py arms it (env ECHO_CH2_DIRECTOR=0 to turn off)
+CH2_TUBE_CD = 900.0                             # the one working fluorescent tube
+CH2_WORK_CD = 2400.0                            # the work light over his car
+CH2_BOARD_CD = 1800.0                           # the lamp on the board
+CH2_LAMP_CD = 120.0                             # the bench lamp
+CH2_TV_CD = 160.0                               # the TV's glow while the news is on

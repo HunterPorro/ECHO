@@ -6,6 +6,7 @@ It can NOT prove Unreal API names are right - that is what the editor log is for
     python tools/mock_run.py            # gala ('all') + Timeline Ripple ('ripple'), new + existing assets
     python tools/mock_run.py ripple     # only the ripple stages
     python tools/mock_run.py ch1        # chapter 1 (the lake house)
+    python tools/mock_run.py ch2        # chapter 2 (the garage board)
 """
 import os
 import sys
@@ -255,6 +256,8 @@ def main():
                 total_fail += _trial1_checks()
             if target == "ch1":
                 total_fail += _ch1_checks()
+            if target == "ch2":
+                total_fail += _ch2_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -322,6 +325,26 @@ def _ch1_checks():
     print("    ch1: %d solids, %d lights, %d triggers, robbers %s, arrival %d cameras, ride %d cameras / %d limo keys" % (
         len(C.SOLIDS), len(C.LIGHTS), len(C.TRIGGERS), sorted(C.ROBBERS), CS.INFO["cameras"],
         CS.INFO["ride_cameras"], CS.INFO["ride_limo_keys"]))
+    return len(bad)
+
+
+def _ch2_checks():
+    """Chapter 2 guards: every card and string on the board exists, the room is closed, the fade is there."""
+    import echo_kit.ch2_beats as GB
+    import echo_kit.ch2_garage as G2
+    bad = []
+    if sorted(G2.CARDS) != sorted(GB.CARDS):
+        bad.append("cards %s" % sorted(G2.CARDS))
+    if sorted(G2.STRINGS) != list(range(len(GB.DEDUCTIONS))):
+        bad.append("strings %s" % sorted(G2.STRINGS))
+    for k in ("player_start", "ppv", "ppv_fade"):
+        if G2.ACTORS.get(k) is None:
+            bad.append("missing actor: " + k)
+    if len(G2.SOLIDS) < 8:
+        bad.append("only %d collidable boxes" % len(G2.SOLIDS))
+    for b in bad:
+        print("   FAIL ch2:", b)
+    print("    ch2: %d solids, %d cards, %d strings" % (len(G2.SOLIDS), len(G2.CARDS), len(G2.STRINGS)))
     return len(bad)
 
 
