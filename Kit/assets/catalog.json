@@ -9,7 +9,8 @@
     "whose single-primitive placeholders (crates, fruit, bottles...) are swapped for the scanned model.",
     "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher.",
     "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed).",
-    "Per-slot look knobs: roughness_scale, roughness_offset, normal_strength, brightness, wetness (0-1, glossier when wet), tint_from_source (keep the art-directed colour, take the scan's detail)."
+    "Per-slot look knobs: roughness_scale, roughness_offset, normal_strength, brightness, wetness (0-1, glossier when wet), tint_from_source (keep the art-directed colour, take the scan's detail).",
+    "A sound with 'cue' (and no 'levels') is a one-shot the Trial 1 director plays at its beat: lock, creak, shot, gas, ring, explosion."
   ],
   "resolution": "2k",
   "hero_resolution": "4k",
@@ -954,6 +955,136 @@
           "at_mark": "Owner",
           "radius": 900,
           "volume": 0.35
+        }
+      }
+    },
+    "t1_lockpick": {
+      "query": "lock picking door lock",
+      "keywords": [
+        "lock",
+        "pick",
+        "lockpick"
+      ],
+      "avoid": [
+        "music"
+      ],
+      "duration": [
+        1,
+        15
+      ],
+      "cue": "lock"
+    },
+    "t1_floor_creak": {
+      "query": "wooden floor creak",
+      "keywords": [
+        "creak",
+        "floor",
+        "wood"
+      ],
+      "avoid": [
+        "door",
+        "music"
+      ],
+      "duration": [
+        0.3,
+        5
+      ],
+      "cue": "creak"
+    },
+    "t1_shot": {
+      "query": "suppressed pistol shot silencer",
+      "keywords": [
+        "suppressed",
+        "silenced",
+        "silencer",
+        "pistol",
+        "gunshot"
+      ],
+      "avoid": [
+        "music",
+        "reload",
+        "shell"
+      ],
+      "duration": [
+        0.2,
+        4
+      ],
+      "cue": "shot"
+    },
+    "t1_gas_hiss": {
+      "query": "gas stove hiss",
+      "keywords": [
+        "gas",
+        "hiss",
+        "stove"
+      ],
+      "avoid": [
+        "music",
+        "snake"
+      ],
+      "duration": [
+        2,
+        30
+      ],
+      "cue": "gas"
+    },
+    "t1_tinnitus": {
+      "query": "tinnitus ear ringing high pitch",
+      "keywords": [
+        "tinnitus",
+        "ringing",
+        "ring"
+      ],
+      "avoid": [
+        "phone",
+        "bell",
+        "music"
+      ],
+      "duration": [
+        2,
+        20
+      ],
+      "cue": "ring"
+    },
+    "t1_explosion": {
+      "query": "house explosion gas blast",
+      "keywords": [
+        "explosion",
+        "blast"
+      ],
+      "avoid": [
+        "music",
+        "cartoon",
+        "8bit"
+      ],
+      "duration": [
+        1.5,
+        15
+      ],
+      "cue": "explosion"
+    },
+    "riverside_el_train": {
+      "query": "elevated train passing overhead subway",
+      "keywords": [
+        "train",
+        "elevated",
+        "subway",
+        "passing"
+      ],
+      "avoid": [
+        "music",
+        "horn"
+      ],
+      "duration": [
+        8,
+        90
+      ],
+      "levels": {
+        "ripple": {
+          "volume": 0.3
+        },
+        "trial1": {
+          "volume": 0.25
         }
       }
     }

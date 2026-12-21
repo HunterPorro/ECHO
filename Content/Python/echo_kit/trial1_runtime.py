@@ -165,12 +165,16 @@ def _complete(w, b):
     trig = TB.TRIGGERS.get(b["trigger"])
     extra = trig[5] if trig else {}
     if extra.get("opens"):
+        _cue(w, "lock", 0.8)
         _show(_tagged(w, "T1.Door.Cortaz"), False, collide=False)
         _show(_tagged(w, "T1.DoorOpen.Cortaz"), True)
     if extra.get("tyler_to"):
         for a in _tagged(w, "T1.NPC.Tyler"):
             _place(a, *extra["tyler_to"])
+    if b["id"] == "B09":
+        _cue(w, "shot", 1.0)          # Tyler's shot, upstairs (still a stub visually: no montage yet)
     if b["id"] == "B10":
+        _cue(w, "gas", 0.7)
         _show(_tagged(w, "T1.Candle"), True)
         for a in _tagged(w, "T1.CandleLight"):
             try:
@@ -191,6 +195,50 @@ def _fail(w, why):
     p = _pawn(w)
     if p is not None:
         _teleport(w, p, b["checkpoint"])
+
+
+# ----------------------------------------------------------------------------------- audio cues
+_CUES = {}
+
+
+def _cue_sound(name):
+    """The catalog sound whose 'cue' is name, imported by the 'real' stage (None if not fetched)."""
+    if name in _CUES:
+        return _CUES[name]
+    snd = None
+    try:
+        from . import real_assets as RA
+        lock, cat = RA.load_lock(), RA.load_catalog()
+        for slot, spec in cat.get("sounds", {}).items():
+            e = lock.get("sounds", {}).get(slot)
+            if spec.get("cue") == name and e:
+                p = S.REAL_DIR + "/Audio/" + RA._asset_name("A_", e["files"]["audio"])
+                if unreal.EditorAssetLibrary.does_asset_exist(p):
+                    snd = unreal.EditorAssetLibrary.load_asset(p)
+                    try:
+                        snd.set_editor_property("looping", False)    # cues are one-shots
+                    except Exception:
+                        pass
+                break
+    except Exception as exc:
+        unreal.log_warning("[ECHO T1] cue %s: %s" % (name, exc))
+    _CUES[name] = snd
+    return snd
+
+
+def _cue(w, name, volume=1.0, once=True):
+    """Play a one-shot (lock, creak, shot, gas, ring, explosion). Silent if it wasn't fetched."""
+    played = STATE.setdefault("cues", set())
+    if once and name in played:
+        return
+    played.add(name)
+    snd = _cue_sound(name)
+    if snd is None:
+        return
+    try:
+        unreal.GameplayStatics.play_sound2d(w, snd, float(volume))
+    except Exception as exc:
+        unreal.log_warning("[ECHO T1] play %s: %s" % (name, exc))
 
 
 # ----------------------------------------------------------------------------------- the shift
@@ -222,7 +270,10 @@ def _play_shift(w):
 def _tick_shift(w, pawn):
     t = time.time() - STATE["shift_t0"]
     if t > 0.3:
+        _cue(w, "ring", 0.6)
         _say(w, "Rivers: \"Ahh-\"  (the headache. A nosebleed.)", 3.0, (1.0, 0.5, 0.45), key="headache")
+    if t > float(getattr(S, "T1_BLAST_FRAME", 132)) / float(S.FPS):
+        _cue(w, "explosion", 1.0)
     if t > 1.5 and not STATE["snapped"]:
         STATE["snapped"] = True
         _teleport(w, pawn, TB.MARKS["SnapBackView"])
@@ -235,7 +286,7 @@ def _tick_shift(w, pawn):
 def _reset(w):
     STATE.update({"world": w, "beat": 0, "alert": 0.0, "susp": 0.0, "inside": set(), "hold": {}, "done": set(),
                   "shift_at": None, "shift_t0": None, "snapped": False, "complete": False, "collected": set(),
-                  "portal_t0": time.time(), "msgs": {}})
+                  "portal_t0": time.time(), "msgs": {}, "cues": set()})
     _start_beat(w)
 
 
@@ -307,6 +358,7 @@ def _tick(dt):
     for tid in entered:
         kind, _c, _s, _bt, text, _e = TB.TRIGGERS[tid]
         if kind == "noise":
+            _cue(w, "creak", 0.9 if speed > 250 else 0.5, once=False)
             STATE["alert"] += S.T1_NOISE_ALERT * (1.0 if speed > 250 else 0.5)
             _say(w, "%s  (alert %d%%)" % (text, STATE["alert"]), 3.0, (1, 0.6, 0.35))
         elif kind == "hide":

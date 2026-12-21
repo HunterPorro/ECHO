@@ -238,7 +238,7 @@ them with **photoscanned, CC0-licensed** assets, so there is nothing to buy and 
 | Surfaces | [Poly Haven](https://polyhaven.com) textures, [ambientCG](https://ambientcg.com) as fallback | Scanned colour, normal, roughness and AO on every wall, street, floor and prop material listed in `assets/catalog.json` (marble, walnut, brick, asphalt, concrete, plaster, rusted steel, fabric, wood ...) |
 | Props | Poly Haven scanned models | Single-primitive placeholders (crates, cardboard boxes, fruit on the bodega stand, bottles, plants, pallets, cinder blocks, trash bags) swapped for the scanned mesh, fitted to the placeholder's size and position, Nanite on |
 | Skies | Poly Haven HDRIs | The gala and Trial 1 sky lights lit by a real night-city HDRI (reflections and ambient) |
-| Sound | [Freesound](https://freesound.org), CC0 only | Looping beds: rain on the gala plaza, the gala crowd, Riverside street, Trial 1 night city and the bodega's fluorescent hum. Needs a free Freesound API key in `FREESOUND_API_KEY`; skipped without it |
+| Sound | [Freesound](https://freesound.org), CC0 only | Looping beds: rain on the gala plaza, the gala crowd, Riverside street, the El, Trial 1 night city and the bodega's fluorescent hum. Plus Trial 1 one-shots the director plays at its beats (lock, creaks, Tyler's shot, gas, ringing, explosion). Needs a free Freesound API key in `FREESOUND_API_KEY`; skipped without it |
 
 ```powershell
 $env:FREESOUND_API_KEY = "<your key>"     # optional, for the ambience
