@@ -206,6 +206,10 @@ def make_unreal():
             return "/tmp/echo_mock_saved/"
 
         @staticmethod
+        def project_dir():
+            return "/tmp/echo_mock_project/"
+
+        @staticmethod
         def convert_relative_path_to_full(p):
             return p
     u.Paths = Paths

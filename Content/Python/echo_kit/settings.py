@@ -428,3 +428,18 @@ T1_SHIFT_DELAY = 3.0                            # seconds after the gas + candle
 T1_HOLD_SECONDS = {"hide_suits": 1.5, "lockpick": 3.0}
 T1_SHIFT_CENTER = (1930.0, -870.0, 470.0)       # the kitchen stove (MPC Center is keyed here)
 T1_SHIFT_RADIUS = 3200.0                        # final burn radius (covers the building + the debris field)
+
+# =====================================================================================
+# REAL ASSETS - scanned CC0 materials, props and HDRI skies (see Kit/assets/catalog.json)
+# =====================================================================================
+# Kit/tools/fetch_assets.py downloads them into <Project>/RawAssets; the 'real' stage imports them
+# into REAL_DIR and upgrades every built level in place (procedural MI_* instances stay untouched).
+REAL_DIR = ROOT + "/Real"
+REAL_RAW_DIR = ""                    # empty = <Project>/RawAssets
+REAL_ASSETS_AUTO = True              # level stages re-apply the scans after every rebuild when a lock exists
+REAL_REIMPORT = False                # True = re-import files already in the project (after a new fetch)
+REAL_NANITE = True                   # scanned props become Nanite meshes
+REAL_PROPS = True                    # swap single-primitive placeholders (crates, fruit, bottles...) for scans
+REAL_NORMAL_STRENGTH = 1.0           # scan normal-map strength on the triplanar surfaces
+REAL_HDRI_INTENSITY = 1.0            # multiplier on the level's sky light when it switches to the scanned HDRI
+REAL_TRUST_IMPORTS = False           # mock/test hook: accept imported meshes without a class check

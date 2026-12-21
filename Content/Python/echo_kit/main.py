@@ -16,6 +16,12 @@
     trial1_level      - L_Trial1_Riverside2008 (route, Lucky Star, Cortaz building A + B, triggers, cast)
     trial1_sequence   - LS_Trial1_Flythrough (render target) + LS_Trial1_Shift (the history edit)
     trial1_render     - MRQ_Trial1_1080p_Draft / _Final presets
+  Real assets (CC0 scans from Kit/tools/fetch_assets.py; never part of 'all'):
+    real              - = real_import,real_apply
+    real_import       - textures / HDRIs / scanned props from <Project>/RawAssets into /Game/ECHO/Real,
+                        the scan masters and an MX_* instance per upgraded material
+    real_apply        - open every built level and swap in the scans (also runs automatically after
+                        any level stage when RawAssets/assets.lock.json exists and REAL_ASSETS_AUTO)
 Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
@@ -48,6 +54,19 @@ def _wait_for_assets():
         U.warn("asset registry wait: %s" % exc)
 
 
+def _real_auto(level_key, want):
+    """Re-apply the scanned assets to the level just built (it was rebuilt from primitives)."""
+    if "real_apply" in want or not getattr(S, "REAL_ASSETS_AUTO", True):
+        return
+    from . import real_assets
+    if not real_assets.have_lock():
+        return
+    with U.step("real assets on %s (auto)" % level_key):
+        if real_assets.apply_current(level_key):
+            from . import gala
+            gala.save_level()
+
+
 def run(stages=None, quit_editor=None):
     t0 = time.time()
     stages = (stages or os.environ.get("ECHO_STAGES", "all")).lower()
@@ -57,6 +76,8 @@ def run(stages=None, quit_editor=None):
         want |= {"ripple_materials", "ripple_level", "ripple_sequence", "ripple_render"}
     if "trial1" in want:
         want |= {"trial1_materials", "trial1_level", "trial1_sequence", "trial1_render"}
+    if "real" in want:
+        want |= {"real_import", "real_apply"}
     if quit_editor is None:
         quit_editor = os.environ.get("ECHO_QUIT", "1") == "1"
     render_mode = os.environ.get("ECHO_RENDER", "").lower()
@@ -86,6 +107,8 @@ def run(stages=None, quit_editor=None):
         sequence.build(actors)
         with U.step("save level (sequence actors)"):
             gala.save_level()
+    if "level" in want or "sequence" in want:
+        _real_auto("gala", want)
     if "render" in want:
         with U.step("Movie Render Queue presets"):
             render.build_presets()
@@ -114,6 +137,8 @@ def run(stages=None, quit_editor=None):
             ripple.build(rv_actors)
             with U.step("save riverside level (sequence actors)"):
                 gala.save_level()
+        if "ripple_level" in want or "ripple_sequence" in want:
+            _real_auto("ripple", want)
         if "ripple_render" in want:
             with U.step("Movie Render Queue presets (ripple)"):
                 render.build_presets("ripple")
@@ -146,10 +171,30 @@ def run(stages=None, quit_editor=None):
             trial1_sequence.build(t1_actors)
             with U.step("save trial1 level (sequence actors)"):
                 gala.save_level()
+        if "trial1_level" in want or "trial1_sequence" in want:
+            _real_auto("trial1", want)
         if "trial1_render" in want:
             with U.step("Movie Render Queue presets (trial1)"):
                 render.build_presets("trial1")
                 U.log("command-line render: " + render.command_line(target="trial1"))
+
+    # ---------------------------------------------------------------- real-world scanned assets
+    if want & {"real_import", "real_apply"}:
+        from . import real_assets
+        U.ensure_dir(S.REAL_DIR)
+        if "real_import" in want:
+            with U.step("real assets: import scans"):
+                if real_assets.import_all():
+                    if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/Masters/M_ECHO_Surface"):
+                        materials.build_all()
+                    from . import ripple_materials
+                    if not unreal.EditorAssetLibrary.does_asset_exist(S.RIPPLE_MAT_DIR + "/" + S.RIPPLE_MPC_NAME):
+                        ripple_materials.build_mpc()
+                    real_assets.build_instances()
+        if "real_apply" in want:
+            with U.step("real assets: upgrade levels"):
+                info = real_assets.apply_all()
+                U.log("real assets: %s" % info)
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)
