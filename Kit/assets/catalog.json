@@ -16,6 +16,7 @@
   "hero_resolution": "4k",
   "surfaces": {
     "gala_marble_black": {
+      "prefer": "ambientcg", "pin_ambientcg": "Marble016",
       "hero": true,
       "tile_cm": 240,
       "keywords": [
@@ -41,6 +42,7 @@
       "_note": "polished: keep the mirror floor the cinematic depends on"
     },
     "gala_marble_white": {
+      "prefer": "ambientcg", "pin_ambientcg": "Marble012",
       "hero": true,
       "tile_cm": 220,
       "keywords": [
@@ -159,6 +161,7 @@
       ]
     },
     "brass_metal": {
+      "prefer": "ambientcg", "pin_ambientcg": "Metal048A",
       "tile_cm": 80,
       "keywords": [
         "metal",
@@ -173,7 +176,7 @@
       "categories": [
         "metal"
       ],
-      "ambientcg_q": "metal brass",
+      "ambientcg_q": "metal gold",
       "apply_to": [
         "MI_Gold",
         "MIC1_Brass"
@@ -181,6 +184,7 @@
       "roughness_scale": 0.7
     },
     "brushed_steel": {
+      "prefer": "ambientcg", "pin_ambientcg": "Metal009",
       "tile_cm": 80,
       "keywords": [
         "metal",
@@ -498,6 +502,7 @@
       ]
     },
     "cardboard": {
+      "prefer": "ambientcg", "pin_ambientcg": "Cardboard004",
       "tile_cm": 60,
       "keywords": [
         "cardboard",
@@ -537,6 +542,7 @@
       ]
     },
     "tire_rubber": {
+      "prefer": "ambientcg", "pin_ambientcg": "Rubber004",
       "tile_cm": 40,
       "keywords": [
         "rubber",
@@ -787,6 +793,7 @@
   },
   "models": {
     "crate": {
+      "require": ["crate", "crates"],
       "keywords": [
         "crate",
         "wooden",
@@ -804,6 +811,7 @@
       ]
     },
     "cardboard_box": {
+      "require": ["cardboard"],
       "keywords": [
         "cardboard",
         "box"
@@ -821,6 +829,7 @@
       ]
     },
     "apple": {
+      "require": ["apple", "apples"],
       "keywords": [
         "apple"
       ],
@@ -836,6 +845,7 @@
       ]
     },
     "orange": {
+      "require": ["orange", "oranges"],
       "keywords": [
         "orange",
         "citrus"
@@ -850,6 +860,7 @@
       ]
     },
     "lime": {
+      "require": ["lime", "limes", "lemon", "lemons"],
       "keywords": [
         "lime",
         "lemon",
@@ -865,6 +876,7 @@
       ]
     },
     "banana": {
+      "require": ["banana", "bananas"],
       "keywords": [
         "banana"
       ],
@@ -878,6 +890,7 @@
       ]
     },
     "bottle": {
+      "require": ["bottle", "bottles"],
       "keywords": [
         "bottle",
         "wine",
@@ -895,6 +908,7 @@
       ]
     },
     "plant": {
+      "require": ["plant", "plants"],
       "keywords": [
         "potted",
         "plant",
@@ -912,6 +926,7 @@
       ]
     },
     "cinder_block": {
+      "require": ["cinder", "cinderblock", "breeze"],
       "keywords": [
         "cinder",
         "block",
@@ -927,6 +942,7 @@
       ]
     },
     "pallet": {
+      "require": ["pallet", "pallets"],
       "keywords": [
         "pallet",
         "wooden"
@@ -940,6 +956,7 @@
       ]
     },
     "trash_bag": {
+      "require": ["garbage", "trash", "rubbish"],
       "keywords": [
         "garbage",
         "trash",

@@ -144,6 +144,11 @@ def score_candidate(slot, ident, name, tags, cats, downloads=0):
             kw_hits += 2.0
     if kw_hits <= 0:
         return 0.0
+    # "require": the asset's own id / name must contain one of these words, so a loose tag match
+    # can't put a carved elephant where a pallet belongs (the slot stays procedural instead)
+    req = _tokens(slot.get("require", []))
+    if req and not (req & idn):
+        return 0.0
     s = kw_hits
     for c in slot.get("categories", []):
         if _tokens(c) <= ct:

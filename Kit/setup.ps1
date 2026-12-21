@@ -325,7 +325,7 @@ if (-not $SkipBuild) {
     $code = Invoke-UE $EditorCmd ("`"$UProject`" -ExecutePythonScript=`"$scriptFwd`" $common") "building ECHO (stages: $Stages) - first run can take 30-90 min of shader compiling"
     $status = Join-Path $ProjectDir "Saved\ECHO_build_status.txt"
     if (Test-Path $status) {
-        $s = Get-Content $status
+        $s = @(Get-Content $status)   # a lone "OK" line would otherwise index as the letter "O"
         if ($s[0] -eq "OK") { Say "build OK" "Green" } else { Say "build finished with failures:`n$($s -join "`n")" "Yellow" }
         $doc = Join-Path $ProjectDir "Saved\ECHO_doctor.txt"
         if (Test-Path $doc) {
