@@ -15,7 +15,11 @@ Coordinates (cm). The house sits on a 45 cm plinth (FLOOR) facing the lake to th
     west wing     hall y 700..900, bedroom y 900..1600, study y 0..700, foyer closet x -620..-400
     terrace       y 1600..2600, the lake beyond, the Lakemont skyline across the water
 
+Before you take control, C00 plays the ride home (LS_Ch1_Ride): the limo along Lakeshore Drive, the
+seawall, the city across the water, a text from Rivers. RIDE below is the limo's path in frames.
+
 Trigger kinds (same vocabulary as trial1_beats, plus two):
+    ride        C00: plays the ride cinematic, then hands control over at the limo door
     objective   enter -> completes the current beat
     hold        stand inside for HOLD seconds -> completes the beat
     hide        hiding spot: robbers can't see you while you keep still in it
@@ -64,7 +68,10 @@ COFFEE_TABLE = (250.0, 550.0, 1060.0, 1140.0)
 # ------------------------------------------------------------------------------------------ beats
 # robbers: which patrol (PATROLS key) each robber walks while the beat is current; None = parked.
 BEATS = [
-    {"id": "C01", "name": "The Ride Home", "script": "p.3 'the limo pulls up to the house'",
+    {"id": "C00", "name": "The Ride Home", "script": "p.3 'she takes a limo home alone'",
+     "objective": "", "trigger": "RIDE_C00", "light_guide": "", "on_start": "", "on_done": "",
+     "checkpoint": (0, -600, 0, 90), "robbers": {"Robber1": None, "Robber2": None}},
+    {"id": "C01", "name": "Home", "script": "p.3 'the limo pulls up to the house'",
      "objective": "Go inside.", "trigger": "TRG_C01_Door",
      "light_guide": "the warm entry sconces and the foyer pendant through the glass door",
      "on_start": "Lakeshore Heights. 10:12 PM. The gala is still going without you.",
@@ -108,6 +115,7 @@ BEATS = [
 # id: (kind, centre (x, y, z), size (x, y, z), beat id or None, text, extra)
 Z = FLOOR + 100.0
 TRIGGERS = {
+    "RIDE_C00": ("ride", (0, 0, -9000), (1, 1, 1), "C00", "", {}),
     "TRG_C01_Door": ("objective", (0, 140, Z), (360, 220, 220), "C01", "", {}),
     "TRG_C02_Medicine": ("hold", (820, 110, Z), (300, 160, 220), "C02", "Taking the pills", {"hold": "medicine"}),
     "TRG_C03_HideAny": ("hide_any", (0, 0, -9000), (1, 1, 1), "C03", "", {}),
@@ -160,6 +168,67 @@ ROUTE = [
     (1060, 420), (1070, 110),                                                       # -> pantry (hide)
     (1060, 420), (1010, 560), (800, 620), (800, 820), (0, 820), (-150, 760), (0, 620), (0, 380), (0, 150),
 ]
+# ------------------------------------------------------------------------------------------ the ride (C00)
+# The limo's path along Lakeshore Drive: (frame @ 24 fps, x, y). The drive runs east along the shore
+# (y 1900..2400, the seawall at 2400, the lake beyond), turns south at the Rivers property, then east
+# along the road in and stops at LIMO_PARK - where the level builds it, so a stopped sequence leaves
+# it in place. Frame-parameterised Catmull-Rom between these points; dense keys go to Sequencer.
+LIMO_PARK = (150.0, -880.0, 0.0)               # x, y, yaw
+RIDE = [
+    (0, -26000.0, 2150.0), (184, -19200.0, 2150.0), (368, -12400.0, 2150.0), (552, -5600.0, 2150.0),
+    (600, -3900.0, 2050.0), (636, -3050.0, 1350.0), (666, -2950.0, 500.0), (696, -2800.0, -550.0),
+    (726, -2100.0, -950.0), (762, -1100.0, -920.0), (804, -250.0, -890.0), (840, 90.0, -882.0),
+    (864, 150.0, -880.0),
+]
+# subtitles while it plays: (seconds, line). (new): the driver, the text from Rivers.
+RIDE_LINES = [
+    (1.0, "Lakeshore Drive. 10:04 PM."),
+    (7.5, "Driver: \"Rough night for it, Mrs. Rivers. Want the heat up?\""),
+    (12.0, "Isabella: \"*cough* ...I'm fine. Thank you.\""),
+    (17.0, "A text from Rivers: \"3 million orders. Wish you were here. Call me when you're home.\""),
+    (23.0, "She types \"proud of you\" and doesn't send it."),
+    (30.5, "Driver: \"Here we are. Goodnight, ma'am.\""),
+]
+
+
+def _tangent(i, k):
+    """d(coord k)/d(frame) at RIDE point i: a finite difference over its neighbours' frames. It is already
+    cruising at the first point and comes to rest at the last."""
+    if i == len(RIDE) - 1:
+        return 0.0
+    if i == 0:
+        return (RIDE[1][k] - RIDE[0][k]) / float(RIDE[1][0] - RIDE[0][0])
+    a, b = RIDE[i - 1], RIDE[i + 1]
+    return (b[k] - a[k]) / float(b[0] - a[0])
+
+
+def _ride_xy(f):
+    """Cubic Hermite through RIDE in frame time (continuous position and speed)."""
+    i = 0
+    while i < len(RIDE) - 2 and f >= RIDE[i + 1][0]:
+        i += 1
+    a, b = RIDE[i], RIDE[i + 1]
+    d = float(b[0] - a[0])
+    t = max(0.0, min(1.0, (f - a[0]) / d))
+    h00, h10 = 2 * t ** 3 - 3 * t ** 2 + 1, t ** 3 - 2 * t ** 2 + t
+    h01, h11 = -2 * t ** 3 + 3 * t ** 2, t ** 3 - t ** 2
+    return tuple(h00 * a[k] + h10 * d * _tangent(i, k) + h01 * b[k] + h11 * d * _tangent(i + 1, k) for k in (1, 2))
+
+
+def limo_at(frame):
+    """(x, y, yaw) of the limo at a ride frame (clamped to the path's ends; yaw from the direction of travel)."""
+    f = max(float(RIDE[0][0]), min(float(frame), float(RIDE[-1][0])))
+    if f >= RIDE[-1][0]:
+        return LIMO_PARK
+    x, y = _ride_xy(f)
+    # heading from a look ahead, or behind near the end (where the car is all but stopped)
+    f2 = min(f + 2.0, RIDE[-1][0])
+    x2, y2 = _ride_xy(f2)
+    if math.hypot(x2 - x, y2 - y) < 0.5:
+        return x, y, LIMO_PARK[2]
+    return x, y, math.degrees(math.atan2(y2 - y, x2 - x))
+
+
 STEPS = [(-230.0, 15.0), (-145.0, 30.0), (-60.0, 45.0)]   # front steps: (y of the riser's outer edge, top z)
 
 

@@ -9,6 +9,9 @@ tests drive it with fake actors.
     D.status()     D.skip()     D.stop()
 
 Mechanics (settings.py, CH1_*):
+    C00 the ride          plays LS_Ch1_Ride (the limo along Lakeshore Drive, subtitles from RIDE_LINES), keeps
+                          Isabella hidden in the car, then hands control over at the limo door. skip() ends it;
+                          CH1_PLAY_RIDE = False or env ECHO_CH1_SKIP_RIDE=1 starts at the door
     objective / hold      as in Trial 1 (the pills take CH1_HOLD_SECONDS['medicine'])
     the break-in (C03)    the patio glass shatters, a lightning strike, two robbers with torches walk in
     hide spots            inside one, keep still: they can't see you (moving fast next to one gives you away)
@@ -23,6 +26,7 @@ Mechanics (settings.py, CH1_*):
                           the fireplace flickers
 """
 import math
+import os
 import random
 import time
 
@@ -227,6 +231,90 @@ def _set_patrols(w, b, from_start=False):
         st.update({"key": key, "points": pts, "t": 0.0, "loops": CB.loops(key)})
 
 
+# --------------------------------------------------------------------------- C00 the ride home
+def ride_enabled():
+    return bool(getattr(S, "CH1_PLAY_RIDE", True)) and os.environ.get("ECHO_CH1_SKIP_RIDE", "") not in ("1", "true")
+
+
+def ride_seconds():
+    return float(S.CH1_RIDE_FRAMES) / float(getattr(S, "FPS", 24))
+
+
+def ride_line(t):
+    """The subtitle showing t seconds into the ride (None before the first)."""
+    line = None
+    for t0, text in CB.RIDE_LINES:
+        if t >= t0:
+            line = text
+    return line
+
+
+def _ride_player(w):
+    lsa = _first(w, "C1.Ride")
+    if lsa is None:
+        return None
+    try:
+        return lsa.sequence_player
+    except Exception:
+        try:
+            return lsa.get_sequence_player()
+        except Exception:
+            return None
+
+
+def _start_ride(w):
+    if not ride_enabled():
+        return False
+    pl = _ride_player(w)
+    if pl is None:
+        _say(w, "LSA_Ch1_Ride not found - rebuild with -Stages ch1 (starting at the limo door)", 5.0, (1, 0.5, 0.4))
+        return False
+    try:
+        pl.play()
+    except Exception as exc:
+        _say(w, "could not play the ride: %s" % exc, 5.0, (1, 0.5, 0.4))
+        return False
+    STATE["ride_t0"] = time.time()
+    STATE["ride_line"] = None
+    STATE["ride_hidden"] = False
+    return True
+
+
+def _stop_ride(w):
+    if STATE.get("ride_t0") is None:
+        return
+    STATE["ride_t0"] = None
+    pl = _ride_player(w)
+    if pl is not None:
+        try:
+            pl.go_to_end_and_stop()
+        except Exception:
+            try:
+                pl.stop()
+            except Exception:
+                pass
+    p = TR._pawn(w)
+    TR._show([p], True)
+    if p is not None:
+        TR._teleport(w, p, CB.beat("C00")["checkpoint"])
+
+
+def _tick_ride(w, b):
+    t = time.time() - STATE["ride_t0"]
+    line = ride_line(t)
+    if line and line != STATE.get("ride_line"):
+        STATE["ride_line"] = line
+        _say(w, line, 5.0, (0.9, 0.92, 1.0), key="ride")
+    p = TR._pawn(w)
+    if p is not None:
+        if not STATE.get("ride_hidden"):
+            TR._show([p], False)                    # the pawn may spawn a tick after the ride starts
+            STATE["ride_hidden"] = True
+        TR._teleport(w, p, b["checkpoint"])         # keep her in the car until it stops
+    if t >= ride_seconds() + 0.25:
+        _complete(w, b)
+
+
 def _start_beat(w):
     b = _beat()
     if b is None:
@@ -234,6 +322,10 @@ def _start_beat(w):
     STATE["hold"] = 0.0
     STATE["hidden_t"] = 0.0
     STATE["beat_t0"] = time.time()
+    if b["id"] == "C00":
+        if not _start_ride(w):
+            _complete(w, b)
+        return
     if b["id"] == "C03":
         _break_glass(w)
         _show_robbers(w, True)
@@ -245,6 +337,8 @@ def _start_beat(w):
 
 def _complete(w, b):
     STATE.setdefault("done", set()).add(b["id"])
+    if b["id"] == "C00":
+        _stop_ride(w)
     if b.get("on_done") and b["id"] != "C07":
         _say(w, b["on_done"], 6.0, (0.85, 0.9, 1.0))
     if b["id"] == "C06":
@@ -300,7 +394,8 @@ def _tick_end(w):
 def _reset(w):
     STATE.update({"world": w, "beat": 0, "susp": 0.0, "hold": 0.0, "hidden_t": 0.0, "done": set(), "robbers": {},
                   "broken": False, "flash_t0": None, "thunder_at": None, "end_t0": None, "complete": False,
-                  "next_flash": time.time() + _rng.uniform(*S.CH1_LIGHTNING_EVERY), "cues": set(), "t": 0.0})
+                  "next_flash": time.time() + _rng.uniform(*S.CH1_LIGHTNING_EVERY), "cues": set(), "t": 0.0,
+                  "ride_t0": None, "ride_line": None})
     TR.STATE.setdefault("msgs", {})
     _show_robbers(w, False)
     TR._show(TR._tagged(w, "C1.Cine"), False, collide=False)
@@ -402,7 +497,12 @@ def _tick(dt):
     # --- the current beat
     kind = CB.TRIGGERS[b["trigger"]][0]
     trig = CB.TRIGGERS[b["trigger"]]
-    if kind == "objective":
+    if kind == "ride":
+        if STATE.get("ride_t0") is not None:
+            _tick_ride(w, b)
+        else:
+            _complete(w, b)
+    elif kind == "objective":
         if _inside(p, trig):
             _complete(w, b)
         elif b["id"] == "C07" and time.time() - STATE["beat_t0"] > 4.5:

@@ -238,16 +238,19 @@ Lakeshore Heights in a thunderstorm, the limo on the drive, the Lakemont skyline
 `-Stages all` doesn't touch it.
 
 ```powershell
-# build (MIC1_* materials + level + LS_Ch1_Arrival + MRQ presets; scans too if you've fetched them)
+# build (MIC1_* materials + level + LS_Ch1_Arrival + LS_Ch1_Ride + MRQ presets; scans too if you've fetched them)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch1
 # render the arrival cinematic (drive -> lake -> foyer, 17 s with lightning keyed in)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1
+# render the ride home (the limo along Lakeshore Drive, 36 s; -Preset PathTraced for the hero version)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1Ride
 # open the map and press Play: the director runs the beats
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1
 ```
 
 - **Beats** (`ch1_beats.py`, pure data):
-  1. **C01 The Ride Home:** out of the limo, up the steps, inside.
+  0. **C00 The Ride Home:** `LS_Ch1_Ride` plays before you take control. The limo comes along Lakeshore Drive by the seawall, the city lit across the lake, past the neighbours' houses, turns in and stops at the door. Subtitles carry the driver and a text from Rivers. Then control is yours at the limo door. `D.skip()` ends it early; `CH1_PLAY_RIDE = False` (or `ECHO_CH1_SKIP_RIDE=1`) starts at the door.
+  1. **C01 Home:** out of the limo, up the steps, inside.
   2. **C02 Medicine:** take her pills in the kitchen (hold).
   3. **C03 Glass:** the patio glass shatters on a lightning strike, two robbers come in with torches. Hide.
   4. **C04 Don't Breathe:** stay hidden while they search the kitchen around you.
@@ -262,7 +265,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
 - **Hooks.** Triggers are tagged `C1.Trigger`, `C1.Id.<id>`, `C1.Kind.<kind>`, `C1.Beat.<Cxx>`; the torches, patio glass, shards, lightning and grade volumes have their own `C1.*` tags. From the Python console: `import echo_kit.ch1_runtime as D; D.status(); D.skip()`.
 - **Cast.** Isabella is the Third Person template's Quinn in the red gown until a MetaHuman named **Isabella** exists. The robbers become MetaHumans named **Robber1** and **Robber2** (ASSETS.md).
 - **Sound.** With a Freesound key, the fetch adds rain on the windows and the lawn, and the thunder, glass, hit and shot cues. Without one, it's silent.
-- **Offline checks.** `python3 tools/mock_run.py ch1` and `python3 tools/route_check_ch1.py`. The second walks a capsule along the critical path (drive, steps, kitchen, pantry, foyer), walks every robber patrol against the walls and furniture, checks each hiding place has room for her and that no camera sits inside the house.
+- **Offline checks.** `python3 tools/mock_run.py ch1` and `python3 tools/route_check_ch1.py`. The second walks a capsule along the critical path (drive, steps, kitchen, pantry, foyer), walks every robber patrol against the walls and furniture, checks each hiding place has room for her and that no camera sits inside the house. It also drives the
+  ride: all four wheels stay on asphalt, the limo misses the house, steps and bollards and parks where the level
+  builds it, the back-seat camera stays in the car and no other ride camera sits inside the roadside dressing.
 
 ## Real-world assets: the AAA pass
 
@@ -317,7 +322,8 @@ on the iGPU: render a still or a short range first (Sequencer playback range) be
 - **Trial 1:** the director runs in Play-In-Editor only (editor Python). A packaged build needs these
   hooks ported to a Blueprint or C++ GameMode. The tags and trial1_beats.py data are designed for that.
   Tyler's shot and John's gas and candle are text stubs (see trial1-plan.md).
-- **Chapter 1:** the same: a Play-In-Editor director. The robbers walk on fixed patrols (no AI navigation),
+- **Chapter 1:** the same: a Play-In-Editor director. The ride is a cinematic with subtitles, not yet a
+  passenger seat you can look around from. The robbers walk on fixed patrols (no AI navigation),
   the grab and the shot are staged with text, a fade and sound, not animation. Isabella and the robbers
   need MetaHumans and a few Mixamo or Fab animations to look like the game.
 - **Rivers' gestures:** he doesn't point or talk yet. Add the Mixamo clips described in ASSETS.md §5.

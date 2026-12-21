@@ -7,6 +7,9 @@
              height), except the patio glass they break through.
 3. hides     each hiding place is reachable floor with headroom (a capsule fits inside the trigger).
 4. cameras   the arrival cinematic's cameras never sit inside geometry.
+5. ride      the ride home (LS_Ch1_Ride): the limo keeps all four wheels on asphalt the whole way, never
+             drives through the house, the steps or the bollards, and stops where the level parks it; the
+             back-seat camera stays inside the car and no other ride camera sits inside the dressing.
 
     python Kit/tools/route_check_ch1.py
 """
@@ -24,6 +27,7 @@ import echo_kit.ch1_beats as CB  # noqa: E402
 import echo_kit.ch1_materials as CM  # noqa: E402
 import echo_kit.ch1_sequence as CS  # noqa: E402
 import echo_kit.chapter1 as C  # noqa: E402
+import echo_kit.settings as S  # noqa: E402
 
 RADIUS, HALF, STEP = 34.0, 96.0, 45.0
 
@@ -128,12 +132,60 @@ def check_cameras():
     return bad
 
 
+def _on_road(x, y, margin=0.0):
+    return any(r[0] - margin <= x <= r[2] + margin and r[1] - margin <= y <= r[3] + margin for r in C.ROADS)
+
+
+def check_ride():
+    bad = 0
+    end = int(S.CH1_RIDE_FRAMES)
+    solids = [s for s in C.SOLIDS if s[3] != "bounds" and s[2] != "Limo" and s[1][2] > 5]
+    off_road = None
+    for f in range(0, end + 1, 2):
+        x, y, yaw = CB.limo_at(f)
+        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+        for fw, lf in ((240, 96), (240, -96), (-240, 96), (-240, -96)):           # the wheels
+            wx, wy = x + fw * c - lf * s_, y + fw * s_ + lf * c
+            if not _on_road(wx, wy, 10.0) and off_road is None:
+                off_road = (f, round(wx), round(wy))
+        hit = next((sb for sb in solids if sb[0][2] < 160 and _xy_dist((x, y), sb[0], sb[1]) < 110), None)
+        if hit:                                                                  # the body (r ~ 110 cm)
+            bad += 1
+            print("  ride: limo at f%d %s hits %s" % (f, (round(x), round(y)), hit[2]))
+            break
+    if off_road:
+        bad += 1
+        print("  ride: a wheel leaves the asphalt at f%d (%d, %d)" % off_road)
+    if CB.limo_at(end) != CB.LIMO_PARK or C.ACTORS.get("limo")[:2] != CB.LIMO_PARK[:2]:
+        bad += 1
+        print("  ride: the limo doesn't end where the level parks it")
+    cams = {k: v for k, v in CS.CAM_PATHS.items() if k.startswith("CAM_C1_R")}
+    for label, keys in cams.items():
+        for f, loc in keys:
+            if "Window" in label:
+                x, y, yaw = CB.limo_at(f)
+                d = math.hypot(loc[0] - x, loc[1] - y)
+                if d > 150 or not 100 < loc[2] < 150:
+                    bad += 1
+                    print("  ride: back-seat camera leaves the car at f%d" % f)
+                    break
+                continue
+            hit = next((d for d in C.DRESS if all(d[0][i] - 15 <= loc[i] <= d[1][i] + 15 for i in range(3))), None)
+            if hit:
+                bad += 1
+                print("  ride: camera %s f%d at %s inside %s" % (label, f, tuple(round(v) for v in loc), hit[2]))
+                break
+    print("ch1 ride: %d frames, %d cameras, %d road rects, %d dressing boxes, %d problems" % (
+        end, len(cams), len(C.ROADS), len(C.DRESS), bad))
+    return bad
+
+
 def main():
     mock_run.Assets.EXIST = True
     CM.build_all()
     C.build()
     CS.build()
-    total = check_route() + check_patrols() + check_hides() + check_cameras()
+    total = check_route() + check_patrols() + check_hides() + check_cameras() + check_ride()
     print("ch1 layout: %s" % ("OK" if not total else "%d problems" % total))
     return 1 if total else 0
 

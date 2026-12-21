@@ -40,6 +40,9 @@ TARGETS = {
     "ch1": lambda: dict(presets=S.CH1_MRQ_PRESETS, map_path=S.CH1_MAP_PATH, map_name=S.CH1_MAP_NAME,
                         seq_path=S.CH1_SEQ_PATH, seq_name=S.CH1_SEQ_NAME, subdir=S.CH1_RENDER_SUBDIR,
                         job="ECHO_Ch1_"),
+    "ch1ride": lambda: dict(presets=S.CH1_RIDE_MRQ_PRESETS, map_path=S.CH1_MAP_PATH, map_name=S.CH1_MAP_NAME,
+                            seq_path=S.CH1_RIDE_SEQ_PATH, seq_name=S.CH1_RIDE_SEQ_NAME,
+                            subdir=S.CH1_RIDE_RENDER_SUBDIR, job="ECHO_Ch1Ride_"),
 }
 
 

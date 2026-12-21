@@ -8,7 +8,8 @@ for play and is open to change.
 
 | Beat | Script | In the level |
 |---|---|---|
-| C01 The Ride Home | p. 3, the limo pulls up to the house | Isabella steps out of the limo on the drive and walks up to the front door. The arrival cinematic (`LS_Ch1_Arrival`) covers the approach. The limo ride itself (passenger mode, world reveal) is still to build. |
+| C00 The Ride Home | p. 3, she takes a limo home alone | `LS_Ch1_Ride` (36 s) plays before you take control: the limo along Lakeshore Drive by the seawall, the Lakemont skyline across the water, past the neighbours' houses, the turn in, the stop at the door. *(new: the driver's lines, and Rivers' text: "3 million orders. Wish you were here." She types "proud of you" and doesn't send it.)* |
+| C01 Home | p. 3, the limo pulls up to the house | Isabella steps out of the limo on the drive and walks up to the front door. `LS_Ch1_Arrival` is a separate establishing render of the house. |
 | C02 Medicine | p. 3, she's sick | Hold in the kitchen to take her pills. A lore note on the counter: she missed this morning's dose. *(new: the pills as an objective)* |
 | C03 Glass | p. 4, glass shatters | The patio glass breaks on a lightning strike; two robbers walk in with torches. Hide. |
 | C04 Don't Breathe | p. 4, she hides | Stay hidden for a set time while they search the kitchen and great room. |
@@ -28,7 +29,8 @@ for play and is open to change.
 
 ## Still to do
 
-- The limo ride (passenger mode, world reveal of Lakemont at night).
+- A true passenger mode for the ride (look around from the back seat while it drives); today it's a cinematic.
+- A real car for the limo, and rain on the glass.
 - MetaHumans for Isabella and the robbers, and animation for the grab, the heel and the fall.
 - AI navigation for the robbers (they walk fixed patrols now).
 - Port the director from editor Python to a GameMode for a packaged build.

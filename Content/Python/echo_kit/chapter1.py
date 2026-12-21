@@ -38,6 +38,8 @@ SOLIDS = []                            # (mn, mx, label, kind) kind: solid | gla
 TRIGGERS = {}
 LIGHTS = []                            # (actor, label, cd)
 ROBBERS = {}                           # name -> actor
+ROADS = []                             # (x0, y0, x1, y1) drivable asphalt (the ride's offline check)
+DRESS = []                             # (mn, mx, label) Lakeshore Drive dressing boxes (ride camera check)
 _rng = random.Random(S.CH1_SEED)
 F0 = "Ch1"
 FL, CEIL, WT = CB.FLOOR, CB.CEIL, CB.WALL
@@ -295,6 +297,7 @@ def build_grounds():
     deco((-9000, -7000, -4), (9000, 2560, 0), "MIC1_Grass_Wet", shadows=False)
     solid((-1600, -1500, -2), (1600, -230, 1), "MIC1_Asphalt_Drive")              # forecourt (meets the first step)
     solid((-9000, -1250, -2), (-1600, -650, 1), "MIC1_Asphalt_Drive")            # the road west
+    ROADS.extend([(-1600, -1500, 1600, -230), (-9000, -1250, -1600, -650)])
     for (y_out, top) in CB.STEPS:
         solid((-320, y_out, 0), (320, 0, top), "MIC1_Stone_Plinth")
     solid((HX0 - 120, 0, 0), (HX1 + 120, HY1, FL - 1), "MIC1_Stone_Plinth")      # house plinth
@@ -471,15 +474,26 @@ def build_interior():
         deco((-600, y, f + 70), (-560, y + 40, f + 182), "MIC1_Cloth_Robber2" if k % 2 else "MIC1_Fabric_Sofa")
 
 
+def _movable(a):
+    try:
+        a.root_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+    except Exception:
+        pass
+
+
 def build_limo():
-    """The limo at the door (primitives; any car mesh later). Faces +X along the forecourt."""
-    cx, cy, yaw = 150.0, -880.0, 0.0
+    """The limo at the door (primitives; any car mesh later). Faces +X along the forecourt. Everything is
+    movable and parented to Limo_Pivot (tag C1.Limo), which LS_Ch1_Ride drives along Lakeshore Drive."""
+    cx, cy, yaw = CB.LIMO_PARK
     F = F0 + "/Limo"
-    root = pivot((cx, cy, 0), "Limo_Pivot", F, movable=False)
+    root = pivot((cx, cy, 0), "Limo_Pivot", F, movable=True)
+    if root is not None:
+        _tags(root, ["C1.Limo"])
+        ACTORS["limo_pivot"] = root
 
     def part(shape, c, size, m, rot=(0, 0, 0), collide=False):
         a = spawn_mesh(shape, (cx + c[0], cy + c[1], c[2]), (size[0] / 100.0, size[1] / 100.0, size[2] / 100.0),
-                       mat(m), rot=rot, folder=F, shadows=True, collision=collide)
+                       mat(m), rot=rot, folder=F, shadows=True, collision=collide, movable=True)
         if root is not None:
             attach(a, root)
         if collide:
@@ -497,11 +511,80 @@ def build_limo():
     for wy in (62, -62):
         part("cube", (331, wy, 82), (4, 40, 10), "MIC1_E_Headlight")
         part("cube", (-331, wy, 86), (4, 34, 12), "MIC1_E_Taillight")
-        light("spot", "Limo_Headlight_%d" % (0 if wy > 0 else 1), (cx + 340, cy + wy, 82),
-              S.CH1_HEADLIGHT_CD, target=(cx + 2400, cy + wy * 3, 0), kelvin_temp=6000, inner=12, outer=28,
-              radius=4000, volumetric=1.2)
-    light("point", "Limo_Tail", (cx - 345, cy, 85), 120.0, kelvin_temp=1800, radius=500)
+        hl = light("spot", "Limo_Headlight_%d" % (0 if wy > 0 else 1), (cx + 340, cy + wy, 82),
+                   S.CH1_HEADLIGHT_CD, target=(cx + 2400, cy + wy * 3, 0), kelvin_temp=6000, inner=12, outer=28,
+                   radius=4000, volumetric=1.2, folder=F)
+        if hl is not None and root is not None:
+            _movable(hl)
+            attach(hl, root)
+    tail = light("point", "Limo_Tail", (cx - 345, cy, 85), 120.0, kelvin_temp=1800, radius=500, folder=F)
+    if tail is not None and root is not None:
+        _movable(tail)
+        attach(tail, root)
     ACTORS["limo"] = (cx, cy, yaw)
+
+
+# =========================================================================== Lakeshore Drive (the ride, C00)
+def build_shore_drive():
+    """The road the limo takes home: east along the seawall (the lake and the city on the left), the
+    neighbours' houses on the right, a turn south at the property and the road in. Seen only in the ride,
+    so it is all instanced, collision-free dressing apart from the asphalt."""
+    rng = random.Random(S.CH1_SEED + 7)
+    x_far, x_turn = -31000.0, -2500.0
+
+    def deco(mn, mx, m, shadows=True):                     # records the box for the ride's camera check
+        BK.box(mn, mx, m, shadows=shadows)
+        if mx[2] > 5:
+            DRESS.append((tuple(mn), tuple(mx), m))
+
+    def cyl(base, dia, h, m):
+        BK.add("cylinder", (base[0], base[1], base[2] + h / 2.0), (dia / 100.0, dia / 100.0, h / 100.0), m,
+               shadows=True)
+        r = dia / 2.0
+        DRESS.append(((base[0] - r, base[1] - r, base[2]), (base[0] + r, base[1] + r, base[2] + h), m))
+
+    def ball(c, d, m):
+        BK.add("sphere", c, (d[0] / 100.0, d[1] / 100.0, d[2] / 100.0), m, shadows=True)
+        h = [v * 0.35 for v in d]                          # the solid core of a foliage mass
+        DRESS.append(((c[0] - h[0], c[1] - h[1], c[2] - h[2]), (c[0] + h[0], c[1] + h[1], c[2] + h[2]), m))
+
+    for r in ((x_far, 1900, x_turn, 2400), (-3700, -1250, x_turn, 1900), (-4300, 1500, -3700, 1900)):
+        deco((r[0], r[1], -2), (r[2], r[3], 1), "MIC1_Asphalt_Drive", shadows=False)  # the drive, the turn in, the corner
+        ROADS.append(r)
+    deco((x_far, 2400, 0), (-3700, 2460, 70), "MIC1_Stone_Terrace")                        # seawall
+    deco((x_far, 1860, 0), (-4300, 1900, 14), "MIC1_Stone_Plinth", shadows=False)          # kerb
+    # sodium streetlights on the land side; real lights only on every other pole
+    n = 0
+    for i, x in enumerate(range(int(x_far) + 1000, -4300, 2400)):
+        cyl((x, 1840, 0), 18, 720, "MIC1_Steel_Black")
+        deco((x - 10, 1840, 700), (x + 10, 1990, 712), "MIC1_Steel_Black")
+        deco((x - 22, 1960, 690), (x + 22, 2000, 702), "MIC1_E_Bollard", shadows=False)
+        if i % 2 == 0:
+            light("point", "Shore_Lamp_%02d" % n, (x, 1980, 660), S.CH1_SHORE_LAMP_CD, kelvin_temp=2100,
+                  radius=1700, volumetric=0.5, folder=F0 + "/Shore")
+            n += 1
+    # the neighbours: low modern villas behind walls, a few windows lit, trees between
+    for k, x in enumerate(range(-25500, -5000, 3700)):
+        x = x + rng.uniform(-500, 500)
+        w, d, h = rng.uniform(1700, 2500), rng.uniform(800, 1100), rng.uniform(560, 760)
+        y0 = rng.uniform(150, 350)
+        deco((x - w / 2, y0, 0), (x + w / 2, y0 + d, h), "MIC1_Plaster_White")
+        deco((x - w / 2 - 60, y0 - 40, h), (x + w / 2 + 60, y0 + d + 60, h + 24), "MIC1_Steel_Black")
+        for j in range(int(w // 420)):
+            if rng.random() < 0.45:
+                wx = x - w / 2 + 160 + j * 420
+                deco((wx, y0 + d, 150), (wx + 260, y0 + d + 6, h - 140), "MIC1_E_Strip", shadows=False)
+        deco((x - w / 2 - 300, 1480, 0), (x + w / 2 + 300, 1520, 160), "MIC1_Stone_Plinth")   # boundary wall
+        for gx in (x - 220, x + 220):
+            deco((gx - 30, 1470, 0), (gx + 30, 1530, 220), "MIC1_Stone_Terrace")              # gate piers
+            deco((gx - 14, 1530, 205), (gx + 14, 1542, 225), "MIC1_E_Sconce", shadows=False)
+        for (tx, ty) in ((x - w / 2 - 700, 1200), (x + w / 2 + 650, 1050)):
+            sc = rng.uniform(0.8, 1.25)
+            cyl((tx, ty, 0), 40 * sc, 480 * sc, "MIC1_Wood_Deck")
+            for j in range(3):
+                ball((tx + rng.uniform(-80, 80) * sc, ty + rng.uniform(-80, 80) * sc, (480 + j * 150) * sc),
+                     (380 * sc, 380 * sc, 320 * sc), "MIC1_Leaf")
+    ACTORS["shore_lamps"] = n
 
 
 # =========================================================================== cast
@@ -633,6 +716,8 @@ def export_layout():
 def _reset():
     del SOLIDS[:]
     del LIGHTS[:]
+    del ROADS[:]
+    del DRESS[:]
     TRIGGERS.clear()
     ROBBERS.clear()
     ACTORS.clear()
@@ -657,6 +742,8 @@ def build():
         build_interior()
     with step("chapter 1: the limo"):
         build_limo()
+    with step("chapter 1: Lakeshore Drive (the ride home)"):
+        build_shore_drive()
     with step("chapter 1: flush instanced dressing"):
         BK.flush()
     with step("chapter 1: cast (robbers + torches, cinematic Isabella, the shattered door)"):

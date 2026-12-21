@@ -21,7 +21,8 @@
     ch1_materials     - MIC1_* instances (needs the gala masters; builds them if missing)
     ch1_level         - L_Ch1_LakeHouse (house, storm, limo, robbers + torches, triggers, checkpoints)
     ch1_sequence      - LS_Ch1_Arrival (17 s establishing cinematic, lightning keyed)
-    ch1_render        - MRQ_Ch1_1080p_Draft / _Final / _PathTraced presets
+                        + LS_Ch1_Ride (33 s, the limo along Lakeshore Drive; plays first in PIE)
+    ch1_render        - MRQ_Ch1_1080p_* and MRQ_Ch1Ride_1080p_* (Draft / Final / PathTraced) presets
   Real assets (CC0 scans from Kit/tools/fetch_assets.py; never part of 'all'):
     real              - = real_import,real_apply
     real_import       - textures / HDRIs / scanned props from <Project>/RawAssets into /Game/ECHO/Real,
@@ -32,7 +33,7 @@ Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
     ECHO_RENDER_PRESET    preset for ECHO_RENDER=editor (default MRQ_Gala_1080p_Draft / MRQ_Ripple_1080p_Draft)
-    ECHO_RENDER_TARGET    gala (default) | ripple | trial1 | ch1
+    ECHO_RENDER_TARGET    gala (default) | ripple | trial1 | ch1 | ch1ride
 """
 import os
 import time
@@ -215,7 +216,9 @@ def run(stages=None, quit_editor=None):
         if "ch1_render" in want:
             with U.step("Movie Render Queue presets (chapter 1)"):
                 render.build_presets("ch1")
+                render.build_presets("ch1ride")
                 U.log("command-line render: " + render.command_line(target="ch1"))
+                U.log("command-line render (the ride): " + render.command_line(target="ch1ride"))
 
     # ---------------------------------------------------------------- real-world scanned assets
     if want & {"real_import", "real_apply"}:
@@ -255,7 +258,7 @@ def run(stages=None, quit_editor=None):
         with U.step("in-editor render", critical=False):
             tgt = os.environ.get("ECHO_RENDER_TARGET", "gala").lower()
             default = {"ripple": "MRQ_Ripple_1080p_Draft", "trial1": "MRQ_Trial1_1080p_Draft",
-                       "ch1": "MRQ_Ch1_1080p_Draft"}.get(tgt, "MRQ_Gala_1080p_Draft")
+                       "ch1": "MRQ_Ch1_1080p_Draft", "ch1ride": "MRQ_Ch1Ride_1080p_Draft"}.get(tgt, "MRQ_Gala_1080p_Draft")
             render.render_in_editor(os.environ.get("ECHO_RENDER_PRESET", default),
                                     quit_when_done=quit_editor, target=tgt)
             return   # the MRQ finished-callback quits the editor

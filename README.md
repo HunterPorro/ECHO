@@ -7,7 +7,7 @@ Story-first action game (Unreal Engine 5.8.4), adapted from the Dr. Rivers scree
 - `Docs/` - design doc, Trial 1 plan and Chapter 1 plan.
 
 Levels: Prologue_Unveiling (gala), Ripple_Demo, L_Trial1_Riverside2008 and L_Ch1_LakeHouse (both playable; press Play).
-Build Chapter 1 "The Ride Home" with `Kit\setup.ps1 -SkipTemplate -Stages ch1`, then `-SkipBuild -Open -Target Ch1`.
+Build Chapter 1 "The Ride Home" with `Kit\setup.ps1 -SkipTemplate -Stages ch1`, then `-SkipBuild -Open -Target Ch1`. Play opens on the limo ride home along Lakeshore Drive; `-Render -Target Ch1Ride` renders it.
 Movement uses the stock Third Person template: `Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter` with Enhanced Input in `Content/Input`. No C++ module yet.
 
 ## Real-world assets and hyper-real renders

@@ -493,6 +493,20 @@ CH1_RENDER_SUBDIR = "Ch1_Arrival"
 CH1_SEED = 1004
 CH1_FLY_FRAMES = 408                            # 17 s @ 24 fps
 CH1_FLY_SHOTS = {"drive": (0, 144), "lake": (144, 288), "foyer": (288, 408)}
+# --- the ride home (C00): the limo along Lakeshore Drive, played in Play-In-Editor before you take control,
+#     and a render target of its own (-Target Ch1Ride). Limo keys are ch1_beats.RIDE.
+CH1_RIDE_SEQ_NAME = "LS_Ch1_Ride"
+CH1_RIDE_SEQ_PATH = CINE_DIR + "/" + CH1_RIDE_SEQ_NAME
+CH1_RIDE_MRQ_PRESETS = {
+    "MRQ_Ch1Ride_1080p_Draft": (1, 1, "AAM_TSR", 24),
+    "MRQ_Ch1Ride_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ch1Ride_1080p_PathTraced": (8, 16, "AAM_NONE", 32),
+}
+CH1_RIDE_RENDER_SUBDIR = "Ch1_Ride"
+CH1_RIDE_FRAMES = 864                           # 36 s @ 24 fps
+CH1_RIDE_SHOTS = {"seawall": (0, 168), "window": (168, 408), "alongside": (408, 552), "junction": (552, 696),
+                  "arrival": (696, 864)}
+CH1_PLAY_RIDE = True                            # False (or env ECHO_CH1_SKIP_RIDE=1): Play starts at the limo door
 # --- look: a storm over the lake at night. Exposure is locked (min = max) so lightning reads as a flash.
 CH1_LOOK = {"ev": (-1.6, -1.6), "cam_ev": -1.6, "moon_lux": 0.35, "moon_k": 8800.0, "moon_rot": (-38.0, 120.0),
             "moon_angle": 1.2, "skylight": 0.55, "fog_density": 0.022, "fog_falloff": 0.35,
@@ -505,6 +519,7 @@ CH1_FIRE_CD = 2600.0                            # the fireplace (flickers in PIE
 CH1_FLASHLIGHT_CD = 9000.0                      # the robbers' torches (shadow-casting spot lights)
 CH1_FLASHLIGHT_SHADOWS = True
 CH1_HEADLIGHT_CD = 30000.0
+CH1_SHORE_LAMP_CD = 900.0                       # Lakeshore Drive streetlights (sodium, 2100 K)
 CH1_LIGHTNING_LUX = 18.0                        # directional flash, keyed by the director / sequence
 E_CH1_PRACTICAL = 40.0
 E_CH1_FIRE = 120.0

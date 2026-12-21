@@ -283,7 +283,8 @@ def _gala_checks():
 
 def _ch1_checks():
     """Chapter 1 guards: every data trigger with a volume was spawned, both robbers carry torches, the
-    patio door + shards + lightning + fade exist, the arrival cinematic has its 3 cameras + lightning."""
+    patio door + shards + lightning + fade exist, the arrival cinematic has its 3 cameras + lightning, the ride
+    has its 5 cameras and a keyed limo."""
     import echo_kit.ch1_beats as CB
     import echo_kit.ch1_sequence as CS
     import echo_kit.chapter1 as C
@@ -308,10 +309,15 @@ def _ch1_checks():
         bad.append("only %d collidable boxes" % len(C.SOLIDS))
     if CS.INFO["cameras"] != 3 or CS.INFO["lightning_keys"] < 10:
         bad.append("arrival cameras %d / lightning keys %d" % (CS.INFO["cameras"], CS.INFO["lightning_keys"]))
+    if CS.INFO["ride_cameras"] != 5 or CS.INFO["ride_limo_keys"] < 100 or C.ACTORS.get("limo_pivot") is None:
+        bad.append("ride cameras %d / limo keys %d" % (CS.INFO["ride_cameras"], CS.INFO["ride_limo_keys"]))
+    if not C.ACTORS.get("shore_lamps"):
+        bad.append("Lakeshore Drive has no streetlights")
     for b in bad:
         print("   FAIL ch1:", b)
-    print("    ch1: %d solids, %d lights, %d triggers, robbers %s, arrival %d cameras" % (
-        len(C.SOLIDS), len(C.LIGHTS), len(C.TRIGGERS), sorted(C.ROBBERS), CS.INFO["cameras"]))
+    print("    ch1: %d solids, %d lights, %d triggers, robbers %s, arrival %d cameras, ride %d cameras / %d limo keys" % (
+        len(C.SOLIDS), len(C.LIGHTS), len(C.TRIGGERS), sorted(C.ROBBERS), CS.INFO["cameras"],
+        CS.INFO["ride_cameras"], CS.INFO["ride_limo_keys"]))
     return len(bad)
 
 
