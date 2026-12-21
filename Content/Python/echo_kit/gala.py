@@ -52,6 +52,45 @@ def auto_cast_blueprint(label):
     return ""
 
 
+def _auto_car_mesh():
+    """A car dropped into /Game/ECHO/Imported/EchoCar (Fab, Sketchfab, your own) becomes the Echo
+    without a settings edit: the largest StaticMesh or SkeletalMesh / Blueprint in that folder,
+    scaled so its long side is ECHO_CAR_LENGTH cm (whatever units it was exported in).
+    Returns (path, scale) or ("", 1.0)."""
+    folder = _cfg("ECHO_CAR_FOLDER", "/Game/ECHO/Imported/EchoCar")
+    try:
+        if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+            return "", 1.0
+        best, best_size, best_len = "", -1, 0.0
+        for p in unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False) or []:
+            p = str(p).split(".")[0]
+            a = unreal.EditorAssetLibrary.load_asset(p)
+            cls = ""
+            try:
+                cls = str(a.get_class().get_name())
+            except Exception:
+                pass
+            if cls not in ("StaticMesh", "SkeletalMesh", "Blueprint"):
+                continue
+            size, length = 0.0, 0.0
+            try:
+                ext = a.get_bounds().get_editor_property("box_extent")
+                size, length = ext.x * ext.y * ext.z, 2.0 * max(ext.x, ext.y)
+            except Exception:
+                size = 1.0 if cls == "Blueprint" else 0.0
+            if size > best_size:
+                best, best_size, best_len = p, size, length
+        if not best:
+            return "", 1.0
+        want = float(_cfg("ECHO_CAR_LENGTH", 500.0))
+        scale = want / best_len if best_len > 1.0 else S.ECHO_CAR_MESH_SCALE
+        log("Echo car: using %s (from %s), scale %.3f" % (best, folder, scale))
+        return best, scale
+    except Exception as exc:
+        warn("car folder scan: %s" % exc)
+        return "", 1.0
+
+
 # =========================================================================== level
 def open_or_create_level():
     path = S.MAP_PATH
@@ -780,8 +819,9 @@ def build_car():
         CAR_PARTS.append(a)
         return a
 
-    if S.ECHO_CAR_MESH and unreal.EditorAssetLibrary.does_asset_exist(S.ECHO_CAR_MESH):
-        body = _spawn_asset_mesh(S.ECHO_CAR_MESH, origin, yaw + S.ECHO_CAR_MESH_YAW_OFFSET, S.ECHO_CAR_MESH_SCALE,
+    car_path, car_scale = (S.ECHO_CAR_MESH, S.ECHO_CAR_MESH_SCALE) if S.ECHO_CAR_MESH else _auto_car_mesh()
+    if car_path and unreal.EditorAssetLibrary.does_asset_exist(car_path):
+        body = _spawn_asset_mesh(car_path, origin, yaw + S.ECHO_CAR_MESH_YAW_OFFSET, car_scale,
                                  "Echo_Car", F + "/Car")
         if body is not None:
             attach(body, table)

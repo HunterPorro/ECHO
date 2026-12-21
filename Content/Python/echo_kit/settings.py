@@ -149,6 +149,10 @@ MATERIAL_OVERRIDES = {
 ECHO_CAR_MESH = ""
 ECHO_CAR_MESH_YAW_OFFSET = 0.0     # many car assets face +Y; set 90 or -90 if the nose points sideways
 ECHO_CAR_MESH_SCALE = 1.0
+# ...or drop any car into Content/ECHO/Imported/EchoCar/ and leave ECHO_CAR_MESH empty: the largest mesh
+# there becomes the Echo, auto-scaled to this length (cm). The script's car is long, low and sleek.
+ECHO_CAR_FOLDER = "/Game/ECHO/Imported/EchoCar"
+ECHO_CAR_LENGTH = 500.0
 # MetaHuman (or any) Blueprint actors for the cast. Empty = mannequins.
 CAST_BLUEPRINTS = {
     "DrRivers": "",    # e.g. "/Game/MetaHumans/Rivers/BP_Rivers"

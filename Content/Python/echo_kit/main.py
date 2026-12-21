@@ -70,8 +70,9 @@ def _real_auto(level_key, want):
 def run(stages=None, quit_editor=None):
     t0 = time.time()
     stages = (stages or os.environ.get("ECHO_STAGES", "all")).lower()
-    want = set(s.strip() for s in stages.split(",")) if stages != "all" else {
-        "perf", "materials", "level", "sequence", "render"}
+    want = set(s.strip() for s in stages.split(","))
+    if "all" in want:
+        want |= {"perf", "materials", "level", "sequence", "render"}
     if "ripple" in want:
         want |= {"ripple_materials", "ripple_level", "ripple_sequence", "ripple_render"}
     if "trial1" in want:
