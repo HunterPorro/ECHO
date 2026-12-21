@@ -33,9 +33,13 @@
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1Ride   (the limo ride)
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1   (then Play)
 
-  Chapter 2 'Rain', the garage investigation board (L_Ch2_Garage; playable, no cinematic to render):
+  Chapter 2 'Rain': the funeral, then the garage board (L_Ch2_Funeral, L_Ch2_Garage; playable, no cinematic):
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch2
-  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2   (then Play)
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2         (the funeral; then Play)
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2Garage   (straight to the board)
+
+  Check this machine and project (engine, plugins, template, levels, scans, MetaHumans, ray tracing, disk):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Doctor        (report also in Saved\ECHO_doctor.txt)
 
   Real-world scanned assets (CC0 Poly Haven / ambientCG: surfaces, props, HDRI skies):
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real
@@ -55,7 +59,7 @@ param(
     [string]$Stages = "all",
     [switch]$Render,
     [ValidateSet("Draft", "Final", "PathTraced")][string]$Preset = "Draft",
-    [ValidateSet("Gala", "Ripple", "Trial1", "Ch1", "Ch1Ride", "Ch2")][string]$Target = "Gala",
+    [ValidateSet("Gala", "Ripple", "Trial1", "Ch1", "Ch1Ride", "Ch2", "Ch2Garage")][string]$Target = "Gala",
     [switch]$RenderInEditor,
     [switch]$NullRHI,
     [switch]$SkipBuild,
@@ -64,17 +68,19 @@ param(
     [switch]$Force,
     [switch]$Open,
     [switch]$FetchAssets,
+    [switch]$Doctor,
     [ValidateSet("1k", "2k", "4k")][string]$AssetResolution = "2k",
     [int]$TimeoutMinutes = 240
 )
 
 $ErrorActionPreference = "Stop"
+if ($Doctor) { $Stages = "doctor"; $SkipTemplate = $true }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ripple") { $Target = "Ripple" }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "trial1") { $Target = "Trial1" }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ch1") { $Target = "Ch1" }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ch2") { $Target = "Ch2" }
-if ($Target -eq "Ch2") {
-    $TMap = "/Game/ECHO/Maps/L_Ch2_Garage"
+if ($Target -eq "Ch2" -or $Target -eq "Ch2Garage") {
+    $TMap = if ($Target -eq "Ch2") { "/Game/ECHO/Maps/L_Ch2_Funeral" } else { "/Game/ECHO/Maps/L_Ch2_Garage" }
     $TSeqName = ""
     $TPresetPrefix = ""
     $TOutSub = ""
@@ -321,6 +327,15 @@ if (-not $SkipBuild) {
     if (Test-Path $status) {
         $s = Get-Content $status
         if ($s[0] -eq "OK") { Say "build OK" "Green" } else { Say "build finished with failures:`n$($s -join "`n")" "Yellow" }
+        $doc = Join-Path $ProjectDir "Saved\ECHO_doctor.txt"
+        if (Test-Path $doc) {
+            Say "doctor (what this machine and project still need):"
+            Get-Content $doc | ForEach-Object {
+                if ($_ -like "FAIL*") { Write-Host "  $_" -ForegroundColor Red }
+                elseif ($_ -like "WARN*") { Write-Host "  $_" -ForegroundColor Yellow }
+                else { Write-Host "  $_" -ForegroundColor Green }
+            }
+        }
     } else {
         Say "no status file - the Python build may not have run. Check $ProjectDir\Saved\Logs\ECHO.log and ECHO_build.log" "Yellow"
     }
@@ -328,7 +343,7 @@ if (-not $SkipBuild) {
 }
 
 # ------------------------------------------------------------------ 6. render
-if (($Render -or $RenderInEditor) -and $Target -eq "Ch2") {
+if (($Render -or $RenderInEditor) -and ($Target -eq "Ch2" -or $Target -eq "Ch2Garage")) {
     Say "Chapter 2 has no cinematic to render - open it with -Open -Target Ch2 and press Play" "Yellow"
     $Render = $false
     $RenderInEditor = $false
@@ -364,7 +379,7 @@ if ($Render) {
 
 if ($Open) {
     Say "opening the editor"
-    if ($Target -eq "Ripple" -or $Target -eq "Trial1" -or $Target -eq "Ch1" -or $Target -eq "Ch1Ride" -or $Target -eq "Ch2") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
+    if ($Target -eq "Ripple" -or $Target -eq "Trial1" -or $Target -eq "Ch1" -or $Target -eq "Ch1Ride" -or $Target -eq "Ch2" -or $Target -eq "Ch2Garage") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
     else { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`"" }
 }
 Say "done. Project: $UProject" "Green"

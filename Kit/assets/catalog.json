@@ -761,6 +761,28 @@
       "levels": [
         "ch1"
       ]
+    },
+    "ch2f_overcast": {
+      "keywords": [
+        "overcast",
+        "cloudy",
+        "rain",
+        "grey",
+        "field"
+      ],
+      "avoid": [
+        "sunny",
+        "night",
+        "indoor",
+        "studio",
+        "sunset"
+      ],
+      "categories": [
+        "overcast"
+      ],
+      "levels": [
+        "ch2f"
+      ]
     }
   },
   "models": {
@@ -1299,6 +1321,53 @@
         3
       ],
       "cue": "hit"
+    },
+    "ch2f_rain_umbrellas": {
+      "query": "rain on umbrellas outdoor",
+      "keywords": [
+        "rain",
+        "umbrella",
+        "outdoor",
+        "steady"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "traffic",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch2f": {
+          "volume": 0.6
+        }
+      }
+    },
+    "ch2_garage_rain": {
+      "query": "rain on garage roof door interior",
+      "keywords": [
+        "rain",
+        "roof",
+        "garage",
+        "interior"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch2": {
+          "volume": 0.45
+        }
+      }
     }
   }
 }

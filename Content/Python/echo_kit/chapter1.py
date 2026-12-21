@@ -548,6 +548,8 @@ def build_shore_drive():
         h = [v * 0.35 for v in d]                          # the solid core of a foliage mass
         DRESS.append(((c[0] - h[0], c[1] - h[1], c[2] - h[2]), (c[0] + h[0], c[1] + h[1], c[2] + h[2]), m))
 
+    # the lawn under the neighbours (build_grounds' lawn stops at x -9000): ground all the way to the far end
+    BK.box((x_far - 1000, -2400, -4), (-9000, 2560, 0), "MIC1_Grass_Wet", shadows=False)
     for r in ((x_far, 1900, x_turn, 2400), (-3700, -1250, x_turn, 1900), (-4300, 1500, -3700, 1900)):
         deco((r[0], r[1], -2), (r[2], r[3], 1), "MIC1_Asphalt_Drive", shadows=False)  # the drive, the turn in, the corner
         ROADS.append(r)

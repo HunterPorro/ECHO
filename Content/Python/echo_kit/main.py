@@ -23,7 +23,10 @@
     ch1_sequence      - LS_Ch1_Arrival (17 s establishing cinematic, lightning keyed)
                         + LS_Ch1_Ride (33 s, the limo along Lakeshore Drive; plays first in PIE)
     ch1_render        - MRQ_Ch1_1080p_* and MRQ_Ch1Ride_1080p_* (Draft / Final / PathTraced) presets
-    ch2               - = ch2_level
+    doctor            - only the checks: engine, plugins, template, levels, scans, MetaHumans, ray tracing,
+                        disk, and every engine call the directors use (also runs after every build)
+    ch2               - = ch2_funeral,ch2_level
+    ch2_funeral       - L_Ch2_Funeral (the cemetery in the rain, the grave, mourners, the friend)
     ch2_level         - L_Ch2_Garage (Rivers' garage, the investigation board, the TV; reuses MIC1_*)
   Real assets (CC0 scans from Kit/tools/fetch_assets.py; never part of 'all'):
     real              - = real_import,real_apply
@@ -89,7 +92,7 @@ def run(stages=None, quit_editor=None):
     if "ch1" in want:
         want |= {"ch1_materials", "ch1_level", "ch1_sequence", "ch1_render"}
     if "ch2" in want:
-        want |= {"ch2_level"}
+        want |= {"ch2_funeral", "ch2_level"}
     if "real" in want:
         want |= {"real_import", "real_apply"}
     if quit_editor is None:
@@ -236,6 +239,17 @@ def run(stages=None, quit_editor=None):
                 ch1_materials.build_all()
         ch2_garage.build()
         _real_auto("ch2", want)
+    if "ch2_funeral" in want:
+        from . import ch1_materials, ch2_funeral
+        if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MIC1_Shoe_Red"):
+            if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/Masters/M_ECHO_Surface") or \
+                    not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MI_Tower_A"):
+                with U.step("gala materials (the funeral reuses the masters and the mourners' clothes)"):
+                    materials.build_all()
+            with U.step("chapter 1 materials (the funeral reuses them)"):
+                ch1_materials.build_all()
+        ch2_funeral.build()
+        _real_auto("ch2f", want)
 
     # ---------------------------------------------------------------- real-world scanned assets
     if want & {"real_import", "real_apply"}:
@@ -257,6 +271,11 @@ def run(stages=None, quit_editor=None):
 
     with U.step("save all ECHO assets"):
         unreal.EditorAssetLibrary.save_directory(S.ROOT, only_if_is_dirty=True, recursive=True)
+
+    # what this machine and project still need (Saved/ECHO_doctor.txt); changes nothing
+    with U.step("doctor (first-run checks)", critical=False):
+        from . import doctor
+        doctor.run()
 
     U.log("==== ECHO build done in %.0fs - %d step(s) failed ====" % (time.time() - t0, len(U.FAILURES)))
     for name, msg in U.FAILURES:

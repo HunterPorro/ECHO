@@ -546,7 +546,7 @@ CH1_LIGHTNING_EVERY = (9.0, 22.0)               # seconds between flashes (rando
 CH1_THUNDER_DELAY = (0.8, 3.2)
 CH1_END_FADE = 2.0                              # C07: seconds to black before the shot
 CH1_PLAY_HOMECOMING = True                      # after the chapter card, Chapter 2 opens here: Rivers comes home
-CH1_OPEN_CH2 = True                             # after the homecoming, open the garage (L_Ch2_Garage) if built
+CH1_OPEN_CH2 = True                             # after the homecoming, open Chapter 2 (the funeral, else the garage)
 CH1_HOMECOMING_DELAY = 7.0                      # seconds of the chapter card before it fades up on Rivers
 CH1_ISABELLA_MESH = True                        # dress the PIE pawn as Isabella (Quinn + the red gown)
 
@@ -562,3 +562,12 @@ CH2_WORK_CD = 2400.0                            # the work light over his car
 CH2_BOARD_CD = 1800.0                           # the lamp on the board
 CH2_LAMP_CD = 120.0                             # the bench lamp
 CH2_TV_CD = 160.0                               # the TV's glow while the news is on
+
+# --- the funeral (L_Ch2_Funeral; ch2_funeral.py, ch2f_runtime.py, data in ch2f_beats.py). Plays between Rivers
+#     coming home (Chapter 1, C08) and the garage board, which it opens when it ends.
+CH2F_MAP_NAME = "L_Ch2_Funeral"
+CH2F_MAP_PATH = MAP_DIR + "/" + CH2F_MAP_NAME
+CH2F_DIRECTOR_AUTOSTART = True                  # env ECHO_CH2F_DIRECTOR=0 to turn off
+CH2F_OPEN_GARAGE = True                         # when the funeral ends, open L_Ch2_Garage (if built)
+CH2F_LOOK = {"sun_lux": 1.6, "sun_k": 7400.0, "skylight": 1.4, "ev": 9.0, "fog_density": 0.035,
+             "fog_color": (0.30, 0.33, 0.36)}

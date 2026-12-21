@@ -33,6 +33,12 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset 
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Open      # open the editor on the gala
 ```
 
+After every build, setup.ps1 prints a **doctor** report (also `Saved\ECHO_doctor.txt`): what this machine and
+project still need, failures first, each with its fix. It checks the engine version, the plugins and every engine
+call the chapter directors use, the Third Person template, which levels are built, the scans and sounds, the
+MetaHumans, ray tracing and free disk. Run it on its own with `setup.ps1 -Doctor`. If the first build stops
+short, send that report and `Saved\Logs\ECHO_build.log`.
+
 The repo root *is* the Unreal project (`ECHO.uproject`). setup.ps1 copies just `ECHO.uproject`, `Config` and
 `Content` to `-ProjectDir` (default `C:\UnrealProjects\ECHO`); pass `-ProjectDir` = the repo root to build in place.
 
@@ -85,7 +91,8 @@ ECHO/                         (repo root = the Unreal project)
                               + ripple_materials, riverside, ripple            (Timeline Ripple tech demo)
                               + trial1_*                                      (Trial 1 vertical slice)
                               + chapter1, ch1_*                               (Chapter 1, the lake house)
-                              + ch2_garage, ch2_*                             (Chapter 2, the garage board)
+                              + ch2_funeral, ch2f_*, ch2_garage, ch2_*        (Chapter 2: the funeral, the garage board)
+                              + doctor                                        (first-run checks, after every build)
                               + real_assets                                   (scanned assets: the AAA pass)
                               + prologue_beats, prologue_runtime              (the gala, playable)
   Docs/                       design doc, Trial 1 plan
@@ -98,6 +105,7 @@ ECHO/                         (repo root = the Unreal project)
     tools/mock_run.py         offline smoke test of the Python against a fake `unreal` module
     tools/camera_clearance*.py  offline checks that cameras and the walk never pass through geometry
     tools/route_check_ch1.py  the same for Chapter 1, plus the robbers' patrols and the hiding places
+    tools/level_maps.py       top-down maps of every level -> Docs/maps/ (needs Pillow)
     tests/                    python -m unittest discover -s Kit/tests   (fetcher, real assets, Prologue + chapter 1 playthroughs)
 ```
 
@@ -291,15 +299,26 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
   ride: all four wheels stay on asphalt, the limo misses the house, steps and bollards and parks where the level
   builds it, the back-seat camera stays in the car and no other ride camera sits inside the roadside dressing.
 
-## Chapter 2 "Rain" (the garage investigation board)
+## Chapter 2 "Rain" (the funeral, then the garage board)
 
-A fifth map: `/Game/ECHO/Maps/L_Ch2_Garage`. Rivers' garage three weeks later, rain on the roll-up door,
+Chapter 2 is two maps, built together by `-Stages ch2`. Chapter 1's homecoming opens the first.
+
+**The funeral** (`/Game/ECHO/Maps/L_Ch2_Funeral`): Lakeshore Cemetery in the rain, the gravel path between old
+headstones, the grave under a black canopy, mourners under umbrellas, the lake beyond. You're Rivers.
+1. **The rain:** walk from the gate to the grave.
+2. **The eulogy:** at the lectern, three choices (**1** or **2**). It breaks on the script's line,
+   "I let some stupid car unveiling kill my wife," either way.
+3. **The friend:** someone waits under the oak by the path. One choice, then "Three weeks later." and the garage opens.
+The friend is unnamed in the script, so the lines call them "Friend"; their lines and the eulogy choices are new
+(`ch2f_beats.py`). `-Open -Target Ch2` opens the funeral, `-Open -Target Ch2Garage` goes straight to the board.
+
+**The garage** (`/Game/ECHO/Maps/L_Ch2_Garage`): Rivers' garage three weeks later, rain on the roll-up door,
 his car under a work light, the TV on the workbench and the investigation board on the east wall: three CCTV
 stills, the van, the crown tattoo and a map of Riverside, as cards you can read.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch2
-powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2   # then Play
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2Garage   # then Play
 ```
 
 1. **The board:** walk up to it.
@@ -309,9 +328,16 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
    Riverside. The chapter ends.
 
 Everything on the board is new for play (the script has the board, the CCTV on the news and the algorithm);
-the clues are data in `ch2_beats.py`, so they're easy to rewrite. The funeral and the friend's conversation
-from the design doc's chapter 2 aren't built yet. From the console: `import echo_kit.ch2_runtime as D; D.pick(1); D.skip()`.
+the clues are data in `ch2_beats.py`, so they're easy to rewrite. From the console: `import echo_kit.ch2_runtime as D; D.pick(1); D.skip()`.
 The level reuses the chapter 1 materials, so the scan pass upgrades it too.
+
+## Level maps (top-down, without Unreal)
+
+`python Kit/tools/level_maps.py` draws every level from above into `Docs/maps/`, from the same Python that builds
+them: walls, floors, furniture and props coloured by material, with the gameplay on top (the critical path, the
+robbers' patrols, hiding places, triggers, the assistant's walk, the limo's route, the board). It needs Pillow
+(`pip install pillow`). The GitHub checks attach a fresh set to every push. These are layouts, not renders: use
+them to review a level before a long editor build. The first set caught Lakeshore Drive running over no ground.
 
 ## Real-world assets: the AAA pass
 

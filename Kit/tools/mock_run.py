@@ -342,9 +342,19 @@ def _ch2_checks():
             bad.append("missing actor: " + k)
     if len(G2.SOLIDS) < 8:
         bad.append("only %d collidable boxes" % len(G2.SOLIDS))
+    import echo_kit.ch2_funeral as FN
+    if (FN.ACTORS.get("headstones") or 0) < 60:
+        bad.append("funeral: only %s headstones" % FN.ACTORS.get("headstones"))
+    for k in ("friend", "priest", "player_start", "ppv_fade", "fog"):
+        if FN.ACTORS.get(k) is None:
+            bad.append("funeral: missing actor " + k)
+    if len(FN.MOURNERS) < 10:
+        bad.append("funeral: only %d mourners" % len(FN.MOURNERS))
     for b in bad:
         print("   FAIL ch2:", b)
-    print("    ch2: %d solids, %d cards, %d strings" % (len(G2.SOLIDS), len(G2.CARDS), len(G2.STRINGS)))
+    print("    ch2: garage %d solids, %d cards, %d strings; funeral %d solids, %s headstones, %d mourners" % (
+        len(G2.SOLIDS), len(G2.CARDS), len(G2.STRINGS), len(FN.SOLIDS), FN.ACTORS.get("headstones"),
+        len(FN.MOURNERS)))
     return len(bad)
 
 

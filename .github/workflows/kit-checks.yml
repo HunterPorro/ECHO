@@ -23,3 +23,11 @@ jobs:
           python Kit/tools/camera_clearance.py
           python Kit/tools/camera_clearance_trial1.py
           python Kit/tools/route_check_ch1.py
+      - name: Level maps (top-down, drawn from the build)
+        run: |
+          pip install pillow
+          python Kit/tools/level_maps.py --out maps
+      - uses: actions/upload-artifact@v4
+        with:
+          name: level-maps
+          path: maps

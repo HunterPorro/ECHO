@@ -473,13 +473,15 @@ def _tick_homecoming(w):
 
 
 def _open_chapter2(w):
+    """Chapter 2 starts at the funeral (then the garage); if only the garage is built, go there."""
     if not getattr(S, "CH1_OPEN_CH2", True):
         return
     try:
-        if not unreal.EditorAssetLibrary.does_asset_exist(S.CH2_MAP_PATH):
-            _say(w, "The garage isn't built yet (setup.ps1 -Stages ch2).", 8.0, (1, 0.8, 0.5))
-            return
-        unreal.GameplayStatics.open_level(w, unreal.Name(S.CH2_MAP_NAME))
+        for path, name in ((S.CH2F_MAP_PATH, S.CH2F_MAP_NAME), (S.CH2_MAP_PATH, S.CH2_MAP_NAME)):
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                unreal.GameplayStatics.open_level(w, unreal.Name(name))
+                return
+        _say(w, "Chapter 2 isn't built yet (setup.ps1 -Stages ch2).", 8.0, (1, 0.8, 0.5))
     except Exception as exc:
         _say(w, "could not open Chapter 2: %s" % exc, 6.0, (1, 0.5, 0.4))
 

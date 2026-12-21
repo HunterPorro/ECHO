@@ -915,7 +915,7 @@ def apply_current(level_key=""):
 
 
 LEVELS = (("gala", "MAP_PATH"), ("ripple", "RIPPLE_MAP_PATH"), ("trial1", "T1_MAP_PATH"), ("ch1", "CH1_MAP_PATH"),
-          ("ch2", "CH2_MAP_PATH"))
+          ("ch2", "CH2_MAP_PATH"), ("ch2f", "CH2F_MAP_PATH"))
 
 
 def apply_all():
