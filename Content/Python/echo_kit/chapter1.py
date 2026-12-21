@@ -638,6 +638,20 @@ def build_people():
             holder.set_actor_hidden_in_game(True)
         except Exception:
             pass
+    # her shoe by the front door, seen only when Rivers comes home (C08); the heel she fought back with
+    shoe = CM.get("MIC1_Shoe_Red") or G.M.get("MI_Gown_Red")
+    parts = []
+    for c, size, rot in (((70, 210, FL + 3), (24, 8, 6), (0, 28, 0)), ((79, 214, FL + 7), (6, 6, 8), (0, 28, 0))):
+        a = spawn_mesh("cube", c, (size[0] / 100.0, size[1] / 100.0, size[2] / 100.0), shoe, rot=rot,
+                       folder=F0 + "/Gameplay", shadows=True, collision=False)
+        if a is not None:
+            _tags(a, ["C1", "C1.Shoe"])
+            try:
+                a.set_actor_hidden_in_game(True)
+            except Exception:
+                pass
+            parts.append(a)
+    ACTORS["shoe"] = parts
     ACTORS["shards"] = holder
 
 

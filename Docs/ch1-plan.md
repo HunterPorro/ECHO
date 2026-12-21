@@ -16,6 +16,7 @@ for play and is open to change.
 | C05 Along the Wall | p. 4, she moves along the wall | Reach the foyer without being seen. Lightning lights the house up. |
 | C06 The Heel | p. 4, she fights back with her heel | Robber 2 grabs her from the coat closet; hold to fight back. |
 | C07 She Saw Us | p. 4, "She saw us. KILL HER." | Run for the door. A scripted loss: fade, one shot, the chapter card. |
+| C08 Eleven O'Clock | p. 4, Rivers comes home at 11 PM and finds her | Chapter 2's opening, in the same house: you're Rivers at the limo door, the front door open, her shoe beside it. Entering the foyer fades to black; the lines never show her. Ends on the "CHAPTER 2 - RAIN" card. *(new: the shoe, the wording)* |
 
 ## Additions *(new)*
 

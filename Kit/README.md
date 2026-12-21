@@ -277,6 +277,7 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
   5. **C05 Along the Wall:** reach the front door, out of their light.
   6. **C06 The Heel:** Robber 2 grabs her out of the coat closet. Hold to fight back.
   7. **C07 She Saw Us:** run. The loss is scripted: fade, one shot, the chapter card.
+  8. **C08 Eleven O'Clock:** Chapter 2 opens in the same house. The fade lifts on Rivers at the limo door, the front door open, her shoe beside it. Walking into the foyer fades to black for good; the lines never show her. It ends on the "CHAPTER 2 - RAIN" card. `CH1_PLAY_HOMECOMING = False` stops at the Chapter 1 card.
 - **Stealth rules** (`ch1_runtime.py`, tuned in settings.py `CH1_*`):
   - A robber sees you inside his torch cone and range, in his own room or one open to it.
   - Hiding places: the pantry, behind the island, behind the sofa, the coat closet. Keep still inside one.

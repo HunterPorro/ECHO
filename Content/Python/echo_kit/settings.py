@@ -545,4 +545,6 @@ CH1_HIDDEN_MOVE_SPEED = 60.0                    # moving faster than this inside
 CH1_LIGHTNING_EVERY = (9.0, 22.0)               # seconds between flashes (random in range)
 CH1_THUNDER_DELAY = (0.8, 3.2)
 CH1_END_FADE = 2.0                              # C07: seconds to black before the shot
+CH1_PLAY_HOMECOMING = True                      # after the chapter card, Chapter 2 opens here: Rivers comes home
+CH1_HOMECOMING_DELAY = 7.0                      # seconds of the chapter card before it fades up on Rivers
 CH1_ISABELLA_MESH = True                        # dress the PIE pawn as Isabella (Quinn + the red gown)

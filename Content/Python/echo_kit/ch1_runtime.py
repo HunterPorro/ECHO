@@ -21,6 +21,9 @@ Mechanics (settings.py, CH1_*):
     C04                   stay hidden CH1_HIDE_SECONDS while they search the kitchen around you
     C06 the heel          hold inside the ambush zone while Robber 2 has you
     C07                   'She saw us. KILL HER.' - a scripted loss: fade, one shot, the chapter card
+    C08                   (CH1_PLAY_HOMECOMING) Chapter 2 opens here: the fade lifts on Rivers at the limo door,
+                          11 PM, the door open, her shoe by it. Entering the foyer fades to black for good;
+                          the lines never show her. Ends on the Chapter 2 card.
     storm                 lightning every CH1_LIGHTNING_EVERY s (two strikes and a decay), thunder after it;
                           a flash stretches their sight (CH1_FLASH_SIGHT_BONUS);
                           the fireplace flickers
@@ -375,6 +378,7 @@ def _end(w):
         mc = TR._move_comp(TR._pawn(w))
         if mc is not None:
             try:
+                STATE["walk_speed"] = mc.get_editor_property("max_walk_speed")
                 mc.set_editor_property("max_walk_speed", 0.0)
             except Exception:
                 pass
@@ -388,6 +392,83 @@ def _tick_end(w):
     if t >= S.CH1_END_FADE + 1.4 and not STATE.get("complete"):
         STATE["complete"] = True
         _say(w, CB.beat("C07")["on_done"], 14.0, (1.0, 0.9, 0.75))
+    if STATE.get("complete") and homecoming_enabled() and \
+            t >= S.CH1_END_FADE + 1.4 + float(getattr(S, "CH1_HOMECOMING_DELAY", 7.0)):
+        _start_homecoming(w)
+
+
+# --------------------------------------------------------------------------- C08 Rivers comes home (Chapter 2 opens)
+def homecoming_enabled():
+    return bool(getattr(S, "CH1_PLAY_HOMECOMING", True)) and CB.beat("C08") is not None
+
+
+def homecoming_line(t):
+    line = None
+    for t0, text in CB.HOMECOMING_LINES:
+        if t >= t0:
+            line = text
+    return line
+
+
+def _dress_rivers(pawn):
+    try:
+        comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
+        for p in getattr(S, "MANNY_MESH_PATHS", []):
+            if unreal.EditorAssetLibrary.does_asset_exist(p):
+                mesh = unreal.EditorAssetLibrary.load_asset(p)
+                try:
+                    comp.set_skeletal_mesh_asset(mesh)
+                except Exception:
+                    comp.set_skeletal_mesh(mesh)
+                break
+        for name in ("MI_Fabric_RiversSuit", "MI_Fabric_Charcoal"):
+            path = S.MAT_DIR + "/" + name
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                m = unreal.EditorAssetLibrary.load_asset(path)
+                for i in range(max(1, int(comp.get_num_materials()))):
+                    comp.set_material(i, m)
+                break
+    except Exception as exc:
+        unreal.log_warning("[ECHO C1] dressing Rivers: %s" % exc)
+
+
+def _start_homecoming(w):
+    """Chapter 2 opens where Chapter 1 ended: the robbers are gone, the glass is still on the floor, and
+    you are Rivers at the limo door. The fade lifts over CH1_END_FADE seconds."""
+    STATE["end_t0"] = None
+    STATE["fadein_t0"] = time.time()
+    STATE["home_t0"] = None
+    STATE["susp"] = 0.0
+    _show_robbers(w, False)
+    for st in STATE.get("robbers", {}).values():
+        st.update({"points": [], "key": None})
+    TR._show(TR._tagged(w, "C1.Shoe"), True)
+    pawn = TR._pawn(w)
+    if pawn is not None:
+        _dress_rivers(pawn)
+        mc = TR._move_comp(pawn)
+        if mc is not None:
+            try:
+                mc.set_editor_property("max_walk_speed", float(STATE.get("walk_speed") or 500.0))
+            except Exception:
+                pass
+    STATE["beat"] = CB.beat_index("C08")
+    _start_beat(w)
+    p = TR._pawn(w)
+    if p is not None:
+        TR._teleport(w, p, CB.beat("C08")["checkpoint"])
+
+
+def _tick_homecoming(w):
+    t = time.time() - STATE["home_t0"]
+    _ppv_weight(w, "C1.Fade", min(1.0, t / 2.5))
+    line = homecoming_line(t)
+    if line and line != STATE.get("home_line"):
+        STATE["home_line"] = line
+        _say(w, line, 6.0, (1.0, 0.92, 0.8), key="home")
+    if t >= CB.HOMECOMING_SECONDS and not STATE.get("home_done"):
+        STATE["home_done"] = True
+        STATE.setdefault("done", set()).add("C08")
 
 
 # =========================================================================== tick
@@ -395,11 +476,13 @@ def _reset(w):
     STATE.update({"world": w, "beat": 0, "susp": 0.0, "hold": 0.0, "hidden_t": 0.0, "done": set(), "robbers": {},
                   "broken": False, "flash_t0": None, "thunder_at": None, "end_t0": None, "complete": False,
                   "next_flash": time.time() + _rng.uniform(*S.CH1_LIGHTNING_EVERY), "cues": set(), "t": 0.0,
-                  "ride_t0": None, "ride_line": None})
+                  "ride_t0": None, "ride_line": None, "fadein_t0": None, "home_t0": None, "home_line": None,
+                  "home_done": False})
     TR.STATE.setdefault("msgs", {})
     _show_robbers(w, False)
     TR._show(TR._tagged(w, "C1.Cine"), False, collide=False)
     TR._show(TR._tagged(w, "C1.Shards"), False)
+    TR._show(TR._tagged(w, "C1.Shoe"), False)
     TR._show(TR._tagged(w, "C1.PatioGlass"), True, collide=True)
     _ppv_weight(w, "C1.Fade", 0.0)
     _ppv_weight(w, "C1.Danger", 0.0)
@@ -457,6 +540,14 @@ def _tick(dt):
     if STATE.get("end_t0") is not None:
         _tick_end(w)
         return
+    if STATE.get("home_t0") is not None:
+        _tick_homecoming(w)
+        return
+    if STATE.get("fadein_t0") is not None:
+        k = 1.0 - (time.time() - STATE["fadein_t0"]) / max(0.1, float(S.CH1_END_FADE))
+        _ppv_weight(w, "C1.Fade", max(0.0, k))
+        if k <= 0:
+            STATE["fadein_t0"] = None
     _move_robbers(w, dt)
     v = pawn.get_actor_location()
     p = (v.x, v.y, v.z)
@@ -502,6 +593,16 @@ def _tick(dt):
             _tick_ride(w, b)
         else:
             _complete(w, b)
+    elif kind == "homecoming":
+        if _inside(p, trig):
+            STATE["home_t0"] = time.time()
+            STATE["home_line"] = None
+            mc = TR._move_comp(pawn)
+            if mc is not None:
+                try:
+                    mc.set_editor_property("max_walk_speed", 0.0)
+                except Exception:
+                    pass
     elif kind == "objective":
         if _inside(p, trig):
             _complete(w, b)

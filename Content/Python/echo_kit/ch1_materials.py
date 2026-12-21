@@ -66,6 +66,7 @@ def build_all():
     _p("MIC1_Fabric_Bedding", (0.55, 0.54, 0.52), 0.85, sheen=0.3, sheen_col=(0.8, 0.8, 0.78))
     _p("MIC1_Rug", (0.06, 0.055, 0.05), 0.95, spec=0.25, sheen=0.5, sheen_col=(0.2, 0.18, 0.16))
     _p("MIC1_Leather_Dark", (0.025, 0.015, 0.01), 0.45, spec=0.45, sheen=0.15)
+    _p("MIC1_Shoe_Red", (0.11, 0.008, 0.02), 0.28, spec=0.5)                        # her patent heel (C08)
     _p("MIC1_Art_Canvas", (0.25, 0.08, 0.06), 0.8, vein=(0.02, 0.03, 0.06), vstr=0.8, vscale=0.02)
     _p("MIC1_Ceramic_White", (0.75, 0.74, 0.72), 0.12, spec=0.6)
     _p("MIC1_Leaf", (0.015, 0.05, 0.02), 0.45, sheen=0.2, sheen_col=(0.1, 0.2, 0.1))

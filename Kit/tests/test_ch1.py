@@ -300,6 +300,23 @@ class Playthrough(unittest.TestCase):
         self.assertEqual(self.beat(), "C05")
         self.assertLess(CR.STATE["susp"], 100.0)
 
+    def test_scripted_loss_then_rivers_comes_home(self):
+        self.run_for(0.2)
+        CR.STATE["beat"] = CB.beat_index("C07")
+        CR._start_beat(self.world)
+        CR._complete(self.world, CB.beat("C07"))                 # she reaches the door: the scripted loss
+        self.run_for(S.CH1_END_FADE + 1.6)
+        self.assertIn("shot", self.cues)
+        self.assertTrue(any("CHAPTER 1" in s for s in self.said))
+        self.run_for(S.CH1_HOMECOMING_DELAY + 0.5)
+        self.assertEqual(self.beat(), "C08")                     # Chapter 2 opens: Rivers at the limo door
+        self.assertEqual(self.pawn.loc[:2], (0, -600))
+        foyer = CB.TRIGGERS["TRG_C08_Foyer"][1]
+        self.run_for(CB.HOMECOMING_SECONDS + 0.5, at=foyer)
+        self.assertIn("C08", CR.STATE["done"])
+        self.assertTrue(any("CHAPTER 2" in s for s in self.said))
+        self.assertFalse(any("Robber" in s for s in self.said[-6:]))
+
     def test_skip_ride_setting(self):
         os.environ["ECHO_CH1_SKIP_RIDE"] = "1"
         try:

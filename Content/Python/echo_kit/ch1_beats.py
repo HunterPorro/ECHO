@@ -26,6 +26,7 @@ Trigger kinds (same vocabulary as trial1_beats, plus two):
     hide_any    the beat completes the moment you are inside any hide trigger
     timer       the beat completes after CH1_HIDE_SECONDS hidden (robbers search around you)
     ambush      hold inside while Robber 2 is close -> the heel strike
+    homecoming  C08 (Rivers, 11 PM): entering the foyer fades to black and ends on the Chapter 2 card
     lore        optional read
 """
 import math
@@ -109,7 +110,23 @@ BEATS = [
      "on_start": "Robber 2: \"She saw us. KILL HER.\"",
      "on_done": "CHAPTER 1 - THE RIDE HOME.     Rivers comes home at 11 PM.",
      "checkpoint": (0, 250, FLOOR, -90), "robbers": {"Robber1": "shoot_r1", "Robber2": None}},
+    # after the chapter card: Chapter 2 opens in the same house (CH1_PLAY_HOMECOMING). You play Rivers.
+    {"id": "C08", "name": "Eleven O'Clock", "script": "p.4 'Rivers comes home at 11 PM and finds her'",
+     "objective": "Go inside.", "trigger": "TRG_C08_Foyer",
+     "light_guide": "the open front door",
+     "on_start": "11:04 PM. The house is dark. The front door is open.",
+     "on_done": "",
+     "checkpoint": (0, -600, 0, 90), "robbers": {"Robber1": None, "Robber2": None}},
 ]
+# What plays once Rivers is in the foyer: (seconds, line). It never shows her; the screen is black. (new wording)
+HOMECOMING_LINES = [
+    (0.0, "Rivers: \"Bella?\""),
+    (3.0, "Her shoe is on the floor by the door."),
+    (7.0, "He finds her."),
+    (12.0, "He doesn't call anyone for a long time."),
+    (18.0, "CHAPTER 2 - RAIN"),
+]
+HOMECOMING_SECONDS = 24.0
 
 # ------------------------------------------------------------------------------------------ triggers
 # id: (kind, centre (x, y, z), size (x, y, z), beat id or None, text, extra)
@@ -123,6 +140,7 @@ TRIGGERS = {
     "TRG_C05_Foyer": ("objective", (0, 380, Z), (420, 260, 220), "C05", "", {}),
     "TRG_C06_Heel": ("ambush", (-120, 330, Z), (420, 360, 220), "C06", "Fighting back", {"hold": "heel"}),
     "TRG_C07_End": ("objective", (0, 150, Z), (420, 320, 220), "C07", "", {"end": True}),
+    "TRG_C08_Foyer": ("homecoming", (0, 300, Z), (420, 300, 220), "C08", "", {}),
     "TRG_H_Pantry": ("hide", (1100, 105, Z - 10), (170, 190, 180), None, "Hidden (pantry).", {}),
     "TRG_H_Island": ("hide", (800, 330, Z - 10), (300, 90, 140), None, "Hidden (behind the island).", {}),
     "TRG_H_Sofa": ("hide", (400, 880, Z - 10), (420, 90, 140), None, "Hidden (behind the sofa).", {}),
