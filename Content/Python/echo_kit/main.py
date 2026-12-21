@@ -16,6 +16,12 @@
     trial1_level      - L_Trial1_Riverside2008 (route, Lucky Star, Cortaz building A + B, triggers, cast)
     trial1_sequence   - LS_Trial1_Flythrough (render target) + LS_Trial1_Shift (the history edit)
     trial1_render     - MRQ_Trial1_1080p_Draft / _Final presets
+  Chapter 1 'The Ride Home' (Isabella, the lake house; never part of 'all'):
+    ch1               - = ch1_materials,ch1_level,ch1_sequence,ch1_render
+    ch1_materials     - MIC1_* instances (needs the gala masters; builds them if missing)
+    ch1_level         - L_Ch1_LakeHouse (house, storm, limo, robbers + torches, triggers, checkpoints)
+    ch1_sequence      - LS_Ch1_Arrival (17 s establishing cinematic, lightning keyed)
+    ch1_render        - MRQ_Ch1_1080p_Draft / _Final / _PathTraced presets
   Real assets (CC0 scans from Kit/tools/fetch_assets.py; never part of 'all'):
     real              - = real_import,real_apply
     real_import       - textures / HDRIs / scanned props from <Project>/RawAssets into /Game/ECHO/Real,
@@ -26,7 +32,7 @@ Env:
     ECHO_QUIT=1           quit the editor when finished (default 1)
     ECHO_RENDER=editor    after building, render the Draft preset inside the editor (PIE executor)
     ECHO_RENDER_PRESET    preset for ECHO_RENDER=editor (default MRQ_Gala_1080p_Draft / MRQ_Ripple_1080p_Draft)
-    ECHO_RENDER_TARGET    gala (default) | ripple | trial1
+    ECHO_RENDER_TARGET    gala (default) | ripple | trial1 | ch1
 """
 import os
 import time
@@ -77,6 +83,8 @@ def run(stages=None, quit_editor=None):
         want |= {"ripple_materials", "ripple_level", "ripple_sequence", "ripple_render"}
     if "trial1" in want:
         want |= {"trial1_materials", "trial1_level", "trial1_sequence", "trial1_render"}
+    if "ch1" in want:
+        want |= {"ch1_materials", "ch1_level", "ch1_sequence", "ch1_render"}
     if "real" in want:
         want |= {"real_import", "real_apply"}
     if quit_editor is None:
@@ -179,6 +187,36 @@ def run(stages=None, quit_editor=None):
                 render.build_presets("trial1")
                 U.log("command-line render: " + render.command_line(target="trial1"))
 
+    # ---------------------------------------------------------------- Chapter 1: The Ride Home
+    if want & {"ch1_materials", "ch1_level", "ch1_sequence", "ch1_render"}:
+        from . import ch1_materials, chapter1, ch1_sequence
+        need_c1 = "ch1_materials" in want or (
+            ("ch1_level" in want or "ch1_sequence" in want)
+            and not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MIC1_Concrete_Polished"))
+        if need_c1:
+            if not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/Masters/M_ECHO_Surface") or \
+                    not unreal.EditorAssetLibrary.does_asset_exist(S.MAT_DIR + "/MI_Tower_A"):
+                with U.step("gala materials (chapter 1 needs the masters, the gown and the skyline towers)"):
+                    materials.build_all()
+            with U.step("chapter 1 materials"):
+                ch1_materials.build_all()
+        c1_actors = {}
+        if "ch1_level" in want:
+            c1_actors = chapter1.build()
+        if "ch1_sequence" in want:
+            if not c1_actors:
+                U.warn("ch1_sequence needs the chapter 1 actors - rebuilding the level first")
+                c1_actors = chapter1.build()
+            ch1_sequence.build(c1_actors)
+            with U.step("save chapter 1 level (sequence actors)"):
+                gala.save_level()
+        if "ch1_level" in want or "ch1_sequence" in want:
+            _real_auto("ch1", want)
+        if "ch1_render" in want:
+            with U.step("Movie Render Queue presets (chapter 1)"):
+                render.build_presets("ch1")
+                U.log("command-line render: " + render.command_line(target="ch1"))
+
     # ---------------------------------------------------------------- real-world scanned assets
     if want & {"real_import", "real_apply"}:
         from . import real_assets
@@ -216,8 +254,8 @@ def run(stages=None, quit_editor=None):
     if render_mode == "editor":
         with U.step("in-editor render", critical=False):
             tgt = os.environ.get("ECHO_RENDER_TARGET", "gala").lower()
-            default = {"ripple": "MRQ_Ripple_1080p_Draft",
-                       "trial1": "MRQ_Trial1_1080p_Draft"}.get(tgt, "MRQ_Gala_1080p_Draft")
+            default = {"ripple": "MRQ_Ripple_1080p_Draft", "trial1": "MRQ_Trial1_1080p_Draft",
+                       "ch1": "MRQ_Ch1_1080p_Draft"}.get(tgt, "MRQ_Gala_1080p_Draft")
             render.render_in_editor(os.environ.get("ECHO_RENDER_PRESET", default),
                                     quit_when_done=quit_editor, target=tgt)
             return   # the MRQ finished-callback quits the editor

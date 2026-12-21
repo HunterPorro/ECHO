@@ -254,7 +254,9 @@ def import_all():
     for slot, e in sorted(lock.get("sounds", {}).items()):
         snd = _import(os.path.join(raw_dir(), e["files"]["audio"]), base + "/Audio", _asset_name("A_", e["files"]["audio"]))
         if snd is not None:
-            set_prop(snd, "looping", True, quiet=True)
+            # beds loop; one-shot cues (a 'cue' name in the catalog) must not, or a gunshot repeats forever
+            is_cue = bool((load_catalog().get("sounds", {}).get(slot) or {}).get("cue"))
+            set_prop(snd, "looping", not is_cue, quiet=True)
             save_asset(snd)
             SOUNDS[slot] = snd
             INFO["sounds"] += 1
@@ -912,7 +914,7 @@ def apply_current(level_key=""):
     return n_slots + n_props
 
 
-LEVELS = (("gala", "MAP_PATH"), ("ripple", "RIPPLE_MAP_PATH"), ("trial1", "T1_MAP_PATH"))
+LEVELS = (("gala", "MAP_PATH"), ("ripple", "RIPPLE_MAP_PATH"), ("trial1", "T1_MAP_PATH"), ("ch1", "CH1_MAP_PATH"))
 
 
 def apply_all():

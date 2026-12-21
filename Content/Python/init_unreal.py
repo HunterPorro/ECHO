@@ -1,18 +1,23 @@
 """Runs automatically when the ECHO editor starts (Unreal executes Content/Python/init_unreal.py).
-Arms the Trial 1 Play-In-Editor director (echo_kit/trial1_runtime.py). It only acts while you
-Play-In-Editor on L_Trial1_Riverside2008, so the gala and ripple maps are untouched.
-Turn it off with settings.T1_DIRECTOR_AUTOSTART = False (or env ECHO_T1_DIRECTOR=0)."""
+Arms the Play-In-Editor directors: Trial 1 (echo_kit/trial1_runtime.py, L_Trial1_Riverside2008) and
+Chapter 1 (echo_kit/ch1_runtime.py, L_Ch1_LakeHouse). Each only acts while you Play-In-Editor on its
+own map, so the gala and ripple maps are untouched.
+Turn them off with settings.T1_DIRECTOR_AUTOSTART / CH1_DIRECTOR_AUTOSTART = False
+(or env ECHO_T1_DIRECTOR=0 / ECHO_CH1_DIRECTOR=0)."""
 import os
 
 try:
     import unreal
-    if os.environ.get("ECHO_T1_DIRECTOR", "1") != "0" and not unreal.SystemLibrary.is_unattended():
+    if not unreal.SystemLibrary.is_unattended():
         from echo_kit import settings as _S
-        if getattr(_S, "T1_DIRECTOR_AUTOSTART", False):
+        if os.environ.get("ECHO_T1_DIRECTOR", "1") != "0" and getattr(_S, "T1_DIRECTOR_AUTOSTART", False):
             from echo_kit import trial1_runtime as _D
             _D.start()
+        if os.environ.get("ECHO_CH1_DIRECTOR", "1") != "0" and getattr(_S, "CH1_DIRECTOR_AUTOSTART", False):
+            from echo_kit import ch1_runtime as _D1
+            _D1.start()
 except Exception as _exc:     # never block the editor from starting
     try:
-        unreal.log_warning("[ECHO T1] init_unreal: director not armed (%s)" % _exc)
+        unreal.log_warning("[ECHO] init_unreal: director not armed (%s)" % _exc)
     except Exception:
         pass

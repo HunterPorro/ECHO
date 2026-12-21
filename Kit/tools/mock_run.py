@@ -5,6 +5,7 @@ It can NOT prove Unreal API names are right - that is what the editor log is for
 
     python tools/mock_run.py            # gala ('all') + Timeline Ripple ('ripple'), new + existing assets
     python tools/mock_run.py ripple     # only the ripple stages
+    python tools/mock_run.py ch1        # chapter 1 (the lake house)
 """
 import os
 import sys
@@ -252,6 +253,8 @@ def main():
                 total_fail += _gala_checks()
             if target == "trial1":
                 total_fail += _trial1_checks()
+            if target == "ch1":
+                total_fail += _ch1_checks()
             total_fail += len(util.FAILURES)
     return 1 if total_fail else 0
 
@@ -276,6 +279,40 @@ def _gala_checks():
         bad += 1
     print("    gala checks: %d Echo parts, animated roots scale-1: %s" % (parts, "ok" if not bad else "NO"))
     return bad
+
+
+def _ch1_checks():
+    """Chapter 1 guards: every data trigger with a volume was spawned, both robbers carry torches, the
+    patio door + shards + lightning + fade exist, the arrival cinematic has its 3 cameras + lightning."""
+    import echo_kit.ch1_beats as CB
+    import echo_kit.ch1_sequence as CS
+    import echo_kit.chapter1 as C
+    bad = []
+    want = [t for t, v in CB.TRIGGERS.items() if v[1][2] > -1000]
+    missing = [t for t in want if t not in C.TRIGGERS]
+    if missing:
+        bad.append("triggers not spawned: %s" % missing)
+    for b in CB.BEATS:
+        if b["trigger"] not in CB.TRIGGERS:
+            bad.append("beat %s has no trigger %s" % (b["id"], b["trigger"]))
+        for name, key in b["robbers"].items():
+            if key and key not in CB.PATROLS:
+                bad.append("beat %s: unknown patrol %s" % (b["id"], key))
+    if sorted(C.ROBBERS) != ["Robber1", "Robber2"]:
+        bad.append("robbers %s" % sorted(C.ROBBERS))
+    for k in ("torch_Robber1", "torch_Robber2", "patio_glass", "shards", "lightning", "ppv_fade", "ppv_danger",
+              "player_start", "cine_isabella"):
+        if C.ACTORS.get(k) is None:
+            bad.append("missing actor: " + k)
+    if len(C.SOLIDS) < 60:
+        bad.append("only %d collidable boxes" % len(C.SOLIDS))
+    if CS.INFO["cameras"] != 3 or CS.INFO["lightning_keys"] < 10:
+        bad.append("arrival cameras %d / lightning keys %d" % (CS.INFO["cameras"], CS.INFO["lightning_keys"]))
+    for b in bad:
+        print("   FAIL ch1:", b)
+    print("    ch1: %d solids, %d lights, %d triggers, robbers %s, arrival %d cameras" % (
+        len(C.SOLIDS), len(C.LIGHTS), len(C.TRIGGERS), sorted(C.ROBBERS), CS.INFO["cameras"]))
+    return len(bad)
 
 
 def _trial1_checks():

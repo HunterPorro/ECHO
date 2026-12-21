@@ -166,6 +166,7 @@ CAST_ALIASES = {
     "DrRivers": "Rivers", "Isabella": "Isabella", "Assistant": "Assistant",
     "T1_Tyler": "Tyler", "T1_John": "John", "T1_BodegaOwner": "BodegaOwner", "T1_OwnersSon": "YoungJosh",
     "T1_Cortaz": "Cortaz", "T1_Officer": "Officer",
+    "CINE_Isabella": "Isabella", "C1_Robber1": "Robber1", "C1_Robber2": "Robber2",
     # the flythrough walkers (CINE_*) keep the mannequins: they rely on the mannequin walk cycle.
     # Add "CINE_Rivers": "Rivers" here once your MetaHuman has a retargeted walk.
 }
@@ -475,3 +476,51 @@ PATH_TRACER_CVARS = {
     "r.PathTracing.Fog": 1,
     "r.PathTracing.ApproximateCaustics": 1,
 }
+
+# =====================================================================================
+# CHAPTER 1 - 'The Ride Home' (Isabella, the lake house; script pp. 3-4). See ch1_beats.py.
+# =====================================================================================
+CH1_MAP_NAME = "L_Ch1_LakeHouse"
+CH1_MAP_PATH = MAP_DIR + "/" + CH1_MAP_NAME
+CH1_SEQ_NAME = "LS_Ch1_Arrival"                 # establishing cinematic (MRQ render target)
+CH1_SEQ_PATH = CINE_DIR + "/" + CH1_SEQ_NAME
+CH1_MRQ_PRESETS = {
+    "MRQ_Ch1_1080p_Draft": (1, 1, "AAM_TSR", 24),
+    "MRQ_Ch1_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ch1_1080p_PathTraced": (8, 16, "AAM_NONE", 32),
+}
+CH1_RENDER_SUBDIR = "Ch1_Arrival"
+CH1_SEED = 1004
+CH1_FLY_FRAMES = 408                            # 17 s @ 24 fps
+CH1_FLY_SHOTS = {"drive": (0, 144), "lake": (144, 288), "foyer": (288, 408)}
+# --- look: a storm over the lake at night. Exposure is locked (min = max) so lightning reads as a flash.
+CH1_LOOK = {"ev": (-1.6, -1.6), "cam_ev": -1.6, "moon_lux": 0.35, "moon_k": 8800.0, "moon_rot": (-38.0, 120.0),
+            "moon_angle": 1.2, "skylight": 0.55, "fog_density": 0.022, "fog_falloff": 0.35,
+            "fog_color": (0.05, 0.06, 0.08), "fog_extinction": 1.6, "white_temp": 6100.0, "saturation": 0.8}
+CH1_SKY_HORIZON = (0.010, 0.012, 0.018)
+CH1_SKY_ZENITH = (0.002, 0.0025, 0.004)
+CH1_SKY_STRENGTH = 1.0
+CH1_PRACTICAL_CD = 520.0                        # pendants, sconces, the floor lamp
+CH1_FIRE_CD = 2600.0                            # the fireplace (flickers in PIE via the director)
+CH1_FLASHLIGHT_CD = 9000.0                      # the robbers' torches (shadow-casting spot lights)
+CH1_FLASHLIGHT_SHADOWS = True
+CH1_HEADLIGHT_CD = 30000.0
+CH1_LIGHTNING_LUX = 18.0                        # directional flash, keyed by the director / sequence
+E_CH1_PRACTICAL = 40.0
+E_CH1_FIRE = 120.0
+CH1_GRAIN = 0.16
+# --- director (ch1_runtime.py)
+CH1_DIRECTOR_AUTOSTART = True
+CH1_HOLD_SECONDS = {"medicine": 2.0, "heel": 1.2}
+CH1_HIDE_SECONDS = 14.0                         # C04: how long the search goes on around you
+CH1_ROBBER_SPEED = 150.0                        # cm/s, a careful search walk
+CH1_SIGHT_RANGE = 1100.0                        # torch reach (cm)
+CH1_SIGHT_HALF_ANGLE = 38.0                     # degrees either side of where a robber faces
+CH1_SIGHT_NEAR = 260.0                          # this close, a robber notices you whatever the room
+CH1_FLASH_SIGHT_BONUS = 0.6                     # a lightning flash stretches their sight range and cone by up to 60%
+CH1_SPOT_RATE = 140.0                           # suspicion % per second in a torch beam (less when far)
+CH1_HIDDEN_MOVE_SPEED = 60.0                    # moving faster than this inside a hide spot gives you away up close
+CH1_LIGHTNING_EVERY = (9.0, 22.0)               # seconds between flashes (random in range)
+CH1_THUNDER_DELAY = (0.8, 3.2)
+CH1_END_FADE = 2.0                              # C07: seconds to black before the shot
+CH1_ISABELLA_MESH = True                        # dress the PIE pawn as Isabella (Quinn + the red gown)

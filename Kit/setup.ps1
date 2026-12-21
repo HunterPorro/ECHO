@@ -28,6 +28,10 @@
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Trial1   (then Play)
   (-Target is inferred as Trial1 when -Stages mentions trial1 and -Target isn't given)
 
+  Chapter 1 'The Ride Home' (L_Ch1_LakeHouse + LS_Ch1_Arrival; never part of 'all'):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch1
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1   (then Play)
+
   Real-world scanned assets (CC0 Poly Haven / ambientCG: surfaces, props, HDRI skies):
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real
   (downloads into <ProjectDir>\RawAssets, imports, and upgrades every built level; later level
@@ -46,7 +50,7 @@ param(
     [string]$Stages = "all",
     [switch]$Render,
     [ValidateSet("Draft", "Final", "PathTraced")][string]$Preset = "Draft",
-    [ValidateSet("Gala", "Ripple", "Trial1")][string]$Target = "Gala",
+    [ValidateSet("Gala", "Ripple", "Trial1", "Ch1")][string]$Target = "Gala",
     [switch]$RenderInEditor,
     [switch]$NullRHI,
     [switch]$SkipBuild,
@@ -62,7 +66,14 @@ param(
 $ErrorActionPreference = "Stop"
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ripple") { $Target = "Ripple" }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "trial1") { $Target = "Trial1" }
-if ($Target -eq "Trial1") {
+if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ch1") { $Target = "Ch1" }
+if ($Target -eq "Ch1") {
+    $TMap = "/Game/ECHO/Maps/L_Ch1_LakeHouse"
+    $TSeqName = "LS_Ch1_Arrival"
+    $TPresetPrefix = "MRQ_Ch1_1080p_"
+    $TOutSub = "Ch1_Arrival"
+    $TRenderStage = "ch1_render"
+} elseif ($Target -eq "Trial1") {
     $TMap = "/Game/ECHO/Maps/L_Trial1_Riverside2008"
     $TSeqName = "LS_Trial1_Flythrough"
     $TPresetPrefix = "MRQ_Trial1_1080p_"
@@ -330,7 +341,7 @@ if ($Render) {
 
 if ($Open) {
     Say "opening the editor"
-    if ($Target -eq "Ripple" -or $Target -eq "Trial1") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
+    if ($Target -eq "Ripple" -or $Target -eq "Trial1" -or $Target -eq "Ch1") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
     else { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`"" }
 }
 Say "done. Project: $UProject" "Green"

@@ -14,7 +14,7 @@ Freesound key: make a free account, then https://freesound.org/apiv2/apply (any 
 
 | Step | Where | What the kit does with it |
 |---|---|---|
-| **MetaHumans for the cast** | MetaHuman Creator inside UE 5.6+ (section 4) | Name each one exactly as below and **Assemble** to `/Game/MetaHumans/<Name>/BP_<Name>`. The next level build casts it automatically (`CAST_ALIASES` in settings.py): **Rivers**, **Isabella**, **Assistant** (gala); **Tyler**, **John**, **BodegaOwner**, **YoungJosh** (the owner's son), **Cortaz**, **Officer** (Trial 1). |
+| **MetaHumans for the cast** | MetaHuman Creator inside UE 5.6+ (section 4) | Name each one exactly as below and **Assemble** to `/Game/MetaHumans/<Name>/BP_<Name>`. The next level build casts it automatically (`CAST_ALIASES` in settings.py): **Rivers**, **Isabella**, **Assistant** (gala); **Tyler**, **John**, **BodegaOwner**, **YoungJosh** (the owner's son), **Cortaz**, **Officer** (Trial 1); **Robber1**, **Robber2** (Chapter 1, Isabella is shared with the gala). |
 | **The Echo car** | Fab, "concept car" / "futuristic vehicle", filter Free (section 3) | Import anything into `Content/ECHO/Imported/EchoCar/`. The largest mesh there becomes the Echo on the turntable, auto-scaled to 5 m (`ECHO_CAR_LENGTH`). No settings edit. |
 | **Automotive Materials** | Fab, publisher Epic Games (section 2) | Point `MI_CarPaint_Pearl` etc. at it with `MATERIAL_OVERRIDES` for a real clear-coat. |
 | **Megascans hero surfaces** (optional) | Fab, Megascans (section 1) | `MATERIAL_OVERRIDES` beats the CC0 scans wherever you set it. |

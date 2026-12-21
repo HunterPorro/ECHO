@@ -84,6 +84,7 @@ ECHO/                         (repo root = the Unreal project)
   Content/Python/echo_kit/    settings, util, materials, gala, sequence, render, main
                               + ripple_materials, riverside, ripple            (Timeline Ripple tech demo)
                               + trial1_*                                      (Trial 1 vertical slice)
+                              + chapter1, ch1_*                               (Chapter 1, the lake house)
                               + real_assets                                   (scanned assets: the AAA pass)
   Docs/                       design doc, Trial 1 plan
   Kit/
@@ -94,7 +95,8 @@ ECHO/                         (repo root = the Unreal project)
     tools/fetch_assets.py     downloads the CC0 scans (Poly Haven, ambientCG, Freesound) + lock + credits
     tools/mock_run.py         offline smoke test of the Python against a fake `unreal` module
     tools/camera_clearance*.py  offline checks that cameras and the walk never pass through geometry
-    tests/                    python -m unittest discover -s Kit/tests   (fetcher + real-asset logic, offline)
+    tools/route_check_ch1.py  the same for Chapter 1, plus the robbers' patrols and the hiding places
+    tests/                    python -m unittest discover -s Kit/tests   (fetcher, real-asset and chapter 1 logic, offline)
 ```
 
 ## Timeline Ripple tech demo (Riverside, Lakemont)
@@ -228,6 +230,40 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
     - a 34 cm / 45 cm-step capsule walk along the critical path;
     - the climb hops.
 
+## Chapter 1 "The Ride Home" (the lake house, playable)
+
+A fourth map: `/Game/ECHO/Maps/L_Ch1_LakeHouse`. It's the design doc's chapter 1 (Isabella, the
+break-in, a scripted loss) as a playable, art-directed blockout: a glass-walled modern house on
+Lakeshore Heights in a thunderstorm, the limo on the drive, the Lakemont skyline across the water.
+`-Stages all` doesn't touch it.
+
+```powershell
+# build (MIC1_* materials + level + LS_Ch1_Arrival + MRQ presets; scans too if you've fetched them)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch1
+# render the arrival cinematic (drive -> lake -> foyer, 17 s with lightning keyed in)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1
+# open the map and press Play: the director runs the beats
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1
+```
+
+- **Beats** (`ch1_beats.py`, pure data):
+  1. **C01 The Ride Home:** out of the limo, up the steps, inside.
+  2. **C02 Medicine:** take her pills in the kitchen (hold).
+  3. **C03 Glass:** the patio glass shatters on a lightning strike, two robbers come in with torches. Hide.
+  4. **C04 Don't Breathe:** stay hidden while they search the kitchen around you.
+  5. **C05 Along the Wall:** reach the front door, out of their light.
+  6. **C06 The Heel:** Robber 2 grabs her out of the coat closet. Hold to fight back.
+  7. **C07 She Saw Us:** run. The loss is scripted: fade, one shot, the chapter card.
+- **Stealth rules** (`ch1_runtime.py`, tuned in settings.py `CH1_*`):
+  - A robber sees you inside his torch cone and range, in his own room or one open to it.
+  - Hiding places: the pantry, behind the island, behind the sofa, the coat closet. Keep still inside one.
+  - Being seen fills suspicion (faster up close) and raises a danger grade. At 100% you restart at the beat's checkpoint.
+  - The storm: lightning every few seconds lights the whole house (they can see you better), thunder follows, the fire flickers.
+- **Hooks.** Triggers are tagged `C1.Trigger`, `C1.Id.<id>`, `C1.Kind.<kind>`, `C1.Beat.<Cxx>`; the torches, patio glass, shards, lightning and grade volumes have their own `C1.*` tags. From the Python console: `import echo_kit.ch1_runtime as D; D.status(); D.skip()`.
+- **Cast.** Isabella is the Third Person template's Quinn in the red gown until a MetaHuman named **Isabella** exists. The robbers become MetaHumans named **Robber1** and **Robber2** (ASSETS.md).
+- **Sound.** With a Freesound key, the fetch adds rain on the windows and the lawn, and the thunder, glass, hit and shot cues. Without one, it's silent.
+- **Offline checks.** `python3 tools/mock_run.py ch1` and `python3 tools/route_check_ch1.py`. The second walks a capsule along the critical path (drive, steps, kitchen, pantry, foyer), walks every robber patrol against the walls and furniture, checks each hiding place has room for her and that no camera sits inside the house.
+
 ## Real-world assets: the AAA pass
 
 Every surface in the three levels started as a procedural material on engine cubes. The `real` stage replaces
@@ -281,4 +317,7 @@ on the iGPU: render a still or a short range first (Sequencer playback range) be
 - **Trial 1:** the director runs in Play-In-Editor only (editor Python). A packaged build needs these
   hooks ported to a Blueprint or C++ GameMode. The tags and trial1_beats.py data are designed for that.
   Tyler's shot and John's gas and candle are text stubs (see trial1-plan.md).
+- **Chapter 1:** the same: a Play-In-Editor director. The robbers walk on fixed patrols (no AI navigation),
+  the grab and the shot are staged with text, a fade and sound, not animation. Isabella and the robbers
+  need MetaHumans and a few Mixamo or Fab animations to look like the game.
 - **Rivers' gestures:** he doesn't point or talk yet. Add the Mixamo clips described in ASSETS.md §5.

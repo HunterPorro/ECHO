@@ -10,7 +10,7 @@
     "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher.",
     "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed).",
     "Per-slot look knobs: roughness_scale, roughness_offset, normal_strength, brightness, wetness (0-1, glossier when wet), tint_from_source (keep the art-directed colour, take the scan's detail).",
-    "A sound with 'cue' (and no 'levels') is a one-shot the Trial 1 director plays at its beat: lock, creak, shot, gas, ring, explosion."
+    "A sound with 'cue' (and no 'levels') is a one-shot the Trial 1 / Chapter 1 directors play at their beats: lock, creak, shot, gas, ring, explosion, glass, hit, thunder. Cues never loop."
   ],
   "resolution": "2k",
   "hero_resolution": "4k",
@@ -56,7 +56,8 @@
       ],
       "ambientcg_q": "marble white",
       "apply_to": [
-        "MI_Marble_White"
+        "MI_Marble_White",
+        "MIC1_Marble_Island"
       ],
       "roughness_scale": 0.6
     },
@@ -81,7 +82,8 @@
       "apply_to": [
         "MI_Wall_Walnut",
         "MIT1_Wood_Dark",
-        "MIRT1_A_Wood"
+        "MIRT1_A_Wood",
+        "MIC1_Walnut"
       ]
     },
     "carpet_red": {
@@ -103,7 +105,8 @@
       "apply_to": [
         "MI_RedCarpet",
         "MI_Velvet_Curtain",
-        "MIT1_Carpet"
+        "MIT1_Carpet",
+        "MIC1_Rug"
       ]
     },
     "tablecloth": {
@@ -129,7 +132,8 @@
         "MI_Tablecloth_Black",
         "MIT1_Bedding",
         "MIRT1_A_Bedding",
-        "MIRT1_A_Curtain"
+        "MIRT1_A_Curtain",
+        "MIC1_Fabric_Bedding"
       ]
     },
     "couch_fabric": {
@@ -150,7 +154,8 @@
       "tint_from_source": true,
       "apply_to": [
         "MIT1_Fabric_Couch",
-        "MIRT1_A_Couch"
+        "MIRT1_A_Couch",
+        "MIC1_Fabric_Sofa"
       ]
     },
     "brass_metal": {
@@ -170,7 +175,8 @@
       ],
       "ambientcg_q": "metal brass",
       "apply_to": [
-        "MI_Gold"
+        "MI_Gold",
+        "MIC1_Brass"
       ],
       "roughness_scale": 0.7
     },
@@ -221,7 +227,8 @@
       "ambientcg_q": "asphalt",
       "apply_to": [
         "MI_Asphalt_Wet",
-        "MI_Asphalt_Puddles"
+        "MI_Asphalt_Puddles",
+        "MIC1_Asphalt_Drive"
       ],
       "wetness": 0.7
     },
@@ -270,7 +277,9 @@
       "apply_to": [
         "MI_Building_Stone",
         "MI_Stone_Grey",
-        "MI_Trim_Cream"
+        "MI_Trim_Cream",
+        "MIC1_Stone_Plinth",
+        "MIC1_Stone_Terrace"
       ]
     },
     "brick_red": {
@@ -360,7 +369,9 @@
       "apply_to": [
         "MIT1_Plaster",
         "MIT1_Wallpaper",
-        "MI_Ceiling_Dark"
+        "MI_Ceiling_Dark",
+        "MIC1_Plaster_White",
+        "MIC1_Plaster_Ceiling"
       ]
     },
     "wood_floor": {
@@ -385,7 +396,8 @@
         "MIT1_Shelf",
         "MIR_B_Shelf",
         "MIR_B_Counter",
-        "MIT1_Counter"
+        "MIT1_Counter",
+        "MIC1_Oak_Floor"
       ]
     },
     "linoleum": {
@@ -481,7 +493,8 @@
         "MI_Iron_Black",
         "MI_Rail_Steel",
         "MI_Hydrant_Red",
-        "MI_Trim_Dark"
+        "MI_Trim_Dark",
+        "MIC1_Steel_Black"
       ]
     },
     "cardboard": {
@@ -539,7 +552,8 @@
         "MI_Tire",
         "MI_Rubber",
         "MIR_B_Tire",
-        "MI_Cable"
+        "MI_Cable",
+        "MIC1_Tire"
       ]
     },
     "canvas_awning": {
@@ -592,8 +606,74 @@
       "apply_to": [
         "MI_Tie_Wood",
         "MI_WaterTower_Wood",
-        "MI_Wood_Pole"
+        "MI_Wood_Pole",
+        "MIC1_Wood_Deck"
       ]
+    },
+    "ch1_concrete_polished": {
+      "hero": true,
+      "tile_cm": 300,
+      "keywords": [
+        "concrete",
+        "polished",
+        "floor",
+        "smooth"
+      ],
+      "avoid": [
+        "rough",
+        "damaged",
+        "wall",
+        "tiles"
+      ],
+      "categories": [
+        "concrete"
+      ],
+      "ambientcg_q": "concrete floor",
+      "apply_to": [
+        "MIC1_Concrete_Polished"
+      ],
+      "roughness_scale": 0.55,
+      "_note": "the lake house great room floor: keep the reflections of the storm windows"
+    },
+    "ch1_lawn": {
+      "tile_cm": 300,
+      "keywords": [
+        "grass",
+        "lawn",
+        "ground"
+      ],
+      "avoid": [
+        "dry",
+        "dead",
+        "path",
+        "rock"
+      ],
+      "categories": [
+        "grass"
+      ],
+      "ambientcg_q": "grass",
+      "apply_to": [
+        "MIC1_Grass_Wet"
+      ],
+      "wetness": 0.4
+    },
+    "ch1_leather": {
+      "tile_cm": 60,
+      "keywords": [
+        "leather"
+      ],
+      "avoid": [
+        "white",
+        "red"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "leather",
+      "apply_to": [
+        "MIC1_Leather_Dark"
+      ],
+      "tint_from_source": true
     }
   },
   "hdris": {
@@ -658,6 +738,28 @@
       ],
       "levels": [
         "ripple_reference"
+      ]
+    },
+    "ch1_storm": {
+      "keywords": [
+        "night",
+        "overcast",
+        "storm",
+        "lake",
+        "cloudy"
+      ],
+      "avoid": [
+        "indoor",
+        "studio",
+        "sunny",
+        "sunset"
+      ],
+      "categories": [
+        "night",
+        "overcast"
+      ],
+      "levels": [
+        "ch1"
       ]
     }
   },
@@ -1087,6 +1189,116 @@
           "volume": 0.25
         }
       }
+    },
+    "ch1_rain_house": {
+      "query": "heavy rain on windows house interior",
+      "keywords": [
+        "rain",
+        "window",
+        "house",
+        "interior",
+        "storm"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch1": {
+          "volume": 0.55
+        }
+      }
+    },
+    "ch1_rain_lawn": {
+      "query": "heavy rain garden night",
+      "keywords": [
+        "rain",
+        "heavy",
+        "garden",
+        "night"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "traffic"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch1": {
+          "at": [
+            0,
+            -700,
+            200
+          ],
+          "radius": 2600,
+          "volume": 0.5
+        }
+      }
+    },
+    "ch1_thunder": {
+      "query": "thunder clap close storm",
+      "keywords": [
+        "thunder",
+        "storm",
+        "clap",
+        "rumble"
+      ],
+      "avoid": [
+        "rain only",
+        "music"
+      ],
+      "duration": [
+        2,
+        25
+      ],
+      "cue": "thunder"
+    },
+    "ch1_glass": {
+      "query": "glass window smash break",
+      "keywords": [
+        "glass",
+        "smash",
+        "break",
+        "window",
+        "shatter"
+      ],
+      "avoid": [
+        "bottle",
+        "music",
+        "cartoon"
+      ],
+      "duration": [
+        0.5,
+        8
+      ],
+      "cue": "glass"
+    },
+    "ch1_hit": {
+      "query": "body punch hit impact",
+      "keywords": [
+        "punch",
+        "hit",
+        "impact",
+        "body"
+      ],
+      "avoid": [
+        "cartoon",
+        "swoosh",
+        "music"
+      ],
+      "duration": [
+        0.1,
+        3
+      ],
+      "cue": "hit"
     }
   }
 }
