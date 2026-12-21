@@ -684,6 +684,18 @@ def load_existing():
         mesh = _load_mesh(slot, e)
         if mesh is not None:
             MESHES[slot] = mesh
+        for g, roles in (e.get("material_groups") or {}).items():
+            for role in ROLE_ORDER:
+                rel = roles.get(role)
+                p = S.REAL_DIR + "/Props/" + slot + "/" + _asset_name("T_", rel) if rel else ""
+                if rel and rel not in TEX and unreal.EditorAssetLibrary.does_asset_exist(p):
+                    TEX[rel] = unreal.EditorAssetLibrary.load_asset(p)
+    ms = {"scan": M.load_master("M_ECHO_Scan"), "ripple": M.load_master("M_ECHO_ScanRipple")}
+    if ms["scan"] is not None and MESHES and getattr(S, "REAL_PROPS", True):
+        try:
+            _build_prop_materials(lock, cat, ms)     # re-links the MXP_* prop materials (cheap: they exist)
+        except Exception as exc:
+            warn("prop materials: %s" % exc)
     for slot, e in lock.get("sounds", {}).items():
         p = S.REAL_DIR + "/Audio/" + _asset_name("A_", e["files"]["audio"])
         if unreal.EditorAssetLibrary.does_asset_exist(p):

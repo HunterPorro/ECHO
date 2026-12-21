@@ -273,6 +273,15 @@ class StageTests(unittest.TestCase):
         self.assertIn("MI_Brick_Red", RA.SWAP)
         self.assertIn("MIT1_Crate", RA.PROPS)
 
+    def test_rebuild_without_import_reloads_everything(self):
+        """A level rebuild (no real_import this run) must still find swaps, props and sounds."""
+        mock_run.Assets.EXIST = True
+        self.assertTrue(RA.load_existing())
+        self.assertIn("MI_Brick_Red", RA.SWAP)
+        self.assertIn("crate", RA.MESHES)
+        self.assertIn("MIT1_Crate", RA.PROPS)
+        self.assertIn("trial1_fluorescent", RA.SOUNDS)
+
     def test_no_lock_is_a_quiet_no_op(self):
         os.remove(os.path.join(self.tmp, "assets.lock.json"))
         RA.STATE["lock"] = None
