@@ -21,15 +21,20 @@ Once `setup.ps1` finishes:
 
 ## Run it
 
-Copy the whole `unreal-kit` folder to the laptop (for example `C:\ECHO-kit`), then in PowerShell:
+Clone the repo (or copy it) to the laptop, then in PowerShell from the repo's `Kit` folder:
 
 ```powershell
-cd C:\ECHO-kit
+cd C:\ECHO\Kit                                                              # wherever you cloned HunterPorro/ECHO
 powershell -ExecutionPolicy Bypass -File .\setup.ps1                       # create + build (first run: 30-90 min of shader compiling)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real   # real-world scans (see below)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render    # render the Draft cinematic (1080p PNG [+ MP4])
-powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset Final   # final quality (slow on the iGPU)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset Final        # final quality (slow on the iGPU)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset PathTraced   # path-traced, hyper-real (slowest)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Open      # open the editor on the gala
 ```
+
+The repo root *is* the Unreal project (`ECHO.uproject`). setup.ps1 copies just `ECHO.uproject`, `Config` and
+`Content` to `-ProjectDir` (default `C:\UnrealProjects\ECHO`); pass `-ProjectDir` = the repo root to build in place.
 
 | Flag | Meaning |
 |---|---|
@@ -42,6 +47,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Open      # ope
 | `-Force` | Recopies the kit over an existing project. Content assets are kept. |
 | `-SkipTemplate`, `-SkipEditorScalability` | Skip those steps. |
 | `-TimeoutMinutes` | Default 240. |
+| `-FetchAssets` | Download the CC0 scans (surfaces, props, HDRI skies, ambience) into `<ProjectDir>\RawAssets` first. With no `-Stages`, it then runs `real` (or `all,real` on a fresh project). |
+| `-AssetResolution 1k\|2k\|4k` | Texture size for `-FetchAssets` (default 2k; hero surfaces like the gala marble and Riverside brick get 4k). |
+| `-Preset PathTraced` | Path-traced Movie Render Queue preset (hardware ray tracing, 128 samples per pixel + denoiser). |
 
 These are what the headless step actually runs:
 
@@ -68,20 +76,25 @@ All numbers live in `Content/Python/echo_kit/settings.py`: light levels in cande
 ## Files
 
 ```text
-unreal-kit/
-  README.md                this file
-  ASSETS.md                free upgrades: Megascans/Fab, Automotive Materials, MetaHuman, Mixamo
-  setup.ps1                engine discovery, project + template copy, scalability, headless build, render
-  tools/mock_run.py        offline smoke test of the Python against a fake `unreal` module
-  tools/camera_clearance.py  offline check that the sequence cameras never fly through geometry
-  ECHO/
-    ECHO.uproject          plugins: PythonScriptPlugin, EditorScriptingUtilities, SequencerScripting,
-                           MovieRenderPipeline, Niagara, ChaosVehiclesPlugin, EnhancedInput, ModelingToolsEditorMode
-    Config/DefaultEngine.ini   Lumen, VSM, DX12 SM6, [SystemSettingsEditor] iGPU tuning, startup map
-    Config/DefaultGame.ini, DefaultInput.ini, DefaultEditor.ini
-    Content/Python/echo_build_all.py   entry point for -ExecutePythonScript
-    Content/Python/echo_kit/  settings, util, materials, gala, sequence, render, main
-                              + ripple_materials, riverside, ripple   (Timeline Ripple tech demo)
+ECHO/                         (repo root = the Unreal project)
+  ECHO.uproject               plugins: PythonScriptPlugin, EditorScriptingUtilities, SequencerScripting,
+                              MovieRenderPipeline, Niagara, ChaosVehiclesPlugin, EnhancedInput, ModelingToolsEditorMode
+  Config/DefaultEngine.ini    Lumen, VSM, DX12 SM6, HW ray tracing (path tracer only), iGPU editor tuning
+  Content/Python/echo_build_all.py   entry point for -ExecutePythonScript
+  Content/Python/echo_kit/    settings, util, materials, gala, sequence, render, main
+                              + ripple_materials, riverside, ripple            (Timeline Ripple tech demo)
+                              + trial1_*                                      (Trial 1 vertical slice)
+                              + real_assets                                   (scanned assets: the AAA pass)
+  Docs/                       design doc, Trial 1 plan
+  Kit/
+    README.md                 this file
+    ASSETS.md                 what is automatic, and the upgrades that need your Epic/Fab account
+    setup.ps1                 engine discovery, project + template copy, scalability, asset fetch, build, render
+    assets/catalog.json       which scan goes on which material / placeholder (edit freely)
+    tools/fetch_assets.py     downloads the CC0 scans (Poly Haven, ambientCG, Freesound) + lock + credits
+    tools/mock_run.py         offline smoke test of the Python against a fake `unreal` module
+    tools/camera_clearance*.py  offline checks that cameras and the walk never pass through geometry
+    tests/                    python -m unittest discover -s Kit/tests   (fetcher + real-asset logic, offline)
 ```
 
 ## Timeline Ripple tech demo (Riverside, Lakemont)
@@ -215,9 +228,52 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
     - a 34 cm / 45 cm-step capsule walk along the critical path;
     - the climb hops.
 
+## Real-world assets: the AAA pass
+
+Every surface in the three levels started as a procedural material on engine cubes. The `real` stage replaces
+them with **photoscanned, CC0-licensed** assets, so there is nothing to buy and nothing to credit-check:
+
+| Kind | Source | What it becomes |
+|---|---|---|
+| Surfaces | [Poly Haven](https://polyhaven.com) textures, [ambientCG](https://ambientcg.com) as fallback | Scanned colour, normal, roughness and AO on every wall, street, floor and prop material listed in `assets/catalog.json` (marble, walnut, brick, asphalt, concrete, plaster, rusted steel, fabric, wood ...) |
+| Props | Poly Haven scanned models | Single-primitive placeholders (crates, cardboard boxes, fruit on the bodega stand, bottles, plants, pallets, cinder blocks, trash bags) swapped for the scanned mesh, fitted to the placeholder's size and position, Nanite on |
+| Skies | Poly Haven HDRIs | The gala and Trial 1 sky lights lit by a real night-city HDRI (reflections and ambient) |
+| Sound | [Freesound](https://freesound.org), CC0 only | Looping beds: rain on the gala plaza, the gala crowd, Riverside street, Trial 1 night city and the bodega's fluorescent hum. Needs a free Freesound API key in `FREESOUND_API_KEY`; skipped without it |
+
+```powershell
+$env:FREESOUND_API_KEY = "<your key>"     # optional, for the ambience
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real
+```
+
+- **How it fits the look.** `M_ECHO_Scan` projects the scans in world space (triplanar), so the scaled blockout
+  cubes never stretch a texture. Each `MX_*` instance copies the art-directed values of the `MI_*` it replaces
+  (metallic, specular, emissive, roughness) and, where `tint_from_source` is set, keeps the original colour
+  and takes only the scan's detail. Riverside and Trial 1 use `M_ECHO_ScanRipple`, which carries the ripple
+  mask, char, ember and rim, so **the timeline shift still burns through real brick and asphalt**.
+- **Nothing destructive.** The procedural `MI_*` assets stay. Delete `/Game/ECHO/Real` and rebuild a level to
+  go back to greybox. Rebuilding any level re-applies the scans automatically (`REAL_ASSETS_AUTO`).
+- **Tuning.** Edit `assets/catalog.json` (keywords, `pin` an exact Poly Haven id, `tile_cm`, `roughness_scale`,
+  `wetness`, `tint_from_source`) and re-run `-FetchAssets -Stages real`. `python tools/fetch_assets.py --dry-run
+  --project <ProjectDir>` shows what each slot would pick without downloading. Set `REAL_REIMPORT = True` in
+  `settings.py` after re-fetching to replace assets already in the project.
+- **Credits.** The fetcher writes `RawAssets/CREDITS.md` (asset, author, link, licence). Everything is CC0, so
+  credit is a courtesy, but ship that file with anything public.
+- **What stays yours (needs your Epic / Fab account):** MetaHumans for the cast, a real car for the Echo, and
+  optional Megascans upgrades. See ASSETS.md: the kit now picks MetaHumans and a dropped-in car up automatically.
+
+## Path-traced cinematics
+
+`MRQ_Gala_1080p_PathTraced`, `MRQ_Ripple_1080p_PathTraced` and `MRQ_Trial1_1080p_PathTraced` render with
+Unreal's hardware path tracer: 8 temporal x 16 spatial = 128 samples per pixel, 8 bounces, emissive lighting
+and the denoiser. That is the physically based, offline-quality frame. `DefaultEngine.ini` now enables
+`r.RayTracing` and `r.PathTracing` for it (the Radeon 880M supports DXR); Lumen stays on software tracing,
+so the editor and game cost the same apart from a longer first shader compile. Expect **minutes per frame**
+on the iGPU: render a still or a short range first (Sequencer playback range) before a whole shot.
+
 ## Known limits (honest)
 
-- **Look:** this is a **look-dev greybox**. The lighting, fog, grade, DOF and camera language are what carry the frame. The hall, car and people are primitives and mannequins until the ASSETS.md upgrades go in.
+- **Look:** without `-FetchAssets` this is a **look-dev greybox**: lighting, fog, grade, DOF and camera carry the frame. The `real` stage puts scanned surfaces, props, skies and sound in. The *shapes* of buildings, furniture and the car are still blockout geometry, and the people are mannequins until you add MetaHumans (ASSETS.md).
+- **Real assets were built blind.** The Unreal side of the `real` stage was written and smoke-tested offline (the fake-`unreal` tests), never inside the editor. First run: read `Saved\Logs\ECHO_build.log` for `scan master` or `real assets` warnings. If a master fails to compile, the levels simply keep their procedural materials.
 - **Speed:** the Radeon 880M gives an editor viewport of roughly 15–30 fps at "High / 75%" in this level. Draft renders take minutes per second of film, and Final renders take a lot longer. Close other apps and plug in the charger.
 - **Ripple in the editor:** without the sequence playing, the MPC defaults (Radius 0, Enable 1) show
   only State A surfaces, but State B *text* and lights stay at their saved transforms and intensities

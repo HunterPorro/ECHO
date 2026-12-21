@@ -571,7 +571,11 @@ def build_instances():
                   "Specular": _mi_scalar(src, "Specular", 0.5) or 0.5,
                   "EmissiveStrength": _mi_scalar(src, "EmissiveStrength", 0.0) or 0.0,
                   "Roughness": _mi_scalar(src, "Roughness", 0.5) or 0.5,
-                  "Wetness": float(spec.get("wetness", 0.6 if ("Wet" in src_name or "Puddle" in src_name) else 0.0))}
+                  "Wetness": float(spec.get("wetness", 0.6 if ("Wet" in src_name or "Puddle" in src_name) else 0.0)),
+                  "RoughnessScale": float(spec.get("roughness_scale", 1.0)),
+                  "RoughnessOffset": float(spec.get("roughness_offset", 0.0)),
+                  "NormalStrength": float(spec.get("normal_strength", getattr(S, "REAL_NORMAL_STRENGTH", 1.0))),
+                  "Brightness": float(spec.get("brightness", 1.0))}
             if ripple:
                 sc["Side"] = _mi_scalar(src, "Side", 0.0) or 0.0
             vc = {"Tint": tint}

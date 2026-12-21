@@ -8,3 +8,11 @@ Story-first action game (Unreal Engine 5.8.4), adapted from the Dr. Rivers scree
 
 Levels: Prologue_Unveiling (gala), Ripple_Demo, L_Trial1_Riverside2008 (playable; press Play).
 Movement uses the stock Third Person template: `Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter` with Enhanced Input in `Content/Input`. No C++ module yet.
+
+## Real-world assets and hyper-real renders
+
+- `Kit\setup.ps1 -SkipTemplate -FetchAssets -Stages real` swaps every level's greybox materials, clutter props and sky light for **photoscanned CC0 assets** (Poly Haven, ambientCG) and adds CC0 ambience (Freesound, optional key). The timeline ripple still burns through the scanned surfaces. See `Kit/README.md`.
+- `-Render -Preset PathTraced` renders the cinematics with Unreal's hardware path tracer.
+- MetaHumans named Rivers, Isabella, Tyler, John... and any car dropped into `Content/ECHO/Imported/EchoCar` are picked up automatically (`Kit/ASSETS.md`).
+- Offline checks (no Unreal needed): `python Kit/tools/mock_run.py all ripple trial1` and `python -m unittest discover -s Kit/tests`.
+

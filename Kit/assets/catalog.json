@@ -8,7 +8,8 @@
     "'apply_to' lists ECHO material instances that get the scanned surface. 'props' lists the materials",
     "whose single-primitive placeholders (crates, fruit, bottles...) are swapped for the scanned model.",
     "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher.",
-    "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed)."
+    "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed).",
+    "Per-slot look knobs: roughness_scale, roughness_offset, normal_strength, brightness, wetness (0-1, glossier when wet), tint_from_source (keep the art-directed colour, take the scan's detail)."
   ],
   "resolution": "2k",
   "hero_resolution": "4k",
@@ -34,7 +35,9 @@
         "MI_Floor_BlackMarble",
         "MI_StageGloss",
         "MI_Turntable_Top"
-      ]
+      ],
+      "roughness_scale": 0.3,
+      "_note": "polished: keep the mirror floor the cinematic depends on"
     },
     "gala_marble_white": {
       "hero": true,
@@ -53,7 +56,8 @@
       "ambientcg_q": "marble white",
       "apply_to": [
         "MI_Marble_White"
-      ]
+      ],
+      "roughness_scale": 0.6
     },
     "gala_walnut": {
       "tile_cm": 180,
@@ -166,7 +170,8 @@
       "ambientcg_q": "metal brass",
       "apply_to": [
         "MI_Gold"
-      ]
+      ],
+      "roughness_scale": 0.7
     },
     "brushed_steel": {
       "tile_cm": 80,
@@ -216,7 +221,8 @@
       "apply_to": [
         "MI_Asphalt_Wet",
         "MI_Asphalt_Puddles"
-      ]
+      ],
+      "wetness": 0.7
     },
     "concrete_pavement": {
       "tile_cm": 300,
