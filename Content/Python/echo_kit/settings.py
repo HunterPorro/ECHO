@@ -19,6 +19,7 @@ MRQ_PRESETS = {
     # name: (temporal samples, spatial samples, AA method name, warmup frames)
     "MRQ_Gala_1080p_Draft": (1, 1, "AAM_TSR", 16),
     "MRQ_Gala_1080p_Final": (8, 1, "AAM_NONE", 48),
+    "MRQ_Gala_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 RENDER_RESOLUTION = (1920, 1080)
 
@@ -154,6 +155,17 @@ CAST_BLUEPRINTS = {
     "Isabella": "",    # e.g. "/Game/MetaHumans/Isabella/BP_Isabella"
     "Assistant": "",
 }
+# Without an explicit path above, a MetaHuman assembled to /Game/MetaHumans/<Name>/BP_<Name> is used
+# automatically for these level labels (create MHC_Rivers in MetaHuman Creator, name it Rivers,
+# Assemble -> /Game/MetaHumans/Rivers/BP_Rivers, rebuild the level). ASSETS.md has the casting notes.
+CAST_ALIASES = {
+    "DrRivers": "Rivers", "Isabella": "Isabella", "Assistant": "Assistant",
+    "T1_Tyler": "Tyler", "T1_John": "John", "T1_BodegaOwner": "BodegaOwner", "T1_OwnersSon": "YoungJosh",
+    "T1_Cortaz": "Cortaz", "T1_Officer": "Officer",
+    # the flythrough walkers (CINE_*) keep the mannequins: they rely on the mannequin walk cycle.
+    # Add "CINE_Rivers": "Rivers" here once your MetaHuman has a retargeted walk.
+}
+METAHUMAN_PATHS = ["/Game/MetaHumans/{name}/BP_{name}", "/Game/MetaHumans/{name}/BP_{name}_MH"]
 CAST_BLUEPRINT_YAW_OFFSET = -90.0  # MetaHuman BPs, like the mannequins, face +Y
 IDLE_ANIM = ""                     # force a specific idle (e.g. a Mixamo retarget); empty = auto-find MM_Idle
 
@@ -248,6 +260,7 @@ RIPPLE_MPC_NAME = "MPC_Ripple"
 RIPPLE_MRQ_PRESETS = {
     "MRQ_Ripple_1080p_Draft": (1, 1, "AAM_TSR", 24),
     "MRQ_Ripple_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ripple_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 RIPPLE_RENDER_SUBDIR = "Ripple_Demo"
 RIPPLE_SEED = 2010
@@ -349,6 +362,7 @@ T1_SHIFT_SEQ_NAME = "LS_Trial1_Shift"          # the history-edit swap A -> B (p
 T1_MRQ_PRESETS = {
     "MRQ_Trial1_1080p_Draft": (1, 1, "AAM_TSR", 24),
     "MRQ_Trial1_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Trial1_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 T1_RENDER_SUBDIR = "Trial1_Flythrough"
 T1_SEED = 2008
@@ -443,3 +457,16 @@ REAL_PROPS = True                    # swap single-primitive placeholders (crate
 REAL_NORMAL_STRENGTH = 1.0           # scan normal-map strength on the triplanar surfaces
 REAL_HDRI_INTENSITY = 1.0            # multiplier on the level's sky light when it switches to the scanned HDRI
 REAL_TRUST_IMPORTS = False           # mock/test hook: accept imported meshes without a class check
+
+# Path-traced Movie Render Queue presets (MRQ_*_1080p_PathTraced): physically based light transport for
+# the hyper-real cinematic frames. Needs hardware ray tracing (DefaultEngine.ini r.RayTracing=True,
+# which the Radeon 880M supports) and is slow: expect minutes per frame on an iGPU. Volumetric fog
+# beams are rasterised-only, so the path tracer swaps them for its own height-fog (r.PathTracing.Fog).
+PATH_TRACER_CVARS = {
+    "r.PathTracing.MaxBounces": 8,
+    "r.PathTracing.MaxPathIntensity": 24,
+    "r.PathTracing.Denoiser": 1,
+    "r.PathTracing.EnableEmissive": 1,
+    "r.PathTracing.Fog": 1,
+    "r.PathTracing.ApproximateCaustics": 1,
+}

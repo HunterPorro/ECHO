@@ -34,7 +34,7 @@ param(
     [string]$EngineDir = "",
     [string]$Stages = "all",
     [switch]$Render,
-    [ValidateSet("Draft", "Final")][string]$Preset = "Draft",
+    [ValidateSet("Draft", "Final", "PathTraced")][string]$Preset = "Draft",
     [ValidateSet("Gala", "Ripple", "Trial1")][string]$Target = "Gala",
     [switch]$RenderInEditor,
     [switch]$NullRHI,

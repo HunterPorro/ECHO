@@ -33,6 +33,25 @@ def _cfg(name, default):
     return getattr(S, name, default)
 
 
+# =========================================================================== cast: MetaHumans
+def auto_cast_blueprint(label):
+    """MetaHuman Blueprint for a story character if one exists where MetaHuman Creator's Assemble
+    puts it (/Game/MetaHumans/<Name>/BP_<Name>), so a new MetaHuman needs no settings edit.
+    settings.CAST_BLUEPRINTS still wins; CAST_ALIASES maps level labels to character names."""
+    key = _cfg("CAST_ALIASES", {}).get(label or "")
+    if not key:
+        return ""
+    for pat in _cfg("METAHUMAN_PATHS", ["/Game/MetaHumans/{name}/BP_{name}"]):
+        path = pat.format(name=key)
+        try:
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                log("cast %s -> MetaHuman %s" % (label, path))
+                return path
+        except Exception:
+            continue
+    return ""
+
+
 # =========================================================================== level
 def open_or_create_level():
     path = S.MAP_PATH
@@ -1040,7 +1059,7 @@ class People:
 
     def place(self, loc, face_yaw, female=False, outfit="MI_Fabric_Tux", label=None, folder="Crowd",
               secondary=None, play_rate=None, skin=None, inspect=False):
-        bp = S.CAST_BLUEPRINTS.get(label or "", "")
+        bp = S.CAST_BLUEPRINTS.get(label or "", "") or auto_cast_blueprint(label)
         if bp:
             try:
                 cls = unreal.EditorAssetLibrary.load_blueprint_class(bp)
