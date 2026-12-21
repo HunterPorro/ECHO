@@ -171,6 +171,7 @@ class ApplyTests(unittest.TestCase):
         RA.PROPS.clear()
         RA.MESHES.clear()
         RA.CUBES.clear()
+        RA.SOUNDS.clear()
         for k in ("slots_swapped", "props_swapped", "ism_props", "skylights"):
             RA.INFO[k] = 0
         RA.STATE["lock"] = {"surfaces": {"x": {}}, "hdris": {}, "models": {}}
@@ -234,6 +235,7 @@ class StageTests(unittest.TestCase):
                                                      "normal_dx": "surfaces/brick_red/a_nor_dx_2k.jpg",
                                                      "rough": "surfaces/brick_red/a_rough_2k.jpg"}}},
                 "hdris": {"trial1_night": {"name": "City", "files": {"hdr": "hdris/trial1_night/c_2k.hdr"}}},
+                "sounds": {"trial1_fluorescent": {"name": "Buzz", "files": {"audio": "sounds/t/fs_1.ogg"}}},
                 "models": {"crate": {"name": "Crate", "files": {"mesh": "models/crate/crate_2k.fbx"},
                                      "material_groups": {"crate": {"diffuse": "models/crate/textures/crate_diff_2k.jpg"}}}}}
         for kind in lock.values():
@@ -250,7 +252,7 @@ class StageTests(unittest.TestCase):
         self.old = (S.REAL_RAW_DIR, S.REAL_TRUST_IMPORTS)
         S.REAL_RAW_DIR, S.REAL_TRUST_IMPORTS = self.tmp, True
         RA.STATE.update({"lock": None, "masters": {}, "defaults": {}})
-        for d in (RA.TEX, RA.CUBES, RA.MESHES, RA.SWAP, RA.PROPS):
+        for d in (RA.TEX, RA.CUBES, RA.MESHES, RA.SWAP, RA.PROPS, RA.SOUNDS):
             d.clear()
 
     def tearDown(self):
@@ -266,6 +268,7 @@ class StageTests(unittest.TestCase):
         self.assertEqual(RA.INFO["textures"], 4)
         self.assertEqual(RA.INFO["hdris"], 1)
         self.assertEqual(RA.INFO["meshes"], 1)
+        self.assertEqual(RA.INFO["sounds"], 1)
         self.assertIsNotNone(RA.STATE["masters"].get("scan"))
         self.assertIsNotNone(RA.STATE["masters"].get("ripple"))
         self.assertIn("MI_Brick_Red", RA.SWAP)

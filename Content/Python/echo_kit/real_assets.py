@@ -34,10 +34,11 @@ STATE = {"lock": None, "masters": {}, "defaults": {}}
 TEX = {}        # lock-relative path -> Texture2D
 CUBES = {}      # hdri slot -> TextureCube
 MESHES = {}     # model slot -> StaticMesh
+SOUNDS = {}     # sound slot -> SoundWave
 SWAP = {}       # procedural MI name -> MX_* instance
 PROPS = {}      # procedural MI name -> (model slot, {side: [materials per mesh slot]})
-INFO = {"textures": 0, "hdris": 0, "meshes": 0, "mx": 0, "slots_swapped": 0, "props_swapped": 0,
-        "ism_props": 0, "skylights": 0, "maps": []}
+INFO = {"textures": 0, "hdris": 0, "meshes": 0, "sounds": 0, "mx": 0, "slots_swapped": 0, "props_swapped": 0,
+        "ism_props": 0, "skylights": 0, "ambience": 0, "maps": []}
 
 BASIC_SHAPES = ("/Engine/BasicShapes/Cube", "/Engine/BasicShapes/Cylinder", "/Engine/BasicShapes/Sphere")
 ROLE_ORDER = ("diffuse", "normal_dx", "normal_gl", "rough", "ao")
@@ -74,7 +75,7 @@ def have_lock():
     except Exception as exc:
         warn("real assets lock: %s" % exc)
         return False
-    return bool(lk.get("surfaces") or lk.get("models") or lk.get("hdris"))
+    return bool(lk.get("surfaces") or lk.get("models") or lk.get("hdris") or lk.get("sounds"))
 
 
 def load_catalog():
@@ -250,7 +251,15 @@ def import_all():
         if cube is not None:
             CUBES[slot] = cube
             INFO["hdris"] += 1
-    log("real assets imported: %d textures, %d meshes, %d HDRIs" % (INFO["textures"], INFO["meshes"], INFO["hdris"]))
+    for slot, e in sorted(lock.get("sounds", {}).items()):
+        snd = _import(os.path.join(raw_dir(), e["files"]["audio"]), base + "/Audio", _asset_name("A_", e["files"]["audio"]))
+        if snd is not None:
+            set_prop(snd, "looping", True, quiet=True)
+            save_asset(snd)
+            SOUNDS[slot] = snd
+            INFO["sounds"] += 1
+    log("real assets imported: %d textures, %d meshes, %d HDRIs, %d sounds" % (
+        INFO["textures"], INFO["meshes"], INFO["hdris"], INFO["sounds"]))
     return True
 
 
@@ -632,8 +641,8 @@ def _load_mesh(slot, e):
 
 def load_existing():
     """For a level rebuild that didn't run real_import: pick up the assets imported earlier."""
-    if SWAP or not have_lock():
-        return bool(SWAP)
+    if SWAP or SOUNDS or not have_lock():
+        return bool(SWAP or SOUNDS)
     lock = load_lock()
     for slot, e in lock.get("surfaces", {}).items():
         for role in ROLE_ORDER:
@@ -657,7 +666,11 @@ def load_existing():
         mesh = _load_mesh(slot, e)
         if mesh is not None:
             MESHES[slot] = mesh
-    return bool(SWAP)
+    for slot, e in lock.get("sounds", {}).items():
+        p = S.REAL_DIR + "/Audio/" + _asset_name("A_", e["files"]["audio"])
+        if unreal.EditorAssetLibrary.does_asset_exist(p):
+            SOUNDS[slot] = unreal.EditorAssetLibrary.load_asset(p)
+    return bool(SWAP or SOUNDS or CUBES)
 
 
 # =========================================================================== apply to a level
@@ -763,9 +776,54 @@ def _skylight(world_actors, level_key):
         return
 
 
+def _mark(name):
+    try:
+        from . import trial1_beats as TB
+        m = TB.MARKS.get(name)
+        return (m[0], m[1], m[2] + 220.0) if m else None
+    except Exception:
+        return None
+
+
+def _ambience(level_key):
+    """Looping ambience beds from the catalog's sounds (spatial where it gives a spot, else 2D)."""
+    from .util import spawn
+    cat = load_catalog()
+    n = 0
+    for slot, spec in sorted(cat.get("sounds", {}).items()):
+        lv = (spec.get("levels") or {}).get(level_key)
+        if not lv or slot not in SOUNDS:
+            continue
+        at = tuple(lv["at"]) if lv.get("at") else (_mark(lv["at_mark"]) if lv.get("at_mark") else None)
+        try:
+            a = spawn(unreal.AmbientSound, at or (0, 0, 300), (0, 0, 0), "Ambience_" + slot, "Audio")
+            ac = a.get_component_by_class(unreal.AudioComponent)
+            ac.set_sound(SOUNDS[slot])
+            set_prop(ac, "volume_multiplier", float(lv.get("volume", 0.5)), quiet=True)
+            set_prop(ac, "auto_activate", True, quiet=True)
+            if at is None:
+                set_prop(ac, "allow_spatialization", False, quiet=True)      # a 2D bed under the level
+            else:
+                set_prop(ac, "override_attenuation", True, quiet=True)
+                att = unreal.SoundAttenuationSettings()
+                set_prop(att, "attenuate", True, quiet=True)
+                set_prop(att, "spatialize", True, quiet=True)
+                shape = enum("AttenuationShape", "SPHERE")
+                if shape is not None:
+                    set_prop(att, "attenuation_shape", shape, quiet=True)
+                set_prop(att, "attenuation_shape_extents", V(float(lv.get("radius", 2000)) * 0.4, 0, 0), quiet=True)
+                set_prop(att, "falloff_distance", float(lv.get("radius", 2000)), quiet=True)
+                set_prop(ac, "attenuation_overrides", att, quiet=True)
+            n += 1
+        except Exception as exc:
+            warn("ambience %s: %s" % (slot, exc))
+    INFO["ambience"] += n
+    return n
+
+
 def apply_current(level_key=""):
     """Swap materials / props / sky light in the level that is open now. Returns swap count."""
-    if not SWAP and not load_existing():
+    if not (SWAP or SOUNDS or CUBES) and not load_existing():
         return 0
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
     n_slots = n_props = 0
@@ -809,6 +867,7 @@ def apply_current(level_key=""):
                     except Exception:
                         pass
     _skylight(actors, level_key)
+    n_props += _ambience(level_key) if getattr(S, "REAL_AMBIENCE", True) else 0
     INFO["slots_swapped"] += n_slots
     INFO["props_swapped"] += n_props
     INFO["maps"].append(level_key)

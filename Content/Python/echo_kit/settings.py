@@ -459,7 +459,8 @@ REAL_REIMPORT = False                # True = re-import files already in the pro
 REAL_NANITE = True                   # scanned props become Nanite meshes
 REAL_PROPS = True                    # swap single-primitive placeholders (crates, fruit, bottles...) for scans
 REAL_NORMAL_STRENGTH = 1.0           # scan normal-map strength on the triplanar surfaces
-REAL_HDRI_INTENSITY = 1.0            # multiplier on the level's sky light when it switches to the scanned HDRI
+REAL_HDRI_INTENSITY = 1.0
+REAL_AMBIENCE = True                 # place the Freesound ambience beds (rain, crowd, city, fluorescent hum)            # multiplier on the level's sky light when it switches to the scanned HDRI
 REAL_TRUST_IMPORTS = False           # mock/test hook: accept imported meshes without a class check
 
 # Path-traced Movie Render Queue presets (MRQ_*_1080p_PathTraced): physically based light transport for

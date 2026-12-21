@@ -85,6 +85,16 @@ class FakeHttp(F.Http):
                      "fileName": "Fabric042_1K-JPG.zip"},
                     {"attribute": "2K-JPG", "downloadLink": "https://ambientcg.com/get?file=Fabric042_2K-JPG.zip",
                      "fileName": "Fabric042_2K-JPG.zip"}]}}}}}]}).encode()
+        if url.startswith(F.FS_API):
+            assert "token=KEY" in url and "Creative+Commons+0" in url
+            return json.dumps({"results": [
+                {"id": 11, "name": "Rain on city street at night", "username": "rec1", "tags": ["rain", "city"],
+                 "license": "http://creativecommons.org/publicdomain/zero/1.0/", "avg_rating": 4.5,
+                 "num_downloads": 900, "url": "https://freesound.org/people/rec1/sounds/11/",
+                 "previews": {"preview-hq-ogg": "https://cdn.freesound.org/previews/0/11-hq.ogg"}},
+                {"id": 12, "name": "Rain city (BY licence)", "username": "rec2", "tags": ["rain", "city"],
+                 "license": "https://creativecommons.org/licenses/by/4.0/", "avg_rating": 5,
+                 "previews": {"preview-hq-ogg": "https://cdn.freesound.org/previews/0/12-hq.ogg"}}]}).encode()
         if url.endswith(".zip"):
             return _zip_bytes(["Fabric042_2K-JPG_Color.jpg", "Fabric042_2K-JPG_NormalDX.jpg",
                                "Fabric042_2K-JPG_NormalGL.jpg", "Fabric042_2K-JPG_Roughness.jpg",
@@ -103,6 +113,7 @@ CATALOG = {
     },
     "hdris": {"night": {"keywords": ["urban", "night"], "avoid": ["studio"], "levels": ["trial1"]}},
     "models": {"crate": {"keywords": ["crate"], "props": ["MIT1_Crate"]}},
+    "sounds": {"rain": {"query": "rain city", "keywords": ["rain", "city"], "levels": {"gala": {"volume": 0.5}}}},
 }
 
 
@@ -181,6 +192,19 @@ class FetchTests(unittest.TestCase):
         lock = json.load(open(os.path.join(self.tmp, "RawAssets", F.LOCK_NAME)))
         self.assertIn("brick_red", lock["surfaces"])
         self.assertIn("crate", lock["models"])
+
+    def test_sounds_need_a_key_and_stay_cc0(self):
+        http = FakeHttp()
+        F.main(["--project", self.tmp, "--catalog", self.cat, "--freesound-key", ""], http=http)
+        lock = json.load(open(os.path.join(self.tmp, "RawAssets", F.LOCK_NAME)))
+        self.assertEqual(lock["sounds"], {})
+        self.assertFalse(any(F.FS_API in c for c in http.calls))
+        F.main(["--project", self.tmp, "--catalog", self.cat, "--freesound-key", "KEY", "--only", "sounds"], http=http)
+        lock = json.load(open(os.path.join(self.tmp, "RawAssets", F.LOCK_NAME)))
+        self.assertEqual(lock["sounds"]["rain"]["id"], "11")            # the CC-BY result is never picked
+        self.assertTrue(lock["sounds"]["rain"]["files"]["audio"].endswith(".ogg"))
+        self.assertIn("brick_red", lock["surfaces"])                      # other kinds kept
+        self.assertIn("Freesound", open(os.path.join(self.tmp, "RawAssets", "CREDITS.md")).read())
 
     def test_dry_run_downloads_nothing(self):
         http = FakeHttp()

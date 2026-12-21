@@ -7,7 +7,8 @@
     "A slot resolves in this order: 'pin' (an exact asset id, if it exists), then a keyword search.",
     "'apply_to' lists ECHO material instances that get the scanned surface. 'props' lists the materials",
     "whose single-primitive placeholders (crates, fruit, bottles...) are swapped for the scanned model.",
-    "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher."
+    "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher.",
+    "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed)."
   ],
   "resolution": "2k",
   "hero_resolution": "4k",
@@ -472,7 +473,8 @@
         "MI_Steel_ElGreen",
         "MI_Iron_Black",
         "MI_Rail_Steel",
-        "MI_Hydrant_Red"
+        "MI_Hydrant_Red",
+        "MI_Trim_Dark"
       ]
     },
     "cardboard": {
@@ -529,7 +531,61 @@
       "apply_to": [
         "MI_Tire",
         "MI_Rubber",
-        "MIR_B_Tire"
+        "MIR_B_Tire",
+        "MI_Cable"
+      ]
+    },
+    "canvas_awning": {
+      "tile_cm": 100,
+      "keywords": [
+        "fabric",
+        "canvas",
+        "cloth",
+        "woven"
+      ],
+      "avoid": [
+        "leather",
+        "carpet",
+        "denim"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "fabric canvas",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_Awning_Burgundy",
+        "MI_Awning_Cream",
+        "MI_Awning_Green",
+        "MIR_B_Awning_Cream",
+        "MIR_B_Awning_Green",
+        "MIR_B_Awning_Red",
+        "MIT1_Awning_Green",
+        "MI_VelvetRope"
+      ]
+    },
+    "weathered_wood": {
+      "tile_cm": 150,
+      "keywords": [
+        "wood",
+        "weathered",
+        "old",
+        "planks",
+        "rough"
+      ],
+      "avoid": [
+        "floor",
+        "parquet",
+        "veneer"
+      ],
+      "categories": [
+        "wood"
+      ],
+      "ambientcg_q": "wood weathered",
+      "apply_to": [
+        "MI_Tie_Wood",
+        "MI_WaterTower_Wood",
+        "MI_Wood_Pole"
       ]
     }
   },
@@ -770,6 +826,130 @@
         "MIR_A_TrashBag",
         "MIT1_TrashBag"
       ]
+    }
+  },
+  "sounds": {
+    "gala_rain_plaza": {
+      "query": "rain city night pavement",
+      "keywords": [
+        "rain",
+        "city",
+        "street"
+      ],
+      "avoid": [
+        "thunder",
+        "music"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "gala": {
+          "at": [
+            -2600,
+            0,
+            250
+          ],
+          "radius": 3200,
+          "volume": 0.55
+        }
+      }
+    },
+    "gala_crowd_hall": {
+      "query": "crowd murmur indoor party reception",
+      "keywords": [
+        "crowd",
+        "murmur",
+        "party",
+        "walla"
+      ],
+      "avoid": [
+        "cheer",
+        "stadium",
+        "music"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "gala": {
+          "at": [
+            3200,
+            0,
+            250
+          ],
+          "radius": 4200,
+          "volume": 0.45
+        }
+      }
+    },
+    "riverside_street": {
+      "query": "city street ambience traffic distant",
+      "keywords": [
+        "city",
+        "street",
+        "traffic",
+        "ambience"
+      ],
+      "avoid": [
+        "music",
+        "siren"
+      ],
+      "duration": [
+        30,
+        600
+      ],
+      "levels": {
+        "ripple": {
+          "volume": 0.5
+        }
+      }
+    },
+    "trial1_night_city": {
+      "query": "city night ambience distant traffic winter",
+      "keywords": [
+        "night",
+        "city",
+        "ambience"
+      ],
+      "avoid": [
+        "music",
+        "insects",
+        "crickets"
+      ],
+      "duration": [
+        30,
+        600
+      ],
+      "levels": {
+        "trial1": {
+          "volume": 0.5
+        }
+      }
+    },
+    "trial1_fluorescent": {
+      "query": "fluorescent light buzz hum",
+      "keywords": [
+        "fluorescent",
+        "buzz",
+        "hum"
+      ],
+      "avoid": [
+        "music"
+      ],
+      "duration": [
+        5,
+        300
+      ],
+      "levels": {
+        "trial1": {
+          "at_mark": "Owner",
+          "radius": 900,
+          "volume": 0.35
+        }
+      }
     }
   }
 }

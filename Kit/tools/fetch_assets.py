@@ -3,6 +3,8 @@
 Sources (both CC0 - free for commercial use, no attribution required, credited anyway):
     Poly Haven  https://polyhaven.com   photoscanned textures, HDRI skies, scanned 3D models
     ambientCG   https://ambientcg.com   photoscanned / photogrammetry PBR materials (fallback)
+    Freesound   https://freesound.org   field-recorded ambience (CC0 results only; needs a free API key
+                                        in FREESOUND_API_KEY - without one the sounds are skipped)
 
     python Kit/tools/fetch_assets.py --project C:/UnrealProjects/ECHO          # 2k (4k for hero slots)
     python Kit/tools/fetch_assets.py --project . --resolution 1k --no-hero      # light download
@@ -13,6 +15,7 @@ What it writes, all under <project>/RawAssets/ (git-ignored):
     surfaces/<slot>/*.jpg      colour, DirectX normal, roughness, AO (+ metalness when the scan has it)
     hdris/<slot>/*.hdr         equirectangular HDR sky
     models/<slot>/*.fbx        scanned mesh + textures/
+    sounds/<slot>/*.ogg        looping ambience beds (Freesound HQ preview)
     assets.lock.json           what was picked for each slot, its files, license and author
     CREDITS.md                 human-readable credits (copy it next to anything you ship)
 
@@ -37,6 +40,8 @@ DEFAULT_CATALOG = os.path.join(HERE, "..", "assets", "catalog.json")
 USER_AGENT = "ECHO-asset-fetch/1.0 (Unreal game kit; CC0 assets)"
 PH_API = "https://api.polyhaven.com"
 ACG_API = "https://ambientcg.com/api/v2/full_json"
+FS_API = "https://freesound.org/apiv2/search/text/"
+KINDS = ("surfaces", "hdris", "models", "sounds")
 LOCK_NAME = "assets.lock.json"
 RES_ORDER = ["1k", "2k", "4k", "8k"]
 
@@ -297,12 +302,67 @@ def acg_plan(asset, res):
             "downloads": [{"role": "zip", "url": pick["downloadLink"], "path": pick.get("fileName", ident + ".zip")}]}
 
 
+# --------------------------------------------------------------------------- Freesound (sounds, CC0 only)
+def fs_rank(http, slot, used, key):
+    lo, hi = slot.get("duration", [5, 600])
+    params = {"query": slot.get("query") or " ".join(slot.get("keywords", [])),
+              "filter": 'license:"Creative Commons 0" duration:[%s TO %s]' % (lo, hi),
+              "sort": "rating_desc", "page_size": 30, "token": key,
+              "fields": "id,name,username,license,previews,url,duration,tags,avg_rating,num_downloads"}
+    data = http.json(FS_API + "?" + urllib.parse.urlencode(params))
+    ranked = []
+    for r in data.get("results", []):
+        ident = str(r.get("id"))
+        if ident in used or "zero" not in str(r.get("license", "")).lower() and "cc0" not in str(r.get("license", "")).lower():
+            continue
+        s = score_candidate(slot, ident, r.get("name", ""), r.get("tags", []), [], r.get("num_downloads", 0))
+        s += 0.5 * float(r.get("avg_rating") or 0)
+        if s > 0:
+            ranked.append((s, ident, r))
+    ranked.sort(key=lambda t: (-t[0], t[1]))
+    return ranked
+
+
+def fs_plan(r):
+    prev = r.get("previews") or {}
+    url = prev.get("preview-hq-ogg") or prev.get("preview-lq-ogg")
+    if not url:
+        return None
+    ident = str(r["id"])
+    return {"source": "freesound", "id": ident, "name": r.get("name", ident), "url": r.get("url") or
+            "https://freesound.org/s/%s/" % ident, "license": "CC0 1.0", "authors": [r.get("username", "-")],
+            "downloads": [{"role": "audio", "url": url, "path": "fs_%s.ogg" % ident}]}
+
+
 # --------------------------------------------------------------------------- resolve + download
-def resolve(http, catalog, kinds, res_default, res_hero, log=print):
+def resolve(http, catalog, kinds, res_default, res_hero, log=print, freesound_key=None):
     used = set()
     plan = {}
     for kind in kinds:
         plan[kind] = {}
+        if kind == "sounds":
+            if not freesound_key:
+                if catalog.get("sounds"):
+                    log("  - sounds skipped: set FREESOUND_API_KEY (free at https://freesound.org/apiv2/apply)")
+                continue
+            for slot_name, slot in catalog.get("sounds", {}).items():
+                got = None
+                try:
+                    for s, ident, r in fs_rank(http, slot, used, freesound_key)[:3]:
+                        got = fs_plan(r)
+                        if got:
+                            got["score"] = round(s, 2)
+                            break
+                except Exception as exc:
+                    log("  ! sounds %s: %s" % (slot_name, exc))
+                if not got:
+                    log("  - %-9s %-22s no match" % (kind, slot_name))
+                    continue
+                used.add(got["id"])
+                got.update({"resolution": "hq", "slot": slot_name})
+                plan[kind][slot_name] = got
+                log("  + %-9s %-22s freesound:%s %s" % (kind, slot_name, got["id"], got["name"][:40]))
+            continue
         for slot_name, slot in catalog.get(kind, {}).items():
             res = res_hero if slot.get("hero") and res_hero else res_default
             got = None
@@ -358,7 +418,7 @@ def _md5(path):
 def download(http, plan, out_dir, log=print):
     """Fetch every planned file; returns the lock dict (paths relative to out_dir)."""
     lock = {"version": 1, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "surfaces": {},
-            "hdris": {}, "models": {}}
+            "hdris": {}, "models": {}, "sounds": {}}
     for kind, slots in plan.items():
         for slot_name, item in slots.items():
             root = os.path.join(out_dir, kind, slot_name)
@@ -374,7 +434,7 @@ def download(http, plan, out_dir, log=print):
                         data = http.get(d["url"])
                     except Exception as exc:
                         log("  ! %s/%s: %s" % (slot_name, d["path"], exc))
-                        ok = d["role"] not in ("diffuse", "hdr", "mesh", "zip")
+                        ok = d["role"] not in ("diffuse", "hdr", "mesh", "zip", "audio")
                         continue
                     with open(dst, "wb") as fh:
                         fh.write(data)
@@ -396,7 +456,8 @@ def download(http, plan, out_dir, log=print):
                 else:
                     files[d["role"]] = rel
             if not ok or (kind == "surfaces" and "diffuse" not in files) or \
-                    (kind == "hdris" and "hdr" not in files) or (kind == "models" and "mesh" not in files):
+                    (kind == "hdris" and "hdr" not in files) or (kind == "models" and "mesh" not in files) or \
+                    (kind == "sounds" and "audio" not in files):
                 log("  ! %s %s incomplete - skipped" % (kind, slot_name))
                 continue
             if "normal_dx" in files:
@@ -414,12 +475,14 @@ def write_credits(lock, path):
              "Every asset below is **CC0 1.0** (public domain): free for commercial use, no attribution",
              "required. They are credited anyway. Generated by Kit/tools/fetch_assets.py on %s." % lock.get("generated", ""),
              "", "| Use | Asset | Source | Author(s) | License |", "|---|---|---|---|---|"]
-    for kind in ("surfaces", "hdris", "models"):
+    names = {"polyhaven": "Poly Haven", "ambientcg": "ambientCG", "freesound": "Freesound"}
+    for kind in KINDS:
         for slot, e in sorted(lock.get(kind, {}).items()):
             lines.append("| %s: %s | %s | [%s](%s) | %s | %s |" % (
-                kind[:-1], slot, e["name"], "Poly Haven" if e["source"] == "polyhaven" else "ambientCG", e["url"],
+                kind[:-1], slot, e["name"].replace("|", "/"), names.get(e["source"], e["source"]), e["url"],
                 ", ".join(e.get("authors") or ["-"]), e["license"]))
-    lines += ["", "Licenses: https://polyhaven.com/license and https://docs.ambientcg.com/license/", ""]
+    lines += ["", "Licenses: https://polyhaven.com/license, https://docs.ambientcg.com/license/ and",
+              "https://creativecommons.org/publicdomain/zero/1.0/ (Freesound CC0)", ""]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
 
@@ -431,7 +494,9 @@ def main(argv=None, http=None):
     ap.add_argument("--out", default=None, help="download folder (default <project>/RawAssets)")
     ap.add_argument("--resolution", default=None, choices=RES_ORDER, help="texture/HDRI resolution (default: catalog)")
     ap.add_argument("--no-hero", action="store_true", help="don't bump hero slots to the catalog's hero_resolution")
-    ap.add_argument("--only", default="surfaces,hdris,models")
+    ap.add_argument("--only", default=",".join(KINDS))
+    ap.add_argument("--freesound-key", default=os.environ.get("FREESOUND_API_KEY", ""),
+                    help="Freesound API key for the ambience (default: FREESOUND_API_KEY)")
     ap.add_argument("--dry-run", action="store_true", help="resolve and print, download nothing")
     args = ap.parse_args(argv)
 
@@ -442,10 +507,10 @@ def main(argv=None, http=None):
     hero = None if args.no_hero else catalog.get("hero_resolution")
     if hero and RES_ORDER.index(hero) < RES_ORDER.index(res):
         hero = res
-    kinds = [k.strip() for k in args.only.split(",") if k.strip() in ("surfaces", "hdris", "models")]
+    kinds = [k.strip() for k in args.only.split(",") if k.strip() in KINDS]
     http = http or Http()
     print("[ECHO] resolving %s (%s, hero %s) -> %s" % (",".join(kinds), res, hero or res, out_dir))
-    plan = resolve(http, catalog, kinds, res, hero)
+    plan = resolve(http, catalog, kinds, res, hero, freesound_key=args.freesound_key or None)
     n = sum(len(v) for v in plan.values())
     if args.dry_run:
         print(json.dumps(dict((k, dict((s, {"source": e["source"], "id": e["id"], "files": len(e["downloads"])})
@@ -460,15 +525,15 @@ def main(argv=None, http=None):
         try:
             with open(lock_path, "r", encoding="utf-8") as fh:
                 old = json.load(fh)
-            for kind in ("surfaces", "hdris", "models"):
-                if kind not in kinds:
+            for kind in KINDS:
+                if kind not in kinds or (kind == "sounds" and not args.freesound_key):
                     lock[kind] = old.get(kind, {})
         except Exception:
             pass
     with open(lock_path, "w", encoding="utf-8") as fh:
         json.dump(lock, fh, indent=2)
     write_credits(lock, os.path.join(out_dir, "CREDITS.md"))
-    got = sum(len(lock[k]) for k in ("surfaces", "hdris", "models"))
+    got = sum(len(lock.get(k, {})) for k in KINDS)
     print("[ECHO] %d assets ready. Lock: %s" % (got, lock_path))
     print("[ECHO] next: setup.ps1 -SkipTemplate -Stages real   (imports them and upgrades every level)")
     return 0 if got else 2
