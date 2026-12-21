@@ -1331,9 +1331,25 @@ def build_focus_marks():
 
 
 # =========================================================================== gameplay
+def _tag(actor, tags):
+    try:
+        t = list(actor.get_editor_property("tags") or [])
+        t += [unreal.Name(x) for x in tags]
+        actor.set_editor_property("tags", t)
+    except Exception as exc:
+        warn("tags on %s: %s" % (actor, exc))
+
+
 def build_gameplay():
     ps = spawn(unreal.PlayerStart, (-2200, 0, 120), (0, 0, 0), "PlayerStart_RedCarpet", "Gameplay")
     ACTORS["player_start"] = ps
+    # the Prologue director (prologue_runtime.py) finds the cast by tag: you play Rivers, so the cast Rivers
+    # is hidden in play until the reveal; the assistant walks you in; Isabella leaves after the reveal
+    for key, tag in (("rivers", "P.Rivers"), ("assistant", "P.Assistant"), ("isabella", "P.Isabella")):
+        if ACTORS.get(key) is not None:
+            _tag(ACTORS[key], ["P", tag])
+        else:
+            warn("prologue: no %s actor to tag" % key)
     gm_path = find_asset_by_name("BP_ThirdPersonGameMode")
     gm_class = None
     if gm_path:

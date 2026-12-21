@@ -478,6 +478,13 @@ PATH_TRACER_CVARS = {
 }
 
 # =====================================================================================
+# PROLOGUE as a playable chapter (prologue_runtime.py; beats and lines in prologue_beats.py)
+# =====================================================================================
+P_DIRECTOR_AUTOSTART = True                     # init_unreal.py arms it (env ECHO_P_DIRECTOR=0 to turn off)
+P_RIVERS_SUIT = True                            # dress the PIE pawn in Rivers' suit
+P_OPEN_CH1 = True                               # when the Prologue ends, open L_Ch1_LakeHouse (if built)
+
+# =====================================================================================
 # CHAPTER 1 - 'The Ride Home' (Isabella, the lake house; script pp. 3-4). See ch1_beats.py.
 # =====================================================================================
 CH1_MAP_NAME = "L_Ch1_LakeHouse"

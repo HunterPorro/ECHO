@@ -273,6 +273,10 @@ def _gala_checks():
             print("   FAIL gala: animated root %s has scale (%.2f, %.2f, %.2f) - sequence keys reset it to 1"
                   % (a._n, sc.x, sc.y, sc.z))
             bad += 1
+    for k in ("rivers", "assistant", "isabella", "player_start"):          # the playable Prologue needs these
+        if G.ACTORS.get(k) is None:
+            print("   FAIL gala: no %s actor (the Prologue director finds the cast by tag)" % k)
+            bad += 1
     parts = len(getattr(G, "CAR_PARTS", []))
     if parts < 20:
         print("   FAIL gala: only %d Echo car parts built" % parts)

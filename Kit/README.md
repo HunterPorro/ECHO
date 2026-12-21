@@ -86,6 +86,7 @@ ECHO/                         (repo root = the Unreal project)
                               + trial1_*                                      (Trial 1 vertical slice)
                               + chapter1, ch1_*                               (Chapter 1, the lake house)
                               + real_assets                                   (scanned assets: the AAA pass)
+                              + prologue_beats, prologue_runtime              (the gala, playable)
   Docs/                       design doc, Trial 1 plan
   Kit/
     README.md                 this file
@@ -96,8 +97,27 @@ ECHO/                         (repo root = the Unreal project)
     tools/mock_run.py         offline smoke test of the Python against a fake `unreal` module
     tools/camera_clearance*.py  offline checks that cameras and the walk never pass through geometry
     tools/route_check_ch1.py  the same for Chapter 1, plus the robbers' patrols and the hiding places
-    tests/                    python -m unittest discover -s Kit/tests   (fetcher, real-asset and chapter 1 logic, offline)
+    tests/                    python -m unittest discover -s Kit/tests   (fetcher, real assets, Prologue + chapter 1 playthroughs)
 ```
+
+## Play the Prologue (the gala, as Rivers)
+
+The gala is also the game's opening chapter. Open `L_Prologue_Gala` (`setup.ps1 -SkipBuild -Open`) and
+press **Play**. The director in `echo_kit/prologue_runtime.py` runs it; the beats and every line are data in
+`prologue_beats.py`. No build step is needed beyond the usual gala build.
+
+1. **Red carpet:** stop on the photographers' mark.
+2. **Walk and talk:** your assistant walks you in. She waits whenever you fall behind.
+3. **Isabella:** front of the hall, stage left. One choice (press **1** or **2**). She insists you stay either way.
+4. **The speech:** step up to the lectern. Three timed choices (**1** or **2**) move the crowd.
+5. **The reveal:** the unveiling cinematic from the reveal shot, the orders counter, and Isabella slipping
+   out to the limo. Then Chapter 1 opens (`L_Ch1_LakeHouse`), if you've built it, starting with her ride home.
+
+If a choice isn't answered (or the editor can't read the keys), the default is taken after 9 seconds.
+From the Python console: `import echo_kit.prologue_runtime as D; D.status(); D.pick(1); D.skip()`.
+You play the template character in Rivers' suit; a MetaHuman named **Rivers** (ASSETS.md) replaces the cast
+Rivers you see in the reveal. `P_DIRECTOR_AUTOSTART`, `P_OPEN_CH1` and `P_RIVERS_SUIT` in settings.py turn
+the pieces off. The assistant has no name yet (an open question in the design doc), so the lines call her that.
 
 ## Timeline Ripple tech demo (Riverside, Lakemont)
 

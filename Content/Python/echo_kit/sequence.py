@@ -479,6 +479,10 @@ def build_main(actors):
         lsa.set_sequence(seq)
     except Exception:
         set_prop(lsa, "level_sequence_asset", seq)
+    try:                                   # the Prologue director plays the reveal from here
+        lsa.set_editor_property("tags", list(lsa.get_editor_property("tags") or []) + [unreal.Name("P.Unveiling")])
+    except Exception as exc:
+        warn("LSA_Prologue_Unveiling tag: %s" % exc)
     log("main sequence built: %s (%d frames @ %d fps, %d shots)" % (S.SEQ_PATH, end, S.FPS, len(shots)))
     return seq
 

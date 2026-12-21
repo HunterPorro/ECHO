@@ -6,7 +6,7 @@ Story-first action game (Unreal Engine 5.8.4), adapted from the Dr. Rivers scree
 - `Kit/` - setup.ps1, tools (mock_run, camera_clearance) and kit README. Run `Kit\setup.ps1` to rebuild levels or render.
 - `Docs/` - design doc, Trial 1 plan and Chapter 1 plan.
 
-Levels: Prologue_Unveiling (gala), Ripple_Demo, L_Trial1_Riverside2008 and L_Ch1_LakeHouse (both playable; press Play).
+Levels: L_Prologue_Gala, Ripple_Demo, L_Trial1_Riverside2008 and L_Ch1_LakeHouse. The gala, Trial 1 and Chapter 1 are playable (press Play): the Prologue as Rivers hands straight over to Chapter 1 as Isabella.
 Build Chapter 1 "The Ride Home" with `Kit\setup.ps1 -SkipTemplate -Stages ch1`, then `-SkipBuild -Open -Target Ch1`. Play opens on the limo ride home along Lakeshore Drive; `-Render -Target Ch1Ride` renders it.
 Movement uses the stock Third Person template: `Content/ThirdPerson/Blueprints/BP_ThirdPersonCharacter` with Enhanced Input in `Content/Input`. No C++ module yet.
 

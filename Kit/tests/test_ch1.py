@@ -190,5 +190,125 @@ class Layout(unittest.TestCase):
         self.assertEqual(R.check_ride(), 0)
 
 
+# ---------------------------------------------------------------------------- a scripted playthrough
+class _Vec:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+
+
+class _Pawn:
+    def __init__(self):
+        self.loc = (0.0, -600.0, CB.CAPSULE_Z)
+        self.vel = (0.0, 0.0)
+
+    def get_actor_location(self):
+        return _Vec(*self.loc)
+
+    def get_velocity(self):
+        return _Vec(self.vel[0], self.vel[1], 0.0)
+
+
+class _Player:
+    def __init__(self):
+        self.calls = []
+
+    def play(self):
+        self.calls.append("play")
+
+    def go_to_end_and_stop(self):
+        self.calls.append("stop")
+
+
+class Playthrough(unittest.TestCase):
+    """The director from the limo to the end of 'Don't Breathe' against a fake world (engine calls stubbed)."""
+
+    def setUp(self):
+        import types
+        import echo_kit.trial1_runtime as TR
+        self.TR = TR
+        self.clock = [5000.0]
+        self.said, self.cues = [], []
+        self.pawn = _Pawn()
+        self.player = _Player()
+        self.world = object()
+        fake_time = types.SimpleNamespace(time=lambda: self.clock[0])
+        self.saved = {(CR, n): getattr(CR, n) for n in ("time", "_world", "_ride_player", "_cue", "_dress_pawn",
+                                                       "_ppv_weight", "_set_intensity")}
+        self.saved.update({(TR, n): getattr(TR, n) for n in ("_pawn", "_say", "_tagged", "_show", "_teleport",
+                                                             "_place", "_move_comp")})
+        CR.time = fake_time
+        CR._world = lambda: self.world
+        CR._ride_player = lambda w: self.player
+        CR._cue = lambda w, name, *a, **k: self.cues.append(name)
+        CR._dress_pawn = lambda p: None
+        CR._ppv_weight = lambda *a, **k: None
+        CR._set_intensity = lambda *a, **k: None
+        TR._pawn = lambda w: self.pawn
+        TR._say = lambda w, text, *a, **k: self.said.append(text)
+        TR._tagged = lambda w, tag: []
+        TR._show = lambda *a, **k: None
+        TR._place = lambda *a, **k: None
+        TR._move_comp = lambda p: None
+
+        def teleport(w, pawn, xyzyaw):
+            pawn.loc = (xyzyaw[0], xyzyaw[1], xyzyaw[2] + CB.CAPSULE_Z)
+        TR._teleport = teleport
+        TR.STATE.setdefault("msgs", {})
+        CR.STATE.update({"world": None, "errors": 0})
+
+    def tearDown(self):
+        for (mod, name), val in self.saved.items():
+            setattr(mod, name, val)
+        CR.STATE["world"] = None
+
+    def run_for(self, seconds, step=0.1, at=None):
+        t = 0.0
+        while t < seconds:
+            if at is not None:
+                self.pawn.loc = (at[0], at[1], CB.FLOOR + CB.CAPSULE_Z)
+            self.clock[0] += step
+            CR._tick(step)
+            t += step
+
+    def beat(self):
+        b = CR._beat()
+        return b["id"] if b else None
+
+    def test_ride_to_dont_breathe(self):
+        self.run_for(0.2)
+        self.assertEqual(self.beat(), "C00")
+        self.assertEqual(self.player.calls, ["play"])
+        self.pawn.loc = (500.0, 500.0, 0.0)                     # trying to walk off mid-ride
+        self.run_for(1.0)
+        self.assertEqual(self.pawn.loc[:2], (0, -600))           # kept at the limo door
+        self.run_for(CR.ride_seconds())
+        self.assertEqual(self.beat(), "C01")
+        self.assertIn("stop", self.player.calls)
+        self.assertTrue(any("3 million orders" in s for s in self.said))
+        door = CB.TRIGGERS["TRG_C01_Door"][1]
+        self.run_for(0.3, at=door)
+        self.assertEqual(self.beat(), "C02")
+        pills = CB.TRIGGERS["TRG_C02_Medicine"][1]
+        self.run_for(S.CH1_HOLD_SECONDS["medicine"] + 0.5, at=pills)
+        self.assertEqual(self.beat(), "C03")
+        self.assertIn("glass", self.cues)
+        self.assertTrue(CR.STATE["broken"])
+        pantry = CB.TRIGGERS["TRG_H_Pantry"][1]
+        self.run_for(0.3, at=pantry)
+        self.assertEqual(self.beat(), "C04")
+        self.run_for(S.CH1_HIDE_SECONDS + 1.0, at=pantry)          # keep still while they search
+        self.assertEqual(self.beat(), "C05")
+        self.assertLess(CR.STATE["susp"], 100.0)
+
+    def test_skip_ride_setting(self):
+        os.environ["ECHO_CH1_SKIP_RIDE"] = "1"
+        try:
+            self.run_for(0.3)
+        finally:
+            del os.environ["ECHO_CH1_SKIP_RIDE"]
+        self.assertEqual(self.beat(), "C01")
+        self.assertEqual(self.player.calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()
