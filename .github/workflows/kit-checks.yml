@@ -1,0 +1,24 @@
+name: Kit checks (offline, no Unreal)
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unit tests (asset fetcher + real-asset stage)
+        run: python -m unittest discover -s Kit/tests -v
+      - name: Build smoke test against a fake unreal module
+        run: |
+          python Kit/tools/mock_run.py all ripple trial1 | tee mock.log
+          if grep -E "FAIL|Traceback" mock.log; then exit 1; fi
+      - name: Camera and walk clearance
+        run: |
+          python Kit/tools/camera_clearance.py
+          python Kit/tools/camera_clearance_trial1.py

@@ -753,6 +753,8 @@ def _swap_prop_ism(comp, slot, mats):
     xforms = []
     for i in range(n):
         t = comp.get_instance_transform(i, False)
+        if isinstance(t, tuple):                 # some engine builds return (ok, transform)
+            t = [q for q in t if hasattr(q, "get_editor_property")][0]
         s, loc = t.get_editor_property("scale3d"), t.get_editor_property("translation")
         rot = t.get_editor_property("rotation").rotator()
         k, swap = fit_uniform_scale(basic_shape_size((s.x, s.y, s.z)), size)
