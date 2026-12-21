@@ -16,7 +16,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mock_run  # noqa: E402
 
 sys.modules["unreal"] = mock_run.make_unreal()
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ECHO", "Content", "Python"))
+for _p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ECHO", "Content", "Python"),
+           os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Content", "Python")):
+    if os.path.isdir(_p):   # kit layout (Kit/ECHO/...) or repo layout (Kit/ beside the project)
+        sys.path.insert(0, os.path.abspath(_p))
+        break
 import echo_kit.util as U  # noqa: E402
 import echo_kit.gala as G  # noqa: E402
 import echo_kit.sequence as Q  # noqa: E402

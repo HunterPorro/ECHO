@@ -12,6 +12,8 @@ import types
 from collections import Counter
 
 KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ECHO", "Content", "Python")
+if not os.path.isdir(KIT):   # repo layout: Kit/ sits beside the project root
+    KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Content", "Python")
 sys.path.insert(0, os.path.abspath(KIT))
 
 CALLS = Counter()

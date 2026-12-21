@@ -17,7 +17,11 @@ import mock_run  # noqa: E402
 
 if "unreal" not in sys.modules:
     sys.modules["unreal"] = mock_run.make_unreal()
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ECHO", "Content", "Python"))
+for _p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ECHO", "Content", "Python"),
+           os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Content", "Python")):
+    if os.path.isdir(_p):   # kit layout (Kit/ECHO/...) or repo layout (Kit/ beside the project)
+        sys.path.insert(0, os.path.abspath(_p))
+        break
 import echo_kit.util as U  # noqa: E402
 import echo_kit.settings as S  # noqa: E402
 import echo_kit.trial1 as T  # noqa: E402
