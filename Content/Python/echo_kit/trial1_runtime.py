@@ -86,6 +86,22 @@ def _pawn(w):
         return None
 
 
+def frame_player(pawn, arm, offset):
+    """Over-the-shoulder third-person framing: a shorter boom, the camera set off to the right and a
+    little high, with a touch of lag. `offset` is (forward, right, up) in cm at the boom's end."""
+    try:
+        boom = pawn.get_component_by_class(unreal.SpringArmComponent)
+        if boom is None:
+            return
+        # no change notification: it would rebuild the boom and the rest would land on the discarded one
+        for name, value in (("target_arm_length", float(arm)),
+                            ("socket_offset", unreal.Vector(*[float(c) for c in offset])),
+                            ("enable_camera_lag", True), ("camera_lag_speed", 12.0)):
+            boom.set_editor_property(name, value, unreal.PropertyAccessChangeNotifyMode.NEVER)
+    except Exception as exc:
+        unreal.log_warning("[ECHO] camera framing: %s" % exc)
+
+
 def _move_comp(pawn):
     for n in ("character_movement", "get_movement_component"):
         try:

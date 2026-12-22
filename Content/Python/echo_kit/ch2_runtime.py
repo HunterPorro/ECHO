@@ -190,6 +190,7 @@ def _tick(dt):
     pawn = TR._pawn(w)
     if pawn is None:
         return
+    PR.drive_cast(pawn)
     b = _beat()
     if b is None:
         return

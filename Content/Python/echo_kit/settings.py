@@ -571,3 +571,7 @@ CH2F_DIRECTOR_AUTOSTART = True                  # env ECHO_CH2F_DIRECTOR=0 to tu
 CH2F_OPEN_GARAGE = True                         # when the funeral ends, open L_Ch2_Garage (if built)
 CH2F_LOOK = {"sun_lux": 1.6, "sun_k": 7400.0, "skylight": 1.4, "ev": 9.0, "fog_density": 0.035,
              "fog_color": (0.30, 0.33, 0.36)}
+
+# third-person framing in play: (boom length, (forward, right, up) at its end), cm
+P_CAMERA = (330.0, (0.0, 60.0, 45.0))
+CH1_CAMERA = (230.0, (0.0, 55.0, 42.0))     # tighter: indoors

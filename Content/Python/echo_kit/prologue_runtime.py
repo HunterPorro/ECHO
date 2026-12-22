@@ -129,10 +129,24 @@ def _freeze(w, frozen):
         pass
 
 
+def drive_cast(pawn):
+    """Idle / walk / run for the player's avatar, by speed (a no-op without one)."""
+    if STATE.get("cast"):
+        from . import people_real as PE
+        PE.drive_pawn(pawn, *STATE["cast"])
+
+
 def _dress_pawn(pawn):
-    """In play, Rivers is the template character in his suit."""
+    """In play, Rivers: his scanned avatar if imported, else the template character in his suit."""
+    TR.frame_player(pawn, *S.P_CAMERA)
     if not getattr(S, "P_RIVERS_SUIT", True):
         return
+    from . import people_real as PE                  # here, not at the top: it pulls in the asset modules
+    PE.forget_pawns()
+    STATE["cast"] = ("DrRivers", False)
+    if PE.drive_pawn(pawn, *STATE["cast"]):
+        return
+    STATE["cast"] = None
     try:
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         for name in ("MI_Fabric_RiversSuit", "MI_Fabric_Charcoal"):
@@ -401,6 +415,8 @@ def _tick(dt):
     if pawn is None:
         return
     dt = max(0.0, min(float(dt), 0.1))
+    if STATE.get("cast"):
+        drive_cast(pawn)
     _tick_choice(w)
     if STATE.get("choice") is not None:
         return

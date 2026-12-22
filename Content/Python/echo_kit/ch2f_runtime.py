@@ -242,6 +242,7 @@ def _tick(dt):
     pawn = TR._pawn(w)
     if pawn is None:
         return
+    PR.drive_cast(pawn)
     if STATE.get("end_t0") is not None:
         _tick_end(w)
         return

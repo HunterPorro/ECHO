@@ -169,7 +169,8 @@ def _cue(w, name, volume=1.0, once=True):
 
 
 def _dress_pawn(pawn):
-    """In play, Isabella is the template character re-dressed: Quinn, the red gown."""
+    """In play, Isabella: her scanned avatar if imported, else Quinn in the red gown."""
+    TR.frame_player(pawn, *S.CH1_CAMERA)
     if not getattr(S, "CH1_ISABELLA_MESH", True):
         return
     from . import people_real as PR                  # here, not at the top: it pulls in the asset modules
@@ -417,6 +418,7 @@ def homecoming_line(t):
 
 
 def _dress_rivers(pawn):
+    TR.frame_player(pawn, *S.CH1_CAMERA)
     from . import people_real as PR
     STATE["cast"] = ("C1_Rivers", False)
     if PR.drive_pawn(pawn, "C1_Rivers", False):

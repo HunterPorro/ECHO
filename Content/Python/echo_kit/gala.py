@@ -353,8 +353,9 @@ def build_exterior():
     _ism("cube", ropes, M.get("MI_VelvetRope"), "Velvet_Ropes", F + "/Carpet")
     # entrance canopy with a warm underside strip and a name plate
     box_from_min_max((-700, -900, 470), (0, 900, 500), M.get("MI_DarkMetal"), label="Canopy", folder=F)
-    box_from_min_max((-690, -880, 462), (-10, 880, 470), M.get("MI_E_Warm"), label="Canopy_Glow",
-                     folder=F, shadows=False, collision=False)
+    for i, gx in enumerate((-640, -350, -60)):          # three slim coves, not one white slab
+        box_from_min_max((gx - 9, -860, 468), (gx + 9, 860, 470), M.get("MI_E_Warm"), label="Canopy_Glow_%d" % i,
+                         folder=F, shadows=False, collision=False)
     _text("RIVERS INDUSTRIES  \u00b7  THE UNVEILING", (-705, 0, 485), 34, unreal.Color(r=255, g=226, b=180, a=255),
           folder=F)
     # street lamps (sodium) - shadowless: the cinematic stays inside, budget goes to the stage
