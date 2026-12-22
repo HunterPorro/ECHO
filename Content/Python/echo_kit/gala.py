@@ -878,15 +878,21 @@ def build_car():
 
 
 def _paint_car(actor, paint):
-    """Swap our paint onto any slot whose stock material is car paint (the concept car ships as grey clay)."""
-    if paint is None:
-        return
+    """Put ECHO's own materials on every slot of the stock concept car, matched by the stock material's name
+    (its template materials rendered as the grey default in game)."""
+    ours = {"carpaint": paint, "glass": M.get("MI_CarGlass_Dark"), "metal": M.get("MI_Chrome"),
+            "tirerubber": M.get("MI_Tire")}
     try:
         c = actor.get_component_by_class(unreal.MeshComponent)
         for i in range(int(c.get_num_materials())):
             m = c.get_material(i)
-            if m is not None and "carpaint" in m.get_name().lower().replace("_", ""):
-                c.set_material(i, paint)
+            if m is None:
+                continue
+            name = m.get_name().lower().replace("_", "")
+            for key, mine in ours.items():
+                if key in name and mine is not None:
+                    c.set_material(i, mine)
+                    break
     except Exception as exc:
         warn("car paint: %s" % exc)
 

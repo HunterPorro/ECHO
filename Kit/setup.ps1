@@ -319,8 +319,8 @@ if ($FetchAssets) {
     # clothed, rigged humans (Microsoft Rocketbox, MIT) in place of the mannequins: about 850 MB
     & $py -I (Join-Path $KitDir "tools\fetch_people.py") --project $ProjectDir
     if ($LASTEXITCODE -ne 0) { Say "cast download failed (exit $LASTEXITCODE) - the levels keep the mannequins" "Yellow" }
-    & $py -I (Join-Path $KitDir "tools\fetch_flora.py") --project $ProjectDir
-    if ($LASTEXITCODE -ne 0) { Say "plant download failed (exit $LASTEXITCODE) - the levels keep the primitive foliage" "Yellow" }
+    & $py -I (Join-Path $KitDir "tools\fetch_dressing.py") --project $ProjectDir
+    if ($LASTEXITCODE -ne 0) { Say "furniture and plant download failed (exit $LASTEXITCODE) - the levels keep the primitive stand-ins" "Yellow" }
     if (-not $PSBoundParameters.ContainsKey("Stages")) { $Stages = $(if ($fresh) { "all,real" } else { "real" }) }
 }
 

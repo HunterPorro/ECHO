@@ -27,7 +27,7 @@ import unreal
 from . import ch1_beats as CB
 from . import ch1_materials as CM
 from . import gala as G
-from . import flora as FLORA
+from . import dressing as DR
 from . import riverside as RV
 from . import settings as S
 from .util import (LC, V, V4, attach, box_from_min_max, clear_generated_actors, component, editor_world,
@@ -323,7 +323,7 @@ def build_grounds():
     for (x, y, s) in ((-1900, -400, 1.0), (-2300, 300, 1.3), (1900, -500, 1.1), (2250, 500, 1.4), (-2100, 1500, 1.2),
                       (2200, 1700, 1.0), (-3200, -1900, 1.5), (3100, -1800, 1.3)):
         crown = [(x + _rng.uniform(-90, 90) * s, y + _rng.uniform(-90, 90) * s, (520 + j * 160) * s) for j in range(3)]
-        if FLORA.place("tree", (x, y, 0.0), 900.0 * s, yaw=(x * 7.0 + y) % 360.0, folder=F0 + "/Planting"):
+        if DR.place("tree", (x, y, 0.0), 900.0 * s, yaw=(x * 7.0 + y) % 360.0, folder=F0 + "/Planting"):
             trunk = spawn_mesh("cylinder", (x, y, 120.0), (0.3 * s, 0.3 * s, 2.4), mat("MIC1_Wood_Deck"),
                                folder=F0 + "/Planting", collision=True)          # invisible: the walkable blocker
             trunk.set_actor_hidden_in_game(True)
@@ -407,13 +407,31 @@ def build_house():
           shadows=True, tags=["C1.Practical"])
 
 
+def piece(slot, footprint, top, yaw=0.0, blocker=True):
+    """A scanned piece of furniture on the floor (x0, x1, y0, y1), with an invisible box `top` cm high to walk
+    into. Returns its height, or 0.0 so the caller builds the boxes instead."""
+    height = DR.furnish(slot, footprint, FL, yaw=yaw, folder=F0 + "/Furniture")
+    if height and blocker:
+        x0, x1, y0, y1 = footprint
+        box = spawn_mesh("cube", ((x0 + x1) / 2.0, (y0 + y1) / 2.0, FL + top / 2.0),
+                         ((x1 - x0) / 100.0, (y1 - y0) / 100.0, top / 100.0), mat("MIC1_Walnut"),
+                         folder=F0 + "/Furniture", collision=True, shadows=False)
+        box.set_actor_hidden_in_game(True)
+        reg((x0, y0, FL), (x1, y1, FL + top), slot, "solid")
+    return height
+
+
 def build_interior():
     f = FL
     # ---------------- foyer: console table with the invitation, a bench, art
-    solid((-392, 450, f), (-352, 650, f + 80), "MIC1_Walnut")
-    deco((-385, 520, f + 80), (-365, 560, f + 81), "MIC1_Ceramic_White", shadows=False)    # the invitation
+    top = piece("console", (-392, -352, 450, 650), 80.0, yaw=-90.0)
+    if not top:
+        solid((-392, 450, f), (-352, 650, f + 80), "MIC1_Walnut")
+        top = 80.0
+    deco((-385, 520, f + top), (-365, 560, f + top + 1), "MIC1_Ceramic_White", shadows=False)    # the invitation
     deco((-392, 470, f + 140), (-388, 630, f + 250), "MIC1_Art_Canvas", shadows=False)
-    solid((250, 520, f), (380, 660, f + 45), "MIC1_Leather_Dark")
+    if not piece("ottoman", (250, 380, 520, 660), 45.0):
+        solid((250, 520, f), (380, 660, f + 45), "MIC1_Leather_Dark")
     deco((-120, 120, f), (120, 300, f + 1.2), "MIC1_Rug", shadows=False)
     # ---------------- kitchen: counter run + uppers, island, fridge, pantry shelves, the pills
     solid((420, 20, f), (1000, 85, f + 92), "MIC1_Walnut")
@@ -425,6 +443,8 @@ def build_interior():
     x0, x1, y0, y1 = CB.ISLAND
     solid((x0, y0, f), (x1, y1, f + 91), "MIC1_Walnut")
     deco((x0 - 8, y0 - 8, f + 91), (x1 + 8, y1 + 8, f + 96), "MIC1_Marble_Island")
+    for px in (720, 880):
+        piece("stool", (px - 22, px + 22, y1 + 15, y1 + 59), 75.0, yaw=180.0, blocker=False)
     for i, px in enumerate((720, 880)):           # pendants over the island (off: the house is asleep)
         cyl((px, 425, CEIL - 90), 2, 90, "MIC1_Steel_Black", shadows=False)
         ball((px, 425, CEIL - 100), (30, 30, 24), "MIC1_Brass")
@@ -436,14 +456,24 @@ def build_interior():
     # ---------------- great room: rug, sofa (her hiding place), coffee table, armchairs, the fire, a lamp
     deco((80, 860, f), (720, 1300, f + 1.2), "MIC1_Rug", shadows=False)
     sx0, sx1, sy0, sy1 = CB.SOFA
-    solid((sx0, sy0, f), (sx1, sy1, f + 42), "MIC1_Fabric_Sofa")
-    solid((sx0, sy0, f + 42), (sx1, sy0 + 22, f + 85), "MIC1_Fabric_Sofa")       # back (south side)
-    for ax in (sx0, sx1 - 25):
-        solid((ax, sy0, f + 42), (ax + 25, sy1, f + 62), "MIC1_Fabric_Sofa")
+    mid = (sx0 + sx1) / 2.0
+    if piece("sofa", (sx0, mid, sy0, sy1), 80.0):                                  # two, end to end
+        piece("sofa", (mid, sx1, sy0, sy1), 80.0)
+    else:
+        solid((sx0, sy0, f), (sx1, sy1, f + 42), "MIC1_Fabric_Sofa")
+        solid((sx0, sy0, f + 42), (sx1, sy0 + 22, f + 85), "MIC1_Fabric_Sofa")       # back (south side)
+        for ax in (sx0, sx1 - 25):
+            solid((ax, sy0, f + 42), (ax + 25, sy1, f + 62), "MIC1_Fabric_Sofa")
     cx0, cx1, cy0, cy1 = CB.COFFEE_TABLE
-    solid((cx0, cy0, f), (cx1, cy1, f + 38), "MIC1_Walnut")
-    deco((cx0 + 40, cy0 + 20, f + 38), (cx0 + 80, cy0 + 50, f + 60), "MIC1_Ceramic_White")
+    top = piece("coffee_table", CB.COFFEE_TABLE, 38.0)
+    if not top:
+        solid((cx0, cy0, f), (cx1, cy1, f + 38), "MIC1_Walnut")
+        top = 38.0
+    mid = (cx0 + cx1) / 2.0
+    deco((mid - 20, cy0 + 20, f + top), (mid + 20, cy0 + 50, f + top + 22), "MIC1_Ceramic_White")
     for i, (ax, ay) in enumerate(((-260, 1250), (840, 1180))):
+        if piece("armchair" if i == 0 else "lounge_chair", (ax - 45, ax + 45, ay - 45, ay + 45), 75.0):
+            continue
         solid((ax - 45, ay - 45, f), (ax + 45, ay + 45, f + 40), "MIC1_Leather_Dark")
         solid((ax - 45, ay - 45, f + 40), (ax + 45, ay - 25, f + 80), "MIC1_Leather_Dark")
     # fireplace: the chimney breast's firebox, embers, the only fire in the house
@@ -461,7 +491,7 @@ def build_interior():
     deco((HX1 - WT - 4, 300, f + 120), (HX1 - WT, 600, f + 280), "MIC1_Art_Canvas", shadows=False)  # (kitchen side)
     deco((-380, 1050, f + 120), (-376, 1350, f + 270), "MIC1_Art_Canvas", shadows=False)
     for i, (px, py) in enumerate(((1100, 1500), (-330, 760))):
-        if FLORA.place("potted", (px, py, f), 150.0, yaw=i * 140.0, folder=F0 + "/Planting"):
+        if DR.place("potted", (px, py, f), 150.0, yaw=i * 140.0, folder=F0 + "/Planting"):
             reg((px - 25, py - 25, f), (px + 25, py + 25, f + 45), "Planter", "solid")
             continue
         cyl((px, py, f), 50, 45, "MIC1_Ceramic_White", collision=True)
@@ -472,7 +502,8 @@ def build_interior():
     deco((-1145, 1185, f + 48), (-855, 1415, f + 70), "MIC1_Fabric_Bedding")
     solid((-1180, 1180, f), (-1160, 1420, f + 120), "MIC1_Walnut")                 # headboard
     for ny in (1130, 1440):
-        solid((-1170, ny - 25, f), (-1110, ny + 25, f + 55), "MIC1_Walnut")
+        if not piece("nightstand", (-1170, -1110, ny - 25, ny + 25), 55.0, yaw=-90.0):
+            solid((-1170, ny - 25, f), (-1110, ny + 25, f + 55), "MIC1_Walnut")
     solid((-460, 1500, f), (-420, 1580, f + 110), "MIC1_Steel_Black")              # the safe (what they came for)
     light("point", "Bedside", (-1140, 1440, f + 75), 0.0, kelvin_temp=2400, radius=500, tags=["C1.Bedside"])
     solid((-1150, 200, f), (-950, 300, f + 76), "MIC1_Walnut")                     # study desk
@@ -600,7 +631,7 @@ def build_shore_drive():
             sc = rng.uniform(0.8, 1.25)
             crown = [(tx + rng.uniform(-80, 80) * sc, ty + rng.uniform(-80, 80) * sc, (480 + j * 150) * sc)
                      for j in range(3)]
-            if FLORA.place("tree", (tx, ty, 0.0), 820.0 * sc, yaw=sc * 997.0 % 360.0, folder=F0 + "/Shore"):
+            if DR.place("tree", (tx, ty, 0.0), 820.0 * sc, yaw=sc * 997.0 % 360.0, folder=F0 + "/Shore"):
                 DRESS.append(((tx - 130 * sc, ty - 130 * sc, 420 * sc), (tx + 130 * sc, ty + 130 * sc, 760 * sc),
                               "MIC1_Leaf"))
                 continue

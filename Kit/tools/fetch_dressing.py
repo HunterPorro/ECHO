@@ -1,7 +1,7 @@
-"""Download the Poly Haven plants (CC0) listed in Kit/assets/flora.json into <project>/RawAssets/flora and write
-RawAssets/flora.lock.json. Standard library only (runs on Unreal's bundled Python).
+"""Download the Poly Haven furniture and plants (CC0) listed in Kit/assets/dressing.json into
+<project>/RawAssets/dressing and write RawAssets/dressing.lock.json. Standard library only (runs on Unreal's bundled Python).
 
-    python fetch_flora.py --project C:/UnrealProjects/ECHO
+    python fetch_dressing.py --project C:/UnrealProjects/ECHO
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.polyhaven.com/files/"
 # map role -> suffix of the Poly Haven file keys ("leaves_diff", or plain "Diffuse" on single-material models)
 ROLES = {"color": ("diff", "Diffuse"), "normal": ("nor_dx", "nor_dx"), "rough": ("rough", "Rough"),
-         "alpha": ("alpha", "Alpha")}
+         "alpha": ("alpha", "Alpha"), "metal": ("metal", "Metal")}
 
 
 def texture_groups(files):
@@ -48,13 +48,13 @@ def get_file(http, entry, root, rel):
 def main(argv=None, http=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--project", default=os.path.join(HERE, "..", ".."))
-    ap.add_argument("--catalog", default=os.path.join(HERE, "..", "assets", "flora.json"))
+    ap.add_argument("--catalog", default=os.path.join(HERE, "..", "assets", "dressing.json"))
     args = ap.parse_args(argv)
     with open(args.catalog, "r", encoding="utf-8") as fh:
         cat = json.load(fh)
     res = cat.get("resolution", "2k")
     out = os.path.abspath(os.path.join(args.project, "RawAssets"))
-    root = os.path.join(out, "flora")
+    root = os.path.join(out, "dressing")
     os.makedirs(root, exist_ok=True)
     http = http or Http()
     lock = {"version": 1, "models": {}}
@@ -78,12 +78,12 @@ def main(argv=None, http=None):
                                                  "%s/%s_%s_%s.%s" % (ident, ident, group, role, fmt)))
                 entry["groups"][group] = done
             lock["models"][slot] = entry
-            print("[ECHO]   + plant %s (%s)" % (ident, ", ".join(sorted(entry["groups"]))))
+            print("[ECHO]   + model %s (%s)" % (ident, ", ".join(sorted(entry["groups"]))))
         except Exception as exc:
-            print("[ECHO]   ! plant %s: %s" % (ident, exc))
-    with open(os.path.join(out, "flora.lock.json"), "w", encoding="utf-8") as fh:
+            print("[ECHO]   ! model %s: %s" % (ident, exc))
+    with open(os.path.join(out, "dressing.lock.json"), "w", encoding="utf-8") as fh:
         json.dump(lock, fh, indent=2)
-    print("[ECHO] %d plants (Poly Haven, CC0)" % len(lock["models"]))
+    print("[ECHO] %d set-dressing models (Poly Haven, CC0)" % len(lock["models"]))
     return 0 if lock["models"] else 2
 
 

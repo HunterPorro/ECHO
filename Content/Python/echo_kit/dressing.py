@@ -1,8 +1,9 @@
-"""Scanned plants (Poly Haven, CC0) in place of sphere foliage. Kit/tools/fetch_flora.py downloads them to
-<Project>/RawAssets/flora.
+"""Scanned furniture and plants (Poly Haven, CC0) in place of box and sphere stand-ins.
+Kit/tools/fetch_dressing.py downloads them to <Project>/RawAssets/dressing.
 
-    import_all()                      - stage 'flora' (and 'real'): textures, Nanite meshes, materials
-    place(slot, base, height, yaw)    - one plant standing on `base`; False means "keep the primitives"
+    import_all()                      - stage 'dressing' (and 'real'): textures, Nanite meshes, materials
+    place(slot, base, height, yaw)    - one model standing on `base`; False means "keep the primitives"
+    furnish(slot, footprint, yaw)     - one piece of furniture at its scanned size, fitted to a footprint
 """
 import json
 import math
@@ -14,13 +15,13 @@ from . import materials as M
 from . import real_assets as RA
 from .util import create_asset, log, save_asset, set_prop, spawn, warn
 
-DIR = "/Game/ECHO/Flora"
+DIR = "/Game/ECHO/Dressing"
 MEL = unreal.MaterialEditingLibrary
 MP = unreal.MaterialProperty
 
 
 def _lock():
-    p = os.path.join(RA.raw_dir(), "flora.lock.json")
+    p = os.path.join(RA.raw_dir(), "dressing.lock.json")
     if not os.path.exists(p):
         return {}
     with open(p, "r", encoding="utf-8") as fh:
@@ -46,6 +47,7 @@ def _texture(rel, role, folder):
 
 
 def _master(name, tex, leaf):
+    """One master per kind: leaf (masked, two-sided), metal (has a metalness map) and solid."""
     m = M._new_master(name)
     set_prop(m, "used_with_nanite", True, quiet=True)
     uv = M._expr(m, "MaterialExpressionTextureCoordinate", -900, 0)
@@ -57,7 +59,10 @@ def _master(name, tex, leaf):
     if tex.get("rough") is not None:
         r = RA._tex_param(m, "RoughnessTex", tex["rough"], "SAMPLERTYPE_MASKS", uv, -600, 300)
         M._out(M._mask(m, M._mask_rgb(m, r, -350, 300), "r", -200, 300), "", MP.MP_ROUGHNESS)
-    M._out(M._sparam(m, "Specular", 0.25, -350, 550), "", MP.MP_SPECULAR)
+    if tex.get("metal") is not None:
+        mt = RA._tex_param(m, "MetalTex", tex["metal"], "SAMPLERTYPE_MASKS", uv, -600, 450)
+        M._out(M._mask(m, M._mask_rgb(m, mt, -350, 450), "r", -200, 450), "", MP.MP_METALLIC)
+    M._out(M._sparam(m, "Specular", 0.5 if not leaf else 0.25, -350, 550), "", MP.MP_SPECULAR)
     if leaf:
         set_prop(m, "blend_mode", unreal.BlendMode.BLEND_MASKED)
         set_prop(m, "two_sided", True)
@@ -104,7 +109,7 @@ def _nanite(mesh):
 def import_all():
     models = _lock().get("models") or {}
     if not models:
-        warn("no RawAssets/flora.lock.json - setup.ps1 -FetchAssets downloads the plants")
+        warn("no RawAssets/dressing.lock.json - setup.ps1 -FetchAssets downloads the furniture and plants")
         return 0
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
     masters = {}
@@ -117,14 +122,14 @@ def import_all():
             if tex.get("color") is None:
                 continue
             leaf = tex.get("alpha") is not None
-            key = "leaf" if leaf else "solid"
+            key = "leaf" if leaf else ("metal" if tex.get("metal") is not None else "solid")
             if key not in masters:
-                masters[key] = _master("M_ECHO_Flora_" + key.title(), tex, leaf)
+                masters[key] = _master("M_ECHO_Dressing_" + key.title(), tex, leaf)
             mi, _ = create_asset("MI_%s_%s" % (slot, group), folder, unreal.MaterialInstanceConstant,
                                  unreal.MaterialInstanceConstantFactoryNew())
             MEL.set_material_instance_parent(mi, masters[key])
             for role, param in (("color", "BaseColorTex"), ("normal", "NormalTex"), ("rough", "RoughnessTex"),
-                                ("alpha", "AlphaTex")):
+                                ("alpha", "AlphaTex"), ("metal", "MetalTex")):
                 if tex.get(role) is not None:
                     MEL.set_material_instance_texture_parameter_value(mi, param, tex[role])
             save_asset(mi)
@@ -133,7 +138,7 @@ def import_all():
             _import_mesh(os.path.join(RA.raw_dir(), e["mesh"]), folder)
         meshes = _meshes(folder)
         if not meshes or not mis:
-            warn("plant %s did not import" % e["id"])
+            warn("model %s did not import" % e["id"])
             continue
         for mesh in meshes:
             slots = []
@@ -144,14 +149,38 @@ def import_all():
             _nanite(mesh)
             save_asset(mesh)
             ext = mesh.get_bounds().get_editor_property("box_extent")
-            log("plant %s: %.0f cm tall, slots %s" % (e["id"], 2 * ext.z, ", ".join(slots)))
+            log("model %s: %.0f x %.0f x %.0f cm, slots %s" % (e["id"], 2 * ext.x, 2 * ext.y, 2 * ext.z, ", ".join(slots)))
         done += 1
-    log("real plants imported: %d" % done)
+    log("set-dressing models imported: %d" % done)
     return done
 
 
-def place(slot, base, height, yaw=0.0, folder="Flora", label=None):
-    """Stand the plant's base centre on `base`, scaled to `height` cm."""
+def fit_scale(mesh_x, mesh_y, want_x, want_y, lo=0.75, hi=1.35):
+    """Scanned furniture is life size, so only nudge it: uniform scale that fits the footprint, clamped."""
+    k = min(max(want_x, want_y) / max(mesh_x, mesh_y, 1.0), 1.25 * min(want_x, want_y) / max(min(mesh_x, mesh_y), 1.0))
+    return max(lo, min(hi, k))
+
+
+def furnish(slot, footprint, z, yaw=0.0, folder="Dressing", label=None):
+    """Put furniture in the middle of footprint (x0, x1, y0, y1) with its feet at z. yaw 0 = front faces +Y.
+    Returns the placed height in cm, or 0.0 when the model is not available."""
+    meshes = _meshes(DIR + "/" + slot)
+    if not meshes:
+        return 0.0
+    ext = meshes[0].get_bounds().get_editor_property("box_extent")
+    if ext.z < 0.5:
+        return 0.0
+    x0, x1, y0, y1 = footprint
+    mx, my = 2.0 * ext.x, 2.0 * ext.y
+    if int(round(yaw / 90.0)) % 2:
+        mx, my = my, mx
+    height = 2.0 * ext.z * fit_scale(mx, my, x1 - x0, y1 - y0)
+    ok = place(slot, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, z), height, yaw, folder, label)
+    return height if ok else 0.0
+
+
+def place(slot, base, height, yaw=0.0, folder="Dressing", label=None):
+    """Stand the model's base centre on `base`, scaled to `height` cm."""
     meshes = _meshes(DIR + "/" + slot)
     if not meshes:
         return False
@@ -164,7 +193,7 @@ def place(slot, base, height, yaw=0.0, folder="Flora", label=None):
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     loc = (base[0] - (origin.x * c - origin.y * s) * k, base[1] - (origin.x * s + origin.y * c) * k,
            base[2] - (origin.z - ext.z) * k)
-    a = spawn(unreal.StaticMeshActor, loc, (0, yaw, 0), label or ("Plant_" + slot), folder, (k, k, k))
+    a = spawn(unreal.StaticMeshActor, loc, (0, yaw, 0), label or ("Dressing_" + slot), folder, (k, k, k))
     comp = a.static_mesh_component
     comp.set_static_mesh(mesh)
     comp.set_collision_profile_name("NoCollision")
