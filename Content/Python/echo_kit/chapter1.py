@@ -29,6 +29,7 @@ from . import ch1_materials as CM
 from . import gala as G
 from . import dressing as DR
 from . import vehicles as VH
+from . import people_real as PR
 from . import riverside as RV
 from . import settings as S
 from .util import (LC, V, V4, attach, box_from_min_max, clear_generated_actors, component, editor_world,
@@ -281,6 +282,8 @@ def build_post_process():
         "white_temp": float(lk["white_temp"]), "color_saturation": V4(1.0, 1.0, 1.0, float(lk["saturation"])),
         "color_contrast": V4(1.0, 1.0, 1.0, 1.1),
         "color_gain_shadows": V4(0.86, 0.95, 1.1, 1.0), "color_gain_highlights": V4(1.06, 1.0, 0.9, 1.0),
+        # keep detail in the lamps and in the dark corners of the same frame
+        "local_exposure_highlight_contrast_scale": 0.68, "local_exposure_shadow_contrast_scale": 0.72,
         "bloom_intensity": 0.35, "vignette_intensity": 0.5, "film_grain_intensity": float(S.CH1_GRAIN),
         "scene_fringe_intensity": 0.12, "ambient_occlusion_intensity": 0.7, "motion_blur_amount": 0.4,
     }
@@ -401,7 +404,7 @@ def build_house():
     # entry sconces + foyer pendant (the first warm things she walks toward)
     for i, sx in enumerate((-150, 150)):
         deco((sx - 10, -8, FL + 180), (sx + 10, 0, FL + 240), "MIC1_E_Sconce", shadows=False)
-        light("point", "Sconce_%d" % i, (sx, -40, FL + 215), S.CH1_PRACTICAL_CD * 0.7, kelvin_temp=2500, radius=700)
+        light("point", "Sconce_%d" % i, (sx, -40, FL + 215), S.CH1_PRACTICAL_CD * 0.3, kelvin_temp=2500, radius=700)
     cyl((0, 380, CEIL - 120), 2, 120, "MIC1_Steel_Black", shadows=False)
     ball((0, 380, CEIL - 135), (55, 55, 40), "MIC1_E_Pendant", shadows=False)
     light("point", "Pendant_Foyer", (0, 380, CEIL - 170), S.CH1_PRACTICAL_CD, kelvin_temp=2600, radius=1100,
@@ -424,6 +427,10 @@ def piece(slot, footprint, top, yaw=0.0, blocker=True):
 
 def build_interior():
     f = FL
+    # soft cool fill, as if off the lake through the glass, so the unlit rooms read instead of going black
+    for i, (lx, ly, cd) in enumerate(((150, 1350, 90.0), (750, 450, 45.0), (-800, 1250, 45.0), (-800, 420, 30.0))):
+        light("point", "MoonFill_%d" % i, (lx, ly, CEIL - 60), cd, kelvin_temp=8200, radius=900, volumetric=0.0,
+              source_radius=120.0)
     # ---------------- foyer: console table with the invitation, a bench, art
     top = piece("console", (-392, -352, 450, 650), 80.0, yaw=-90.0)
     if not top:
@@ -672,8 +679,8 @@ def build_people():
         except Exception:
             pass
         _tags(a, ["C1", "C1.Robber", "C1.Robber." + name])
-        walk = RV._find_walk()
-        RV._play(a, walk, 0.85)
+        real = PR.walk_clip("C1_" + name)                   # a real man's own walk cycle, else the mannequin's
+        RV._play(a, real or RV._find_walk(), 0.85)
         ROBBERS[name] = a
         # the torch: a shadow-casting spot carried at chest height, aimed where he faces
         fx, fy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))

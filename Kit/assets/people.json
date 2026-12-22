@@ -12,8 +12,10 @@
     "Business_Female_01": {"path": "Assets/Avatars/Professions/Business_Female_01", "female": true,  "roles": ["guest"]},
     "Business_Female_03": {"path": "Assets/Avatars/Professions/Business_Female_03", "female": true,  "roles": ["guest"]},
     "Business_Female_04": {"path": "Assets/Avatars/Professions/Business_Female_04", "female": true,  "roles": ["Assistant"]},
-    "Male_Adult_09":      {"path": "Assets/Avatars/Adults/Male_Adult_09",           "female": false, "roles": []}
+    "Male_Adult_09":      {"path": "Assets/Avatars/Adults/Male_Adult_09",           "female": false, "roles": ["C1_Robber1"]},
+    "Male_Adult_08":      {"path": "Assets/Avatars/Adults/Male_Adult_08",           "female": false, "roles": ["C1_Robber2"]}
   },
+  "walks": {"dir": "Assets/Animations/all_animations_max_motextr_xy", "male": "m_walk_neutral_01", "female": "f_walk_neutral_01"},
   "animations": {
     "dir": "Assets/Animations/all_animations_max_motextr_static",
     "male":   ["m_idle_neutral_01", "m_idle_neutral_02", "m_gestic_talk_neutral_01"],

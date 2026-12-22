@@ -82,6 +82,17 @@ def main(argv=None, http=None):
                     rel_of(get_file(http, cat, path, root, "anims/%s.fbx" % anim, sizes.get(path))))
             except Exception as exc:
                 print("[ECHO]   ! animation %s: %s" % (anim, exc))
+    walks = cat.get("walks") or {}
+    lock["walks"] = {}
+    for gender in ("male", "female"):
+        if not walks.get(gender):
+            continue
+        path = "%s/%s.max.fbx" % (walks["dir"], walks[gender])
+        try:
+            lock["walks"][gender] = rel_of(get_file(http, cat, path, root, "walks/%s.fbx" % walks[gender],
+                                                    sizes.get(path)))
+        except Exception as exc:
+            print("[ECHO]   ! walk %s: %s" % (walks[gender], exc))
     with open(os.path.join(out, "people.lock.json"), "w", encoding="utf-8") as fh:
         json.dump(lock, fh, indent=2)
     print("[ECHO] %d avatars, %d animations (Microsoft Rocketbox, MIT)" % (

@@ -207,6 +207,13 @@ def import_all():
         if not unreal.EditorAssetLibrary.does_directory_exist(anim_dir):
             for rel in lock["animations"]["female" if a["female"] else "male"]:
                 _task(os.path.join(RA.raw_dir(), rel), anim_dir, _anim_options(skeleton))
+        walk = (lock.get("walks") or {}).get("female" if a["female"] else "male")
+        if walk and not unreal.EditorAssetLibrary.does_directory_exist(folder + "/Walk"):
+            _task(os.path.join(RA.raw_dir(), walk), folder + "/Walk", _anim_options(skeleton))
+            for clip in _assets_of(folder + "/Walk", "AnimSequence"):
+                set_prop(clip, "enable_root_motion", False, quiet=True)       # the game moves the actor,
+                set_prop(clip, "force_root_lock", True)                       # so the clip walks in place
+                save_asset(clip)
         b = mesh.get_bounds()
         ext = b.get_editor_property("box_extent")
         log("person %s: %.0f cm tall, %d idle clips" % (name, 2 * ext.z, len(_assets_of(anim_dir, "AnimSequence"))))
@@ -217,6 +224,17 @@ def import_all():
 
 
 # =========================================================================== casting
+def walk_clip(label):
+    """The walk cycle imported for whoever is cast as `label`, or None."""
+    for name, a in sorted((_lock().get("avatars") or {}).items()):
+        if label in a["roles"]:
+            clips = []
+            if unreal.EditorAssetLibrary.does_directory_exist(DIR + "/" + name + "/Walk"):
+                clips = _assets_of(DIR + "/" + name + "/Walk", "AnimSequence")
+            return clips[0] if clips else None
+    return None
+
+
 def pick(label, female, rng):
     """(skeletal mesh, [(anim, length)]) for this person, or None for the mannequin."""
     avatars = _lock().get("avatars") or {}
