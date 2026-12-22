@@ -75,13 +75,14 @@ def _master(name, tex_color, tex_normal, tex_mask, hair):
     if tex_normal is not None:
         n = RA._tex_param(m, "NormalTex", tex_normal, "SAMPLERTYPE_NORMAL", uv, -1100, 0)
         M._out(M._mask_rgb(m, n, -850, 0), "", MP.MP_NORMAL)
-    rough = M._sparam(m, "Roughness", 0.7, -850, 450)
+    # hair cards seen edge-on flare white under a lamp, so hair gets next to no shine
+    rough = M._sparam(m, "Roughness", 1.0 if hair else 0.7, -850, 450)
     if tex_mask is not None:
         s = RA._tex_param(m, "SpecularTex", tex_mask, "SAMPLERTYPE_MASKS", uv, -1100, 300)
         r = M._mask(m, M._mask_rgb(m, s, -900, 300), "r", -750, 300)
         rough = M._add(m, rough, M._mulc(m, r, -0.35, -600, 300), -450, 400)
     M._out(rough, "", MP.MP_ROUGHNESS)
-    M._out(M._sparam(m, "Specular", 0.35, -450, 550), "", MP.MP_SPECULAR)
+    M._out(M._sparam(m, "Specular", 0.04 if hair else 0.35, -450, 550), "", MP.MP_SPECULAR)
     if hair:
         set_prop(m, "blend_mode", unreal.BlendMode.BLEND_MASKED)
         set_prop(m, "two_sided", True)
@@ -100,6 +101,8 @@ def _instance(folder, name, parent, textures, avatar):
         r, g, b = DRESS[avatar]
         MEL.set_material_instance_vector_parameter_value(mi, "DressColor", unreal.LinearColor(r, g, b, 1.0))
         MEL.set_material_instance_scalar_parameter_value(mi, "DressAmount", 1.0)
+    else:
+        MEL.set_material_instance_scalar_parameter_value(mi, "DressAmount", 0.0)   # clear an earlier paint
     try:
         MEL.update_material_instance(mi)
     except Exception:
@@ -186,7 +189,9 @@ def import_all():
         for part in ("body", "head"):
             mats[part] = _instance(folder, "MI_%s_%s" % (name, part), masters["skin"],
                                    {"BaseColorTex": tex.get(part + "_color"), "NormalTex": tex.get(part + "_normal"),
-                                    "SpecularTex": tex.get(part + "_specular")}, name)
+                                    "SpecularTex": tex.get(part + "_specular")},
+                                   # the gown paint is for dark cloth; on the head it would paint dark hair too
+                                   name if part == "body" else "")
         if tex.get("opacity_color") is not None:
             mats["opacity"] = _instance(folder, "MI_%s_hair" % name, masters["hair"],
                                         {"BaseColorTex": tex["opacity_color"]}, "")

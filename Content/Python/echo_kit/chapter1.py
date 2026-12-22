@@ -407,12 +407,13 @@ def build_house():
     for i, sx in enumerate((-150, 150)):
         deco((sx - 10, -8, FL + 180), (sx + 10, 0, FL + 240), "MIC1_E_Sconce", shadows=False)
         light("point", "Sconce_%d" % i, (sx, -40, FL + 215), S.CH1_PRACTICAL_CD * 0.3, kelvin_temp=2500, radius=700)
-    cyl((0, 380, CEIL - 120), 2, 120, "MIC1_Steel_Black", shadows=False)
-    if DR.place("pendant", (0, 380, CEIL - 150), 75.0, folder=F0 + "/Fixtures"):
-        ball((0, 380, CEIL - 138), (16, 16, 12), "MIC1_E_Pendant", shadows=False)    # the lit bulb
+    # the scan has its own cord, so it hangs from the ceiling; kept well above head height (she walks under it)
+    if DR.place("pendant", (0, 380, CEIL - 75), 75.0, folder=F0 + "/Fixtures"):
+        ball((0, 380, CEIL - 63), (16, 16, 12), "MIC1_E_Pendant", shadows=False)     # the lit bulb
     else:
-        ball((0, 380, CEIL - 135), (55, 55, 40), "MIC1_E_Pendant", shadows=False)
-    light("point", "Pendant_Foyer", (0, 380, CEIL - 170), S.CH1_PRACTICAL_CD, kelvin_temp=2600, radius=1100,
+        cyl((0, 380, CEIL - 60), 2, 60, "MIC1_Steel_Black", shadows=False)
+        ball((0, 380, CEIL - 75), (55, 55, 40), "MIC1_E_Pendant", shadows=False)
+    light("point", "Pendant_Foyer", (0, 380, CEIL - 95), S.CH1_PRACTICAL_CD, kelvin_temp=2600, radius=1100,
           shadows=True, tags=["C1.Practical"])
 
 
@@ -473,8 +474,8 @@ def build_interior():
     for px in (720, 880):
         piece("stool", (px - 22, px + 22, y1 + 15, y1 + 59), 75.0, yaw=180.0, blocker=False)
     for i, px in enumerate((720, 880)):           # pendants over the island (off: the house is asleep)
-        cyl((px, 425, CEIL - 90), 2, 90, "MIC1_Steel_Black", shadows=False)
-        if not DR.place("pendant", (px, 425, CEIL - 110), 45.0, folder=F0 + "/Fixtures"):
+        if not DR.place("pendant", (px, 425, CEIL - 75), 75.0, folder=F0 + "/Fixtures"):
+            cyl((px, 425, CEIL - 90), 2, 90, "MIC1_Steel_Black", shadows=False)
             ball((px, 425, CEIL - 100), (30, 30, 24), "MIC1_Brass")
     solid((1120, 460, f), (1190, 620, f + 205), "MIC1_Steel_Black")               # fridge
     deco((1020, 22, f), (1180, 55, f + 210), "MIC1_Walnut")                         # pantry shelves
