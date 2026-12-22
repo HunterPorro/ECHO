@@ -220,6 +220,9 @@ def run(stages=None, quit_editor=None):
                 ch1_materials.build_all()
         c1_actors = {}
         if "ch1_level" in want:
+            with U.step("vehicles: the limo body"):
+                from . import limo_mesh
+                limo_mesh.import_all()
             c1_actors = chapter1.build()
         if "ch1_sequence" in want:
             if not c1_actors:

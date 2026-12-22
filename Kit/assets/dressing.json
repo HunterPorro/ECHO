@@ -11,7 +11,7 @@
     "armchair": {"id": "modern_arm_chair_01"},
     "lounge_chair": {"id": "mid_century_lounge_chair"},
     "coffee_table": {"id": "modern_coffee_table_01"},
-    "console": {"id": "modern_wooden_cabinet"},
+    "console": {"id": "ClassicConsole_01"},
     "nightstand": {"id": "ClassicNightstand_01"},
     "ottoman": {"id": "Ottoman_01"},
     "stool": {"id": "bar_chair_round_01"}

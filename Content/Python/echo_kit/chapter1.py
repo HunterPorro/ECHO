@@ -28,6 +28,7 @@ from . import ch1_beats as CB
 from . import ch1_materials as CM
 from . import gala as G
 from . import dressing as DR
+from . import limo_mesh as LM
 from . import riverside as RV
 from . import settings as S
 from .util import (LC, V, V4, attach, box_from_min_max, clear_generated_actors, component, editor_world,
@@ -323,7 +324,7 @@ def build_grounds():
     for (x, y, s) in ((-1900, -400, 1.0), (-2300, 300, 1.3), (1900, -500, 1.1), (2250, 500, 1.4), (-2100, 1500, 1.2),
                       (2200, 1700, 1.0), (-3200, -1900, 1.5), (3100, -1800, 1.3)):
         crown = [(x + _rng.uniform(-90, 90) * s, y + _rng.uniform(-90, 90) * s, (520 + j * 160) * s) for j in range(3)]
-        if DR.place("tree", (x, y, 0.0), 900.0 * s, yaw=(x * 7.0 + y) % 360.0, folder=F0 + "/Planting"):
+        if DR.place("tree", (x, y, 0.0), 520.0 * s, yaw=(x * 7.0 + y) % 360.0, folder=F0 + "/Planting"):
             trunk = spawn_mesh("cylinder", (x, y, 120.0), (0.3 * s, 0.3 * s, 2.4), mat("MIC1_Wood_Deck"),
                                folder=F0 + "/Planting", collision=True)          # invisible: the walkable blocker
             trunk.set_actor_hidden_in_game(True)
@@ -491,7 +492,7 @@ def build_interior():
     deco((HX1 - WT - 4, 300, f + 120), (HX1 - WT, 600, f + 280), "MIC1_Art_Canvas", shadows=False)  # (kitchen side)
     deco((-380, 1050, f + 120), (-376, 1350, f + 270), "MIC1_Art_Canvas", shadows=False)
     for i, (px, py) in enumerate(((1100, 1500), (-330, 760))):
-        if DR.place("potted", (px, py, f), 150.0, yaw=i * 140.0, folder=F0 + "/Planting"):
+        if DR.place("potted", (px, py, f), 120.0, yaw=i * 140.0, folder=F0 + "/Planting"):
             reg((px - 25, py - 25, f), (px + 25, py + 25, f + 45), "Planter", "solid")
             continue
         cyl((px, py, f), 50, 45, "MIC1_Ceramic_White", collision=True)
@@ -543,15 +544,26 @@ def build_limo():
                 "Limo", "solid")
         return a
 
-    part("cube", (0, 0, 72), (660, 200, 62), "MIC1_Limo_Paint", collide=True)
-    part("cube", (-20, 0, 128), (430, 188, 50), "MIC1_Glass_Car")
-    part("cube", (-20, 0, 156), (420, 184, 6), "MIC1_Limo_Paint")
-    part("cube", (0, 0, 44), (640, 196, 10), "MIC1_Chrome")
-    for (wx, wy) in ((230, 96), (230, -96), (-240, 96), (-240, -96)):
-        part("cylinder", (wx, wy, 38), (76, 76, 26), "MIC1_Tire", rot=(0, 0, 90))
+    mesh = LM.asset()
+    if mesh is not None:
+        body = spawn(unreal.StaticMeshActor, (cx, cy, 0), (0, 0, 0), "Limo_Body", F)
+        body.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
+        body.static_mesh_component.set_static_mesh(mesh)
+        body.static_mesh_component.set_collision_profile_name("NoCollision")
+        if root is not None:
+            attach(body, root)
+        part("cube", (0, 0, 72), (660, 200, 62), "MIC1_Limo_Paint", collide=True).set_actor_hidden_in_game(True)
+    else:
+        part("cube", (0, 0, 72), (660, 200, 62), "MIC1_Limo_Paint", collide=True)
+        part("cube", (-20, 0, 128), (430, 188, 50), "MIC1_Glass_Car")
+        part("cube", (-20, 0, 156), (420, 184, 6), "MIC1_Limo_Paint")
+        part("cube", (0, 0, 44), (640, 196, 10), "MIC1_Chrome")
+        for (wx, wy) in ((230, 96), (230, -96), (-240, 96), (-240, -96)):
+            part("cylinder", (wx, wy, 38), (76, 76, 26), "MIC1_Tire", rot=(0, 0, 90))
+        for wy in (62, -62):
+            part("cube", (331, wy, 82), (4, 40, 10), "MIC1_E_Headlight")
+            part("cube", (-331, wy, 86), (4, 34, 12), "MIC1_E_Taillight")
     for wy in (62, -62):
-        part("cube", (331, wy, 82), (4, 40, 10), "MIC1_E_Headlight")
-        part("cube", (-331, wy, 86), (4, 34, 12), "MIC1_E_Taillight")
         hl = light("spot", "Limo_Headlight_%d" % (0 if wy > 0 else 1), (cx + 340, cy + wy, 82),
                    S.CH1_HEADLIGHT_CD, target=(cx + 2400, cy + wy * 3, 0), kelvin_temp=6000, inner=12, outer=28,
                    radius=4000, volumetric=0.15, folder=F)
@@ -631,8 +643,8 @@ def build_shore_drive():
             sc = rng.uniform(0.8, 1.25)
             crown = [(tx + rng.uniform(-80, 80) * sc, ty + rng.uniform(-80, 80) * sc, (480 + j * 150) * sc)
                      for j in range(3)]
-            if DR.place("tree", (tx, ty, 0.0), 820.0 * sc, yaw=sc * 997.0 % 360.0, folder=F0 + "/Shore"):
-                DRESS.append(((tx - 130 * sc, ty - 130 * sc, 420 * sc), (tx + 130 * sc, ty + 130 * sc, 760 * sc),
+            if DR.place("tree", (tx, ty, 0.0), 500.0 * sc, yaw=sc * 997.0 % 360.0, folder=F0 + "/Shore"):
+                DRESS.append(((tx - 130 * sc, ty - 130 * sc, 260 * sc), (tx + 130 * sc, ty + 130 * sc, 470 * sc),
                               "MIC1_Leaf"))
                 continue
             cyl((tx, ty, 0), 40 * sc, 480 * sc, "MIC1_Wood_Deck")
