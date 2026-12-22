@@ -24,6 +24,7 @@ import time
 import unreal
 
 from . import prologue_beats as PB
+from . import play_assets as PA
 from . import settings as S
 from . import trial1_runtime as TR
 
@@ -136,8 +137,8 @@ def _dress_pawn(pawn):
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         for name in ("MI_Fabric_RiversSuit", "MI_Fabric_Charcoal"):
             path = S.MAT_DIR + "/" + name
-            if unreal.EditorAssetLibrary.does_asset_exist(path):
-                m = unreal.EditorAssetLibrary.load_asset(path)
+            if PA.exists(path):
+                m = PA.load(path)
                 for i in range(max(1, int(comp.get_num_materials()))):
                     comp.set_material(i, m)
                 break
@@ -364,7 +365,7 @@ def _open_chapter1(w):
     if not getattr(S, "P_OPEN_CH1", True):
         return
     try:
-        if not unreal.EditorAssetLibrary.does_asset_exist(S.CH1_MAP_PATH):
+        if not PA.exists(S.CH1_MAP_PATH):
             _say(w, "Chapter 1 isn't built yet (setup.ps1 -Stages ch1).", 8.0, (1, 0.8, 0.5))
             return
         unreal.GameplayStatics.open_level(w, unreal.Name(S.CH1_MAP_NAME))

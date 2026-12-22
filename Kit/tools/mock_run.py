@@ -147,6 +147,22 @@ class Assets(Auto):
                 "/Game/ThirdPerson/Blueprints/BP_ThirdPersonGameMode.BP_ThirdPersonGameMode"]
 
 
+class Registry:
+    """The asset registry the play-time lookups use; it follows Assets.EXIST like the editor library."""
+
+    def search_all_assets(self, sync):
+        pass
+
+    def wait_for_completion(self):
+        pass
+
+    def get_assets_by_package_name(self, name):
+        return [Auto("data")] if Assets.EXIST else []
+
+    def get_assets_by_path(self, path, recursive=False):
+        return []
+
+
 ISM = Counter()
 
 
@@ -190,6 +206,8 @@ def make_unreal():
               "SoftObjectPath", "DirectoryPath", "SingleAnimationPlayData", "MovieSceneObjectBindingID"):
         setattr(u, n, Struct)
     u.EditorAssetLibrary = Assets("EditorAssetLibrary")
+    u.AssetRegistryHelpers = types.SimpleNamespace(get_asset_registry=lambda: Registry())
+    u.load_asset = lambda path: Auto("asset:" + str(path))
     for n in ("SkeletalMesh", "StaticMesh", "SpotLightComponent", "PointLightComponent"):   # used with isinstance()
         setattr(u, n, type(n, (), {"_n": "unreal." + n}))
     sds = FakeSDS("SubobjectDataSubsystem")

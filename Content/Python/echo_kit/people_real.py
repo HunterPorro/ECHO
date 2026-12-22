@@ -12,6 +12,7 @@ import os
 import unreal
 
 from . import materials as M
+from . import play_assets as PA
 from . import real_assets as RA
 from .util import create_asset, enum, log, save_asset, set_prop, warn
 
@@ -39,12 +40,7 @@ def _lock():
 
 
 def _assets_of(folder, cls_name):
-    out = []
-    for p in unreal.EditorAssetLibrary.list_assets(folder, recursive=False):
-        a = unreal.EditorAssetLibrary.load_asset(str(p).split(".")[0])
-        if a is not None and str(a.get_class().get_name()) == cls_name:
-            out.append(a)
-    return out
+    return PA.assets_in(folder, cls_name)            # works during play as well as in the editor
 
 
 # =========================================================================== import
@@ -230,7 +226,7 @@ def walk_clip(label, sub="/Walk"):
     for name, a in sorted((_lock().get("avatars") or {}).items()):
         if label in a["roles"]:
             clips = []
-            if unreal.EditorAssetLibrary.does_directory_exist(DIR + "/" + name + sub):
+            if PA.has_folder(DIR + "/" + name + sub):
                 clips = _assets_of(DIR + "/" + name + sub, "AnimSequence")
             return clips[0] if clips else None
     return None
@@ -305,7 +301,7 @@ def pick(label, female, rng):
         name = pool[_TURN[bool(female)] % len(pool)]
         _TURN[bool(female)] += 1
     folder = DIR + "/" + name
-    if not unreal.EditorAssetLibrary.does_directory_exist(folder):
+    if not PA.has_folder(folder):
         return None
     meshes = _assets_of(folder, "SkeletalMesh")
     if not meshes:

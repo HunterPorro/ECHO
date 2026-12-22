@@ -36,6 +36,7 @@ import time
 import unreal
 
 from . import ch1_beats as CB
+from . import play_assets as PA
 from . import settings as S
 from . import trial1_runtime as TR
 
@@ -180,8 +181,8 @@ def _dress_pawn(pawn):
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         mesh = None
         for p in getattr(S, "QUINN_MESH_PATHS", []):
-            if unreal.EditorAssetLibrary.does_asset_exist(p):
-                mesh = unreal.EditorAssetLibrary.load_asset(p)
+            if PA.exists(p):
+                mesh = PA.load(p)
                 break
         if mesh is not None:
             try:
@@ -189,8 +190,8 @@ def _dress_pawn(pawn):
             except Exception:
                 comp.set_skeletal_mesh(mesh)
         gown = S.MAT_DIR + "/MI_Gown_Red"
-        if unreal.EditorAssetLibrary.does_asset_exist(gown):
-            g = unreal.EditorAssetLibrary.load_asset(gown)
+        if PA.exists(gown):
+            g = PA.load(gown)
             for i in range(max(1, int(comp.get_num_materials()))):
                 comp.set_material(i, g)
     except Exception as exc:
@@ -423,8 +424,8 @@ def _dress_rivers(pawn):
     try:
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         for p in getattr(S, "MANNY_MESH_PATHS", []):
-            if unreal.EditorAssetLibrary.does_asset_exist(p):
-                mesh = unreal.EditorAssetLibrary.load_asset(p)
+            if PA.exists(p):
+                mesh = PA.load(p)
                 try:
                     comp.set_skeletal_mesh_asset(mesh)
                 except Exception:
@@ -432,8 +433,8 @@ def _dress_rivers(pawn):
                 break
         for name in ("MI_Fabric_RiversSuit", "MI_Fabric_Charcoal"):
             path = S.MAT_DIR + "/" + name
-            if unreal.EditorAssetLibrary.does_asset_exist(path):
-                m = unreal.EditorAssetLibrary.load_asset(path)
+            if PA.exists(path):
+                m = PA.load(path)
                 for i in range(max(1, int(comp.get_num_materials()))):
                     comp.set_material(i, m)
                 break
@@ -487,7 +488,7 @@ def _open_chapter2(w):
         return
     try:
         for path, name in ((S.CH2F_MAP_PATH, S.CH2F_MAP_NAME), (S.CH2_MAP_PATH, S.CH2_MAP_NAME)):
-            if unreal.EditorAssetLibrary.does_asset_exist(path):
+            if PA.exists(path):
                 unreal.GameplayStatics.open_level(w, unreal.Name(name))
                 return
         _say(w, "Chapter 2 isn't built yet (setup.ps1 -Stages ch2).", 8.0, (1, 0.8, 0.5))

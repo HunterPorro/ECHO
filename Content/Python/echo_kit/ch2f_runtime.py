@@ -15,6 +15,7 @@ import unreal
 
 from . import ch2f_beats as FB
 from . import prologue_runtime as PR
+from . import play_assets as PA
 from . import settings as S
 from . import trial1_runtime as TR
 
@@ -210,7 +211,7 @@ def _open_garage(w):
     if not getattr(S, "CH2F_OPEN_GARAGE", True):
         return
     try:
-        if not unreal.EditorAssetLibrary.does_asset_exist(S.CH2_MAP_PATH):
+        if not PA.exists(S.CH2_MAP_PATH):
             _say(w, "The garage isn't built yet (setup.ps1 -Stages ch2).", 8.0, (1, 0.8, 0.5))
             return
         unreal.GameplayStatics.open_level(w, unreal.Name(S.CH2_MAP_NAME))

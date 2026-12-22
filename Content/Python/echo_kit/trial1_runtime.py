@@ -28,6 +28,7 @@ import time
 
 import unreal
 
+from . import play_assets as PA
 from . import settings as S
 from . import trial1_beats as TB
 
@@ -213,8 +214,8 @@ def _cue_sound(name):
             e = lock.get("sounds", {}).get(slot)
             if spec.get("cue") == name and e:
                 p = S.REAL_DIR + "/Audio/" + RA._asset_name("A_", e["files"]["audio"])
-                if unreal.EditorAssetLibrary.does_asset_exist(p):
-                    snd = unreal.EditorAssetLibrary.load_asset(p)
+                if PA.exists(p):
+                    snd = PA.load(p)
                     try:
                         snd.set_editor_property("looping", False)    # cues are one-shots
                     except Exception:
@@ -245,7 +246,7 @@ def _cue(w, name, volume=1.0, once=True):
 def _play_shift(w):
     lsa = (_tagged(w, "T1.Shift") or [None])[0]
     try:
-        mpc = unreal.EditorAssetLibrary.load_asset(S.RIPPLE_MAT_DIR + "/" + S.RIPPLE_MPC_NAME)
+        mpc = PA.load(S.RIPPLE_MAT_DIR + "/" + S.RIPPLE_MPC_NAME)
         c = S.T1_SHIFT_CENTER
         unreal.KismetMaterialLibrary.set_vector_parameter_value(w, mpc, unreal.Name("Center"),
                                                                 unreal.LinearColor(c[0], c[1], c[2], 0.0))

@@ -368,6 +368,15 @@ def component(actor, cls):
     return None
 
 
+def no_collision(comp):
+    """Switch collision off for good: the profile name is what a saved level keeps. set_collision_enabled
+    alone is undone on load, which leaves the object (the sky dome, say) solid in play."""
+    try:
+        comp.set_collision_profile_name("NoCollision")
+    except Exception as exc:
+        warn("no collision: %s" % exc)
+
+
 def spawn_mesh(shape_name, loc, scale, mat=None, rot=(0, 0, 0), label=None, folder=None,
                movable=False, shadows=True, collision=True):
     actor = spawn(unreal.StaticMeshActor, loc, rot, label, folder, scale)
@@ -386,10 +395,7 @@ def spawn_mesh(shape_name, loc, scale, mat=None, rot=(0, 0, 0), label=None, fold
     if not shadows:
         set_prop(comp, "cast_shadow", False, quiet=True)
     if not collision:
-        try:
-            comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
-        except Exception:
-            set_prop(comp, "collision_enabled", unreal.CollisionEnabled.NO_COLLISION, quiet=True)
+        no_collision(comp)
     return actor
 
 
@@ -512,10 +518,7 @@ def instanced(shape_name, items, mat=None, label=None, folder=None, movable=Fals
             if not shadows:
                 set_prop(comp, "cast_shadow", False, quiet=True)
             if not collision:
-                try:
-                    comp.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
-                except Exception:
-                    pass
+                no_collision(comp)
             hx, hy, hz = holder_loc
             for (c, sc, rot) in items:
                 t = unreal.Transform(location=V(c[0] - hx, c[1] - hy, c[2] - hz), rotation=R(*rot), scale=V(*sc))
