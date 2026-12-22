@@ -544,9 +544,11 @@ def build_limo():
                 "Limo", "solid")
         return a
 
-    mesh = LM.asset()
+    got = LM.downloaded()                                   # a real model the player downloaded wins
+    mesh, k, turn, off = got if got else (LM.asset(), 1.0, 0.0, (0.0, 0.0, 0.0))
     if mesh is not None:
-        body = spawn(unreal.StaticMeshActor, (cx, cy, 0), (0, 0, 0), "Limo_Body", F)
+        body = spawn(unreal.StaticMeshActor, (cx + off[0], cy + off[1], off[2]), (0, turn, 0), "Limo_Body", F,
+                     (k, k, k))
         body.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         body.static_mesh_component.set_static_mesh(mesh)
         body.static_mesh_component.set_collision_profile_name("NoCollision")
