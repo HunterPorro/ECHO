@@ -8,7 +8,7 @@ for play and is open to change.
 
 | Beat | Script | In the level |
 |---|---|---|
-| C00 The Ride Home | p. 3, she takes a limo home alone | `LS_Ch1_Ride` (36 s) plays before you take control: the limo along Lakeshore Drive by the seawall, the Lakemont skyline across the water, past the neighbours' houses, the turn in, the stop at the door. *(new: the driver's lines, and Rivers' text: "3 million orders. Wish you were here." She types "proud of you" and doesn't send it.)* |
+| C00 The Ride Home | p. 3, she takes a limo home alone | `LS_Ch1_Ride` (36 s) plays before you take control: the limo along Lakeshore Drive by the seawall, the Lakemont skyline across the water, past the neighbours' houses, the turn in, the stop at the door. *(new: the driver's lines, and a phone call from Rivers with one choice for her reply, ending "Call me when you're home.")* |
 | C01 Home | p. 3, the limo pulls up to the house | Isabella steps out of the limo on the drive and walks up to the front door. `LS_Ch1_Arrival` is a separate establishing render of the house. |
 | C02 Medicine | p. 3, she's sick | Hold in the kitchen to take her pills. A lore note on the counter: she missed this morning's dose. *(new: the pills as an objective)* |
 | C03 Glass | p. 4, glass shatters | The patio glass breaks on a lightning strike; two robbers walk in with torches. Hide. |

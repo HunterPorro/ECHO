@@ -250,10 +250,17 @@ def ride_seconds():
     return float(S.CH1_RIDE_FRAMES) / float(getattr(S, "FPS", 24))
 
 
-def ride_line(t):
+def call_lines(pick, at):
+    """(seconds, line) pairs for the rest of the phone call, answered with option `pick` at `at` seconds."""
+    said, reply = CB.RIDE_CALL["options"][pick]
+    gap = CB.RIDE_CALL["spacing"]
+    return [(at, "Isabella: \"%s\"" % said), (at + gap, reply), (at + 2 * gap, CB.RIDE_CALL["closing"])]
+
+
+def ride_line(t, extra=()):
     """The subtitle showing t seconds into the ride (None before the first)."""
     line = None
-    for t0, text in CB.RIDE_LINES:
+    for t0, text in sorted(list(CB.RIDE_LINES) + list(extra), key=lambda e: e[0]):
         if t >= t0:
             line = text
     return line
@@ -287,7 +294,30 @@ def _start_ride(w):
     STATE["ride_t0"] = time.time()
     STATE["ride_line"] = None
     STATE["ride_hidden"] = False
+    STATE["call"] = []
+    STATE.pop("forced_pick", None)
     return True
+
+
+def _tick_call(w, t):
+    """The one choice on the ride: show it for its window, take 1 / 2 or the default."""
+    c = CB.RIDE_CALL
+    if STATE.get("call") or t < c["at"]:
+        return
+    from . import prologue_runtime as P              # its key reading; imported here to keep modules acyclic
+    pick = STATE.pop("forced_pick", None)
+    if pick is None:
+        for i, names in enumerate(P.KEYS[:len(c["options"])]):
+            if P._key_down(w, names):
+                pick = i
+                break
+    if pick is None and t >= c["at"] + c["window"]:
+        pick = c["default"]
+    if pick is None:
+        text = "  ".join("[%d] %s" % (i + 1, o[0]) for i, o in enumerate(c["options"]))
+        _say(w, text, 0.5, (1.0, 0.95, 0.6), key="choice")
+    else:
+        STATE["call"] = call_lines(pick, t)
 
 
 def _stop_ride(w):
@@ -311,7 +341,8 @@ def _stop_ride(w):
 
 def _tick_ride(w, b):
     t = time.time() - STATE["ride_t0"]
-    line = ride_line(t)
+    _tick_call(w, t)
+    line = ride_line(t, STATE.get("call") or ())
     if line and line != STATE.get("ride_line"):
         STATE["ride_line"] = line
         _say(w, line, 5.0, (0.9, 0.92, 1.0), key="ride")

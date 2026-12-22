@@ -198,15 +198,25 @@ RIDE = [
     (726, -2100.0, -950.0), (762, -1100.0, -920.0), (804, -250.0, -890.0), (840, 90.0, -882.0),
     (864, 150.0, -880.0),
 ]
-# subtitles while it plays: (seconds, line). (new): the driver, the text from Rivers.
+# subtitles while it plays: (seconds, line). (new): the driver and the phone call.
 RIDE_LINES = [
     (1.0, "Lakeshore Drive. 10:04 PM."),
-    (7.5, "Driver: \"Rough night for it, Mrs. Rivers. Want the heat up?\""),
-    (12.0, "Isabella: \"*cough* ...I'm fine. Thank you.\""),
-    (17.0, "A text from Rivers: \"3 million orders. Wish you were here. Call me when you're home.\""),
-    (23.0, "She types \"proud of you\" and doesn't send it."),
-    (30.5, "Driver: \"Here we are. Goodnight, ma'am.\""),
+    (5.5, "Driver: \"Rough night for it, Mrs. Rivers. Want the heat up?\""),
+    (9.5, "Isabella: \"*cough* ...I'm fine. Thank you.\""),
+    (13.0, "Her phone lights up: DR. RIVERS."),
+    (15.0, "Rivers: \"Three million orders. I keep looking for you in the room.\""),
+    (32.0, "Driver: \"Here we are. Goodnight, ma'am.\""),
 ]
+# (new) your one choice on the call (keys 1 / 2; the default is taken when the window closes).
+# The lines after it have to be over before the driver's goodnight.
+RIDE_CALL = {
+    "at": 17.0, "window": 5.0, "spacing": 3.0, "default": 0,
+    "options": [
+        ("I'm so proud of you.", "Rivers: \"Say that again when I'm home. I'll want to hear it.\""),
+        ("*cough* Don't stay out too late.", "Rivers: \"An hour. I'll bring the good cough syrup.\""),
+    ],
+    "closing": "Rivers: \"Call me when you're home.\"",
+}
 
 
 def _tangent(i, k):

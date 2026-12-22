@@ -121,6 +121,18 @@ class Ride(unittest.TestCase):
         self.assertAlmostEqual(CB.limo_at(300)[2], 0.0, delta=3.0)       # east along the shore
         self.assertAlmostEqual(CB.limo_at(670)[2], -90.0, delta=15.0)    # south on the turn in
 
+    def test_phone_call_finishes_before_the_goodnight(self):
+        c = CB.RIDE_CALL
+        goodnight = CB.RIDE_LINES[-1][0]
+        self.assertTrue(0 <= c["default"] < len(c["options"]) <= 2)
+        for pick in range(len(c["options"])):
+            lines = CR.call_lines(pick, c["at"] + c["window"])       # the slowest answer
+            self.assertGreaterEqual(goodnight - lines[-1][0], 3.0)            # long enough to read
+            self.assertEqual(CR.ride_line(lines[0][0] + 0.1, lines), lines[0][1])
+            self.assertEqual(CR.ride_line(goodnight + 0.1, lines), CB.RIDE_LINES[-1][1])
+        for t, _line in CB.RIDE_LINES:                              # nothing scripted talks over the call
+            self.assertFalse(c["at"] <= t < goodnight, t)
+
     def test_subtitles(self):
         times = [t for t, _ in CB.RIDE_LINES]
         self.assertEqual(times, sorted(times))
@@ -284,7 +296,8 @@ class Playthrough(unittest.TestCase):
         self.run_for(CR.ride_seconds())
         self.assertEqual(self.beat(), "C01")
         self.assertIn("stop", self.player.calls)
-        self.assertTrue(any("3 million orders" in s for s in self.said))
+        self.assertTrue(any("Three million orders" in s for s in self.said))
+        self.assertTrue(any("Call me when you're home" in s for s in self.said))
         door = CB.TRIGGERS["TRG_C01_Door"][1]
         self.run_for(0.3, at=door)
         self.assertEqual(self.beat(), "C02")
