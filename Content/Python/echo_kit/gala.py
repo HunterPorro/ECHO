@@ -1065,7 +1065,7 @@ class People:
                 paths.append(p.split(".")[0])
         paths += [p.split(".")[0] for p in U.find_assets_matching("Idle", "/Game", exclude=_ANIM_EXCLUDE, limit=12)]
         for p in paths:
-            if p in seen:
+            if p in seen or p.startswith("/Game/ECHO/People/"):   # the cast's clips are on their own skeletons
                 continue
             seen.add(p)
             a = U.load(p)
@@ -1107,6 +1107,9 @@ class People:
                     return spawn(cls, loc, (0, face_yaw + S.CAST_BLUEPRINT_YAW_OFFSET, 0), label, folder)
             except Exception as exc:
                 warn("cast blueprint %s for %s failed (%s) - using a mannequin" % (bp, label, exc))
+        real = self._real(loc, face_yaw, female, label, folder, play_rate)
+        if real is not None:
+            return real
         mesh = (self.quinn if female else self.manny) or self.manny or self.quinn
         if mesh is None:
             return self._capsule(loc, outfit, label, folder)
@@ -1154,6 +1157,36 @@ class People:
                 warn("idle anim: %s" % exc)
         set_prop(c, "cast_shadow", True, quiet=True)
         return a
+
+    def _real(self, loc, face_yaw, female, label, folder, play_rate):
+        """A clothed Rocketbox human with their own materials and idle, when one is imported."""
+        try:
+            from . import people_real
+            got = people_real.pick(label, female, _rng)
+            if got is None:
+                return None
+            mesh, anims = got
+            a = spawn(unreal.SkeletalMeshActor, loc, (0, face_yaw - 90.0, 0), label, folder)
+            c = a.skeletal_mesh_component
+            try:
+                c.set_skeletal_mesh_asset(mesh)
+            except Exception:
+                set_prop(c, ["skeletal_mesh_asset", "skeletal_mesh"], mesh)
+            if anims:
+                anim, length = anims[_rng.randrange(len(anims))]
+                c.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+                data = unreal.SingleAnimationPlayData()
+                data.set_editor_property("anim_to_play", anim)
+                data.set_editor_property("saved_looping", True)
+                data.set_editor_property("saved_playing", True)
+                data.set_editor_property("saved_position", _rng.uniform(0.0, max(0.1, length - 0.05)))
+                data.set_editor_property("saved_play_rate", play_rate or _rng.uniform(0.85, 1.1))
+                c.set_editor_property("animation_data", data)
+            set_prop(c, "cast_shadow", True, quiet=True)
+            return a
+        except Exception as exc:
+            warn("real person %s: %s - using a mannequin" % (label, exc))
+            return None
 
     @staticmethod
     def _capsule(loc, outfit, label, folder):

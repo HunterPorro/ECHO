@@ -314,6 +314,9 @@ if ($FetchAssets) {
     Say "downloading CC0 scans ($AssetResolution) into $ProjectDir\RawAssets - a few hundred MB the first time"
     & $py -I $fetch --project $ProjectDir --catalog $catalog --resolution $AssetResolution
     if ($LASTEXITCODE -ne 0) { Say "asset download finished with problems (exit $LASTEXITCODE) - the levels keep their procedural materials where a scan is missing" "Yellow" }
+    # clothed, rigged humans (Microsoft Rocketbox, MIT) in place of the mannequins: about 850 MB
+    & $py -I (Join-Path $KitDir "tools\fetch_people.py") --project $ProjectDir
+    if ($LASTEXITCODE -ne 0) { Say "cast download failed (exit $LASTEXITCODE) - the levels keep the mannequins" "Yellow" }
     if (-not $PSBoundParameters.ContainsKey("Stages")) { $Stages = $(if ($fresh) { "all,real" } else { "real" }) }
 }
 

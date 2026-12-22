@@ -1,0 +1,22 @@
+{
+  "_note": "Rigged, clothed humans from Microsoft Rocketbox (MIT licence), pinned to one commit. Fetched by Kit/tools/fetch_people.py, imported by echo_kit/people_real.py. 'role' picks who wears which avatar; guests cycle through every 'guest' entry of their gender.",
+  "repo": "microsoft/Microsoft-Rocketbox",
+  "commit": "0943055db6ec570bcef9f2c8b41c9e5467c808f9",
+  "avatars": {
+    "Business_Male_01":   {"path": "Assets/Avatars/Professions/Business_Male_01",   "female": false, "roles": ["DrRivers", "CINE_Rivers", "C1_Rivers"]},
+    "Business_Male_02":   {"path": "Assets/Avatars/Professions/Business_Male_02",   "female": false, "roles": ["guest"]},
+    "Business_Male_03":   {"path": "Assets/Avatars/Professions/Business_Male_03",   "female": false, "roles": ["guest"]},
+    "Business_Male_04":   {"path": "Assets/Avatars/Professions/Business_Male_04",   "female": false, "roles": ["guest"]},
+    "Business_Male_05":   {"path": "Assets/Avatars/Professions/Business_Male_05",   "female": false, "roles": ["guest"]},
+    "Female_Party_02":    {"path": "Assets/Avatars/Adults/Female_Party_02",         "female": true,  "roles": ["Isabella", "CINE_Isabella"]},
+    "Business_Female_01": {"path": "Assets/Avatars/Professions/Business_Female_01", "female": true,  "roles": ["guest"]},
+    "Business_Female_03": {"path": "Assets/Avatars/Professions/Business_Female_03", "female": true,  "roles": ["guest"]},
+    "Business_Female_04": {"path": "Assets/Avatars/Professions/Business_Female_04", "female": true,  "roles": ["Assistant"]},
+    "Male_Adult_09":      {"path": "Assets/Avatars/Adults/Male_Adult_09",           "female": false, "roles": []}
+  },
+  "animations": {
+    "dir": "Assets/Animations/all_animations_max_motextr_static",
+    "male":   ["m_idle_neutral_01", "m_idle_neutral_02", "m_gestic_talk_neutral_01"],
+    "female": ["f_idle_neutral_01", "f_idle_neutral_02", "f_gestic_talk_neutral_01"]
+  }
+}

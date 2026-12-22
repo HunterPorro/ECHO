@@ -109,6 +109,12 @@ def run(stages=None, quit_editor=None):
 
     from . import materials, gala, sequence, render
 
+    # the clothed cast has to exist before any level places people
+    if want & {"people", "real"}:
+        with U.step("real people: import the cast"):
+            from . import people_real
+            people_real.import_all()
+
     if "materials" in want or ("level" in want and not unreal.EditorAssetLibrary.does_asset_exist(
             S.MAT_DIR + "/MI_Floor_BlackMarble")):
         with U.step("materials"):

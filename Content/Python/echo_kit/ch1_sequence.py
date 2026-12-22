@@ -113,7 +113,7 @@ def build_arrival():
     _shot(seq, cut, "CAM_C1_S3_Foyer", sh["foyer"],
           [(120, 80, fl + 150), (80, 140, fl + 152), (50, 190, fl + 154)],
           [(0, 420, fl + 150), (0, 420, fl + 152), (0, 420, fl + 154)], (75.0, 85.0), 1.8, ease=0.7,
-          focus=[(sh["foyer"][0], 360.0), (sh["foyer"][1], 240.0)], ev=S.CH1_LOOK["cam_ev"] - 0.3)
+          focus=[(sh["foyer"][0], 360.0), (sh["foyer"][1], 240.0)], ev=S.CH1_LOOK["cam_ev"] + 0.6)
     _lightning(seq, end)
     save_asset(seq)
     lsa = spawn(unreal.LevelSequenceActor, (0, 0, 260), (0, 0, 0), "LSA_Ch1_Arrival", "Ch1/Cinematics")
