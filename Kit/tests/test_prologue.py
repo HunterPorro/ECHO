@@ -54,6 +54,17 @@ class Pure(unittest.TestCase):
         self.assertEqual(idx, sorted(idx))
         self.assertLess(idx[-1], len(PB.ASSISTANT_PATH))
 
+    def test_side_talks_are_beside_the_route_not_on_it(self):
+        ids = [t["id"] for t in PB.SIDE_TALKS]
+        self.assertEqual(len(ids), len(set(ids)))
+        length = PB.path_length(PB.ASSISTANT_PATH)
+        for t in PB.SIDE_TALKS:
+            _p, options, default = t["choice"]
+            self.assertTrue(0 <= default < len(options) <= 2)
+            for i in range(int(length / 50) + 1):      # following the assistant never starts one by itself
+                x, y, _i, _f = PB.walk_along(PB.ASSISTANT_PATH, i * 50.0)
+                self.assertIsNone(PR.nearest_side_talk((x, y), ()), (t["id"], x, y))
+
     def test_beats_wired(self):
         for b in PB.BEATS:
             self.assertIn(b["trigger"], PB.TRIGGERS)
@@ -166,6 +177,19 @@ class Playthrough(unittest.TestCase):
         self.assertTrue(any("3,000,000" in s for s in self.said))
         self.assertEqual(self.opened, [True])
         self.assertIn("P05", PR.STATE["done"])
+
+    def test_guest_conversation_is_optional_and_happens_once(self):
+        self.run_for(6.2, move_to=(-1300, 0))
+        self.assertEqual(self.beat(), "P02")
+        t = PB.SIDE_TALKS[1]
+        self.pawn.loc = (t["pos"][0] - 100, t["pos"][1], PB.CAPSULE_Z)
+        self.run_for(40.0)
+        self.assertTrue(any(t["opening"][0] == s for s in self.said))
+        self.assertIsNone(PR.STATE["side"])
+        self.assertEqual(self.beat(), "P02")
+        self.said[:] = []
+        self.run_for(10.0)
+        self.assertNotIn(t["opening"][0], self.said)
 
     def test_console_pick(self):
         self.run_for(6.2, move_to=(-1300, 0))

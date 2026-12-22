@@ -201,7 +201,9 @@ def open_or_create_level():
 def build_environment():
     F = F0 + "/Environment"
     lk = S.CH1_LOOK
-    d = spawn_mesh("sphere", (0, 0, 0), (6000.0, 6000.0, 6000.0), mat("MIC1_SkyDome"), label="SkyDome_Storm",
+    ACTORS["photo_sky"] = DR.sky("lake_city", S.CH1_PHOTO_SKY_STRENGTH, S.CH1_PHOTO_SKY_YAW)
+    d = spawn_mesh("sphere", (0, 0, 0), (6000.0, 6000.0, 6000.0), ACTORS["photo_sky"] or mat("MIC1_SkyDome"),
+                   label="SkyDome_Storm",
                    folder=F, shadows=False, collision=False)
     for prop in ("affect_distance_field_lighting", "affect_dynamic_indirect_lighting", "cast_shadow"):
         set_prop(d.static_mesh_component, prop, False, quiet=True)
@@ -311,7 +313,7 @@ def build_grounds():
     # the lake: black glass under the storm, and the city across it
     deco((-40000, 2600, -82), (40000, 60000, -78), "MIC1_Water_Lake", shadows=False)
     towers = []
-    for i in range(46):
+    for i in range(0 if ACTORS.get("photo_sky") else 46):     # the photographed city replaces the boxes
         x = -26000 + i * 1150 + _rng.uniform(-300, 300)
         h = _rng.choice((1800, 2600, 3400, 5200, 7600, 11000)) * _rng.uniform(0.7, 1.15)
         w = _rng.uniform(500, 1100)
@@ -320,7 +322,7 @@ def build_grounds():
     for k, name in enumerate(("MI_Tower_A", "MI_Tower_B")):
         instanced("cube", towers[k::2], CM.get(name) or mat("MIC1_E_City"), label="Ch1_Skyline_%d" % k,
                   folder=F0 + "/Skyline", movable=False, shadows=False)
-    lights = [((-28000 + i * 520 + _rng.uniform(-150, 150), 28600 + _rng.uniform(-80, 80), 30), (0.6, 0.6, 0.25), (0, 0, 0))
+    lights = [] if ACTORS.get("photo_sky") else [((-28000 + i * 520 + _rng.uniform(-150, 150), 28600 + _rng.uniform(-80, 80), 30), (0.6, 0.6, 0.25), (0, 0, 0))
               for i in range(110)]
     instanced("sphere", lights, mat("MIC1_E_City"), label="Ch1_ShoreLights", folder=F0 + "/Skyline", shadows=False)
     # dark tree masses framing the drive (silhouettes against the storm)
@@ -406,7 +408,10 @@ def build_house():
         deco((sx - 10, -8, FL + 180), (sx + 10, 0, FL + 240), "MIC1_E_Sconce", shadows=False)
         light("point", "Sconce_%d" % i, (sx, -40, FL + 215), S.CH1_PRACTICAL_CD * 0.3, kelvin_temp=2500, radius=700)
     cyl((0, 380, CEIL - 120), 2, 120, "MIC1_Steel_Black", shadows=False)
-    ball((0, 380, CEIL - 135), (55, 55, 40), "MIC1_E_Pendant", shadows=False)
+    if DR.place("pendant", (0, 380, CEIL - 150), 75.0, folder=F0 + "/Fixtures"):
+        ball((0, 380, CEIL - 138), (16, 16, 12), "MIC1_E_Pendant", shadows=False)    # the lit bulb
+    else:
+        ball((0, 380, CEIL - 135), (55, 55, 40), "MIC1_E_Pendant", shadows=False)
     light("point", "Pendant_Foyer", (0, 380, CEIL - 170), S.CH1_PRACTICAL_CD, kelvin_temp=2600, radius=1100,
           shadows=True, tags=["C1.Practical"])
 
@@ -425,6 +430,17 @@ def piece(slot, footprint, top, yaw=0.0, blocker=True):
     return height
 
 
+def prop(slot, base, height, yaw=0.0):
+    """A small scanned object standing on `base` (no collision); False when it isn't imported."""
+    return DR.place(slot, base, height, yaw, folder=F0 + "/Props")
+
+
+def hang(slot, xy, z, height, yaw, mn, mx):
+    """A framed picture on a wall, bottom edge at z; the flat canvas box stands in without the scan."""
+    if not DR.place(slot, (xy[0], xy[1], z), height, yaw, folder=F0 + "/Art"):
+        deco(mn, mx, "MIC1_Art_Canvas", shadows=False)
+
+
 def build_interior():
     f = FL
     # soft cool fill, as if off the lake through the glass, so the unlit rooms read instead of going black
@@ -437,7 +453,10 @@ def build_interior():
         solid((-392, 450, f), (-352, 650, f + 80), "MIC1_Walnut")
         top = 80.0
     deco((-385, 520, f + top), (-365, 560, f + top + 1), "MIC1_Ceramic_White", shadows=False)    # the invitation
-    deco((-392, 470, f + 140), (-388, 630, f + 250), "MIC1_Art_Canvas", shadows=False)
+    hang("painting", (-394, 550), f + 135, 105.0, -90.0,
+         (-392, 470, f + 140), (-388, 630, f + 250))
+    prop("brass_vase", (-372, 610, f + top), 45.0)
+    prop("bowl", (-372, 480, f + top), 9.0)
     if not piece("ottoman", (250, 380, 520, 660), 45.0):
         solid((250, 520, f), (380, 660, f + 45), "MIC1_Leather_Dark")
     deco((-120, 120, f), (120, 300, f + 1.2), "MIC1_Rug", shadows=False)
@@ -455,12 +474,17 @@ def build_interior():
         piece("stool", (px - 22, px + 22, y1 + 15, y1 + 59), 75.0, yaw=180.0, blocker=False)
     for i, px in enumerate((720, 880)):           # pendants over the island (off: the house is asleep)
         cyl((px, 425, CEIL - 90), 2, 90, "MIC1_Steel_Black", shadows=False)
-        ball((px, 425, CEIL - 100), (30, 30, 24), "MIC1_Brass")
+        if not DR.place("pendant", (px, 425, CEIL - 110), 45.0, folder=F0 + "/Fixtures"):
+            ball((px, 425, CEIL - 100), (30, 30, 24), "MIC1_Brass")
     solid((1120, 460, f), (1190, 620, f + 205), "MIC1_Steel_Black")               # fridge
     deco((1020, 22, f), (1180, 55, f + 210), "MIC1_Walnut")                         # pantry shelves
     for k in range(4):
         deco((1022, 24, f + 40 + k * 45), (1178, 58, f + 42 + k * 45), "MIC1_Oak_Floor", shadows=False)
     cyl((1000, 70, f + 96), 5, 10, "MIC1_Pill_Bottle", shadows=False)              # the pills
+    prop("wine", (520, 55, f + 96), 33.0)
+    prop("jar", (600, 52, f + 96), 28.0)
+    prop("bowl", ((x0 + x1) / 2.0 - 70, (y0 + y1) / 2.0, f + 96), 12.0)
+    prop("vase", ((x0 + x1) / 2.0 + 90, (y0 + y1) / 2.0, f + 96), 40.0)
     # ---------------- great room: rug, sofa (her hiding place), coffee table, armchairs, the fire, a lamp
     deco((80, 860, f), (720, 1300, f + 1.2), "MIC1_Rug", shadows=False)
     sx0, sx1, sy0, sy1 = CB.SOFA
@@ -478,7 +502,9 @@ def build_interior():
         solid((cx0, cy0, f), (cx1, cy1, f + 38), "MIC1_Walnut")
         top = 38.0
     mid = (cx0 + cx1) / 2.0
-    deco((mid - 20, cy0 + 20, f + top), (mid + 20, cy0 + 50, f + top + 22), "MIC1_Ceramic_White")
+    if not prop("jar", (mid, cy0 + 35, f + top), 26.0):
+        deco((mid - 20, cy0 + 20, f + top), (mid + 20, cy0 + 50, f + top + 22), "MIC1_Ceramic_White")
+    prop("paperbacks", (mid + 75, cy0 + 40, f + top), 14.0, yaw=8.0)
     for i, (ax, ay) in enumerate(((-260, 1250), (840, 1180))):
         if piece("armchair" if i == 0 else "lounge_chair", (ax - 45, ax + 45, ay - 45, ay + 45), 75.0):
             continue
@@ -496,8 +522,10 @@ def build_interior():
     cyl((-260, 1450, f + 140), 40, 34, "MIC1_E_Sconce", shadows=False)
     light("point", "FloorLamp", (-260, 1450, f + 150), S.CH1_PRACTICAL_CD * 0.6, kelvin_temp=2500, radius=900,
           tags=["C1.Practical"])
-    deco((HX1 - WT - 4, 300, f + 120), (HX1 - WT, 600, f + 280), "MIC1_Art_Canvas", shadows=False)  # (kitchen side)
-    deco((-380, 1050, f + 120), (-376, 1350, f + 270), "MIC1_Art_Canvas", shadows=False)
+    hang("painting", (HX1 - WT - 6, 450), f + 120, 150.0, 90.0,                    # (kitchen side)
+         (HX1 - WT - 4, 300, f + 120), (HX1 - WT, 600, f + 280))
+    hang("painting", (-383, 1200), f + 115, 160.0, -90.0, (-380, 1050, f + 120), (-376, 1350, f + 270))
+    prop("clock", (HX1 - 70, 1035, f + 118), 26.0, yaw=90.0)
     for i, (px, py) in enumerate(((1100, 1500), (-330, 760))):
         if DR.place("potted", (px, py, f), 120.0, yaw=i * 140.0, folder=F0 + "/Planting"):
             reg((px - 25, py - 25, f), (px + 25, py + 25, f + 45), "Planter", "solid")
@@ -506,16 +534,22 @@ def build_interior():
         ball((px, py, f + 95), (90, 90, 110), "MIC1_Leaf")
     # ---------------- west wing: hall nightlight, the bedroom (bed, nightstands, the safe), the study
     deco((-1185, 790, f + 30), (-1180, 810, f + 44), "MIC1_E_Strip", shadows=False)
-    solid((-1150, 1180, f), (-850, 1420, f + 48), "MIC1_Walnut")                   # bed base
-    deco((-1145, 1185, f + 48), (-855, 1415, f + 70), "MIC1_Fabric_Bedding")
-    solid((-1180, 1180, f), (-1160, 1420, f + 120), "MIC1_Walnut")                 # headboard
+    if not piece("bed", (-1180, -850, 1180, 1420), 60.0, yaw=-90.0):
+        solid((-1150, 1180, f), (-850, 1420, f + 48), "MIC1_Walnut")               # bed base
+        deco((-1145, 1185, f + 48), (-855, 1415, f + 70), "MIC1_Fabric_Bedding")
+        solid((-1180, 1180, f), (-1160, 1420, f + 120), "MIC1_Walnut")             # headboard
     for ny in (1130, 1440):
         if not piece("nightstand", (-1170, -1110, ny - 25, ny + 25), 55.0, yaw=-90.0):
             solid((-1170, ny - 25, f), (-1110, ny + 25, f + 55), "MIC1_Walnut")
     solid((-460, 1500, f), (-420, 1580, f + 110), "MIC1_Steel_Black")              # the safe (what they came for)
     light("point", "Bedside", (-1140, 1440, f + 75), 0.0, kelvin_temp=2400, radius=500, tags=["C1.Bedside"])
     solid((-1150, 200, f), (-950, 300, f + 76), "MIC1_Walnut")                     # study desk
-    deco((-1150, 30, f), (-700, 60, f + 260), "MIC1_Walnut")                       # shelves
+    if piece("shelves", (-1150, -925, 25, 75), 200.0):                              # shelves, two bays
+        piece("shelves", (-920, -700, 25, 75), 200.0)
+        prop("books", (-1040, 50, f + 76), 26.0)
+    else:
+        deco((-1150, 30, f), (-700, 60, f + 260), "MIC1_Walnut")
+    prop("books", (-1050, 250, f + 76), 24.0, yaw=12.0)
     # ---------------- the coat closet: coats on a rail (hide among them)
     deco((-605, 120, f + 180), (-598, 580, f + 184), "MIC1_Steel_Black", shadows=False)
     for k in range(7):

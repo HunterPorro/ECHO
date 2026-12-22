@@ -14,6 +14,25 @@
     "console": {"id": "ClassicConsole_01"},
     "nightstand": {"id": "ClassicNightstand_01"},
     "ottoman": {"id": "Ottoman_01"},
-    "stool": {"id": "bar_chair_round_01"}
+    "stool": {"id": "bar_chair_round_01"},
+    "bed": {"id": "GothicBed_01"},
+    "pendant": {"id": "modern_ceiling_lamp_01"},
+    "chandelier": {"id": "Chandelier_03"},
+    "painting": {"id": "fancy_picture_frame_01"},
+    "print": {"id": "hanging_picture_frame_02"},
+    "vase": {"id": "ceramic_vase_01"},
+    "jar": {"id": "ceramic_vase_02"},
+    "brass_vase": {"id": "brass_vase_01"},
+    "books": {"id": "book_encyclopedia_set_01"},
+    "paperbacks": {"id": "decorative_book_set_01"},
+    "clock": {"id": "mantel_clock_01"},
+    "wine": {"id": "wine_bottles_01"},
+    "bowl": {"id": "wooden_bowl_01"},
+    "stove": {"id": "electric_stove"},
+    "shelves": {"id": "wooden_display_shelves_01"},
+    "rack": {"id": "steel_frame_shelves_01"}
+  },
+  "skies": {
+    "lake_city": {"id": "shanghai_bund", "resolution": "8k"}
   }
 }

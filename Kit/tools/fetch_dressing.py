@@ -81,6 +81,15 @@ def main(argv=None, http=None):
             print("[ECHO]   + model %s (%s)" % (ident, ", ".join(sorted(entry["groups"]))))
         except Exception as exc:
             print("[ECHO]   ! model %s: %s" % (ident, exc))
+    for slot, spec in cat.get("skies", {}).items():          # photographed panoramas (the view from a window)
+        ident, sres = spec["id"], spec.get("resolution", "8k")
+        try:
+            hdr = http.json(API + ident)["hdri"][sres]["hdr"]
+            lock.setdefault("skies", {})[slot] = {
+                "id": ident, "file": rel_of(get_file(http, hdr, root, "skies/%s_%s.hdr" % (ident, sres)))}
+            print("[ECHO]   + sky %s (%s)" % (ident, sres))
+        except Exception as exc:
+            print("[ECHO]   ! sky %s: %s" % (ident, exc))
     with open(os.path.join(out, "dressing.lock.json"), "w", encoding="utf-8") as fh:
         json.dump(lock, fh, indent=2)
     print("[ECHO] %d set-dressing models (Poly Haven, CC0)" % len(lock["models"]))

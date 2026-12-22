@@ -95,6 +95,41 @@ CONVERSATIONS = {
     },
 }
 
+# Optional guest conversations (all lines new): stand beside a guest on the way through the hall.
+# face = yaw the guest stands at; the choice shape is the same as CONVERSATIONS.
+SIDE_RADIUS = 190.0
+SIDE_HOLD = 1.0
+SIDE_BEATS = ("P02", "P03")
+SIDE_TALKS = [
+    {"id": "colleague", "name": "Your old lab partner", "pos": (950.0, -500.0), "face": 150.0, "female": False,
+     "opening": ["Old lab partner: \"Look at you. You used to sleep on the floor next to the centrifuge.\""],
+     "choice": ("Lab partner", [
+         ("I'd give a lot to be back there tonight.",
+          "Old lab partner: \"No you wouldn't. You'd be bored by Tuesday.\""),
+         ("We did all right, didn't we?",
+          "Old lab partner: \"You did. Some of us still check the incubators.\""),
+     ], 0),
+     "closing": ["Old lab partner: \"I saw Isabella come in. Get her to someone about that cough.\""]},
+    {"id": "reporter", "name": "News 11 reporter", "pos": (1800.0, -420.0), "face": 165.0, "female": True,
+     "opening": ["Reporter: \"Doctor Rivers, News 11. Why does a man who cures diseases build a car?\""],
+     "choice": ("Reporter", [
+         ("Crashes take more people than most things I've cured.",
+          "Reporter: \"So the car is the treatment. Can I quote that?\""),
+         ("Ask me after the cover comes off.",
+          "Reporter: \"I will. I'll be the one in your way.\""),
+     ], 0),
+     "closing": ["Rivers: \"Enjoy the evening.\""]},
+    {"id": "investor", "name": "Investor", "pos": (3050.0, 520.0), "face": 205.0, "female": False,
+     "opening": ["Investor: \"Rivers. My fund has a great deal riding on what's under that sheet.\""],
+     "choice": ("Investor", [
+         ("It'll be worth the wait.",
+          "Investor: \"It had better be. Then we talk about what you owe us.\""),
+         ("This was never about your fund.",
+          "Investor: \"Everything is about a fund eventually, Doctor.\""),
+     ], 0),
+     "closing": ["He raises his glass and lets you pass."]},
+]
+
 # The speech: three timed prompts. Each option moves the crowd ('crowd' points); the reveal plays either way.
 SPEECH = [
     ("Open", [

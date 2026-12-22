@@ -82,6 +82,8 @@ def _group_of(slot_name, groups):
 def _import_mesh(src, folder):
     ui = unreal.FbxImportUI()
     set_prop(ui, "import_mesh", True)
+    # Some scans ship with a rig (clock hands, stove knobs); without this the factory overrides the type below.
+    set_prop(ui, "automated_import_should_detect_type", False)
     set_prop(ui, "import_as_skeletal", False)
     set_prop(ui, "mesh_type_to_import", unreal.FBXImportType.FBXIT_STATIC_MESH)
     set_prop(ui, "import_materials", False)
@@ -106,6 +108,65 @@ def _nanite(mesh):
         warn("nanite on %s: %s" % (mesh.get_name(), exc))
 
 
+def _sky_master(cube):
+    """Unlit, Is Sky: the panorama seen along the view ray (so it sits at infinity), turned by Yaw."""
+    m = M._new_master("M_ECHO_PhotoSky")
+    set_prop(m, "shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    set_prop(m, "two_sided", True)
+    set_prop(m, "is_sky", True, quiet=True)
+    view = M._expr(m, "MaterialExpressionCameraVectorWS", -900, 0)
+    yaw = M._sparam(m, "Yaw", 0.0, -900, 200)
+    turn = M._expr(m, "MaterialExpressionCustom", -650, 0)
+    inputs = []
+    for name in ("V", "Yaw"):
+        ci = unreal.CustomInput()
+        ci.set_editor_property("input_name", name)
+        inputs.append(ci)
+    turn.set_editor_property("inputs", inputs)
+    turn.set_editor_property("output_type", unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    turn.set_editor_property("code", "float a = radians(Yaw); float3 d = -V; "
+                             "return float3(d.x*cos(a) - d.y*sin(a), d.x*sin(a) + d.y*cos(a), d.z);")
+    M._link(view, "", turn, "V")
+    M._link(yaw, "", turn, "Yaw")
+    tex = M._expr(m, "MaterialExpressionTextureSampleParameterCube", -350, 0, parameter_name="Sky", texture=cube)
+    set_prop(tex, "sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR, quiet=True)
+    if not MEL.connect_material_expressions(turn, "", tex, "UVs"):
+        M._link(turn, "", tex, "Coordinates")
+    out = M._mul(m, M._mask_rgb(m, tex, -100, 0), M._sparam(m, "Strength", 1.0, -100, 200), 100, 0)
+    M._out(out, "", MP.MP_EMISSIVE_COLOR)
+    return M._finish(m)
+
+
+def import_skies():
+    done = 0
+    for slot, e in sorted((_lock().get("skies") or {}).items()):
+        name = "TC_" + slot
+        cube = RA._import(os.path.join(RA.raw_dir(), e["file"]), DIR + "/Skies", name)
+        if cube is None:
+            warn("sky %s did not import" % e["id"])
+            continue
+        mi, _ = create_asset("MI_Sky_" + slot, DIR + "/Skies", unreal.MaterialInstanceConstant,
+                             unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(mi, _sky_master(cube))
+        MEL.set_material_instance_texture_parameter_value(mi, "Sky", cube)
+        save_asset(mi)
+        done += 1
+    log("photographed skies imported: %d" % done)
+    return done
+
+
+def sky(slot, strength, yaw):
+    """The photographed-sky material for `slot` with this strength and heading, or None if not imported."""
+    path = "%s/Skies/MI_Sky_%s" % (DIR, slot)
+    if not unreal.EditorAssetLibrary.does_asset_exist(path):
+        return None
+    mi = unreal.EditorAssetLibrary.load_asset(path)
+    MEL.set_material_instance_scalar_parameter_value(mi, "Strength", float(strength))
+    MEL.set_material_instance_scalar_parameter_value(mi, "Yaw", float(yaw))
+    save_asset(mi)
+    return mi
+
+
 def import_all():
     models = _lock().get("models") or {}
     if not models:
@@ -117,6 +178,10 @@ def import_all():
     for slot, e in sorted(models.items()):
         folder = DIR + "/" + slot
         mis = {}
+        # A rigged import leaves a skeleton and physics asset behind, and they block the static re-import:
+        # start such a folder again from nothing.
+        if unreal.EditorAssetLibrary.does_directory_exist(folder) and not _meshes(folder):
+            unreal.EditorAssetLibrary.delete_directory(folder)
         for group, maps in sorted(e["groups"].items()):
             tex = dict((role, _texture(rel, role, folder + "/Textures")) for role, rel in maps.items())
             if tex.get("color") is None:
@@ -152,6 +217,7 @@ def import_all():
             log("model %s: %.0f x %.0f x %.0f cm, slots %s" % (e["id"], 2 * ext.x, 2 * ext.y, 2 * ext.z, ", ".join(slots)))
         done += 1
     log("set-dressing models imported: %d" % done)
+    import_skies()
     return done
 
 

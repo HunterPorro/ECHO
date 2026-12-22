@@ -11,6 +11,7 @@ You are Dr. Rivers (the template character in his suit). The cast Rivers at the 
 play and comes back for the reveal cinematic.
     P01 red carpet     stand on the photo mark (hold)
     P02 walk and talk  your assistant walks you in; she waits whenever you fall behind (FOLLOW_NEAR)
+    (any time on P02/P03: stand beside a guest for an optional conversation)
     P03 Isabella       talk to her: one choice (keys 1 / 2); she insists you stay either way
     P04 the speech     at the lectern: three timed choices (keys 1 / 2) that move the crowd
     P05 the reveal     LSA_Prologue_Unveiling from its reveal shot, the orders counter, Isabella leaves,
@@ -217,6 +218,54 @@ def _tick_choice(w):
         ch["on_pick"](w, pick)
 
 
+# =========================================================================== optional guests
+def nearest_side_talk(p, done):
+    """The guest conversation the player is standing beside and hasn't had yet, or None."""
+    for t in PB.SIDE_TALKS:
+        if t["id"] not in done and math.hypot(p[0] - t["pos"][0], p[1] - t["pos"][1]) <= PB.SIDE_RADIUS:
+            return t
+    return None
+
+
+def _start_side(w, t):
+    STATE["side"] = "opening"
+    STATE.setdefault("side_done", set()).add(t["id"])
+    _freeze(w, True)
+    _queue(t["opening"])
+
+    def picked(w2, i):
+        _prompt, options, _d = t["choice"]
+        _queue(["Rivers: \"%s\"" % options[i][0], options[i][1]] + list(t["closing"]) + [None], delay=0.3)
+        STATE["side"] = "closing"
+    prompt, options, default = t["choice"]
+    STATE["pending_ask"] = (prompt, [o[0] for o in options], default, picked)
+
+
+def _tick_side(w, b, p, dt):
+    """True while a guest conversation owns the frame (the main beat waits)."""
+    if STATE.get("side") is None:
+        if b["id"] not in PB.SIDE_BEATS or STATE.get("phase") is not None:
+            return False
+        t = nearest_side_talk(p, STATE.get("side_done", ()))
+        if t is None:
+            STATE["side_hold"] = 0.0
+            return False
+        STATE["side_hold"] = STATE.get("side_hold", 0.0) + dt
+        _say(w, "%s..." % t["name"], 0.3, key="hold")
+        if STATE["side_hold"] < PB.SIDE_HOLD:
+            return False
+        STATE["side_hold"] = 0.0
+        _start_side(w, t)
+        return True
+    if STATE["side"] == "opening" and _tick_queue(w) and STATE.get("pending_ask"):
+        STATE["side"] = "choosing"
+        _ask(*STATE.pop("pending_ask"))
+    elif STATE["side"] == "closing" and _tick_queue(w):
+        STATE["side"] = None
+        _freeze(w, False)
+    return True
+
+
 # =========================================================================== beats
 def _beat():
     i = STATE.get("beat", 0)
@@ -391,7 +440,8 @@ def _open_chapter1(w):
 def _reset(w):
     STATE.update({"world": w, "beat": 0, "hold": 0.0, "done": set(), "queue": [], "choice": None, "picks": [],
                   "phase": None, "complete": False, "assist_d": 0.0, "assist_line": 0, "after_line": None,
-                  "walk_speed": None, "keys_ok": True, "pending_ask": None})
+                  "walk_speed": None, "keys_ok": True, "pending_ask": None, "side": None, "side_hold": 0.0,
+                  "side_done": set()})
     TR.STATE.setdefault("msgs", {})
     TR._show(TR._tagged(w, "P.Rivers"), False, collide=False)
     TR._show(TR._tagged(w, "P.Isabella"), True, collide=True)
@@ -425,6 +475,8 @@ def _tick(dt):
         return
     v = pawn.get_actor_location()
     p = (v.x, v.y, v.z)
+    if _tick_side(w, b, p, dt):
+        return
     kind = PB.TRIGGERS[b["trigger"]][0]
     trig = PB.TRIGGERS[b["trigger"]]
     if kind == "hold":
@@ -501,6 +553,7 @@ def skip():
     if w is not None and b is not None:
         STATE["choice"] = None
         STATE["queue"] = []
+        STATE["side"] = None
         _freeze(w, False)
         if b["id"] == "P05":
             STATE["phase"] = "after"

@@ -520,20 +520,22 @@ def build_balconies():
 def build_chandeliers():
     F = "Hall/Chandeliers"
     crystals = []
+    from . import dressing as DR                     # here, not at the top: it pulls in the asset modules
     for n, cx in enumerate((1500.0, 2900.0, 4100.0)):
         cz = S.HALL_H - 420.0
         cylinder((cx, 0, cz + 110), 3, 300, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
-        cylinder((cx, 0, cz + 60), 260, 12, M.get("MI_Gold"), label="Chandelier_%d_Ring" % n, folder=F,
-                 shadows=False, collision=False)
-        cylinder((cx, 0, cz - 20), 170, 10, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
-        sphere((cx, 0, cz + 40), 70, M.get("MI_E_Crystal"), folder=F, shadows=False, collision=False)
-        for ring, (radius, count, z, size) in enumerate(((130.0, 18, cz + 30, 16.0), (85.0, 12, cz - 45, 13.0),
-                                                         (40.0, 6, cz - 110, 11.0))):
-            for k in range(count):
-                a = 2 * math.pi * k / count
-                px, py = cx + radius * math.cos(a), radius * math.sin(a)
-                crystals.append(((px, py, z), (size, size, size * 1.6)))
-                crystals.append(((px, py, z - size * 1.6), (size * 0.5, size * 0.5, size * 0.9)))
+        if not DR.place("chandelier", (cx, 0, cz - 90), 300.0, folder=F):  # else the scanned crystal piece
+            cylinder((cx, 0, cz + 60), 260, 12, M.get("MI_Gold"), label="Chandelier_%d_Ring" % n, folder=F,
+                     shadows=False, collision=False)
+            cylinder((cx, 0, cz - 20), 170, 10, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
+            sphere((cx, 0, cz + 40), 70, M.get("MI_E_Crystal"), folder=F, shadows=False, collision=False)
+            for ring, (radius, count, z, size) in enumerate(((130.0, 18, cz + 30, 16.0), (85.0, 12, cz - 45, 13.0),
+                                                             (40.0, 6, cz - 110, 11.0))):
+                for k in range(count):
+                    a = 2 * math.pi * k / count
+                    px, py = cx + radius * math.cos(a), radius * math.sin(a)
+                    crystals.append(((px, py, z), (size, size, size * 1.6)))
+                    crystals.append(((px, py, z - size * 1.6), (size * 0.5, size * 0.5, size * 0.9)))
         point("Chandelier_%d_Light" % n, (cx, 0, cz - 10), S.CHANDELIER_CD, kelvin_temp=2700, radius=3200,
               shadows=(n == 1), volumetric=1.2, source_radius=60, folder="Lights/Chandeliers")
     # a nearer drop of crystals for CAM_01 (camera flies y>=300, this hangs at y=160 so it stays in the
@@ -1329,6 +1331,12 @@ def build_crowd():
         outfit, sec = _guest_look(female)
         face = math.degrees(math.atan2(stage_target[1] - gy, stage_target[0] - gx)) + _rng.uniform(-10, 10)
         people.place((gx, gy, 0), face, female, outfit, "Guest_Aisle_%d" % i, "Crowd/Guests", secondary=sec)
+    # the guests you can stop and talk to (prologue_beats.SIDE_TALKS), standing clear of the tables
+    from . import prologue_beats as PB
+    for t in PB.SIDE_TALKS:
+        outfit, sec = ("MI_Gown_Emerald", "MI_Gown_Emerald") if t["female"] else ("MI_Fabric_Navy", "MI_Fabric_Satin")
+        people.place((t["pos"][0], t["pos"][1], 0), t["face"], t["female"], outfit, "Guest_Talk_" + t["id"],
+                     "Cast", secondary=sec)
     # v5: a close left-shoulder silhouette for CAM_06 (camera sits at ~2720, -340, 175, looking stage-ward)
     face_fg = math.degrees(math.atan2(stage_target[1] - (-490.0), stage_target[0] - 2840.0))
     people.place((2840, -490, 0), face_fg, True, "MI_Gown_Black", "Guest_FG_Shoulder", "Crowd/Guests",

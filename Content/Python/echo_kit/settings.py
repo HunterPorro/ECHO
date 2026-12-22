@@ -521,7 +521,7 @@ CH1_LOOK = {"ev": (5.0, 5.0), "cam_ev": 5.0, "ride_ev": 3.6, "moon_lux": 0.35, "
 CH1_SKY_HORIZON = (0.010, 0.012, 0.018)
 CH1_SKY_ZENITH = (0.002, 0.0025, 0.004)
 CH1_SKY_STRENGTH = 1.0
-CH1_PRACTICAL_CD = 520.0                        # pendants, sconces, the floor lamp
+CH1_PRACTICAL_CD = 330.0                        # pendants, sconces, the floor lamp
 CH1_FIRE_CD = 2600.0                            # the fireplace (flickers in PIE via the director)
 CH1_FLASHLIGHT_CD = 9000.0                      # the robbers' torches (shadow-casting spot lights)
 CH1_FLASHLIGHT_SHADOWS = True
@@ -575,3 +575,7 @@ CH2F_LOOK = {"sun_lux": 1.6, "sun_k": 7400.0, "skylight": 1.4, "ev": 9.0, "fog_d
 # third-person framing in play: (boom length, (forward, right, up) at its end), cm
 P_CAMERA = (330.0, (0.0, 60.0, 45.0))
 CH1_CAMERA = (230.0, (0.0, 55.0, 42.0))     # tighter: indoors
+
+# the photographed city across the lake (Poly Haven panorama): brightness and compass heading
+CH1_PHOTO_SKY_STRENGTH = 2.0
+CH1_PHOTO_SKY_YAW = 180.0
