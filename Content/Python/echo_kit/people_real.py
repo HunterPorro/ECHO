@@ -207,13 +207,14 @@ def import_all():
         if not unreal.EditorAssetLibrary.does_directory_exist(anim_dir):
             for rel in lock["animations"]["female" if a["female"] else "male"]:
                 _task(os.path.join(RA.raw_dir(), rel), anim_dir, _anim_options(skeleton))
-        walk = (lock.get("walks") or {}).get("female" if a["female"] else "male")
-        if walk and not unreal.EditorAssetLibrary.does_directory_exist(folder + "/Walk"):
-            _task(os.path.join(RA.raw_dir(), walk), folder + "/Walk", _anim_options(skeleton))
-            for clip in _assets_of(folder + "/Walk", "AnimSequence"):
-                set_prop(clip, "enable_root_motion", False, quiet=True)       # the game moves the actor,
-                set_prop(clip, "force_root_lock", True)                       # so the clip walks in place
-                save_asset(clip)
+        for kind, sub in (("walks", "/Walk"), ("runs", "/Run")):
+            rel = (lock.get(kind) or {}).get("female" if a["female"] else "male")
+            if rel and not unreal.EditorAssetLibrary.does_directory_exist(folder + sub):
+                _task(os.path.join(RA.raw_dir(), rel), folder + sub, _anim_options(skeleton))
+                for clip in _assets_of(folder + sub, "AnimSequence"):
+                    set_prop(clip, "enable_root_motion", False, quiet=True)   # the game moves the actor,
+                    set_prop(clip, "force_root_lock", True)                   # so the clip stays in place
+                    save_asset(clip)
         b = mesh.get_bounds()
         ext = b.get_editor_property("box_extent")
         log("person %s: %.0f cm tall, %d idle clips" % (name, 2 * ext.z, len(_assets_of(anim_dir, "AnimSequence"))))
@@ -224,15 +225,67 @@ def import_all():
 
 
 # =========================================================================== casting
-def walk_clip(label):
-    """The walk cycle imported for whoever is cast as `label`, or None."""
+def walk_clip(label, sub="/Walk"):
+    """The walk (or "/Run") cycle imported for whoever is cast as `label`, or None."""
     for name, a in sorted((_lock().get("avatars") or {}).items()):
         if label in a["roles"]:
             clips = []
-            if unreal.EditorAssetLibrary.does_directory_exist(DIR + "/" + name + "/Walk"):
-                clips = _assets_of(DIR + "/" + name + "/Walk", "AnimSequence")
+            if unreal.EditorAssetLibrary.does_directory_exist(DIR + "/" + name + sub):
+                clips = _assets_of(DIR + "/" + name + sub, "AnimSequence")
             return clips[0] if clips else None
     return None
+
+
+def gait(speed):
+    """Which clip a player moving at `speed` cm/s should play, and how fast."""
+    if speed < 15.0:
+        return "idle", 1.0
+    if speed < 300.0:
+        return "walk", max(0.6, min(2.0, speed / 135.0))
+    return "run", max(0.8, min(1.5, speed / 380.0))
+
+
+_PAWN = {}          # pawn name -> (label, gait, clips)
+
+
+def drive_pawn(pawn, label, female):
+    """Play `label`'s avatar as the player: swap the mesh once, then idle / walk / run by speed. Call every
+    tick. False means no such avatar is imported (keep the mannequin)."""
+    try:
+        comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
+        key = pawn.get_name()
+        have = _PAWN.get(key)
+        if have is None or have[0] != label:
+            got = pick(label, female, None)                       # named roles never draw from the rng
+            if got is None:
+                return False
+            mesh, idles = got
+            try:
+                comp.set_skeletal_mesh_asset(mesh)
+            except Exception:
+                comp.set_skeletal_mesh(mesh)
+            comp.set_editor_property("override_materials", [])
+            comp.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+            clips = {"idle": idles[0][0] if idles else None, "walk": walk_clip(label),
+                     "run": walk_clip(label, "/Run")}
+            have = _PAWN[key] = (label, None, clips)
+        v = pawn.get_velocity()
+        want, rate = gait((v.x * v.x + v.y * v.y) ** 0.5)
+        clip = have[2].get(want) or have[2].get("walk") or have[2].get("idle")
+        if clip is None:
+            return True
+        if have[1] != want:
+            comp.play_animation(clip, True)
+            _PAWN[key] = (label, want, have[2])
+        comp.set_play_rate(rate)
+        return True
+    except Exception as exc:
+        unreal.log_warning("[ECHO] player avatar %s: %s" % (label, exc))
+        return False
+
+
+def forget_pawns():
+    _PAWN.clear()
 
 
 def pick(label, female, rng):

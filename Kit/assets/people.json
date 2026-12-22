@@ -16,6 +16,7 @@
     "Male_Adult_08":      {"path": "Assets/Avatars/Adults/Male_Adult_08",           "female": false, "roles": ["C1_Robber2"]}
   },
   "walks": {"dir": "Assets/Animations/all_animations_max_motextr_xy", "male": "m_walk_neutral_01", "female": "f_walk_neutral_01"},
+  "runs": {"dir": "Assets/Animations/all_animations_max_motextr_xy", "male": "m_run_neutral_01", "female": "f_run_neutral_01"},
   "animations": {
     "dir": "Assets/Animations/all_animations_max_motextr_static",
     "male":   ["m_idle_neutral_01", "m_idle_neutral_02", "m_gestic_talk_neutral_01"],

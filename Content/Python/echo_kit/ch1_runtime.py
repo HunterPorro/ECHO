@@ -171,6 +171,11 @@ def _dress_pawn(pawn):
     """In play, Isabella is the template character re-dressed: Quinn, the red gown."""
     if not getattr(S, "CH1_ISABELLA_MESH", True):
         return
+    from . import people_real as PR                  # here, not at the top: it pulls in the asset modules
+    PR.forget_pawns()
+    STATE["cast"] = ("Isabella", True)
+    if PR.drive_pawn(pawn, "Isabella", True):
+        return
     try:
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         mesh = None
@@ -411,6 +416,10 @@ def homecoming_line(t):
 
 
 def _dress_rivers(pawn):
+    from . import people_real as PR
+    STATE["cast"] = ("C1_Rivers", False)
+    if PR.drive_pawn(pawn, "C1_Rivers", False):
+        return
     try:
         comp = pawn.get_component_by_class(unreal.SkeletalMeshComponent)
         for p in getattr(S, "MANNY_MESH_PATHS", []):
@@ -551,6 +560,9 @@ def _tick(dt):
     if pawn is None:
         return
     dt = max(0.0, min(float(dt), 0.1))
+    if STATE.get("cast"):
+        from . import people_real as PR
+        PR.drive_pawn(pawn, *STATE["cast"])
     _storm(w, dt)
     if STATE.get("end_t0") is not None:
         _tick_end(w)
