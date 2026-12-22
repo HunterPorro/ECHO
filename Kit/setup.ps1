@@ -236,6 +236,8 @@ if (-not $SkipTemplate) {
             if (Copy-Pack $src (Join-Path $content $m)) { Say "copied shared pack $m ($detail)"; break }
         }
     }
+    # Epic's concept car (engine template content) stands in as the Echo until you drop in your own
+    if (Copy-Pack (Join-Path $UE "Templates\TemplateResources\Standard\ConceptCar\Content") (Join-Path $content "ConceptCar")) { Say "copied the concept car" }
     # wire the game mode path into DefaultEngine.ini wherever the template put it
     $gm = Get-ChildItem -Path $content -Recurse -Filter "BP_ThirdPersonGameMode.uasset" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($gm) {
@@ -317,6 +319,8 @@ if ($FetchAssets) {
     # clothed, rigged humans (Microsoft Rocketbox, MIT) in place of the mannequins: about 850 MB
     & $py -I (Join-Path $KitDir "tools\fetch_people.py") --project $ProjectDir
     if ($LASTEXITCODE -ne 0) { Say "cast download failed (exit $LASTEXITCODE) - the levels keep the mannequins" "Yellow" }
+    & $py -I (Join-Path $KitDir "tools\fetch_flora.py") --project $ProjectDir
+    if ($LASTEXITCODE -ne 0) { Say "plant download failed (exit $LASTEXITCODE) - the levels keep the primitive foliage" "Yellow" }
     if (-not $PSBoundParameters.ContainsKey("Stages")) { $Stages = $(if ($fresh) { "all,real" } else { "real" }) }
 }
 

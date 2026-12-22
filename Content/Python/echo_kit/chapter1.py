@@ -27,6 +27,7 @@ import unreal
 from . import ch1_beats as CB
 from . import ch1_materials as CM
 from . import gala as G
+from . import flora as FLORA
 from . import riverside as RV
 from . import settings as S
 from .util import (LC, V, V4, attach, box_from_min_max, clear_generated_actors, component, editor_world,
@@ -321,10 +322,16 @@ def build_grounds():
     # dark tree masses framing the drive (silhouettes against the storm)
     for (x, y, s) in ((-1900, -400, 1.0), (-2300, 300, 1.3), (1900, -500, 1.1), (2250, 500, 1.4), (-2100, 1500, 1.2),
                       (2200, 1700, 1.0), (-3200, -1900, 1.5), (3100, -1800, 1.3)):
+        crown = [(x + _rng.uniform(-90, 90) * s, y + _rng.uniform(-90, 90) * s, (520 + j * 160) * s) for j in range(3)]
+        if FLORA.place("tree", (x, y, 0.0), 900.0 * s, yaw=(x * 7.0 + y) % 360.0, folder=F0 + "/Planting"):
+            trunk = spawn_mesh("cylinder", (x, y, 120.0), (0.3 * s, 0.3 * s, 2.4), mat("MIC1_Wood_Deck"),
+                               folder=F0 + "/Planting", collision=True)          # invisible: the walkable blocker
+            trunk.set_actor_hidden_in_game(True)
+            reg((x - 15 * s, y - 15 * s, 0), (x + 15 * s, y + 15 * s, 240), "Tree", "solid")
+            continue
         cyl((x, y, 0), 45 * s, 520 * s, "MIC1_Wood_Deck", collision=True)
-        for j in range(3):
-            ball((x + _rng.uniform(-90, 90) * s, y + _rng.uniform(-90, 90) * s, (520 + j * 160) * s),
-                 (420 * s, 420 * s, 360 * s), "MIC1_Leaf")
+        for c in crown:
+            ball(c, (420 * s, 420 * s, 360 * s), "MIC1_Leaf")
     # bollards along the forecourt (warm breadcrumbs to the door)
     for i, x in enumerate((-1200, -700, 700, 1200)):
         cyl((x, -300, 0), 22, 80, "MIC1_Steel_Black", collision=True)
@@ -454,6 +461,9 @@ def build_interior():
     deco((HX1 - WT - 4, 300, f + 120), (HX1 - WT, 600, f + 280), "MIC1_Art_Canvas", shadows=False)  # (kitchen side)
     deco((-380, 1050, f + 120), (-376, 1350, f + 270), "MIC1_Art_Canvas", shadows=False)
     for i, (px, py) in enumerate(((1100, 1500), (-330, 760))):
+        if FLORA.place("potted", (px, py, f), 150.0, yaw=i * 140.0, folder=F0 + "/Planting"):
+            reg((px - 25, py - 25, f), (px + 25, py + 25, f + 45), "Planter", "solid")
+            continue
         cyl((px, py, f), 50, 45, "MIC1_Ceramic_White", collision=True)
         ball((px, py, f + 95), (90, 90, 110), "MIC1_Leaf")
     # ---------------- west wing: hall nightlight, the bedroom (bed, nightstands, the safe), the study
@@ -513,7 +523,7 @@ def build_limo():
         part("cube", (-331, wy, 86), (4, 34, 12), "MIC1_E_Taillight")
         hl = light("spot", "Limo_Headlight_%d" % (0 if wy > 0 else 1), (cx + 340, cy + wy, 82),
                    S.CH1_HEADLIGHT_CD, target=(cx + 2400, cy + wy * 3, 0), kelvin_temp=6000, inner=12, outer=28,
-                   radius=4000, volumetric=1.2, folder=F)
+                   radius=4000, volumetric=0.15, folder=F)
         if hl is not None and root is not None:
             _movable(hl)
             attach(hl, root)
@@ -521,6 +531,13 @@ def build_limo():
     if tail is not None and root is not None:
         _movable(tail)
         attach(tail, root)
+    # soft film lights that travel with the car, so its bodywork reads between the streetlamps
+    for name, off, cd, k in (("Limo_Key", (150, -420, 300), 450.0, 6500), ("Limo_Rim", (-420, 330, 260), 600.0, 3200)):
+        fill = light("point", name, (cx + off[0], cy + off[1], off[2]), cd, kelvin_temp=k, radius=1100, volumetric=0.0,
+                     source_radius=60.0, folder=F)
+        if fill is not None and root is not None:
+            _movable(fill)
+            attach(fill, root)
     ACTORS["limo"] = (cx, cy, yaw)
 
 
@@ -561,10 +578,9 @@ def build_shore_drive():
         cyl((x, 1840, 0), 18, 720, "MIC1_Steel_Black")
         deco((x - 10, 1840, 700), (x + 10, 1990, 712), "MIC1_Steel_Black")
         deco((x - 22, 1960, 690), (x + 22, 2000, 702), "MIC1_E_Bollard", shadows=False)
-        if i % 2 == 0:
-            light("point", "Shore_Lamp_%02d" % n, (x, 1980, 660), S.CH1_SHORE_LAMP_CD, kelvin_temp=2100,
-                  radius=1700, volumetric=0.5, folder=F0 + "/Shore")
-            n += 1
+        light("point", "Shore_Lamp_%02d" % n, (x, 1980, 660), S.CH1_SHORE_LAMP_CD, kelvin_temp=2100,
+              radius=1700, volumetric=0.3, folder=F0 + "/Shore")
+        n += 1
     # the neighbours: low modern villas behind walls, a few windows lit, trees between
     for k, x in enumerate(range(-25500, -5000, 3700)):
         x = x + rng.uniform(-500, 500)
@@ -582,10 +598,15 @@ def build_shore_drive():
             deco((gx - 14, 1530, 205), (gx + 14, 1542, 225), "MIC1_E_Sconce", shadows=False)
         for (tx, ty) in ((x - w / 2 - 700, 1200), (x + w / 2 + 650, 1050)):
             sc = rng.uniform(0.8, 1.25)
+            crown = [(tx + rng.uniform(-80, 80) * sc, ty + rng.uniform(-80, 80) * sc, (480 + j * 150) * sc)
+                     for j in range(3)]
+            if FLORA.place("tree", (tx, ty, 0.0), 820.0 * sc, yaw=sc * 997.0 % 360.0, folder=F0 + "/Shore"):
+                DRESS.append(((tx - 130 * sc, ty - 130 * sc, 420 * sc), (tx + 130 * sc, ty + 130 * sc, 760 * sc),
+                              "MIC1_Leaf"))
+                continue
             cyl((tx, ty, 0), 40 * sc, 480 * sc, "MIC1_Wood_Deck")
-            for j in range(3):
-                ball((tx + rng.uniform(-80, 80) * sc, ty + rng.uniform(-80, 80) * sc, (480 + j * 150) * sc),
-                     (380 * sc, 380 * sc, 320 * sc), "MIC1_Leaf")
+            for c in crown:
+                ball(c, (380 * sc, 380 * sc, 320 * sc), "MIC1_Leaf")
     ACTORS["shore_lamps"] = n
 
 

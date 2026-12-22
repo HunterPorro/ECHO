@@ -111,9 +111,9 @@ def build_arrival():
           [(-500, 2450, fl + 120), (-250, 2380, fl + 140), (0, 2300, fl + 165)],
           [(200, 900, fl + 140), (300, 900, fl + 150), (400, 950, fl + 150)], (28.0, 32.0), 2.8, ease=0.6)
     _shot(seq, cut, "CAM_C1_S3_Foyer", sh["foyer"],
-          [(120, 80, fl + 150), (80, 140, fl + 152), (50, 190, fl + 154)],
+          [(30, 90, fl + 150), (24, 140, fl + 152), (20, 190, fl + 154)],
           [(0, 420, fl + 150), (0, 420, fl + 152), (0, 420, fl + 154)], (75.0, 85.0), 1.8, ease=0.7,
-          focus=[(sh["foyer"][0], 360.0), (sh["foyer"][1], 240.0)], ev=S.CH1_LOOK["cam_ev"] + 0.6)
+          focus=[(sh["foyer"][0], 360.0), (sh["foyer"][1], 240.0)], ev=S.CH1_LOOK["cam_ev"] + 2.0)
     _lightning(seq, end)
     save_asset(seq)
     lsa = spawn(unreal.LevelSequenceActor, (0, 0, 260), (0, 0, 0), "LSA_Ch1_Arrival", "Ch1/Cinematics")
@@ -158,7 +158,7 @@ def _follow(seq, cut, label, frames, loc_fn, tgt_fn, focal, fstop, every=2, focu
     sec = cut.add_section()
     sec.set_range(int(s0), int(s1))
     sec.set_camera_binding_id(SQ._binding_id(seq, b))
-    _camera_grade(cam, S.CH1_LOOK["cam_ev"])
+    _camera_grade(cam, S.CH1_LOOK["ride_ev"])
     C._tags(cam, ["C1", "C1.Camera", "C1.RideCamera"])
     INFO["ride_cameras"] += 1
     return cam

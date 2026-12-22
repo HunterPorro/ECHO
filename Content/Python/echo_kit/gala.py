@@ -59,10 +59,15 @@ def _auto_car_mesh():
     Returns (path, scale) or ("", 1.0)."""
     folder = _cfg("ECHO_CAR_FOLDER", "/Game/ECHO/Imported/EchoCar")
     try:
-        if not unreal.EditorAssetLibrary.does_directory_exist(folder):
-            return "", 1.0
         best, best_size, best_len = "", -1, 0.0
-        for p in unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False) or []:
+        found = []
+        if unreal.EditorAssetLibrary.does_directory_exist(folder):
+            found = list(unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False) or [])
+        if not found:   # nothing of your own: Epic's concept car, copied from the engine by setup.ps1
+            stock = _cfg("ECHO_CAR_STOCK", "/Game/ConceptCar/Car/SM_AutomotiveTP_Car")
+            if unreal.EditorAssetLibrary.does_asset_exist(stock):
+                found, folder = [stock], stock
+        for p in found:
             p = str(p).split(".")[0]
             a = unreal.EditorAssetLibrary.load_asset(p)
             cls = ""
@@ -824,6 +829,7 @@ def build_car():
         body = _spawn_asset_mesh(car_path, origin, yaw + S.ECHO_CAR_MESH_YAW_OFFSET, car_scale,
                                  "Echo_Car", F + "/Car")
         if body is not None:
+            _paint_car(body, M.get("MI_CarPaint_Pearl"))
             attach(body, table)
             _finish_car(table, body, cx, cy, h, yaw)
             return
@@ -869,6 +875,20 @@ def build_car():
     part("sphere", (-14, 0, 54), (492, 190, 2.5), M.get("MI_E_CarTail"), "Echo_Taillight_Deck", shadows=False)
     part("sphere", (-4, 0, 40), (492, 188, 2.0), M.get("MI_E_CarTail"), "Echo_Taillight_Bar", shadows=False)
     _finish_car(table, body, cx, cy, h, yaw)
+
+
+def _paint_car(actor, paint):
+    """Swap our paint onto any slot whose stock material is car paint (the concept car ships as grey clay)."""
+    if paint is None:
+        return
+    try:
+        c = actor.get_component_by_class(unreal.MeshComponent)
+        for i in range(int(c.get_num_materials())):
+            m = c.get_material(i)
+            if m is not None and "carpaint" in m.get_name().lower().replace("_", ""):
+                c.set_material(i, paint)
+    except Exception as exc:
+        warn("car paint: %s" % exc)
 
 
 def _spawn_asset_mesh(path, loc, yaw, scale, label, folder):

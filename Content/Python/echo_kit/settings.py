@@ -515,7 +515,7 @@ CH1_RIDE_SHOTS = {"seawall": (0, 168), "window": (168, 408), "alongside": (408, 
                   "arrival": (696, 864)}
 CH1_PLAY_RIDE = True                            # False (or env ECHO_CH1_SKIP_RIDE=1): Play starts at the limo door
 # --- look: a storm over the lake at night. Exposure is locked (min = max) so lightning reads as a flash.
-CH1_LOOK = {"ev": (5.0, 5.0), "cam_ev": 5.0, "moon_lux": 0.35, "moon_k": 8800.0, "moon_rot": (-38.0, 120.0),
+CH1_LOOK = {"ev": (5.0, 5.0), "cam_ev": 5.0, "ride_ev": 3.6, "moon_lux": 0.35, "moon_k": 8800.0, "moon_rot": (-38.0, 120.0),
             "moon_angle": 1.2, "skylight": 0.55, "fog_density": 0.022, "fog_falloff": 0.35,
             "fog_color": (0.05, 0.06, 0.08), "fog_extinction": 1.6, "white_temp": 4700.0, "saturation": 0.8}
 CH1_SKY_HORIZON = (0.010, 0.012, 0.018)
@@ -525,8 +525,8 @@ CH1_PRACTICAL_CD = 520.0                        # pendants, sconces, the floor l
 CH1_FIRE_CD = 2600.0                            # the fireplace (flickers in PIE via the director)
 CH1_FLASHLIGHT_CD = 9000.0                      # the robbers' torches (shadow-casting spot lights)
 CH1_FLASHLIGHT_SHADOWS = True
-CH1_HEADLIGHT_CD = 30000.0
-CH1_SHORE_LAMP_CD = 900.0                       # Lakeshore Drive streetlights (sodium, 2100 K)
+CH1_HEADLIGHT_CD = 8000.0
+CH1_SHORE_LAMP_CD = 1600.0                      # Lakeshore Drive streetlights (sodium, 2100 K)
 CH1_LIGHTNING_LUX = 18.0                        # directional flash, keyed by the director / sequence
 E_CH1_PRACTICAL = 40.0
 E_CH1_FIRE = 120.0

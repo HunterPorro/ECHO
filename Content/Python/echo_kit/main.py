@@ -114,6 +114,10 @@ def run(stages=None, quit_editor=None):
         with U.step("real people: import the cast"):
             from . import people_real
             people_real.import_all()
+    if want & {"flora", "real"}:
+        with U.step("scanned plants: import"):
+            from . import flora
+            flora.import_all()
 
     if "materials" in want or ("level" in want and not unreal.EditorAssetLibrary.does_asset_exist(
             S.MAT_DIR + "/MI_Floor_BlackMarble")):

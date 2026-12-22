@@ -372,6 +372,18 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets 
 - **What stays yours (needs your Epic / Fab account):** MetaHumans for the cast, a real car for the Echo, and
   optional Megascans upgrades. See ASSETS.md: the kit now picks MetaHumans and a dropped-in car up automatically.
 
+## The cast and the Echo
+
+`-FetchAssets` also downloads ten rigged, clothed humans and their idle clips from
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (**MIT**, about 850 MB, pinned to one commit;
+the licence is saved beside them in `RawAssets/people/`, ship it with anything public). `people.json` says who wears
+which avatar. The `people` stage (part of `real`) imports them, and every level built afterwards casts them in place
+of the mannequins. Not covered yet: the player pawn and Chapter 1's walking robbers are still mannequins, and a
+MetaHuman with a matching name still wins.
+
+The Echo is Epic's concept car, copied from your engine install by `setup.ps1` (not stored in this repo), until you
+drop your own into `Content/ECHO/Imported/EchoCar/`.
+
 ## Path-traced cinematics
 
 `MRQ_Gala_1080p_PathTraced`, `MRQ_Ripple_1080p_PathTraced` and `MRQ_Trial1_1080p_PathTraced` render with
