@@ -33,6 +33,69 @@ def _cfg(name, default):
     return getattr(S, name, default)
 
 
+# =========================================================================== cast: MetaHumans
+def auto_cast_blueprint(label):
+    """MetaHuman Blueprint for a story character if one exists where MetaHuman Creator's Assemble
+    puts it (/Game/MetaHumans/<Name>/BP_<Name>), so a new MetaHuman needs no settings edit.
+    settings.CAST_BLUEPRINTS still wins; CAST_ALIASES maps level labels to character names."""
+    key = _cfg("CAST_ALIASES", {}).get(label or "")
+    if not key:
+        return ""
+    for pat in _cfg("METAHUMAN_PATHS", ["/Game/MetaHumans/{name}/BP_{name}"]):
+        path = pat.format(name=key)
+        try:
+            if unreal.EditorAssetLibrary.does_asset_exist(path):
+                log("cast %s -> MetaHuman %s" % (label, path))
+                return path
+        except Exception:
+            continue
+    return ""
+
+
+def _auto_car_mesh():
+    """A car dropped into /Game/ECHO/Imported/EchoCar (Fab, Sketchfab, your own) becomes the Echo
+    without a settings edit: the largest StaticMesh or SkeletalMesh / Blueprint in that folder,
+    scaled so its long side is ECHO_CAR_LENGTH cm (whatever units it was exported in).
+    Returns (path, scale) or ("", 1.0)."""
+    folder = _cfg("ECHO_CAR_FOLDER", "/Game/ECHO/Imported/EchoCar")
+    try:
+        best, best_size, best_len = "", -1, 0.0
+        found = []
+        if unreal.EditorAssetLibrary.does_directory_exist(folder):
+            found = list(unreal.EditorAssetLibrary.list_assets(folder, recursive=True, include_folder=False) or [])
+        if not found:   # nothing of your own: Epic's concept car, copied from the engine by setup.ps1
+            stock = _cfg("ECHO_CAR_STOCK", "/Game/ConceptCar/Car/SM_AutomotiveTP_Car")
+            if unreal.EditorAssetLibrary.does_asset_exist(stock):
+                found, folder = [stock], stock
+        for p in found:
+            p = str(p).split(".")[0]
+            a = unreal.EditorAssetLibrary.load_asset(p)
+            cls = ""
+            try:
+                cls = str(a.get_class().get_name())
+            except Exception:
+                pass
+            if cls not in ("StaticMesh", "SkeletalMesh", "Blueprint"):
+                continue
+            size, length = 0.0, 0.0
+            try:
+                ext = a.get_bounds().get_editor_property("box_extent")
+                size, length = ext.x * ext.y * ext.z, 2.0 * max(ext.x, ext.y)
+            except Exception:
+                size = 1.0 if cls == "Blueprint" else 0.0
+            if size > best_size:
+                best, best_size, best_len = p, size, length
+        if not best:
+            return "", 1.0
+        want = float(_cfg("ECHO_CAR_LENGTH", 500.0))
+        scale = want / best_len if best_len > 1.0 else S.ECHO_CAR_MESH_SCALE
+        log("Echo car: using %s (from %s), scale %.3f" % (best, folder, scale))
+        return best, scale
+    except Exception as exc:
+        warn("car folder scan: %s" % exc)
+        return "", 1.0
+
+
 # =========================================================================== level
 def open_or_create_level():
     path = S.MAP_PATH
@@ -290,8 +353,9 @@ def build_exterior():
     _ism("cube", ropes, M.get("MI_VelvetRope"), "Velvet_Ropes", F + "/Carpet")
     # entrance canopy with a warm underside strip and a name plate
     box_from_min_max((-700, -900, 470), (0, 900, 500), M.get("MI_DarkMetal"), label="Canopy", folder=F)
-    box_from_min_max((-690, -880, 462), (-10, 880, 470), M.get("MI_E_Warm"), label="Canopy_Glow",
-                     folder=F, shadows=False, collision=False)
+    for i, gx in enumerate((-640, -350, -60)):          # three slim coves, not one white slab
+        box_from_min_max((gx - 9, -860, 468), (gx + 9, 860, 470), M.get("MI_E_Warm"), label="Canopy_Glow_%d" % i,
+                         folder=F, shadows=False, collision=False)
     _text("RIVERS INDUSTRIES  \u00b7  THE UNVEILING", (-705, 0, 485), 34, unreal.Color(r=255, g=226, b=180, a=255),
           folder=F)
     # street lamps (sodium) - shadowless: the cinematic stays inside, budget goes to the stage
@@ -456,20 +520,22 @@ def build_balconies():
 def build_chandeliers():
     F = "Hall/Chandeliers"
     crystals = []
+    from . import dressing as DR                     # here, not at the top: it pulls in the asset modules
     for n, cx in enumerate((1500.0, 2900.0, 4100.0)):
         cz = S.HALL_H - 420.0
         cylinder((cx, 0, cz + 110), 3, 300, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
-        cylinder((cx, 0, cz + 60), 260, 12, M.get("MI_Gold"), label="Chandelier_%d_Ring" % n, folder=F,
-                 shadows=False, collision=False)
-        cylinder((cx, 0, cz - 20), 170, 10, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
-        sphere((cx, 0, cz + 40), 70, M.get("MI_E_Crystal"), folder=F, shadows=False, collision=False)
-        for ring, (radius, count, z, size) in enumerate(((130.0, 18, cz + 30, 16.0), (85.0, 12, cz - 45, 13.0),
-                                                         (40.0, 6, cz - 110, 11.0))):
-            for k in range(count):
-                a = 2 * math.pi * k / count
-                px, py = cx + radius * math.cos(a), radius * math.sin(a)
-                crystals.append(((px, py, z), (size, size, size * 1.6)))
-                crystals.append(((px, py, z - size * 1.6), (size * 0.5, size * 0.5, size * 0.9)))
+        if not DR.place("chandelier", (cx, 0, cz - 90), 300.0, folder=F):  # else the scanned crystal piece
+            cylinder((cx, 0, cz + 60), 260, 12, M.get("MI_Gold"), label="Chandelier_%d_Ring" % n, folder=F,
+                     shadows=False, collision=False)
+            cylinder((cx, 0, cz - 20), 170, 10, M.get("MI_Gold"), folder=F, shadows=False, collision=False)
+            sphere((cx, 0, cz + 40), 70, M.get("MI_E_Crystal"), folder=F, shadows=False, collision=False)
+            for ring, (radius, count, z, size) in enumerate(((130.0, 18, cz + 30, 16.0), (85.0, 12, cz - 45, 13.0),
+                                                             (40.0, 6, cz - 110, 11.0))):
+                for k in range(count):
+                    a = 2 * math.pi * k / count
+                    px, py = cx + radius * math.cos(a), radius * math.sin(a)
+                    crystals.append(((px, py, z), (size, size, size * 1.6)))
+                    crystals.append(((px, py, z - size * 1.6), (size * 0.5, size * 0.5, size * 0.9)))
         point("Chandelier_%d_Light" % n, (cx, 0, cz - 10), S.CHANDELIER_CD, kelvin_temp=2700, radius=3200,
               shadows=(n == 1), volumetric=1.2, source_radius=60, folder="Lights/Chandeliers")
     # a nearer drop of crystals for CAM_01 (camera flies y>=300, this hangs at y=160 so it stays in the
@@ -761,10 +827,12 @@ def build_car():
         CAR_PARTS.append(a)
         return a
 
-    if S.ECHO_CAR_MESH and unreal.EditorAssetLibrary.does_asset_exist(S.ECHO_CAR_MESH):
-        body = _spawn_asset_mesh(S.ECHO_CAR_MESH, origin, yaw + S.ECHO_CAR_MESH_YAW_OFFSET, S.ECHO_CAR_MESH_SCALE,
+    car_path, car_scale = (S.ECHO_CAR_MESH, S.ECHO_CAR_MESH_SCALE) if S.ECHO_CAR_MESH else _auto_car_mesh()
+    if car_path and unreal.EditorAssetLibrary.does_asset_exist(car_path):
+        body = _spawn_asset_mesh(car_path, origin, yaw + S.ECHO_CAR_MESH_YAW_OFFSET, car_scale,
                                  "Echo_Car", F + "/Car")
         if body is not None:
+            _paint_car(body, M.get("MI_CarPaint_Pearl"))
             attach(body, table)
             _finish_car(table, body, cx, cy, h, yaw)
             return
@@ -810,6 +878,26 @@ def build_car():
     part("sphere", (-14, 0, 54), (492, 190, 2.5), M.get("MI_E_CarTail"), "Echo_Taillight_Deck", shadows=False)
     part("sphere", (-4, 0, 40), (492, 188, 2.0), M.get("MI_E_CarTail"), "Echo_Taillight_Bar", shadows=False)
     _finish_car(table, body, cx, cy, h, yaw)
+
+
+def _paint_car(actor, paint):
+    """Put ECHO's own materials on every slot of the stock concept car, matched by the stock material's name
+    (its template materials rendered as the grey default in game)."""
+    ours = {"carpaint": paint, "glass": M.get("MI_CarGlass_Dark"), "metal": M.get("MI_Chrome"),
+            "tirerubber": M.get("MI_Tire")}
+    try:
+        c = actor.get_component_by_class(unreal.MeshComponent)
+        for i in range(int(c.get_num_materials())):
+            m = c.get_material(i)
+            if m is None:
+                continue
+            name = m.get_name().lower().replace("_", "")
+            for key, mine in ours.items():
+                if key in name and mine is not None:
+                    c.set_material(i, mine)
+                    break
+    except Exception as exc:
+        warn("car paint: %s" % exc)
 
 
 def _spawn_asset_mesh(path, loc, yaw, scale, label, folder):
@@ -1006,7 +1094,7 @@ class People:
                 paths.append(p.split(".")[0])
         paths += [p.split(".")[0] for p in U.find_assets_matching("Idle", "/Game", exclude=_ANIM_EXCLUDE, limit=12)]
         for p in paths:
-            if p in seen:
+            if p in seen or p.startswith("/Game/ECHO/People/"):   # the cast's clips are on their own skeletons
                 continue
             seen.add(p)
             a = U.load(p)
@@ -1040,7 +1128,7 @@ class People:
 
     def place(self, loc, face_yaw, female=False, outfit="MI_Fabric_Tux", label=None, folder="Crowd",
               secondary=None, play_rate=None, skin=None, inspect=False):
-        bp = S.CAST_BLUEPRINTS.get(label or "", "")
+        bp = S.CAST_BLUEPRINTS.get(label or "", "") or auto_cast_blueprint(label)
         if bp:
             try:
                 cls = unreal.EditorAssetLibrary.load_blueprint_class(bp)
@@ -1048,6 +1136,9 @@ class People:
                     return spawn(cls, loc, (0, face_yaw + S.CAST_BLUEPRINT_YAW_OFFSET, 0), label, folder)
             except Exception as exc:
                 warn("cast blueprint %s for %s failed (%s) - using a mannequin" % (bp, label, exc))
+        real = self._real(loc, face_yaw, female, label, folder, play_rate)
+        if real is not None:
+            return real
         mesh = (self.quinn if female else self.manny) or self.manny or self.quinn
         if mesh is None:
             return self._capsule(loc, outfit, label, folder)
@@ -1095,6 +1186,36 @@ class People:
                 warn("idle anim: %s" % exc)
         set_prop(c, "cast_shadow", True, quiet=True)
         return a
+
+    def _real(self, loc, face_yaw, female, label, folder, play_rate):
+        """A clothed Rocketbox human with their own materials and idle, when one is imported."""
+        try:
+            from . import people_real
+            got = people_real.pick(label, female, _rng)
+            if got is None:
+                return None
+            mesh, anims = got
+            a = spawn(unreal.SkeletalMeshActor, loc, (0, face_yaw - 90.0, 0), label, folder)
+            c = a.skeletal_mesh_component
+            try:
+                c.set_skeletal_mesh_asset(mesh)
+            except Exception:
+                set_prop(c, ["skeletal_mesh_asset", "skeletal_mesh"], mesh)
+            if anims:
+                anim, length = anims[_rng.randrange(len(anims))]
+                c.set_animation_mode(unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+                data = unreal.SingleAnimationPlayData()
+                data.set_editor_property("anim_to_play", anim)
+                data.set_editor_property("saved_looping", True)
+                data.set_editor_property("saved_playing", True)
+                data.set_editor_property("saved_position", _rng.uniform(0.0, max(0.1, length - 0.05)))
+                data.set_editor_property("saved_play_rate", play_rate or _rng.uniform(0.85, 1.1))
+                c.set_editor_property("animation_data", data)
+            set_prop(c, "cast_shadow", True, quiet=True)
+            return a
+        except Exception as exc:
+            warn("real person %s: %s - using a mannequin" % (label, exc))
+            return None
 
     @staticmethod
     def _capsule(loc, outfit, label, folder):
@@ -1210,6 +1331,12 @@ def build_crowd():
         outfit, sec = _guest_look(female)
         face = math.degrees(math.atan2(stage_target[1] - gy, stage_target[0] - gx)) + _rng.uniform(-10, 10)
         people.place((gx, gy, 0), face, female, outfit, "Guest_Aisle_%d" % i, "Crowd/Guests", secondary=sec)
+    # the guests you can stop and talk to (prologue_beats.SIDE_TALKS), standing clear of the tables
+    from . import prologue_beats as PB
+    for t in PB.SIDE_TALKS:
+        outfit, sec = ("MI_Gown_Emerald", "MI_Gown_Emerald") if t["female"] else ("MI_Fabric_Navy", "MI_Fabric_Satin")
+        people.place((t["pos"][0], t["pos"][1], 0), t["face"], t["female"], outfit, "Guest_Talk_" + t["id"],
+                     "Cast", secondary=sec)
     # v5: a close left-shoulder silhouette for CAM_06 (camera sits at ~2720, -340, 175, looking stage-ward)
     face_fg = math.degrees(math.atan2(stage_target[1] - (-490.0), stage_target[0] - 2840.0))
     people.place((2840, -490, 0), face_fg, True, "MI_Gown_Black", "Guest_FG_Shoulder", "Crowd/Guests",
@@ -1272,9 +1399,25 @@ def build_focus_marks():
 
 
 # =========================================================================== gameplay
+def _tag(actor, tags):
+    try:
+        t = list(actor.get_editor_property("tags") or [])
+        t += [unreal.Name(x) for x in tags]
+        actor.set_editor_property("tags", t)
+    except Exception as exc:
+        warn("tags on %s: %s" % (actor, exc))
+
+
 def build_gameplay():
     ps = spawn(unreal.PlayerStart, (-2200, 0, 120), (0, 0, 0), "PlayerStart_RedCarpet", "Gameplay")
     ACTORS["player_start"] = ps
+    # the Prologue director (prologue_runtime.py) finds the cast by tag: you play Rivers, so the cast Rivers
+    # is hidden in play until the reveal; the assistant walks you in; Isabella leaves after the reveal
+    for key, tag in (("rivers", "P.Rivers"), ("assistant", "P.Assistant"), ("isabella", "P.Isabella")):
+        if ACTORS.get(key) is not None:
+            _tag(ACTORS[key], ["P", tag])
+        else:
+            warn("prologue: no %s actor to tag" % key)
     gm_path = find_asset_by_name("BP_ThirdPersonGameMode")
     gm_class = None
     if gm_path:

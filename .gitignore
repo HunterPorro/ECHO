@@ -18,3 +18,6 @@ Plugins/*/Intermediate/
 __pycache__/
 *.pyc
 *.mp4
+
+# downloaded CC0 scans (Kit/tools/fetch_assets.py) - re-fetchable, keep out of git
+RawAssets/

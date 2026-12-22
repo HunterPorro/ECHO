@@ -21,15 +21,26 @@ Once `setup.ps1` finishes:
 
 ## Run it
 
-Copy the whole `unreal-kit` folder to the laptop (for example `C:\ECHO-kit`), then in PowerShell:
+Clone the repo (or copy it) to the laptop, then in PowerShell from the repo's `Kit` folder:
 
 ```powershell
-cd C:\ECHO-kit
+cd C:\ECHO\Kit                                                              # wherever you cloned HunterPorro/ECHO
 powershell -ExecutionPolicy Bypass -File .\setup.ps1                       # create + build (first run: 30-90 min of shader compiling)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real   # real-world scans (see below)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render    # render the Draft cinematic (1080p PNG [+ MP4])
-powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset Final   # final quality (slow on the iGPU)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset Final        # final quality (slow on the iGPU)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Render -Preset PathTraced   # path-traced, hyper-real (slowest)
 powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Open      # open the editor on the gala
 ```
+
+After every build, setup.ps1 prints a **doctor** report (also `Saved\ECHO_doctor.txt`): what this machine and
+project still need, failures first, each with its fix. It checks the engine version, the plugins and every engine
+call the chapter directors use, the Third Person template, which levels are built, the scans and sounds, the
+MetaHumans, ray tracing and free disk. Run it on its own with `setup.ps1 -Doctor`. If the first build stops
+short, send that report and `Saved\Logs\ECHO_build.log`.
+
+The repo root *is* the Unreal project (`ECHO.uproject`). setup.ps1 copies just `ECHO.uproject`, `Config` and
+`Content` to `-ProjectDir` (default `C:\UnrealProjects\ECHO`); pass `-ProjectDir` = the repo root to build in place.
 
 | Flag | Meaning |
 |---|---|
@@ -42,6 +53,9 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipBuild -Open      # ope
 | `-Force` | Recopies the kit over an existing project. Content assets are kept. |
 | `-SkipTemplate`, `-SkipEditorScalability` | Skip those steps. |
 | `-TimeoutMinutes` | Default 240. |
+| `-FetchAssets` | Download the CC0 scans (surfaces, props, HDRI skies, ambience) into `<ProjectDir>\RawAssets` first. With no `-Stages`, it then runs `real` (or `all,real` on a fresh project). |
+| `-AssetResolution 1k\|2k\|4k` | Texture size for `-FetchAssets` (default 2k; hero surfaces like the gala marble and Riverside brick get 4k). |
+| `-Preset PathTraced` | Path-traced Movie Render Queue preset (hardware ray tracing, 128 samples per pixel + denoiser). |
 
 These are what the headless step actually runs:
 
@@ -68,21 +82,51 @@ All numbers live in `Content/Python/echo_kit/settings.py`: light levels in cande
 ## Files
 
 ```text
-unreal-kit/
-  README.md                this file
-  ASSETS.md                free upgrades: Megascans/Fab, Automotive Materials, MetaHuman, Mixamo
-  setup.ps1                engine discovery, project + template copy, scalability, headless build, render
-  tools/mock_run.py        offline smoke test of the Python against a fake `unreal` module
-  tools/camera_clearance.py  offline check that the sequence cameras never fly through geometry
-  ECHO/
-    ECHO.uproject          plugins: PythonScriptPlugin, EditorScriptingUtilities, SequencerScripting,
-                           MovieRenderPipeline, Niagara, ChaosVehiclesPlugin, EnhancedInput, ModelingToolsEditorMode
-    Config/DefaultEngine.ini   Lumen, VSM, DX12 SM6, [SystemSettingsEditor] iGPU tuning, startup map
-    Config/DefaultGame.ini, DefaultInput.ini, DefaultEditor.ini
-    Content/Python/echo_build_all.py   entry point for -ExecutePythonScript
-    Content/Python/echo_kit/  settings, util, materials, gala, sequence, render, main
-                              + ripple_materials, riverside, ripple   (Timeline Ripple tech demo)
+ECHO/                         (repo root = the Unreal project)
+  ECHO.uproject               plugins: PythonScriptPlugin, EditorScriptingUtilities, SequencerScripting,
+                              MovieRenderPipeline, Niagara, ChaosVehiclesPlugin, EnhancedInput, ModelingToolsEditorMode
+  Config/DefaultEngine.ini    Lumen, VSM, DX12 SM6, HW ray tracing (path tracer only), iGPU editor tuning
+  Content/Python/echo_build_all.py   entry point for -ExecutePythonScript
+  Content/Python/echo_kit/    settings, util, materials, gala, sequence, render, main
+                              + ripple_materials, riverside, ripple            (Timeline Ripple tech demo)
+                              + trial1_*                                      (Trial 1 vertical slice)
+                              + chapter1, ch1_*                               (Chapter 1, the lake house)
+                              + ch2_funeral, ch2f_*, ch2_garage, ch2_*        (Chapter 2: the funeral, the garage board)
+                              + doctor                                        (first-run checks, after every build)
+                              + real_assets                                   (scanned assets: the AAA pass)
+                              + prologue_beats, prologue_runtime              (the gala, playable)
+  Docs/                       design doc, Trial 1 plan
+  Kit/
+    README.md                 this file
+    ASSETS.md                 what is automatic, and the upgrades that need your Epic/Fab account
+    setup.ps1                 engine discovery, project + template copy, scalability, asset fetch, build, render
+    assets/catalog.json       which scan goes on which material / placeholder (edit freely)
+    tools/fetch_assets.py     downloads the CC0 scans (Poly Haven, ambientCG, Freesound) + lock + credits
+    tools/mock_run.py         offline smoke test of the Python against a fake `unreal` module
+    tools/camera_clearance*.py  offline checks that cameras and the walk never pass through geometry
+    tools/route_check_ch1.py  the same for Chapter 1, plus the robbers' patrols and the hiding places
+    tools/level_maps.py       top-down maps of every level -> Docs/maps/ (needs Pillow)
+    tests/                    python -m unittest discover -s Kit/tests   (fetcher, real assets, Prologue + chapter 1 playthroughs)
 ```
+
+## Play the Prologue (the gala, as Rivers)
+
+The gala is also the game's opening chapter. Open `L_Prologue_Gala` (`setup.ps1 -SkipBuild -Open`) and
+press **Play**. The director in `echo_kit/prologue_runtime.py` runs it; the beats and every line are data in
+`prologue_beats.py`. No build step is needed beyond the usual gala build.
+
+1. **Red carpet:** stop on the photographers' mark.
+2. **Walk and talk:** your assistant walks you in. She waits whenever you fall behind.
+3. **Isabella:** front of the hall, stage left. One choice (press **1** or **2**). She insists you stay either way.
+4. **The speech:** step up to the lectern. Three timed choices (**1** or **2**) move the crowd.
+5. **The reveal:** the unveiling cinematic from the reveal shot, the orders counter, and Isabella slipping
+   out to the limo. Then Chapter 1 opens (`L_Ch1_LakeHouse`), if you've built it, starting with her ride home.
+
+If a choice isn't answered (or the editor can't read the keys), the default is taken after 9 seconds.
+From the Python console: `import echo_kit.prologue_runtime as D; D.status(); D.pick(1); D.skip()`.
+You play the template character in Rivers' suit; a MetaHuman named **Rivers** (ASSETS.md) replaces the cast
+Rivers you see in the reveal. `P_DIRECTOR_AUTOSTART`, `P_OPEN_CH1` and `P_RIVERS_SUIT` in settings.py turn
+the pieces off. The assistant has no name yet (an open question in the design doc), so the lines call her that.
 
 ## Timeline Ripple tech demo (Riverside, Lakemont)
 
@@ -215,9 +259,144 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
     - a 34 cm / 45 cm-step capsule walk along the critical path;
     - the climb hops.
 
+## Chapter 1 "The Ride Home" (the lake house, playable)
+
+A fourth map: `/Game/ECHO/Maps/L_Ch1_LakeHouse`. It's the design doc's chapter 1 (Isabella, the
+break-in, a scripted loss) as a playable, art-directed blockout: a glass-walled modern house on
+Lakeshore Heights in a thunderstorm, the limo on the drive, the Lakemont skyline across the water.
+`-Stages all` doesn't touch it.
+
+```powershell
+# build (MIC1_* materials + level + LS_Ch1_Arrival + LS_Ch1_Ride + MRQ presets; scans too if you've fetched them)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch1
+# render the arrival cinematic (drive -> lake -> foyer, 17 s with lightning keyed in)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1
+# render the ride home (the limo along Lakeshore Drive, 36 s; -Preset PathTraced for the hero version)
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1Ride
+# open the map and press Play: the director runs the beats
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1
+```
+
+- **Beats** (`ch1_beats.py`, pure data):
+  0. **C00 The Ride Home:** `LS_Ch1_Ride` plays before you take control. The limo comes along Lakeshore Drive by the seawall, the city lit across the lake, past the neighbours' houses, turns in and stops at the door. Subtitles carry the driver and a text from Rivers. Then control is yours at the limo door. `D.skip()` ends it early; `CH1_PLAY_RIDE = False` (or `ECHO_CH1_SKIP_RIDE=1`) starts at the door.
+  1. **C01 Home:** out of the limo, up the steps, inside.
+  2. **C02 Medicine:** take her pills in the kitchen (hold).
+  3. **C03 Glass:** the patio glass shatters on a lightning strike, two robbers come in with torches. Hide.
+  4. **C04 Don't Breathe:** stay hidden while they search the kitchen around you.
+  5. **C05 Along the Wall:** reach the front door, out of their light.
+  6. **C06 The Heel:** Robber 2 grabs her out of the coat closet. Hold to fight back.
+  7. **C07 She Saw Us:** run. The loss is scripted: fade, one shot, the chapter card.
+  8. **C08 Eleven O'Clock:** Chapter 2 opens in the same house. The fade lifts on Rivers at the limo door, the front door open, her shoe beside it. Walking into the foyer fades to black for good; the lines never show her. It ends on the "CHAPTER 2 - RAIN" card and opens the garage (below) if it's built. `CH1_PLAY_HOMECOMING = False` stops at the Chapter 1 card.
+- **Stealth rules** (`ch1_runtime.py`, tuned in settings.py `CH1_*`):
+  - A robber sees you inside his torch cone and range, in his own room or one open to it.
+  - Hiding places: the pantry, behind the island, behind the sofa, the coat closet. Keep still inside one.
+  - Being seen fills suspicion (faster up close) and raises a danger grade. At 100% you restart at the beat's checkpoint.
+  - The storm: lightning every few seconds lights the whole house (they can see you better), thunder follows, the fire flickers.
+- **Hooks.** Triggers are tagged `C1.Trigger`, `C1.Id.<id>`, `C1.Kind.<kind>`, `C1.Beat.<Cxx>`; the torches, patio glass, shards, lightning and grade volumes have their own `C1.*` tags. From the Python console: `import echo_kit.ch1_runtime as D; D.status(); D.skip()`.
+- **Cast.** Isabella is the Third Person template's Quinn in the red gown until a MetaHuman named **Isabella** exists. The robbers become MetaHumans named **Robber1** and **Robber2** (ASSETS.md).
+- **Sound.** With a Freesound key, the fetch adds rain on the windows and the lawn, and the thunder, glass, hit and shot cues. Without one, it's silent.
+- **Offline checks.** `python3 tools/mock_run.py ch1` and `python3 tools/route_check_ch1.py`. The second walks a capsule along the critical path (drive, steps, kitchen, pantry, foyer), walks every robber patrol against the walls and furniture, checks each hiding place has room for her and that no camera sits inside the house. It also drives the
+  ride: all four wheels stay on asphalt, the limo misses the house, steps and bollards and parks where the level
+  builds it, the back-seat camera stays in the car and no other ride camera sits inside the roadside dressing.
+
+## Chapter 2 "Rain" (the funeral, then the garage board)
+
+Chapter 2 is two maps, built together by `-Stages ch2`. Chapter 1's homecoming opens the first.
+
+**The funeral** (`/Game/ECHO/Maps/L_Ch2_Funeral`): Lakeshore Cemetery in the rain, the gravel path between old
+headstones, the grave under a black canopy, mourners under umbrellas, the lake beyond. You're Rivers.
+1. **The rain:** walk from the gate to the grave.
+2. **The eulogy:** at the lectern, three choices (**1** or **2**). It breaks on the script's line,
+   "I let some stupid car unveiling kill my wife," either way.
+3. **The friend:** someone waits under the oak by the path. One choice, then "Three weeks later." and the garage opens.
+The friend is unnamed in the script, so the lines call them "Friend"; their lines and the eulogy choices are new
+(`ch2f_beats.py`). `-Open -Target Ch2` opens the funeral, `-Open -Target Ch2Garage` goes straight to the board.
+
+**The garage** (`/Game/ECHO/Maps/L_Ch2_Garage`): Rivers' garage three weeks later, rain on the roll-up door,
+his car under a work light, the TV on the workbench and the investigation board on the east wall: three CCTV
+stills, the van, the crown tattoo and a map of Riverside, as cards you can read.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch2
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2Garage   # then Play
+```
+
+1. **The board:** walk up to it.
+2. **Links:** three questions, each answered with the card that fits (press **1**, **2** or **3**). A wrong card
+   "doesn't fit" and the question stays. Each right answer pins a red string between two cards.
+3. **The news:** the TV comes on and the CCTV airs, then his algorithm runs the clues and finds one address in
+   Riverside. The chapter ends.
+
+Everything on the board is new for play (the script has the board, the CCTV on the news and the algorithm);
+the clues are data in `ch2_beats.py`, so they're easy to rewrite. From the console: `import echo_kit.ch2_runtime as D; D.pick(1); D.skip()`.
+The level reuses the chapter 1 materials, so the scan pass upgrades it too.
+
+## Level maps (top-down, without Unreal)
+
+`python Kit/tools/level_maps.py` draws every level from above into `Docs/maps/`, from the same Python that builds
+them: walls, floors, furniture and props coloured by material, with the gameplay on top (the critical path, the
+robbers' patrols, hiding places, triggers, the assistant's walk, the limo's route, the board). It needs Pillow
+(`pip install pillow`). The GitHub checks attach a fresh set to every push. These are layouts, not renders: use
+them to review a level before a long editor build. The first set caught Lakeshore Drive running over no ground.
+
+## Real-world assets: the AAA pass
+
+Every surface in the three levels started as a procedural material on engine cubes. The `real` stage replaces
+them with **photoscanned, CC0-licensed** assets, so there is nothing to buy and nothing to credit-check:
+
+| Kind | Source | What it becomes |
+|---|---|---|
+| Surfaces | [Poly Haven](https://polyhaven.com) textures, [ambientCG](https://ambientcg.com) as fallback | Scanned colour, normal, roughness and AO on every wall, street, floor and prop material listed in `assets/catalog.json` (marble, walnut, brick, asphalt, concrete, plaster, rusted steel, fabric, wood ...) |
+| Props | Poly Haven scanned models | Single-primitive placeholders (crates, cardboard boxes, fruit on the bodega stand, bottles, plants, pallets, cinder blocks, trash bags) swapped for the scanned mesh, fitted to the placeholder's size and position, Nanite on |
+| Skies | Poly Haven HDRIs | The gala and Trial 1 sky lights lit by a real night-city HDRI (reflections and ambient) |
+| Sound | [Freesound](https://freesound.org), CC0 only | Looping beds: rain on the gala plaza, the gala crowd, Riverside street, the El, Trial 1 night city and the bodega's fluorescent hum. Plus Trial 1 one-shots the director plays at its beats (lock, creaks, Tyler's shot, gas, ringing, explosion). Needs a free Freesound API key in `FREESOUND_API_KEY`; skipped without it |
+
+```powershell
+$env:FREESOUND_API_KEY = "<your key>"     # optional, for the ambience
+powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real
+```
+
+- **How it fits the look.** `M_ECHO_Scan` projects the scans in world space (triplanar), so the scaled blockout
+  cubes never stretch a texture. Each `MX_*` instance copies the art-directed values of the `MI_*` it replaces
+  (metallic, specular, emissive, roughness) and, where `tint_from_source` is set, keeps the original colour
+  and takes only the scan's detail. Riverside and Trial 1 use `M_ECHO_ScanRipple`, which carries the ripple
+  mask, char, ember and rim, so **the timeline shift still burns through real brick and asphalt**.
+- **Nothing destructive.** The procedural `MI_*` assets stay. Delete `/Game/ECHO/Real` and rebuild a level to
+  go back to greybox. Rebuilding any level re-applies the scans automatically (`REAL_ASSETS_AUTO`).
+- **Tuning.** Edit `assets/catalog.json` (keywords, `pin` an exact Poly Haven id, `tile_cm`, `roughness_scale`,
+  `wetness`, `tint_from_source`) and re-run `-FetchAssets -Stages real`. `python tools/fetch_assets.py --dry-run
+  --project <ProjectDir>` shows what each slot would pick without downloading. Set `REAL_REIMPORT = True` in
+  `settings.py` after re-fetching to replace assets already in the project.
+- **Credits.** The fetcher writes `RawAssets/CREDITS.md` (asset, author, link, licence). Everything is CC0, so
+  credit is a courtesy, but ship that file with anything public.
+- **What stays yours (needs your Epic / Fab account):** MetaHumans for the cast, a real car for the Echo, and
+  optional Megascans upgrades. See ASSETS.md: the kit now picks MetaHumans and a dropped-in car up automatically.
+
+## The cast and the Echo
+
+`-FetchAssets` also downloads ten rigged, clothed humans and their idle clips from
+[Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (**MIT**, about 850 MB, pinned to one commit;
+the licence is saved beside them in `RawAssets/people/`, ship it with anything public). `people.json` says who wears
+which avatar. The `people` stage (part of `real`) imports them, and every level built afterwards casts them in place
+of the mannequins. Not covered yet: the player pawn and Chapter 1's walking robbers are still mannequins, and a
+MetaHuman with a matching name still wins.
+
+The Echo is Epic's concept car, copied from your engine install by `setup.ps1` (not stored in this repo), until you
+drop your own into `Content/ECHO/Imported/EchoCar/`.
+
+## Path-traced cinematics
+
+`MRQ_Gala_1080p_PathTraced`, `MRQ_Ripple_1080p_PathTraced` and `MRQ_Trial1_1080p_PathTraced` render with
+Unreal's hardware path tracer: 8 temporal x 16 spatial = 128 samples per pixel, 8 bounces, emissive lighting
+and the denoiser. That is the physically based, offline-quality frame. `DefaultEngine.ini` now enables
+`r.RayTracing` and `r.PathTracing` for it (the Radeon 880M supports DXR); Lumen stays on software tracing,
+so the editor and game cost the same apart from a longer first shader compile. Expect **minutes per frame**
+on the iGPU: render a still or a short range first (Sequencer playback range) before a whole shot.
+
 ## Known limits (honest)
 
-- **Look:** this is a **look-dev greybox**. The lighting, fog, grade, DOF and camera language are what carry the frame. The hall, car and people are primitives and mannequins until the ASSETS.md upgrades go in.
+- **Look:** without `-FetchAssets` this is a **look-dev greybox**: lighting, fog, grade, DOF and camera carry the frame. The `real` stage puts scanned surfaces, props, skies and sound in. The *shapes* of buildings, furniture and the car are still blockout geometry, and the people are mannequins until you add MetaHumans (ASSETS.md).
+- **Real assets were built blind.** The Unreal side of the `real` stage was written and smoke-tested offline (the fake-`unreal` tests), never inside the editor. First run: read `Saved\Logs\ECHO_build.log` for `scan master` or `real assets` warnings. If a master fails to compile, the levels simply keep their procedural materials.
 - **Speed:** the Radeon 880M gives an editor viewport of roughly 15–30 fps at "High / 75%" in this level. Draft renders take minutes per second of film, and Final renders take a lot longer. Close other apps and plug in the charger.
 - **Ripple in the editor:** without the sequence playing, the MPC defaults (Radius 0, Enable 1) show
   only State A surfaces, but State B *text* and lights stay at their saved transforms and intensities
@@ -225,4 +404,15 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -O
 - **Trial 1:** the director runs in Play-In-Editor only (editor Python). A packaged build needs these
   hooks ported to a Blueprint or C++ GameMode. The tags and trial1_beats.py data are designed for that.
   Tyler's shot and John's gas and candle are text stubs (see trial1-plan.md).
+- **Chapter 1:** the same: a Play-In-Editor director. The ride is a cinematic with subtitles, not yet a
+  passenger seat you can look around from. The robbers walk on fixed patrols (no AI navigation),
+  the grab and the shot are staged with text, a fade and sound, not animation. Isabella and the robbers
+  need MetaHumans and a few Mixamo or Fab animations to look like the game.
 - **Rivers' gestures:** he doesn't point or talk yet. Add the Mixamo clips described in ASSETS.md §5.
+
+## Furniture, plants and the limo
+
+`setup.ps1 -FetchAssets` also downloads scanned furniture and plants (Poly Haven, CC0; list in `Kit/assets/dressing.json`).
+For the limo, download any car you are licensed to use as `.glb` and put it in `<project>/RawAssets/drops/limo/`,
+then rebuild with `-Stages ch1,real`. It is sized automatically; add an empty `flip.txt` there if it drives backwards.
+Credit the author if the licence asks for it. Without one, Epic's concept car stands in.

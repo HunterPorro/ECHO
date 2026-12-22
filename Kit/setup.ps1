@@ -27,6 +27,30 @@
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Trial1
   powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Trial1   (then Play)
   (-Target is inferred as Trial1 when -Stages mentions trial1 and -Target isn't given)
+
+  Chapter 1 'The Ride Home' (L_Ch1_LakeHouse + LS_Ch1_Arrival + LS_Ch1_Ride; never part of 'all'):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch1
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset Draft -Target Ch1Ride   (the limo ride)
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch1   (then Play)
+
+  Chapter 2 'Rain': the funeral, then the garage board (L_Ch2_Funeral, L_Ch2_Garage; playable, no cinematic):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -Stages ch2
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2         (the funeral; then Play)
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Open -Target Ch2Garage   (straight to the board)
+
+  Check this machine and project (engine, plugins, template, levels, scans, MetaHumans, ray tracing, disk):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Doctor        (report also in Saved\ECHO_doctor.txt)
+
+  Real-world scanned assets (CC0 Poly Haven / ambientCG: surfaces, props, HDRI skies):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -FetchAssets -Stages real
+  (downloads into <ProjectDir>\RawAssets, imports, and upgrades every built level; later level
+   rebuilds re-apply them automatically)
+
+  Hyper-real cinematic frames (hardware path tracer, slow on the iGPU):
+  powershell -ExecutionPolicy Bypass -File .\setup.ps1 -SkipTemplate -SkipBuild -Render -Preset PathTraced -Target Trial1
+
+  This repo is itself the Unreal project (ECHO.uproject at its root). Run setup.ps1 from Kit\ and it
+  copies the project from the repo root; pass -ProjectDir <repo root> to build in place instead.
 #>
 [CmdletBinding()]
 param(
@@ -34,8 +58,8 @@ param(
     [string]$EngineDir = "",
     [string]$Stages = "all",
     [switch]$Render,
-    [ValidateSet("Draft", "Final")][string]$Preset = "Draft",
-    [ValidateSet("Gala", "Ripple", "Trial1")][string]$Target = "Gala",
+    [ValidateSet("Draft", "Final", "PathTraced")][string]$Preset = "Draft",
+    [ValidateSet("Gala", "Ripple", "Trial1", "Ch1", "Ch1Ride", "Ch2", "Ch2Garage")][string]$Target = "Gala",
     [switch]$RenderInEditor,
     [switch]$NullRHI,
     [switch]$SkipBuild,
@@ -43,13 +67,37 @@ param(
     [switch]$SkipEditorScalability,
     [switch]$Force,
     [switch]$Open,
+    [switch]$FetchAssets,
+    [switch]$Doctor,
+    [ValidateSet("1k", "2k", "4k")][string]$AssetResolution = "2k",
     [int]$TimeoutMinutes = 240
 )
 
 $ErrorActionPreference = "Stop"
+if ($Doctor) { $Stages = "doctor"; $SkipTemplate = $true }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ripple") { $Target = "Ripple" }
 if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "trial1") { $Target = "Trial1" }
-if ($Target -eq "Trial1") {
+if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ch1") { $Target = "Ch1" }
+if (-not $PSBoundParameters.ContainsKey("Target") -and $Stages -match "ch2") { $Target = "Ch2" }
+if ($Target -eq "Ch2" -or $Target -eq "Ch2Garage") {
+    $TMap = if ($Target -eq "Ch2") { "/Game/ECHO/Maps/L_Ch2_Funeral" } else { "/Game/ECHO/Maps/L_Ch2_Garage" }
+    $TSeqName = ""
+    $TPresetPrefix = ""
+    $TOutSub = ""
+    $TRenderStage = ""
+} elseif ($Target -eq "Ch1Ride") {
+    $TMap = "/Game/ECHO/Maps/L_Ch1_LakeHouse"
+    $TSeqName = "LS_Ch1_Ride"
+    $TPresetPrefix = "MRQ_Ch1Ride_1080p_"
+    $TOutSub = "Ch1_Ride"
+    $TRenderStage = "ch1_render"
+} elseif ($Target -eq "Ch1") {
+    $TMap = "/Game/ECHO/Maps/L_Ch1_LakeHouse"
+    $TSeqName = "LS_Ch1_Arrival"
+    $TPresetPrefix = "MRQ_Ch1_1080p_"
+    $TOutSub = "Ch1_Arrival"
+    $TRenderStage = "ch1_render"
+} elseif ($Target -eq "Trial1") {
     $TMap = "/Game/ECHO/Maps/L_Trial1_Riverside2008"
     $TSeqName = "LS_Trial1_Flythrough"
     $TPresetPrefix = "MRQ_Trial1_1080p_"
@@ -69,7 +117,11 @@ if ($Target -eq "Trial1") {
     $TRenderStage = "render"
 }
 $KitDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+# kit layout: Kit\ECHO\ECHO.uproject; repo layout (GitHub): ECHO.uproject at the repo root beside Kit\
 $KitProject = Join-Path $KitDir "ECHO"
+if (-not (Test-Path (Join-Path $KitProject "ECHO.uproject"))) { $KitProject = Split-Path -Parent $KitDir }
+if (-not (Test-Path (Join-Path $KitProject "ECHO.uproject"))) { Write-Host "[ECHO] ERROR: can't find ECHO.uproject next to the kit" -ForegroundColor Red; exit 1 }
+$InPlace = (Resolve-Path $KitProject).Path.TrimEnd('\') -ieq ([IO.Path]::GetFullPath($ProjectDir)).TrimEnd('\')
 
 function Say($msg, $color = "Cyan") { Write-Host "[ECHO] $msg" -ForegroundColor $color }
 function Fail($msg) { Write-Host "[ECHO] ERROR: $msg" -ForegroundColor Red; exit 1 }
@@ -131,15 +183,26 @@ Say "Unreal Engine $UEVer at $UE" "Green"
 # ------------------------------------------------------------------ 2. create / update the project
 $UProject = Join-Path $ProjectDir "ECHO.uproject"
 $fresh = -not (Test-Path $UProject)
-if ($fresh -or $Force) {
+if ($InPlace) {
+    Say "building in place at $ProjectDir (the repo is the project)"
+} elseif ($fresh -or $Force) {
     Say "creating project at $ProjectDir"
     New-Item -ItemType Directory -Force -Path $ProjectDir | Out-Null
-    Copy-Item -Path (Join-Path $KitProject "*") -Destination $ProjectDir -Recurse -Force
+    # only the Unreal project itself - not the repo's .git, Kit or Docs
+    foreach ($item in @("ECHO.uproject", "Config", "Content")) {
+        $src = Join-Path $KitProject $item
+        if (Test-Path $src) { Copy-Item -Path $src -Destination $ProjectDir -Recurse -Force }
+    }
 } else {
     Say "project exists - refreshing Config and Content/Python from the kit (assets untouched)"
     Copy-Item -Path (Join-Path $KitProject "Config\*") -Destination (Join-Path $ProjectDir "Config") -Recurse -Force
     New-Item -ItemType Directory -Force -Path (Join-Path $ProjectDir "Content\Python") | Out-Null
     Copy-Item -Path (Join-Path $KitProject "Content\Python\*") -Destination (Join-Path $ProjectDir "Content\Python") -Recurse -Force
+}
+# the real-asset catalog travels with the Python so the 'real' stage can map scans onto materials
+$catalog = Join-Path $KitDir "assets\catalog.json"
+if ((Test-Path $catalog) -and -not $InPlace) {
+    Copy-Item $catalog (Join-Path $ProjectDir "Content\Python\echo_kit\real_catalog.json") -Force
 }
 # point the project at the installed engine version (launcher builds use "5.5", "5.6", ...)
 $assoc = "{0}.{1}" -f $UEVer.Major, $UEVer.Minor
@@ -173,6 +236,8 @@ if (-not $SkipTemplate) {
             if (Copy-Pack $src (Join-Path $content $m)) { Say "copied shared pack $m ($detail)"; break }
         }
     }
+    # Epic's concept car (engine template content) stands in as the Echo until you drop in your own
+    if (Copy-Pack (Join-Path $UE "Templates\TemplateResources\Standard\ConceptCar\Content") (Join-Path $content "ConceptCar")) { Say "copied the concept car" }
     # wire the game mode path into DefaultEngine.ini wherever the template put it
     $gm = Get-ChildItem -Path $content -Recurse -Filter "BP_ThirdPersonGameMode.uasset" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($gm) {
@@ -240,6 +305,25 @@ $scriptFwd = $script.Replace('\', '/')
 $common = "-unattended -nosplash -nopause -stdout -FullStdOutLogOutput -NoSound"
 if ($NullRHI) { $common += " -nullrhi" }
 
+# ------------------------------------------------------------------ 5b. download the CC0 scans (optional)
+if ($FetchAssets) {
+    $py = Join-Path $UE "Engine\Binaries\ThirdParty\Python3\Win64\python.exe"
+    if (-not (Test-Path $py)) {
+        $cmd = Get-Command python -ErrorAction SilentlyContinue
+        if ($cmd) { $py = $cmd.Source } else { Fail "no Python found (Unreal's bundled one is missing) - install Python 3 or skip -FetchAssets" }
+    }
+    $fetch = Join-Path $KitDir "tools\fetch_assets.py"
+    Say "downloading CC0 scans ($AssetResolution) into $ProjectDir\RawAssets - a few hundred MB the first time"
+    & $py -I $fetch --project $ProjectDir --catalog $catalog --resolution $AssetResolution
+    if ($LASTEXITCODE -ne 0) { Say "asset download finished with problems (exit $LASTEXITCODE) - the levels keep their procedural materials where a scan is missing" "Yellow" }
+    # clothed, rigged humans (Microsoft Rocketbox, MIT) in place of the mannequins: about 850 MB
+    & $py -I (Join-Path $KitDir "tools\fetch_people.py") --project $ProjectDir
+    if ($LASTEXITCODE -ne 0) { Say "cast download failed (exit $LASTEXITCODE) - the levels keep the mannequins" "Yellow" }
+    & $py -I (Join-Path $KitDir "tools\fetch_dressing.py") --project $ProjectDir
+    if ($LASTEXITCODE -ne 0) { Say "furniture and plant download failed (exit $LASTEXITCODE) - the levels keep the primitive stand-ins" "Yellow" }
+    if (-not $PSBoundParameters.ContainsKey("Stages")) { $Stages = $(if ($fresh) { "all,real" } else { "real" }) }
+}
+
 if (-not $SkipBuild) {
     $env:ECHO_STAGES = $Stages
     $env:ECHO_QUIT = "1"
@@ -248,8 +332,17 @@ if (-not $SkipBuild) {
     $code = Invoke-UE $EditorCmd ("`"$UProject`" -ExecutePythonScript=`"$scriptFwd`" $common") "building ECHO (stages: $Stages) - first run can take 30-90 min of shader compiling"
     $status = Join-Path $ProjectDir "Saved\ECHO_build_status.txt"
     if (Test-Path $status) {
-        $s = Get-Content $status
+        $s = @(Get-Content $status)   # a lone "OK" line would otherwise index as the letter "O"
         if ($s[0] -eq "OK") { Say "build OK" "Green" } else { Say "build finished with failures:`n$($s -join "`n")" "Yellow" }
+        $doc = Join-Path $ProjectDir "Saved\ECHO_doctor.txt"
+        if (Test-Path $doc) {
+            Say "doctor (what this machine and project still need):"
+            Get-Content $doc | ForEach-Object {
+                if ($_ -like "FAIL*") { Write-Host "  $_" -ForegroundColor Red }
+                elseif ($_ -like "WARN*") { Write-Host "  $_" -ForegroundColor Yellow }
+                else { Write-Host "  $_" -ForegroundColor Green }
+            }
+        }
     } else {
         Say "no status file - the Python build may not have run. Check $ProjectDir\Saved\Logs\ECHO.log and ECHO_build.log" "Yellow"
     }
@@ -257,6 +350,11 @@ if (-not $SkipBuild) {
 }
 
 # ------------------------------------------------------------------ 6. render
+if (($Render -or $RenderInEditor) -and ($Target -eq "Ch2" -or $Target -eq "Ch2Garage")) {
+    Say "Chapter 2 has no cinematic to render - open it with -Open -Target Ch2 and press Play" "Yellow"
+    $Render = $false
+    $RenderInEditor = $false
+}
 if ($RenderInEditor) {
     $env:ECHO_STAGES = $TRenderStage
     $env:ECHO_QUIT = "1"
@@ -288,7 +386,7 @@ if ($Render) {
 
 if ($Open) {
     Say "opening the editor"
-    if ($Target -eq "Ripple" -or $Target -eq "Trial1") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
+    if ($Target -eq "Ripple" -or $Target -eq "Trial1" -or $Target -eq "Ch1" -or $Target -eq "Ch1Ride" -or $Target -eq "Ch2" -or $Target -eq "Ch2Garage") { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`" $TMap" }
     else { Start-Process -FilePath $Editor -ArgumentList "`"$UProject`"" }
 }
 Say "done. Project: $UProject" "Green"

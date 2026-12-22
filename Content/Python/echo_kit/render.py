@@ -1,8 +1,10 @@
 """Movie Render Queue: 1080p PNG presets + an optional in-editor (PIE) render.
 
-Two saved presets (MoviePipelinePrimaryConfig assets in /Game/ECHO/Cinematics):
-    MRQ_Gala_1080p_Draft  - 1 temporal sample, TSR. Quick look (minutes per second of film on an iGPU).
-    MRQ_Gala_1080p_Final  - 8 temporal samples (AA none), cinematic scalability, high-quality cvars.
+Three saved presets per target (MoviePipelinePrimaryConfig assets in /Game/ECHO/Cinematics):
+    MRQ_Gala_1080p_Draft       - 1 temporal sample, TSR. Quick look (minutes per second of film on an iGPU).
+    MRQ_Gala_1080p_Final       - 8 temporal samples (AA none), cinematic scalability, high-quality cvars.
+    MRQ_Gala_1080p_PathTraced  - hardware path tracer, 8 x 16 = 128 samples per pixel + denoiser: the
+                                 hyper-real frames (needs r.RayTracing=True; minutes per frame on an iGPU).
 
 Command-line render (what setup.ps1 -Render does, no clicking):
     UnrealEditor.exe ECHO.uproject /Game/ECHO/Maps/L_Prologue_Gala -game
@@ -35,6 +37,12 @@ TARGETS = {
     "trial1": lambda: dict(presets=S.T1_MRQ_PRESETS, map_path=S.T1_MAP_PATH, map_name=S.T1_MAP_NAME,
                            seq_path=S.T1_SEQ_PATH, seq_name=S.T1_SEQ_NAME, subdir=S.T1_RENDER_SUBDIR,
                            job="ECHO_Trial1_"),
+    "ch1": lambda: dict(presets=S.CH1_MRQ_PRESETS, map_path=S.CH1_MAP_PATH, map_name=S.CH1_MAP_NAME,
+                        seq_path=S.CH1_SEQ_PATH, seq_name=S.CH1_SEQ_NAME, subdir=S.CH1_RENDER_SUBDIR,
+                        job="ECHO_Ch1_"),
+    "ch1ride": lambda: dict(presets=S.CH1_RIDE_MRQ_PRESETS, map_path=S.CH1_MAP_PATH, map_name=S.CH1_MAP_NAME,
+                            seq_path=S.CH1_RIDE_SEQ_PATH, seq_name=S.CH1_RIDE_SEQ_NAME,
+                            subdir=S.CH1_RIDE_RENDER_SUBDIR, job="ECHO_Ch1Ride_"),
 }
 
 
@@ -67,7 +75,19 @@ def _setting(cfg, cls_name):
         return None
 
 
-def configure(cfg, temporal, spatial, aa_name, warmup, final, target="gala"):
+def _remove_setting(cfg, cls_name):
+    cls = getattr(unreal, cls_name, None)
+    if cls is None:
+        return
+    try:
+        st = cfg.find_setting_by_class(cls)
+        if st is not None:
+            cfg.remove_setting(st)
+    except Exception:
+        pass
+
+
+def configure(cfg, temporal, spatial, aa_name, warmup, final, target="gala", path_traced=False):
     out = _setting(cfg, "MoviePipelineOutputSetting")
     if out:
         set_prop(out, "output_resolution", unreal.IntPoint(*S.RENDER_RESOLUTION))
@@ -78,7 +98,13 @@ def configure(cfg, temporal, spatial, aa_name, warmup, final, target="gala"):
         set_prop(out, "zero_pad_frame_numbers", 4)
         set_prop(out, "override_existing_output", True)
         set_prop(out, "use_custom_frame_rate", False)
-    _setting(cfg, "MoviePipelineDeferredPassBase")
+    if path_traced:
+        # physically based light transport (spatial x temporal samples per pixel, then denoised)
+        _remove_setting(cfg, "MoviePipelineDeferredPassBase")
+        if _setting(cfg, "MoviePipelineDeferredPass_PathTracer") is None:
+            raise RuntimeError("path tracer render pass unavailable on this engine")
+    else:
+        _setting(cfg, "MoviePipelineDeferredPassBase")
     _setting(cfg, "MoviePipelineImageSequenceOutput_PNG")
     aa = _setting(cfg, "MoviePipelineAntiAliasingSetting")
     if aa:
@@ -103,6 +129,8 @@ def configure(cfg, temporal, spatial, aa_name, warmup, final, target="gala"):
     cv = _setting(cfg, "MoviePipelineConsoleVariableSetting")
     if cv:
         cvars = dict(S.RENDER_CVARS)
+        if path_traced:
+            cvars.update(getattr(S, "PATH_TRACER_CVARS", {}))
         if not final:   # draft: keep the expensive ones closer to editor values
             cvars.update({"r.Lumen.ScreenProbeGather.DownsampleFactor": 16,
                           "r.VolumetricFog.GridPixelSize": 8,
@@ -140,12 +168,14 @@ def build_presets(target="gala"):
                         warn("config factory failed (%s); exporting a transient config instead" % exc)
                 if cfg is None:
                     tmp = unreal.new_object(unreal.MoviePipelinePrimaryConfig)
-                    configure(tmp, temporal, spatial, aa_name, warmup, "Final" in name, target)
+                    configure(tmp, temporal, spatial, aa_name, warmup, "Draft" not in name, target,
+                              path_traced=name.endswith("PathTraced"))
                     res = unreal.MoviePipelineEditorLibrary.export_config_to_asset(tmp, folder, name, True)
                     cfg = res[0] if isinstance(res, tuple) else res
                     if cfg is None:
                         raise RuntimeError("export_config_to_asset failed: %s" % (res,))
-            configure(cfg, temporal, spatial, aa_name, warmup, "Final" in name, target)
+            configure(cfg, temporal, spatial, aa_name, warmup, "Draft" not in name, target,
+                      path_traced=name.endswith("PathTraced"))
             unreal.EditorAssetLibrary.save_loaded_asset(cfg, False)
             made[name] = cfg
             log("MRQ preset ready: %s (temporal %d, %s)" % (path, temporal, aa_name))

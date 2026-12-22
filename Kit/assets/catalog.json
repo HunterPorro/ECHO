@@ -1,0 +1,1390 @@
+{
+  "_about": [
+    "What ECHO pulls from free, CC0-licensed scan libraries. Kit/tools/fetch_assets.py reads this,",
+    "finds the best match for each slot on Poly Haven (polyhaven.com) or ambientCG (ambientcg.com),",
+    "downloads it into <Project>/RawAssets/ and writes RawAssets/assets.lock.json plus CREDITS.md.",
+    "The Unreal stage 'real' (Content/Python/echo_kit/real_assets.py) imports the lock and applies it.",
+    "A slot resolves in this order: 'pin' (an exact asset id, if it exists), then a keyword search.",
+    "'apply_to' lists ECHO material instances that get the scanned surface. 'props' lists the materials",
+    "whose single-primitive placeholders (crates, fruit, bottles...) are swapped for the scanned model.",
+    "tile_cm is the real-world size one texture repeat covers. Edit freely; re-run the fetcher.",
+    "'sounds' come from Freesound (CC0 only) and need a free API key in FREESOUND_API_KEY; they become looping ambient beds placed in each level ('at' world cm, or 'at_mark' a Trial 1 mark; no position = non-spatial 2D bed).",
+    "Per-slot look knobs: roughness_scale, roughness_offset, normal_strength, brightness, wetness (0-1, glossier when wet), tint_from_source (keep the art-directed colour, take the scan's detail).",
+    "A sound with 'cue' (and no 'levels') is a one-shot the Trial 1 / Chapter 1 directors play at their beats: lock, creak, shot, gas, ring, explosion, glass, hit, thunder. Cues never loop."
+  ],
+  "resolution": "2k",
+  "hero_resolution": "4k",
+  "surfaces": {
+    "gala_marble_black": {
+      "prefer": "ambientcg", "pin_ambientcg": "Marble016",
+      "hero": true,
+      "tile_cm": 240,
+      "keywords": [
+        "marble",
+        "black",
+        "polished",
+        "dark"
+      ],
+      "avoid": [
+        "white",
+        "rough"
+      ],
+      "categories": [
+        "marble"
+      ],
+      "ambientcg_q": "marble",
+      "apply_to": [
+        "MI_Floor_BlackMarble",
+        "MI_StageGloss",
+        "MI_Turntable_Top"
+      ],
+      "roughness_scale": 0.3,
+      "_note": "polished: keep the mirror floor the cinematic depends on"
+    },
+    "gala_marble_white": {
+      "prefer": "ambientcg", "pin_ambientcg": "Marble012",
+      "hero": true,
+      "tile_cm": 220,
+      "keywords": [
+        "marble",
+        "white"
+      ],
+      "avoid": [
+        "black",
+        "dark"
+      ],
+      "categories": [
+        "marble"
+      ],
+      "ambientcg_q": "marble white",
+      "apply_to": [
+        "MI_Marble_White",
+        "MIC1_Marble_Island"
+      ],
+      "roughness_scale": 0.6
+    },
+    "gala_walnut": {
+      "tile_cm": 180,
+      "keywords": [
+        "wood",
+        "walnut",
+        "veneer",
+        "panel",
+        "dark"
+      ],
+      "avoid": [
+        "floor",
+        "plank",
+        "bark"
+      ],
+      "categories": [
+        "wood"
+      ],
+      "ambientcg_q": "wood veneer",
+      "apply_to": [
+        "MI_Wall_Walnut",
+        "MIT1_Wood_Dark",
+        "MIRT1_A_Wood",
+        "MIC1_Walnut"
+      ]
+    },
+    "carpet_red": {
+      "tile_cm": 120,
+      "keywords": [
+        "carpet",
+        "fabric",
+        "red",
+        "velvet"
+      ],
+      "avoid": [
+        "leather"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "carpet",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_RedCarpet",
+        "MI_Velvet_Curtain",
+        "MIT1_Carpet",
+        "MIC1_Rug"
+      ]
+    },
+    "tablecloth": {
+      "tile_cm": 60,
+      "keywords": [
+        "fabric",
+        "linen",
+        "cotton",
+        "cloth",
+        "white"
+      ],
+      "avoid": [
+        "leather",
+        "denim"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "fabric",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_Tablecloth",
+        "MI_Tablecloth_Black",
+        "MIT1_Bedding",
+        "MIRT1_A_Bedding",
+        "MIRT1_A_Curtain",
+        "MIC1_Fabric_Bedding"
+      ]
+    },
+    "couch_fabric": {
+      "tile_cm": 60,
+      "keywords": [
+        "fabric",
+        "upholstery",
+        "pattern",
+        "wool"
+      ],
+      "avoid": [
+        "leather"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "fabric upholstery",
+      "tint_from_source": true,
+      "apply_to": [
+        "MIT1_Fabric_Couch",
+        "MIRT1_A_Couch",
+        "MIC1_Fabric_Sofa"
+      ]
+    },
+    "brass_metal": {
+      "prefer": "ambientcg", "pin_ambientcg": "Metal048A",
+      "tile_cm": 80,
+      "keywords": [
+        "metal",
+        "brass",
+        "gold",
+        "brushed"
+      ],
+      "avoid": [
+        "rust",
+        "painted"
+      ],
+      "categories": [
+        "metal"
+      ],
+      "ambientcg_q": "metal gold",
+      "apply_to": [
+        "MI_Gold",
+        "MIC1_Brass"
+      ],
+      "roughness_scale": 0.7
+    },
+    "brushed_steel": {
+      "prefer": "ambientcg", "pin_ambientcg": "Metal009",
+      "tile_cm": 80,
+      "keywords": [
+        "metal",
+        "steel",
+        "brushed",
+        "stainless"
+      ],
+      "avoid": [
+        "rust",
+        "painted",
+        "plate"
+      ],
+      "categories": [
+        "metal"
+      ],
+      "ambientcg_q": "metal brushed",
+      "apply_to": [
+        "MI_BrushedSteel",
+        "MI_DarkMetal",
+        "MI_Podium_Gunmetal",
+        "MI_Rim_Gunmetal",
+        "MI_Chrome_Dull",
+        "MI_Steel_Rivet",
+        "MIT1_Appliance"
+      ]
+    },
+    "asphalt_wet": {
+      "hero": true,
+      "tile_cm": 400,
+      "keywords": [
+        "asphalt",
+        "road",
+        "wet",
+        "puddle"
+      ],
+      "avoid": [
+        "marking",
+        "line"
+      ],
+      "categories": [
+        "asphalt",
+        "road"
+      ],
+      "ambientcg_q": "asphalt",
+      "apply_to": [
+        "MI_Asphalt_Wet",
+        "MI_Asphalt_Puddles",
+        "MIC1_Asphalt_Drive"
+      ],
+      "wetness": 0.7
+    },
+    "concrete_pavement": {
+      "tile_cm": 300,
+      "keywords": [
+        "concrete",
+        "pavement",
+        "sidewalk",
+        "floor"
+      ],
+      "avoid": [
+        "wall",
+        "brick"
+      ],
+      "categories": [
+        "concrete"
+      ],
+      "ambientcg_q": "concrete",
+      "apply_to": [
+        "MI_Concrete_Wet",
+        "MI_Sidewalk",
+        "MIT1_Concrete",
+        "MIR_A_Cinder"
+      ]
+    },
+    "stone_facade": {
+      "tile_cm": 250,
+      "keywords": [
+        "stone",
+        "wall",
+        "limestone",
+        "facade",
+        "blocks"
+      ],
+      "avoid": [
+        "floor",
+        "cobble",
+        "rock"
+      ],
+      "categories": [
+        "stone",
+        "wall"
+      ],
+      "ambientcg_q": "stone wall",
+      "apply_to": [
+        "MI_Building_Stone",
+        "MI_Stone_Grey",
+        "MI_Trim_Cream",
+        "MIC1_Stone_Plinth",
+        "MIC1_Stone_Terrace"
+      ]
+    },
+    "brick_red": {
+      "hero": true,
+      "tile_cm": 160,
+      "keywords": [
+        "brick",
+        "red",
+        "wall",
+        "old"
+      ],
+      "avoid": [
+        "white",
+        "painted",
+        "floor"
+      ],
+      "categories": [
+        "brick"
+      ],
+      "ambientcg_q": "bricks",
+      "apply_to": [
+        "MI_Brick_Red",
+        "MI_Brick_Brown",
+        "MIR_A_Brick_Cortaz"
+      ]
+    },
+    "brick_dark": {
+      "tile_cm": 160,
+      "keywords": [
+        "brick",
+        "dark",
+        "dirty",
+        "wall"
+      ],
+      "avoid": [
+        "white",
+        "floor"
+      ],
+      "categories": [
+        "brick"
+      ],
+      "ambientcg_q": "bricks dirty",
+      "apply_to": [
+        "MI_Brick_Dark",
+        "MI_Brick_Soot"
+      ]
+    },
+    "brick_painted": {
+      "tile_cm": 160,
+      "keywords": [
+        "brick",
+        "painted",
+        "white",
+        "wall"
+      ],
+      "avoid": [
+        "floor"
+      ],
+      "categories": [
+        "brick"
+      ],
+      "ambientcg_q": "bricks painted",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_Brick_Painted",
+        "MI_Brick_Cream"
+      ]
+    },
+    "plaster_wall": {
+      "tile_cm": 200,
+      "keywords": [
+        "plaster",
+        "wall",
+        "interior",
+        "painted"
+      ],
+      "avoid": [
+        "brick",
+        "stone"
+      ],
+      "categories": [
+        "plaster",
+        "wall"
+      ],
+      "ambientcg_q": "plaster",
+      "tint_from_source": true,
+      "apply_to": [
+        "MIT1_Plaster",
+        "MIT1_Wallpaper",
+        "MI_Ceiling_Dark",
+        "MIC1_Plaster_White",
+        "MIC1_Plaster_Ceiling"
+      ]
+    },
+    "wood_floor": {
+      "tile_cm": 200,
+      "keywords": [
+        "wood",
+        "floor",
+        "planks",
+        "parquet"
+      ],
+      "avoid": [
+        "bark",
+        "log"
+      ],
+      "categories": [
+        "wood",
+        "floor"
+      ],
+      "ambientcg_q": "wood floor",
+      "apply_to": [
+        "MIT1_Floor_Wood",
+        "MIT1_Shelf",
+        "MIR_B_Shelf",
+        "MIR_B_Counter",
+        "MIT1_Counter",
+        "MIC1_Oak_Floor"
+      ]
+    },
+    "linoleum": {
+      "tile_cm": 120,
+      "keywords": [
+        "floor",
+        "tiles",
+        "vinyl",
+        "linoleum",
+        "checker"
+      ],
+      "avoid": [
+        "wood",
+        "marble"
+      ],
+      "categories": [
+        "floor",
+        "tiles"
+      ],
+      "ambientcg_q": "tiles floor",
+      "apply_to": [
+        "MIT1_Linoleum"
+      ]
+    },
+    "plywood": {
+      "tile_cm": 120,
+      "keywords": [
+        "plywood",
+        "wood",
+        "board",
+        "osb"
+      ],
+      "avoid": [
+        "floor",
+        "bark"
+      ],
+      "categories": [
+        "wood"
+      ],
+      "ambientcg_q": "plywood",
+      "apply_to": [
+        "MIR_A_Plywood",
+        "MIR_A_PlywoodGrey",
+        "MIT1_Wood_Pallet",
+        "MIR_B_Crate",
+        "MIT1_Crate"
+      ]
+    },
+    "rusty_metal": {
+      "tile_cm": 120,
+      "keywords": [
+        "rust",
+        "metal",
+        "corrugated",
+        "painted",
+        "old"
+      ],
+      "avoid": [
+        "clean"
+      ],
+      "categories": [
+        "metal"
+      ],
+      "ambientcg_q": "rust",
+      "apply_to": [
+        "MI_Rust",
+        "MIR_A_Rust",
+        "MIR_A_Shutter",
+        "MIT1_Shutter",
+        "MIT1_Door_Steel",
+        "MIT1_Dumpster_Green",
+        "MIT1_Dumpster_Blue"
+      ]
+    },
+    "painted_steel": {
+      "tile_cm": 150,
+      "keywords": [
+        "metal",
+        "painted",
+        "steel",
+        "chipped"
+      ],
+      "avoid": [
+        "rust heavy"
+      ],
+      "categories": [
+        "metal"
+      ],
+      "ambientcg_q": "painted metal",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_Steel_ElGreen",
+        "MI_Iron_Black",
+        "MI_Rail_Steel",
+        "MI_Hydrant_Red",
+        "MI_Trim_Dark",
+        "MIC1_Steel_Black"
+      ]
+    },
+    "cardboard": {
+      "prefer": "ambientcg", "pin_ambientcg": "Cardboard004",
+      "tile_cm": 60,
+      "keywords": [
+        "cardboard",
+        "paper",
+        "box"
+      ],
+      "avoid": [],
+      "categories": [
+        "paper"
+      ],
+      "ambientcg_q": "cardboard",
+      "apply_to": [
+        "MIR_A_Cardboard",
+        "MIT1_Cardboard_Wet",
+        "MI_Box_Red",
+        "MI_Box_Green",
+        "MI_Box_Blue"
+      ]
+    },
+    "charred_wood": {
+      "tile_cm": 120,
+      "keywords": [
+        "burnt",
+        "charred",
+        "wood",
+        "burned"
+      ],
+      "avoid": [],
+      "categories": [
+        "wood"
+      ],
+      "ambientcg_q": "burnt wood",
+      "apply_to": [
+        "MIRT1_B_Charred",
+        "MIRT1_B_Debris",
+        "MIR_B_Soot"
+      ]
+    },
+    "tire_rubber": {
+      "prefer": "ambientcg", "pin_ambientcg": "Rubber004",
+      "tile_cm": 40,
+      "keywords": [
+        "rubber",
+        "tire",
+        "black"
+      ],
+      "avoid": [],
+      "categories": [
+        "rubber"
+      ],
+      "ambientcg_q": "rubber",
+      "apply_to": [
+        "MI_Tire",
+        "MI_Rubber",
+        "MIR_B_Tire",
+        "MI_Cable",
+        "MIC1_Tire"
+      ]
+    },
+    "canvas_awning": {
+      "tile_cm": 100,
+      "keywords": [
+        "fabric",
+        "canvas",
+        "cloth",
+        "woven"
+      ],
+      "avoid": [
+        "leather",
+        "carpet",
+        "denim"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "fabric canvas",
+      "tint_from_source": true,
+      "apply_to": [
+        "MI_Awning_Burgundy",
+        "MI_Awning_Cream",
+        "MI_Awning_Green",
+        "MIR_B_Awning_Cream",
+        "MIR_B_Awning_Green",
+        "MIR_B_Awning_Red",
+        "MIT1_Awning_Green",
+        "MI_VelvetRope"
+      ]
+    },
+    "weathered_wood": {
+      "tile_cm": 150,
+      "keywords": [
+        "wood",
+        "weathered",
+        "old",
+        "planks",
+        "rough"
+      ],
+      "avoid": [
+        "floor",
+        "parquet",
+        "veneer"
+      ],
+      "categories": [
+        "wood"
+      ],
+      "ambientcg_q": "wood weathered",
+      "apply_to": [
+        "MI_Tie_Wood",
+        "MI_WaterTower_Wood",
+        "MI_Wood_Pole",
+        "MIC1_Wood_Deck"
+      ]
+    },
+    "ch1_concrete_polished": {
+      "hero": true,
+      "tile_cm": 300,
+      "keywords": [
+        "concrete",
+        "polished",
+        "floor",
+        "smooth"
+      ],
+      "avoid": [
+        "rough",
+        "damaged",
+        "wall",
+        "tiles"
+      ],
+      "categories": [
+        "concrete"
+      ],
+      "ambientcg_q": "concrete floor",
+      "apply_to": [
+        "MIC1_Concrete_Polished"
+      ],
+      "roughness_scale": 0.55,
+      "_note": "the lake house great room floor: keep the reflections of the storm windows"
+    },
+    "ch1_lawn": {
+      "tile_cm": 300,
+      "keywords": [
+        "grass",
+        "lawn",
+        "ground"
+      ],
+      "avoid": [
+        "dry",
+        "dead",
+        "path",
+        "rock"
+      ],
+      "categories": [
+        "grass"
+      ],
+      "ambientcg_q": "grass",
+      "apply_to": [
+        "MIC1_Grass_Wet"
+      ],
+      "wetness": 0.4
+    },
+    "ch1_leather": {
+      "tile_cm": 60,
+      "keywords": [
+        "leather"
+      ],
+      "avoid": [
+        "white",
+        "red"
+      ],
+      "categories": [
+        "fabric"
+      ],
+      "ambientcg_q": "leather",
+      "apply_to": [
+        "MIC1_Leather_Dark"
+      ],
+      "tint_from_source": true
+    }
+  },
+  "hdris": {
+    "gala_exterior": {
+      "keywords": [
+        "urban",
+        "night",
+        "city",
+        "street",
+        "dusk"
+      ],
+      "avoid": [
+        "indoor",
+        "studio",
+        "forest"
+      ],
+      "categories": [
+        "urban",
+        "night"
+      ],
+      "levels": [
+        "gala"
+      ]
+    },
+    "trial1_night": {
+      "keywords": [
+        "urban",
+        "night",
+        "street",
+        "alley",
+        "lights"
+      ],
+      "avoid": [
+        "indoor",
+        "studio",
+        "forest",
+        "skies"
+      ],
+      "categories": [
+        "urban",
+        "night"
+      ],
+      "levels": [
+        "trial1"
+      ]
+    },
+    "riverside_overcast": {
+      "keywords": [
+        "urban",
+        "overcast",
+        "street",
+        "cloudy"
+      ],
+      "avoid": [
+        "indoor",
+        "studio",
+        "night"
+      ],
+      "categories": [
+        "urban",
+        "overcast"
+      ],
+      "levels": [
+        "ripple_reference"
+      ]
+    },
+    "ch1_storm": {
+      "keywords": [
+        "night",
+        "overcast",
+        "storm",
+        "lake",
+        "cloudy"
+      ],
+      "avoid": [
+        "indoor",
+        "studio",
+        "sunny",
+        "sunset"
+      ],
+      "categories": [
+        "night",
+        "overcast"
+      ],
+      "levels": [
+        "ch1"
+      ]
+    },
+    "ch2f_overcast": {
+      "keywords": [
+        "overcast",
+        "cloudy",
+        "rain",
+        "grey",
+        "field"
+      ],
+      "avoid": [
+        "sunny",
+        "night",
+        "indoor",
+        "studio",
+        "sunset"
+      ],
+      "categories": [
+        "overcast"
+      ],
+      "levels": [
+        "ch2f"
+      ]
+    }
+  },
+  "models": {
+    "crate": {
+      "require": ["crate", "crates"],
+      "keywords": [
+        "crate",
+        "wooden",
+        "box"
+      ],
+      "avoid": [
+        "metal"
+      ],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MIR_B_Crate",
+        "MIT1_Crate"
+      ]
+    },
+    "cardboard_box": {
+      "require": ["cardboard"],
+      "keywords": [
+        "cardboard",
+        "box"
+      ],
+      "avoid": [],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MIR_A_Cardboard",
+        "MIT1_Cardboard_Wet",
+        "MI_Box_Red",
+        "MI_Box_Green",
+        "MI_Box_Blue"
+      ]
+    },
+    "apple": {
+      "require": ["apple", "apples"],
+      "keywords": [
+        "apple"
+      ],
+      "avoid": [
+        "pie"
+      ],
+      "categories": [
+        "food"
+      ],
+      "props": [
+        "MIR_B_Apple",
+        "MIT1_Apple"
+      ]
+    },
+    "orange": {
+      "require": ["orange", "oranges"],
+      "keywords": [
+        "orange",
+        "citrus"
+      ],
+      "avoid": [],
+      "categories": [
+        "food"
+      ],
+      "props": [
+        "MIR_B_Orange",
+        "MIT1_Orange"
+      ]
+    },
+    "lime": {
+      "require": ["lime", "limes", "lemon", "lemons"],
+      "keywords": [
+        "lime",
+        "lemon",
+        "citrus"
+      ],
+      "avoid": [],
+      "categories": [
+        "food"
+      ],
+      "props": [
+        "MIR_B_Lime",
+        "MIT1_Lime"
+      ]
+    },
+    "banana": {
+      "require": ["banana", "bananas"],
+      "keywords": [
+        "banana"
+      ],
+      "avoid": [],
+      "categories": [
+        "food"
+      ],
+      "props": [
+        "MIR_B_Banana",
+        "MIT1_Banana"
+      ]
+    },
+    "bottle": {
+      "require": ["bottle", "bottles"],
+      "keywords": [
+        "bottle",
+        "wine",
+        "glass"
+      ],
+      "avoid": [
+        "plastic"
+      ],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MI_Bottle_Amber",
+        "MI_Bottle_Green"
+      ]
+    },
+    "plant": {
+      "require": ["plant", "plants"],
+      "keywords": [
+        "potted",
+        "plant",
+        "pot"
+      ],
+      "avoid": [
+        "tree"
+      ],
+      "categories": [
+        "props",
+        "nature"
+      ],
+      "props": [
+        "MIRT1_A_Plant"
+      ]
+    },
+    "cinder_block": {
+      "require": ["cinder", "cinderblock", "breeze"],
+      "keywords": [
+        "cinder",
+        "block",
+        "concrete",
+        "brick"
+      ],
+      "avoid": [],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MIR_A_Cinder"
+      ]
+    },
+    "pallet": {
+      "require": ["pallet", "pallets"],
+      "keywords": [
+        "pallet",
+        "wooden"
+      ],
+      "avoid": [],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MIT1_Wood_Pallet"
+      ]
+    },
+    "trash_bag": {
+      "require": ["garbage", "trash", "rubbish"],
+      "keywords": [
+        "garbage",
+        "trash",
+        "bag",
+        "bin bag"
+      ],
+      "avoid": [
+        "can",
+        "bin"
+      ],
+      "categories": [
+        "props"
+      ],
+      "props": [
+        "MIR_A_TrashBag",
+        "MIT1_TrashBag"
+      ]
+    }
+  },
+  "sounds": {
+    "gala_rain_plaza": {
+      "query": "rain city night pavement",
+      "keywords": [
+        "rain",
+        "city",
+        "street"
+      ],
+      "avoid": [
+        "thunder",
+        "music"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "gala": {
+          "at": [
+            -2600,
+            0,
+            250
+          ],
+          "radius": 3200,
+          "volume": 0.55
+        }
+      }
+    },
+    "gala_crowd_hall": {
+      "query": "crowd murmur indoor party reception",
+      "keywords": [
+        "crowd",
+        "murmur",
+        "party",
+        "walla"
+      ],
+      "avoid": [
+        "cheer",
+        "stadium",
+        "music"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "gala": {
+          "at": [
+            3200,
+            0,
+            250
+          ],
+          "radius": 4200,
+          "volume": 0.45
+        }
+      }
+    },
+    "riverside_street": {
+      "query": "city street ambience traffic distant",
+      "keywords": [
+        "city",
+        "street",
+        "traffic",
+        "ambience"
+      ],
+      "avoid": [
+        "music",
+        "siren"
+      ],
+      "duration": [
+        30,
+        600
+      ],
+      "levels": {
+        "ripple": {
+          "volume": 0.5
+        }
+      }
+    },
+    "trial1_night_city": {
+      "query": "city night ambience distant traffic winter",
+      "keywords": [
+        "night",
+        "city",
+        "ambience"
+      ],
+      "avoid": [
+        "music",
+        "insects",
+        "crickets"
+      ],
+      "duration": [
+        30,
+        600
+      ],
+      "levels": {
+        "trial1": {
+          "volume": 0.5
+        }
+      }
+    },
+    "trial1_fluorescent": {
+      "query": "fluorescent light buzz hum",
+      "keywords": [
+        "fluorescent",
+        "buzz",
+        "hum"
+      ],
+      "avoid": [
+        "music"
+      ],
+      "duration": [
+        5,
+        300
+      ],
+      "levels": {
+        "trial1": {
+          "at_mark": "Owner",
+          "radius": 900,
+          "volume": 0.35
+        }
+      }
+    },
+    "t1_lockpick": {
+      "query": "lock picking door lock",
+      "keywords": [
+        "lock",
+        "pick",
+        "lockpick"
+      ],
+      "avoid": [
+        "music"
+      ],
+      "duration": [
+        1,
+        15
+      ],
+      "cue": "lock"
+    },
+    "t1_floor_creak": {
+      "query": "wooden floor creak",
+      "keywords": [
+        "creak",
+        "floor",
+        "wood"
+      ],
+      "avoid": [
+        "door",
+        "music"
+      ],
+      "duration": [
+        0.3,
+        5
+      ],
+      "cue": "creak"
+    },
+    "t1_shot": {
+      "query": "suppressed pistol shot silencer",
+      "keywords": [
+        "suppressed",
+        "silenced",
+        "silencer",
+        "pistol",
+        "gunshot"
+      ],
+      "avoid": [
+        "music",
+        "reload",
+        "shell"
+      ],
+      "duration": [
+        0.2,
+        4
+      ],
+      "cue": "shot"
+    },
+    "t1_gas_hiss": {
+      "query": "gas stove hiss",
+      "keywords": [
+        "gas",
+        "hiss",
+        "stove"
+      ],
+      "avoid": [
+        "music",
+        "snake"
+      ],
+      "duration": [
+        2,
+        30
+      ],
+      "cue": "gas"
+    },
+    "t1_tinnitus": {
+      "query": "tinnitus ear ringing high pitch",
+      "keywords": [
+        "tinnitus",
+        "ringing",
+        "ring"
+      ],
+      "avoid": [
+        "phone",
+        "bell",
+        "music"
+      ],
+      "duration": [
+        2,
+        20
+      ],
+      "cue": "ring"
+    },
+    "t1_explosion": {
+      "query": "house explosion gas blast",
+      "keywords": [
+        "explosion",
+        "blast"
+      ],
+      "avoid": [
+        "music",
+        "cartoon",
+        "8bit"
+      ],
+      "duration": [
+        1.5,
+        15
+      ],
+      "cue": "explosion"
+    },
+    "riverside_el_train": {
+      "query": "elevated train passing overhead subway",
+      "keywords": [
+        "train",
+        "elevated",
+        "subway",
+        "passing"
+      ],
+      "avoid": [
+        "music",
+        "horn"
+      ],
+      "duration": [
+        8,
+        90
+      ],
+      "levels": {
+        "ripple": {
+          "volume": 0.3
+        },
+        "trial1": {
+          "volume": 0.25
+        }
+      }
+    },
+    "ch1_rain_house": {
+      "query": "heavy rain on windows house interior",
+      "keywords": [
+        "rain",
+        "window",
+        "house",
+        "interior",
+        "storm"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch1": {
+          "volume": 0.55
+        }
+      }
+    },
+    "ch1_rain_lawn": {
+      "query": "heavy rain garden night",
+      "keywords": [
+        "rain",
+        "heavy",
+        "garden",
+        "night"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "traffic"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch1": {
+          "at": [
+            0,
+            -700,
+            200
+          ],
+          "radius": 2600,
+          "volume": 0.5
+        }
+      }
+    },
+    "ch1_thunder": {
+      "query": "thunder clap close storm",
+      "keywords": [
+        "thunder",
+        "storm",
+        "clap",
+        "rumble"
+      ],
+      "avoid": [
+        "rain only",
+        "music"
+      ],
+      "duration": [
+        2,
+        25
+      ],
+      "cue": "thunder"
+    },
+    "ch1_glass": {
+      "query": "glass window smash break",
+      "keywords": [
+        "glass",
+        "smash",
+        "break",
+        "window",
+        "shatter"
+      ],
+      "avoid": [
+        "bottle",
+        "music",
+        "cartoon"
+      ],
+      "duration": [
+        0.5,
+        8
+      ],
+      "cue": "glass"
+    },
+    "ch1_hit": {
+      "query": "body punch hit impact",
+      "keywords": [
+        "punch",
+        "hit",
+        "impact",
+        "body"
+      ],
+      "avoid": [
+        "cartoon",
+        "swoosh",
+        "music"
+      ],
+      "duration": [
+        0.1,
+        3
+      ],
+      "cue": "hit"
+    },
+    "ch2f_rain_umbrellas": {
+      "query": "rain on umbrellas outdoor",
+      "keywords": [
+        "rain",
+        "umbrella",
+        "outdoor",
+        "steady"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "traffic",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch2f": {
+          "volume": 0.6
+        }
+      }
+    },
+    "ch2_garage_rain": {
+      "query": "rain on garage roof door interior",
+      "keywords": [
+        "rain",
+        "roof",
+        "garage",
+        "interior"
+      ],
+      "avoid": [
+        "thunder",
+        "music",
+        "voice"
+      ],
+      "duration": [
+        20,
+        400
+      ],
+      "levels": {
+        "ch2": {
+          "volume": 0.45
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,24 @@
-# ECHO: free assets to upgrade the Prologue gala
+# ECHO: real assets, and the upgrades that need your accounts
 
-The kit builds the gala **with no downloads**. Every surface is a procedural material, the car is made from basic shapes, and the crowd is Epic's mannequins. This list covers what to swap in, in priority order, to move the look from a greybox toward a GTA-style frame. Everything here is free with a free Epic account (Adobe ID for Mixamo).
+The kit builds every level **with no downloads**: procedural materials on engine shapes, Epic's mannequins for
+people. Two layers take it toward a real, photographic frame.
+
+## 0. Automatic: CC0 scans (no account)
+
+`setup.ps1 -SkipTemplate -FetchAssets -Stages real` downloads photoscanned, **CC0** surfaces, props and HDRI
+skies from Poly Haven and ambientCG (plus CC0 ambience from Freesound if `FREESOUND_API_KEY` is set) and
+puts them on every level. Details, tuning and credits: Kit/README.md, "Real-world assets: the AAA pass".
+Freesound key: make a free account, then https://freesound.org/apiv2/apply (any name, e.g. "ECHO").
+
+## 1. Yours: what needs an Epic / Fab account (in priority order)
+
+| Step | Where | What the kit does with it |
+|---|---|---|
+| **MetaHumans for the cast** | MetaHuman Creator inside UE 5.6+ (section 4) | Name each one exactly as below and **Assemble** to `/Game/MetaHumans/<Name>/BP_<Name>`. The next level build casts it automatically (`CAST_ALIASES` in settings.py): **Rivers**, **Isabella**, **Assistant** (gala); **Tyler**, **John**, **BodegaOwner**, **YoungJosh** (the owner's son), **Cortaz**, **Officer** (Trial 1); **Robber1**, **Robber2** (Chapter 1, Isabella is shared with the gala). |
+| **The Echo car** | Fab, "concept car" / "futuristic vehicle", filter Free (section 3) | Import anything into `Content/ECHO/Imported/EchoCar/`. The largest mesh there becomes the Echo on the turntable, auto-scaled to 5 m (`ECHO_CAR_LENGTH`). No settings edit. |
+| **Automotive Materials** | Fab, publisher Epic Games (section 2) | Point `MI_CarPaint_Pearl` etc. at it with `MATERIAL_OVERRIDES` for a real clear-coat. |
+| **Megascans hero surfaces** (optional) | Fab, Megascans (section 1) | `MATERIAL_OVERRIDES` beats the CC0 scans wherever you set it. |
+| **Mocap** | Mixamo or Epic's Game Animation Sample (sections 2, 5) | `IDLE_ANIM`, and Rivers' speech/point clips in the gala sequence. |
 
 > **Engine version note (Nov 2026):** Epic retired the MetaHuman Creator web app on **Nov 5, 2026**, so MetaHumans are now made *inside* Unreal Engine **5.6+** with the built-in MetaHuman Creator. If you're installing fresh, **install the newest UE 5.x (5.6 or later)**, not 5.5. The kit works on 5.5+, and `setup.ps1` picks the highest version installed.
 
@@ -16,7 +34,7 @@ Open `Content/Python/echo_kit/settings.py` in the project and fill in the upgrad
 |---|---|---|
 | `MATERIAL_OVERRIDES` | Swaps any generated material (e.g. `MI_Floor_BlackMarble`) for a downloaded one | `"/Game/Fab/Megascans/Surfaces/Black_Marble/MI_Black_Marble"` |
 | `ECHO_CAR_MESH` (+ `_YAW_OFFSET`, `_SCALE`) | Replaces the primitive Echo with a real car mesh or Blueprint on the turntable | `"/Game/Vehicles/Concept/SM_ConceptCar"` |
-| `CAST_BLUEPRINTS` | Spawns MetaHuman Blueprints for Dr. Rivers, Isabella and the assistant instead of mannequins | `"/Game/MetaHumans/Rivers/BP_Rivers"` |
+| `CAST_BLUEPRINTS` | Spawns MetaHuman Blueprints for Dr. Rivers, Isabella and the assistant instead of mannequins. Optional now: MetaHumans at `/Game/MetaHumans/<Name>/BP_<Name>` are found by name | `"/Game/MetaHumans/Rivers/BP_Rivers"` |
 | `IDLE_ANIM` | Forces a specific idle, e.g. a retargeted Mixamo clip | `"/Game/ECHO/Anims/Mixamo/A_Idle_Talking"` |
 
 **Folder rule:** let Fab import where it wants (usually `Content/Fab/...`). Put anything you import by hand (FBX from Mixamo, etc.) under `Content/ECHO/Imported/<Source>/`. Never put files inside `Content/ECHO/Materials|Maps|Cinematics`, because those folders are regenerated.

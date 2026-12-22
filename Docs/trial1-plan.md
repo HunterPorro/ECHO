@@ -58,7 +58,7 @@ There is also an optional lore item (the Ledger front page, dated Tuesday, Janua
 - **Locomotion:** no crouch, cover-snap or climb animations. The template jumps (apex about 143 cm) cover the climb stack.
 - **Director:** editor-only. Porting it to a GameMode or Blueprint is required for a packaged build; the tags and data are already in place for that.
 - **AI:** the officer and Cortaz don't perceive; suspicion and alert are zone-based.
-- **Audio:** no rain, El rumble, ringing or explosion yet.
+- **Audio:** with a Freesound key, `-FetchAssets -Stages real` adds the night-city bed, the El, the bodega's fluorescent hum, and one-shot cues the director plays: the lock, floorboard creaks (louder when you run), Tyler's shot (B09), the gas (B10), the ringing at the snap-back and the explosion at f132. Rain is still missing.
 - **Rain:** wet surfaces and steam only. Niagara rain, drips and fire are the next pass.
 - **Characters:** mannequins (Rivers is the template character) with tinted fabrics and caps.
 - **Fixed in Phase 1:** the night vs. 11 AM look; the companions' pathing (they currently warp to marks).

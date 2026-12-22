@@ -1193,8 +1193,8 @@ CAST = {}
 
 
 def _cap(actor, loc):
-    if not S.T1_CAPS or actor is None:
-        return
+    if not S.T1_CAPS or actor is None or not hasattr(actor, "skeletal_mesh_component"):
+        return                      # MetaHuman Blueprints wear their own grooms - no placeholder cap
     c = spawn_mesh("sphere", (loc[0], loc[1], loc[2] + 176), (0.22, 0.22, 0.1), mat("MIT1_Cap"), folder="Trial1/Cast",
                    movable=True, shadows=True, collision=False)
     try:

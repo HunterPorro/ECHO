@@ -19,6 +19,7 @@ MRQ_PRESETS = {
     # name: (temporal samples, spatial samples, AA method name, warmup frames)
     "MRQ_Gala_1080p_Draft": (1, 1, "AAM_TSR", 16),
     "MRQ_Gala_1080p_Final": (8, 1, "AAM_NONE", 48),
+    "MRQ_Gala_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 RENDER_RESOLUTION = (1920, 1080)
 
@@ -148,12 +149,28 @@ MATERIAL_OVERRIDES = {
 ECHO_CAR_MESH = ""
 ECHO_CAR_MESH_YAW_OFFSET = 0.0     # many car assets face +Y; set 90 or -90 if the nose points sideways
 ECHO_CAR_MESH_SCALE = 1.0
+# ...or drop any car into Content/ECHO/Imported/EchoCar/ and leave ECHO_CAR_MESH empty: the largest mesh
+# there becomes the Echo, auto-scaled to this length (cm). The script's car is long, low and sleek.
+ECHO_CAR_FOLDER = "/Game/ECHO/Imported/EchoCar"
+ECHO_CAR_LENGTH = 500.0
 # MetaHuman (or any) Blueprint actors for the cast. Empty = mannequins.
 CAST_BLUEPRINTS = {
     "DrRivers": "",    # e.g. "/Game/MetaHumans/Rivers/BP_Rivers"
     "Isabella": "",    # e.g. "/Game/MetaHumans/Isabella/BP_Isabella"
     "Assistant": "",
 }
+# Without an explicit path above, a MetaHuman assembled to /Game/MetaHumans/<Name>/BP_<Name> is used
+# automatically for these level labels (create MHC_Rivers in MetaHuman Creator, name it Rivers,
+# Assemble -> /Game/MetaHumans/Rivers/BP_Rivers, rebuild the level). ASSETS.md has the casting notes.
+CAST_ALIASES = {
+    "DrRivers": "Rivers", "Isabella": "Isabella", "Assistant": "Assistant",
+    "T1_Tyler": "Tyler", "T1_John": "John", "T1_BodegaOwner": "BodegaOwner", "T1_OwnersSon": "YoungJosh",
+    "T1_Cortaz": "Cortaz", "T1_Officer": "Officer",
+    "CINE_Isabella": "Isabella", "C1_Robber1": "Robber1", "C1_Robber2": "Robber2",
+    # the flythrough walkers (CINE_*) keep the mannequins: they rely on the mannequin walk cycle.
+    # Add "CINE_Rivers": "Rivers" here once your MetaHuman has a retargeted walk.
+}
+METAHUMAN_PATHS = ["/Game/MetaHumans/{name}/BP_{name}", "/Game/MetaHumans/{name}/BP_{name}_MH"]
 CAST_BLUEPRINT_YAW_OFFSET = -90.0  # MetaHuman BPs, like the mannequins, face +Y
 IDLE_ANIM = ""                     # force a specific idle (e.g. a Mixamo retarget); empty = auto-find MM_Idle
 
@@ -248,6 +265,7 @@ RIPPLE_MPC_NAME = "MPC_Ripple"
 RIPPLE_MRQ_PRESETS = {
     "MRQ_Ripple_1080p_Draft": (1, 1, "AAM_TSR", 24),
     "MRQ_Ripple_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ripple_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 RIPPLE_RENDER_SUBDIR = "Ripple_Demo"
 RIPPLE_SEED = 2010
@@ -349,6 +367,7 @@ T1_SHIFT_SEQ_NAME = "LS_Trial1_Shift"          # the history-edit swap A -> B (p
 T1_MRQ_PRESETS = {
     "MRQ_Trial1_1080p_Draft": (1, 1, "AAM_TSR", 24),
     "MRQ_Trial1_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Trial1_1080p_PathTraced": (8, 16, "AAM_NONE", 32),   # hardware path tracer, 128 spp + denoiser
 }
 T1_RENDER_SUBDIR = "Trial1_Flythrough"
 T1_SEED = 2008
@@ -428,3 +447,135 @@ T1_SHIFT_DELAY = 3.0                            # seconds after the gas + candle
 T1_HOLD_SECONDS = {"hide_suits": 1.5, "lockpick": 3.0}
 T1_SHIFT_CENTER = (1930.0, -870.0, 470.0)       # the kitchen stove (MPC Center is keyed here)
 T1_SHIFT_RADIUS = 3200.0                        # final burn radius (covers the building + the debris field)
+
+# =====================================================================================
+# REAL ASSETS - scanned CC0 materials, props and HDRI skies (see Kit/assets/catalog.json)
+# =====================================================================================
+# Kit/tools/fetch_assets.py downloads them into <Project>/RawAssets; the 'real' stage imports them
+# into REAL_DIR and upgrades every built level in place (procedural MI_* instances stay untouched).
+REAL_DIR = ROOT + "/Real"
+REAL_RAW_DIR = ""                    # empty = <Project>/RawAssets
+REAL_ASSETS_AUTO = True              # level stages re-apply the scans after every rebuild when a lock exists
+REAL_REIMPORT = False                # True = re-import files already in the project (after a new fetch)
+REAL_NANITE = True                   # scanned props become Nanite meshes
+REAL_PROPS = True                    # swap single-primitive placeholders (crates, fruit, bottles...) for scans
+REAL_NORMAL_STRENGTH = 1.0           # scan normal-map strength on the triplanar surfaces
+REAL_HDRI_INTENSITY = 1.0
+REAL_AMBIENCE = True                 # place the Freesound ambience beds (rain, crowd, city, fluorescent hum)            # multiplier on the level's sky light when it switches to the scanned HDRI
+REAL_TRUST_IMPORTS = False           # mock/test hook: accept imported meshes without a class check
+
+# Path-traced Movie Render Queue presets (MRQ_*_1080p_PathTraced): physically based light transport for
+# the hyper-real cinematic frames. Needs hardware ray tracing (DefaultEngine.ini r.RayTracing=True,
+# which the Radeon 880M supports) and is slow: expect minutes per frame on an iGPU. Volumetric fog
+# beams are rasterised-only, so the path tracer swaps them for its own height-fog (r.PathTracing.Fog).
+PATH_TRACER_CVARS = {
+    "r.PathTracing.MaxBounces": 8,
+    "r.PathTracing.MaxPathIntensity": 24,
+    "r.PathTracing.Denoiser": 1,
+    "r.PathTracing.EnableEmissive": 1,
+    "r.PathTracing.Fog": 1,
+    "r.PathTracing.ApproximateCaustics": 1,
+}
+
+# =====================================================================================
+# PROLOGUE as a playable chapter (prologue_runtime.py; beats and lines in prologue_beats.py)
+# =====================================================================================
+P_DIRECTOR_AUTOSTART = True                     # init_unreal.py arms it (env ECHO_P_DIRECTOR=0 to turn off)
+P_RIVERS_SUIT = True                            # dress the PIE pawn in Rivers' suit
+P_OPEN_CH1 = True                               # when the Prologue ends, open L_Ch1_LakeHouse (if built)
+
+# =====================================================================================
+# CHAPTER 1 - 'The Ride Home' (Isabella, the lake house; script pp. 3-4). See ch1_beats.py.
+# =====================================================================================
+CH1_MAP_NAME = "L_Ch1_LakeHouse"
+CH1_MAP_PATH = MAP_DIR + "/" + CH1_MAP_NAME
+CH1_SEQ_NAME = "LS_Ch1_Arrival"                 # establishing cinematic (MRQ render target)
+CH1_SEQ_PATH = CINE_DIR + "/" + CH1_SEQ_NAME
+CH1_MRQ_PRESETS = {
+    "MRQ_Ch1_1080p_Draft": (1, 1, "AAM_TSR", 24),
+    "MRQ_Ch1_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ch1_1080p_PathTraced": (8, 16, "AAM_NONE", 32),
+}
+CH1_RENDER_SUBDIR = "Ch1_Arrival"
+CH1_SEED = 1004
+CH1_FLY_FRAMES = 408                            # 17 s @ 24 fps
+CH1_FLY_SHOTS = {"drive": (0, 144), "lake": (144, 288), "foyer": (288, 408)}
+# --- the ride home (C00): the limo along Lakeshore Drive, played in Play-In-Editor before you take control,
+#     and a render target of its own (-Target Ch1Ride). Limo keys are ch1_beats.RIDE.
+CH1_RIDE_SEQ_NAME = "LS_Ch1_Ride"
+CH1_RIDE_SEQ_PATH = CINE_DIR + "/" + CH1_RIDE_SEQ_NAME
+CH1_RIDE_MRQ_PRESETS = {
+    "MRQ_Ch1Ride_1080p_Draft": (1, 1, "AAM_TSR", 24),
+    "MRQ_Ch1Ride_1080p_Final": (8, 1, "AAM_NONE", 64),
+    "MRQ_Ch1Ride_1080p_PathTraced": (8, 16, "AAM_NONE", 32),
+}
+CH1_RIDE_RENDER_SUBDIR = "Ch1_Ride"
+CH1_RIDE_FRAMES = 864                           # 36 s @ 24 fps
+CH1_RIDE_SHOTS = {"seawall": (0, 168), "window": (168, 408), "alongside": (408, 552), "junction": (552, 696),
+                  "arrival": (696, 864)}
+CH1_PLAY_RIDE = True                            # False (or env ECHO_CH1_SKIP_RIDE=1): Play starts at the limo door
+# --- look: a storm over the lake at night. Exposure is locked (min = max) so lightning reads as a flash.
+CH1_LOOK = {"ev": (5.0, 5.0), "cam_ev": 5.0, "ride_ev": 3.6, "moon_lux": 0.35, "moon_k": 8800.0, "moon_rot": (-38.0, 120.0),
+            "moon_angle": 1.2, "skylight": 0.55, "fog_density": 0.022, "fog_falloff": 0.35,
+            "fog_color": (0.05, 0.06, 0.08), "fog_extinction": 1.6, "white_temp": 4700.0, "saturation": 0.8}
+CH1_SKY_HORIZON = (0.010, 0.012, 0.018)
+CH1_SKY_ZENITH = (0.002, 0.0025, 0.004)
+CH1_SKY_STRENGTH = 1.0
+CH1_PRACTICAL_CD = 330.0                        # pendants, sconces, the floor lamp
+CH1_FIRE_CD = 2600.0                            # the fireplace (flickers in PIE via the director)
+CH1_FLASHLIGHT_CD = 9000.0                      # the robbers' torches (shadow-casting spot lights)
+CH1_FLASHLIGHT_SHADOWS = True
+CH1_HEADLIGHT_CD = 8000.0
+CH1_SHORE_LAMP_CD = 1600.0                      # Lakeshore Drive streetlights (sodium, 2100 K)
+CH1_LIGHTNING_LUX = 18.0                        # directional flash, keyed by the director / sequence
+E_CH1_PRACTICAL = 40.0
+E_CH1_FIRE = 120.0
+CH1_GRAIN = 0.16
+# --- director (ch1_runtime.py)
+CH1_DIRECTOR_AUTOSTART = True
+CH1_HOLD_SECONDS = {"medicine": 2.0, "heel": 1.2}
+CH1_HIDE_SECONDS = 14.0                         # C04: how long the search goes on around you
+CH1_ROBBER_SPEED = 150.0                        # cm/s, a careful search walk
+CH1_SIGHT_RANGE = 1100.0                        # torch reach (cm)
+CH1_SIGHT_HALF_ANGLE = 38.0                     # degrees either side of where a robber faces
+CH1_SIGHT_NEAR = 260.0                          # this close, a robber notices you whatever the room
+CH1_FLASH_SIGHT_BONUS = 0.6                     # a lightning flash stretches their sight range and cone by up to 60%
+CH1_SPOT_RATE = 140.0                           # suspicion % per second in a torch beam (less when far)
+CH1_HIDDEN_MOVE_SPEED = 60.0                    # moving faster than this inside a hide spot gives you away up close
+CH1_LIGHTNING_EVERY = (9.0, 22.0)               # seconds between flashes (random in range)
+CH1_THUNDER_DELAY = (0.8, 3.2)
+CH1_END_FADE = 2.0                              # C07: seconds to black before the shot
+CH1_PLAY_HOMECOMING = True                      # after the chapter card, Chapter 2 opens here: Rivers comes home
+CH1_OPEN_CH2 = True                             # after the homecoming, open Chapter 2 (the funeral, else the garage)
+CH1_HOMECOMING_DELAY = 7.0                      # seconds of the chapter card before it fades up on Rivers
+CH1_ISABELLA_MESH = True                        # dress the PIE pawn as Isabella (Quinn + the red gown)
+
+
+# =====================================================================================
+# CHAPTER 2 - 'Rain': the garage investigation board (ch2_garage.py, ch2_runtime.py; data in ch2_beats.py)
+# =====================================================================================
+CH2_MAP_NAME = "L_Ch2_Garage"
+CH2_MAP_PATH = MAP_DIR + "/" + CH2_MAP_NAME
+CH2_DIRECTOR_AUTOSTART = True                   # init_unreal.py arms it (env ECHO_CH2_DIRECTOR=0 to turn off)
+CH2_TUBE_CD = 900.0                             # the one working fluorescent tube
+CH2_WORK_CD = 2400.0                            # the work light over his car
+CH2_BOARD_CD = 1800.0                           # the lamp on the board
+CH2_LAMP_CD = 120.0                             # the bench lamp
+CH2_TV_CD = 160.0                               # the TV's glow while the news is on
+
+# --- the funeral (L_Ch2_Funeral; ch2_funeral.py, ch2f_runtime.py, data in ch2f_beats.py). Plays between Rivers
+#     coming home (Chapter 1, C08) and the garage board, which it opens when it ends.
+CH2F_MAP_NAME = "L_Ch2_Funeral"
+CH2F_MAP_PATH = MAP_DIR + "/" + CH2F_MAP_NAME
+CH2F_DIRECTOR_AUTOSTART = True                  # env ECHO_CH2F_DIRECTOR=0 to turn off
+CH2F_OPEN_GARAGE = True                         # when the funeral ends, open L_Ch2_Garage (if built)
+CH2F_LOOK = {"sun_lux": 1.6, "sun_k": 7400.0, "skylight": 1.4, "ev": 9.0, "fog_density": 0.035,
+             "fog_color": (0.30, 0.33, 0.36)}
+
+# third-person framing in play: (boom length, (forward, right, up) at its end), cm
+P_CAMERA = (330.0, (0.0, 60.0, 45.0))
+CH1_CAMERA = (230.0, (0.0, 55.0, 42.0))     # tighter: indoors
+
+# the photographed city across the lake (Poly Haven panorama): brightness and compass heading
+CH1_PHOTO_SKY_STRENGTH = 2.0
+CH1_PHOTO_SKY_YAW = 180.0
