@@ -409,3 +409,10 @@ on the iGPU: render a still or a short range first (Sequencer playback range) be
   the grab and the shot are staged with text, a fade and sound, not animation. Isabella and the robbers
   need MetaHumans and a few Mixamo or Fab animations to look like the game.
 - **Rivers' gestures:** he doesn't point or talk yet. Add the Mixamo clips described in ASSETS.md §5.
+
+## Furniture, plants and the limo
+
+`setup.ps1 -FetchAssets` also downloads scanned furniture and plants (Poly Haven, CC0; list in `Kit/assets/dressing.json`).
+For the limo, download any car you are licensed to use as `.glb` and put it in `<project>/RawAssets/drops/limo/`,
+then rebuild with `-Stages ch1,real`. It is sized automatically; add an empty `flip.txt` there if it drives backwards.
+Credit the author if the licence asks for it. Without one, Epic's concept car stands in.

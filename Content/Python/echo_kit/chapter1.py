@@ -28,7 +28,7 @@ from . import ch1_beats as CB
 from . import ch1_materials as CM
 from . import gala as G
 from . import dressing as DR
-from . import limo_mesh as LM
+from . import vehicles as VH
 from . import riverside as RV
 from . import settings as S
 from .util import (LC, V, V4, attach, box_from_min_max, clear_generated_actors, component, editor_world,
@@ -544,14 +544,16 @@ def build_limo():
                 "Limo", "solid")
         return a
 
-    got = LM.downloaded()                                   # a real model the player downloaded wins
-    mesh, k, turn, off = got if got else (LM.asset(), 1.0, 0.0, (0.0, 0.0, 0.0))
-    if mesh is not None:
+    got = VH.limo()                                         # a downloaded model, else Epic's concept car
+    if got is not None:
+        mesh, k, turn, off, stand_in = got
         body = spawn(unreal.StaticMeshActor, (cx + off[0], cy + off[1], off[2]), (0, turn, 0), "Limo_Body", F,
                      (k, k, k))
         body.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         body.static_mesh_component.set_static_mesh(mesh)
         body.static_mesh_component.set_collision_profile_name("NoCollision")
+        if stand_in:
+            G._paint_car(body, mat("MIC1_Limo_Paint"))
         if root is not None:
             attach(body, root)
         part("cube", (0, 0, 72), (660, 200, 62), "MIC1_Limo_Paint", collide=True).set_actor_hidden_in_game(True)
